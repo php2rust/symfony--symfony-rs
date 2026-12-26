@@ -59,6 +59,7 @@ mod stop_worker_listeners_test;
 mod stop_worker_on_restart_signal_listener_test;
 mod stop_workers_command_test;
 mod support;
+mod symfony_caster_test;
 mod sync_message_execution_strategy_test;
 mod sync_transport_test;
 mod traceable_message_bus_test;

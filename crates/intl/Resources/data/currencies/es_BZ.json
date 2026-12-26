@@ -1,8 +1,8 @@
 {
  "Names": {
-  "BZD": [
-   "$",
-   "dólar beliceño"
-  ]
+  "56": "dólar beliceño"
+ },
+ "Symbols": {
+  "56": "$"
  }
 }

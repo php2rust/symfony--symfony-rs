@@ -1,8 +1,8 @@
 {
  "Names": {
-  "DZD": [
-   "DA",
-   "dinar algérien"
-  ]
+  "82": "dinar algérien"
+ },
+ "Symbols": {
+  "82": "DA"
  }
 }

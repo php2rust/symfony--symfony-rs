@@ -1,8 +1,8 @@
 {
  "Names": {
-  "GBP": [
-   "£",
-   "UK Pound"
-  ]
+  "97": "UK Pound"
+ },
+ "Symbols": {
+  "97": "£"
  }
 }

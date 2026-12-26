@@ -30,7 +30,8 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use super::caster::Caster;
 use super::{
-    args_stub, class_stub, const_stub, cut_stub, enum_stub, frame_stub, link_stub, trace_stub,
+    args_stub, class_stub, const_stub, cut_stub, enum_stub, frame_stub, link_stub,
+    previous_exception_stub, trace_stub,
 };
 use crate::cloner::stub::{Kind, Stub, StubObject, TraceOptions};
 use crate::reflection::{self, FunctionInfo};
@@ -166,19 +167,22 @@ pub fn cast_trace_stub(trace: &Value, a: PhpArray, stub: &mut Stub, is_nested: b
     };
     stub.class = Value::from("");
     stub.handle = 0;
-    let mut frames: Vec<PhpArray> = match trace.get().value {
-        Value::Array(frames) => frames
-            .values()
-            .map(|f| match f {
-                Value::Array(f) => f.clone(),
-                _ => PhpArray::new(),
-            })
-            .collect(),
-        _ => Vec::new(),
+    stub.cut = trace.get().cut;
+    let Value::Array(value) = trace.get().value else {
+        return PhpArray::new();
     };
+    // `$frames[$i]`: the loop stops at the first key that is not there
+    let mut frames: Vec<PhpArray> = (0..)
+        .map_while(|i| value.get(&Key::Int(i)))
+        .map(|f| match f {
+            Value::Array(f) => f.clone(),
+            _ => PhpArray::new(),
+        })
+        .collect();
+    let int_keys = value.keys().filter(|k| matches!(k, Key::Int(_))).count();
 
     let mut a = PhpArray::new();
-    let mut j = i64::try_from(frames.len()).unwrap_or(i64::MAX);
+    let mut j = i64::try_from(value.len()).unwrap_or(i64::MAX);
     let mut i = options.slice_offset;
     if i < 0 {
         i = (j + i).max(0);
@@ -198,14 +202,26 @@ pub fn cast_trace_stub(trace: &Value, a: PhpArray, stub: &mut Stub, is_nested: b
     } else {
         Vec::new()
     };
-    let mut sentinel = PhpArray::new();
-    sentinel.insert("function", Value::from(""));
-    frames.push(sentinel);
+    if int_keys == frames.len() {
+        let mut sentinel = PhpArray::new();
+        sentinel.insert("function", Value::from(""));
+        frames.push(sentinel);
+    }
     let mut collapse = false;
+
+    let mut length = j - i;
+    if let Some(slice) = options.slice_length {
+        length = if slice < 0 {
+            length + slice
+        } else {
+            length.min(slice)
+        };
+    }
 
     j += options.numbering_offset - i;
     let mut i = start + 1;
-    while i < frames.len() {
+    while length > 0 && i < frames.len() {
+        length -= 1;
         let f = &frames[i];
         let call: Vec<u8> = if field(f, "function").is_some() {
             let mut call = if field(f, "class").is_some() {
@@ -228,7 +244,8 @@ pub fn cast_trace_stub(trace: &Value, a: PhpArray, stub: &mut Stub, is_nested: b
                 frame_array.insert(k.clone(), v.clone());
             }
         }
-        let frame_stub = frame_stub::new(frame_array, false, true);
+        let frame_stub =
+            frame_stub::with_src_context(frame_array, false, true, options.src_context);
         let cast = cast_frame_stub(&frame_stub.to_value(), PhpArray::new(), true);
 
         let (label, frame) = if let Some(src) = cast
@@ -313,19 +330,6 @@ pub fn cast_trace_stub(trace: &Value, a: PhpArray, stub: &mut Stub, is_nested: b
         i += 1;
         j -= 1;
     }
-    if let Some(length) = options.slice_length {
-        let n = i64::try_from(a.len()).unwrap_or(i64::MAX);
-        let keep = if length < 0 {
-            (n + length).max(0)
-        } else {
-            length.min(n)
-        };
-        a = a
-            .iter()
-            .take(usize::try_from(keep).unwrap_or(0))
-            .map(|(k, v)| (k.clone(), v.clone()))
-            .collect();
-    }
     a
 }
 
@@ -344,6 +348,7 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
     let Kind::FrameStub {
         keep_args,
         in_trace_stub,
+        src_context: own_context,
     } = *frame.kind()
     else {
         return a;
@@ -354,7 +359,7 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
     };
 
     if field(&f, "file").is_some() && field(&f, "line").is_some() {
-        let context = src_context();
+        let context = own_context.unwrap_or_else(src_context);
         let cache_key = [
             text(&f, "file"),
             b"-".to_vec(),
@@ -393,15 +398,19 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
             let mut ellipsis = int_attr("ellipsis");
 
             let is_file = to_path(&file).is_some_and(|p| p.is_file());
-            if is_file && 0 <= context {
+            if is_file {
+                let mut template_path = None;
                 if let Some(template) = twig_template(&f) {
                     ellipsis = 0;
-                    if let Some((twig_src, twig_key)) = twig_source(&template, &f, line, context) {
-                        src = twig_src;
-                        src_key = twig_key;
+                    if let Some(twig) = twig_source(&template, &f, line, context) {
+                        template_path = twig.path;
+                        if let Some((twig_src, twig_key)) = twig.source {
+                            src = twig_src;
+                            src_key = twig_key;
+                        }
                     }
                 }
-                if src_key == file {
+                if src_key == file && 0 <= context {
                     let contents = to_path(&file)
                         .and_then(|p| std::fs::read(p).ok())
                         .unwrap_or_default();
@@ -412,9 +421,13 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
                         ellipsis += 1 + i64::try_from(line.to_string().len()).unwrap_or(0);
                     }
                 }
-                src_attr.push_str("&separator= &file=");
-                src_attr.push_str(&String::from_utf8_lossy(&rawurlencode(&file)));
-                let _ = write!(src_attr, "&line={line}");
+                let (separator, link_file, link_line) = match &template_path {
+                    Some(path) if 0 > context => (':', path, php_value::ops::to_int(&src)),
+                    _ => (if 0 > context { ':' } else { ' ' }, &file, line),
+                };
+                let _ = write!(src_attr, "&separator={separator}&file=");
+                src_attr.push_str(&String::from_utf8_lossy(&rawurlencode(link_file)));
+                let _ = write!(src_attr, "&line={link_line}");
             } else {
                 src_attr.push_str("&separator=:");
             }
@@ -464,12 +477,12 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
 
 /// `castError()`.
 pub fn cast_error(a: PhpArray, stub: &Stub, filter: i64) -> PhpArray {
-    filter_exception_array(&stub.class_str(), a, "\0Error\0", filter)
+    filter_exception_array(stub, a, "\0Error\0", filter)
 }
 
 /// `castException()`.
 pub fn cast_exception(a: PhpArray, stub: &Stub, filter: i64) -> PhpArray {
-    filter_exception_array(&stub.class_str(), a, "\0Exception\0", filter)
+    filter_exception_array(stub, a, "\0Exception\0", filter)
 }
 
 /// `castErrorException()`: the severity as its `E_*` constant.
@@ -487,7 +500,7 @@ pub fn cast_error_exception(mut a: PhpArray) -> PhpArray {
 }
 
 /// `filterExceptionArray()`.
-fn filter_exception_array(x_class: &str, mut a: PhpArray, x_prefix: &str, filter: i64) -> PhpArray {
+fn filter_exception_array(stub: &Stub, mut a: PhpArray, x_prefix: &str, filter: i64) -> PhpArray {
     let private = |name: &str| Key::from_bytes(format!("{x_prefix}{name}").as_bytes());
     let protected =
         |name: &str| Key::from_bytes(format!("{}{name}", Caster::PREFIX_PROTECTED).as_bytes());
@@ -501,20 +514,37 @@ fn filter_exception_array(x_class: &str, mut a: PhpArray, x_prefix: &str, filter
     let file = a.get(&protected("file")).filter(|v| !v.is_null()).cloned();
     let line = a.get(&protected("line")).filter(|v| !v.is_null()).cloned();
     if filter & Caster::EXCLUDE_VERBOSE == 0 && !trace.is_empty() {
-        if let (Some(file), Some(line)) = (&file, &line) {
-            trace = trace_unshift(trace, x_class, file, line);
+        if let Some(previous) = a.get(&private("previous")).cloned()
+            && let Value::Object(object) = &previous
+            && object.instance_of("Throwable")
+        {
+            let shared_frames = count_shared_frames(&trace_of(object), &trace);
+            if shared_frames != 0 {
+                a.insert(
+                    private("previous"),
+                    previous_exception_stub::new(previous, shared_frames).to_value(),
+                );
+            }
         }
-        a.insert(
-            virtual_key("trace"),
-            trace_stub::new(
-                trace,
-                TraceOptions {
-                    keep_args: trace_args(),
-                    ..TraceOptions::default()
-                },
-            )
-            .to_value(),
+        if let (Some(file), Some(line)) = (&file, &line) {
+            trace = trace_unshift(trace, &stub.class_str(), file, line);
+        }
+        let shared_frames = StubObject::from_value(&stub.value).and_then(|s| match s.kind() {
+            Kind::PreviousExceptionStub(shared_frames) => Some(*shared_frames),
+            _ => None,
+        });
+        let trace = trace_stub::new(
+            trace,
+            TraceOptions {
+                keep_args: trace_args(),
+                slice_length: shared_frames.map(|n| -n),
+                ..TraceOptions::default()
+            },
         );
+        if let Some(shared_frames) = shared_frames {
+            trace.lock().cut = shared_frames;
+        }
+        a.insert(virtual_key("trace"), trace.to_value());
     }
     if a.get(&private("previous")).is_none_or(|v| !v.is_truthy()) {
         a.remove(&private("previous"));
@@ -541,10 +571,52 @@ fn filter_exception_array(x_class: &str, mut a: PhpArray, x_prefix: &str, filter
     a
 }
 
+/// `$exception->getTrace()`.
+fn trace_of(exception: &php_value::Object) -> PhpArray {
+    if let Some(Value::Array(trace)) = call(exception, "getTrace") {
+        return trace;
+    }
+    let properties = exception.properties();
+    ["\0Exception\0trace", "\0Error\0trace"]
+        .iter()
+        .find_map(
+            |name| match properties.get(&Key::from_bytes(name.as_bytes())) {
+                Some(Value::Array(trace)) => Some(trace.clone()),
+                _ => None,
+            },
+        )
+        .unwrap_or_default()
+}
+
+/// `countSharedFrames()`: the frames at the end of both traces that have
+/// the same file, line, class and function.
+fn count_shared_frames(trace: &PhpArray, parent_trace: &PhpArray) -> i64 {
+    if !trace.is_list() || !parent_trace.is_list() {
+        return 0;
+    }
+    let frames: Vec<&Value> = trace.values().collect();
+    let parent_frames: Vec<&Value> = parent_trace.values().collect();
+    let part = |frame: &Value, name: &str| match frame {
+        Value::Array(frame) => field(frame, name).cloned().unwrap_or(Value::Null),
+        _ => Value::Null,
+    };
+    let shared = frames
+        .iter()
+        .rev()
+        .zip(parent_frames.iter().rev())
+        .take_while(|(frame, parent)| {
+            ["file", "line", "class", "function"]
+                .iter()
+                .all(|name| part(frame, name).identical(&part(parent, name)))
+        })
+        .count();
+    i64::try_from(shared).unwrap_or(i64::MAX)
+}
+
 /// `traceUnshift()`: the place the exception was created at as the first
 /// frame, unless the trace starts there.
 fn trace_unshift(trace: PhpArray, class: &str, file: &Value, line: &Value) -> PhpArray {
-    let starts_there = trace.values().next().is_some_and(|first| {
+    let starts_there = trace.get(&Key::Int(0)).is_some_and(|first| {
         matches!(first, Value::Array(first)
             if field(first, "file").is_some_and(|f| f.identical(file))
                 && field(first, "line").is_some_and(|l| l.identical(line)))
@@ -563,9 +635,18 @@ fn trace_unshift(trace: PhpArray, class: &str, file: &Value, line: &Value) -> Ph
     );
     frame.insert("file", file.clone());
     frame.insert("line", line.clone());
-    let mut frames = vec![Value::Array(frame)];
-    frames.extend(trace.values().cloned());
-    PhpArray::list(frames)
+    // array_unshift(): the integer keys are numbered again, the others stay
+    let mut frames = PhpArray::list([Value::Array(frame)]);
+    let mut next = 1;
+    for (key, value) in trace.iter() {
+        if matches!(key, Key::Int(_)) {
+            frames.insert(Key::Int(next), value.clone());
+            next += 1;
+        } else {
+            frames.insert(key.clone(), value.clone());
+        }
+    }
+    frames
 }
 
 /// `castFlattenException()`: a nested exception's trace as a string is
@@ -599,6 +680,15 @@ fn call(object: &php_value::Object, method: &str) -> Option<Value> {
     object.call_method(method, &[])?.ok()
 }
 
+/// What a frame in a Twig template shows.
+struct TwigSource {
+    /// The template's file, if it exists.
+    path: Option<Vec<u8>>,
+    /// The excerpt (or the template line alone, without source context) and
+    /// its key.
+    source: Option<(Value, Vec<u8>)>,
+}
+
 /// The excerpt of the template's source at the template line of the
 /// frame's PHP line (`getDebugInfo()`), and its key
 /// (`path:line` or `name:line`).
@@ -607,7 +697,7 @@ fn twig_source(
     f: &PhpArray,
     line: i64,
     context: i64,
-) -> Option<(Value, Vec<u8>)> {
+) -> Option<TwigSource> {
     let source = call(template, "getSourceContext");
     let source = source.as_ref().and_then(Value::as_object);
     let template_src = source
@@ -622,8 +712,21 @@ fn twig_source(
         .and_then(|s| call(s, "getPath"))
         .map(|path| crate::string(&path).as_bytes().to_vec())
         .filter(|path| to_path(path).is_some_and(|p| p.is_file()));
+    let mut key = template_path.clone().unwrap_or_else(|| {
+        call(template, "getTemplateName")
+            .map_or_else(Vec::new, |name| crate::string(&name).as_bytes().to_vec())
+    });
+    if 0 > context {
+        return Some(TwigSource {
+            path: template_path,
+            source: Some((Value::Int(template_line), key)),
+        });
+    }
     if template_src.is_empty() {
-        return None;
+        return Some(TwigSource {
+            path: template_path,
+            source: None,
+        });
     }
     let src = extract_source(
         &template_src,
@@ -633,12 +736,11 @@ fn twig_source(
         template_path.as_deref(),
         f,
     );
-    let mut key = template_path.unwrap_or_else(|| {
-        call(template, "getTemplateName")
-            .map_or_else(Vec::new, |name| crate::string(&name).as_bytes().to_vec())
-    });
     key.extend(format!(":{template_line}").into_bytes());
-    Some((src.to_value(), key))
+    Some(TwigSource {
+        path: template_path,
+        source: Some((src.to_value(), key)),
+    })
 }
 
 /// The file and line of `eval()`'d code or of a runtime-created function:

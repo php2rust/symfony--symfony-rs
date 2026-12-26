@@ -1,5 +1,5 @@
 //! GlobTest.php at symfony/finder
-//! 2f4c0f26106520d82e1b71759d2fb8d32d8b7a43. Names and assertions are
+//! 56d63a0e663c8369e06d3a53db022426afc9246a. Names and assertions are
 //! PHPUnit's; `preg_match` is pcre.rs.
 //!
 //! Upstream: symfony/finder Tests/GlobTest.php
@@ -223,5 +223,41 @@ fn testGlobToRegexCurliesInsideBrackets() -> TestResult {
     assert_eq!(1, preg_match(&to_regex("[{}]"), "}")?);
     assert_eq!(0, preg_match(&to_regex("[{}]"), "(")?);
     assert_eq!(1, preg_match(&to_regex("[{-}]"), "|")?);
+    Ok(())
+}
+
+#[test]
+fn testGlobToRegexNegatedBracketExpressions() -> TestResult {
+    for glob in ["[!a].php", "[^a].php"] {
+        let regex = to_regex(glob);
+        for (expected, subject) in [(1, "b.php"), (1, "!.php"), (1, "^.php"), (0, "a.php")] {
+            assert_eq!(expected, preg_match(&regex, subject)?, "{glob} {subject}");
+        }
+    }
+
+    let regex = to_regex("a[!b]c");
+    assert_eq!(1, preg_match(&regex, "a-c")?);
+    assert_eq!(0, preg_match(&regex, "abc")?);
+    assert_eq!(0, preg_match(&regex, "a/c")?);
+    let regex = to_regex_with("a[!b]c", true, false, Some(b'#'));
+    assert_eq!(1, preg_match(&regex, "a/c")?);
+
+    let regex = to_regex("[!]a-]");
+    for (expected, subject) in [(1, "b"), (0, "]"), (0, "a"), (0, "-")] {
+        assert_eq!(expected, preg_match(&regex, subject)?, "{subject}");
+    }
+
+    assert_eq!(1, preg_match(&to_regex("[!]"), "[!]")?);
+    assert_eq!(0, preg_match(&to_regex("[!]"), "!")?);
+    assert_eq!(0, preg_match(&to_regex("[^]"), "^")?);
+    assert_eq!(1, preg_match(&to_regex(r"[\!a]"), "!")?);
+    assert_eq!(
+        r"/^(?!\/)[^a-c]$/",
+        to_regex_with("[!a-c]", false, true, Some(b'/'))
+    );
+    assert_eq!(
+        r"#^[^\^]$#",
+        to_regex_with("[^^]", false, false, Some(b'#'))
+    );
     Ok(())
 }

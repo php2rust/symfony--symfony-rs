@@ -506,6 +506,14 @@ impl Path {
     ///
     /// A `RuntimeException` for a `~` path without a home directory.
     pub fn is_base_path_in(base_path: &[u8], of_path: &[u8], env: &Env) -> Result<bool, Error> {
+        if base_path.is_empty() {
+            symfony_deprecation_contracts::trigger_deprecation(
+                b"symfony/filesystem",
+                b"8.2",
+                b"Passing an empty string as the base path to \"Symfony\\Component\\Filesystem\\Path::isBasePath()\" is deprecated, pass \"/\" instead.",
+            );
+        }
+
         let base_path = Self::canonicalize_in(base_path, env)?;
         let mut of_path = Self::canonicalize_in(of_path, env)?;
         of_path.push(b'/');

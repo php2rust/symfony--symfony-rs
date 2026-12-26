@@ -8,9 +8,9 @@
 //! [`Node::children`] give upstream's two arrays back, in upstream's
 //! order, for `__toString()` and for the depth check.
 //!
-//! `GetAttrNode` changes two of its attributes while it evaluates
-//! (`is_null_coalesce`, `is_short_circuited`); they are atomic flags, so
-//! evaluation takes `&self` and a parsed expression can be shared.
+//! `NullCoalesceNode` changes an attribute of a `GetAttrNode`
+//! (`is_null_coalesce`); it is an atomic flag, so evaluation takes
+//! `&self` and a parsed expression can be shared.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -46,7 +46,7 @@ pub use self::unary_node::UnaryNode;
 use crate::compiler::Compiler;
 use crate::expression_function::Functions;
 use crate::php;
-use crate::syntax_error::{Class, Error};
+use crate::syntax_error::Error;
 
 /// A node of the AST.
 #[derive(Debug, Clone, PartialEq)]
@@ -170,10 +170,6 @@ impl Node {
             Self::GetAttr(g) => vec![
                 ("type", Value::Int(g.kind.value())),
                 ("is_null_coalesce", Value::Bool(g.is_null_coalesce.get())),
-                (
-                    "is_short_circuited",
-                    Value::Bool(g.is_short_circuited.get()),
-                ),
                 ("is_null_safe", Value::Bool(g.is_null_safe)),
             ],
         }
@@ -269,8 +265,8 @@ impl Node {
 
     pub(crate) fn dump_into(&self, out: &mut Vec<u8>) -> Result<(), Error> {
         match self {
-            Self::Node(_) => Err(Error::new(
-                Class::BadMethodCallException,
+            Self::Node(_) => Err(Error::component(
+                crate::Exception::BadMethodCallException,
                 format!(
                     "Dumping a \"{}\" instance is not supported yet.",
                     self.class()

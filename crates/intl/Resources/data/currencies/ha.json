@@ -1,668 +1,338 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Dirham na Haɗaɗɗiyar Daular Larabawa"
-  ],
-  "AFN": [
-   "AFN",
-   "Afghani na ƙasar Afghanistan"
-  ],
-  "ALL": [
-   "ALL",
-   "Lek na Albania"
-  ],
-  "AMD": [
-   "AMD",
-   "Dram na Armeniya"
-  ],
-  "ANG": [
-   "ANG",
-   "Antillean Guilder na ƙasar Netherlands"
-  ],
-  "AOA": [
-   "AOA",
-   "Kwanza na Angola"
-  ],
-  "ARS": [
-   "ARS",
-   "Peso na ƙasar Argentina"
-  ],
-  "AUD": [
-   "A$",
-   "Dalar Ostareliya"
-  ],
-  "AWG": [
-   "AWG",
-   "Florin na yankin Aruba"
-  ],
-  "AZN": [
-   "AZN",
-   "Manat na Azebaijan"
-  ],
-  "BAM": [
-   "BAM",
-   "Kuɗaɗen Bosnia da Herzegovina"
-  ],
-  "BBD": [
-   "BBD",
-   "Dalar ƙasar Barbados"
-  ],
-  "BDT": [
-   "BDT",
-   "Taka na ƙasar Bangladesh"
-  ],
-  "BGN": [
-   "BGN",
-   "Lev na Bulgeria"
-  ],
-  "BHD": [
-   "BHD",
-   "Zinaren Bahrain"
-  ],
-  "BIF": [
-   "BIF",
-   "Franc na Burundi"
-  ],
-  "BMD": [
-   "BMD",
-   "Dalar ƙasar Bermuda"
-  ],
-  "BND": [
-   "BND",
-   "Dalar Brunei"
-  ],
-  "BOB": [
-   "BOB",
-   "Boloviano na ƙasar Bolivia"
-  ],
-  "BRL": [
-   "R$",
-   "Ril Kudin Birazil"
-  ],
-  "BSD": [
-   "BSD",
-   "Dalar ƙasar Bahamas"
-  ],
-  "BTN": [
-   "BTN",
-   "Ngultrum na ƙasar Bhutan"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula na Batsuwana"
-  ],
-  "BYN": [
-   "BYN",
-   "Ruble na Belarus"
-  ],
-  "BZD": [
-   "BZD",
-   "Dalar ƙasar Belize"
-  ],
-  "CAD": [
-   "CA$",
-   "Dalar Kanada"
-  ],
-  "CDF": [
-   "CDF",
-   "Franc na Kongo"
-  ],
-  "CHF": [
-   "CHF",
-   "Franc na Suwizilan"
-  ],
-  "CLP": [
-   "CLP",
-   "Peso na ƙasar Chile"
-  ],
-  "CNH": [
-   "CNH",
-   "Yuwan na ƙasar Sin (na wajen ƙasa)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yuwan na ƙasar Sin"
-  ],
-  "COP": [
-   "COP",
-   "Peso na ƙasar Columbia"
-  ],
-  "CRC": [
-   "CRC",
-   "Colón na ƙasar Costa Rica"
-  ],
-  "CUC": [
-   "CUC",
-   "Peso mai fuska biyu na ƙasar Kuba"
-  ],
-  "CUP": [
-   "CUP",
-   "Peso na ƙasar Kuba"
-  ],
-  "CVE": [
-   "CVE",
-   "Escudo na Cape Verde"
-  ],
-  "CZK": [
-   "CZK",
-   "Koruna na Czech"
-  ],
-  "DJF": [
-   "DJF",
-   "Franc na Djibouti"
-  ],
-  "DKK": [
-   "DKK",
-   "Krone na ƙasar Denmark"
-  ],
-  "DOP": [
-   "DOP",
-   "Peso na jamhuriyar Dominica"
-  ],
-  "DZD": [
-   "DZD",
-   "Dinarin Aljeriya"
-  ],
-  "EGP": [
-   "EGP",
-   "Fam na Masar"
-  ],
-  "ERN": [
-   "ERN",
-   "Kuɗin Eritireya"
-  ],
-  "ETB": [
-   "ETB",
-   "Birr na Habasha"
-  ],
-  "EUR": [
-   "€",
-   "Yuro"
-  ],
-  "FJD": [
-   "FJD",
-   "Dalar Fiji"
-  ],
-  "FKP": [
-   "FKP",
-   "Fam na ƙasar Tsibirai na Falkland"
-  ],
-  "GBP": [
-   "£",
-   "Fam na Ingila"
-  ],
-  "GEL": [
-   "GEL",
-   "Lari na Georgia"
-  ],
-  "GHC": [
-   "GHC",
-   "Cedi"
-  ],
-  "GHS": [
-   "GHS",
-   "Sidi na Ghana"
-  ],
-  "GIP": [
-   "GIP",
-   "Fam na Gibraltar"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasi na Gambiya"
-  ],
-  "GNF": [
-   "GNF",
-   "Franc na Guinea"
-  ],
-  "GNS": [
-   "GNS",
-   "Kuɗin Gini"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Quetzal na ƙasar Guatemala"
-  ],
-  "GYD": [
-   "GYD",
-   "Dalar Guyana"
-  ],
-  "HKD": [
-   "HK$",
-   "Dalar Hong Kong"
-  ],
-  "HNL": [
-   "HNL",
-   "Lempira na ƙasar Honduras"
-  ],
-  "HRK": [
-   "HRK",
-   "Kuna na Croatia"
-  ],
-  "HTG": [
-   "HTG",
-   "Gourde na ƙasar Haiti"
-  ],
-  "HUF": [
-   "HUF",
-   "Forint na Hungary"
-  ],
-  "IDR": [
-   "IDR",
-   "Rupiah na ƙasar Indonesia"
-  ],
-  "ILS": [
-   "₪",
-   "Sabon shekel na Israʼila"
-  ],
-  "INR": [
-   "₹",
-   "Rupee na ƙasar Indiya"
-  ],
-  "IQD": [
-   "IQD",
-   "Dinarin Iraqi"
-  ],
-  "IRR": [
-   "IRR",
-   "Riyal na ƙasar Iran"
-  ],
-  "ISK": [
-   "ISK",
-   "Króna na ƙasar Iceland"
-  ],
-  "JMD": [
-   "JMD",
-   "Dalar Jamaica"
-  ],
-  "JOD": [
-   "JOD",
-   "Dinarin Jordan"
-  ],
-  "JPY": [
-   "¥",
-   "Yen na ƙasar Japan"
-  ],
-  "KES": [
-   "KES",
-   "Sulen Kenya"
-  ],
-  "KGS": [
-   "KGS",
-   "Som na ƙasar Kyrgystani"
-  ],
-  "KHR": [
-   "KHR",
-   "Riel na ƙasar Cambodia"
-  ],
-  "KMF": [
-   "KMF",
-   "Franc na Kwamoras"
-  ],
-  "KPW": [
-   "KPW",
-   "Won na ƙasar Koriya ta Arewa"
-  ],
-  "KRW": [
-   "₩",
-   "Won na Koriya ta Kudu"
-  ],
-  "KWD": [
-   "KWD",
-   "Dinarin Kuwaiti"
-  ],
-  "KYD": [
-   "KYD",
-   "Dalar ƙasar Tsibirai na Cayman"
-  ],
-  "KZT": [
-   "KZT",
-   "Tenge na ƙasar Kazkhstan"
-  ],
-  "LAK": [
-   "LAK",
-   "Kip na ƙasar Laos"
-  ],
-  "LBP": [
-   "LBP",
-   "Fam na Lebanon"
-  ],
-  "LKR": [
-   "LKR",
-   "Rupee na ƙasar Sri Lanka"
-  ],
-  "LRD": [
-   "LRD",
-   "Dalar Laberiya"
-  ],
-  "LSL": [
-   "LSL",
-   "Loti na Lesoto"
-  ],
-  "LYD": [
-   "LYD",
-   "Dinarin Libya"
-  ],
-  "MAD": [
-   "MAD",
-   "Dirhamin Moroko"
-  ],
-  "MDL": [
-   "MDL",
-   "Leu na Moldova"
-  ],
-  "MGA": [
-   "MGA",
-   "Ariary na Malagasy"
-  ],
-  "MKD": [
-   "MKD",
-   "Dinarin Macedonia"
-  ],
-  "MMK": [
-   "MMK",
-   "Kyat na ƙasar Myanmar"
-  ],
-  "MNT": [
-   "MNT",
-   "Tugrik na Mongolia"
-  ],
-  "MOP": [
-   "MOP",
-   "Pataca na ƙasar Macao"
-  ],
-  "MRO": [
-   "MRO",
-   "Kuɗin Moritaniya (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Ouguiya na Moritaniya"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupee na Moritus"
-  ],
-  "MVR": [
-   "MVR",
-   "Rufiyaa na ƙasar Maldives"
-  ],
-  "MWK": [
-   "MWK",
-   "Kwacha na Malawi"
-  ],
-  "MXN": [
-   "MX$",
-   "Peso na ƙasar Mekziko"
-  ],
-  "MYR": [
-   "MYR",
-   "Ringgit na ƙasar Malaysia"
-  ],
-  "MZM": [
-   "MZM",
-   "Kuɗin Mozambik"
-  ],
-  "MZN": [
-   "MZN",
-   "Metical na ƙasar Mozambique"
-  ],
-  "NAD": [
-   "NAD",
-   "Dalar Namibiya"
-  ],
-  "NGN": [
-   "₦",
-   "Nairar Najeriya"
-  ],
-  "NIO": [
-   "NIO",
-   "Córdoba na ƙasar Nicaragua"
-  ],
-  "NOK": [
-   "NOK",
-   "Krone na ƙasar Norway"
-  ],
-  "NPR": [
-   "NPR",
-   "Rupee na Nepal"
-  ],
-  "NZD": [
-   "NZ$",
-   "Dalar New Zealand"
-  ],
-  "OMR": [
-   "OMR",
-   "Riyal ɗin Oman"
-  ],
-  "PAB": [
-   "PAB",
-   "Balboa na ƙasar Panama"
-  ],
-  "PEN": [
-   "PEN",
-   "Sol na ƙasar Peru"
-  ],
-  "PGK": [
-   "PGK",
-   "Kina na ƙasar Papua New Guinea"
-  ],
-  "PHP": [
-   "₱",
-   "Peso na ƙasar Philippine"
-  ],
-  "PKR": [
-   "PKR",
-   "Rupee na ƙasar Pakistan"
-  ],
-  "PLN": [
-   "PLN",
-   "Zloty na Polan"
-  ],
-  "PYG": [
-   "PYG",
-   "Guarani na ƙasar Paraguay"
-  ],
-  "QAR": [
-   "QAR",
-   "Riyal ɗin Qatar"
-  ],
-  "RON": [
-   "RON",
-   "Leu na Romania"
-  ],
-  "RSD": [
-   "RSD",
-   "Dinarin Serbia"
-  ],
-  "RUB": [
-   "RUB",
-   "Ruble na ƙasar Rasha"
-  ],
-  "RWF": [
-   "RWF",
-   "Franc na Ruwanda"
-  ],
-  "SAR": [
-   "SAR",
-   "Riyal ɗin Saudiyya"
-  ],
-  "SBD": [
-   "SBD",
-   "Dalar Tsibiran Solomon"
-  ],
-  "SCR": [
-   "SCR",
-   "Rupee na Seychellois"
-  ],
-  "SDG": [
-   "SDG",
-   "Fam na Sudan"
-  ],
-  "SEK": [
-   "SEK",
-   "Krona na ƙasar Sweden"
-  ],
-  "SGD": [
-   "SGD",
-   "Dalar Singapore"
-  ],
-  "SHP": [
-   "SHP",
-   "Fam na San Helena"
-  ],
-  "SLE": [
-   "SLE",
-   "Leone na Saliyo"
-  ],
-  "SLL": [
-   "SLL",
-   "Leone na Saliyo (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Sulen Somaliya"
-  ],
-  "SRD": [
-   "SRD",
-   "Dalar ƙasar Suriname"
-  ],
-  "SSP": [
-   "SSP",
-   "Fam na Kudancin Sudan"
-  ],
-  "STD": [
-   "STD",
-   "Kuɗin Sawo Tome da Paransip (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobra na Sawo Tome"
-  ],
-  "SYP": [
-   "SYP",
-   "Fam ɗin Siriya"
-  ],
-  "SZL": [
-   "SZL",
-   "Emalangeni na Swazi"
-  ],
-  "THB": [
-   "THB",
-   "Baht na ƙasar Thailand"
-  ],
-  "TJS": [
-   "TJS",
-   "Somoni na ƙasar Tajikistan"
-  ],
-  "TMT": [
-   "TMT",
-   "Manat na ƙasar Turkmenistan"
-  ],
-  "TND": [
-   "TND",
-   "Dinarin Tunusiya"
-  ],
-  "TOP": [
-   "TOP",
-   "Paʻanga na ƙasar Tonga"
-  ],
-  "TRY": [
-   "TRY",
-   "Lira na Turkiyya"
-  ],
-  "TTD": [
-   "TTD",
-   "Dalar ƙasar Trinidad da Tobago"
-  ],
-  "TWD": [
-   "NT$",
-   "Sabuwar Dalar Taiwan"
-  ],
-  "TZS": [
-   "TZS",
-   "Sulen Tanzaniya"
-  ],
-  "UAH": [
-   "UAH",
-   "Hryvnia na Ukrain"
-  ],
-  "UGX": [
-   "UGX",
-   "Sulen Yuganda"
-  ],
-  "USD": [
-   "$",
-   "Dalar Amurka"
-  ],
-  "UYU": [
-   "UYU",
-   "Peso na ƙasar Uruguay"
-  ],
-  "UZS": [
-   "UZS",
-   "Som na ƙasar Uzbekistan"
-  ],
-  "VES": [
-   "VES",
-   "Bolívar na ƙasar Venezuela"
-  ],
-  "VND": [
-   "₫",
-   "Dong na ƙasar Vietnam"
-  ],
-  "VUV": [
-   "VUV",
-   "Vatu da ƙasar Vanuatu"
-  ],
-  "WST": [
-   "WST",
-   "Tala na ƙasar Samoa"
-  ],
-  "XAF": [
-   "FCFA",
-   "Kuɗin Sefa na Afirka Ta Tsakiya"
-  ],
-  "XCD": [
-   "EC$",
-   "Dalar Gabashin Karebiyan"
-  ],
-  "XCG": [
-   "Cg.",
-   "Guilder na Caribbean"
-  ],
-  "XOF": [
-   "F CFA",
-   "Kuɗin Sefa na Afirka Ta Yamma"
-  ],
-  "XPF": [
-   "CFPF",
-   "Kuɗin CFP franc"
-  ],
-  "YER": [
-   "YER",
-   "Riyal ɗin Yemen"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rand na Afirka ta Kudu"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Kuɗin Zambiya (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kwacha na Zambiya"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Dalar zimbabuwe"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zinaren Zimbabwe"
-  ]
+  "1": "Dirham na Haɗaɗɗiyar Daular Larabawa",
+  "3": "Afghani na ƙasar Afghanistan",
+  "5": "Lek na Albania",
+  "6": "Dram na Armeniya",
+  "7": "Antillean Guilder na ƙasar Netherlands",
+  "8": "Kwanza na Angola",
+  "16": "Peso na ƙasar Argentina",
+  "18": "Dalar Ostareliya",
+  "19": "Florin na yankin Aruba",
+  "21": "Manat na Azebaijan",
+  "23": "Kuɗaɗen Bosnia da Herzegovina",
+  "25": "Dalar ƙasar Barbados",
+  "26": "Taka na ƙasar Bangladesh",
+  "32": "Lev na Bulgeria",
+  "34": "Zinaren Bahrain",
+  "35": "Franc na Burundi",
+  "36": "Dalar ƙasar Bermuda",
+  "37": "Dalar Brunei",
+  "38": "Boloviano na ƙasar Bolivia",
+  "45": "Ril Kudin Birazil",
+  "49": "Dalar ƙasar Bahamas",
+  "50": "Ngultrum na ƙasar Bhutan",
+  "52": "Pula na Batsuwana",
+  "54": "Ruble na Belarus",
+  "56": "Dalar ƙasar Belize",
+  "57": "Dalar Kanada",
+  "58": "Franc na Kongo",
+  "60": "Franc na Suwizilan",
+  "64": "Peso na ƙasar Chile",
+  "65": "Yuwan na ƙasar Sin (na wajen ƙasa)",
+  "66": "Yuwan na ƙasar Sin",
+  "67": "Peso na ƙasar Columbia",
+  "69": "Colón na ƙasar Costa Rica",
+  "72": "Peso mai fuska biyu na ƙasar Kuba",
+  "73": "Peso na ƙasar Kuba",
+  "74": "Escudo na Cape Verde",
+  "76": "Koruna na Czech",
+  "79": "Franc na Djibouti",
+  "80": "Krone na ƙasar Denmark",
+  "81": "Peso na jamhuriyar Dominica",
+  "82": "Dinarin Aljeriya",
+  "86": "Fam na Masar",
+  "87": "Kuɗin Eritireya",
+  "91": "Birr na Habasha",
+  "92": "Yuro",
+  "94": "Dalar Fiji",
+  "95": "Fam na ƙasar Tsibirai na Falkland",
+  "97": "Fam na Ingila",
+  "99": "Lari na Georgia",
+  "100": "Cedi",
+  "101": "Sidi na Ghana",
+  "102": "Fam na Gibraltar",
+  "103": "Dalasi na Gambiya",
+  "104": "Franc na Guinea",
+  "105": "Kuɗin Gini",
+  "108": "Quetzal na ƙasar Guatemala",
+  "111": "Dalar Guyana",
+  "112": "Dalar Hong Kong",
+  "113": "Lempira na ƙasar Honduras",
+  "115": "Kuna na Croatia",
+  "116": "Gourde na ƙasar Haiti",
+  "117": "Forint na Hungary",
+  "118": "Rupiah na ƙasar Indonesia",
+  "122": "Sabon shekel na Israʼila",
+  "123": "Rupee na ƙasar Indiya",
+  "124": "Dinarin Iraqi",
+  "125": "Riyal na ƙasar Iran",
+  "127": "Króna na ƙasar Iceland",
+  "129": "Dalar Jamaica",
+  "130": "Dinarin Jordan",
+  "131": "Yen na ƙasar Japan",
+  "132": "Sulen Kenya",
+  "133": "Som na ƙasar Kyrgystani",
+  "134": "Riel na ƙasar Cambodia",
+  "135": "Franc na Kwamoras",
+  "136": "Won na ƙasar Koriya ta Arewa",
+  "139": "Won na Koriya ta Kudu",
+  "140": "Dinarin Kuwaiti",
+  "141": "Dalar ƙasar Tsibirai na Cayman",
+  "142": "Tenge na ƙasar Kazkhstan",
+  "143": "Kip na ƙasar Laos",
+  "144": "Fam na Lebanon",
+  "145": "Rupee na ƙasar Sri Lanka",
+  "146": "Dalar Laberiya",
+  "147": "Loti na Lesoto",
+  "155": "Dinarin Libya",
+  "156": "Dirhamin Moroko",
+  "160": "Leu na Moldova",
+  "161": "Ariary na Malagasy",
+  "163": "Dinarin Macedonia",
+  "166": "Kyat na ƙasar Myanmar",
+  "167": "Tugrik na Mongolia",
+  "168": "Pataca na ƙasar Macao",
+  "169": "Kuɗin Moritaniya (1973–2017)",
+  "170": "Ouguiya na Moritaniya",
+  "173": "Rupee na Moritus",
+  "175": "Rufiyaa na ƙasar Maldives",
+  "176": "Kwacha na Malawi",
+  "177": "Peso na ƙasar Mekziko",
+  "180": "Ringgit na ƙasar Malaysia",
+  "182": "Kuɗin Mozambik",
+  "183": "Metical na ƙasar Mozambique",
+  "184": "Dalar Namibiya",
+  "185": "Nairar Najeriya",
+  "187": "Córdoba na ƙasar Nicaragua",
+  "189": "Krone na ƙasar Norway",
+  "190": "Rupee na Nepal",
+  "191": "Dalar New Zealand",
+  "192": "Riyal ɗin Oman",
+  "193": "Balboa na ƙasar Panama",
+  "195": "Sol na ƙasar Peru",
+  "197": "Kina na ƙasar Papua New Guinea",
+  "198": "Peso na ƙasar Philippine",
+  "199": "Rupee na ƙasar Pakistan",
+  "200": "Zloty na Polan",
+  "203": "Guarani na ƙasar Paraguay",
+  "204": "Riyal ɗin Qatar",
+  "207": "Leu na Romania",
+  "208": "Dinarin Serbia",
+  "209": "Ruble na ƙasar Rasha",
+  "211": "Franc na Ruwanda",
+  "212": "Riyal ɗin Saudiyya",
+  "213": "Dalar Tsibiran Solomon",
+  "214": "Rupee na Seychellois",
+  "216": "Fam na Sudan",
+  "218": "Krona na ƙasar Sweden",
+  "219": "Dalar Singapore",
+  "220": "Fam na San Helena",
+  "223": "Leone na Saliyo",
+  "224": "Leone na Saliyo (1964—2022)",
+  "225": "Sulen Somaliya",
+  "226": "Dalar ƙasar Suriname",
+  "228": "Fam na Kudancin Sudan",
+  "229": "Kuɗin Sawo Tome da Paransip (1977–2017)",
+  "230": "Dobra na Sawo Tome",
+  "233": "Fam ɗin Siriya",
+  "234": "Emalangeni na Swazi",
+  "235": "Baht na ƙasar Thailand",
+  "237": "Somoni na ƙasar Tajikistan",
+  "239": "Manat na ƙasar Turkmenistan",
+  "240": "Dinarin Tunusiya",
+  "241": "Paʻanga na ƙasar Tonga",
+  "244": "Lira na Turkiyya",
+  "245": "Dalar ƙasar Trinidad da Tobago",
+  "246": "Sabuwar Dalar Taiwan",
+  "247": "Sulen Tanzaniya",
+  "248": "Hryvnia na Ukrain",
+  "251": "Sulen Yuganda",
+  "252": "Dalar Amurka",
+  "257": "Peso na ƙasar Uruguay",
+  "259": "Som na ƙasar Uzbekistan",
+  "263": "Bolívar na ƙasar Venezuela",
+  "264": "Dong na ƙasar Vietnam",
+  "266": "Vatu da ƙasar Vanuatu",
+  "267": "Tala na ƙasar Samoa",
+  "268": "Kuɗin Sefa na Afirka Ta Tsakiya",
+  "269": "Dalar Gabashin Karebiyan",
+  "270": "Guilder na Caribbean",
+  "274": "Kuɗin Sefa na Afirka Ta Yamma",
+  "275": "Kuɗin CFP franc",
+  "278": "Riyal ɗin Yemen",
+  "284": "Rand na Afirka ta Kudu",
+  "285": "Kuɗin Zambiya (1968–2012)",
+  "286": "Kwacha na Zambiya",
+  "289": "Dalar zimbabuwe",
+  "290": "Zinaren Zimbabwe"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "₦",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": "",
+  "290": ""
  }
 }

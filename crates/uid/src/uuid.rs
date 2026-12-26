@@ -244,7 +244,7 @@ impl Uuid {
         match (class, uuid) {
             (UuidClass::Nil, _) => Ok(simple(NIL.to_owned())),
             (UuidClass::Max, _) => Ok(simple(MAX.to_owned())),
-            (UuidClass::V1, None) => Ok(simple(generator::uuid_create_time().to_ascii_lowercase())),
+            (UuidClass::V1, None) => Ok(simple(generator::v1(None, None)?)),
             (UuidClass::V4, None) => Ok(simple(generator::v4())),
             (UuidClass::V6, None) => Ok(simple(generator::v6(None, None)?)),
             (UuidClass::V7, None) => Ok(simple(generator::v7(None)?)),
@@ -381,7 +381,7 @@ impl Uuid {
         Self {
             class: UuidClass::V1,
             subclass: None,
-            uid: generator::uuid_create_time().to_ascii_lowercase(),
+            uid: generator::v1(None, None).unwrap_or_else(|_| NIL.to_owned()),
         }
     }
 
@@ -472,6 +472,34 @@ impl Uuid {
         generator::v7(time)
     }
 
+    /// `UuidV6::createBoundaries($time)`: the lowest and highest UUIDs of a
+    /// clock tick of 100 nanoseconds (now for `None`), for range comparisons.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for a date before 1582-10-15.
+    pub fn create_v6_boundaries(time: Option<&DateTimeImmutable>) -> Result<[Self; 2]> {
+        let [min, max] = generator::v6_boundaries(time)?;
+        Ok([
+            Self::new_of(UuidClass::V6, Some(&min))?,
+            Self::new_of(UuidClass::V6, Some(&max))?,
+        ])
+    }
+
+    /// `UuidV7::createBoundaries($time)`: the lowest and highest UUIDs of a
+    /// millisecond (now for `None`), for range comparisons.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` ("The timestamp must be positive.").
+    pub fn create_v7_boundaries(time: Option<&DateTimeImmutable>) -> Result<[Self; 2]> {
+        let [min, max] = generator::v7_boundaries(time)?;
+        Ok([
+            Self::new_of(UuidClass::V7, Some(&min))?,
+            Self::new_of(UuidClass::V7, Some(&max))?,
+        ])
+    }
+
     /// `Uuid::isValid($uuid, $format)`.
     pub fn is_valid(uuid: &[u8], format: i64) -> bool {
         Self::is_valid_as(Static::Class(UuidClass::Uuid), uuid, format)
@@ -525,6 +553,8 @@ impl Uuid {
             || is("JsonSerializable")
             || is("Stringable")
             || (self.class.is_time_based() && is("Symfony\\Component\\Uid\\TimeBasedUidInterface"))
+            || (matches!(self.class, UuidClass::V6 | UuidClass::V7)
+                && is("Symfony\\Component\\Uid\\TimeOrderedUidInterface"))
     }
 
     /// `getDateTime()` of a `UuidV1`, `UuidV6` or `UuidV7`; `None` for

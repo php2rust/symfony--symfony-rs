@@ -1,8 +1,8 @@
 {
  "Names": {
-  "UGX": [
-   "USh",
-   "Shilingi ya Uganda"
-  ]
+  "251": "Shilingi ya Uganda"
+ },
+ "Symbols": {
+  "251": "USh"
  }
 }

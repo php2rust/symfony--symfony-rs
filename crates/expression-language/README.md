@@ -1,7 +1,7 @@
 # Symfony ExpressionLanguage
 
-Private workspace crate: a port of `symfony/expression-language` v8.1.15
-(`30652032`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/expression-language` v8.2.2
+(`0c8950e4`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. No PHP source code is used: the PHP operators
 and built-ins in `src/php.rs` are written from PHP's documented and
 recorded behaviour, on `php-value` and `php-pcre`. Unofficial, not
@@ -27,9 +27,10 @@ assert_eq!(language.compile("price * 2", &names).unwrap(), "($price * 2)");
 | Precedence and associativity, unary and binary operators, ternaries, `?:`, `??`, `?.`, arrays and hashes, attribute and method access, names and functions with the `IGNORE_UNKNOWN_*` flags, "Did you mean" proposals, nesting depth limit, `lint()` | `Parser.php`, `SyntaxError.php` | ParserTest (13); 359 recorded expressions (parse tree) |
 | Node trees: `__toString()`, `dump()`, `compile()` to PHP source byte for byte (upstream's `matches` closure included), `evaluate()` | `Node/*.php`, `Compiler.php` | The 11 node test classes; 359 expressions (dump, compiled source, result); 91 compiled sources that upstream's tests `eval()` |
 | PHP 8.4 semantics of every operator: arithmetic and its `TypeError`s, `**`, `%`, bitwise operators on ints and strings, comparisons (`zend_compare`: numeric strings, objects, enum cases, NAN), `==` / `===`, `in`, `contains`, `starts with`, `ends with`, `~`, `..` (`range()`), `matches` (`preg_match()`) | `Node/BinaryNode.php`, `Node/UnaryNode.php` | BinaryNodeTest; 69,024 binary and 240 unary operations on 48 operands, 576 ranges, 450 `matches` calls recorded from PHP 8.4.27 |
-| Functions: `register()`, `addFunction()`, providers, `ExpressionFunction::fromPhp()` with its messages, built-in `constant()`, `min()`, `max()` and `enum()`; no registration after the parser exists | `ExpressionFunction.php`, `ExpressionFunctionProviderInterface.php`, `ExpressionLanguage.php` | ExpressionFunctionTest (2), ExpressionLanguageTest (47) |
+| Functions: `register()`, `addFunction()`, providers, `ExpressionFunction::fromPhp()` with its messages, built-in `constant()`, `min()`, `max()`, `count()` and `enum()` (the built-in `constant()` and `enum()` are deprecated); no registration after the parser exists | `ExpressionFunction.php`, `ExpressionFunctionProviderInterface.php`, `ExpressionLanguage.php` | ExpressionFunctionTest (2), ExpressionLanguageTest (54) |
+| `ConstantFunctionProvider`: `constant()` and `enum()` for a list of allowed constants, evaluated and compiled | `ConstantFunctionProvider.php` | ConstantFunctionProviderTest (8); 27 calls and 8 expressions recorded from PHP 8.4.27 (tests/data/constants.json) |
 | `SerializedParsedExpression`: `getNodes()` rebuilds the nodes from PHP's `serialize()` form; PHP's return type `TypeError` for other forms | `SerializedParsedExpression.php` | 28 node trees and 5 other forms recorded from PHP 8.4 (tests/data/serialized.json) |
-| The parse cache: the PSR-6 key (`asort()` of the names, `rawurlencode()`, flags), one parse per key, parsed expressions passed through | `ExpressionLanguage.php`, `Expression.php`, `ParsedExpression.php` | testCachedParse, testCachingWithDifferentNamesOrder |
+| The parse cache: the PSR-6 key (`asort()` of the names, `rawurlencode()`, flags), one parse per key, the last 1024 parsed expressions kept in memory, parsed expressions passed through | `ExpressionLanguage.php`, `Expression.php`, `ParsedExpression.php` | testCachedParse, testKeepsTheLastUsedParsedExpressionsInMemory, testCachingWithDifferentNamesOrder |
 
 Vectors: `scripts/record.sh expression-language` runs
 `oracle/recorders/expression_language.php` on PHP 8.4.27 and writes
@@ -41,6 +42,14 @@ Parity: 119 of 124 upstream tests ported. The 5 `testSerialization`
 tests are `n/a`: they test PHP's `serialize()` of objects.
 
 ## Differences
+
+- `CompiledExpressionLanguage` is not ported yet. It writes the compiled
+  expressions to a PHP file and runs that file; Rust cannot run it. The
+  parser gives the variables of an expression
+  (`Parser::parse_with_variables()`), and `compile()` gives its PHP source.
+- `ConstantFunctionProvider::new()` takes the constants registry too. It
+  knows as class names the enums of the registry, the interfaces of PHP's
+  core, and the classes with a defined `X::class` constant.
 
 - PHP's warnings ("A non-numeric value", "Undefined array key",
   "Attempt to read property") are not reported. The result is the value
@@ -75,9 +84,9 @@ tests are `n/a`: they test PHP's `serialize()` of objects.
 ## Rust shape
 
 - The node classes are one closed `Node` enum. `GetAttrNode` keeps its
-  two mutable flags in atomics, so `evaluate()` takes `&self`.
-- Exceptions are one `Error` with a `Class` (`SyntaxError`,
-  `RuntimeException`, `TypeError`, ...) and the message bytes;
+  mutable flag in an atomic, so `evaluate()` takes `&self`.
+- Exceptions are one `Error` with a `Class` (`SyntaxError`, an
+  `Exception` of the component, `TypeError`, ...) and the message bytes;
   `Class::is_a()` follows PHP's class hierarchy.
 - The PSR-6 pool is the `CacheItemPool` trait. The default `ArrayCache`
   returns copies, as `ArrayAdapter` stores serialized values.

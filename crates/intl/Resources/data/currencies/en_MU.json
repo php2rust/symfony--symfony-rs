@@ -1,8 +1,8 @@
 {
  "Names": {
-  "MUR": [
-   "Rs",
-   "Mauritian Rupee"
-  ]
+  "173": "Mauritian Rupee"
+ },
+ "Symbols": {
+  "173": "Rs"
  }
 }

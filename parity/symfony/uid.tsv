@@ -1,4 +1,4 @@
-# symfony/uid at 674a5fac4ba25a57b25b3caf76c18d9d1af9736f: upstream test	method	status	rust test
+# symfony/uid at 980a866e9a9c5259235525251f1a427d102e4359: upstream test	method	status	rust test
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testComplete	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testComplete
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testCount	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testCount
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testDefaults	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testDefaults
@@ -63,9 +63,20 @@ Tests/Factory/UuidFactoryTest.php	UuidFactoryTest::testCreateRandom	ported	crate
 Tests/Factory/UuidFactoryTest.php	UuidFactoryTest::testCreateTimed	ported	crates/uid/tests/factory/uuid_factory_test.rs::testCreateTimed
 Tests/Factory/UuidFactoryTest.php	UuidFactoryTest::testCreateTimedDefaultVersion	ported	crates/uid/tests/factory/uuid_factory_test.rs::testCreateTimedDefaultVersion
 Tests/Factory/UuidFactoryTest.php	UuidFactoryTest::testInvalidCreateTimed	ported	crates/uid/tests/factory/uuid_factory_test.rs::testInvalidCreateTimed
+Tests/UidBundleTest.php	UidBundleTest::testNoServiceIsRegisteredWhenDisabled	pending	
+Tests/UidBundleTest.php	UidBundleTest::testTheControllerArgumentResolverIsRegistered	pending	
+Tests/UidBundleTest.php	UidBundleTest::testTheFactoriesAreRegistered	pending	
+Tests/UidBundleTest.php	UidBundleTest::testTheKernelBootsWithoutAKernelSecret	pending	
+Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerFallsBackToTheKernelSecret	pending	
+Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerIsRemovedWithoutAnySecret	pending	
+Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerUsesTheConfiguredSecret	pending	
 Tests/UlidTest.php	UlidTest::testBase58	ported	crates/uid/tests/ulid_test.rs::testBase58
 Tests/UlidTest.php	UlidTest::testBinary	ported	crates/uid/tests/ulid_test.rs::testBinary
 Tests/UlidTest.php	UlidTest::testCompare	ported	crates/uid/tests/ulid_test.rs::testCompare
+Tests/UlidTest.php	UlidTest::testCreateBoundaries	ported	crates/uid/tests/ulid_test.rs::testCreateBoundaries
+Tests/UlidTest.php	UlidTest::testCreateBoundariesLeavesTheGeneratorClockAlone	ported	crates/uid/tests/ulid_test.rs::testCreateBoundariesLeavesTheGeneratorClockAlone
+Tests/UlidTest.php	UlidTest::testCreateBoundariesOnExtendedClassReturnsStatic	ported	crates/uid/tests/ulid_test.rs::testCreateBoundariesOnExtendedClassReturnsStatic
+Tests/UlidTest.php	UlidTest::testCreateBoundariesWithoutTime	ported	crates/uid/tests/ulid_test.rs::testCreateBoundariesWithoutTime
 Tests/UlidTest.php	UlidTest::testEquals	ported	crates/uid/tests/ulid_test.rs::testEquals
 Tests/UlidTest.php	UlidTest::testFromBase32	ported	crates/uid/tests/ulid_test.rs::testFromBase32
 Tests/UlidTest.php	UlidTest::testFromBase32InvalidFormat	ported	crates/uid/tests/ulid_test.rs::testFromBase32InvalidFormat
@@ -89,6 +100,7 @@ Tests/UlidTest.php	UlidTest::testMaxUlid	ported	crates/uid/tests/ulid_test.rs::t
 Tests/UlidTest.php	UlidTest::testNewMaxUlid	ported	crates/uid/tests/ulid_test.rs::testNewMaxUlid
 Tests/UlidTest.php	UlidTest::testNewNilUlid	ported	crates/uid/tests/ulid_test.rs::testNewNilUlid
 Tests/UlidTest.php	UlidTest::testNilUlid	ported	crates/uid/tests/ulid_test.rs::testNilUlid
+Tests/UlidTest.php	UlidTest::testTimeOrderedUid	ported	crates/uid/tests/ulid_test.rs::testTimeOrderedUid
 Tests/UlidTest.php	UlidTest::testToString	ported	crates/uid/tests/ulid_test.rs::testToString
 Tests/UlidTest.php	UlidTest::testWithInvalidUlid	ported	crates/uid/tests/ulid_test.rs::testWithInvalidUlid
 Tests/Uuid47TransformerTest.php	Uuid47TransformerTest::testConstructorAcceptsExactly16Bytes	ported	crates/uid/tests/uuid47_transformer_test.rs::testConstructorAcceptsExactly16Bytes
@@ -109,6 +121,7 @@ Tests/UuidTest.php	UuidTest::testCompare	ported	crates/uid/tests/uuid_test.rs::t
 Tests/UuidTest.php	UuidTest::testCompareWithUlid	ported	crates/uid/tests/uuid_test.rs::testCompareWithUlid
 Tests/UuidTest.php	UuidTest::testConstructorWithInvalidUuid	ported	crates/uid/tests/uuid_test.rs::testConstructorWithInvalidUuid
 Tests/UuidTest.php	UuidTest::testConstructorWithValidUuid	ported	crates/uid/tests/uuid_test.rs::testConstructorWithValidUuid
+Tests/UuidTest.php	UuidTest::testCreateBoundariesLeavesTheGeneratorClockAlone	ported	crates/uid/tests/uuid_test.rs::testCreateBoundariesLeavesTheGeneratorClockAlone
 Tests/UuidTest.php	UuidTest::testDsCompatibility	ported	crates/uid/tests/uuid_test.rs::testDsCompatibility
 Tests/UuidTest.php	UuidTest::testEquals	ported	crates/uid/tests/uuid_test.rs::testEquals
 Tests/UuidTest.php	UuidTest::testEqualsAgainstOtherType	ported	crates/uid/tests/uuid_test.rs::testEqualsAgainstOtherType
@@ -138,8 +151,16 @@ Tests/UuidTest.php	UuidTest::testMaxUuid	ported	crates/uid/tests/uuid_test.rs::t
 Tests/UuidTest.php	UuidTest::testNewMaxUuid	ported	crates/uid/tests/uuid_test.rs::testNewMaxUuid
 Tests/UuidTest.php	UuidTest::testNewNilUuid	ported	crates/uid/tests/uuid_test.rs::testNewNilUuid
 Tests/UuidTest.php	UuidTest::testNilUuid	ported	crates/uid/tests/uuid_test.rs::testNilUuid
+Tests/UuidTest.php	UuidTest::testTimeOrderedUids	ported	crates/uid/tests/uuid_test.rs::testTimeOrderedUids
 Tests/UuidTest.php	UuidTest::testToString	ported	crates/uid/tests/uuid_test.rs::testToString
+Tests/UuidTest.php	UuidTest::testUuidV6Boundaries	ported	crates/uid/tests/uuid_test.rs::testUuidV6Boundaries
+Tests/UuidTest.php	UuidTest::testUuidV6BoundariesDefaultToNow	ported	crates/uid/tests/uuid_test.rs::testUuidV6BoundariesDefaultToNow
+Tests/UuidTest.php	UuidTest::testUuidV7Boundaries	ported	crates/uid/tests/uuid_test.rs::testUuidV7Boundaries
 Tests/UuidTest.php	UuidTest::testV1	ported	crates/uid/tests/uuid_test.rs::testV1
+Tests/UuidTest.php	UuidTest::testV1AndV6DoNotUseTheMacAddress	ported	crates/uid/tests/uuid_test.rs::testV1AndV6DoNotUseTheMacAddress
+Tests/UuidTest.php	UuidTest::testV1AndV6NodesAreNotSharedWithForks	n/a: safe Rust cannot fork a process; the process id is still checked, and each thread has its own state	
+Tests/UuidTest.php	UuidTest::testV1AndV6NodesAreNotSharedWithForksAfterTheClockWentBackwards	n/a: safe Rust cannot fork a process; the process id is still checked, and each thread has its own state	
+Tests/UuidTest.php	UuidTest::testV1AndV6ReadTheClock	ported	crates/uid/tests/uuid_test.rs::testV1AndV6ReadTheClock
 Tests/UuidTest.php	UuidTest::testV1IsLowerCase	ported	crates/uid/tests/uuid_test.rs::testV1IsLowerCase
 Tests/UuidTest.php	UuidTest::testV1ToV6	ported	crates/uid/tests/uuid_test.rs::testV1ToV6
 Tests/UuidTest.php	UuidTest::testV1ToV7	ported	crates/uid/tests/uuid_test.rs::testV1ToV7
@@ -149,7 +170,7 @@ Tests/UuidTest.php	UuidTest::testV3	ported	crates/uid/tests/uuid_test.rs::testV3
 Tests/UuidTest.php	UuidTest::testV4	ported	crates/uid/tests/uuid_test.rs::testV4
 Tests/UuidTest.php	UuidTest::testV5	ported	crates/uid/tests/uuid_test.rs::testV5
 Tests/UuidTest.php	UuidTest::testV6	ported	crates/uid/tests/uuid_test.rs::testV6
-Tests/UuidTest.php	UuidTest::testV6IsSeeded	ported	crates/uid/tests/uuid_test.rs::testV6IsSeeded
+Tests/UuidTest.php	UuidTest::testV6IsMonotonic	ported	crates/uid/tests/uuid_test.rs::testV6IsMonotonic
 Tests/UuidTest.php	UuidTest::testV7	ported	crates/uid/tests/uuid_test.rs::testV7
 Tests/UuidTest.php	UuidTest::testV7GenerateWithTimestampOverflow	ported	crates/uid/tests/uuid_test.rs::testV7GenerateWithTimestampOverflow
 Tests/UuidTest.php	UuidTest::testV7IsMonotonicWhenTheClockGoesBackwards	ported	crates/uid/tests/uuid_test.rs::testV7IsMonotonicWhenTheClockGoesBackwards

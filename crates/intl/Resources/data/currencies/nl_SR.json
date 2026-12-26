@@ -1,8 +1,8 @@
 {
  "Names": {
-  "SRD": [
-   "$",
-   "Surinaamse dollar"
-  ]
+  "226": "Surinaamse dollar"
+ },
+ "Symbols": {
+  "226": "$"
  }
 }

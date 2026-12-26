@@ -446,3 +446,11 @@ fn testSharedLockDemote() {
     };
     shared::shared_lock_demote(&get_store(), CLASS);
 }
+
+#[test]
+fn testPutOffExpirationOnFreshKeyThrows() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    expiring::put_off_expiration_on_fresh_key_throws(&get_store(), CLASS);
+}

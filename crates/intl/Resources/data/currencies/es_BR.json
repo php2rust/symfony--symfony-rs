@@ -1,8 +1,8 @@
 {
  "Names": {
-  "BRL": [
-   "R$",
-   "real brasileño"
-  ]
+  "45": "real brasileño"
+ },
+ "Symbols": {
+  "45": "R$"
  }
 }

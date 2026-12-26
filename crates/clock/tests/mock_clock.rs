@@ -1,5 +1,5 @@
 //! MockClockTest.php at symfony/clock
-//! 945ea3b64d6da9c1c2c354fe5c07b27455df6442. Names and assertions are
+//! 7e6b34563da2870b8041066a12f21e2f69101458. Names and assertions are
 //! PHPUnit's; a data provider's cases run in a loop inside the test.
 //!
 //! `assertNotSame($clock->now(), $clock->now())` (two objects) becomes a

@@ -1,5 +1,5 @@
 //! SortableIteratorTest.php at symfony/finder
-//! 2f4c0f26106520d82e1b71759d2fb8d32d8b7a43. Names and assertions are
+//! 56d63a0e663c8369e06d3a53db022426afc9246a. Names and assertions are
 //! PHPUnit's; the provider's rows (sort constants and a closure) are
 //! written out and run in upstream's order on one fixture tree, since the
 //! time-based rows change the files the later rows read. As upstream, the
@@ -20,7 +20,7 @@ use std::time::Duration;
 
 use common::fixture::{
     FILES, assert_ordered_iterator, assert_ordered_iterator_for_groups, infos, real_fixture,
-    to_absolute, touch,
+    remove_dir, symlink, temp_root, to_absolute, touch,
 };
 use php2rs_rustfony_finder::SplFileInfo;
 use php2rs_rustfony_finder::iterator::{Sort, SortableIterator};
@@ -67,6 +67,7 @@ fn testAccept() {
         "test.py",
         "toto",
         "toto/.git",
+        "toto/foo",
         "zebulon.php",
     ];
     let sort_by_type = [
@@ -76,6 +77,7 @@ fn testAccept() {
         "qux",
         "toto",
         "toto/.git",
+        "toto/foo",
         ".bar",
         ".foo/.bar",
         ".foo/bar",
@@ -108,6 +110,7 @@ fn testAccept() {
             "foo",
             "toto",
             "toto/.git",
+            "toto/foo",
             "foo bar",
             "qux",
             "qux/baz_100_1.py",
@@ -134,6 +137,7 @@ fn testAccept() {
         "foo/bar.tmp",
         "toto",
         "toto/.git",
+        "toto/foo",
         "foo bar",
         "qux",
         "qux/baz_100_1.py",
@@ -171,6 +175,7 @@ fn testAccept() {
         "test.py",
         "toto",
         "toto/.git",
+        "toto/foo",
         "zebulon.php",
     ];
     let custom_comparison = sort_by_name;
@@ -235,5 +240,135 @@ fn testAccept() {
         abs(&tmp, &custom_comparison),
         SortableIterator::new(inner(), callback, false).get_iterator(),
     );
-    common::fixture::remove_dir(&tmp);
+    remove_dir(&tmp);
+}
+
+/// Each row: the sort, the reverse order, and the expected keys.
+fn provideStableSortModes() -> Vec<(Sort, bool, [&'static str; 5])> {
+    let rows = [
+        (Sort::Name, ["upper", "lower", "b", "number10", "number2"]),
+        (
+            Sort::NameNatural,
+            ["upper", "lower", "b", "number2", "number10"],
+        ),
+        (
+            Sort::NameCaseInsensitive,
+            ["lower", "upper", "b", "number10", "number2"],
+        ),
+        (
+            Sort::NameNaturalCaseInsensitive,
+            ["lower", "upper", "b", "number2", "number10"],
+        ),
+        (
+            Sort::Extension,
+            ["lower", "upper", "b", "number10", "number2"],
+        ),
+    ];
+    let reversed = [
+        ["number2", "number10", "b", "lower", "upper"],
+        ["number10", "number2", "b", "lower", "upper"],
+        ["number2", "number10", "b", "lower", "upper"],
+        ["number10", "number2", "b", "lower", "upper"],
+        ["number10", "number2", "lower", "upper", "b"],
+    ];
+    rows.into_iter()
+        .zip(reversed)
+        .flat_map(|((sort, keys), reversed)| [(sort.clone(), false, keys), (sort, true, reversed)])
+        .collect()
+}
+
+/// The iterator gives files without keys: the test finds a key by the
+/// file's path name.
+#[test]
+fn testSortingPreservesKeysAndEqualValueOrder() {
+    let tmp = temp_root();
+    let files = [
+        ("lower", "a.php"),
+        ("number10", "file10.txt"),
+        ("upper", "A.php"),
+        ("number2", "file2.txt"),
+        ("b", "b.php"),
+    ];
+    for (mode, reverse, expected_keys) in provideStableSortModes() {
+        let paths = files.map(|(_, path)| format!("{tmp}/{path}"));
+        let sorted: Vec<&str> = SortableIterator::new(infos(&paths), mode.clone(), reverse)
+            .get_iterator()
+            .map(|f| {
+                let f = f.unwrap();
+                let name = f.get_filename();
+                files.iter().find(|(_, p)| p.as_bytes() == name).unwrap().0
+            })
+            .collect();
+        assert_eq!(expected_keys.to_vec(), sorted, "{mode:?} {reverse}");
+    }
+}
+
+/// As above, without keys: a file that comes twice is kept twice.
+#[test]
+fn testSortingPreservesRepeatedIteratorKeys() {
+    let tmp = temp_root();
+    let [a, b] = ["a.php", "b.php"].map(|f| format!("{tmp}/{f}"));
+    assert_ordered_iterator(
+        vec![a.clone(), a.clone(), b.clone()],
+        SortableIterator::new(infos(&[b, a.clone(), a]), Sort::Name, false).get_iterator(),
+    );
+}
+
+/// A new, empty directory with the files `a`, `b` and `c`.
+fn symlink_dir(name: &str) -> String {
+    let tmp = format!("{}/symfony_finder_sort_{name}", temp_root());
+    remove_dir(&tmp);
+    fs::create_dir(&tmp).unwrap_or_else(|e| panic!("mkdir {tmp}: {e}"));
+    for file in ["a", "b", "c"] {
+        touch(&format!("{tmp}/{file}"), None);
+    }
+    tmp
+}
+
+#[test]
+fn testRepeatedIterationReadsCurrentSymlinkTarget() {
+    let tmp = symlink_dir("repeated");
+    let path = |f: &str| format!("{tmp}/{f}");
+    let link = path("link");
+    if symlink(&path("a"), &link).is_none() {
+        return;
+    }
+    let files = [link.clone(), path("b")];
+    let iterator = || SortableIterator::new(infos(&files), Sort::Name, false).get_iterator();
+    assert_ordered_iterator(vec![link.clone(), path("b")], iterator());
+
+    fs::remove_file(&link).unwrap_or_else(|e| panic!("{e}"));
+    assert!(symlink(&path("c"), &link).is_some());
+    assert_ordered_iterator(vec![path("b"), link], iterator());
+    remove_dir(&tmp);
+}
+
+#[test]
+fn testSortingObservesSymlinkChangedByInputIterator() {
+    let tmp = symlink_dir("input");
+    let path = |f: &str| format!("{tmp}/{f}");
+    let (link, b, c) = (path("link"), path("b"), path("c"));
+    if symlink(&path("a"), &link).is_none() {
+        return;
+    }
+    let expected = vec![b.clone(), link.clone()];
+    let mut step = 0;
+    let files = std::iter::from_fn(move || {
+        step += 1;
+        let file = match step {
+            1 => &link,
+            2 => {
+                fs::remove_file(&link).unwrap_or_else(|e| panic!("{e}"));
+                assert!(symlink(&c, &link).is_some());
+                &b
+            }
+            _ => return None,
+        };
+        Some(Ok(SplFileInfo::from_path(file.as_bytes().to_vec())))
+    });
+    assert_ordered_iterator(
+        expected,
+        SortableIterator::new(files, Sort::Name, false).get_iterator(),
+    );
+    remove_dir(&tmp);
 }

@@ -36,6 +36,7 @@ pub struct LdapAuthenticator {
     search_dn: String,
     search_password: String,
     query_string: String,
+    ldap_users_only: bool,
 }
 
 impl std::fmt::Debug for LdapAuthenticator {
@@ -78,7 +79,15 @@ impl LdapAuthenticator {
             search_dn: search_dn.to_owned(),
             search_password: search_password.to_owned(),
             query_string: query_string.to_owned(),
+            ldap_users_only: false,
         }
+    }
+
+    /// The `$ldapUsersOnly` argument.
+    #[must_use]
+    pub const fn with_ldap_users_only(mut self, ldap_users_only: bool) -> Self {
+        self.ldap_users_only = ldap_users_only;
+        self
     }
 
     /// The decorated authenticator.
@@ -99,13 +108,16 @@ impl AuthenticatorInterface for LdapAuthenticator {
     fn authenticate(&self, request: &RequestHandle) -> Result<Passport, Throwable> {
         let mut passport = self.authenticator.authenticate(request)?;
         passport.add_badge(
-            Arc::new(LdapBadge::with_options(
-                self.ldap_service_id.as_str(),
-                &self.dn_string,
-                &self.search_dn,
-                &self.search_password,
-                Some(&self.query_string),
-            )),
+            Arc::new(
+                LdapBadge::with_options(
+                    self.ldap_service_id.as_str(),
+                    &self.dn_string,
+                    &self.search_dn,
+                    &self.search_password,
+                    Some(&self.query_string),
+                )
+                .with_ldap_users_only(self.ldap_users_only),
+            ),
             None,
         );
         Ok(passport)

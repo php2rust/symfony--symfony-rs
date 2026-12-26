@@ -1,8 +1,8 @@
 {
  "Names": {
-  "DKK": [
-   "kr.",
-   "donsk króna"
-  ]
+  "80": "donsk króna"
+ },
+ "Symbols": {
+  "80": "kr."
  }
 }

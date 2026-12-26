@@ -210,6 +210,9 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     #[must_use]
     fn lower(&self) -> Self;
 
+    /// `lower($regexp)`: only the parts that `$regexp` matches.
+    fn lower_matches(&self, regexp: &[u8]) -> Result<Self>;
+
     /// `match($regexp, $flags, $offset)`: the `$matches` array.
     fn matches(&self, regexp: &[u8], flags: i64, offset: i64) -> Result<Value>;
 
@@ -255,6 +258,10 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     /// `title($allWords)`.
     fn title(&self, all_words: bool) -> Result<Self>;
 
+    /// `title(regexp: $regexp)`: every part that `$regexp` matches, whatever
+    /// `$allWords` is.
+    fn title_matches(&self, regexp: &[u8]) -> Result<Self>;
+
     /// `trim($chars)`, upstream's default list for `None`.
     fn trim(&self, chars: Option<&[u8]>) -> Result<Self>;
 
@@ -267,6 +274,9 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     /// `upper()`.
     #[must_use]
     fn upper(&self) -> Self;
+
+    /// `upper($regexp)`: only the parts that `$regexp` matches.
+    fn upper_matches(&self, regexp: &[u8]) -> Result<Self>;
 
     /// `width($ignoreAnsiDecoration)`.
     fn width(&self, ignore_ansi_decoration: bool) -> usize;

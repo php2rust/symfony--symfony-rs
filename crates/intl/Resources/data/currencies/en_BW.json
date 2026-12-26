@@ -1,8 +1,8 @@
 {
  "Names": {
-  "BWP": [
-   "P",
-   "Botswanan Pula"
-  ]
+  "52": "Botswanan Pula"
+ },
+ "Symbols": {
+  "52": "P"
  }
 }

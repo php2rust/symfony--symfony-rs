@@ -20,12 +20,13 @@ use crate::property_accessor::{
 #[derive(Clone)]
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "upstream's two exception flags, kept as its fields"
+    reason = "upstream's flags, kept as its fields"
 )]
 pub struct PropertyAccessorBuilder {
     magic_methods: i64,
     throw_exception_on_invalid_index: bool,
     throw_exception_on_invalid_property_path: bool,
+    wildcard_reads: bool,
     cache_item_pool: Option<Arc<dyn CachePool>>,
     read_info_extractor: Option<Arc<dyn PropertyReadInfoExtractor>>,
     write_info_extractor: Option<Arc<dyn PropertyWriteInfoExtractor>>,
@@ -43,6 +44,7 @@ impl fmt::Debug for PropertyAccessorBuilder {
                 "throw_exception_on_invalid_property_path",
                 &self.throw_exception_on_invalid_property_path,
             )
+            .field("wildcard_reads", &self.wildcard_reads)
             .finish_non_exhaustive()
     }
 }
@@ -59,6 +61,7 @@ impl PropertyAccessorBuilder {
             magic_methods: MAGIC_GET | MAGIC_SET,
             throw_exception_on_invalid_index: false,
             throw_exception_on_invalid_property_path: true,
+            wildcard_reads: false,
             cache_item_pool: None,
             read_info_extractor: None,
             write_info_extractor: None,
@@ -166,6 +169,25 @@ impl PropertyAccessorBuilder {
         self.throw_exception_on_invalid_property_path
     }
 
+    /// `enableWildcardReads()`: enables reading every element of a
+    /// collection through a `[*]` wildcard. Then `[\*]` reads the literal
+    /// `*` index, and writing through a path with a wildcard throws.
+    pub const fn enable_wildcard_reads(&mut self) -> &mut Self {
+        self.wildcard_reads = true;
+        self
+    }
+
+    /// `disableWildcardReads()`: `[*]` reads the literal `*` index.
+    pub const fn disable_wildcard_reads(&mut self) -> &mut Self {
+        self.wildcard_reads = false;
+        self
+    }
+
+    /// `isWildcardReadsEnabled()`.
+    pub const fn is_wildcard_reads_enabled(&self) -> bool {
+        self.wildcard_reads
+    }
+
     /// `setCacheItemPool()`.
     pub fn set_cache_item_pool(
         &mut self,
@@ -224,5 +246,6 @@ impl PropertyAccessorBuilder {
             self.read_info_extractor.clone(),
             self.write_info_extractor.clone(),
         )
+        .with_wildcard_reads(self.wildcard_reads)
     }
 }

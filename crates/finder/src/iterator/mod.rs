@@ -34,7 +34,7 @@ pub use path_filter_iterator::PathFilterIterator;
 pub use recursive_directory_iterator::{Flags, RecursiveDirectoryIterator};
 pub use size_range_filter_iterator::SizeRangeFilterIterator;
 pub use sortable_iterator::{Sort, SortableIterator};
-pub use vcs_ignored_filter_iterator::VcsIgnoredFilterIterator;
+pub use vcs_ignored_filter_iterator::{VcsIgnoredFilter, VcsIgnoredFilterIterator};
 
 use crate::exception::Error;
 use crate::spl_file_info::SplFileInfo;

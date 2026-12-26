@@ -33,7 +33,7 @@ fn testEnsureAcceptedThrowsRateLimitExceptionIfNotAccepted() {
 }
 
 fn retry_after(seconds: f64) -> DateTimeImmutable {
-    DateTimeImmutable::create_from_format("U.u", &seconds.to_string(), None).unwrap()
+    DateTimeImmutable::create_from_timestamp(seconds).unwrap()
 }
 
 #[test]

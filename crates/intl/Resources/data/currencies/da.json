@@ -1,1068 +1,538 @@
 {
  "Names": {
-  "ADP": [
-   "ADP",
-   "Andorransk peseta"
-  ],
-  "AED": [
-   "AED",
-   "dirham fra de Forenede Arabiske Emirater"
-  ],
-  "AFA": [
-   "AFA",
-   "Afghansk afghani (1927–2002)"
-  ],
-  "AFN": [
-   "AFN",
-   "afghansk afghani"
-  ],
-  "ALL": [
-   "ALL",
-   "albansk lek"
-  ],
-  "AMD": [
-   "AMD",
-   "armensk dram"
-  ],
-  "ANG": [
-   "ANG",
-   "Nederlandske Antiller-gylden"
-  ],
-  "AOA": [
-   "AOA",
-   "angolansk kwanza"
-  ],
-  "AOK": [
-   "AOK",
-   "Angolansk kwanza (1977–1990)"
-  ],
-  "AON": [
-   "AON",
-   "Angolansk nye kwanza (1990–2000)"
-  ],
-  "AOR": [
-   "AOR",
-   "Angolansk kwanza (1995–1999)"
-  ],
-  "ARA": [
-   "ARA",
-   "Argentinsk austral"
-  ],
-  "ARP": [
-   "ARP",
-   "Argentinsk peso (1983–1985)"
-  ],
-  "ARS": [
-   "ARS",
-   "argentinsk peso"
-  ],
-  "ATS": [
-   "ATS",
-   "Østrigsk schilling"
-  ],
-  "AUD": [
-   "AU$",
-   "australsk dollar"
-  ],
-  "AWG": [
-   "AWG",
-   "arubansk florin"
-  ],
-  "AZM": [
-   "AZM",
-   "Aserbajdsjansk manat (1993–2006)"
-  ],
-  "AZN": [
-   "AZN",
-   "aserbajdsjansk manat"
-  ],
-  "BAD": [
-   "BAD",
-   "Bosnien-Hercegovinsk dinar"
-  ],
-  "BAM": [
-   "BAM",
-   "bosnien-hercegovinsk konvertibel mark"
-  ],
-  "BBD": [
-   "BBD",
-   "barbadisk dollar"
-  ],
-  "BDT": [
-   "BDT",
-   "bangladeshisk taka"
-  ],
-  "BEC": [
-   "BEC",
-   "Belgisk franc (konvertibel)"
-  ],
-  "BEF": [
-   "BEF",
-   "Belgisk franc"
-  ],
-  "BEL": [
-   "BEL",
-   "Belgisk franc (financial)"
-  ],
-  "BGL": [
-   "BGL",
-   "Bulgarsk hard lev"
-  ],
-  "BGN": [
-   "BGN",
-   "bulgarsk lev"
-  ],
-  "BHD": [
-   "BHD",
-   "bahrainsk dinar"
-  ],
-  "BIF": [
-   "BIF",
-   "burundisk franc"
-  ],
-  "BMD": [
-   "BMD",
-   "bermudansk dollar"
-  ],
-  "BND": [
-   "BND",
-   "bruneisk dollar"
-  ],
-  "BOB": [
-   "BOB",
-   "boliviansk boliviano"
-  ],
-  "BOP": [
-   "BOP",
-   "Boliviansk peso"
-  ],
-  "BOV": [
-   "BOV",
-   "Boliviansk mvdol"
-  ],
-  "BRB": [
-   "BRB",
-   "Brasiliansk cruzeiro novo (1967–1986)"
-  ],
-  "BRC": [
-   "BRC",
-   "Brasiliansk cruzado (1986–1989)"
-  ],
-  "BRE": [
-   "BRE",
-   "Brasiliansk cruzeiro (1990–1993)"
-  ],
-  "BRL": [
-   "R$",
-   "brasiliansk real"
-  ],
-  "BRN": [
-   "BRN",
-   "Brasiliansk cruzado novo (1989–1990)"
-  ],
-  "BRR": [
-   "BRR",
-   "Brasiliansk cruzeiro (1993–1994)"
-  ],
-  "BSD": [
-   "BSD",
-   "bahamansk dollar"
-  ],
-  "BTN": [
-   "BTN",
-   "bhutansk ngultrum"
-  ],
-  "BUK": [
-   "BUK",
-   "Burmesisk kyat"
-  ],
-  "BWP": [
-   "BWP",
-   "botswansk pula"
-  ],
-  "BYB": [
-   "BYB",
-   "Hviderussisk rubel (1994–1999)"
-  ],
-  "BYN": [
-   "BYN",
-   "hviderussisk rubel"
-  ],
-  "BYR": [
-   "BYR",
-   "hviderussisk rubel (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "belizisk dollar"
-  ],
-  "CAD": [
-   "CAD",
-   "canadisk dollar"
-  ],
-  "CDF": [
-   "CDF",
-   "congolesisk franc"
-  ],
-  "CHE": [
-   "CHE",
-   "WIR euro"
-  ],
-  "CHF": [
-   "CHF",
-   "schweizerfranc"
-  ],
-  "CHW": [
-   "CHW",
-   "WIR franc"
-  ],
-  "CLP": [
-   "CLP",
-   "chilensk peso"
-  ],
-  "CNH": [
-   "CNH",
-   "kinesisk yuan (offshore)"
-  ],
-  "CNY": [
-   "CN¥",
-   "kinesisk yuan"
-  ],
-  "COP": [
-   "COP",
-   "colombiansk peso"
-  ],
-  "CRC": [
-   "CRC",
-   "costaricansk colón"
-  ],
-  "CSD": [
-   "CSD",
-   "Serbisk dinar (2002–2006)"
-  ],
-  "CSK": [
-   "CSK",
-   "Tjekkoslovakisk hard koruna"
-  ],
-  "CUC": [
-   "CUC",
-   "cubansk konvertibel peso"
-  ],
-  "CUP": [
-   "CUP",
-   "cubansk peso"
-  ],
-  "CVE": [
-   "CVE",
-   "kapverdisk escudo"
-  ],
-  "CYP": [
-   "CYP",
-   "Cypriotisk pund"
-  ],
-  "CZK": [
-   "CZK",
-   "tjekkisk koruna"
-  ],
-  "DDM": [
-   "DDM",
-   "Østtysk mark"
-  ],
-  "DEM": [
-   "DEM",
-   "Tysk mark"
-  ],
-  "DJF": [
-   "DJF",
-   "djiboutisk franc"
-  ],
-  "DKK": [
-   "kr.",
-   "dansk krone"
-  ],
-  "DOP": [
-   "DOP",
-   "dominikansk peso"
-  ],
-  "DZD": [
-   "DZD",
-   "algerisk dinar"
-  ],
-  "ECS": [
-   "ECS",
-   "Ecuadoriansk sucre"
-  ],
-  "EEK": [
-   "EEK",
-   "Estisk kroon"
-  ],
-  "EGP": [
-   "EGP",
-   "egyptisk pund"
-  ],
-  "ERN": [
-   "ERN",
-   "eritreisk nakfa"
-  ],
-  "ESA": [
-   "ESA",
-   "Spansk peseta (A–konto)"
-  ],
-  "ESB": [
-   "ESB",
-   "Spansk peseta (konvertibel konto)"
-  ],
-  "ESP": [
-   "ESP",
-   "Spansk peseta"
-  ],
-  "ETB": [
-   "ETB",
-   "etiopisk birr"
-  ],
-  "EUR": [
-   "€",
-   "euro"
-  ],
-  "FIM": [
-   "FIM",
-   "Finsk mark"
-  ],
-  "FJD": [
-   "FJD",
-   "fijiansk dollar"
-  ],
-  "FKP": [
-   "FKP",
-   "pund fra Falklandsøerne"
-  ],
-  "FRF": [
-   "FRF",
-   "Fransk franc"
-  ],
-  "GBP": [
-   "£",
-   "britisk pund"
-  ],
-  "GEK": [
-   "GEK",
-   "Georgisk kupon larit"
-  ],
-  "GEL": [
-   "GEL",
-   "georgisk lari"
-  ],
-  "GHC": [
-   "GHC",
-   "Ghanesisk cedi (1979–2007)"
-  ],
-  "GHS": [
-   "GHS",
-   "ghanesisk cedi"
-  ],
-  "GIP": [
-   "GIP",
-   "gibraltarisk pund"
-  ],
-  "GMD": [
-   "GMD",
-   "gambisk dalasi"
-  ],
-  "GNF": [
-   "GNF",
-   "guineansk franc"
-  ],
-  "GNS": [
-   "GNS",
-   "Guineansk syli"
-  ],
-  "GQE": [
-   "GQE",
-   "Ækvatorialguineask ekwele"
-  ],
-  "GRD": [
-   "GRD",
-   "Græsk drakme"
-  ],
-  "GTQ": [
-   "GTQ",
-   "guatemalansk quetzal"
-  ],
-  "GWE": [
-   "GWE",
-   "Portugisisk guinea escudo"
-  ],
-  "GWP": [
-   "GWP",
-   "Guineansk peso"
-  ],
-  "GYD": [
-   "GYD",
-   "guyansk dollar"
-  ],
-  "HKD": [
-   "HK$",
-   "hongkongsk dollar"
-  ],
-  "HNL": [
-   "HNL",
-   "honduransk lempira"
-  ],
-  "HRD": [
-   "HRD",
-   "Kroatisk dinar"
-  ],
-  "HRK": [
-   "HRK",
-   "kroatisk kuna"
-  ],
-  "HTG": [
-   "HTG",
-   "haitisk gourde"
-  ],
-  "HUF": [
-   "HUF",
-   "ungarsk forint"
-  ],
-  "IDR": [
-   "IDR",
-   "indonesisk rupiah"
-  ],
-  "IEP": [
-   "IEP",
-   "Irsk pund"
-  ],
-  "ILP": [
-   "ILP",
-   "Israelsk pund"
-  ],
-  "ILS": [
-   "₪",
-   "ny israelsk shekel"
-  ],
-  "INR": [
-   "₹",
-   "indisk rupee"
-  ],
-  "IQD": [
-   "IQD",
-   "irakisk dinar"
-  ],
-  "IRR": [
-   "IRR",
-   "iransk rial"
-  ],
-  "ISK": [
-   "ISK",
-   "islandsk krone"
-  ],
-  "ITL": [
-   "ITL",
-   "Italiensk lire"
-  ],
-  "JMD": [
-   "JMD",
-   "jamaicansk dollar"
-  ],
-  "JOD": [
-   "JOD",
-   "jordansk dinar"
-  ],
-  "JPY": [
-   "JP¥",
-   "japansk yen"
-  ],
-  "KES": [
-   "KES",
-   "kenyansk shilling"
-  ],
-  "KGS": [
-   "KGS",
-   "kirgisisk som"
-  ],
-  "KHR": [
-   "KHR",
-   "cambodjansk riel"
-  ],
-  "KMF": [
-   "KMF",
-   "comorisk franc"
-  ],
-  "KPW": [
-   "KPW",
-   "nordkoreansk won"
-  ],
-  "KRW": [
-   "₩",
-   "sydkoreansk won"
-  ],
-  "KWD": [
-   "KWD",
-   "kuwaitisk dinar"
-  ],
-  "KYD": [
-   "KYD",
-   "caymansk dollar"
-  ],
-  "KZT": [
-   "KZT",
-   "kasakhisk tenge"
-  ],
-  "LAK": [
-   "LAK",
-   "laotisk kip"
-  ],
-  "LBP": [
-   "LBP",
-   "libanesisk pund"
-  ],
-  "LKR": [
-   "LKR",
-   "srilankansk rupee"
-  ],
-  "LRD": [
-   "LRD",
-   "liberisk dollar"
-  ],
-  "LSL": [
-   "LSL",
-   "lesothisk loti"
-  ],
-  "LTL": [
-   "LTL",
-   "Litauisk litas"
-  ],
-  "LTT": [
-   "LTT",
-   "Litauisk talonas"
-  ],
-  "LUC": [
-   "LUC",
-   "Luxembourgsk konvertibel franc"
-  ],
-  "LUF": [
-   "LUF",
-   "Luxembourgsk franc"
-  ],
-  "LUL": [
-   "LUL",
-   "Luxembourgsk finansiel franc"
-  ],
-  "LVL": [
-   "LVL",
-   "Lettisk lat"
-  ],
-  "LVR": [
-   "LVR",
-   "Lettisk rubel"
-  ],
-  "LYD": [
-   "LYD",
-   "libysk dinar"
-  ],
-  "MAD": [
-   "MAD",
-   "marokkansk dirham"
-  ],
-  "MAF": [
-   "MAF",
-   "Marokkansk franc"
-  ],
-  "MDL": [
-   "MDL",
-   "moldovisk leu"
-  ],
-  "MGA": [
-   "MGA",
-   "madagaskisk ariary"
-  ],
-  "MGF": [
-   "MGF",
-   "Madagaskisk franc"
-  ],
-  "MKD": [
-   "MKD",
-   "makedonsk denar"
-  ],
-  "MLF": [
-   "MLF",
-   "Malisk franc"
-  ],
-  "MMK": [
-   "MMK",
-   "myanmarsk kyat"
-  ],
-  "MNT": [
-   "MNT",
-   "mongolsk tugrik"
-  ],
-  "MOP": [
-   "MOP",
-   "macaosk pataca"
-  ],
-  "MRO": [
-   "MRO",
-   "mauritansk ouguiya (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "mauritansk ouguiya"
-  ],
-  "MTL": [
-   "MTL",
-   "Maltesisk lira"
-  ],
-  "MTP": [
-   "MTP",
-   "Maltesisk pund"
-  ],
-  "MUR": [
-   "MUR",
-   "mauritisk rupee"
-  ],
-  "MVR": [
-   "MVR",
-   "maldivisk rufiyaa"
-  ],
-  "MWK": [
-   "MWK",
-   "malawisk kwacha"
-  ],
-  "MXN": [
-   "MX$",
-   "mexicansk peso"
-  ],
-  "MXP": [
-   "MXP",
-   "Mexicansk silver peso (1861–1992)"
-  ],
-  "MYR": [
-   "MYR",
-   "malaysisk ringgit"
-  ],
-  "MZE": [
-   "MZE",
-   "Mozambiquisk escudo"
-  ],
-  "MZM": [
-   "MZM",
-   "Mozambiquisk metical (1980–2006)"
-  ],
-  "MZN": [
-   "MZN",
-   "mozambiquisk metical"
-  ],
-  "NAD": [
-   "NAD",
-   "namibisk dollar"
-  ],
-  "NGN": [
-   "NGN",
-   "nigeriansk naira"
-  ],
-  "NIC": [
-   "NIC",
-   "Nicaraguansk cordoba (1988–1991)"
-  ],
-  "NIO": [
-   "NIO",
-   "nicaraguansk cordoba"
-  ],
-  "NLG": [
-   "NLG",
-   "Hollandsk guilder"
-  ],
-  "NOK": [
-   "NOK",
-   "norsk krone"
-  ],
-  "NPR": [
-   "NPR",
-   "nepalesisk rupee"
-  ],
-  "NZD": [
-   "NZ$",
-   "newzealandsk dollar"
-  ],
-  "OMR": [
-   "OMR",
-   "omansk rial"
-  ],
-  "PAB": [
-   "PAB",
-   "panamansk balboa"
-  ],
-  "PEI": [
-   "PEI",
-   "peruviansk inti"
-  ],
-  "PEN": [
-   "PEN",
-   "peruansk sol"
-  ],
-  "PES": [
-   "PES",
-   "peruviansk sol (1863–1965)"
-  ],
-  "PGK": [
-   "PGK",
-   "papuansk kina"
-  ],
-  "PHP": [
-   "PHP",
-   "filippinsk peso"
-  ],
-  "PKR": [
-   "PKR",
-   "pakistansk rupee"
-  ],
-  "PLN": [
-   "PLN",
-   "polsk zloty"
-  ],
-  "PLZ": [
-   "PLZ",
-   "Polsk zloty (1950–1995)"
-  ],
-  "PTE": [
-   "PTE",
-   "Portugisisk escudo"
-  ],
-  "PYG": [
-   "PYG",
-   "paraguaysk guarani"
-  ],
-  "QAR": [
-   "QAR",
-   "qatarsk rial"
-  ],
-  "ROL": [
-   "ROL",
-   "Rumænsk leu (1952–2006)"
-  ],
-  "RON": [
-   "RON",
-   "rumænsk leu"
-  ],
-  "RSD": [
-   "RSD",
-   "serbisk dinar"
-  ],
-  "RUB": [
-   "RUB",
-   "russisk rubel"
-  ],
-  "RUR": [
-   "RUR",
-   "Russisk rubel (1991–1998)"
-  ],
-  "RWF": [
-   "RWF",
-   "rwandisk franc"
-  ],
-  "SAR": [
-   "SAR",
-   "saudiarabisk riyal"
-  ],
-  "SBD": [
-   "SBD",
-   "salomonsk dollar"
-  ],
-  "SCR": [
-   "SCR",
-   "seychellisk rupee"
-  ],
-  "SDD": [
-   "SDD",
-   "Sudansk dinar (1992–2007)"
-  ],
-  "SDG": [
-   "SDG",
-   "sudansk pund"
-  ],
-  "SDP": [
-   "SDP",
-   "Sudansk pund (1957–1998)"
-  ],
-  "SEK": [
-   "SEK",
-   "svensk krone"
-  ],
-  "SGD": [
-   "SGD",
-   "singaporeansk dollar"
-  ],
-  "SHP": [
-   "SHP",
-   "pund fra Saint Helena"
-  ],
-  "SIT": [
-   "SIT",
-   "Slovensk tolar"
-  ],
-  "SKK": [
-   "SKK",
-   "Slovakisk koruna"
-  ],
-  "SLE": [
-   "SLE",
-   "sierraleonsk leone"
-  ],
-  "SLL": [
-   "SLL",
-   "sierraleonsk leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "somalisk shilling"
-  ],
-  "SRD": [
-   "SRD",
-   "surinamsk dollar"
-  ],
-  "SRG": [
-   "SRG",
-   "Surinamsk guilder"
-  ],
-  "SSP": [
-   "SSP",
-   "sydsudansk pund"
-  ],
-  "STD": [
-   "STD",
-   "dobra fra Sao Tome og Principe (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "dobra fra Sao Tome og Principe"
-  ],
-  "SUR": [
-   "SUR",
-   "Sovjetisk rubel"
-  ],
-  "SVC": [
-   "SVC",
-   "Salvadoransk colon"
-  ],
-  "SYP": [
-   "SYP",
-   "syrisk pund"
-  ],
-  "SZL": [
-   "SZL",
-   "swazilandsk lilangeni"
-  ],
-  "THB": [
-   "฿",
-   "thailandsk baht"
-  ],
-  "TJR": [
-   "TJR",
-   "Tadsjikisk rubel"
-  ],
-  "TJS": [
-   "TJS",
-   "tadsjikisk somoni"
-  ],
-  "TMM": [
-   "TMM",
-   "Turkmensk manat (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "turkmensk manat"
-  ],
-  "TND": [
-   "TND",
-   "tunesisk dinar"
-  ],
-  "TOP": [
-   "TOP",
-   "tongansk paʻanga"
-  ],
-  "TPE": [
-   "TPE",
-   "Escudo fra Timor"
-  ],
-  "TRL": [
-   "TRL",
-   "Tyrkisk lire (1922–2005)"
-  ],
-  "TRY": [
-   "TRY",
-   "tyrkisk lira"
-  ],
-  "TTD": [
-   "TTD",
-   "trinidadisk dollar"
-  ],
-  "TWD": [
-   "NT$",
-   "ny taiwansk dollar"
-  ],
-  "TZS": [
-   "TZS",
-   "tanzanisk shilling"
-  ],
-  "UAH": [
-   "UAH",
-   "ukrainsk grynia"
-  ],
-  "UAK": [
-   "UAK",
-   "Ukrainsk karbovanetz"
-  ],
-  "UGS": [
-   "UGS",
-   "Ugandisk shilling (1966–1987)"
-  ],
-  "UGX": [
-   "UGX",
-   "ugandisk shilling"
-  ],
-  "USD": [
-   "USD",
-   "amerikansk dollar"
-  ],
-  "USN": [
-   "USN",
-   "Amerikansk dollar (næste dag)"
-  ],
-  "USS": [
-   "USS",
-   "Amerikansk dollar (samme dag)"
-  ],
-  "UYP": [
-   "UYP",
-   "Uruguayansk peso (1975–1993)"
-  ],
-  "UYU": [
-   "UYU",
-   "uruguayansk peso"
-  ],
-  "UZS": [
-   "UZS",
-   "usbekisk sum"
-  ],
-  "VEB": [
-   "VEB",
-   "Venezuelansk bolivar (1871–2008)"
-  ],
-  "VEF": [
-   "VEF",
-   "venezuelansk bolivar (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "venezuelansk bolivar"
-  ],
-  "VND": [
-   "₫",
-   "vietnamesisk dong"
-  ],
-  "VUV": [
-   "VUV",
-   "vanuaisk vatu"
-  ],
-  "WST": [
-   "WST",
-   "samoansk tala"
-  ],
-  "XAF": [
-   "FCFA",
-   "CFA-franc (BEAC)"
-  ],
-  "XCD": [
-   "EC$",
-   "østkaribisk dollar"
-  ],
-  "XCG": [
-   "Cg.",
-   "caribiske gylden"
-  ],
-  "XEU": [
-   "XEU",
-   "ECU"
-  ],
-  "XFO": [
-   "XFO",
-   "Fransk guldfranc"
-  ],
-  "XFU": [
-   "XFU",
-   "Fransk UIC-franc"
-  ],
-  "XOF": [
-   "F CFA",
-   "CFA-franc BCEAO"
-  ],
-  "XPF": [
-   "CFPF",
-   "CFP-franc"
-  ],
-  "XRE": [
-   "XRE",
-   "RINET-fond"
-  ],
-  "YDD": [
-   "YDD",
-   "Yemenitisk dinar"
-  ],
-  "YER": [
-   "YER",
-   "yemenitisk rial"
-  ],
-  "YUD": [
-   "YUD",
-   "Jugoslavisk hard dinar (1966–1990)"
-  ],
-  "YUM": [
-   "YUM",
-   "Jugoslavisk noviy dinar (1994–2002)"
-  ],
-  "YUN": [
-   "YUN",
-   "Jugoslavisk konvertibel dinar (1990–1992)"
-  ],
-  "ZAL": [
-   "ZAL",
-   "Sydafrikansk rand (financial)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "sydafrikansk rand"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Zambisk kwacha (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "zambisk kwacha"
-  ],
-  "ZRN": [
-   "ZRN",
-   "Ny zairisk zaire (1993–1998)"
-  ],
-  "ZRZ": [
-   "ZRZ",
-   "Zairisk zaire (1971–1993)"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Zimbabwisk dollar (1980–2008)"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbabwe Gold"
-  ],
-  "ZWL": [
-   "ZWL",
-   "Zimbabwisk dollar (2009)"
-  ],
-  "ZWR": [
-   "ZWR",
-   "Zimbabwisk dollar (2008)"
-  ]
+  "0": "Andorransk peseta",
+  "1": "dirham fra de Forenede Arabiske Emirater",
+  "2": "Afghansk afghani (1927–2002)",
+  "3": "afghansk afghani",
+  "5": "albansk lek",
+  "6": "armensk dram",
+  "7": "Nederlandske Antiller-gylden",
+  "8": "angolansk kwanza",
+  "9": "Angolansk kwanza (1977–1990)",
+  "10": "Angolansk nye kwanza (1990–2000)",
+  "11": "Angolansk kwanza (1995–1999)",
+  "12": "Argentinsk austral",
+  "15": "Argentinsk peso (1983–1985)",
+  "16": "argentinsk peso",
+  "17": "Østrigsk schilling",
+  "18": "australsk dollar",
+  "19": "arubansk florin",
+  "20": "Aserbajdsjansk manat (1993–2006)",
+  "21": "aserbajdsjansk manat",
+  "22": "Bosnien-Hercegovinsk dinar",
+  "23": "bosnien-hercegovinsk konvertibel mark",
+  "25": "barbadisk dollar",
+  "26": "bangladeshisk taka",
+  "27": "Belgisk franc (konvertibel)",
+  "28": "Belgisk franc",
+  "29": "Belgisk franc (financial)",
+  "30": "Bulgarsk hard lev",
+  "32": "bulgarsk lev",
+  "34": "bahrainsk dinar",
+  "35": "burundisk franc",
+  "36": "bermudansk dollar",
+  "37": "bruneisk dollar",
+  "38": "boliviansk boliviano",
+  "40": "Boliviansk peso",
+  "41": "Boliviansk mvdol",
+  "42": "Brasiliansk cruzeiro novo (1967–1986)",
+  "43": "Brasiliansk cruzado (1986–1989)",
+  "44": "Brasiliansk cruzeiro (1990–1993)",
+  "45": "brasiliansk real",
+  "46": "Brasiliansk cruzado novo (1989–1990)",
+  "47": "Brasiliansk cruzeiro (1993–1994)",
+  "49": "bahamansk dollar",
+  "50": "bhutansk ngultrum",
+  "51": "Burmesisk kyat",
+  "52": "botswansk pula",
+  "53": "Hviderussisk rubel (1994–1999)",
+  "54": "hviderussisk rubel",
+  "55": "hviderussisk rubel (2000–2016)",
+  "56": "belizisk dollar",
+  "57": "canadisk dollar",
+  "58": "congolesisk franc",
+  "59": "WIR euro",
+  "60": "schweizerfranc",
+  "61": "WIR franc",
+  "64": "chilensk peso",
+  "65": "kinesisk yuan (offshore)",
+  "66": "kinesisk yuan",
+  "67": "colombiansk peso",
+  "69": "costaricansk colón",
+  "70": "Serbisk dinar (2002–2006)",
+  "71": "Tjekkoslovakisk hard koruna",
+  "72": "cubansk konvertibel peso",
+  "73": "cubansk peso",
+  "74": "kapverdisk escudo",
+  "75": "Cypriotisk pund",
+  "76": "tjekkisk koruna",
+  "77": "Østtysk mark",
+  "78": "Tysk mark",
+  "79": "djiboutisk franc",
+  "80": "dansk krone",
+  "81": "dominikansk peso",
+  "82": "algerisk dinar",
+  "83": "Ecuadoriansk sucre",
+  "85": "Estisk kroon",
+  "86": "egyptisk pund",
+  "87": "eritreisk nakfa",
+  "88": "Spansk peseta (A–konto)",
+  "89": "Spansk peseta (konvertibel konto)",
+  "90": "Spansk peseta",
+  "91": "etiopisk birr",
+  "92": "euro",
+  "93": "Finsk mark",
+  "94": "fijiansk dollar",
+  "95": "pund fra Falklandsøerne",
+  "96": "Fransk franc",
+  "97": "britisk pund",
+  "98": "Georgisk kupon larit",
+  "99": "georgisk lari",
+  "100": "Ghanesisk cedi (1979–2007)",
+  "101": "ghanesisk cedi",
+  "102": "gibraltarisk pund",
+  "103": "gambisk dalasi",
+  "104": "guineansk franc",
+  "105": "Guineansk syli",
+  "106": "Ækvatorialguineask ekwele",
+  "107": "Græsk drakme",
+  "108": "guatemalansk quetzal",
+  "109": "Portugisisk guinea escudo",
+  "110": "Guineansk peso",
+  "111": "guyansk dollar",
+  "112": "hongkongsk dollar",
+  "113": "honduransk lempira",
+  "114": "Kroatisk dinar",
+  "115": "kroatisk kuna",
+  "116": "haitisk gourde",
+  "117": "ungarsk forint",
+  "118": "indonesisk rupiah",
+  "119": "Irsk pund",
+  "120": "Israelsk pund",
+  "122": "ny israelsk shekel",
+  "123": "indisk rupee",
+  "124": "irakisk dinar",
+  "125": "iransk rial",
+  "127": "islandsk krone",
+  "128": "Italiensk lire",
+  "129": "jamaicansk dollar",
+  "130": "jordansk dinar",
+  "131": "japansk yen",
+  "132": "kenyansk shilling",
+  "133": "kirgisisk som",
+  "134": "cambodjansk riel",
+  "135": "comorisk franc",
+  "136": "nordkoreansk won",
+  "139": "sydkoreansk won",
+  "140": "kuwaitisk dinar",
+  "141": "caymansk dollar",
+  "142": "kasakhisk tenge",
+  "143": "laotisk kip",
+  "144": "libanesisk pund",
+  "145": "srilankansk rupee",
+  "146": "liberisk dollar",
+  "147": "lesothisk loti",
+  "148": "Litauisk litas",
+  "149": "Litauisk talonas",
+  "150": "Luxembourgsk konvertibel franc",
+  "151": "Luxembourgsk franc",
+  "152": "Luxembourgsk finansiel franc",
+  "153": "Lettisk lat",
+  "154": "Lettisk rubel",
+  "155": "libysk dinar",
+  "156": "marokkansk dirham",
+  "157": "Marokkansk franc",
+  "160": "moldovisk leu",
+  "161": "madagaskisk ariary",
+  "162": "Madagaskisk franc",
+  "163": "makedonsk denar",
+  "165": "Malisk franc",
+  "166": "myanmarsk kyat",
+  "167": "mongolsk tugrik",
+  "168": "macaosk pataca",
+  "169": "mauritansk ouguiya (1973–2017)",
+  "170": "mauritansk ouguiya",
+  "171": "Maltesisk lira",
+  "172": "Maltesisk pund",
+  "173": "mauritisk rupee",
+  "175": "maldivisk rufiyaa",
+  "176": "malawisk kwacha",
+  "177": "mexicansk peso",
+  "178": "Mexicansk silver peso (1861–1992)",
+  "180": "malaysisk ringgit",
+  "181": "Mozambiquisk escudo",
+  "182": "Mozambiquisk metical (1980–2006)",
+  "183": "mozambiquisk metical",
+  "184": "namibisk dollar",
+  "185": "nigeriansk naira",
+  "186": "Nicaraguansk cordoba (1988–1991)",
+  "187": "nicaraguansk cordoba",
+  "188": "Hollandsk guilder",
+  "189": "norsk krone",
+  "190": "nepalesisk rupee",
+  "191": "newzealandsk dollar",
+  "192": "omansk rial",
+  "193": "panamansk balboa",
+  "194": "peruviansk inti",
+  "195": "peruansk sol",
+  "196": "peruviansk sol (1863–1965)",
+  "197": "papuansk kina",
+  "198": "filippinsk peso",
+  "199": "pakistansk rupee",
+  "200": "polsk zloty",
+  "201": "Polsk zloty (1950–1995)",
+  "202": "Portugisisk escudo",
+  "203": "paraguaysk guarani",
+  "204": "qatarsk rial",
+  "206": "Rumænsk leu (1952–2006)",
+  "207": "rumænsk leu",
+  "208": "serbisk dinar",
+  "209": "russisk rubel",
+  "210": "Russisk rubel (1991–1998)",
+  "211": "rwandisk franc",
+  "212": "saudiarabisk riyal",
+  "213": "salomonsk dollar",
+  "214": "seychellisk rupee",
+  "215": "Sudansk dinar (1992–2007)",
+  "216": "sudansk pund",
+  "217": "Sudansk pund (1957–1998)",
+  "218": "svensk krone",
+  "219": "singaporeansk dollar",
+  "220": "pund fra Saint Helena",
+  "221": "Slovensk tolar",
+  "222": "Slovakisk koruna",
+  "223": "sierraleonsk leone",
+  "224": "sierraleonsk leone (1964—2022)",
+  "225": "somalisk shilling",
+  "226": "surinamsk dollar",
+  "227": "Surinamsk guilder",
+  "228": "sydsudansk pund",
+  "229": "dobra fra Sao Tome og Principe (1977–2017)",
+  "230": "dobra fra Sao Tome og Principe",
+  "231": "Sovjetisk rubel",
+  "232": "Salvadoransk colon",
+  "233": "syrisk pund",
+  "234": "swazilandsk lilangeni",
+  "235": "thailandsk baht",
+  "236": "Tadsjikisk rubel",
+  "237": "tadsjikisk somoni",
+  "238": "Turkmensk manat (1993–2009)",
+  "239": "turkmensk manat",
+  "240": "tunesisk dinar",
+  "241": "tongansk paʻanga",
+  "242": "Escudo fra Timor",
+  "243": "Tyrkisk lire (1922–2005)",
+  "244": "tyrkisk lira",
+  "245": "trinidadisk dollar",
+  "246": "ny taiwansk dollar",
+  "247": "tanzanisk shilling",
+  "248": "ukrainsk grynia",
+  "249": "Ukrainsk karbovanetz",
+  "250": "Ugandisk shilling (1966–1987)",
+  "251": "ugandisk shilling",
+  "252": "amerikansk dollar",
+  "253": "Amerikansk dollar (næste dag)",
+  "254": "Amerikansk dollar (samme dag)",
+  "256": "Uruguayansk peso (1975–1993)",
+  "257": "uruguayansk peso",
+  "259": "usbekisk sum",
+  "260": "Venezuelansk bolivar (1871–2008)",
+  "262": "venezuelansk bolivar (2008–2018)",
+  "263": "venezuelansk bolivar",
+  "264": "vietnamesisk dong",
+  "266": "vanuaisk vatu",
+  "267": "samoansk tala",
+  "268": "CFA-franc (BEAC)",
+  "269": "østkaribisk dollar",
+  "270": "caribiske gylden",
+  "271": "ECU",
+  "272": "Fransk guldfranc",
+  "273": "Fransk UIC-franc",
+  "274": "CFA-franc BCEAO",
+  "275": "CFP-franc",
+  "276": "RINET-fond",
+  "277": "Yemenitisk dinar",
+  "278": "yemenitisk rial",
+  "279": "Jugoslavisk hard dinar (1966–1990)",
+  "280": "Jugoslavisk noviy dinar (1994–2002)",
+  "281": "Jugoslavisk konvertibel dinar (1990–1992)",
+  "283": "Sydafrikansk rand (financial)",
+  "284": "sydafrikansk rand",
+  "285": "Zambisk kwacha (1968–2012)",
+  "286": "zambisk kwacha",
+  "287": "Ny zairisk zaire (1993–1998)",
+  "288": "Zairisk zaire (1971–1993)",
+  "289": "Zimbabwisk dollar (1980–2008)",
+  "290": "Zimbabwe Gold",
+  "291": "Zimbabwisk dollar (2009)",
+  "292": "Zimbabwisk dollar (2008)"
+ },
+ "Symbols": {
+  "0": "",
+  "1": "",
+  "2": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "9": "",
+  "10": "",
+  "11": "",
+  "12": "",
+  "15": "",
+  "16": "",
+  "17": "",
+  "18": "AU$",
+  "19": "",
+  "20": "",
+  "21": "",
+  "22": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "27": "",
+  "28": "",
+  "29": "",
+  "30": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "40": "",
+  "41": "",
+  "42": "",
+  "43": "",
+  "44": "",
+  "45": "R$",
+  "46": "",
+  "47": "",
+  "49": "",
+  "50": "",
+  "51": "",
+  "52": "",
+  "53": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "",
+  "58": "",
+  "59": "",
+  "60": "",
+  "61": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "70": "",
+  "71": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "75": "",
+  "76": "",
+  "77": "",
+  "78": "",
+  "79": "",
+  "80": "kr.",
+  "81": "",
+  "82": "",
+  "83": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "88": "",
+  "89": "",
+  "90": "",
+  "91": "",
+  "92": "€",
+  "93": "",
+  "94": "",
+  "95": "",
+  "96": "",
+  "97": "£",
+  "98": "",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "106": "",
+  "107": "",
+  "108": "",
+  "109": "",
+  "110": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "114": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "119": "",
+  "120": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "149": "",
+  "150": "",
+  "151": "",
+  "152": "",
+  "153": "",
+  "154": "",
+  "155": "",
+  "156": "",
+  "157": "",
+  "160": "",
+  "161": "",
+  "162": "",
+  "163": "",
+  "165": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "178": "",
+  "180": "",
+  "181": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "186": "",
+  "187": "",
+  "188": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "194": "",
+  "195": "",
+  "196": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "201": "",
+  "202": "",
+  "203": "",
+  "204": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "210": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "215": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "221": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "227": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "231": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "236": "",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "242": "",
+  "243": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "249": "",
+  "250": "",
+  "251": "",
+  "252": "",
+  "253": "",
+  "254": "",
+  "256": "",
+  "257": "",
+  "259": "",
+  "260": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "271": "",
+  "272": "",
+  "273": "",
+  "274": "F CFA",
+  "275": "CFPF",
+  "276": "",
+  "277": "",
+  "278": "",
+  "279": "",
+  "280": "",
+  "281": "",
+  "283": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "287": "",
+  "288": "",
+  "289": "",
+  "290": "",
+  "291": "",
+  "292": ""
  }
 }

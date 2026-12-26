@@ -1,8 +1,8 @@
 {
  "Names": {
-  "MWK": [
-   "MK",
-   "Malawian Kwacha"
-  ]
+  "176": "Malawian Kwacha"
+ },
+ "Symbols": {
+  "176": "MK"
  }
 }

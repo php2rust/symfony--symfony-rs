@@ -1,7 +1,7 @@
-# symfony/cache-contracts at 9789738bc19af1106dc54d6afba9a0b467516cf2: upstream file	classes	code lines	status	rust files
+# symfony/cache-contracts at af26a91232085b7edd4e04be62f75e7c25159ece: upstream file	classes	code lines	status	rust files
 CacheInterface.php	CacheInterface	8	ported	crates/cache-contracts/src/lib.rs
-CacheTrait.php	CacheTrait	44	ported	crates/cache-contracts/src/lib.rs
+CacheTrait.php	CacheTrait	47	ported	crates/cache-contracts/src/lib.rs
 CallbackInterface.php	CallbackInterface	6	ported	crates/cache-contracts/src/lib.rs
-ItemInterface.php	ItemInterface	13	ported	crates/cache-contracts/src/lib.rs
+ItemInterface.php	ItemInterface	14	ported	crates/cache-contracts/src/lib.rs
 NamespacedPoolInterface.php	NamespacedPoolInterface	6	ported	crates/cache-contracts/src/lib.rs
 TagAwareCacheInterface.php	TagAwareCacheInterface	6	ported	crates/cache-contracts/src/lib.rs

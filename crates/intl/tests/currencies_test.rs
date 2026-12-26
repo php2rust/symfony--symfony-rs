@@ -207,6 +207,20 @@ fn testGetNameWithInvalidCurrencyCode() {
 }
 
 #[test]
+fn testGetSymbolAndNameOfLocalizedSymbols() {
+    set_up();
+    let symbol = |code, locale| Currencies::get_symbol(code, Some(locale)).expect("symbol");
+    let name = |code, locale| Currencies::get_name(code, Some(locale)).expect("name");
+    assert_eq!("ARS", symbol("ARS", "en"));
+    assert_eq!("$AR", symbol("ARS", "fr"));
+    assert_eq!("peso argentin", name("ARS", "fr"));
+    assert_eq!("A$", symbol("AUD", "en"));
+    assert_eq!("$AU", symbol("AUD", "fr"));
+    assert_eq!("$\u{A0}AU", symbol("AUD", "fr_CA"));
+    assert_eq!("dollar australien", name("AUD", "fr_CA"));
+}
+
+#[test]
 fn testExists() {
     set_up();
     assert!(Currencies::exists("EUR").expect("exists"));

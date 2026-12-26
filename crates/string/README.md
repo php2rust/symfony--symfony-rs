@@ -1,6 +1,6 @@
 # Symfony String
 
-A port of `symfony/string` v8.1.15 (`03e3f45a`):
+A port of `symfony/string` v8.2.2 (`ec5772c7`):
 ByteString, CodePointString and UnicodeString with what AbstractString and
 AbstractUnicodeString give them, the `u()`, `b()` and `s()` functions, the
 PHP functions they call, LazyString, the English, French and Spanish
@@ -15,9 +15,9 @@ Methods that throw in PHP return `Result<_, Error>`.
 
 | Contract | Source | Evidence |
 |---|---|---|
-| ByteString: every method on bytes; `toCodePointString()` / `toUnicodeString()` from UTF-8, Windows-1252 and windows-1250 | `ByteString.php`, `AbstractString.php` | ByteStringTest: 72 of 72 (`fromRandom()` on the OS source, below) |
-| CodePointString: code points (`mb_*()`), NFC/NFD/NFKC/NFKD `normalize()`, `codePointsAt()` | `CodePointString.php`, `AbstractUnicodeString.php` | CodePointStringTest: 81 of 81 |
-| UnicodeString: NFC kept, grapheme clusters (`grapheme_*()`), the NFD state of `normalize()` | `UnicodeString.php`, `AbstractUnicodeString.php` | UnicodeStringTest: 87 of 88 (1 `n/a`) |
+| ByteString: every method on bytes; `toCodePointString()` / `toUnicodeString()` from UTF-8, Windows-1252 and windows-1250 | `ByteString.php`, `AbstractString.php` | ByteStringTest: 77 of 77 (`fromRandom()` on the OS source, below) |
+| CodePointString: code points (`mb_*()`), NFC/NFD/NFKC/NFKD `normalize()`, `codePointsAt()` | `CodePointString.php`, `AbstractUnicodeString.php` | CodePointStringTest: 89 of 89 |
+| UnicodeString: NFC kept, grapheme clusters (`grapheme_*()`), the NFD state of `normalize()` | `UnicodeString.php`, `AbstractUnicodeString.php` | UnicodeStringTest: 97 of 98 (1 `n/a`) |
 | `ascii($rules)` (rule names, `Transliterator`s and closures as `AsciiRule`; `any-latin/bgn` falls back to `any-latin`, as on ICU 72), `localeLower()`, `localeUpper()`, `localeTitle()` (with the parent locale, else `lower()`, `upper()`, `mb_convert_case()`): ext-intl's `Transliterator` from `crates/icu-transliterator`; iconv's `ASCII//TRANSLIT` last fallback from a table recorded from the oracle's glibc (`data/iconv_translit.tsv`, 1,634 code points) | `AbstractUnicodeString.php` | `testAscii`, `testAsciiClosureRule`, `testLocaleLower`, `testLocaleUpper`, `testLocaleTitle` on both classes |
 | AsciiSlugger (`SluggerInterface`, `LocaleAwareInterface`): locale transliterators (`/BGN` first), parent locales, symbols maps or a symbols closure; `withEmoji()` (`true`, `false` or a locale, with parent locales) on symfony-emoji's `EmojiTransliterator` (feature `emoji`; without it, upstream's `LogicException` for anything but `false`) | `Slugger/AsciiSlugger.php`, `Slugger/SluggerInterface.php` | AsciiSluggerTest: 11 of 11, SluggerTest: 9 of 9 |
 | Case: `lower()`, `upper()`, `title()`, `camel()`, `snake()`, `kebab()`, `pascal()`, `folded()` (NFKC_CF and the compat-less fold), `ignoreCase()` searches | `AbstractUnicodeString.php`, `UnicodeString.php` | mbstring's mappings and ICU's NFKC_CF of every code point, recorded (`tests/data/case.tsv`, 11,881 code points), and the final sigma rule (`builtins.json`) |

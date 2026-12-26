@@ -28,6 +28,7 @@ pub mod link_stub;
 #[cfg(feature = "openssl")]
 pub mod openssl_caster;
 pub mod pdo_caster;
+pub(crate) mod previous_exception_stub;
 pub mod reflection_caster;
 pub mod resource_caster;
 pub mod scalar_stub;

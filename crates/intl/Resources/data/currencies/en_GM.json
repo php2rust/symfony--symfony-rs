@@ -1,8 +1,8 @@
 {
  "Names": {
-  "GMD": [
-   "D",
-   "Gambian Dalasi"
-  ]
+  "103": "Gambian Dalasi"
+ },
+ "Symbols": {
+  "103": "D"
  }
 }

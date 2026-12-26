@@ -1,7 +1,7 @@
 # Symfony PasswordHasher
 
-Private workspace crate: a port of `symfony/password-hasher` v8.1.0
-(`6934d16b`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/password-hasher` v8.2.0
+(`464fff1b`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. No PHP source code is used: the PHP functions
 in `src/php/` (`password_hash()`, `password_verify()`, `crypt()`,
 `sodium_crypto_pwhash_str*()`, `hash()`, `hash_pbkdf2()`) are written from

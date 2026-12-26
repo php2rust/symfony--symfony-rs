@@ -1,640 +1,324 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Ego Dirham obodo United Arab Emirates"
-  ],
-  "AFN": [
-   "AFN",
-   "Ego Afghani Obodo Afghanistan"
-  ],
-  "ALL": [
-   "ALL",
-   "Ego Lek Obodo Albania"
-  ],
-  "AMD": [
-   "AMD",
-   "Ego Dram obodo Armenia"
-  ],
-  "ANG": [
-   "ANG",
-   "Ego Antillean Guilder obodo Netherlands"
-  ],
-  "AOA": [
-   "AOA",
-   "Ego Kwanza obodo Angola"
-  ],
-  "ARS": [
-   "ARS",
-   "Ego Peso obodo Argentina"
-  ],
-  "AUD": [
-   "A$",
-   "Ego Dollar obodo Australia"
-  ],
-  "AWG": [
-   "AWG",
-   "Ego Florin obodo Aruba"
-  ],
-  "AZN": [
-   "AZN",
-   "Ego Manat obodo Azerbaijan"
-  ],
-  "BAM": [
-   "BAM",
-   "Akara mgbanwe ego obodo Bosnia-Herzegovina"
-  ],
-  "BBD": [
-   "BBD",
-   "Ego Dollar obodo Barbados"
-  ],
-  "BDT": [
-   "BDT",
-   "Ego Taka obodo Bangladesh"
-  ],
-  "BGN": [
-   "BGN",
-   "Ego Lev mba Bulgaria"
-  ],
-  "BHD": [
-   "BHD",
-   "Ego Dinar Obodo Bahrain"
-  ],
-  "BIF": [
-   "BIF",
-   "Ego Franc obodo Burundi"
-  ],
-  "BMD": [
-   "BMD",
-   "Dollar Bermuda"
-  ],
-  "BND": [
-   "BND",
-   "Ego Dollar obodo Brunei"
-  ],
-  "BOB": [
-   "BOB",
-   "Ego Boliviano obodo Bolivia"
-  ],
-  "BRL": [
-   "R$",
-   "Real Brazil"
-  ],
-  "BSD": [
-   "BSD",
-   "Ego Dollar Obodo Bahamas"
-  ],
-  "BTN": [
-   "BTN",
-   "Ego Ngultrum obodo Bhutan"
-  ],
-  "BWP": [
-   "BWP",
-   "Ego Pula obodo Bostwana"
-  ],
-  "BYN": [
-   "BYN",
-   "Ego Ruble mba Belarus"
-  ],
-  "BZD": [
-   "BZD",
-   "Dollar Belize"
-  ],
-  "CAD": [
-   "CA$",
-   "Dollar Canada"
-  ],
-  "CDF": [
-   "CDF",
-   "Ego Franc obodo Congo"
-  ],
-  "CHF": [
-   "CHF",
-   "Ego Franc mba Switzerland"
-  ],
-  "CLP": [
-   "CLP",
-   "Ego Peso obodo Chile"
-  ],
-  "CNH": [
-   "CNH",
-   "Ego Yuan Obodo China (ndị bi na mmiri)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yuan China"
-  ],
-  "COP": [
-   "COP",
-   "Ego Peso obodo Columbia"
-  ],
-  "CRC": [
-   "CRC",
-   "Ego Colón obodo Costa Rica"
-  ],
-  "CUC": [
-   "CUC",
-   "Ego Peso e nwere ike ịgbanwe nke obodo Cuba"
-  ],
-  "CUP": [
-   "CUP",
-   "Ego Peso obodo Cuba"
-  ],
-  "CVE": [
-   "CVE",
-   "Ego escudos Cape Verdean"
-  ],
-  "CZK": [
-   "CZK",
-   "Ego Koruna obodo Czech"
-  ],
-  "DJF": [
-   "DJF",
-   "Ego Franc obodo Djibouti"
-  ],
-  "DKK": [
-   "DKK",
-   "Ego Krone Obodo Denmark"
-  ],
-  "DOP": [
-   "DOP",
-   "Ego Peso Obodo Dominica"
-  ],
-  "DZD": [
-   "DZD",
-   "Ego Dinar Obodo Algeria"
-  ],
-  "EGP": [
-   "EGP",
-   "Ego Pound obodo Egypt"
-  ],
-  "ERN": [
-   "ERN",
-   "Ego Nakfa obodo Eritrea"
-  ],
-  "ETB": [
-   "ETB",
-   "Ego Birr obodo Ethiopia"
-  ],
-  "EUR": [
-   "€",
-   "Euro"
-  ],
-  "FJD": [
-   "FJD",
-   "Ego Dollar obodo Fiji"
-  ],
-  "FKP": [
-   "FKP",
-   "Ego Pound obodo Falkland Islands"
-  ],
-  "GBP": [
-   "£",
-   "Pound British"
-  ],
-  "GEL": [
-   "GEL",
-   "Ego Lari Obodo Georgia"
-  ],
-  "GHS": [
-   "GHS",
-   "Ego Cedi obodo Ghana"
-  ],
-  "GIP": [
-   "GIP",
-   "Ego Pound obodo Gibraltar"
-  ],
-  "GMD": [
-   "GMD",
-   "Ego Dalasi obodo Gambia"
-  ],
-  "GNF": [
-   "GNF",
-   "Ego Franc obodo Guinea"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Ego Quetzal obodo Guatemala"
-  ],
-  "GYD": [
-   "GYD",
-   "Ego Dollar obodo Guyana"
-  ],
-  "HKD": [
-   "HK$",
-   "Ego Dollar Obodo Honk Kong"
-  ],
-  "HNL": [
-   "HNL",
-   "Ego Lempira obodo Honduras"
-  ],
-  "HRK": [
-   "HRK",
-   "Ego Kuna obodo Croatia"
-  ],
-  "HTG": [
-   "HTG",
-   "Ego Gourde obodo Haiti"
-  ],
-  "HUF": [
-   "HUF",
-   "Ego Forint obodo Hungary"
-  ],
-  "IDR": [
-   "IDR",
-   "Ego Rupiah Obodo Indonesia"
-  ],
-  "ILS": [
-   "₪",
-   "Ego Shekel ọhụrụ obodo Israel"
-  ],
-  "INR": [
-   "₹",
-   "Rupee India"
-  ],
-  "IQD": [
-   "IQD",
-   "Ego Dinar obodo Iraq"
-  ],
-  "IRR": [
-   "IRR",
-   "Ego Rial obodo Iran"
-  ],
-  "ISK": [
-   "ISK",
-   "Ego Króna obodo Iceland"
-  ],
-  "JMD": [
-   "JMD",
-   "Ego Dollar obodo Jamaica"
-  ],
-  "JOD": [
-   "JOD",
-   "Ego Dinar Obodo Jordan"
-  ],
-  "JPY": [
-   "¥",
-   "Yen Japan"
-  ],
-  "KES": [
-   "KES",
-   "Ego Shilling obodo Kenya"
-  ],
-  "KGS": [
-   "KGS",
-   "Ego Som Obodo Kyrgyzstan"
-  ],
-  "KHR": [
-   "KHR",
-   "Ego Riel obodo Cambodia"
-  ],
-  "KMF": [
-   "KMF",
-   "Ego Franc obodo Comoros"
-  ],
-  "KPW": [
-   "KPW",
-   "Ego Won Obodo North Korea"
-  ],
-  "KRW": [
-   "₩",
-   "Ego Won Obodo South Korea"
-  ],
-  "KWD": [
-   "KWD",
-   "Ego Dinar Obodo Kuwait"
-  ],
-  "KYD": [
-   "KYD",
-   "Ego Dollar obodo Cayman Islands"
-  ],
-  "KZT": [
-   "KZT",
-   "Ego Tenge obodo Kazakhstani"
-  ],
-  "LAK": [
-   "LAK",
-   "Ego Kip Obodo Laos"
-  ],
-  "LBP": [
-   "LBP",
-   "Ego Pound obodo Lebanon"
-  ],
-  "LKR": [
-   "LKR",
-   "Ego Rupee obodo Sri Lanka"
-  ],
-  "LRD": [
-   "LRD",
-   "Ego Dollar obodo Liberia"
-  ],
-  "LSL": [
-   "LSL",
-   "Ego loti obodo Lesotho"
-  ],
-  "LYD": [
-   "LYD",
-   "Ego Dinar obodo Libya"
-  ],
-  "MAD": [
-   "MAD",
-   "Ego Dirham obodo Morocco"
-  ],
-  "MDL": [
-   "MDL",
-   "Ego Leu obodo Moldova"
-  ],
-  "MGA": [
-   "MGA",
-   "Ego Ariary obodo Madagascar"
-  ],
-  "MKD": [
-   "MKD",
-   "Ego Denar Obodo Macedonia"
-  ],
-  "MMK": [
-   "MMK",
-   "Ego Kyat obodo Myanmar"
-  ],
-  "MNT": [
-   "MNT",
-   "Ego Turgik Obodo Mongolia"
-  ],
-  "MOP": [
-   "MOP",
-   "Ego Pataca ndị Obodo Macanese"
-  ],
-  "MRU": [
-   "MRU",
-   "Ego Ouguiya Obodo Mauritania"
-  ],
-  "MUR": [
-   "MUR",
-   "Ego Rupee obodo Mauritania"
-  ],
-  "MVR": [
-   "MVR",
-   "Ego Rufiyaa obodo Moldova"
-  ],
-  "MWK": [
-   "MWK",
-   "Ego Kwacha obodo Malawi"
-  ],
-  "MXN": [
-   "MX$",
-   "Ego Peso obodo Mexico"
-  ],
-  "MYR": [
-   "MYR",
-   "Ego Ringgit obodo Malaysia"
-  ],
-  "MZN": [
-   "MZN",
-   "Ego Metical obodo Mozambique"
-  ],
-  "NAD": [
-   "NAD",
-   "Ego Dollar obodo Namibia"
-  ],
-  "NGN": [
-   "₦",
-   "Nigerian Naira"
-  ],
-  "NIO": [
-   "NIO",
-   "Ego Córodoba obodo Nicaragua"
-  ],
-  "NOK": [
-   "NOK",
-   "Ego Krone Obodo Norway"
-  ],
-  "NPR": [
-   "NPR",
-   "Ego Rupee obodo Nepal"
-  ],
-  "NZD": [
-   "NZ$",
-   "Ego Dollar obodo New Zealand"
-  ],
-  "OMR": [
-   "OMR",
-   "Ego Rial obodo Oman"
-  ],
-  "PAB": [
-   "PAB",
-   "Ego Balboa obodo Panama"
-  ],
-  "PEN": [
-   "PEN",
-   "Ego Sol obodo Peru"
-  ],
-  "PGK": [
-   "PGK",
-   "Ego Kina obodo Papua New Guinea"
-  ],
-  "PHP": [
-   "₱",
-   "Ego Piso obodo Philippine"
-  ],
-  "PKR": [
-   "PKR",
-   "Ego Rupee obodo Pakistan"
-  ],
-  "PLN": [
-   "PLN",
-   "Ego Zloty mba Poland"
-  ],
-  "PYG": [
-   "PYG",
-   "Ego Guarani obodo Paraguay"
-  ],
-  "QAR": [
-   "QAR",
-   "Ego Rial obodo Qatar"
-  ],
-  "RON": [
-   "RON",
-   "Ego Leu obodo Romania"
-  ],
-  "RSD": [
-   "RSD",
-   "Ego Dinar obodo Serbia"
-  ],
-  "RUB": [
-   "RUB",
-   "Ruble Russia"
-  ],
-  "RWF": [
-   "RWF",
-   "Ego Franc obodo Rwanda"
-  ],
-  "SAR": [
-   "SAR",
-   "Ego Riyal obodo Saudi"
-  ],
-  "SBD": [
-   "SBD",
-   "Ego Dollar obodo Solomon Islands"
-  ],
-  "SCR": [
-   "SCR",
-   "Ego Rupee obodo Seychelles"
-  ],
-  "SDG": [
-   "SDG",
-   "Ego Pound obodo Sudan"
-  ],
-  "SEK": [
-   "SEK",
-   "Ego Krona Obodo Sweden"
-  ],
-  "SGD": [
-   "SGD",
-   "Ego Dollar obodo Singapore"
-  ],
-  "SHP": [
-   "SHP",
-   "Ego Pound obodo St Helena"
-  ],
-  "SLE": [
-   "SLE",
-   "Ego Leone obodo Sierra Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "Ego Leone obodo Sierra Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Ego shilling obodo Somali"
-  ],
-  "SRD": [
-   "SRD",
-   "Dollar Surinamese"
-  ],
-  "SSP": [
-   "SSP",
-   "Ego Pound obodo South Sudan"
-  ],
-  "STN": [
-   "STN",
-   "Ego Dobra nke obodo Sāo Tomé na Principe"
-  ],
-  "SYP": [
-   "SYP",
-   "Ego Pound obodo Syria"
-  ],
-  "SZL": [
-   "SZL",
-   "Ego Lilangeni obodo Swaziland"
-  ],
-  "THB": [
-   "THB",
-   "Ego Baht obodo Thai"
-  ],
-  "TJS": [
-   "TJS",
-   "Ego Somoni obodo Tajikistan"
-  ],
-  "TMT": [
-   "TMT",
-   "Ego Manat Obodo Turkmenistan"
-  ],
-  "TND": [
-   "TND",
-   "Ego Dinar Obodo Tunisia"
-  ],
-  "TOP": [
-   "TOP",
-   "Ego paʻanga obodo Tonga"
-  ],
-  "TRY": [
-   "TRY",
-   "Ego Lira obodo Turkey"
-  ],
-  "TTD": [
-   "TTD",
-   "Dollar Trinidad & Tobago"
-  ],
-  "TWD": [
-   "NT$",
-   "Dollar obodo New Taiwan"
-  ],
-  "TZS": [
-   "TZS",
-   "Ego Shilling Obodo Tanzania"
-  ],
-  "UAH": [
-   "UAH",
-   "Ego Hryvnia obodo Ukraine"
-  ],
-  "UGX": [
-   "UGX",
-   "Ego Shilling obodo Uganda"
-  ],
-  "USD": [
-   "$",
-   "Dollar US"
-  ],
-  "UYU": [
-   "UYU",
-   "Ego Peso obodo Uruguay"
-  ],
-  "UZS": [
-   "UZS",
-   "Ego Som obodo Uzbekistan"
-  ],
-  "VES": [
-   "VES",
-   "Ego Bolivar obodo Venezuela"
-  ],
-  "VND": [
-   "₫",
-   "Ego Dong obodo Vietnam"
-  ],
-  "VUV": [
-   "VUV",
-   "Ego Vatu obodo Vanuatu"
-  ],
-  "WST": [
-   "WST",
-   "Ego Tala obodo Samoa"
-  ],
-  "XAF": [
-   "FCFA",
-   "Ego Franc mba etiti Africa"
-  ],
-  "XCD": [
-   "EC$",
-   "Ego Dollar obodo East Carribbean"
-  ],
-  "XCG": [
-   "Cg.",
-   "Ego Guilder Caribbean"
-  ],
-  "XOF": [
-   "F CFA",
-   "Ego CFA Franc obodo West Africa"
-  ],
-  "XPF": [
-   "CFPF",
-   "Ego Franc obodo CFP"
-  ],
-  "YER": [
-   "YER",
-   "Ego Rial obodo Yemeni"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Ego Rand obodo South Africa"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Ego Kwacha Obodo Zambia"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Ego Ọlaọcha Zimbabwe"
-  ]
+  "1": "Ego Dirham obodo United Arab Emirates",
+  "3": "Ego Afghani Obodo Afghanistan",
+  "5": "Ego Lek Obodo Albania",
+  "6": "Ego Dram obodo Armenia",
+  "7": "Ego Antillean Guilder obodo Netherlands",
+  "8": "Ego Kwanza obodo Angola",
+  "16": "Ego Peso obodo Argentina",
+  "18": "Ego Dollar obodo Australia",
+  "19": "Ego Florin obodo Aruba",
+  "21": "Ego Manat obodo Azerbaijan",
+  "23": "Akara mgbanwe ego obodo Bosnia-Herzegovina",
+  "25": "Ego Dollar obodo Barbados",
+  "26": "Ego Taka obodo Bangladesh",
+  "32": "Ego Lev mba Bulgaria",
+  "34": "Ego Dinar Obodo Bahrain",
+  "35": "Ego Franc obodo Burundi",
+  "36": "Dollar Bermuda",
+  "37": "Ego Dollar obodo Brunei",
+  "38": "Ego Boliviano obodo Bolivia",
+  "45": "Real Brazil",
+  "49": "Ego Dollar Obodo Bahamas",
+  "50": "Ego Ngultrum obodo Bhutan",
+  "52": "Ego Pula obodo Bostwana",
+  "54": "Ego Ruble mba Belarus",
+  "56": "Dollar Belize",
+  "57": "Dollar Canada",
+  "58": "Ego Franc obodo Congo",
+  "60": "Ego Franc mba Switzerland",
+  "64": "Ego Peso obodo Chile",
+  "65": "Ego Yuan Obodo China (ndị bi na mmiri)",
+  "66": "Yuan China",
+  "67": "Ego Peso obodo Columbia",
+  "69": "Ego Colón obodo Costa Rica",
+  "72": "Ego Peso e nwere ike ịgbanwe nke obodo Cuba",
+  "73": "Ego Peso obodo Cuba",
+  "74": "Ego escudos Cape Verdean",
+  "76": "Ego Koruna obodo Czech",
+  "79": "Ego Franc obodo Djibouti",
+  "80": "Ego Krone Obodo Denmark",
+  "81": "Ego Peso Obodo Dominica",
+  "82": "Ego Dinar Obodo Algeria",
+  "86": "Ego Pound obodo Egypt",
+  "87": "Ego Nakfa obodo Eritrea",
+  "91": "Ego Birr obodo Ethiopia",
+  "92": "Euro",
+  "94": "Ego Dollar obodo Fiji",
+  "95": "Ego Pound obodo Falkland Islands",
+  "97": "Pound British",
+  "99": "Ego Lari Obodo Georgia",
+  "101": "Ego Cedi obodo Ghana",
+  "102": "Ego Pound obodo Gibraltar",
+  "103": "Ego Dalasi obodo Gambia",
+  "104": "Ego Franc obodo Guinea",
+  "108": "Ego Quetzal obodo Guatemala",
+  "111": "Ego Dollar obodo Guyana",
+  "112": "Ego Dollar Obodo Honk Kong",
+  "113": "Ego Lempira obodo Honduras",
+  "115": "Ego Kuna obodo Croatia",
+  "116": "Ego Gourde obodo Haiti",
+  "117": "Ego Forint obodo Hungary",
+  "118": "Ego Rupiah Obodo Indonesia",
+  "122": "Ego Shekel ọhụrụ obodo Israel",
+  "123": "Rupee India",
+  "124": "Ego Dinar obodo Iraq",
+  "125": "Ego Rial obodo Iran",
+  "127": "Ego Króna obodo Iceland",
+  "129": "Ego Dollar obodo Jamaica",
+  "130": "Ego Dinar Obodo Jordan",
+  "131": "Yen Japan",
+  "132": "Ego Shilling obodo Kenya",
+  "133": "Ego Som Obodo Kyrgyzstan",
+  "134": "Ego Riel obodo Cambodia",
+  "135": "Ego Franc obodo Comoros",
+  "136": "Ego Won Obodo North Korea",
+  "139": "Ego Won Obodo South Korea",
+  "140": "Ego Dinar Obodo Kuwait",
+  "141": "Ego Dollar obodo Cayman Islands",
+  "142": "Ego Tenge obodo Kazakhstani",
+  "143": "Ego Kip Obodo Laos",
+  "144": "Ego Pound obodo Lebanon",
+  "145": "Ego Rupee obodo Sri Lanka",
+  "146": "Ego Dollar obodo Liberia",
+  "147": "Ego loti obodo Lesotho",
+  "155": "Ego Dinar obodo Libya",
+  "156": "Ego Dirham obodo Morocco",
+  "160": "Ego Leu obodo Moldova",
+  "161": "Ego Ariary obodo Madagascar",
+  "163": "Ego Denar Obodo Macedonia",
+  "166": "Ego Kyat obodo Myanmar",
+  "167": "Ego Turgik Obodo Mongolia",
+  "168": "Ego Pataca ndị Obodo Macanese",
+  "170": "Ego Ouguiya Obodo Mauritania",
+  "173": "Ego Rupee obodo Mauritania",
+  "175": "Ego Rufiyaa obodo Moldova",
+  "176": "Ego Kwacha obodo Malawi",
+  "177": "Ego Peso obodo Mexico",
+  "180": "Ego Ringgit obodo Malaysia",
+  "183": "Ego Metical obodo Mozambique",
+  "184": "Ego Dollar obodo Namibia",
+  "185": "Nigerian Naira",
+  "187": "Ego Córodoba obodo Nicaragua",
+  "189": "Ego Krone Obodo Norway",
+  "190": "Ego Rupee obodo Nepal",
+  "191": "Ego Dollar obodo New Zealand",
+  "192": "Ego Rial obodo Oman",
+  "193": "Ego Balboa obodo Panama",
+  "195": "Ego Sol obodo Peru",
+  "197": "Ego Kina obodo Papua New Guinea",
+  "198": "Ego Piso obodo Philippine",
+  "199": "Ego Rupee obodo Pakistan",
+  "200": "Ego Zloty mba Poland",
+  "203": "Ego Guarani obodo Paraguay",
+  "204": "Ego Rial obodo Qatar",
+  "207": "Ego Leu obodo Romania",
+  "208": "Ego Dinar obodo Serbia",
+  "209": "Ruble Russia",
+  "211": "Ego Franc obodo Rwanda",
+  "212": "Ego Riyal obodo Saudi",
+  "213": "Ego Dollar obodo Solomon Islands",
+  "214": "Ego Rupee obodo Seychelles",
+  "216": "Ego Pound obodo Sudan",
+  "218": "Ego Krona Obodo Sweden",
+  "219": "Ego Dollar obodo Singapore",
+  "220": "Ego Pound obodo St Helena",
+  "223": "Ego Leone obodo Sierra Leone",
+  "224": "Ego Leone obodo Sierra Leone (1964—2022)",
+  "225": "Ego shilling obodo Somali",
+  "226": "Dollar Surinamese",
+  "228": "Ego Pound obodo South Sudan",
+  "230": "Ego Dobra nke obodo Sāo Tomé na Principe",
+  "233": "Ego Pound obodo Syria",
+  "234": "Ego Lilangeni obodo Swaziland",
+  "235": "Ego Baht obodo Thai",
+  "237": "Ego Somoni obodo Tajikistan",
+  "239": "Ego Manat Obodo Turkmenistan",
+  "240": "Ego Dinar Obodo Tunisia",
+  "241": "Ego paʻanga obodo Tonga",
+  "244": "Ego Lira obodo Turkey",
+  "245": "Dollar Trinidad & Tobago",
+  "246": "Dollar obodo New Taiwan",
+  "247": "Ego Shilling Obodo Tanzania",
+  "248": "Ego Hryvnia obodo Ukraine",
+  "251": "Ego Shilling obodo Uganda",
+  "252": "Dollar US",
+  "257": "Ego Peso obodo Uruguay",
+  "259": "Ego Som obodo Uzbekistan",
+  "263": "Ego Bolivar obodo Venezuela",
+  "264": "Ego Dong obodo Vietnam",
+  "266": "Ego Vatu obodo Vanuatu",
+  "267": "Ego Tala obodo Samoa",
+  "268": "Ego Franc mba etiti Africa",
+  "269": "Ego Dollar obodo East Carribbean",
+  "270": "Ego Guilder Caribbean",
+  "274": "Ego CFA Franc obodo West Africa",
+  "275": "Ego Franc obodo CFP",
+  "278": "Ego Rial obodo Yemeni",
+  "284": "Ego Rand obodo South Africa",
+  "286": "Ego Kwacha Obodo Zambia",
+  "290": "Ego Ọlaọcha Zimbabwe"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "₦",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "286": "",
+  "290": ""
  }
 }

@@ -1,0 +1,607 @@
+{
+    "php": "8.4.27",
+    "calls": [
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_ADMIN"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_ADMIN",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:ROLE_ADMIN)$}D')",
+            [
+                "returns",
+                "admin"
+            ],
+            "\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::ROLE_ADMIN\")",
+            [
+                "returns",
+                "admin"
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_*"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_ADMIN",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:ROLE_[^:]*+)$}D')",
+            [
+                "returns",
+                "admin"
+            ],
+            "\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::ROLE_ADMIN\")",
+            [
+                "returns",
+                "admin"
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::*"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "returns",
+                "secret"
+            ],
+            "\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::SECRET\")",
+            [
+                "returns",
+                "secret"
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\*::*"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\[^:]*\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "returns",
+                "secret"
+            ],
+            "\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::SECRET\")",
+            [
+                "returns",
+                "secret"
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_ADMIN"
+            ],
+            "constant",
+            "\\Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_ADMIN",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:ROLE_ADMIN)$}D')",
+            [
+                "returns",
+                "admin"
+            ],
+            "\\constant(\"\\\\Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::ROLE_ADMIN\")",
+            [
+                "returns",
+                "admin"
+            ]
+        ],
+        [
+            [
+                "\\Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_ADMIN"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_ADMIN",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:ROLE_ADMIN)$}D')",
+            [
+                "returns",
+                "admin"
+            ],
+            "\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::ROLE_ADMIN\")",
+            [
+                "returns",
+                "admin"
+            ]
+        ],
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "constant",
+            "PHP_VERSION",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:PHP_VERSION)$}D')",
+            [
+                "returns",
+                "8.4.27"
+            ],
+            "\\constant(\"PHP_VERSION\")",
+            [
+                "returns",
+                "8.4.27"
+            ]
+        ],
+        [
+            [
+                "PHP_*"
+            ],
+            "constant",
+            "PHP_EOL",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:PHP_[^:]*+)$}D')",
+            [
+                "returns",
+                "\n"
+            ],
+            "\\constant(\"PHP_EOL\")",
+            [
+                "returns",
+                "\n"
+            ]
+        ],
+        [
+            [
+                "E_ALL",
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:E_ALL|Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:SECRET)$}D')",
+            [
+                "returns",
+                "secret"
+            ],
+            "\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::SECRET\")",
+            [
+                "returns",
+                "secret"
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum::*"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum::Foo",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooEnum\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "returns",
+                [
+                    "case",
+                    "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum",
+                    "Foo"
+                ]
+            ],
+            "\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooEnum::Foo\")",
+            [
+                "returns",
+                [
+                    "case",
+                    "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum",
+                    "Foo"
+                ]
+            ]
+        ],
+        [
+            [],
+            "constant",
+            "PHP_VERSION",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{(?!)}')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"PHP_VERSION\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"PHP_VERSION\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"PHP_VERSION\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "PHP_*"
+            ],
+            "constant",
+            "E_ALL",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:PHP_[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"E_ALL\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"E_ALL\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"E_ALL\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::ROLE_*"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:ROLE_[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::*"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstantsX::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstantsX::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstantsX::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstantsX::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::*"
+            ],
+            "constant",
+            "symfony\\component\\expressionlanguage\\tests\\fixtures\\fooconstants::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"symfony\\component\\expressionlanguage\\tests\\fixtures\\fooconstants::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"symfony\\\\component\\\\expressionlanguage\\\\tests\\\\fixtures\\\\fooconstants::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"symfony\\component\\expressionlanguage\\tests\\fixtures\\fooconstants::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\*"
+            ],
+            "constant",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "constant",
+            "Foo\\PHP_VERSION",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:PHP_VERSION)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"Foo\\PHP_VERSION\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"Foo\\\\PHP_VERSION\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"Foo\\PHP_VERSION\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "constant",
+            "PHP_VERSION\n",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:PHP_VERSION)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"PHP_VERSION\n\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"PHP_VERSION\n\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"PHP_VERSION\n\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "constant",
+            "\\\\PHP_VERSION",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:PHP_VERSION)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"\\\\PHP_VERSION\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"\\\\\\\\PHP_VERSION\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"\\\\PHP_VERSION\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "*::*"
+            ],
+            "constant",
+            "self::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:[^:]*\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"self::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"self::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"self::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "*::*"
+            ],
+            "constant",
+            "static::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:[^:]*\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"static::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"static::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"static::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "*::*"
+            ],
+            "constant",
+            "parent::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:[^:]*\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"parent::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"parent::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"parent::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "*::*"
+            ],
+            "constant",
+            "\\self::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:[^:]*\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"\\self::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"\\\\self::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"\\self::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "*::*"
+            ],
+            "constant",
+            "SELF::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:[^:]*\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"SELF::SECRET\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"SELF::SECRET\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"SELF::SECRET\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\Foo*Enum::*"
+            ],
+            "enum",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooBackedEnum::Bar",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getEnumCase($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\Foo[^:]*Enum\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "returns",
+                [
+                    "case",
+                    "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooBackedEnum",
+                    "Bar"
+                ]
+            ],
+            "(\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooBackedEnum::Bar\") instanceof \\UnitEnum ? \\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooBackedEnum::Bar\") : throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError('The string \"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooBackedEnum::Bar\" is not the name of a valid enum case.'))",
+            [
+                "returns",
+                [
+                    "case",
+                    "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooBackedEnum",
+                    "Bar"
+                ]
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum::*"
+            ],
+            "enum",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooBackedEnum::Bar",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getEnumCase($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooEnum\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Enum case \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooBackedEnum::Bar\" is not allowed."
+            ],
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Enum case \"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooBackedEnum::Bar\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Enum case \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooBackedEnum::Bar\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::*"
+            ],
+            "enum",
+            "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET",
+            "\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getEnumCase($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:[^:]*+)$}D')",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError",
+                "The string \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET\" is not the name of a valid enum case."
+            ],
+            "(\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::SECRET\") instanceof \\UnitEnum ? \\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::SECRET\") : throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError('The string \"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooConstants::SECRET\" is not the name of a valid enum case.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError",
+                "The string \"Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::SECRET\" is not the name of a valid enum case."
+            ]
+        ]
+    ],
+    "literals": [
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "constant(\"PHP_VERSION\")",
+            "\\constant(\"PHP_VERSION\")",
+            [
+                "returns",
+                "8.4.27"
+            ]
+        ],
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "enum(\"PHP_VERSION\")",
+            "(\\constant(\"PHP_VERSION\") instanceof \\UnitEnum ? \\constant(\"PHP_VERSION\") : throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError('The string \"PHP_VERSION\" is not the name of a valid enum case.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError",
+                "The string \"PHP_VERSION\" is not the name of a valid enum case."
+            ]
+        ],
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "constant(\"E_ALL\")",
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"E_ALL\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Constant \"E_ALL\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "enum(\"E_ALL\")",
+            "(throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Enum case \"E_ALL\" is not allowed.'))",
+            [
+                "throws",
+                "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException",
+                "Enum case \"E_ALL\" is not allowed."
+            ]
+        ],
+        [
+            [
+                "PHP_VERSION"
+            ],
+            "true or constant(\"E_ALL\")",
+            "(true || (throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException('Constant \"E_ALL\" is not allowed.')))",
+            [
+                "returns",
+                true
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::*",
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum::*"
+            ],
+            "constant(name) ~ v",
+            "(\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getConstant($name, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:[^:]*+|Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooEnum\\\\:\\\\:[^:]*+)$}D') . $v)",
+            [
+                "returns",
+                "secret!"
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::*",
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum::*"
+            ],
+            "enum(enumName).name ~ v",
+            "(\\Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider::getEnumCase($enumName, '{^(?!\\\\\\\\?(?i:self|static|parent)::)\\\\\\\\?(?:Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooConstants\\\\:\\\\:[^:]*+|Symfony\\\\\\\\Component\\\\\\\\ExpressionLanguage\\\\\\\\Tests\\\\\\\\Fixtures\\\\\\\\FooEnum\\\\:\\\\:[^:]*+)$}D')->name . $v)",
+            [
+                "returns",
+                "Foo!"
+            ]
+        ],
+        [
+            [
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooConstants::*",
+                "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum::*"
+            ],
+            "enum(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooEnum::Foo\").name ~ v",
+            "((\\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooEnum::Foo\") instanceof \\UnitEnum ? \\constant(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooEnum::Foo\") : throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError('The string \"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooEnum::Foo\" is not the name of a valid enum case.'))->name . $v)",
+            [
+                "returns",
+                "Foo!"
+            ]
+        ]
+    ]
+}

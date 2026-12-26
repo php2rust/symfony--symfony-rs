@@ -16,6 +16,7 @@ path = "tests/main.rs"
 [dependencies]
 php-pcre = { workspace = true }
 php-value = { workspace = true }
+symfony-deprecation-contracts = { workspace = true }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }

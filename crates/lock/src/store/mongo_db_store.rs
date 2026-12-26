@@ -402,6 +402,10 @@ impl PersistingStoreInterface for MongoDbStore {
     }
 
     fn put_off_expiration(&self, key: &Key, ttl: f64) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Err(Exception::conflicted());
+        }
+
         key.reduce_lifetime(ttl);
 
         if let Err(e) = self.upsert(key, ttl) {
@@ -428,6 +432,10 @@ impl PersistingStoreInterface for MongoDbStore {
     }
 
     fn delete(&self, key: &Key) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Ok(());
+        }
+
         let mut write = BulkWrite::new();
         write.delete(
             Document::new()
@@ -443,6 +451,10 @@ impl PersistingStoreInterface for MongoDbStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
+        if !key.has_state(CLASS) {
+            return Ok(false);
+        }
+
         let documents = self
             .manager()
             .execute_query(

@@ -544,3 +544,101 @@ fn testEnsureStartOnNfdString() {
         string.ensure_start("\u{AC00}").unwrap().as_bytes()
     );
 }
+
+#[test]
+fn testLowerWithRegexp() {
+    run_testLowerWithRegexp();
+}
+
+#[test]
+fn testUpperWithRegexp() {
+    run_testUpperWithRegexp();
+}
+
+#[test]
+fn testTitleWithRegexp() {
+    run_testTitleWithRegexp();
+}
+
+#[test]
+fn testTitleWithRegexpIgnoresAllWords() {
+    run_testTitleWithRegexpIgnoresAllWords();
+}
+
+#[test]
+fn testCaseWithInvalidRegexp() {
+    run_testCaseWithInvalidRegexp();
+}
+
+#[test]
+fn testLocaleLowerWithRegexp() {
+    run_testLocaleLowerWithRegexp();
+}
+
+#[test]
+fn testLocaleUpperWithRegexp() {
+    run_testLocaleUpperWithRegexp();
+}
+
+#[test]
+fn testLocaleTitleWithRegexp() {
+    run_testLocaleTitleWithRegexp();
+}
+
+#[test]
+fn testTrimPrefixGraphemeClusters() {
+    let rows: [(&str, &str, &[&str]); 4] = [
+        ("q\u{301}x", "q\u{301}x", &["q"]),
+        ("x", "q\u{301}x", &["q\u{301}"]),
+        ("\r\nx", "\r\nx", &["\r"]),
+        ("x", "\r\nx", &["\r", "\r\n"]),
+    ];
+    for (expected, string, prefix) in rows {
+        for string in [
+            UnicodeString::new(string),
+            UnicodeString::new(string).ignore_case(),
+        ] {
+            let trimmed = match prefix {
+                [one] => string.trim_prefix(*one),
+                many => string.trim_prefix(many),
+            };
+            assert_eq!(expected, trimmed.unwrap().as_str(), "{prefix:?}");
+        }
+    }
+}
+
+#[test]
+fn testTrimSuffixGraphemeClusters() {
+    let rows: [(&str, &str, &[&str]); 6] = [
+        ("a\r\n", "a\r\n", &["\n"]),
+        ("a", "a\r\n", &["\r\n"]),
+        ("xq\u{301}", "xq\u{301}", &["\u{301}"]),
+        (
+            "\u{1F469}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F469}",
+            "\u{1F469}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F469}",
+            &["\u{1F469}"],
+        ),
+        (
+            "\u{1F1EB}\u{1F1F7}\u{1F1EB}",
+            "\u{1F1EB}\u{1F1F7}\u{1F1EB}",
+            &["\u{1F1F7}\u{1F1EB}"],
+        ),
+        (
+            "\u{1F1EB}\u{1F1F7}",
+            "\u{1F1EB}\u{1F1F7}\u{1F1EB}",
+            &["\u{1F1F7}\u{1F1EB}", "\u{1F1EB}"],
+        ),
+    ];
+    for (expected, string, suffix) in rows {
+        for string in [
+            UnicodeString::new(string),
+            UnicodeString::new(string).ignore_case(),
+        ] {
+            let trimmed = match suffix {
+                [one] => string.trim_suffix(*one),
+                many => string.trim_suffix(many),
+            };
+            assert_eq!(expected, trimmed.unwrap().as_str(), "{suffix:?}");
+        }
+    }
+}

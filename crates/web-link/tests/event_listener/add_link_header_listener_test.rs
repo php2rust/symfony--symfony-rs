@@ -69,6 +69,84 @@ fn testOnKernelResponse() {
     ];
 
     assert_eq!(expected, response.with(|r| r.headers().all_of("link")));
+    assert!(!response.with(|r| r.headers().has("Link-Template")));
+}
+
+/// `dispatch($links)`: the response to a request with the links.
+fn dispatch(links: impl IntoIterator<Item = Link>, request_type: i64) -> Handle<Response> {
+    let mut request = Request::default();
+    request.attributes_mut().set(
+        "_links",
+        GenericLinkProvider::new(links.into_iter().map(Arc::new)).value(),
+    );
+    let response = Handle::new(Response::default());
+    let event = ResponseEvent::new(
+        Arc::new(StubKernel),
+        Handle::new(request),
+        request_type,
+        response.clone(),
+        None,
+    );
+    AddLinkHeaderListener::default()
+        .on_kernel_response(&event)
+        .unwrap();
+    response
+}
+
+fn header(response: &Handle<Response>, name: &str) -> Option<PhpString> {
+    response.with(|r| r.headers().get(name, None))
+}
+
+#[test]
+fn testOnKernelResponseSendsTemplatedLinksInTheLinkTemplateHeader() {
+    let response = dispatch(
+        [
+            Link::new(Some("preload"), "/foo"),
+            Link::new(Some("item"), "/users/{id}"),
+        ],
+        <dyn HttpKernelInterface>::MAIN_REQUEST,
+    );
+
+    assert_eq!(
+        Some(PhpString::from("</foo>; rel=\"preload\"")),
+        header(&response, "Link")
+    );
+    assert_eq!(
+        Some(PhpString::from("\"/users/{id}\"; rel=\"item\"")),
+        header(&response, "Link-Template")
+    );
+}
+
+#[test]
+fn testOnKernelResponseDoesNotSendAnEmptyLinkHeader() {
+    let response = dispatch(
+        [Link::new(Some("item"), "/users/{id}")],
+        <dyn HttpKernelInterface>::MAIN_REQUEST,
+    );
+
+    assert!(!response.with(|r| r.headers().has("Link")));
+    assert_eq!(
+        Some(PhpString::from("\"/users/{id}\"; rel=\"item\"")),
+        header(&response, "Link-Template")
+    );
+}
+
+#[test]
+fn testOnKernelResponseWithoutLinks() {
+    let response = dispatch([], <dyn HttpKernelInterface>::MAIN_REQUEST);
+
+    assert!(!response.with(|r| r.headers().has("Link")));
+    assert!(!response.with(|r| r.headers().has("Link-Template")));
+}
+
+#[test]
+fn testOnKernelResponseIgnoresSubRequests() {
+    let response = dispatch(
+        [Link::new(Some("preload"), "/foo")],
+        <dyn HttpKernelInterface>::SUB_REQUEST,
+    );
+
+    assert!(!response.with(|r| r.headers().has("Link")));
 }
 
 #[test]

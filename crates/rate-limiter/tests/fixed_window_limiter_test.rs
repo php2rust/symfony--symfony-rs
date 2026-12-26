@@ -16,7 +16,7 @@ use symfony_rate_limiter::state_classes::StateClasses;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::storage::storage_interface::StorageInterface;
 use symfony_rate_limiter::util::time_util;
-use symfony_rate_limiter::{LimiterInterface, LimiterStateInterface, State, php};
+use symfony_rate_limiter::{LimiterInterface, LimiterStateInterface, RateLimit, State, php};
 
 use crate::support::{
     DummyWindow, assert_delta, assert_error, date, date_in, interval, seconds, shared, storage,
@@ -88,6 +88,69 @@ fn testConsume() {
         rate_limit.get_retry_after().get_timestamp(),
         now + 60.0,
         now + 61.0,
+    );
+}
+
+/// `$rateLimit->getResetAt()->getTimestamp()`.
+fn reset_at(rate_limit: &RateLimit) -> i64 {
+    rate_limit.get_reset_at().unwrap().get_timestamp()
+}
+
+#[test]
+fn testResetTimeStaysConstantWithinWindow() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let now = php::microtime();
+    let limiter = limiter(&storage, 5, "PT1M");
+
+    // pinned to the window's end for every call within it, accepted or not
+    for _ in 0..6 {
+        let rate_limit = limiter.consume(1).unwrap();
+        assert_eq!(php::int((now + 60.0).ceil()), reset_at(&rate_limit));
+    }
+}
+
+#[test]
+fn testResetTimeIsNotBeforeTheWindowEnds() {
+    let storage = storage();
+    let limiter = create_limiter(&storage, "PT1M");
+    let reset_at = {
+        let _clock = with_clock_mock(1_729_990_780.75);
+        limiter.consume(5).unwrap();
+        sleep(30);
+
+        reset_at(&limiter.consume(1).unwrap())
+    };
+
+    let _clock = with_clock_mock(php::float(reset_at));
+    assert_eq!(10, limiter.consume(0).unwrap().get_remaining_tokens());
+}
+
+#[test]
+fn testResetTimeIsNowOnceTheWindowHasEnded() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter = create_limiter(&storage, "PT1M");
+    limiter.consume(5).unwrap();
+    sleep(30);
+    limiter.consume(1).unwrap();
+    sleep(40);
+
+    assert_eq!(php::time(), reset_at(&limiter.consume(0).unwrap()));
+}
+
+#[test]
+fn testCalendarAnchorResetTimeBoundedToPeriodEnd() {
+    let _clock = with_clock_mock(timestamp(&date("2026-05-10 12:00:00")));
+    let storage = storage();
+    let limiter = calendar(&storage, 3, "P1M", &date("2024-01-05 00:00:00"));
+
+    let rate_limit = limiter.consume(1).unwrap();
+    assert!(rate_limit.is_accepted());
+    // 1 of 3 tokens used, so resetAt is the period's end
+    assert_eq!(
+        date("2026-06-05 00:00:00").get_timestamp(),
+        reset_at(&rate_limit)
     );
 }
 

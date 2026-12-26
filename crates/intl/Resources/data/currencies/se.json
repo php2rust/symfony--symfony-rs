@@ -1,28 +1,18 @@
 {
  "Names": {
-  "DKK": [
-   "Dkr",
-   "DKK"
-  ],
-  "EUR": [
-   "€",
-   "euro"
-  ],
-  "FIM": [
-   "FIM",
-   "suoma márkki"
-  ],
-  "NOK": [
-   "kr",
-   "norgga kruvdno"
-  ],
-  "SEK": [
-   "Skr",
-   "ruoŧŧa kruvdno"
-  ],
-  "THB": [
-   "฿",
-   "THB"
-  ]
+  "80": "DKK",
+  "92": "euro",
+  "93": "suoma márkki",
+  "189": "norgga kruvdno",
+  "218": "ruoŧŧa kruvdno",
+  "235": "THB"
+ },
+ "Symbols": {
+  "80": "Dkr",
+  "92": "€",
+  "93": "",
+  "189": "kr",
+  "218": "Skr",
+  "235": "฿"
  }
 }

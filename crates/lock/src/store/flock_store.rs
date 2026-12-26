@@ -25,6 +25,7 @@ pub const CLASS: &str = "Symfony\\Component\\Lock\\Store\\FlockStore";
 #[derive(Clone, Debug)]
 pub struct FlockStore {
     lock_path: String,
+    remove_on_release: bool,
 }
 
 /// The open lock file a key holds (PHP's stream resource).
@@ -68,6 +69,32 @@ impl FlockHandle {
         }
     }
 
+    /// Whether the open file is the one at `path`, by the device and inode
+    /// numbers: also on NFS, where a removed file that is still open
+    /// survives under a `.nfsXXXX` name.
+    #[cfg(unix)]
+    fn is_at(&self, path: &str) -> std::io::Result<bool> {
+        use std::os::unix::fs::MetadataExt;
+        let guard = self.file();
+        let Some(file) = guard.as_ref() else {
+            return Ok(false);
+        };
+        let own = file.metadata()?;
+        Ok(fs::metadata(path).is_ok_and(|at| own.dev() == at.dev() && own.ino() == at.ino()))
+    }
+
+    /// Whether the open file is the one at `path`, by the volume and file
+    /// numbers.
+    #[cfg(windows)]
+    fn is_at(&self, path: &str) -> std::io::Result<bool> {
+        let guard = self.file();
+        let Some(file) = guard.as_ref() else {
+            return Ok(false);
+        };
+        let own = same_file::Handle::from_file(file.try_clone()?)?;
+        Ok(same_file::Handle::from_path(path).is_ok_and(|at| own == at))
+    }
+
     /// `flock($handle, LOCK_UN | LOCK_NB)`.
     fn unlock(&self) {
         if let Some(file) = self.file().as_ref() {
@@ -101,7 +128,7 @@ impl FlockStore {
             let created = builder.create(&lock_path).is_ok();
             if !created && !is_dir(&lock_path) {
                 return Err(Exception::invalid_argument(format!(
-                    "The FlockStore directory \"{lock_path}\" does not exists and cannot be created."
+                    "The FlockStore directory \"{lock_path}\" does not exist and cannot be created."
                 )));
             }
         } else if !php::is_writable(&lock_path) {
@@ -109,7 +136,27 @@ impl FlockStore {
                 "The FlockStore directory \"{lock_path}\" is not writable."
             )));
         }
-        Ok(Self { lock_path })
+        Ok(Self {
+            lock_path,
+            remove_on_release: false,
+        })
+    }
+
+    /// `new FlockStore($lockPath, $removeOnRelease)`: whether the release
+    /// of an exclusive lock removes its file, which suits many distinct
+    /// locks (one per database row, for example). The store then checks
+    /// that the file it locked is still the one at its path, and tries
+    /// again on the new file otherwise. Shared locks keep their file. All
+    /// processes that share a lock directory must use the same setting.
+    #[must_use]
+    pub fn with_remove_on_release(mut self, remove_on_release: bool) -> Self {
+        self.remove_on_release = remove_on_release;
+        self
+    }
+
+    /// Whether the release of an exclusive lock removes its file.
+    pub fn remove_on_release(&self) -> bool {
+        self.remove_on_release
     }
 
     /// The directory of the lock files.
@@ -152,36 +199,85 @@ impl FlockStore {
     )]
     fn lock(&self, key: &Key, read: bool, blocking: bool) -> Result<()> {
         // The lock is maybe already acquired.
-        let handle = if let Some((state_read, state_handle)) = state(key) {
+        let previous = state(key);
+        if let Some((state_read, _)) = &previous {
             // Check for promotion or demotion.
-            if state_read == read {
+            if *state_read == read {
                 return Ok(());
             }
             key.remove_state(CLASS);
-            Some(state_handle)
-        } else {
-            None
-        };
-        let held = handle.is_some();
-        let handle = match handle {
-            Some(handle) => handle,
-            None => Value::new_object(FlockHandle {
-                file: Mutex::new(Some(open(&self.file_name(key))?)),
-            }),
-        };
-        let Some(lock_file) = handle_of(&handle) else {
-            return Err(Exception::conflicted());
-        };
-        if !lock_file.flock(read, blocking, held) {
-            lock_file.close();
-            return Err(Exception::conflicted());
         }
+        let mut handle = previous.map(|(_, handle)| handle);
+        let mut held = handle.is_some();
+        let file_name = self.file_name(key);
+
+        let handle = loop {
+            let current = match handle.take() {
+                Some(handle) => handle,
+                None => Value::new_object(FlockHandle {
+                    file: Mutex::new(Some(self.open_file(&file_name, blocking)?)),
+                }),
+            };
+            let Some(lock_file) = handle_of(&current) else {
+                return Err(Exception::conflicted());
+            };
+            if !lock_file.flock(read, blocking, held) {
+                lock_file.close();
+                return Err(Exception::conflicted());
+            }
+            if !self.remove_on_release {
+                break current;
+            }
+
+            // Another process may have removed the file, and a new one may have been created at its path, while this one was waiting for the lock.
+            // The handle would then point to a file the path does not resolve to anymore, and two processes could hold the lock at the same time.
+            let Ok(same) = lock_file.is_at(&file_name) else {
+                lock_file.unlock();
+                lock_file.close();
+                return Err(Exception::new(
+                    ExceptionClass::LockStorage,
+                    "Unable to read the status of the lock file.",
+                ));
+            };
+            if same {
+                break current;
+            }
+
+            lock_file.unlock();
+            lock_file.close();
+            held = false;
+
+            // A non-blocking acquire does not wait, so report the contention instead of retrying.
+            if !blocking {
+                return Err(Exception::conflicted());
+            }
+        };
+
         let mut state = PhpArray::new();
         state.insert(0_i64, Value::Bool(read));
         state.insert(1_i64, handle);
+        state.insert(2_i64, Value::from(file_name));
         key.set_state(CLASS, Value::Array(state));
         key.mark_unserializable();
         Ok(())
+    }
+
+    /// `openFile($fileName, $blocking)`: when files are removed on
+    /// release, other processes may remove and create the file between the
+    /// attempts, so it tries again (longer for a caller that waits for the
+    /// lock anyway).
+    fn open_file(&self, file_name: &str, blocking: bool) -> Result<File> {
+        let retries = if blocking { 50 } else { 10 };
+        let mut retry = 0_u32;
+        loop {
+            match open(file_name) {
+                Ok(file) => return Ok(file),
+                Err(error) if !self.remove_on_release || retry >= retries => return Err(error),
+                Err(_) => {}
+            }
+            php::usleep((1000_i64 << retry.min(7)).min(100_000));
+            retry += 1;
+        }
     }
 }
 
@@ -235,7 +331,8 @@ fn open(file_name: &str) -> Result<File> {
     ))
 }
 
-/// The key's `[$read, $handle]` state.
+/// The key's `[$read, $handle]`, of its `[$read, $handle, $fileName]`
+/// state.
 fn state(key: &Key) -> Option<(bool, Value)> {
     let Some(Value::Array(state)) = key.get_state(CLASS) else {
         return None;
@@ -245,6 +342,17 @@ fn state(key: &Key) -> Option<(bool, Value)> {
         .is_some_and(Value::is_truthy);
     let handle = state.get(&ArrayKey::from(1_i64)).cloned()?;
     Some((read, handle))
+}
+
+/// The `$fileName` of the key's state.
+fn file_name(key: &Key) -> Option<String> {
+    let Some(Value::Array(state)) = key.get_state(CLASS) else {
+        return None;
+    };
+    match state.get(&ArrayKey::from(2_i64)) {
+        Some(Value::String(name)) => Some(name.to_string_lossy().into_owned()),
+        _ => None,
+    }
 }
 
 fn handle_of(handle: &Value) -> Option<&FlockHandle> {
@@ -261,9 +369,17 @@ impl PersistingStoreInterface for FlockStore {
 
     fn delete(&self, key: &Key) -> Result<()> {
         // The lock is maybe not acquired.
-        let Some((_, handle)) = state(key) else {
+        let Some((read, handle)) = state(key) else {
             return Ok(());
         };
+        // Removing the file while the lock is still held lets a process waiting for the lock detect the removal once it acquires it.
+        // A shared lock keeps its file: other processes may hold it too, and would keep holding the removed file while a new one gets created.
+        if self.remove_on_release
+            && !read
+            && let Some(file_name) = file_name(key)
+        {
+            let _ = fs::remove_file(file_name);
+        }
         if let Some(handle) = handle_of(&handle) {
             handle.unlock();
             handle.close();

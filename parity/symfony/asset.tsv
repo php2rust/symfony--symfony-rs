@@ -1,4 +1,12 @@
-# symfony/asset at fddef155e687ec4ce4e8a83bb3747343252b5f30: upstream test	method	status	rust test
+# symfony/asset at 14a8a3f6df1704b6f2449941f2e22ef628d55249: upstream test	method	status	rust test
+Tests/AssetBundleTest.php	AssetBundleTest::testAssets	pending	
+Tests/AssetBundleTest.php	AssetBundleTest::testAssetsCanBeEnabled	pending	
+Tests/AssetBundleTest.php	AssetBundleTest::testAssetsDefaultVersionStrategyAsService	pending	
+Tests/AssetBundleTest.php	AssetBundleTest::testInvalidAssetsConfiguration	pending	
+Tests/AssetBundleTest.php	AssetBundleTest::testNothingIsRegisteredWhenDisabled	pending	
+Tests/AssetBundleTest.php	AssetBundleTest::testTheDefaultPackageIsRegisteredWithoutConfiguration	pending	
+Tests/AssetBundleTest.php	AssetBundleTest::testTheVersionlessPackageKeepsTheBaseUrls	pending	
+Tests/AssetBundleTest.php	AssetBundleTest::testValidAssetsPackageNameConfiguration	pending	
 Tests/Context/NullContextTest.php	NullContextTest::testGetBasePath	ported	crates/asset/tests/null_context_test.rs::testGetBasePath
 Tests/Context/NullContextTest.php	NullContextTest::testIsSecure	ported	crates/asset/tests/null_context_test.rs::testIsSecure
 Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testDefaultContext	ported	crates/asset/tests/request_stack_context_test.rs::testDefaultContext

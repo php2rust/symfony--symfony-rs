@@ -1,8 +1,8 @@
 {
  "Names": {
-  "XAF": [
-   "FCFA",
-   "Franc CFA"
-  ]
+  "268": "Franc CFA"
+ },
+ "Symbols": {
+  "268": "FCFA"
  }
 }

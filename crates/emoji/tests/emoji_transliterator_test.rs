@@ -96,6 +96,115 @@ fn testSlice() {
 }
 
 #[test]
+fn testEmptySlice() {
+    let tr = EmojiTransliterator::create("emoji-en", EmojiTransliterator::FORWARD).unwrap();
+    assert_eq!(
+        "😀😀".as_bytes(),
+        tr.transliterate("😀😀".as_bytes(), 2, 2).unwrap()
+    );
+}
+
+#[test]
+fn testSliceEndingInsideASurrogatePair() {
+    let tr = EmojiTransliterator::create("emoji-en", EmojiTransliterator::FORWARD).unwrap();
+    assert_eq!(
+        "grinning face😀".as_bytes(),
+        tr.transliterate("😀😀".as_bytes(), 0, 1).unwrap()
+    );
+    assert_eq!(
+        "😀grinning face".as_bytes(),
+        tr.transliterate("😀😀".as_bytes(), 2, 3).unwrap()
+    );
+}
+
+/// `loadMap()`: the rows of `data/<id>.tsv`, longest keys first.
+fn load_map(id: &str) -> Vec<(String, String)> {
+    let path = format!("{}/data/{id}.tsv", env!("CARGO_MANIFEST_DIR"));
+    let unescape = |field: &str| {
+        field
+            .replace("\\t", "\t")
+            .replace("\\n", "\n")
+            .replace("\\r", "\r")
+            .replace("\\\\", "\\")
+    };
+    let mut map: Vec<(String, String)> = std::fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .skip(1)
+        .filter_map(|line| line.split_once('\t'))
+        .map(|(key, value)| (unescape(key), unescape(value)))
+        .collect();
+    map.sort_by_key(|(key, _)| std::cmp::Reverse(key.len()));
+    map
+}
+
+/// PHP's `strtr($input, $map)`.
+fn strtr(input: &str, map: &[(String, String)]) -> String {
+    let mut out = String::new();
+    let mut rest = input;
+    while let Some(c) = rest.chars().next() {
+        if let Some((key, value)) = map.iter().find(|(key, _)| rest.starts_with(key.as_str())) {
+            out.push_str(value);
+            rest = &rest[key.len()..];
+        } else {
+            out.push(c);
+            rest = &rest[c.len_utf8()..];
+        }
+    }
+    out
+}
+
+#[rstest]
+fn testTransliterateGivesTheSameResultAsStrtr(
+    #[values(
+        "emoji-en",
+        "emoji-ja",
+        "emoji-strip",
+        "emoji-github",
+        "text-emoji",
+        "github-emoji",
+        "slack-emoji"
+    )]
+    id: &str,
+) {
+    let dense = "👨\u{200D}👩\u{200D}👧\u{200D}👦 👍🏽 ".repeat(20);
+    let inputs = [
+        ("one emoji", "Great job 👍 see you"),
+        ("adjacent emoji", "👍👍🎉👍"),
+        ("skin tones", "👋🏽 👋 🏽 👍🏿👍"),
+        (
+            "families",
+            "👨\u{200D}👩\u{200D}👧\u{200D}👦👨\u{200D}👩\u{200D}👧 👨\u{200D}👩",
+        ),
+        ("flags", "🇪🇸🇫🇷 🇪 🇺🇳🇺"),
+        (
+            "tags",
+            "🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F} 🏴",
+        ),
+        (
+            "keycaps",
+            "1\u{FE0F}\u{20E3} #\u{FE0F}\u{20E3}2\u{20E3} *\u{FE0F}\u{20E3} 10\u{FE0F}\u{20E3} 9 \u{FE0F}\u{20E3}",
+        ),
+        ("text presentation", "↔ ↔\u{FE0F} © ®\u{FE0F} ™"),
+        (
+            "no emoji",
+            "It’s a “great” day \u{2013} isn’t it… 10 € «oui»",
+        ),
+        ("Japanese", "今日はいい天気〰\u{FE0F}ですね〽"),
+        (
+            "shortcodes",
+            "At 10:30 :thumbsup: :+1::tada: :tada:thumbsup: :not_a_shortcode: :",
+        ),
+        ("dense", &dense),
+    ];
+    let map = load_map(id);
+    let tr = EmojiTransliterator::create(id, EmojiTransliterator::FORWARD).unwrap();
+    for (name, input) in inputs {
+        assert_eq!(strtr(input, &map), tr.transliterate_str(input), "{name}");
+    }
+}
+
+#[test]
 fn testNotUtf8() {
     let tr = EmojiTransliterator::create("emoji-en", EmojiTransliterator::FORWARD).unwrap();
 

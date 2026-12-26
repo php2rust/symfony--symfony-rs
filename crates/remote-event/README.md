@@ -1,7 +1,7 @@
 # Symfony RemoteEvent
 
-Private workspace crate: a port of `symfony/remote-event` v8.1.0
-(`64741d6d`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/remote-event` v8.2.0
+(`48ec5ce6`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 

@@ -1,7 +1,7 @@
-# symfony/string at 03e3f45a4dfcd08cd6ea0577933961eb81cbc20b: upstream file	classes	code lines	status	rust files
+# symfony/string at ec5772c79eb8ed2d3467b88ba407f25bec5e1c43: upstream file	classes	code lines	status	rust files
 AbstractString.php	AbstractString	488	ported	crates/string/src/abstract_string.rs
-AbstractUnicodeString.php	AbstractUnicodeString	568	ported	crates/string/src/abstract_unicode_string.rs
-ByteString.php	ByteString	337	ported	crates/string/src/byte_string.rs
+AbstractUnicodeString.php	AbstractUnicodeString	613	ported	crates/string/src/abstract_unicode_string.rs
+ByteString.php	ByteString	349	ported	crates/string/src/byte_string.rs
 CodePointString.php	CodePointString	198	ported	crates/string/src/code_point_string.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/string/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/string/src/exception.rs
@@ -17,4 +17,4 @@ Resources/functions.php	-	20	ported	crates/string/src/lib.rs
 Slugger/AsciiSlugger.php	AsciiSlugger	150	ported	crates/string/src/slugger/ascii_slugger.rs
 Slugger/SluggerInterface.php	SluggerInterface	6	ported	crates/string/src/slugger/mod.rs
 TruncateMode.php	TruncateMode	7	ported	crates/string/src/abstract_string.rs
-UnicodeString.php	UnicodeString	358	ported	crates/string/src/unicode_string.rs
+UnicodeString.php	UnicodeString	550	ported	crates/string/src/unicode_string.rs

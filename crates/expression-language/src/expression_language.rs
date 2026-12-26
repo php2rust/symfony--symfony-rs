@@ -2,17 +2,17 @@
 //!
 //! Parsed expressions are cached in a [`CacheItemPool`] (PSR-6's
 //! `getItem()`/`save()`); the default, [`ArrayCache`], keeps copies, as
-//! symfony/cache's `ArrayAdapter` keeps serialized values: each `parse()`
-//! gets a fresh tree. `constant()` and `enum()` read a constants
+//! symfony/cache's `ArrayAdapter` keeps serialized values. An instance
+//! also keeps the last 1024 parsed expressions that it used. `constant()` and `enum()` read a constants
 //! [`Registry`] (php-value), which the application fills.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/expression-language ExpressionLanguage.php
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use php_value::constants::Registry;
 use php_value::object::EnumCase;
@@ -20,9 +20,11 @@ use php_value::url::rawurlencode;
 use php_value::{PhpArray, PhpString, Value};
 
 use crate::compiler::Compiler;
+use crate::constant_function_provider::{self, not_an_enum_case};
+use crate::exception::Exception;
 use crate::expression::ExpressionInput;
 use crate::expression_function::{
-    ExpressionFunction, ExpressionFunctionProvider, Functions, PhpFunctions, constant,
+    Deprecation, ExpressionFunction, ExpressionFunctionProvider, Functions, PhpFunctions, constant,
 };
 use crate::lexer::Lexer;
 use crate::parsed_expression::ParsedExpression;
@@ -53,26 +55,60 @@ impl ArrayCache {
 
 impl CacheItemPool for ArrayCache {
     fn get_item(&self, key: &[u8]) -> Option<Arc<ParsedExpression>> {
-        let items = self
-            .items
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let items = self.items.lock().unwrap_or_else(PoisonError::into_inner);
         items.get(key).map(|p| Arc::new(p.clone()))
     }
 
     fn save(&self, key: &[u8], value: Arc<ParsedExpression>) -> bool {
-        let mut items = self
-            .items
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut items = self.items.lock().unwrap_or_else(PoisonError::into_inner);
         items.insert(key.to_vec(), (*value).clone());
         true
+    }
+}
+
+/// `MAX_PARSED_EXPRESSIONS`.
+const MAX_PARSED_EXPRESSIONS: usize = 1024;
+
+/// `$parsedExpressions`: the last used parsed expressions, by cache key.
+#[derive(Default)]
+struct ParsedExpressions {
+    items: HashMap<Arc<[u8]>, (u64, Arc<ParsedExpression>)>,
+    /// The keys, the least recently used one first.
+    order: BTreeMap<u64, Arc<[u8]>>,
+    last: u64,
+}
+
+impl ParsedExpressions {
+    /// The parsed expression, which is then the most recently used one.
+    fn get(&mut self, key: &[u8]) -> Option<Arc<ParsedExpression>> {
+        let (position, parsed) = self.items.get_mut(key)?;
+        self.last += 1;
+        if let Some(key) = self.order.remove(position) {
+            self.order.insert(self.last, key);
+        }
+        *position = self.last;
+        Some(Arc::clone(parsed))
+    }
+
+    fn insert(&mut self, key: Vec<u8>, parsed: Arc<ParsedExpression>) {
+        if self.items.len() >= MAX_PARSED_EXPRESSIONS
+            && let Some((_, oldest)) = self.order.pop_first()
+        {
+            self.items.remove(&oldest);
+        }
+        self.last += 1;
+        let key: Arc<[u8]> = Arc::from(key);
+        self.order.insert(self.last, Arc::clone(&key));
+        if let Some((replaced, _)) = self.items.insert(key, (self.last, parsed)) {
+            self.order.remove(&replaced);
+        }
     }
 }
 
 /// Compiles and evaluates expressions.
 pub struct ExpressionLanguage {
     cache: Arc<dyn CacheItemPool>,
+    parsed_expressions: Mutex<ParsedExpressions>,
     functions: Functions,
     constants: Arc<Registry>,
     php_functions: PhpFunctions,
@@ -96,7 +132,7 @@ impl Default for ExpressionLanguage {
 
 /// The source `enum()` compiles to, around its argument.
 const ENUM_COMPILED: (&str, &str) = (
-    "(static fn ($v) => \\constant($v) instanceof \\UnitEnum ? \\constant($v) : throw new \\TypeError(\\sprintf('The string \"%s\" is not the name of a valid enum case.', $v)))(",
+    "(static fn ($v) => \\constant($v) instanceof \\UnitEnum ? \\constant($v) : throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError(\\sprintf('The string \"%s\" is not the name of a valid enum case.', $v)))(",
     ")",
 );
 
@@ -124,6 +160,7 @@ impl ExpressionLanguage {
         let constants = Arc::new(constants);
         let mut language = Self {
             cache: cache.unwrap_or_else(|| Arc::new(ArrayCache::new())),
+            parsed_expressions: Mutex::default(),
             functions: Functions::new(),
             php_functions: PhpFunctions::builtin(Arc::clone(&constants)),
             constants,
@@ -215,15 +252,23 @@ impl ExpressionLanguage {
         if flags != 0 {
             key.extend_from_slice(format!("//{flags}").as_bytes());
         }
-        let key = rawurlencode(&key);
 
-        if let Some(parsed) = self.cache.get_item(&key) {
+        let parsed = self.parsed_expressions().get(&key);
+        if let Some(parsed) = parsed {
             return Ok(parsed);
         }
-        let stream = Lexer::new().tokenize(source.as_bytes())?;
-        let nodes = self.parser().parse(stream, &sorted_names, flags)?;
-        let parsed = Arc::new(ParsedExpression::new(source, nodes));
-        self.cache.save(&key, Arc::clone(&parsed));
+
+        let cache_key = rawurlencode(&key);
+        let parsed = if let Some(parsed) = self.cache.get_item(&cache_key) {
+            parsed
+        } else {
+            let stream = Lexer::new().tokenize(source.as_bytes())?;
+            let nodes = self.parser().parse(stream, &sorted_names, flags)?;
+            let parsed = Arc::new(ParsedExpression::new(source, nodes));
+            self.cache.save(&cache_key, Arc::clone(&parsed));
+            parsed
+        };
+        self.parsed_expressions().insert(key, Arc::clone(&parsed));
         Ok(parsed)
     }
 
@@ -240,6 +285,12 @@ impl ExpressionLanguage {
         };
         let stream = Lexer::new().tokenize(source.as_bytes())?;
         self.parser().lint(stream, names, flags)
+    }
+
+    fn parsed_expressions(&self) -> MutexGuard<'_, ParsedExpressions> {
+        self.parsed_expressions
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     fn parser(&self) -> &Parser {
@@ -260,8 +311,8 @@ impl ExpressionLanguage {
     /// `addFunction($function)`.
     pub fn add_function(&mut self, function: ExpressionFunction) -> Result<(), Error> {
         if self.parser.get().is_some() {
-            return Err(Error::new(
-                Class::LogicException,
+            return Err(Error::component(
+                Exception::LogicException,
                 "Registering functions after calling evaluate(), compile() or parse() is not supported.",
             ));
         }
@@ -280,9 +331,12 @@ impl ExpressionLanguage {
         Ok(())
     }
 
-    /// `registerFunctions()`: `constant()`, `min()`, `max()` and `enum()`.
+    /// `registerFunctions()`: `constant()`, `min()`, `max()`,
+    /// `count()` and `enum()`. The built-in `constant()` and `enum()` are
+    /// deprecated: see
+    /// [`ConstantFunctionProvider`](crate::ConstantFunctionProvider).
     fn register_functions(&mut self) {
-        for name in ["constant", "min", "max"] {
+        for name in ["constant", "min", "max", "count"] {
             if let Ok(function) = ExpressionFunction::from_php(name, None, &self.php_functions) {
                 self.functions.insert(function);
             }
@@ -294,7 +348,7 @@ impl ExpressionLanguage {
                 let Some(str) = arguments.first() else {
                     return Err(Error::new(
                         Class::ArgumentCountError,
-                        "Too few arguments to function Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::{closure:Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::registerFunctions():149}(), 0 passed and exactly 1 expected",
+                        "Too few arguments to function Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::{closure:Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::registerFunctions():168}(), 0 passed and exactly 1 expected",
                     ));
                 };
                 let mut out = ENUM_COMPILED.0.as_bytes().to_vec();
@@ -306,7 +360,7 @@ impl ExpressionLanguage {
                 let Some(str) = arguments.first() else {
                     return Err(Error::new(
                         Class::ArgumentCountError,
-                        "Too few arguments to function Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::{closure:Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::registerFunctions():150}(), 1 passed and exactly 2 expected",
+                        "Too few arguments to function Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::{closure:Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::registerFunctions():169}(), 1 passed and exactly 2 expected",
                     ));
                 };
                 let name = php::string_argument("constant", 1, "name", str)?;
@@ -316,11 +370,24 @@ impl ExpressionLanguage {
                 {
                     return Ok(value);
                 }
-                let mut message = b"The string \"".to_vec();
-                message.extend_from_slice(name.as_bytes());
-                message.extend_from_slice(b"\" is not the name of a valid enum case.");
-                Err(Error::new(Class::TypeError, message))
+                Err(Error::component(
+                    Exception::TypeError,
+                    not_an_enum_case(name.as_bytes()),
+                ))
             },
         ));
+        for name in ["constant", "enum"] {
+            if let Some(function) = self.functions.get(name.as_bytes()) {
+                let function = function.clone().deprecated(Deprecation {
+                    package: "symfony/expression-language",
+                    version: "8.2",
+                    message: format!(
+                        "Using the built-in \"{name}()\" expression function is deprecated, register a \"{}\" listing the allowed constants instead.",
+                        constant_function_provider::CLASS
+                    ),
+                });
+                self.functions.insert(function);
+            }
+        }
     }
 }

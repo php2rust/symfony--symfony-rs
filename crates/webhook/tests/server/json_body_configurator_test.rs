@@ -10,7 +10,8 @@ use symfony_http_client::http_options::HttpOptions;
 use symfony_remote_event::RemoteEvent;
 use symfony_serializer::{Context, SerializerInterface};
 use symfony_webhook::server::{
-    JsonBodyConfigurator, PayloadSerializerInterface, RequestConfiguratorInterface,
+    JsonBodyConfigurator, NativeJsonPayloadSerializer, PayloadSerializerInterface,
+    RequestConfiguratorInterface, SignatureFormat,
 };
 
 #[fixture]
@@ -131,5 +132,39 @@ fn test_payload_with_serializer(payload: PhpArray, mut http_options: HttpOptions
                 .clone(),
             http_options.to_array().get(&"body".into()).cloned()
         )
+    );
+}
+
+#[rstest]
+#[case("standard", &[("name", "Alice".into())], r#"{"name":"Alice","type":"customer.updated"}"#)]
+#[case("transitional", &[("name", "Alice".into())], r#"{"name":"Alice","type":"customer.updated"}"#)]
+#[case("standard", &[("type", "invoice.paid".into()), ("name", "Alice".into())], r#"{"type":"customer.updated","name":"Alice"}"#)]
+#[case("transitional", &[("type", "invoice.paid".into()), ("name", "Alice".into())], r#"{"type":"customer.updated","name":"Alice"}"#)]
+#[case("standard", &[("type", 42.into())], r#"{"type":"customer.updated"}"#)]
+#[case("legacy", &[("type", "premium".into()), ("name", "Alice".into())], r#"{"type":"premium","name":"Alice"}"#)]
+fn test_the_event_name_is_written_in_the_type_key_unless_the_format_is_legacy(
+    #[case] format: &str,
+    #[case] payload: &[(&str, Value)],
+    #[case] expected_body: &str,
+) {
+    let mut http_options = HttpOptions::new();
+    let configurator = JsonBodyConfigurator::new(Arc::new(NativeJsonPayloadSerializer))
+        .with_format(SignatureFormat::try_from_value(format).expect("a format"));
+
+    configurator
+        .configure(
+            &RemoteEvent::new(
+                "customer.updated",
+                "event-id",
+                payload.iter().cloned().collect(),
+            ),
+            "s3cr3t",
+            &mut http_options,
+        )
+        .expect("configured");
+
+    assert_eq!(
+        Some(&Value::from(expected_body)),
+        http_options.to_array().get(&"body".into())
     );
 }

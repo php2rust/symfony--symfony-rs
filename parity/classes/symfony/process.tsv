@@ -1,4 +1,4 @@
-# symfony/process at 40b982efba3bbccf83995c31cd27d0dfa52b7335: upstream file	classes	code lines	status	rust files
+# symfony/process at c21d3df8c98c303cfe0dc215979fd79a5ebda99d: upstream file	classes	code lines	status	rust files
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/process/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/process/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/process/src/exception.rs
@@ -16,9 +16,11 @@ Messenger/RunProcessMessageHandler.php	RunProcessMessageHandler	19	ported	crates
 PhpExecutableFinder.php	PhpExecutableFinder	56	ported	crates/process/src/php_executable_finder.rs
 PhpProcess.php	PhpProcess	38	n/a: runs PHP code with the php binary	
 PhpSubprocess.php	PhpSubprocess	89	n/a: runs PHP code with the php binary	
-Pipes/AbstractPipes.php	AbstractPipes	147	ported	crates/process/src/pipes.rs
+Pipes/AbstractPipes.php	AbstractPipes	157	ported	crates/process/src/pipes.rs
 Pipes/PipesInterface.php	PipesInterface	11	ported	crates/process/src/pipes.rs
-Pipes/UnixPipes.php	UnixPipes	104	ported	crates/process/src/pipes.rs
-Pipes/WindowsPipes.php	WindowsPipes	137	ported	crates/process/src/windows_pipes.rs
-Process.php	Process	961	ported	crates/process/src/process.rs
+Pipes/UnixPipes.php	UnixPipes	108	ported	crates/process/src/pipes.rs
+Pipes/WindowsPipes.php	WindowsPipes	141	ported	crates/process/src/windows_pipes.rs
+Process.php	Process	994	ported	crates/process/src/process.rs
+ProcessBundle.php	ProcessBundle	18	pending	
 ProcessUtils.php	ProcessUtils	30	ported	crates/process/src/process_utils.rs
+Resources/config/process.php	-	9	pending	

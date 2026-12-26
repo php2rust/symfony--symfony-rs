@@ -1,8 +1,8 @@
 {
  "Names": {
-  "GNF": [
-   "FG",
-   "franc guinéen"
-  ]
+  "104": "franc guinéen"
+ },
+ "Symbols": {
+  "104": "FG"
  }
 }

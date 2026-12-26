@@ -115,7 +115,7 @@ impl RateLimiterFactory {
         options.define("limit")?.allowed_types(&["int"])?;
         options
             .define("interval")?
-            .allowed_types(&["string"])?
+            .allowed_types(&["string", "DateInterval"])?
             .normalize(interval_normalizer.clone())?;
         let nested_normalizer = interval_normalizer;
         options
@@ -124,7 +124,7 @@ impl RateLimiterFactory {
                 move |rate: &OptionsResolver, _parent| {
                     rate.define("amount")?.allowed_types(&["int"])?.default(1)?;
                     rate.define("interval")?
-                        .allowed_types(&["string"])?
+                        .allowed_types(&["string", "DateInterval"])?
                         .normalize(nested_normalizer.clone())?;
                     Ok(())
                 },
@@ -144,6 +144,14 @@ impl RateLimiterFactory {
 
 impl RateLimiterFactoryInterface for RateLimiterFactory {
     fn create(&self, key: Option<&str>) -> Result<Arc<dyn LimiterInterface>, Error> {
+        let policy = self.option("policy");
+        let policy = policy.to_php_string().map_or_else(String::new, |p| {
+            String::from_utf8_lossy(p.as_bytes()).into_owned()
+        });
+        if "no_limit" == policy {
+            return Ok(Arc::new(NoLimiter));
+        }
+
         let id_prefix = self.option("id").to_php_string().unwrap_or_default();
         let id = format!(
             "{}-{}",
@@ -156,10 +164,6 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
             .as_ref()
             .map(|factory| factory.create_lock(&id));
 
-        let policy = self.option("policy");
-        let policy = policy.to_php_string().map_or_else(String::new, |p| {
-            String::from_utf8_lossy(p.as_bytes()).into_owned()
-        });
         Ok(match policy.as_str() {
             "token_bucket" => {
                 let class = TokenBucketLimiter::CLASS;
@@ -203,7 +207,6 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
                     .with_lock(lock),
                 )
             }
-            "no_limit" => Arc::new(NoLimiter),
             other => {
                 return Err(Error::Logic(format!(
                     "Limiter policy \"{other}\" does not exists, it must be either \"token_bucket\", \"sliding_window\", \"fixed_window\" or \"no_limit\"."
@@ -252,8 +255,14 @@ fn from_options(error: OptionsError) -> Error {
 }
 
 /// The interval normalizer: `$now->diff($now->modify('+'.$interval))`,
-/// `$now` being the current second in UTC.
+/// `$now` being the current second in UTC. A `DateInterval` stays as it is.
 fn normalize_interval(interval: &Value) -> Result<Value, OptionsError> {
+    if let Value::Object(object) = interval
+        && object.downcast_ref::<DateInterval>().is_some()
+    {
+        return Ok(interval.clone());
+    }
+
     let text = String::from_utf8_lossy(interval.to_php_string().unwrap_or_default().as_bytes())
         .into_owned();
     // Create DateTimeImmutable from unix timestamp, so the default timezone is ignored and we don't need to

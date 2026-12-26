@@ -1,8 +1,8 @@
 {
  "Names": {
-  "RWF": [
-   "RF",
-   "franc rwandais"
-  ]
+  "211": "franc rwandais"
+ },
+ "Symbols": {
+  "211": "RF"
  }
 }

@@ -55,6 +55,24 @@ pub fn hash_hmac_binary(algo: &str, data: &[u8], key: &[u8]) -> Result<Vec<u8>, 
     Ok(raw)
 }
 
+/// `$algo.'='.hash_hmac($algo, $event.$id.$body, $secret)`: the historical
+/// signature of the component.
+pub(crate) fn legacy_signature(
+    algo: &str,
+    event: &[u8],
+    id: &[u8],
+    body: &[u8],
+    secret: &str,
+) -> Result<Vec<u8>, Thrown> {
+    let mut signature = format!("{algo}=").into_bytes();
+    signature.extend(hash_hmac(
+        algo,
+        &[event, id, body].concat(),
+        secret.as_bytes(),
+    )?);
+    Ok(signature)
+}
+
 /// `hash_equals($known, $user)`: compared in constant time.
 pub fn hash_equals(known: &[u8], user: &[u8]) -> bool {
     known.len() == user.len() && bool::from(known.ct_eq(user))

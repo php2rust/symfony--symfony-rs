@@ -102,7 +102,7 @@ fn testConstructWhenRepositoryCannotBeCreated() {
         "{e:?}"
     );
     assert_eq!(
-        "The FlockStore directory \"/a/b/c/d/e\" does not exists and cannot be created.",
+        "The FlockStore directory \"/a/b/c/d/e\" does not exist and cannot be created.",
         e.message()
     );
 }

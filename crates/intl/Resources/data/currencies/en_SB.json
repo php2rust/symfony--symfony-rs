@@ -1,8 +1,8 @@
 {
  "Names": {
-  "SBD": [
-   "$",
-   "Solomon Islands Dollar"
-  ]
+  "213": "Solomon Islands Dollar"
+ },
+ "Symbols": {
+  "213": "$"
  }
 }

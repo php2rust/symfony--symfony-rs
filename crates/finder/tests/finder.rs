@@ -1,5 +1,5 @@
 //! FinderTest.php at symfony/finder
-//! 2f4c0f26106520d82e1b71759d2fb8d32d8b7a43, and the four `GlobTest` tests
+//! 56d63a0e663c8369e06d3a53db022426afc9246a, and the four `GlobTest` tests
 //! that walk directories. Names and assertions are PHPUnit's;
 //! testContains, testPath and testRegexName replay their recorded
 //! providers. `RealIteratorTestCase`'s tree is built once in
@@ -79,12 +79,13 @@ fn pathnames(finder: &Finder) -> Result<Vec<String>, Error> {
         .collect()
 }
 
-const ALL: [&str; 17] = [
+const ALL: [&str; 18] = [
     "foo",
     "foo/bar.tmp",
     "test.php",
     "test.py",
     "toto",
+    "toto/foo",
     "foo bar",
     "qux",
     "qux/baz_100_1.py",
@@ -148,7 +149,7 @@ fn testDirectories() -> TestResult {
     let p: *const Finder = &raw const finder;
     same(p, finder.directories());
     assert_iterator(
-        abs(&["foo", "qux", "toto"]),
+        abs(&["foo", "qux", "toto", "toto/foo"]),
         finder.r#in(tmp())?.get_iterator()?,
     );
 
@@ -157,7 +158,7 @@ fn testDirectories() -> TestResult {
     finder.files();
     finder.directories();
     assert_iterator(
-        abs(&["foo", "qux", "toto"]),
+        abs(&["foo", "qux", "toto", "toto/foo"]),
         finder.r#in(tmp())?.get_iterator()?,
     );
     Ok(())
@@ -238,7 +239,12 @@ fn testDepth() -> TestResult {
     let p: *const Finder = &raw const finder;
     same(p, finder.depth(">= 1")?);
     assert_iterator(
-        abs(&["foo/bar.tmp", "qux/baz_100_1.py", "qux/baz_1_2.py"]),
+        abs(&[
+            "foo/bar.tmp",
+            "qux/baz_100_1.py",
+            "qux/baz_1_2.py",
+            "toto/foo",
+        ]),
         finder.r#in(tmp())?.get_iterator()?,
     );
 
@@ -253,7 +259,12 @@ fn testDepthWithArrayParam() -> TestResult {
     let mut finder = build_finder();
     finder.depth([">= 1", "< 2"])?;
     assert_iterator(
-        abs(&["foo/bar.tmp", "qux/baz_100_1.py", "qux/baz_1_2.py"]),
+        abs(&[
+            "foo/bar.tmp",
+            "qux/baz_100_1.py",
+            "qux/baz_1_2.py",
+            "toto/foo",
+        ]),
         finder.r#in(tmp())?.get_iterator()?,
     );
     Ok(())
@@ -334,6 +345,7 @@ fn testNotName() -> TestResult {
             "foo/bar.tmp",
             "test.py",
             "toto",
+            "toto/foo",
             "foo bar",
             "qux",
             "qux/baz_100_1.py",
@@ -346,7 +358,7 @@ fn testNotName() -> TestResult {
     finder.not_name("*.php");
     finder.not_name("*.py");
     assert_iterator(
-        abs(&["foo", "foo/bar.tmp", "toto", "foo bar", "qux"]),
+        abs(&["foo", "foo/bar.tmp", "toto", "toto/foo", "foo bar", "qux"]),
         finder.r#in(tmp())?.get_iterator()?,
     );
 
@@ -370,7 +382,7 @@ fn testNotNameWithArrayParam() -> TestResult {
     let mut finder = build_finder();
     finder.not_name(["*.php", "*.py"]);
     assert_iterator(
-        abs(&["foo", "foo/bar.tmp", "toto", "foo bar", "qux"]),
+        abs(&["foo", "foo/bar.tmp", "toto", "toto/foo", "foo bar", "qux"]),
         finder.r#in(tmp())?.get_iterator()?,
     );
     Ok(())
@@ -444,10 +456,66 @@ fn testExclude() -> TestResult {
     let expected: Vec<&str> = ALL
         .iter()
         .copied()
+        .filter(|f| !f.starts_with("foo/") && *f != "foo" && *f != "toto/foo")
+        .collect();
+    assert_iterator(abs(&expected), finder.r#in(tmp())?.get_iterator()?);
+
+    let mut finder = build_finder();
+    let p: *const Finder = &raw const finder;
+    same(p, finder.exclude("/foo"));
+    let expected: Vec<&str> = ALL
+        .iter()
+        .copied()
         .filter(|f| !f.starts_with("foo/") && *f != "foo")
         .collect();
     assert_iterator(abs(&expected), finder.r#in(tmp())?.get_iterator()?);
+
+    let mut finder = build_finder();
+    let p: *const Finder = &raw const finder;
+    same(p, finder.exclude("/toto/foo"));
+    let expected: Vec<&str> = ALL.iter().copied().filter(|f| *f != "toto/foo").collect();
+    assert_iterator(abs(&expected), finder.r#in(tmp())?.get_iterator()?);
     Ok(())
+}
+
+/// The tree of the two tests that exclude a path.
+fn nested_paths() -> VfsScheme {
+    let foo_dir = |file| {
+        dir(vec![(
+            "foo",
+            dir(vec![("bar", dir(vec![(file, Node::File)]))]),
+        )])
+    };
+    let Node::Dir(mut entries) = foo_dir("a.php") else {
+        unreachable!()
+    };
+    entries.push(("nested", foo_dir("b.php")));
+    VfsScheme::setup(dir(vec![("x", Node::Dir(entries))]))
+}
+
+#[test]
+fn testExcludeNestedPath() -> TestResult {
+    let vfs = nested_paths();
+    let mut finder = build_finder();
+    finder.r#in(format!("{}x", vfs.dir()))?.exclude("foo/bar");
+    vfs.assert_same_vfs_iterator(&["x/foo", "x/nested", "x/nested/foo"], &finder)
+}
+
+#[test]
+fn testExcludeRootRelativePath() -> TestResult {
+    let vfs = nested_paths();
+    let mut finder = build_finder();
+    finder.r#in(format!("{}x", vfs.dir()))?.exclude("/foo/bar");
+    vfs.assert_same_vfs_iterator(
+        &[
+            "x/foo",
+            "x/nested",
+            "x/nested/foo",
+            "x/nested/foo/bar",
+            "x/nested/foo/bar/b.php",
+        ],
+        &finder,
+    )
 }
 
 #[test]
@@ -583,7 +651,7 @@ fn testIgnoreDotFilesCanBeDisabledAfterFirstIteration() -> TestResult {
     Ok(())
 }
 
-const BY_NAME: [&str; 17] = [
+const BY_NAME: [&str; 18] = [
     "Zephire.php",
     "foo",
     "foo bar",
@@ -600,6 +668,7 @@ const BY_NAME: [&str; 17] = [
     "test.php",
     "test.py",
     "toto",
+    "toto/foo",
     "zebulon.php",
 ];
 
@@ -622,6 +691,7 @@ fn testSortByType() -> TestResult {
             "foo",
             "qux",
             "toto",
+            "toto/foo",
             "Zephire.php",
             "foo bar",
             "foo/bar.tmp",
@@ -705,6 +775,7 @@ fn testSortByNameNatural() -> TestResult {
             "test.php",
             "test.py",
             "toto",
+            "toto/foo",
             "zebulon.php",
         ]),
         finder.r#in(tmp())?.get_iterator()?,
@@ -740,6 +811,7 @@ fn testSortByNameCaseInsensitive() -> TestResult {
             "test.php",
             "test.py",
             "toto",
+            "toto/foo",
             "zebulon.php",
             "Zephire.php",
         ]),
@@ -766,6 +838,7 @@ fn testSortByNameCaseInsensitive() -> TestResult {
             "test.php",
             "test.py",
             "toto",
+            "toto/foo",
             "zebulon.php",
             "Zephire.php",
         ]),
@@ -1279,7 +1352,7 @@ fn testGetIterator() -> TestResult {
     for dir in finder.directories().r#in(tmp())?.get_iterator()? {
         dirs.push(dir?.to_string());
     }
-    let mut expected = abs(&["foo", "qux", "toto"]);
+    let mut expected = abs(&["foo", "qux", "toto", "toto/foo"]);
     dirs.sort();
     expected.sort();
     assert_eq!(
@@ -1289,7 +1362,7 @@ fn testGetIterator() -> TestResult {
 
     let mut finder = build_finder();
     assert_eq!(
-        3,
+        4,
         finder.directories().r#in(tmp())?.get_iterator()?.count(),
         "implements the \\IteratorAggregate interface"
     );
@@ -1315,7 +1388,7 @@ fn testRelativePath() -> TestResult {
         .map(|f| f.map(|f| String::from_utf8_lossy(f.get_relative_path()).into_owned()))
         .collect::<Result<_, _>>()?;
     let mut r#ref: Vec<String> = [
-        "", "", "", "", "", "", "", "", "", "", "", "", "", "foo", "qux", "qux", "",
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "foo", "qux", "qux", "toto",
     ]
     .iter()
     .map(std::string::ToString::to_string)
@@ -1357,6 +1430,7 @@ fn testGetFilenameWithoutExtension() -> TestResult {
         "toto",
         "test",
         "foo",
+        "foo",
         "bar",
         "foo bar",
         "qux",
@@ -1387,7 +1461,7 @@ fn testAppendWithAFinder() -> TestResult {
     finder1.directories().r#in(tmp())?;
     finder.append(finder1);
     assert_iterator(
-        abs(&["foo", "foo/bar.tmp", "qux", "toto"]),
+        abs(&["foo", "foo/bar.tmp", "qux", "toto", "toto/foo"]),
         finder.get_iterator()?,
     );
     Ok(())

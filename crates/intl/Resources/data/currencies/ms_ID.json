@@ -1,8 +1,8 @@
 {
  "Names": {
-  "IDR": [
-   "Rp",
-   "Rupiah Indonesia"
-  ]
+  "118": "Rupiah Indonesia"
+ },
+ "Symbols": {
+  "118": "Rp"
  }
 }

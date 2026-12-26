@@ -1,9 +1,10 @@
 //! Upstream: symfony/rate-limiter Tests/Policy/RateTest.php
 
+use php_date::{date_default_timezone_get, date_default_timezone_set};
 use php_value::date_interval::DateInterval;
 use symfony_rate_limiter::policy::rate::Rate;
 
-use crate::support::{assert_error, interval};
+use crate::support::{assert_error, default_timezone_lock, interval, with_clock_mock};
 
 /// `provideRate()`.
 fn provide_rate() -> Vec<(&'static str, Rate)> {
@@ -105,5 +106,24 @@ fn testCalculateTimeForTokensBelowTheCapIsNotChanged() {
             .unwrap()
             .calculate_time_for_tokens(1)
             .unwrap()
+    );
+}
+
+#[test]
+fn testCalculateNextTokenAvailabilityAddsTheRefillTimeToNowInTheDefaultTimezone() {
+    let _zone = default_timezone_lock();
+    // one day before the switch from CEST to CET
+    let _clock = with_clock_mock(1_729_936_800.25);
+    let original_timezone = date_default_timezone_get();
+
+    date_default_timezone_set("Europe/Paris");
+    let availability = Rate::per_day(1)
+        .unwrap()
+        .calculate_next_token_availability();
+    date_default_timezone_set(&original_timezone.get_name());
+
+    assert_eq!(
+        "2024-10-27 12:00:00.250000 Europe/Paris",
+        availability.unwrap().format("Y-m-d H:i:s.u e")
     );
 }

@@ -713,6 +713,19 @@ fn testIsReadable() {
 }
 
 #[test]
+fn testIsReadableThrowsOnInvalidPropertyPath() {
+    let property_accessor = cached_accessor(DISALLOW_MAGIC_METHODS, DO_NOT_THROW);
+    let object = StdClass::object(PhpArray::new());
+
+    for _ in 0..2 {
+        let error = property_accessor
+            .is_readable(&object, p("foo[bar"))
+            .unwrap_err();
+        assert_eq!(Class::InvalidPropertyPath, error.class);
+    }
+}
+
+#[test]
 fn testIsReadableReturnsFalseIfPropertyNotFound() {
     for (object_or_array, path) in get_paths_with_missing_property() {
         assert!(
@@ -1293,6 +1306,87 @@ fn testArrayNotBeeingOverwritten() {
 }
 
 #[test]
+fn testSetValueUpdatesArrayPropertiesInPlace() {
+    let info = ClassInfo::new(&anonymous("class", 752))
+        .property(
+            property("items", Visibility::Public).default_value(array(&[("a", Value::Int(1))])),
+        )
+        .property(property("setterCalls", Visibility::Public).default_value(Value::Int(0)))
+        .method(method("setItems(array items): void"));
+    let mut object = ClassDef::new(info)
+        .body("setItems", |this, args| {
+            this.set("setterCalls", Value::Int(1));
+            this.set("items", args[0].clone());
+            Ok(Value::Null)
+        })
+        .value(&[]);
+
+    set_up()
+        .set_value(&mut object, p("items[b]"), Value::Int(2))
+        .unwrap();
+
+    let get = |name| set_up().get_value(&object, p(name)).unwrap();
+    assert_same(
+        &array(&[("a", Value::Int(1)), ("b", Value::Int(2))]),
+        &get("items"),
+    );
+    assert_same(&Value::Int(0), &get("setterCalls"));
+}
+
+#[test]
+fn testReadInfoIsCachedPerClass() {
+    let getter_object =
+        ClassDef::new(ClassInfo::new(&anonymous("class", 801)).method(method("getFoo()")))
+            .body("getFoo", |_, _| Ok(s("getter")))
+            .value(&[]);
+    let property_object = ClassDef::new(
+        ClassInfo::new(&anonymous("class", 807))
+            .property(property("foo", Visibility::Public).default_value(s("property"))),
+    )
+    .value(&[]);
+
+    let cache = Arc::new(ArrayAdapter::new());
+    let new_accessor = || {
+        PropertyAccessor::new(
+            DISALLOW_MAGIC_METHODS,
+            THROW_ON_INVALID_PROPERTY_PATH,
+            Some(Arc::clone(&cache) as _),
+            None,
+            None,
+        )
+    };
+    let check = |accessor: &PropertyAccessor, expected: &str, object: &Value| {
+        assert_same(&s(expected), &accessor.get_value(object, p("foo")).unwrap());
+    };
+
+    let property_accessor = new_accessor();
+    check(&property_accessor, "getter", &getter_object);
+    check(&property_accessor, "property", &property_object);
+    check(&property_accessor, "getter", &getter_object);
+
+    let property_accessor = new_accessor();
+    check(&property_accessor, "property", &property_object);
+    check(&property_accessor, "getter", &getter_object);
+}
+
+#[test]
+fn testNullSafePathOnScalarIsNotReadable() {
+    let mut properties = PhpArray::new();
+    properties.insert("property", s("Bernhard"));
+    let object = StdClass::object(properties);
+
+    assert!(
+        !set_up()
+            .is_readable(&object, p("property?.lastName"))
+            .unwrap()
+    );
+    expect_error(
+        set_up().get_value(&object, p("property?.lastName")),
+        &no_such_property(),
+    );
+}
+
+#[test]
 fn testCacheReadAccess() {
     let mut obj = new_test_class("foo");
 
@@ -1573,6 +1667,23 @@ fn testAdderWithoutRemover() {
             p("foos"),
             list(&[Value::Int(1), Value::Int(2)]),
         ),
+        &no_such_property(),
+    );
+    assert!(
+        e.message.contains(&format!(
+            "The add method \"addFoo\" in class \"{NS}TestAdderRemoverInvalidMethods\" was found, but the corresponding remove method \"removeFoo\" was not found."
+        )),
+        "{}",
+        e.message
+    );
+}
+
+#[test]
+fn testAdderWithoutRemoverIsReportedWhenTheValueIsNotACollection() {
+    let mut object = test_adder_remover_invalid_methods().value(&[]);
+
+    let e = expect_error(
+        set_up().set_value(&mut object, p("foos"), s("not a collection")),
         &no_such_property(),
     );
     assert!(

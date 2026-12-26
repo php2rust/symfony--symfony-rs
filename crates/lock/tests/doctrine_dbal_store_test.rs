@@ -33,7 +33,10 @@ use crate::abstract_redis_store_test_case::uniqid;
 use crate::database_support::{self as db, class_guard};
 use crate::mysql_daylight_saving_time_test_trait::{self as mysql_dst, MysqlParams, MysqlStore};
 use crate::support::method;
-use crate::{abstract_store_test_case as base, expiring_store_test_trait as expiring};
+use crate::{
+    abstract_store_test_case as base, expiring_store_test_trait as expiring,
+    fresh_key_test_trait as fresh,
+};
 
 const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\DoctrineDbalStoreTest";
 
@@ -797,4 +800,57 @@ fn create_mysql_store(params: &MysqlParams) -> MysqlStore {
 #[test]
 fn testMysqlLockSurvivesDaylightSavingTimeChange() {
     mysql_dst::mysql_lock_survives_daylight_saving_time_change(&create_mysql_store);
+}
+
+#[test]
+fn testExistsOnFreshKeyDoesNotCreateState() {
+    let _guard = setup();
+    fresh::exists_on_fresh_key_does_not_create_state(&get_store());
+}
+
+#[test]
+fn testDeleteOnFreshKeyDoesNotCreateState() {
+    let _guard = setup();
+    fresh::delete_on_fresh_key_does_not_create_state(&get_store());
+}
+
+#[test]
+fn testPutOffExpirationOnFreshKeyThrows() {
+    let _guard = setup();
+    expiring::put_off_expiration_on_fresh_key_throws(&get_store(), CLASS);
+}
+
+#[test]
+fn testCloseClosesTheConnection() {
+    let _guard = setup();
+    let store = DoctrineDbalStore::with_connection(DbalConnOrUrl::Url(format!(
+        "sqlite://localhost/{}",
+        db_file()
+    )))
+    .unwrap();
+    let conn = Arc::clone(store.connection());
+    let key = Key::new(test_method("testCloseClosesTheConnection"));
+    store.save(&key).unwrap();
+    assert!(conn.is_connected());
+
+    store.close();
+    assert!(!conn.is_connected());
+
+    assert!(store.exists(&key).unwrap());
+    store.delete(&key).unwrap();
+    assert!(!store.exists(&key).unwrap());
+}
+
+#[test]
+fn testCloseKeepsAnInjectedConnection() {
+    let _guard = setup();
+    let store = get_store();
+    let conn = Arc::clone(store.connection());
+    let key = Key::new(test_method("testCloseKeepsAnInjectedConnection"));
+    store.save(&key).unwrap();
+
+    store.close();
+
+    assert!(conn.is_connected());
+    store.delete(&key).unwrap();
 }

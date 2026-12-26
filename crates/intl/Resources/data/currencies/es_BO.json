@@ -1,8 +1,8 @@
 {
  "Names": {
-  "BOB": [
-   "Bs",
-   "boliviano"
-  ]
+  "38": "boliviano"
+ },
+ "Symbols": {
+  "38": "Bs"
  }
 }

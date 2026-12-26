@@ -105,6 +105,31 @@ impl SlidingWindow {
         )
     }
 
+    /// `getFullCapacityTime()`: when the window holds no hits at all.
+    pub fn get_full_capacity_time(&self) -> f64 {
+        let interval = php::float(self.interval_in_seconds);
+
+        // hits only start decaying once carried into the next window
+        if self.hit_count != 0 {
+            let max_size = self.max_size.unwrap_or(0);
+            let windows = if max_size == 0 {
+                0
+            } else {
+                (self.hit_count - 1) / max_size
+            };
+            let hit_count = self.hit_count - windows * max_size;
+
+            return self.window_end_at
+                + interval * (php::float(windows + 1) - 1.0 / php::float(hit_count));
+        }
+
+        if self.hit_count_for_last_window != 0 {
+            return self.window_end_at - interval / php::float(self.hit_count_for_last_window);
+        }
+
+        php::microtime()
+    }
+
     /// `calculateTimeForTokens($maxSize, $tokens)`: seconds until the
     /// tokens are free.
     pub fn calculate_time_for_tokens(&self, max_size: i64, tokens: i64) -> f64 {

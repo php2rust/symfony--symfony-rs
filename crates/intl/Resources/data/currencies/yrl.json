@@ -1,1156 +1,582 @@
 {
  "Names": {
-  "ADP": [
-   "ADP",
-   "Peseta Ãdurawara"
-  ],
-  "AED": [
-   "AED",
-   "Dirhã Emiradu-ita Árabe Yepewasú"
-  ],
-  "AFA": [
-   "AFA",
-   "Afegani (1927–2002)"
-  ],
-  "AFN": [
-   "AFN",
-   "Afegani afegawara"
-  ],
-  "ALK": [
-   "ALK",
-   "Reki Aubaniawara (1946–1965)"
-  ],
-  "ALL": [
-   "ALL",
-   "Reki aubanei"
-  ],
-  "AMD": [
-   "AMD",
-   "Darã arimeniawara"
-  ],
-  "ANG": [
-   "ANG",
-   "Fulurĩ Ãtíria Hurãdawara"
-  ],
-  "AOA": [
-   "AOA",
-   "Kuãsa ãgulawara"
-  ],
-  "AOK": [
-   "AOK",
-   "Kuãsa ãgulawara (1977–1990)"
-  ],
-  "AON": [
-   "AON",
-   "Kuãsa ãgulawara pisasuwa (1990–2000)"
-  ],
-  "AOR": [
-   "AOR",
-   "Kuãsa ãgulawara yumũnhãwa yuiri (1995–1999)"
-  ],
-  "ARA": [
-   "ARA",
-   "Austarau Argẽtinawara"
-  ],
-  "ARL": [
-   "ARL",
-   "Pusewa tekú Argẽtinawara (1970–1983)"
-  ],
-  "ARM": [
-   "ARM",
-   "Pusewa argẽtinu (1981–1970)"
-  ],
-  "ARP": [
-   "ARP",
-   "Pusewa argẽtinu (1983–1985)"
-  ],
-  "ARS": [
-   "ARS",
-   "Pusewa argẽtinu"
-  ],
-  "ATS": [
-   "ATS",
-   "Xirĩ ausitíriaku"
-  ],
-  "AUD": [
-   "AU$",
-   "Dóra Ausitaraliwara"
-  ],
-  "AWG": [
-   "AWG",
-   "Fulurĩ Arubawara"
-  ],
-  "AZM": [
-   "AZM",
-   "Manati Aseriretãmawara (1993–2006)"
-  ],
-  "AZN": [
-   "AZN",
-   "Manati aseri"
-  ],
-  "BAD": [
-   "BAD",
-   "Dinari Businiya-Eseguwinawara (1992–1994)"
-  ],
-  "BAM": [
-   "BAM",
-   "Marku yumuyerewa Businiya-Eseguwinawara"
-  ],
-  "BAN": [
-   "BAN",
-   "Dinari Pisasuwa Businiya-Eseguwinawara (1994–1997)"
-  ],
-  "BBD": [
-   "BBD",
-   "Dóra barbaduwara"
-  ],
-  "BDT": [
-   "BDT",
-   "Taka Bẽgariwara"
-  ],
-  "BEC": [
-   "BEC",
-   "Farãku Beujikawara (yumuyereuwa)"
-  ],
-  "BEF": [
-   "BEF",
-   "Farãku Beujikawara"
-  ],
-  "BEL": [
-   "BEL",
-   "Farãku Beujikawara (finãseru)"
-  ],
-  "BGL": [
-   "BGL",
-   "Revi Kirĩbawa Bugariyawara"
-  ],
-  "BGM": [
-   "BGM",
-   "Revi Susiaritawa Bugariyawara"
-  ],
-  "BGN": [
-   "BGN",
-   "Revi Bugariyawara"
-  ],
-  "BGO": [
-   "BGO",
-   "Revi Bugariyawara (1879–1952)"
-  ],
-  "BHD": [
-   "BHD",
-   "Dinari Barẽiwara"
-  ],
-  "BIF": [
-   "BIF",
-   "Farãku Burũdiwara"
-  ],
-  "BMD": [
-   "BMD",
-   "Dóra Bemudawara"
-  ],
-  "BND": [
-   "BND",
-   "Dóra Buruneiwara"
-  ],
-  "BOB": [
-   "BUB",
-   "Buriwiyanu Buríwia suí"
-  ],
-  "BOL": [
-   "BOL",
-   "Buriwiyanu (1863–1963)"
-  ],
-  "BOP": [
-   "BOP",
-   "Pusewa buriwiyanu"
-  ],
-  "BOV": [
-   "BOV",
-   "Mvdol buriwiyanu"
-  ],
-  "BRB": [
-   "BRB",
-   "Kuruseru Pisasuwa Brasiuwara (1967–1986)"
-  ],
-  "BRC": [
-   "BRC",
-   "Kurusadu Brasiuwara (1986–1989)"
-  ],
-  "BRE": [
-   "BRE",
-   "Kuruseru Brasiuwara (1990–1993)"
-  ],
-  "BRL": [
-   "R$",
-   "Reau Brasiuwara"
-  ],
-  "BRN": [
-   "BRN",
-   "Kurusadu Pisasuwa Brasiuwara (1989–1990)"
-  ],
-  "BRR": [
-   "BRR",
-   "Kuruseiru Brasiuwara (1993–1994)"
-  ],
-  "BRZ": [
-   "BRZ",
-   "Kuruseiru Brasiuwara (1942–1967)"
-  ],
-  "BSD": [
-   "BSD",
-   "Dóra Bayamawara"
-  ],
-  "BTN": [
-   "BTN",
-   "Ĩguturũ Butãwara"
-  ],
-  "BUK": [
-   "BUK",
-   "Kiati Bimãniyawara"
-  ],
-  "BWP": [
-   "BWP",
-   "Pura Butisuwanawara"
-  ],
-  "BYB": [
-   "BYB",
-   "Ruburu Pisasuwa Bieru-rusiyawara (1994–1999)"
-  ],
-  "BYN": [
-   "BYN",
-   "Ruburu bieruruso"
-  ],
-  "BYR": [
-   "BYR",
-   "Ruburu bieruruso (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Dóra Belisiwara"
-  ],
-  "CAD": [
-   "CA$",
-   "Dóra Kanadáwara"
-  ],
-  "CDF": [
-   "CDF",
-   "Farãku Kũguwara"
-  ],
-  "CHE": [
-   "CHE",
-   "Euru WIR"
-  ],
-  "CHF": [
-   "CHF",
-   "Farãku Suwisawara"
-  ],
-  "CHW": [
-   "CHW",
-   "Farãku WIR"
-  ],
-  "CLE": [
-   "CLE",
-   "Warakapá Xiriwara"
-  ],
-  "CLF": [
-   "CLF",
-   "Yepesawa-ita Muapiresawa Xiriwara"
-  ],
-  "CLP": [
-   "CLP",
-   "Pusewa Xiriwara"
-  ],
-  "CNH": [
-   "CNH",
-   "Yuwã Xinawara (offshore)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yuwã Xinawara"
-  ],
-  "COP": [
-   "$",
-   "Peso Kurũbiyawara"
-  ],
-  "COU": [
-   "COU",
-   "Yepesawa Sepisawa Reau suiwara"
-  ],
-  "CRC": [
-   "CRC",
-   "Kurũ Kupe-Rikawara"
-  ],
-  "CSD": [
-   "CSD",
-   "Dinari Sewiyawara (2002–2006)"
-  ],
-  "CSK": [
-   "CSK",
-   "Kuruwa Kirĩbawa Xekusirowaka"
-  ],
-  "CUC": [
-   "CUC",
-   "Pusewa Kubawara Yumuyerewa"
-  ],
-  "CUP": [
-   "CUP",
-   "Pusewa Kubawara"
-  ],
-  "CVE": [
-   "CVE",
-   "Warakapá Kabu-Suikiriwara"
-  ],
-  "CYP": [
-   "CYP",
-   "Ribara Xipiriwara"
-  ],
-  "CZK": [
-   "CZK",
-   "Kuruwa Xekawara"
-  ],
-  "DDM": [
-   "DDM",
-   "Ostmark Aremãya Uriẽtawara"
-  ],
-  "DEM": [
-   "DEM",
-   "Marku Aremãyawara"
-  ],
-  "DJF": [
-   "DJF",
-   "Farãku Digibutiwara"
-  ],
-  "DKK": [
-   "DKK",
-   "Kuruwa Dinamakawara"
-  ],
-  "DOP": [
-   "DOP",
-   "Pusewa Dominikawara"
-  ],
-  "DZD": [
-   "DZD",
-   "Dinari Argeriyawra"
-  ],
-  "ECS": [
-   "ECS",
-   "Sukiri Ekuaduwara"
-  ],
-  "ECV": [
-   "ECV",
-   "Yepesawa Sepisawa Piá-sãtá (UVS) Ekuaduwara"
-  ],
-  "EEK": [
-   "EEK",
-   "Kuruwa Isituniyawara"
-  ],
-  "EGP": [
-   "EGP",
-   "Ribara Egituwara"
-  ],
-  "ERN": [
-   "ERN",
-   "Nakiwa Eritireyawara"
-  ],
-  "ESA": [
-   "ESA",
-   "Peseta Isipãyawara (kãta A)"
-  ],
-  "ESB": [
-   "ESB",
-   "Peseta Isipãyawara (kãta yumuyerewa)"
-  ],
-  "ESP": [
-   "ESP",
-   "Peseta Isipãyawara"
-  ],
-  "ETB": [
-   "ETB",
-   "Biri Etiupiyawara"
-  ],
-  "EUR": [
-   "€",
-   "Euru"
-  ],
-  "FIM": [
-   "FIM",
-   "Marka Firãdiyawara"
-  ],
-  "FJD": [
-   "FJD",
-   "Dóra Fiyiwara"
-  ],
-  "FKP": [
-   "FKP",
-   "Ribara Mawinawara"
-  ],
-  "FRF": [
-   "FRF",
-   "Farãku Frãsawara"
-  ],
-  "GBP": [
-   "£",
-   "Ribara esiterina"
-  ],
-  "GEK": [
-   "GEK",
-   "Kupũ Rari Geugiyawara"
-  ],
-  "GEL": [
-   "GEL",
-   "Rari geugiyanu"
-  ],
-  "GHC": [
-   "GHC",
-   "Sedi Ganawara (1979–2007)"
-  ],
-  "GHS": [
-   "GHS",
-   "Sedi ganei"
-  ],
-  "GIP": [
-   "GIP",
-   "Ribara Gibarautáwara"
-  ],
-  "GMD": [
-   "GMD",
-   "Darasi Gãbiyawara"
-  ],
-  "GNF": [
-   "GNF",
-   "Farãku Ginewara"
-  ],
-  "GNS": [
-   "GNS",
-   "Siri Ginewara"
-  ],
-  "GQE": [
-   "GQE",
-   "Ekiwere Giné Ekuatoriyawara"
-  ],
-  "GRD": [
-   "GRD",
-   "Darakima Geresiyawara"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Ketisau Guatemawara"
-  ],
-  "GWE": [
-   "GWE",
-   "Warakapá Giné Purutugesawara"
-  ],
-  "GWP": [
-   "GWP",
-   "Pusewa Giné-Bisawara"
-  ],
-  "GYD": [
-   "GYD",
-   "Dóra Gianawara"
-  ],
-  "HKD": [
-   "HK$",
-   "Dóra Hũgi-Kũgiwara"
-  ],
-  "HNL": [
-   "HNL",
-   "Ribara Ũdurawara"
-  ],
-  "HRD": [
-   "HRD",
-   "Dinari Kuruwasiyawara"
-  ],
-  "HRK": [
-   "HRK",
-   "Kuna Kuruata"
-  ],
-  "HTG": [
-   "HTG",
-   "Gourde Aitiwara"
-  ],
-  "HUF": [
-   "HUF",
-   "Fulurĩ Ũgiriyawara"
-  ],
-  "IDR": [
-   "IDR",
-   "Rupiya Ĩdunesiyawara"
-  ],
-  "IEP": [
-   "IEP",
-   "Ribara Irãdawara"
-  ],
-  "ILP": [
-   "ILP",
-   "Ribara Isirayewara"
-  ],
-  "ILR": [
-   "ILR",
-   "Xekeu Kuxiímawara Isirayerita"
-  ],
-  "ILS": [
-   "₪",
-   "Pisusawa Xekeu Isiraelẽsi"
-  ],
-  "INR": [
-   "₹",
-   "Rupiya Ĩdiawara"
-  ],
-  "IQD": [
-   "IQD",
-   "Dinari Irakiwara"
-  ],
-  "IRR": [
-   "IRR",
-   "Riau Irãwara"
-  ],
-  "ISJ": [
-   "ISJ",
-   "Kuruwa Kuxiímawara Isirãdiawara"
-  ],
-  "ISK": [
-   "ISK",
-   "Kuruwa Isirãdiawara"
-  ],
-  "ITL": [
-   "ITL",
-   "Rira Itariyawara"
-  ],
-  "JMD": [
-   "JMD",
-   "Dóra Yamaikawara"
-  ],
-  "JOD": [
-   "JOD",
-   "Dinari Yudâniyawara"
-  ],
-  "JPY": [
-   "JP¥",
-   "Iyene Nipõwara"
-  ],
-  "KES": [
-   "KES",
-   "Xirĩ Kẽniyawara"
-  ],
-  "KGS": [
-   "KGS",
-   "Sumu Kirigiretãmawara"
-  ],
-  "KHR": [
-   "KHR",
-   "Rieu Kãbuyawara"
-  ],
-  "KMF": [
-   "KMF",
-   "Farãku Kumurewara"
-  ],
-  "KPW": [
-   "KPW",
-   "Wõ nuti-kureyanu"
-  ],
-  "KRH": [
-   "KRH",
-   "Huwã Kureya-Suwara"
-  ],
-  "KRO": [
-   "KRO",
-   "Wõ Kureya-Suwara (1945–1953)"
-  ],
-  "KRW": [
-   "₩",
-   "Wõ su-kureyanu"
-  ],
-  "KWD": [
-   "KWD",
-   "Dinari Kuwaitiwara"
-  ],
-  "KYD": [
-   "KYD",
-   "Dóra Kaimãwara"
-  ],
-  "KZT": [
-   "KZT",
-   "Tẽge Kasakiwara"
-  ],
-  "LAK": [
-   "LAK",
-   "Kipi Rawosiwara"
-  ],
-  "LBP": [
-   "LBP",
-   "Ribara Ribanuwara"
-  ],
-  "LKR": [
-   "LKR",
-   "Rupiya Sirirãkawara"
-  ],
-  "LRD": [
-   "LRD",
-   "Dóra Riberiyawara"
-  ],
-  "LSL": [
-   "LSL",
-   "Ruti Resutuwara"
-  ],
-  "LTL": [
-   "LTL",
-   "Rita Rituwãniwara"
-  ],
-  "LTT": [
-   "LTT",
-   "Taruna rituwãnu"
-  ],
-  "LUC": [
-   "LUC",
-   "Farãku yumuyerewa Ruxẽbuguwara"
-  ],
-  "LUF": [
-   "LUF",
-   "Farãku Ruxẽbuguwara"
-  ],
-  "LUL": [
-   "LUL",
-   "Farãku finãseru Ruxẽbuguwara"
-  ],
-  "LVL": [
-   "LVL",
-   "Rati Retuniyawara"
-  ],
-  "LVR": [
-   "LVR",
-   "Ruburu Retuniyawara"
-  ],
-  "LYD": [
-   "LYD",
-   "Dinari Ribiyawara"
-  ],
-  "MAD": [
-   "MAD",
-   "Dirhã Marukuwara"
-  ],
-  "MAF": [
-   "MAF",
-   "Farãku Marukuwara"
-  ],
-  "MCF": [
-   "MCF",
-   "Farãku Mũnakuwara"
-  ],
-  "MDC": [
-   "MDC",
-   "Kupũ Mũduwara"
-  ],
-  "MDL": [
-   "MDL",
-   "Leyu mudawiu"
-  ],
-  "MGA": [
-   "MGA",
-   "Ariyari maugaxi"
-  ],
-  "MGF": [
-   "MGF",
-   "Farãku Madagasikawara"
-  ],
-  "MKD": [
-   "MKD",
-   "Dinari Maseduniyawara"
-  ],
-  "MKN": [
-   "MKN",
-   "Dinari Maseduniyawara (1992–1993)"
-  ],
-  "MLF": [
-   "MLF",
-   "Farãku Mariwara"
-  ],
-  "MMK": [
-   "MMK",
-   "Kiyati Miayamawara"
-  ],
-  "MNT": [
-   "MNT",
-   "Tugiriki Mũguriyawara"
-  ],
-  "MOP": [
-   "MOP",
-   "Pataka Makauwara"
-  ],
-  "MRO": [
-   "MRO",
-   "Wogiya Makauwara (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Wogiya Mauritaniwara"
-  ],
-  "MTL": [
-   "MTL",
-   "Rira Mautawara"
-  ],
-  "MTP": [
-   "MTP",
-   "Ribara mautesa"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupiya Maurisiwara"
-  ],
-  "MVR": [
-   "MVR",
-   "Rupiya Maudiwawara"
-  ],
-  "MWK": [
-   "MWK",
-   "Kuaxa Marawiwara"
-  ],
-  "MXN": [
-   "MX$",
-   "Pusewa Mexikuwara"
-  ],
-  "MXP": [
-   "MXP",
-   "Pusewa Parata suiwara mexikanu (1861–1992)"
-  ],
-  "MXV": [
-   "MXV",
-   "Yepesawa Mexikuwara Ĩwetiriarama (UDI)"
-  ],
-  "MYR": [
-   "MYR",
-   "Rĩgiti malayu"
-  ],
-  "MZE": [
-   "MZE",
-   "Warakapá Musãbikiwara"
-  ],
-  "MZM": [
-   "MZM",
-   "Metikau Musãbikiwara (1980–2006)"
-  ],
-  "MZN": [
-   "MZN",
-   "Metikau Musãbikiwara"
-  ],
-  "NAD": [
-   "NAD",
-   "Dóra Namibiyawara"
-  ],
-  "NGN": [
-   "NGN",
-   "Naira Nigeriyawara"
-  ],
-  "NIC": [
-   "NIC",
-   "Koduba Nikaraguwara (1988–1991)"
-  ],
-  "NIO": [
-   "NIO",
-   "Koduba Nikaraguwara"
-  ],
-  "NLG": [
-   "NLG",
-   "Fulurĩ Hurãdawara"
-  ],
-  "NOK": [
-   "NOK",
-   "Kuruwa Nuruwegawara"
-  ],
-  "NPR": [
-   "NPR",
-   "Rupiya Nepauwara"
-  ],
-  "NZD": [
-   "NZ$",
-   "Dóra neuserãdewa"
-  ],
-  "OMR": [
-   "OMR",
-   "Riyau Umãwara"
-  ],
-  "PAB": [
-   "PAB",
-   "Baubowa Panamawara"
-  ],
-  "PEI": [
-   "PEI",
-   "Ĩti Peruwara"
-  ],
-  "PEN": [
-   "PEN",
-   "Pisasuwa Kurasí Peruwara"
-  ],
-  "PES": [
-   "PES",
-   "Kurasí Peruwara (1863–1965)"
-  ],
-  "PGK": [
-   "PGK",
-   "Kina Papuwara"
-  ],
-  "PHP": [
-   "PHP",
-   "Pusewa Firipinawara"
-  ],
-  "PKR": [
-   "PKR",
-   "Rupiya Pakiretãwara"
-  ],
-  "PLN": [
-   "PLN",
-   "Ziroti Puruniyawara"
-  ],
-  "PLZ": [
-   "PLZ",
-   "Ziroti Puruniyawara (1950–1995)"
-  ],
-  "PTE": [
-   "Esc.",
-   "Warakapá Purutugawara"
-  ],
-  "PYG": [
-   "PYG",
-   "Guwarani Paraguwaiwara"
-  ],
-  "QAR": [
-   "QAR",
-   "Riyau Katawara"
-  ],
-  "RHD": [
-   "RHD",
-   "Dóra Rudesiyawara"
-  ],
-  "ROL": [
-   "ROL",
-   "Leu Rumeniyawara (1952–2006)"
-  ],
-  "RON": [
-   "RON",
-   "Leu Rumeniyawara"
-  ],
-  "RSD": [
-   "RSD",
-   "Dinari Sewiyawara"
-  ],
-  "RUB": [
-   "RUB",
-   "Ruburu Rusiyawara"
-  ],
-  "RUR": [
-   "RUR",
-   "Ruburu Rusiyawara (1991–1998)"
-  ],
-  "RWF": [
-   "RWF",
-   "Farãku Ruãdawara"
-  ],
-  "SAR": [
-   "SAR",
-   "Riyau Sauditawara"
-  ],
-  "SBD": [
-   "SBD",
-   "Dóra Kapuãma-ita Sarumũ yara"
-  ],
-  "SCR": [
-   "SCRu",
-   "Rupiya Seixeriwara"
-  ],
-  "SDD": [
-   "SDD",
-   "Dinari Sudawara (1992–2007)"
-  ],
-  "SDG": [
-   "SDG",
-   "Ribara Sudawara"
-  ],
-  "SDP": [
-   "SDP",
-   "Ribara Sudawara (1957–1998)"
-  ],
-  "SEK": [
-   "SEK",
-   "Kuruwa Suwésiyawara"
-  ],
-  "SGD": [
-   "SGD",
-   "Dóra Sĩgapurawara"
-  ],
-  "SHP": [
-   "SHP",
-   "Ribara Sãta Herena yara"
-  ],
-  "SIT": [
-   "SIT",
-   "Tora Katuwa Esiruweniyawara"
-  ],
-  "SKK": [
-   "SKK",
-   "Kuruwa Esirowaka"
-  ],
-  "SLE": [
-   "SLE",
-   "Rioni Iwitera Reuwa yara"
-  ],
-  "SLL": [
-   "SLL",
-   "Rioni Iwitera Reuwa yara (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Xerĩ Sumariyawara"
-  ],
-  "SRD": [
-   "SRD",
-   "Dóra Surinãmiyawara"
-  ],
-  "SRG": [
-   "SRG",
-   "Fulurĩ Surinami yara"
-  ],
-  "SSP": [
-   "SSP",
-   "Ribara Su-Sudãniyawara"
-  ],
-  "STD": [
-   "STD",
-   "Dobara Sãtu Tumé asuí Pirĩsipi yara (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobara Sãtu Tumé asuí Pirĩsipi yara"
-  ],
-  "SUR": [
-   "SUR",
-   "Ruburu Suwiyetikawara"
-  ],
-  "SVC": [
-   "SVC",
-   "Kurũ Sauwadú yara"
-  ],
-  "SYP": [
-   "SYP",
-   "Ribara Síriya"
-  ],
-  "SZL": [
-   "SZL",
-   "Rirãgeni Suwasiretãmawara"
-  ],
-  "THB": [
-   "฿",
-   "Baht Tairetãmawara"
-  ],
-  "TJR": [
-   "TJR",
-   "Ruburu Tayikiretãmawara"
-  ],
-  "TJS": [
-   "TJS",
-   "Sumuni tayiki"
-  ],
-  "TMM": [
-   "TMM",
-   "Manati Turkuranaretãma yara (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "Manati turkumenu"
-  ],
-  "TND": [
-   "TND",
-   "Dinari Tunisiyawara"
-  ],
-  "TOP": [
-   "TOP",
-   "Pawãga Tũgawara"
-  ],
-  "TPE": [
-   "TPE",
-   "Warakapá Timuwara"
-  ],
-  "TRL": [
-   "TRL",
-   "Rira turka (1922–2005)"
-  ],
-  "TRY": [
-   "TRY",
-   "Rira turka"
-  ],
-  "TTD": [
-   "TTD",
-   "Dóra Tirinidadi asuí Tobagu yara"
-  ],
-  "TWD": [
-   "NT$",
-   "Pisasuwa Dóra Taiwãwara"
-  ],
-  "TZS": [
-   "TZS",
-   "Xerĩ Tãsaniyawara"
-  ],
-  "UAH": [
-   "UAH",
-   "Hiryuwiniya Ukaraniyãwara"
-  ],
-  "UAK": [
-   "UAK",
-   "Kabuwaneti Ukaraniyãwara"
-  ],
-  "UGS": [
-   "UGS",
-   "Xerĩ Ugãdawara (1966–1987)"
-  ],
-  "UGX": [
-   "UGX",
-   "Xerĩ Ugãdawara"
-  ],
-  "USD": [
-   "US$",
-   "Dóra Mexikuwara"
-  ],
-  "USN": [
-   "USN",
-   "Dóra nuti-amerikawa (amũ ára)"
-  ],
-  "USS": [
-   "USS",
-   "Dóra nuti-amerikawa (aramẽ wára)"
-  ],
-  "UYI": [
-   "UYI",
-   "Pusewa Uruguwaiwara yepesawa ĩdekisada-ita upé"
-  ],
-  "UYP": [
-   "UYP",
-   "Pusewa Uruguwaiwara (1975–1993)"
-  ],
-  "UYU": [
-   "UYU",
-   "Pusewa Uruguwaiwara"
-  ],
-  "UZS": [
-   "UZS",
-   "Sumu Yũbuesara-retãmawara"
-  ],
-  "VEB": [
-   "VEB",
-   "Buriwari Wenesuerawara (1871–2008)"
-  ],
-  "VEF": [
-   "VEF",
-   "Buriwari Wenesuerawara (2008–2018)"
-  ],
-  "VES": [
-   "Bs.S",
-   "Buriwari Wenesuerawara"
-  ],
-  "VND": [
-   "₫",
-   "Dong wietinamita"
-  ],
-  "VNN": [
-   "VNN",
-   "Dong wietinamita (1978–1985)"
-  ],
-  "VUV": [
-   "VUV",
-   "Watu Wanuatu yara"
-  ],
-  "WST": [
-   "WST",
-   "Tara Samuwara"
-  ],
-  "XAF": [
-   "FCF",
-   "Farãku CFC BEAC yara"
-  ],
-  "XCD": [
-   "EC$",
-   "Dóra Karibi Uriẽtawara yara"
-  ],
-  "XEU": [
-   "XEU",
-   "Yepesawa Muweda Eurupawara"
-  ],
-  "XFO": [
-   "XFO",
-   "Farãku-ouru Farãsawara"
-  ],
-  "XFU": [
-   "XFU",
-   "Farãku UIC Farãsawara"
-  ],
-  "XOF": [
-   "CFA",
-   "Farãku CFA BCEAO yara"
-  ],
-  "XPF": [
-   "CFP",
-   "Farãku CFP"
-  ],
-  "XRE": [
-   "XRE",
-   "Fũdu RINET"
-  ],
-  "YDD": [
-   "YDD",
-   "Dinari Yemẽwara"
-  ],
-  "YER": [
-   "YER",
-   "Riyau yeminita"
-  ],
-  "YUD": [
-   "YUD",
-   "Dinari kirĩbawa Yugusirawiawara (1966–1990)"
-  ],
-  "YUM": [
-   "YUM",
-   "Dinari pisasuwa yugusirawia (1994–2002)"
-  ],
-  "YUN": [
-   "YUN",
-   "Dinari yumuyerewa Yugusirawiawara (1990–1992)"
-  ],
-  "YUR": [
-   "YUR",
-   "Dinari yũpisasuwa Yugusirawiawara (1992–1993)"
-  ],
-  "ZAL": [
-   "ZAL",
-   "Rãdi su-afirikanu (finãseru)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rãdi-ita Afirika Su kitiwara"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Kuwaxa sãbianu (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kuwaxa sãbianu"
-  ],
-  "ZRN": [
-   "ZRN",
-   "Saire Pisasuwa Sairewara (1993–1998)"
-  ],
-  "ZRZ": [
-   "ZRZ",
-   "Saire Sairewara (1971–1993)"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Dóra Sĩbabuwewara (1980–2008)"
-  ],
-  "ZWL": [
-   "ZWL",
-   "Dóra Sĩbabuwewara (2009)"
-  ],
-  "ZWR": [
-   "ZWR",
-   "Dóra Sĩbabuwewara (2008)"
-  ]
+  "0": "Peseta Ãdurawara",
+  "1": "Dirhã Emiradu-ita Árabe Yepewasú",
+  "2": "Afegani (1927–2002)",
+  "3": "Afegani afegawara",
+  "4": "Reki Aubaniawara (1946–1965)",
+  "5": "Reki aubanei",
+  "6": "Darã arimeniawara",
+  "7": "Fulurĩ Ãtíria Hurãdawara",
+  "8": "Kuãsa ãgulawara",
+  "9": "Kuãsa ãgulawara (1977–1990)",
+  "10": "Kuãsa ãgulawara pisasuwa (1990–2000)",
+  "11": "Kuãsa ãgulawara yumũnhãwa yuiri (1995–1999)",
+  "12": "Austarau Argẽtinawara",
+  "13": "Pusewa tekú Argẽtinawara (1970–1983)",
+  "14": "Pusewa argẽtinu (1981–1970)",
+  "15": "Pusewa argẽtinu (1983–1985)",
+  "16": "Pusewa argẽtinu",
+  "17": "Xirĩ ausitíriaku",
+  "18": "Dóra Ausitaraliwara",
+  "19": "Fulurĩ Arubawara",
+  "20": "Manati Aseriretãmawara (1993–2006)",
+  "21": "Manati aseri",
+  "22": "Dinari Businiya-Eseguwinawara (1992–1994)",
+  "23": "Marku yumuyerewa Businiya-Eseguwinawara",
+  "24": "Dinari Pisasuwa Businiya-Eseguwinawara (1994–1997)",
+  "25": "Dóra barbaduwara",
+  "26": "Taka Bẽgariwara",
+  "27": "Farãku Beujikawara (yumuyereuwa)",
+  "28": "Farãku Beujikawara",
+  "29": "Farãku Beujikawara (finãseru)",
+  "30": "Revi Kirĩbawa Bugariyawara",
+  "31": "Revi Susiaritawa Bugariyawara",
+  "32": "Revi Bugariyawara",
+  "33": "Revi Bugariyawara (1879–1952)",
+  "34": "Dinari Barẽiwara",
+  "35": "Farãku Burũdiwara",
+  "36": "Dóra Bemudawara",
+  "37": "Dóra Buruneiwara",
+  "38": "Buriwiyanu Buríwia suí",
+  "39": "Buriwiyanu (1863–1963)",
+  "40": "Pusewa buriwiyanu",
+  "41": "Mvdol buriwiyanu",
+  "42": "Kuruseru Pisasuwa Brasiuwara (1967–1986)",
+  "43": "Kurusadu Brasiuwara (1986–1989)",
+  "44": "Kuruseru Brasiuwara (1990–1993)",
+  "45": "Reau Brasiuwara",
+  "46": "Kurusadu Pisasuwa Brasiuwara (1989–1990)",
+  "47": "Kuruseiru Brasiuwara (1993–1994)",
+  "48": "Kuruseiru Brasiuwara (1942–1967)",
+  "49": "Dóra Bayamawara",
+  "50": "Ĩguturũ Butãwara",
+  "51": "Kiati Bimãniyawara",
+  "52": "Pura Butisuwanawara",
+  "53": "Ruburu Pisasuwa Bieru-rusiyawara (1994–1999)",
+  "54": "Ruburu bieruruso",
+  "55": "Ruburu bieruruso (2000–2016)",
+  "56": "Dóra Belisiwara",
+  "57": "Dóra Kanadáwara",
+  "58": "Farãku Kũguwara",
+  "59": "Euru WIR",
+  "60": "Farãku Suwisawara",
+  "61": "Farãku WIR",
+  "62": "Warakapá Xiriwara",
+  "63": "Yepesawa-ita Muapiresawa Xiriwara",
+  "64": "Pusewa Xiriwara",
+  "65": "Yuwã Xinawara (offshore)",
+  "66": "Yuwã Xinawara",
+  "67": "Peso Kurũbiyawara",
+  "68": "Yepesawa Sepisawa Reau suiwara",
+  "69": "Kurũ Kupe-Rikawara",
+  "70": "Dinari Sewiyawara (2002–2006)",
+  "71": "Kuruwa Kirĩbawa Xekusirowaka",
+  "72": "Pusewa Kubawara Yumuyerewa",
+  "73": "Pusewa Kubawara",
+  "74": "Warakapá Kabu-Suikiriwara",
+  "75": "Ribara Xipiriwara",
+  "76": "Kuruwa Xekawara",
+  "77": "Ostmark Aremãya Uriẽtawara",
+  "78": "Marku Aremãyawara",
+  "79": "Farãku Digibutiwara",
+  "80": "Kuruwa Dinamakawara",
+  "81": "Pusewa Dominikawara",
+  "82": "Dinari Argeriyawra",
+  "83": "Sukiri Ekuaduwara",
+  "84": "Yepesawa Sepisawa Piá-sãtá (UVS) Ekuaduwara",
+  "85": "Kuruwa Isituniyawara",
+  "86": "Ribara Egituwara",
+  "87": "Nakiwa Eritireyawara",
+  "88": "Peseta Isipãyawara (kãta A)",
+  "89": "Peseta Isipãyawara (kãta yumuyerewa)",
+  "90": "Peseta Isipãyawara",
+  "91": "Biri Etiupiyawara",
+  "92": "Euru",
+  "93": "Marka Firãdiyawara",
+  "94": "Dóra Fiyiwara",
+  "95": "Ribara Mawinawara",
+  "96": "Farãku Frãsawara",
+  "97": "Ribara esiterina",
+  "98": "Kupũ Rari Geugiyawara",
+  "99": "Rari geugiyanu",
+  "100": "Sedi Ganawara (1979–2007)",
+  "101": "Sedi ganei",
+  "102": "Ribara Gibarautáwara",
+  "103": "Darasi Gãbiyawara",
+  "104": "Farãku Ginewara",
+  "105": "Siri Ginewara",
+  "106": "Ekiwere Giné Ekuatoriyawara",
+  "107": "Darakima Geresiyawara",
+  "108": "Ketisau Guatemawara",
+  "109": "Warakapá Giné Purutugesawara",
+  "110": "Pusewa Giné-Bisawara",
+  "111": "Dóra Gianawara",
+  "112": "Dóra Hũgi-Kũgiwara",
+  "113": "Ribara Ũdurawara",
+  "114": "Dinari Kuruwasiyawara",
+  "115": "Kuna Kuruata",
+  "116": "Gourde Aitiwara",
+  "117": "Fulurĩ Ũgiriyawara",
+  "118": "Rupiya Ĩdunesiyawara",
+  "119": "Ribara Irãdawara",
+  "120": "Ribara Isirayewara",
+  "121": "Xekeu Kuxiímawara Isirayerita",
+  "122": "Pisusawa Xekeu Isiraelẽsi",
+  "123": "Rupiya Ĩdiawara",
+  "124": "Dinari Irakiwara",
+  "125": "Riau Irãwara",
+  "126": "Kuruwa Kuxiímawara Isirãdiawara",
+  "127": "Kuruwa Isirãdiawara",
+  "128": "Rira Itariyawara",
+  "129": "Dóra Yamaikawara",
+  "130": "Dinari Yudâniyawara",
+  "131": "Iyene Nipõwara",
+  "132": "Xirĩ Kẽniyawara",
+  "133": "Sumu Kirigiretãmawara",
+  "134": "Rieu Kãbuyawara",
+  "135": "Farãku Kumurewara",
+  "136": "Wõ nuti-kureyanu",
+  "137": "Huwã Kureya-Suwara",
+  "138": "Wõ Kureya-Suwara (1945–1953)",
+  "139": "Wõ su-kureyanu",
+  "140": "Dinari Kuwaitiwara",
+  "141": "Dóra Kaimãwara",
+  "142": "Tẽge Kasakiwara",
+  "143": "Kipi Rawosiwara",
+  "144": "Ribara Ribanuwara",
+  "145": "Rupiya Sirirãkawara",
+  "146": "Dóra Riberiyawara",
+  "147": "Ruti Resutuwara",
+  "148": "Rita Rituwãniwara",
+  "149": "Taruna rituwãnu",
+  "150": "Farãku yumuyerewa Ruxẽbuguwara",
+  "151": "Farãku Ruxẽbuguwara",
+  "152": "Farãku finãseru Ruxẽbuguwara",
+  "153": "Rati Retuniyawara",
+  "154": "Ruburu Retuniyawara",
+  "155": "Dinari Ribiyawara",
+  "156": "Dirhã Marukuwara",
+  "157": "Farãku Marukuwara",
+  "158": "Farãku Mũnakuwara",
+  "159": "Kupũ Mũduwara",
+  "160": "Leyu mudawiu",
+  "161": "Ariyari maugaxi",
+  "162": "Farãku Madagasikawara",
+  "163": "Dinari Maseduniyawara",
+  "164": "Dinari Maseduniyawara (1992–1993)",
+  "165": "Farãku Mariwara",
+  "166": "Kiyati Miayamawara",
+  "167": "Tugiriki Mũguriyawara",
+  "168": "Pataka Makauwara",
+  "169": "Wogiya Makauwara (1973–2017)",
+  "170": "Wogiya Mauritaniwara",
+  "171": "Rira Mautawara",
+  "172": "Ribara mautesa",
+  "173": "Rupiya Maurisiwara",
+  "175": "Rupiya Maudiwawara",
+  "176": "Kuaxa Marawiwara",
+  "177": "Pusewa Mexikuwara",
+  "178": "Pusewa Parata suiwara mexikanu (1861–1992)",
+  "179": "Yepesawa Mexikuwara Ĩwetiriarama (UDI)",
+  "180": "Rĩgiti malayu",
+  "181": "Warakapá Musãbikiwara",
+  "182": "Metikau Musãbikiwara (1980–2006)",
+  "183": "Metikau Musãbikiwara",
+  "184": "Dóra Namibiyawara",
+  "185": "Naira Nigeriyawara",
+  "186": "Koduba Nikaraguwara (1988–1991)",
+  "187": "Koduba Nikaraguwara",
+  "188": "Fulurĩ Hurãdawara",
+  "189": "Kuruwa Nuruwegawara",
+  "190": "Rupiya Nepauwara",
+  "191": "Dóra neuserãdewa",
+  "192": "Riyau Umãwara",
+  "193": "Baubowa Panamawara",
+  "194": "Ĩti Peruwara",
+  "195": "Pisasuwa Kurasí Peruwara",
+  "196": "Kurasí Peruwara (1863–1965)",
+  "197": "Kina Papuwara",
+  "198": "Pusewa Firipinawara",
+  "199": "Rupiya Pakiretãwara",
+  "200": "Ziroti Puruniyawara",
+  "201": "Ziroti Puruniyawara (1950–1995)",
+  "202": "Warakapá Purutugawara",
+  "203": "Guwarani Paraguwaiwara",
+  "204": "Riyau Katawara",
+  "205": "Dóra Rudesiyawara",
+  "206": "Leu Rumeniyawara (1952–2006)",
+  "207": "Leu Rumeniyawara",
+  "208": "Dinari Sewiyawara",
+  "209": "Ruburu Rusiyawara",
+  "210": "Ruburu Rusiyawara (1991–1998)",
+  "211": "Farãku Ruãdawara",
+  "212": "Riyau Sauditawara",
+  "213": "Dóra Kapuãma-ita Sarumũ yara",
+  "214": "Rupiya Seixeriwara",
+  "215": "Dinari Sudawara (1992–2007)",
+  "216": "Ribara Sudawara",
+  "217": "Ribara Sudawara (1957–1998)",
+  "218": "Kuruwa Suwésiyawara",
+  "219": "Dóra Sĩgapurawara",
+  "220": "Ribara Sãta Herena yara",
+  "221": "Tora Katuwa Esiruweniyawara",
+  "222": "Kuruwa Esirowaka",
+  "223": "Rioni Iwitera Reuwa yara",
+  "224": "Rioni Iwitera Reuwa yara (1964—2022)",
+  "225": "Xerĩ Sumariyawara",
+  "226": "Dóra Surinãmiyawara",
+  "227": "Fulurĩ Surinami yara",
+  "228": "Ribara Su-Sudãniyawara",
+  "229": "Dobara Sãtu Tumé asuí Pirĩsipi yara (1977–2017)",
+  "230": "Dobara Sãtu Tumé asuí Pirĩsipi yara",
+  "231": "Ruburu Suwiyetikawara",
+  "232": "Kurũ Sauwadú yara",
+  "233": "Ribara Síriya",
+  "234": "Rirãgeni Suwasiretãmawara",
+  "235": "Baht Tairetãmawara",
+  "236": "Ruburu Tayikiretãmawara",
+  "237": "Sumuni tayiki",
+  "238": "Manati Turkuranaretãma yara (1993–2009)",
+  "239": "Manati turkumenu",
+  "240": "Dinari Tunisiyawara",
+  "241": "Pawãga Tũgawara",
+  "242": "Warakapá Timuwara",
+  "243": "Rira turka (1922–2005)",
+  "244": "Rira turka",
+  "245": "Dóra Tirinidadi asuí Tobagu yara",
+  "246": "Pisasuwa Dóra Taiwãwara",
+  "247": "Xerĩ Tãsaniyawara",
+  "248": "Hiryuwiniya Ukaraniyãwara",
+  "249": "Kabuwaneti Ukaraniyãwara",
+  "250": "Xerĩ Ugãdawara (1966–1987)",
+  "251": "Xerĩ Ugãdawara",
+  "252": "Dóra Mexikuwara",
+  "253": "Dóra nuti-amerikawa (amũ ára)",
+  "254": "Dóra nuti-amerikawa (aramẽ wára)",
+  "255": "Pusewa Uruguwaiwara yepesawa ĩdekisada-ita upé",
+  "256": "Pusewa Uruguwaiwara (1975–1993)",
+  "257": "Pusewa Uruguwaiwara",
+  "259": "Sumu Yũbuesara-retãmawara",
+  "260": "Buriwari Wenesuerawara (1871–2008)",
+  "262": "Buriwari Wenesuerawara (2008–2018)",
+  "263": "Buriwari Wenesuerawara",
+  "264": "Dong wietinamita",
+  "265": "Dong wietinamita (1978–1985)",
+  "266": "Watu Wanuatu yara",
+  "267": "Tara Samuwara",
+  "268": "Farãku CFC BEAC yara",
+  "269": "Dóra Karibi Uriẽtawara yara",
+  "271": "Yepesawa Muweda Eurupawara",
+  "272": "Farãku-ouru Farãsawara",
+  "273": "Farãku UIC Farãsawara",
+  "274": "Farãku CFA BCEAO yara",
+  "275": "Farãku CFP",
+  "276": "Fũdu RINET",
+  "277": "Dinari Yemẽwara",
+  "278": "Riyau yeminita",
+  "279": "Dinari kirĩbawa Yugusirawiawara (1966–1990)",
+  "280": "Dinari pisasuwa yugusirawia (1994–2002)",
+  "281": "Dinari yumuyerewa Yugusirawiawara (1990–1992)",
+  "282": "Dinari yũpisasuwa Yugusirawiawara (1992–1993)",
+  "283": "Rãdi su-afirikanu (finãseru)",
+  "284": "Rãdi-ita Afirika Su kitiwara",
+  "285": "Kuwaxa sãbianu (1968–2012)",
+  "286": "Kuwaxa sãbianu",
+  "287": "Saire Pisasuwa Sairewara (1993–1998)",
+  "288": "Saire Sairewara (1971–1993)",
+  "289": "Dóra Sĩbabuwewara (1980–2008)",
+  "291": "Dóra Sĩbabuwewara (2009)",
+  "292": "Dóra Sĩbabuwewara (2008)"
+ },
+ "Symbols": {
+  "0": "",
+  "1": "",
+  "2": "",
+  "3": "",
+  "4": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "9": "",
+  "10": "",
+  "11": "",
+  "12": "",
+  "13": "",
+  "14": "",
+  "15": "",
+  "16": "",
+  "17": "",
+  "18": "AU$",
+  "19": "",
+  "20": "",
+  "21": "",
+  "22": "",
+  "23": "",
+  "24": "",
+  "25": "",
+  "26": "",
+  "27": "",
+  "28": "",
+  "29": "",
+  "30": "",
+  "31": "",
+  "32": "",
+  "33": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "BUB",
+  "39": "",
+  "40": "",
+  "41": "",
+  "42": "",
+  "43": "",
+  "44": "",
+  "45": "R$",
+  "46": "",
+  "47": "",
+  "48": "",
+  "49": "",
+  "50": "",
+  "51": "",
+  "52": "",
+  "53": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "59": "",
+  "60": "",
+  "61": "",
+  "62": "",
+  "63": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "$",
+  "68": "",
+  "69": "",
+  "70": "",
+  "71": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "75": "",
+  "76": "",
+  "77": "",
+  "78": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "83": "",
+  "84": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "88": "",
+  "89": "",
+  "90": "",
+  "91": "",
+  "92": "€",
+  "93": "",
+  "94": "",
+  "95": "",
+  "96": "",
+  "97": "£",
+  "98": "",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "106": "",
+  "107": "",
+  "108": "",
+  "109": "",
+  "110": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "114": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "119": "",
+  "120": "",
+  "121": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "126": "",
+  "127": "",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "137": "",
+  "138": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "149": "",
+  "150": "",
+  "151": "",
+  "152": "",
+  "153": "",
+  "154": "",
+  "155": "",
+  "156": "",
+  "157": "",
+  "158": "",
+  "159": "",
+  "160": "",
+  "161": "",
+  "162": "",
+  "163": "",
+  "164": "",
+  "165": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "178": "",
+  "179": "",
+  "180": "",
+  "181": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "186": "",
+  "187": "",
+  "188": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "194": "",
+  "195": "",
+  "196": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "201": "",
+  "202": "Esc.",
+  "203": "",
+  "204": "",
+  "205": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "210": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "SCRu",
+  "215": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "221": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "227": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "231": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "236": "",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "242": "",
+  "243": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "249": "",
+  "250": "",
+  "251": "",
+  "252": "US$",
+  "253": "",
+  "254": "",
+  "255": "",
+  "256": "",
+  "257": "",
+  "259": "",
+  "260": "",
+  "262": "",
+  "263": "Bs.S",
+  "264": "₫",
+  "265": "",
+  "266": "",
+  "267": "",
+  "268": "FCF",
+  "269": "EC$",
+  "271": "",
+  "272": "",
+  "273": "",
+  "274": "CFA",
+  "275": "CFP",
+  "276": "",
+  "277": "",
+  "278": "",
+  "279": "",
+  "280": "",
+  "281": "",
+  "282": "",
+  "283": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "287": "",
+  "288": "",
+  "289": "",
+  "291": "",
+  "292": ""
  }
 }

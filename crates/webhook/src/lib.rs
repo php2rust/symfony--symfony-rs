@@ -16,6 +16,7 @@ pub mod exception;
 pub mod hash;
 pub mod messenger;
 pub mod server;
+pub mod standard_webhooks_signature;
 pub mod subscriber;
 pub mod test;
 

@@ -3,6 +3,7 @@
 //!
 //! Upstream: symfony/intl Data/Bundle/Reader/BundleEntryReader.php Data/Bundle/Reader/BundleEntryReaderInterface.php
 
+use std::collections::HashMap;
 use std::fmt::Write;
 
 use php_value::{Key, PhpArray, Value};
@@ -17,6 +18,8 @@ pub struct BundleEntryReader<R> {
     reader: R,
     locale_aliases: PhpArray,
     locale_parents: PhpArray,
+    /// `$fallbackLocales`: by locale with a subtag, its fallback.
+    fallback_locales: HashMap<String, Option<String>>,
 }
 
 impl<R: BundleReader> BundleEntryReader<R> {
@@ -26,6 +29,7 @@ impl<R: BundleReader> BundleEntryReader<R> {
             reader,
             locale_aliases: PhpArray::new(),
             locale_parents: PhpArray::new(),
+            fallback_locales: HashMap::new(),
         }
     }
 
@@ -54,19 +58,26 @@ impl<R: BundleReader> BundleEntryReader<R> {
         self.reader.read(path, locale)
     }
 
-    /// `readEntry($path, $locale, $indices, $fallback)`.
+    /// `readEntry($path, $locale, $indices, $fallback, $defaultFallback)`:
+    /// without `default_fallback` it does not fall back to the default
+    /// locale (such as `en` for `fr`) after the parents of the locale.
     ///
     /// # Errors
     ///
     /// `MissingResourceException` when no locale has the entry, with the
     /// last read error as its previous exception; what the reader throws
     /// besides a missing bundle.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "the parameters of `readEntry()`"
+    )]
     pub fn read_entry(
         &mut self,
         path: &str,
         locale: &str,
         indices: &[Key],
         fallback: bool,
+        default_fallback: bool,
     ) -> Result<Value, Error> {
         let mut entry = Value::Null;
         let mut is_multi_valued = false;
@@ -99,7 +110,7 @@ impl<R: BundleReader> BundleEntryReader<R> {
                         && let (Value::Array(current_array), Value::Array(previous)) =
                             (&current_entry, &entry)
                     {
-                        current_entry = Value::Array(array_merge(current_array, previous));
+                        current_entry = Value::Array(array_replace(current_array, previous));
                     }
                     // Keep the previous entry if the current entry is NULL
                     if current_entry != Value::Null {
@@ -116,8 +127,19 @@ impl<R: BundleReader> BundleEntryReader<R> {
             if !fallback {
                 break;
             }
-            current_locale = string_at(&self.locale_parents, &current)
-                .or_else(|| Locale::get_fallback(&current));
+            // Then determine fallback locale
+            current_locale = if let Some(parent) = string_at(&self.locale_parents, &current) {
+                Some(parent)
+            } else if current.contains('_') {
+                self.fallback_locales
+                    .entry(current)
+                    .or_insert_with_key(|locale| Locale::get_fallback(locale))
+                    .clone()
+            } else if default_fallback {
+                Locale::get_fallback(&current)
+            } else {
+                None
+            };
         }
 
         if is_multi_valued || read_succeeded {
@@ -152,6 +174,15 @@ fn string_at(array: &PhpArray, key: &str) -> Option<String> {
         Some(Value::String(s)) => Some(String::from_utf8_lossy(s.as_bytes()).into_owned()),
         _ => None,
     }
+}
+
+/// `array_replace($a, $b)`: the values of `$b` at their keys in `$a`.
+fn array_replace(a: &PhpArray, b: &PhpArray) -> PhpArray {
+    let mut replaced = a.clone();
+    for (key, value) in b.iter() {
+        replaced.insert(key.clone(), value.clone());
+    }
+    replaced
 }
 
 /// `array_merge($a, $b)`: integer keys renumbered, string keys of `$b`

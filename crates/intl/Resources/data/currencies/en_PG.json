@@ -1,8 +1,8 @@
 {
  "Names": {
-  "PGK": [
-   "K",
-   "Papua New Guinean Kina"
-  ]
+  "197": "Papua New Guinean Kina"
+ },
+ "Symbols": {
+  "197": "K"
  }
 }

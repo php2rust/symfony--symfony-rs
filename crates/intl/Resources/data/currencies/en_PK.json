@@ -1,8 +1,8 @@
 {
  "Names": {
-  "PKR": [
-   "Rs",
-   "Pakistani Rupee"
-  ]
+  "199": "Pakistani Rupee"
+ },
+ "Symbols": {
+  "199": "Rs"
  }
 }

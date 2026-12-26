@@ -10,7 +10,7 @@ use php_value::PhpArray;
 use crate::Error;
 use crate::countries::Countries;
 use crate::intl::Intl;
-use crate::resource_bundle::{array_entry, asort, string_entry, strings};
+use crate::resource_bundle::{array_entry, asort, read_name, read_names, string_entry, strings};
 
 /// `Timezones`.
 #[derive(Debug)]
@@ -82,7 +82,7 @@ impl Timezones {
     ///
     /// What reading the data throws, but a missing resource.
     pub fn exists(timezone: &str) -> Result<bool, Error> {
-        match string_entry(&path(), &["Names", timezone], None) {
+        match read_name(&path(), timezone, None, true) {
             Ok(_) => Ok(true),
             Err(e) if e.is_missing_resource() => Ok(DateTimeZone::new(timezone).is_ok()),
             Err(e) => Err(e),
@@ -95,7 +95,7 @@ impl Timezones {
     ///
     /// `MissingResourceException` for an unknown zone.
     pub fn get_name(timezone: &str, display_locale: Option<&str>) -> Result<String, Error> {
-        string_entry(&path(), &["Names", timezone], display_locale)
+        read_name(&path(), timezone, display_locale, true)
     }
 
     /// `getNames($displayLocale)`: zone to name, sorted by name.
@@ -104,10 +104,7 @@ impl Timezones {
     ///
     /// What reading the data and the collator throw.
     pub fn get_names(display_locale: Option<&str>) -> Result<PhpArray, Error> {
-        asort(
-            &array_entry(&path(), &["Names"], display_locale)?,
-            display_locale,
-        )
+        asort(&read_names(&path(), display_locale, true)?, display_locale)
     }
 
     /// `getRawOffset($timezone, $timestamp)`: the zone's offset at the

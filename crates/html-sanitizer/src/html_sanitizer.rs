@@ -91,6 +91,12 @@ impl HtmlSanitizer {
         {
             return String::new();
         }
+        // Plain text needs no parsing, only the normalization of line breaks
+        // that the parser would do.
+        if element == CONTEXT_BODY && self.parser.is_native() && !input.contains(['<', '&']) {
+            let input = input.replace("\r\n", "\n").replace('\r', "\n");
+            return encode_html_entities(input.as_bytes());
+        }
         let Some(parsed) = self.parser.parse(&input, &element) else {
             return String::new();
         };

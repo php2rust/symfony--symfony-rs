@@ -1,7 +1,7 @@
 # Symfony HtmlSanitizer
 
-Private workspace crate: a port of `symfony/html-sanitizer` v8.1.15
-(`308de9ab`): `HtmlSanitizer`, `HtmlSanitizerConfig`, the native parser,
+Private workspace crate: a port of `symfony/html-sanitizer` v8.2.2
+(`722b1c3e`): `HtmlSanitizer`, `HtmlSanitizerConfig`, the native parser,
 the DOM visitor and the text sanitizers, with the part of
 league/uri-interfaces 7.8.0 that `UrlSanitizer` calls. MIT; Symfony
 source and tests copyright Fabien Potencier; league/uri copyright

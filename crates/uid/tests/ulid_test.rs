@@ -419,3 +419,53 @@ fn testToString() {
         of("01HK77WP8T7107EZH9CNAES202").to_string()
     );
 }
+
+fn boundaries(time: Option<&DateTimeImmutable>) -> [Ulid; 2] {
+    Ulid::create_boundaries(time).unwrap_or_else(|e| panic!("{e:?}"))
+}
+
+#[test]
+fn testCreateBoundaries() {
+    let time = DateTimeImmutable::new("2026-04-13 09:30:00.123 UTC", None)
+        .unwrap_or_else(|e| panic!("{e:?}"));
+    let [min, max] = boundaries(Some(&time));
+
+    assert_eq!("01KP32TAHV0000000000000000", min.uid());
+    assert_eq!("01KP32TAHVZZZZZZZZZZZZZZZZ", max.uid());
+    assert_eq!(time.format("Uv"), date_time(&min).format("Uv"));
+
+    let inside = of(&Ulid::generate(Some(&time)).unwrap_or_else(|e| panic!("{e:?}")));
+    assert!(min.uid() < inside.uid());
+    assert!(max.uid() > inside.uid());
+}
+
+#[test]
+fn testCreateBoundariesWithoutTime() {
+    let [min, max] = boundaries(None);
+
+    assert_eq!(min.uid()[..10], max.uid()[..10]);
+    let time: i64 = date_time(&min).format("U").parse().unwrap_or(0);
+    assert!((php_value::clock::time() - time).abs() <= 1);
+}
+
+#[test]
+fn testCreateBoundariesOnExtendedClassReturnsStatic() {
+    let [min, max] = Ulid::create_boundaries_as(Static::Subclass(CUSTOM_ULID), None)
+        .unwrap_or_else(|e| panic!("{e:?}"));
+
+    assert!(min.instance_of(CUSTOM_ULID));
+    assert!(max.instance_of(CUSTOM_ULID));
+}
+
+#[test]
+fn testCreateBoundariesLeavesTheGeneratorClockAlone() {
+    boundaries(Some(&date("4102444800.0")));
+
+    let time: i64 = date_time(&new()).format("U").parse().unwrap_or(i64::MAX);
+    assert!(time < php_value::clock::time() + 86_400);
+}
+
+#[test]
+fn testTimeOrderedUid() {
+    assert!(new().instance_of("Symfony\\Component\\Uid\\TimeOrderedUidInterface"));
+}

@@ -50,6 +50,12 @@ impl RedisStore {
         &self.redis
     }
 
+    /// `close()`: resets a lazy connection, so that it connects again when
+    /// used next.
+    pub fn close(&self) {
+        self.redis.reset_lazy_object();
+    }
+
     /// `evaluate($script, $resource, $args)`.
     fn evaluate(&self, script: &str, resource: &str, args: &[Value]) -> Result<Value> {
         let sha = php::sha1_hex(script.as_bytes());

@@ -7,12 +7,16 @@
 //! Upstream: symfony/ldap Security/CheckLdapCredentialsListener.php
 
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use php_value::PhpArray;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
     UndefinedMethod,
+};
+use symfony_password_hasher::{
+    Class as HasherClass, Error as HasherError, HasherSubject, PasswordHasherFactoryInterface,
+    PasswordHasherInterface,
 };
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class as SecurityClass;
@@ -23,12 +27,16 @@ use symfony_security_http::event::CheckPassportEvent;
 use symfony_security_http::event_listener::listener_call::{event_as, thrown};
 
 use super::ldap_badge::{CLASS as LDAP_BADGE, LdapBadge};
+use super::ldap_user::LdapUser;
 use super::ldap_user_provider::security_error;
 use crate::exception::{Class, Error as LdapError};
 use crate::ldap_interface::{ESCAPE_DN, ESCAPE_FILTER, LdapInterface};
 
 /// `CheckLdapCredentialsListener::class`.
 pub const CLASS: &str = "Symfony\\Component\\Ldap\\Security\\CheckLdapCredentialsListener";
+
+const PASSWORD_AUTHENTICATED_USER: &str =
+    "Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface";
 
 /// The `Psr\Container\ContainerInterface` of the LDAP services, by id.
 pub trait LdapLocator: Send + Sync {
@@ -101,6 +109,10 @@ impl From<LdapError> for Thrown {
 /// `class CheckLdapCredentialsListener implements EventSubscriberInterface`.
 pub struct CheckLdapCredentialsListener {
     ldap_locator: Arc<dyn LdapLocator>,
+    hasher_factory: Option<Arc<dyn PasswordHasherFactoryInterface>>,
+    user_class: String,
+    /// `None` when the factory has no hasher for the class.
+    hasher: OnceLock<Option<Arc<dyn PasswordHasherInterface>>>,
 }
 
 impl fmt::Debug for CheckLdapCredentialsListener {
@@ -108,6 +120,10 @@ impl fmt::Debug for CheckLdapCredentialsListener {
         f.debug_struct("CheckLdapCredentialsListener")
             .finish_non_exhaustive()
     }
+}
+
+fn hasher_error(error: &HasherError) -> Error {
+    Error::php(error.class().name(), error.message())
 }
 
 /// PHP's truthiness of a string.
@@ -118,7 +134,56 @@ fn truthy(text: &str) -> bool {
 impl CheckLdapCredentialsListener {
     /// `new CheckLdapCredentialsListener($ldapLocator)`.
     pub fn new(ldap_locator: Arc<dyn LdapLocator>) -> Self {
-        Self { ldap_locator }
+        Self {
+            ldap_locator,
+            hasher_factory: None,
+            user_class: PASSWORD_AUTHENTICATED_USER.to_owned(),
+            hasher: OnceLock::new(),
+        }
+    }
+
+    /// The `$hasherFactory` and `$userClass` arguments: when an LDAP login
+    /// fails and the badge is for LDAP users only, the presented password is
+    /// hashed with the hasher of this class (by default
+    /// `PasswordAuthenticatedUserInterface`), so that LDAP users take as
+    /// long to reject as the users of other providers.
+    #[must_use]
+    pub fn with_hasher_factory(
+        mut self,
+        hasher_factory: Arc<dyn PasswordHasherFactoryInterface>,
+        user_class: Option<&str>,
+    ) -> Self {
+        self.hasher_factory = Some(hasher_factory);
+        if let Some(user_class) = user_class {
+            user_class.clone_into(&mut self.user_class);
+        }
+        self
+    }
+
+    /// `hashPassword()`.
+    fn hash_password(&self, ldap_badge: &LdapBadge, password: &str) -> Result<(), Error> {
+        let Some(factory) = self
+            .hasher_factory
+            .as_ref()
+            .filter(|_| ldap_badge.is_ldap_users_only())
+        else {
+            return Ok(());
+        };
+        let hasher = if let Some(hasher) = self.hasher.get() {
+            hasher
+        } else {
+            let hasher = match factory.get_password_hasher(HasherSubject::name(&self.user_class)) {
+                Ok(hasher) => Some(hasher),
+                Err(e) if e.class().is_runtime() => None,
+                Err(e) => return Err(hasher_error(&e)),
+            };
+            self.hasher.get_or_init(|| hasher)
+        };
+        match hasher.as_ref().map(|hasher| hasher.hash(password, None)) {
+            // the password is too long to be hashed, as when verify() rejects it
+            Some(Err(e)) if *e.class() != HasherClass::InvalidPassword => Err(hasher_error(&e)),
+            _ => Ok(()),
+        }
     }
 
     /// `onCheckPassport($event)`.
@@ -161,6 +226,12 @@ impl CheckLdapCredentialsListener {
                 "LogicException",
                 "LDAP authentication password verification cannot be completed because something else has already resolved the PasswordCredentials.",
             ));
+        }
+        if ldap_badge.is_ldap_users_only() && LdapUser::of(&passport.get_user()?).is_none() {
+            // the user comes from another provider of the chain, leave the password credentials
+            // for CheckCredentialsListener while still reporting that this listener has run
+            ldap_badge.mark_resolved();
+            return Ok(());
         }
         let service_id = ldap_badge.get_ldap_service_id();
         if !self.ldap_locator.has(service_id) {
@@ -208,6 +279,8 @@ impl CheckLdapCredentialsListener {
                     .query(ldap_badge.get_dn_string(), &query, &PhpArray::new())?
                     .execute()?;
                 if result.count()? != 1 {
+                    self.hash_password(&ldap_badge, &presented_password)
+                        .map_err(Thrown::Security)?;
                     return Err(Thrown::Security(Error::new(
                         SecurityClass::BadCredentials,
                         "The presented user identifier is invalid.",
@@ -229,6 +302,7 @@ impl CheckLdapCredentialsListener {
             Ok(()) => {}
             // InvalidSearchCredentialsException is one too.
             Err(Thrown::Ldap(e)) if e.is_a(&Class::InvalidCredentials.name()) => {
+                self.hash_password(&ldap_badge, &presented_password)?;
                 return Err(Error::new(
                     SecurityClass::BadCredentials,
                     "The presented password is invalid.",

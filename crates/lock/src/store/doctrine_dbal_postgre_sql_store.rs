@@ -36,6 +36,8 @@ static REGISTRY: ConnectionRegistry<Connection> = ConnectionRegistry::new();
 #[derive(Debug)]
 pub struct DoctrineDbalPostgreSqlStore {
     conn: Arc<Connection>,
+    /// Whether the store made the connection, from a URL.
+    owns_connection: bool,
 }
 
 /// `['key' => $this->getHashedKey($key)]`.
@@ -76,6 +78,7 @@ impl DoctrineDbalPostgreSqlStore {
     /// `InvalidArgumentException` for a connection whose platform is not
     /// PostgreSQL or a URL of another driver, and DBAL's exceptions.
     pub fn new(conn_or_url: DbalConnOrUrl) -> Result<Self> {
+        let owns_connection = matches!(conn_or_url, DbalConnOrUrl::Url(_));
         let conn = match conn_or_url {
             DbalConnOrUrl::Connection(conn) => {
                 let platform = run(conn.get_database_platform())?;
@@ -111,7 +114,10 @@ impl DoctrineDbalPostgreSqlStore {
                 )
             }
         };
-        Ok(Self { conn })
+        Ok(Self {
+            conn,
+            owns_connection,
+        })
     }
 
     /// The connection.
@@ -123,6 +129,14 @@ impl DoctrineDbalPostgreSqlStore {
     /// shared by the stores of the same connection and freed with it.
     pub fn internal_store(&self) -> Arc<InMemoryStore> {
         REGISTRY.get(&self.conn)
+    }
+
+    /// `close()`: closes the connection created from a URL, unless a lock
+    /// is acquired on it.
+    pub fn close(&self) {
+        if self.owns_connection && self.internal_store().is_empty() {
+            self.conn.close();
+        }
     }
 
     /// `executeQuery($sql, ['key' => ...])->fetchOne()`; `None` for

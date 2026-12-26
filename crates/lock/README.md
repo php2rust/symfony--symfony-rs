@@ -1,6 +1,6 @@
 # Symfony Lock
 
-Private workspace crate: a port of `symfony/lock` v8.1.14 (`c2a10d21`).
+Private workspace crate: a port of `symfony/lock` v8.2.1 (`1304282f`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.
@@ -25,7 +25,7 @@ lock.release().unwrap();
 | `Key`: resource, state, lifetime (`reduceLifetime()` keeps the earliest expiry), `__serialize()` / `__unserialize()` including the private-name payloads of older versions, `UnserializableKeyException`, a `\Stringable` resource refused before it is converted | `Key.php` | KeyTest |
 | `Lock`: blocking and non-blocking acquire (100 ms ± 10 ms retries on stores that cannot wait), read locks with the fallback to write locks, TTL refresh, release checks, the log messages and their contexts, auto-release when the last handle is dropped (`__destruct()`) | `Lock.php`, `LockInterface.php`, `SharedLockInterface.php` | LockTest (31) |
 | `LockFactory`, `NoLock` | `LockFactory.php`, `NoLock.php` | LockFactoryTest |
-| Stores: in memory (read locks, promotion, demotion), `flock()` files (PHP's file names, read locks, blocking waits, promotion that releases a failed read lock, directory checks), combined stores with the consensus and unanimous strategies, the null store | `Store/InMemoryStore.php`, `Store/FlockStore.php`, `Store/CombinedStore.php`, `Store/NullStore.php`, `Strategy/*.php`, `Test/AbstractStoreTestCase.php` | InMemoryStoreTest, FlockStoreTest, CombinedStoreTest (12 of 29), NullStoreTest, the strategy tests |
+| Stores: in memory (read locks, promotion, demotion), `flock()` files (PHP's file names, read locks, blocking waits, promotion that releases a failed read lock, directory checks, `with_remove_on_release()`: the file of an exclusive lock removed on release, and the locked file compared with the one at its path), combined stores with the consensus and unanimous strategies, the null store | `Store/InMemoryStore.php`, `Store/FlockStore.php`, `Store/CombinedStore.php`, `Store/NullStore.php`, `Strategy/*.php`, `Test/AbstractStoreTestCase.php` | InMemoryStoreTest, FlockStoreTest, FlockStoreRemoveOnReleaseTest, CombinedStoreTest (12 of 29), NullStoreTest, the strategy tests |
 | `RedisStore` (feature `redis`): write and read locks in a sorted set per resource, upstream's Lua scripts byte for byte (`EVALSHA`, `SCRIPT LOAD` after `NOSCRIPT`), the server's `TIME` check, `WRONGTYPE` and other error replies as `LockStorageException`, the reserved `__write__` member, the Symfony 5.1 string keys refused; over symfony/cache's `\Redis`, `RedisProxy`, `\RedisArray`, `\RedisCluster` and Predis clients | `Store/RedisStore.php`, `Tests/Store/ExpiringStoreTestTrait.php` | RedisStoreTest, RedisArrayStoreTest, RedisClusterStoreTest, PredisStoreWithExceptionsTest, PredisStoreWithoutExceptionsTest (16 of 17), CombinedStoreTest (29 of 29), RedisProxyStoreFactoryTest |
 | `MemcachedStore` (feature `memcached`): one key per lock (`add()`, then `cas()` to refresh or release it), expirations over 30 days as a Unix time capped at 2038, key names that memcached rejects hashed (text or binary protocol, prefix included); over symfony/cache's ext-memcached client or a `MemcachedInterface` | `Store/MemcachedStore.php` | MemcachedStoreTest (14 of 15) |
 | `PdoStore` (feature `pdo`): one row per lock (key name, unique token, expiry from the database clock), the SQL of each driver (`sqlite`, `pgsql`, `mysql`, `oci`, `sqlsrv`), `INSERT ... ON CONFLICT` on PostgreSQL so a conflict does not abort a surrounding transaction, the table made on first use, the garbage collection probability; over a `PdoInterface` (PDO's methods that the store calls) with a `Pdo` for `sqlite:`, `pgsql:` and `mysql:` DSNs | `Store/PdoStore.php`, `Store/DatabaseTableTrait.php` | PdoStoreTest (19 of 20) |
@@ -33,16 +33,18 @@ lock.release().unwrap();
 | `MongoDbStore` (feature `mongodb`): one document per lock (`_id`, `token`, `expires_at`), an upsert that takes the lock when it is ours or expired (a duplicate key is a conflict), the TTL index (`createTtlIndex()`, made by `save()` with the `gcProbability`), the database from the URI path and the collection from its query (taken out of the URI given to the driver); from a URI, a `Manager` or the `Client`, `Database` and `Collection` traits; over the workspace's own `MongoDB\Driver\Manager` (`symfony-php-mongodb`, re-exported as `mongodb`: BSON, `OP_MSG` commands, bulk writes, queries) | `Store/MongoDbStore.php` | MongoDbStoreTest (18 of 18), MongoDbStoreDsnTest (6 of 7), MongoDbStoreFactoryTest (2 of 2) |
 | `ZookeeperStore` (feature `zookeeper`): one ephemeral node per lock at the root (`/` in a resource made `-` and the SHA-1 added, the empty resource as its SHA-1), owned by the session (no expiry), `createConnection()` for `zookeeper://` DSNs; over the crate's own `\Zookeeper` client (`zookeeper` module: a session with pings, `create()`, `get()`, `delete()`, the C client's error codes) | `Store/ZookeeperStore.php` | ZookeeperStoreTest (12 of 12), ZookeeperStoreFactoryTest (3 of 3) |
 | `PostgreSqlStore` (feature `pdo`) and `DoctrineDbalPostgreSqlStore` (feature `doctrine-dbal`): PostgreSQL advisory locks (`crc32()` of the key), read locks, blocking waits, promotion and demotion that keep the old lock when they fail, one `InMemoryStore` per connection (freed with the connection), locks the session lost forgotten; `pgsql+advisory` DSNs | `Store/PostgreSqlStore.php`, `Store/DoctrineDbalPostgreSqlStore.php` | PostgreSqlStoreTest (21 of 21), DoctrineDbalPostgreSqlStoreTest (23 of 23) |
-| `StoreFactory::createStore()` for DSNs (Redis DSNs through symfony/cache's `createConnection()`, lazy; PDO DSNs, Doctrine URLs, `pgsql+advisory` DSNs and Memcached, `mongodb` and `zookeeper://` DSNs, which connect on first use) and Redis, `\Memcached`, `\PDO`, DBAL, `MongoDB\Collection` and `\Zookeeper` connection objects (`create_store_for`); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest (2 of 3) |
+| `MysqlStore` (feature `pdo`) and `DoctrineDbalMysqlStore` (feature `doctrine-dbal`): MySQL and MariaDB advisory locks (`GET_LOCK()` of the key's SHA-256), blocking waits, no read locks, one `InMemoryStore` per connection; `mysql+advisory` DSNs | `Store/MysqlStore.php`, `Store/DoctrineDbalMysqlStore.php` | MysqlStoreTest, DoctrineDbalMysqlStoreTest |
+| `StoreFactory::createStore()` for DSNs (Redis DSNs through symfony/cache's `createConnection()`, lazy; PDO DSNs, Doctrine URLs, `pgsql+advisory` DSNs and Memcached, `mongodb` and `zookeeper://` DSNs, which connect on first use) and Redis, `\Memcached`, `\PDO`, DBAL, `MongoDB\Collection` and `\Zookeeper` connection objects (`create_store_for`, and `create_advisory_store_for` for `$advisory`); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest (2 of 3) |
 | `LockKeyNormalizer` (feature `serializer`), with the XML encoder's empty strings and numeric strings | `Serializer/LockKeyNormalizer.php` | LockKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |
 | Feature `dependency-injection`: the container constructors of `LockFactory` (`setLogger()`), `FlockStore` and `InMemoryStore`, and the factory `StoreFactory::createStore()` for a DSN (`with_create_store()` lets the crate that has a connection object give its store); `as_any()` tells a store's class | `Resources/config/lock.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest, `tests/dependency_injection_test.rs` |
 | symfony/console's `LockableTrait` (feature `console`, as console cannot depend on lock): `lock($name, $blocking)` with the command's name by default, `release()`, one lock at a time (`LogicException`), a `FlockStore` factory unless the command sets its own (`LockFactoryInterface`); `SemaphoreStore` is not supported here | symfony/console `Command/LockableTrait.php` | symfony/console LockableTraitTest (13 of 13) |
 
-338 upstream tests are ported and 54 are n/a: 38 of them are the Relay
+446 upstream tests are ported, 16 (LockBundle, new in
+8.2) are pending and 56 are n/a: 41 of them are the Relay
 tests (Relay is not ported, as in symfony/cache). The MySQL daylight
-saving time tests need a server at `MYSQL_HOST` with its time zone
-tables loaded. The Redis tests need a
+saving time saving time tests need a server at `MYSQL_HOST` with its time zone
+tables loaded; the MySQL advisory lock tests need the server only. The Redis tests need a
 server at `REDIS_HOST` (and `REDIS_CLUSTER_HOSTS` for the cluster), the
 Memcached tests one at `MEMCACHED_HOST` (port 11211), the ZooKeeper
 tests one at `ZOOKEEPER_HOST` (port 2181), the MongoDB tests one at
@@ -64,6 +66,11 @@ the key names.
   takes every command. The store's `uriOptions` and `driverOptions` are
   not taken. Its private `uri`, `namespace` and `options` are read with
   getters.
+- **MongoDB driver name.** The client sends no handshake, so the server
+  does not get the store's driver name (`symfony-mongodb-lock`).
+- **Closing a store.** `close()` is a method of each store that has one
+  (as in PHP, no interface declares it). `PostgreSqlStore` and
+  `MysqlStore` return a `Result` from it.
 - **ZooKeeper exception messages.** Upstream gives the
   `ZookeeperException` to the lock exception as its message, so PHP's
   message is the whole string form of the exception (file, line, stack
@@ -90,13 +97,14 @@ the key names.
   connection in a `WeakMap`. Here a registry holds it with a weak handle
   of the connection: the entry goes when the store that holds the last
   handle of the connection is dropped, or at the next lookup once the
-  connection is gone. `db_connection_options` of `PostgreSqlStore` is not
-  taken (`Pdo` has no driver options).
+  connection is gone. `db_connection_options` of `PostgreSqlStore` and
+  `MysqlStore` is not taken (`Pdo` has no driver options).
 - **Semaphores.** System V semaphores need the C library, which this
   workspace does not call (no `unsafe`): `SemaphoreStore::is_supported()`
   is false and the constructor throws upstream's `InvalidArgumentException`,
   as PHP without ext-sysvsem does. Its tests are n/a.
-- **Blocking test.** `testBlockingLocks` runs its second locker in a thread
+- **Blocking tests.** `testBlockingLocks` and the waiting processes of
+  FlockStoreRemoveOnReleaseTest run the second locker in a thread
   instead of a forked process; a `flock()` lock belongs to the open file,
   so the conflict is the same.
 - **Store interfaces.** `$store instanceof BlockingStoreInterface` (and the

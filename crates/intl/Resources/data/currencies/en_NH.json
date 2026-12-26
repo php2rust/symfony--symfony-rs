@@ -1,8 +1,8 @@
 {
  "Names": {
-  "VUV": [
-   "VT",
-   "Vanuatu Vatu"
-  ]
+  "266": "Vanuatu Vatu"
+ },
+ "Symbols": {
+  "266": "VT"
  }
 }

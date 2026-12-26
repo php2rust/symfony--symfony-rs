@@ -64,6 +64,9 @@ pub enum Class {
     /// `Symfony\Component\ExpressionLanguage\SyntaxError`: a route
     /// condition that does not parse.
     ExpressionSyntax,
+    /// An exception of `Symfony\Component\ExpressionLanguage\Exception`
+    /// that a route condition threw.
+    Expression(symfony_expression_language::Exception),
     /// An exception `HttpFoundation`'s Request threw while `fromRequest()`
     /// read it (`SuspiciousOperationException` for an untrusted host,
     /// `ConflictingHeadersException`, ...), passed on with its class and
@@ -112,6 +115,7 @@ impl Class {
     pub const fn name(self) -> &'static str {
         match self {
             Self::HttpFoundation(class) => class.name(),
+            Self::Expression(exception) => exception.name(),
             _ => self.ancestry()[0],
         }
     }
@@ -221,11 +225,13 @@ impl Class {
             Self::PhpRuntime => &["RuntimeException", "Exception", "Throwable"],
             Self::ExpressionSyntax => &[
                 "Symfony\\Component\\ExpressionLanguage\\SyntaxError",
+                symfony_expression_language::exception::EXCEPTION_INTERFACE,
                 "LogicException",
                 "Exception",
                 "Throwable",
             ],
             Self::HttpFoundation(class) => class.ancestry(),
+            Self::Expression(exception) => exception.ancestry(),
             Self::NotPorted => &["NotPorted"],
         }
     }
@@ -371,6 +377,7 @@ impl From<symfony_expression_language::Error> for Error {
         use symfony_expression_language::Class as Expression;
         let class = match error.class() {
             Expression::SyntaxError => Class::ExpressionSyntax,
+            Expression::Component(exception) => Class::Expression(*exception),
             Expression::LogicException => Class::PhpLogic,
             Expression::RuntimeException => Class::PhpRuntime,
             Expression::InvalidArgumentException => Class::PhpInvalidArgument,

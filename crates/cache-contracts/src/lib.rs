@@ -41,6 +41,10 @@ pub const METADATA_EXPIRY: &str = "expiry";
 pub const METADATA_CTIME: &str = "ctime";
 /// `ItemInterface::METADATA_TAGS`: the item's tags, as `string[]`.
 pub const METADATA_TAGS: &str = "tags";
+/// `ItemInterface::METADATA_SAVE_FAILED`: the failure to save the value
+/// computed by [`CacheInterface::get`]. Set to `true` in the `metadata`
+/// argument of `get()` only, never in [`ItemInterface::get_metadata`].
+pub const METADATA_SAVE_FAILED: &str = "save_failed";
 /// `ItemInterface::RESERVED_CHARACTERS`: characters a key or tag cannot
 /// hold.
 pub const RESERVED_CHARACTERS: &str = "{}()/\\@:";
@@ -71,7 +75,9 @@ pub trait CacheInterface: Send + Sync {
     /// value `callback` computes on a miss (saved unless it clears its
     /// `save` flag). `beta` controls early expiration: `0` disables it,
     /// `INF` forces a recomputation, `None` is the pool's default
-    /// (usually `1.0`). `metadata` receives the item's metadata. Errs
+    /// (usually `1.0`). `metadata` receives the item's metadata, plus
+    /// [`METADATA_SAVE_FAILED`] when the computed value could not be
+    /// saved. Errs
     /// with an `InvalidArgumentException` for an invalid key or a
     /// negative `beta`.
     fn get(
@@ -165,47 +171,57 @@ where
         ));
     }
     let mut item = pool.get_item(key)?;
-    let mut recompute = !item.is_hit() || f64::INFINITY == beta;
     *metadata = item.get_metadata();
-    if !recompute && !metadata.is_empty() {
-        let expiry = metadata
-            .get(&Key::from(METADATA_EXPIRY))
-            .cloned()
-            .unwrap_or(Value::Bool(false));
-        let ctime = metadata
-            .get(&Key::from(METADATA_CTIME))
-            .cloned()
-            .unwrap_or(Value::Bool(false));
-        if ctime.is_truthy() && expiry.is_truthy() {
-            let now = microtime();
-            let expiry = ops::to_float(&expiry);
-            #[expect(clippy::cast_precision_loss, reason = "PHP divides two ints as floats")]
-            let random = random_int()? as f64 / i64::MAX as f64;
-            recompute = expiry <= now - ops::to_float(&ctime) / 1000.0 * beta * random.ln();
-            if recompute {
-                // force applying defaultLifetime to expiry
-                item.expires_at(None);
-                if let Some(logger) = logger {
-                    logger.info(
-                        "Item \"{key}\" elected for early recomputation {delta}s before its expiration",
-                        context([
-                            ("key", Value::String(PhpString::from(key))),
-                            ("delta", Value::from(format!("{:.1}", expiry - now))),
-                        ]),
-                    );
-                }
-            }
-        }
-    }
-    if recompute {
+    if !item.is_hit()
+        || f64::INFINITY == beta
+        || !metadata.is_empty() && elect_early_recomputation(&mut item, metadata, beta, logger)?
+    {
         let mut save = true;
         let value = callback(&mut item, &mut save)?;
         item.set(value);
-        if save {
-            pool.save(&item);
+        if save && !pool.save(&item) {
+            metadata.insert(METADATA_SAVE_FAILED, Value::Bool(true));
         }
     }
     Ok(item.get())
+}
+
+/// `electEarlyRecomputation()`: tells whether a hit should be recomputed
+/// before it expires, to prevent cache stampedes.
+fn elect_early_recomputation<I: CacheItemInterface>(
+    item: &mut I,
+    metadata: &PhpArray,
+    beta: f64,
+    logger: Option<&dyn LoggerInterface>,
+) -> Result<bool, Throwable> {
+    let get = |key: &str| {
+        metadata
+            .get(&Key::from(key))
+            .filter(|value| value.is_truthy())
+            .map(ops::to_float)
+    };
+    let (Some(expiry), Some(ctime)) = (get(METADATA_EXPIRY), get(METADATA_CTIME)) else {
+        return Ok(false);
+    };
+    let now = microtime();
+    #[expect(clippy::cast_precision_loss, reason = "PHP divides two ints as floats")]
+    let random = random_int()? as f64 / i64::MAX as f64;
+    if expiry > now - ctime / 1000.0 * beta * random.ln() {
+        return Ok(false);
+    }
+
+    // force applying defaultLifetime to expiry
+    item.expires_at(None);
+    if let Some(logger) = logger {
+        logger.info(
+            "Item \"{key}\" elected for early recomputation {delta}s before its expiration",
+            context([
+                ("key", Value::String(PhpString::from(item.get_key()))),
+                ("delta", Value::from(format!("{:.1}", expiry - now))),
+            ]),
+        );
+    }
+    Ok(true)
 }
 
 /// `microtime(true)` (php-value's clock, which a test can mock as

@@ -8,14 +8,15 @@ use php_value::{Key, PhpArray, Value};
 
 use crate::Error;
 use crate::intl::Intl;
-use crate::resource_bundle::{array_entry, asort, entry, int_entry, key, string_entry, strings};
+use crate::resource_bundle::{
+    array_entry, asort, entry, int_entry, key, position, read_entry, read_name, read_names, string,
+    strings,
+};
 
 /// `Currencies`.
 #[derive(Debug)]
 pub struct Currencies;
 
-const INDEX_SYMBOL: &str = "0";
-const INDEX_NAME: &str = "1";
 const INDEX_FRACTION_DIGITS: &str = "0";
 const INDEX_ROUNDING_INCREMENT: &str = "1";
 const INDEX_CASH_FRACTION_DIGITS: &str = "2";
@@ -139,7 +140,7 @@ impl Currencies {
     ///
     /// What reading the data throws, but a missing resource.
     pub fn exists(currency: &str) -> Result<bool, Error> {
-        match string_entry(&path(), &["Names", currency, INDEX_NAME], None) {
+        match read_name(&path(), currency, None, true) {
             Ok(_) => Ok(true),
             Err(e) if e.is_missing_resource() => Ok(false),
             Err(e) => Err(e),
@@ -152,7 +153,7 @@ impl Currencies {
     ///
     /// `MissingResourceException` for an unknown currency.
     pub fn get_name(currency: &str, display_locale: Option<&str>) -> Result<String, Error> {
-        string_entry(&path(), &["Names", currency, INDEX_NAME], display_locale)
+        read_name(&path(), currency, display_locale, true)
     }
 
     /// `getNames($displayLocale)`: code to name, sorted by name.
@@ -161,12 +162,7 @@ impl Currencies {
     ///
     /// What reading the data and the collator throw.
     pub fn get_names(display_locale: Option<&str>) -> Result<PhpArray, Error> {
-        let mut names = PhpArray::new();
-        for (code, value) in array_entry(&path(), &["Names"], display_locale)?.iter() {
-            let name = field(value, INDEX_NAME).cloned().unwrap_or(Value::Null);
-            names.insert(code.clone(), name);
-        }
-        asort(&names, display_locale)
+        asort(&read_names(&path(), display_locale, true)?, display_locale)
     }
 
     /// `getSymbol($currency, $displayLocale)`.
@@ -175,7 +171,14 @@ impl Currencies {
     ///
     /// `MissingResourceException` for an unknown currency.
     pub fn get_symbol(currency: &str, display_locale: Option<&str>) -> Result<String, Error> {
-        string_entry(&path(), &["Names", currency, INDEX_SYMBOL], display_locale)
+        let indices = [key("Symbols"), position(&path(), currency)?];
+        let symbol = string(read_entry(&path(), &indices, display_locale, true)?)?;
+        // An empty symbol means that the symbol is the currency code
+        Ok(if symbol.is_empty() {
+            currency.to_owned()
+        } else {
+            symbol
+        })
     }
 
     /// `getFractionDigits($currency)`.

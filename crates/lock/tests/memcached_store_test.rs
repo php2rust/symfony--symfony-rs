@@ -16,7 +16,10 @@ use symfony_lock::{Key, php};
 
 use crate::abstract_redis_store_test_case::uniqid;
 use crate::support::method;
-use crate::{abstract_store_test_case as base, expiring_store_test_trait as expiring};
+use crate::{
+    abstract_store_test_case as base, expiring_store_test_trait as expiring,
+    fresh_key_test_trait as fresh,
+};
 
 const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\MemcachedStoreTest";
 
@@ -304,4 +307,28 @@ fn testKeysAcceptedByMemcachedAreNotHashed() {
 
         store.delete(&key).unwrap();
     }
+}
+
+#[test]
+fn testExistsOnFreshKeyDoesNotCreateState() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    fresh::exists_on_fresh_key_does_not_create_state(&get_store(&host));
+}
+
+#[test]
+fn testDeleteOnFreshKeyDoesNotCreateState() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    fresh::delete_on_fresh_key_does_not_create_state(&get_store(&host));
+}
+
+#[test]
+fn testPutOffExpirationOnFreshKeyThrows() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    expiring::put_off_expiration_on_fresh_key_throws(&get_store(&host), CLASS);
 }

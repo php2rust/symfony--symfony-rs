@@ -32,7 +32,7 @@ pub fn upstream_tests() -> String {
 }
 
 /// The files of `RealIteratorTestCase`, relative to its directory.
-pub const FILES: [&str; 23] = [
+pub const FILES: [&str; 24] = [
     ".git/",
     ".foo/",
     ".foo/.bar",
@@ -43,6 +43,7 @@ pub const FILES: [&str; 23] = [
     "foo/bar.tmp",
     "test.php",
     "toto/",
+    "toto/foo/",
     "toto/.git/",
     "foo bar",
     "qux_0_1.php",

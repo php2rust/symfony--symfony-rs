@@ -11,7 +11,9 @@ use php_value::{PhpArray, Value};
 use crate::Error;
 use crate::data::bundle::reader::array_merge;
 use crate::intl::Intl;
-use crate::resource_bundle::{array_entry, asort, key, string_entry, strings};
+use crate::resource_bundle::{
+    array_entry, asort, key, read_name, read_names, string_entry, strings,
+};
 
 thread_local! {
     /// `self::$withUserAssigned`.
@@ -22,7 +24,7 @@ thread_local! {
 #[derive(Debug)]
 pub struct Countries;
 
-fn path() -> String {
+pub(crate) fn path() -> String {
     format!("{}/{}", Intl::get_data_directory(), Intl::REGION_DIR)
 }
 
@@ -177,11 +179,13 @@ impl Countries {
     ///
     /// `MissingResourceException` for an unknown country.
     pub fn get_name(country: &str, display_locale: Option<&str>) -> Result<String, Error> {
-        with_user_assigned(
-            &["UserAssignedNames", country],
-            &["Names", country],
-            display_locale,
-        )
+        if Self::with_user_assigned(None) {
+            match string_entry(&path(), &["UserAssignedNames", country], display_locale) {
+                Err(e) if e.is_missing_resource() => {}
+                result => return result,
+            }
+        }
+        read_name(&path(), country, display_locale, true)
     }
 
     /// `getAlpha3Name($alpha3Code, $displayLocale)`.
@@ -202,7 +206,7 @@ impl Countries {
     ///
     /// What reading the data and the collator throw.
     pub fn get_names(display_locale: Option<&str>) -> Result<PhpArray, Error> {
-        let names = array_entry(&path(), &["Names"], display_locale)?;
+        let names = read_names(&path(), display_locale, true)?;
         if !Self::with_user_assigned(None) {
             return asort(&names, display_locale);
         }

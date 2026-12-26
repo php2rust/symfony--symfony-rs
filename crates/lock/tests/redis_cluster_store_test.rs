@@ -170,3 +170,11 @@ fn testWriteMemberCannotBeDeletedByAnotherKey() {
     };
     redis::write_member_cannot_be_deleted_by_another_key(&CASE);
 }
+
+#[test]
+fn testPutOffExpirationOnFreshKeyThrows() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    expiring::put_off_expiration_on_fresh_key_throws(&CASE.store(), CLASS);
+}

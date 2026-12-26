@@ -1,16 +1,12 @@
 {
  "Names": {
-  "USD": [
-   "US$",
-   "dólar estadounidense"
-  ],
-  "UYU": [
-   "$",
-   "peso uruguayo"
-  ],
-  "UYW": [
-   "UP",
-   "unidad previsional uruguayo"
-  ]
+  "252": "dólar estadounidense",
+  "257": "peso uruguayo",
+  "258": "unidad previsional uruguayo"
+ },
+ "Symbols": {
+  "252": "US$",
+  "257": "$",
+  "258": "UP"
  }
 }

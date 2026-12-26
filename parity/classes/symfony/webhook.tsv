@@ -1,8 +1,9 @@
-# symfony/webhook at 4dac5fb3da92133b7600d29840ce1e804bb7ba7a: upstream file	classes	code lines	status	rust files
+# symfony/webhook at 172eedc0d3fae8b209a0777a354139bc074e65ec: upstream file	classes	code lines	status	rust files
 Client/AbstractRequestParser.php	AbstractRequestParser	35	ported	crates/webhook/src/client/abstract_request_parser.rs
-Client/RequestParser.php	RequestParser	53	ported	crates/webhook/src/client/request_parser.rs
+Client/RequestParser.php	RequestParser	98	ported	crates/webhook/src/client/request_parser.rs
 Client/RequestParserInterface.php	RequestParserInterface	11	ported	crates/webhook/src/client/request_parser_interface.rs
 Controller/WebhookController.php	WebhookController	30	ported	crates/webhook/src/controller.rs
+DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	37	pending	
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/webhook/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/webhook/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/webhook/src/exception.rs
@@ -10,14 +11,20 @@ Exception/RejectWebhookException.php	RejectWebhookException	9	ported	crates/webh
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/webhook/src/exception.rs
 Messenger/SendWebhookHandler.php	SendWebhookHandler	13	ported	crates/webhook/src/messenger.rs
 Messenger/SendWebhookMessage.php	SendWebhookMessage	19	ported	crates/webhook/src/messenger.rs
-Server/HeaderSignatureConfigurator.php	HeaderSignatureConfigurator	27	ported	crates/webhook/src/server/header_signature_configurator.rs
-Server/HeadersConfigurator.php	HeadersConfigurator	18	ported	crates/webhook/src/server/headers_configurator.rs
-Server/JsonBodyConfigurator.php	JsonBodyConfigurator	20	ported	crates/webhook/src/server/json_body_configurator.rs
+Resources/config/webhook.php	-	93	pending	
+Server/HeaderSignatureConfigurator.php	HeaderSignatureConfigurator	40	ported	crates/webhook/src/server/header_signature_configurator.rs
+Server/HeadersConfigurator.php	HeadersConfigurator	26	ported	crates/webhook/src/server/headers_configurator.rs
+Server/JsonBodyConfigurator.php	JsonBodyConfigurator	25	ported	crates/webhook/src/server/json_body_configurator.rs
 Server/NativeJsonPayloadSerializer.php	NativeJsonPayloadSerializer	8	ported	crates/webhook/src/server/native_json_payload_serializer.rs
 Server/PayloadSerializerInterface.php	PayloadSerializerInterface	5	ported	crates/webhook/src/server/payload_serializer_interface.rs
 Server/RequestConfiguratorInterface.php	RequestConfiguratorInterface	7	ported	crates/webhook/src/server/request_configurator_interface.rs
 Server/SerializerPayloadSerializer.php	SerializerPayloadSerializer	13	ported	crates/webhook/src/server/serializer_payload_serializer.rs
+Server/SignatureFormat.php	SignatureFormat	7	ported	crates/webhook/src/server/signature_format.rs
+Server/TraceableTransport.php	TraceableTransport	25	ported	crates/webhook/src/server/traceable_transport.rs
 Server/Transport.php	Transport	23	ported	crates/webhook/src/server/transport.rs
 Server/TransportInterface.php	TransportInterface	7	ported	crates/webhook/src/server/transport_interface.rs
+StandardWebhooksSignature.php	StandardWebhooksSignature	16	ported	crates/webhook/src/standard_webhooks_signature.rs
 Subscriber.php	Subscriber	21	ported	crates/webhook/src/subscriber.rs
 Test/AbstractRequestParserTestCase.php	AbstractRequestParserTestCase	46	ported	crates/webhook/src/test.rs
+Test/RequestFactory.php	RequestFactory	53	ported	crates/webhook/src/test/request_factory.rs
+WebhookBundle.php	WebhookBundle	157	pending	

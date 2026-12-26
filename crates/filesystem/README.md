@@ -1,7 +1,7 @@
 # Symfony Filesystem
 
-A port of `symfony/filesystem` v8.1.15
-(`b7c52462`), as installed by symfony/demo: `Filesystem` and `Path` on
+A port of `symfony/filesystem` v8.2.2
+(`600ad97e`), as installed by symfony/demo: `Filesystem` and `Path` on
 local paths and `file://` URLs. MIT; Symfony source and tests copyright Fabien Potencier. No PHP
 source code is used: the PHP built-ins (`src/php.rs`) are written from
 documentation and PHP's recorded answers. Unofficial, not affiliated with

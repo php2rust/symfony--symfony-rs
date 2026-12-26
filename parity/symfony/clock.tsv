@@ -1,4 +1,4 @@
-# symfony/clock at 945ea3b64d6da9c1c2c354fe5c07b27455df6442: upstream test	method	status	rust test
+# symfony/clock at 7e6b34563da2870b8041066a12f21e2f69101458: upstream test	method	status	rust test
 Tests/ClockAwareTraitTest.php	ClockAwareTraitTest::testTrait	ported	crates/clock/tests/clock_aware_trait.rs::testTrait
 Tests/ClockBeforeClassTest.php	ClockBeforeClassTest::testMockClock	ported	crates/clock/tests/clock_before_class.rs::testMockClock
 Tests/ClockTest.php	ClockTest::testInvalidNowModifier	ported	crates/clock/tests/clock.rs::testInvalidNowModifier
@@ -13,12 +13,16 @@ Tests/DatePointTest.php	DatePointTest::testCreateFromTimestamp	ported	crates/clo
 Tests/DatePointTest.php	DatePointTest::testCreateFromTimestampWithFloatOutOfRange	ported	crates/clock/tests/date_point.rs::testCreateFromTimestampWithFloatOutOfRange
 Tests/DatePointTest.php	DatePointTest::testDatePoint	ported	crates/clock/tests/date_point.rs::testDatePoint
 Tests/DatePointTest.php	DatePointTest::testDatesOutsideThe32BitTimestampRange	ported	crates/clock/tests/date_point.rs::testDatesOutsideThe32BitTimestampRange
+Tests/DatePointTest.php	DatePointTest::testEmptyStringIsRejectedWithNativeClock	ported	crates/clock/tests/date_point.rs::testEmptyStringIsRejectedWithNativeClock
 Tests/DatePointTest.php	DatePointTest::testFallBackHourWithReference	ported	crates/clock/tests/date_point.rs::testFallBackHourWithReference
 Tests/DatePointTest.php	DatePointTest::testMicrosecond	ported	crates/clock/tests/date_point.rs::testMicrosecond
 Tests/DatePointTest.php	DatePointTest::testModify	ported	crates/clock/tests/date_point.rs::testModify
+Tests/DatePointTest.php	DatePointTest::testNativeClockGivesSameResultAsReferenceDate	ported	crates/clock/tests/date_point.rs::testNativeClockGivesSameResultAsReferenceDate
+Tests/DatePointTest.php	DatePointTest::testNoDiscard	n/a: reads PHP's NoDiscard attributes with reflection; in Rust the compiler warns about an unused DatePoint (must_use)	
 Tests/DatePointTest.php	DatePointTest::testNowWithNativeClock	ported	crates/clock/tests/date_point.rs::testNowWithNativeClock
 Tests/DatePointTest.php	DatePointTest::testTimeDefaultsToMidnight	ported	crates/clock/tests/date_point.rs::testTimeDefaultsToMidnight
 Tests/DatePointTest.php	DatePointTest::testTimeDefaultsToMidnightWithReference	ported	crates/clock/tests/date_point.rs::testTimeDefaultsToMidnightWithReference
+Tests/DatePointTest.php	DatePointTest::testUsesTimezoneOfGlobalNativeClock	ported	crates/clock/tests/date_point.rs::testUsesTimezoneOfGlobalNativeClock
 Tests/MockClockTest.php	MockClockTest::testConstruct	ported	crates/clock/tests/mock_clock.rs::testConstruct
 Tests/MockClockTest.php	MockClockTest::testModifyThrowsOnInvalidString	ported	crates/clock/tests/mock_clock.rs::testModifyThrowsOnInvalidString
 Tests/MockClockTest.php	MockClockTest::testModifyWithSpecificDateTime	ported	crates/clock/tests/mock_clock.rs::testModifyWithSpecificDateTime
@@ -32,6 +36,7 @@ Tests/MonotonicClockTest.php	MonotonicClockTest::testNow	ported	crates/clock/tes
 Tests/MonotonicClockTest.php	MonotonicClockTest::testSleep	ported	crates/clock/tests/monotonic_clock.rs::testSleep
 Tests/MonotonicClockTest.php	MonotonicClockTest::testWithTimeZone	ported	crates/clock/tests/monotonic_clock.rs::testWithTimeZone
 Tests/NativeClockTest.php	NativeClockTest::testConstruct	ported	crates/clock/tests/native_clock.rs::testConstruct
+Tests/NativeClockTest.php	NativeClockTest::testGetTimezone	ported	crates/clock/tests/native_clock.rs::testGetTimezone
 Tests/NativeClockTest.php	NativeClockTest::testNow	ported	crates/clock/tests/native_clock.rs::testNow
 Tests/NativeClockTest.php	NativeClockTest::testSleep	ported	crates/clock/tests/native_clock.rs::testSleep
 Tests/NativeClockTest.php	NativeClockTest::testWithTimeZone	ported	crates/clock/tests/native_clock.rs::testWithTimeZone

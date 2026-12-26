@@ -1,664 +1,336 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Birlashgan Arab Amirliklari dirhami"
-  ],
-  "AFN": [
-   "AFN",
-   "Afg‘oniston afg‘oniysi"
-  ],
-  "ALL": [
-   "ALL",
-   "Albaniya leki"
-  ],
-  "AMD": [
-   "AMD",
-   "Armaniston drami"
-  ],
-  "ANG": [
-   "ANG",
-   "Niderlandiya antil guldeni"
-  ],
-  "AOA": [
-   "AOA",
-   "Angola kvanzasi"
-  ],
-  "ARS": [
-   "ARS",
-   "Argentina pesosi"
-  ],
-  "AUD": [
-   "A$",
-   "Avstraliya dollari"
-  ],
-  "AWG": [
-   "AWG",
-   "Aruba florini"
-  ],
-  "AZN": [
-   "AZN",
-   "Ozarbayjon manati"
-  ],
-  "BAM": [
-   "BAM",
-   "Bosniya va Gertsegovina ayirboshlash markasi"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbados dollari"
-  ],
-  "BDT": [
-   "BDT",
-   "Bangladesh takasi"
-  ],
-  "BGN": [
-   "BGN",
-   "Bolgariya levi"
-  ],
-  "BHD": [
-   "BHD",
-   "Bahrayn dinori"
-  ],
-  "BIF": [
-   "BIF",
-   "Burundi franki"
-  ],
-  "BMD": [
-   "BMD",
-   "Bermuda dollari"
-  ],
-  "BND": [
-   "BND",
-   "Bruney dollari"
-  ],
-  "BOB": [
-   "BOB",
-   "Boliviya bolivianosi"
-  ],
-  "BRL": [
-   "R$",
-   "Braziliya reali"
-  ],
-  "BSD": [
-   "BSD",
-   "Bagama dollari"
-  ],
-  "BTN": [
-   "BTN",
-   "Butan ngultrumi"
-  ],
-  "BWP": [
-   "BWP",
-   "Botsvana pulasi"
-  ],
-  "BYN": [
-   "BYN",
-   "Belarus rubli"
-  ],
-  "BYR": [
-   "BYR",
-   "Belarus rubli (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Beliz dollari"
-  ],
-  "CAD": [
-   "CA$",
-   "Kanada dollari"
-  ],
-  "CDF": [
-   "CDF",
-   "Kongo franki"
-  ],
-  "CHF": [
-   "CHF",
-   "Shveytsariya franki"
-  ],
-  "CLP": [
-   "CLP",
-   "Chili pesosi"
-  ],
-  "CNH": [
-   "CNH",
-   "Xitoy yuani (ofshor)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Xitoy yuani"
-  ],
-  "COP": [
-   "COP",
-   "Kolumbiya pesosi"
-  ],
-  "CRC": [
-   "CRC",
-   "Kosta-Rika koloni"
-  ],
-  "CUC": [
-   "CUC",
-   "Kuba ayirboshlash pesosi"
-  ],
-  "CUP": [
-   "CUP",
-   "Kuba pesosi"
-  ],
-  "CVE": [
-   "CVE",
-   "Kabo-Verde eskudosi"
-  ],
-  "CZK": [
-   "CZK",
-   "Chexiya kronasi"
-  ],
-  "DJF": [
-   "DJF",
-   "Jibuti franki"
-  ],
-  "DKK": [
-   "DKK",
-   "Daniya kronasi"
-  ],
-  "DOP": [
-   "DOP",
-   "Dominikana pesosi"
-  ],
-  "DZD": [
-   "DZD",
-   "Jazoir dinori"
-  ],
-  "EGP": [
-   "EGP",
-   "Misr funti"
-  ],
-  "ERN": [
-   "ERN",
-   "Eritreya nakfasi"
-  ],
-  "ETB": [
-   "ETB",
-   "Efiopiya biri"
-  ],
-  "EUR": [
-   "€",
-   "Yevro"
-  ],
-  "FJD": [
-   "FJD",
-   "Fiji dollari"
-  ],
-  "FKP": [
-   "FKP",
-   "Folklend orollari funti"
-  ],
-  "GBP": [
-   "£",
-   "Angliya funt sterlingi"
-  ],
-  "GEL": [
-   "GEL",
-   "Gruziya larisi"
-  ],
-  "GHS": [
-   "GHS",
-   "Gana sedisi"
-  ],
-  "GIP": [
-   "GIP",
-   "Gibraltar funti"
-  ],
-  "GMD": [
-   "GMD",
-   "Gambiya dalasisi"
-  ],
-  "GNF": [
-   "GNF",
-   "Gvineya franki"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Gvatemala ketsali"
-  ],
-  "GYD": [
-   "GYD",
-   "Gayana dollari"
-  ],
-  "HKD": [
-   "HK$",
-   "Gonkong dollari"
-  ],
-  "HNL": [
-   "HNL",
-   "Gonduras lempirasi"
-  ],
-  "HRK": [
-   "HRK",
-   "Xorvatiya kunasi"
-  ],
-  "HTG": [
-   "HTG",
-   "Gaiti gurdi"
-  ],
-  "HUF": [
-   "HUF",
-   "Vengriya forinti"
-  ],
-  "IDR": [
-   "IDR",
-   "Indoneziya rupiyasi"
-  ],
-  "ILS": [
-   "₪",
-   "Isroil yangi shekeli"
-  ],
-  "INR": [
-   "₹",
-   "Hindiston rupiyasi"
-  ],
-  "IQD": [
-   "IQD",
-   "Iroq dinori"
-  ],
-  "IRR": [
-   "IRR",
-   "Eron riyoli"
-  ],
-  "ISK": [
-   "ISK",
-   "Islandiya kronasi"
-  ],
-  "JMD": [
-   "JMD",
-   "Yamayka dollari"
-  ],
-  "JOD": [
-   "JOD",
-   "Iordaniya dinori"
-  ],
-  "JPY": [
-   "JP¥",
-   "Yaponiya iyenasi"
-  ],
-  "KES": [
-   "KES",
-   "Keniya shillingi"
-  ],
-  "KGS": [
-   "KGS",
-   "Qirg‘iziston somi"
-  ],
-  "KHR": [
-   "KHR",
-   "Kambodja rieli"
-  ],
-  "KMF": [
-   "KMF",
-   "Komor orollari franki"
-  ],
-  "KPW": [
-   "KPW",
-   "Shimoliy Koreya voni"
-  ],
-  "KRW": [
-   "₩",
-   "Janubiy Koreya voni"
-  ],
-  "KWD": [
-   "KWD",
-   "Kuvayt dinori"
-  ],
-  "KYD": [
-   "KYD",
-   "Kayman orollari dollari"
-  ],
-  "KZT": [
-   "KZT",
-   "Qozog‘iston tengesi"
-  ],
-  "LAK": [
-   "LAK",
-   "Laos kipi"
-  ],
-  "LBP": [
-   "LBP",
-   "Livan funti"
-  ],
-  "LKR": [
-   "LKR",
-   "Shri-Lanka rupiyasi"
-  ],
-  "LRD": [
-   "LRD",
-   "Liberiya dollari"
-  ],
-  "LSL": [
-   "LSL",
-   "Lesoto lotisi"
-  ],
-  "LTL": [
-   "LTL",
-   "Litva liti"
-  ],
-  "LVL": [
-   "LVL",
-   "Latviya lati"
-  ],
-  "LYD": [
-   "LYD",
-   "Liviya dinori"
-  ],
-  "MAD": [
-   "MAD",
-   "Marokash dirhami"
-  ],
-  "MDL": [
-   "MDL",
-   "Moldova leyi"
-  ],
-  "MGA": [
-   "MGA",
-   "Malagasi ariarisi"
-  ],
-  "MKD": [
-   "MKD",
-   "Makedoniya dinori"
-  ],
-  "MMK": [
-   "MMK",
-   "Myanma kyati"
-  ],
-  "MNT": [
-   "MNT",
-   "Mongoliya tugriki"
-  ],
-  "MOP": [
-   "MOP",
-   "Makao patakasi"
-  ],
-  "MRO": [
-   "MRO",
-   "Mavritaniya uqiyasi (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Mavritaniya uqiyasi"
-  ],
-  "MUR": [
-   "MUR",
-   "Mavritaniya rupiyasi"
-  ],
-  "MVR": [
-   "MVR",
-   "Maldiv rupiyasi"
-  ],
-  "MWK": [
-   "MWK",
-   "Malavi kvachasi"
-  ],
-  "MXN": [
-   "MX$",
-   "Meksika pesosi"
-  ],
-  "MYR": [
-   "MYR",
-   "Malayziya ringgiti"
-  ],
-  "MZN": [
-   "MZN",
-   "Mozambik metikali"
-  ],
-  "NAD": [
-   "NAD",
-   "Namibiya dollari"
-  ],
-  "NGN": [
-   "NGN",
-   "Nigeriya nayrasi"
-  ],
-  "NIO": [
-   "NIO",
-   "Nikaragua kordobasi"
-  ],
-  "NOK": [
-   "NOK",
-   "Norvegiya kronasi"
-  ],
-  "NPR": [
-   "NPR",
-   "Nepal rupiyasi"
-  ],
-  "NZD": [
-   "NZ$",
-   "Yangi Zelandiya dollari"
-  ],
-  "OMR": [
-   "OMR",
-   "Ummon riyoli"
-  ],
-  "PAB": [
-   "PAB",
-   "Panama balboasi"
-  ],
-  "PEN": [
-   "PEN",
-   "Peru soli"
-  ],
-  "PGK": [
-   "PGK",
-   "Papua – Yangi Gvineya kinasi"
-  ],
-  "PHP": [
-   "PHP",
-   "Filippin pesosi"
-  ],
-  "PKR": [
-   "PKR",
-   "Pokiston rupiyasi"
-  ],
-  "PLN": [
-   "PLN",
-   "Polsha zlotiyi"
-  ],
-  "PYG": [
-   "PYG",
-   "Paragvay guaranisi"
-  ],
-  "QAR": [
-   "QAR",
-   "Qatar riyoli"
-  ],
-  "RON": [
-   "RON",
-   "Ruminiya leyi"
-  ],
-  "RSD": [
-   "RSD",
-   "Serbiya dinori"
-  ],
-  "RUB": [
-   "RUB",
-   "Rossiya rubli"
-  ],
-  "RWF": [
-   "RWF",
-   "Ruanda franki"
-  ],
-  "SAR": [
-   "SAR",
-   "Saudiya Arabistoni riyoli"
-  ],
-  "SBD": [
-   "SBD",
-   "Solomon orollari dollari"
-  ],
-  "SCR": [
-   "SCR",
-   "Seyshel rupiyasi"
-  ],
-  "SDG": [
-   "SDG",
-   "Sudan funti"
-  ],
-  "SEK": [
-   "SEK",
-   "Shvetsiya kronasi"
-  ],
-  "SGD": [
-   "SGD",
-   "Singapur dollari"
-  ],
-  "SHP": [
-   "SHP",
-   "Muqaddas Yelena oroli funti"
-  ],
-  "SLE": [
-   "SLE",
-   "Syerra-Leone leonesi"
-  ],
-  "SLL": [
-   "SLL",
-   "Syerra-Leone leonesi (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Somali shillingi"
-  ],
-  "SRD": [
-   "SRD",
-   "Surinam dollari"
-  ],
-  "SSP": [
-   "SSP",
-   "Janubiy Sudan funti"
-  ],
-  "STD": [
-   "STD",
-   "San-Tome va Prinsipi dobrasi (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "San-Tome va Prinsipi dobrasi"
-  ],
-  "SYP": [
-   "SYP",
-   "Suriya funti"
-  ],
-  "SZL": [
-   "SZL",
-   "Svazilend lilangenisi"
-  ],
-  "THB": [
-   "THB",
-   "Tailand bati"
-  ],
-  "TJS": [
-   "TJS",
-   "Tojikiston somoniysi"
-  ],
-  "TMT": [
-   "TMT",
-   "Turkmaniston manati"
-  ],
-  "TND": [
-   "TND",
-   "Tunis dinori"
-  ],
-  "TOP": [
-   "TOP",
-   "Tonga paangasi"
-  ],
-  "TRY": [
-   "TRY",
-   "Turk lirasi"
-  ],
-  "TTD": [
-   "TTD",
-   "Trinidad va Tobago dollari"
-  ],
-  "TWD": [
-   "NT$",
-   "Yangi Tayvan dollari"
-  ],
-  "TZS": [
-   "TZS",
-   "Tanzaniya shillingi"
-  ],
-  "UAH": [
-   "UAH",
-   "Ukraina grivnasi"
-  ],
-  "UGX": [
-   "UGX",
-   "Uganda shillingi"
-  ],
-  "USD": [
-   "US$",
-   "AQSH dollari"
-  ],
-  "UYU": [
-   "UYU",
-   "Urugvay pesosi"
-  ],
-  "UZS": [
-   "soʻm",
-   "O‘zbekiston so‘mi"
-  ],
-  "VEF": [
-   "VEF",
-   "Venesuela bolivari (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "Venesuela bolivari"
-  ],
-  "VND": [
-   "₫",
-   "Vyetnam dongi"
-  ],
-  "VUV": [
-   "VUV",
-   "Vanuatu vatusi"
-  ],
-  "WST": [
-   "WST",
-   "Samoa talasi"
-  ],
-  "XAF": [
-   "FCFA",
-   "Markaziy Afrika CFA franki"
-  ],
-  "XCD": [
-   "EC$",
-   "Sharqiy Karib dollari"
-  ],
-  "XCG": [
-   "Cg.",
-   "Karib guldeni"
-  ],
-  "XOF": [
-   "F CFA",
-   "G‘arbiy Afrika CFA franki"
-  ],
-  "XPF": [
-   "CFPF",
-   "Fransuz Polineziyasi franki"
-  ],
-  "YER": [
-   "YER",
-   "Yaman riyoli"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Janubiy Afrika rendi"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Zambiya kvachasi"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbabve oltini"
-  ]
+  "1": "Birlashgan Arab Amirliklari dirhami",
+  "3": "Afg‘oniston afg‘oniysi",
+  "5": "Albaniya leki",
+  "6": "Armaniston drami",
+  "7": "Niderlandiya antil guldeni",
+  "8": "Angola kvanzasi",
+  "16": "Argentina pesosi",
+  "18": "Avstraliya dollari",
+  "19": "Aruba florini",
+  "21": "Ozarbayjon manati",
+  "23": "Bosniya va Gertsegovina ayirboshlash markasi",
+  "25": "Barbados dollari",
+  "26": "Bangladesh takasi",
+  "32": "Bolgariya levi",
+  "34": "Bahrayn dinori",
+  "35": "Burundi franki",
+  "36": "Bermuda dollari",
+  "37": "Bruney dollari",
+  "38": "Boliviya bolivianosi",
+  "45": "Braziliya reali",
+  "49": "Bagama dollari",
+  "50": "Butan ngultrumi",
+  "52": "Botsvana pulasi",
+  "54": "Belarus rubli",
+  "55": "Belarus rubli (2000–2016)",
+  "56": "Beliz dollari",
+  "57": "Kanada dollari",
+  "58": "Kongo franki",
+  "60": "Shveytsariya franki",
+  "64": "Chili pesosi",
+  "65": "Xitoy yuani (ofshor)",
+  "66": "Xitoy yuani",
+  "67": "Kolumbiya pesosi",
+  "69": "Kosta-Rika koloni",
+  "72": "Kuba ayirboshlash pesosi",
+  "73": "Kuba pesosi",
+  "74": "Kabo-Verde eskudosi",
+  "76": "Chexiya kronasi",
+  "79": "Jibuti franki",
+  "80": "Daniya kronasi",
+  "81": "Dominikana pesosi",
+  "82": "Jazoir dinori",
+  "86": "Misr funti",
+  "87": "Eritreya nakfasi",
+  "91": "Efiopiya biri",
+  "92": "Yevro",
+  "94": "Fiji dollari",
+  "95": "Folklend orollari funti",
+  "97": "Angliya funt sterlingi",
+  "99": "Gruziya larisi",
+  "101": "Gana sedisi",
+  "102": "Gibraltar funti",
+  "103": "Gambiya dalasisi",
+  "104": "Gvineya franki",
+  "108": "Gvatemala ketsali",
+  "111": "Gayana dollari",
+  "112": "Gonkong dollari",
+  "113": "Gonduras lempirasi",
+  "115": "Xorvatiya kunasi",
+  "116": "Gaiti gurdi",
+  "117": "Vengriya forinti",
+  "118": "Indoneziya rupiyasi",
+  "122": "Isroil yangi shekeli",
+  "123": "Hindiston rupiyasi",
+  "124": "Iroq dinori",
+  "125": "Eron riyoli",
+  "127": "Islandiya kronasi",
+  "129": "Yamayka dollari",
+  "130": "Iordaniya dinori",
+  "131": "Yaponiya iyenasi",
+  "132": "Keniya shillingi",
+  "133": "Qirg‘iziston somi",
+  "134": "Kambodja rieli",
+  "135": "Komor orollari franki",
+  "136": "Shimoliy Koreya voni",
+  "139": "Janubiy Koreya voni",
+  "140": "Kuvayt dinori",
+  "141": "Kayman orollari dollari",
+  "142": "Qozog‘iston tengesi",
+  "143": "Laos kipi",
+  "144": "Livan funti",
+  "145": "Shri-Lanka rupiyasi",
+  "146": "Liberiya dollari",
+  "147": "Lesoto lotisi",
+  "148": "Litva liti",
+  "153": "Latviya lati",
+  "155": "Liviya dinori",
+  "156": "Marokash dirhami",
+  "160": "Moldova leyi",
+  "161": "Malagasi ariarisi",
+  "163": "Makedoniya dinori",
+  "166": "Myanma kyati",
+  "167": "Mongoliya tugriki",
+  "168": "Makao patakasi",
+  "169": "Mavritaniya uqiyasi (1973–2017)",
+  "170": "Mavritaniya uqiyasi",
+  "173": "Mavritaniya rupiyasi",
+  "175": "Maldiv rupiyasi",
+  "176": "Malavi kvachasi",
+  "177": "Meksika pesosi",
+  "180": "Malayziya ringgiti",
+  "183": "Mozambik metikali",
+  "184": "Namibiya dollari",
+  "185": "Nigeriya nayrasi",
+  "187": "Nikaragua kordobasi",
+  "189": "Norvegiya kronasi",
+  "190": "Nepal rupiyasi",
+  "191": "Yangi Zelandiya dollari",
+  "192": "Ummon riyoli",
+  "193": "Panama balboasi",
+  "195": "Peru soli",
+  "197": "Papua – Yangi Gvineya kinasi",
+  "198": "Filippin pesosi",
+  "199": "Pokiston rupiyasi",
+  "200": "Polsha zlotiyi",
+  "203": "Paragvay guaranisi",
+  "204": "Qatar riyoli",
+  "207": "Ruminiya leyi",
+  "208": "Serbiya dinori",
+  "209": "Rossiya rubli",
+  "211": "Ruanda franki",
+  "212": "Saudiya Arabistoni riyoli",
+  "213": "Solomon orollari dollari",
+  "214": "Seyshel rupiyasi",
+  "216": "Sudan funti",
+  "218": "Shvetsiya kronasi",
+  "219": "Singapur dollari",
+  "220": "Muqaddas Yelena oroli funti",
+  "223": "Syerra-Leone leonesi",
+  "224": "Syerra-Leone leonesi (1964—2022)",
+  "225": "Somali shillingi",
+  "226": "Surinam dollari",
+  "228": "Janubiy Sudan funti",
+  "229": "San-Tome va Prinsipi dobrasi (1977–2017)",
+  "230": "San-Tome va Prinsipi dobrasi",
+  "233": "Suriya funti",
+  "234": "Svazilend lilangenisi",
+  "235": "Tailand bati",
+  "237": "Tojikiston somoniysi",
+  "239": "Turkmaniston manati",
+  "240": "Tunis dinori",
+  "241": "Tonga paangasi",
+  "244": "Turk lirasi",
+  "245": "Trinidad va Tobago dollari",
+  "246": "Yangi Tayvan dollari",
+  "247": "Tanzaniya shillingi",
+  "248": "Ukraina grivnasi",
+  "251": "Uganda shillingi",
+  "252": "AQSH dollari",
+  "257": "Urugvay pesosi",
+  "259": "O‘zbekiston so‘mi",
+  "262": "Venesuela bolivari (2008–2018)",
+  "263": "Venesuela bolivari",
+  "264": "Vyetnam dongi",
+  "266": "Vanuatu vatusi",
+  "267": "Samoa talasi",
+  "268": "Markaziy Afrika CFA franki",
+  "269": "Sharqiy Karib dollari",
+  "270": "Karib guldeni",
+  "274": "G‘arbiy Afrika CFA franki",
+  "275": "Fransuz Polineziyasi franki",
+  "278": "Yaman riyoli",
+  "284": "Janubiy Afrika rendi",
+  "286": "Zambiya kvachasi",
+  "290": "Zimbabve oltini"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "153": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US$",
+  "257": "",
+  "259": "soʻm",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "286": "",
+  "290": ""
  }
 }

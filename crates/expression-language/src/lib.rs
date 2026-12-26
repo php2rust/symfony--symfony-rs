@@ -12,6 +12,8 @@
 struct ReadmeExample;
 
 pub mod compiler;
+pub mod constant_function_provider;
+pub mod exception;
 pub mod expression;
 pub mod expression_function;
 pub mod expression_language;
@@ -27,6 +29,8 @@ pub mod token;
 pub mod token_stream;
 
 pub use compiler::Compiler;
+pub use constant_function_provider::ConstantFunctionProvider;
+pub use exception::Exception;
 pub use expression::{Expression, ExpressionInput};
 pub use expression_function::{
     ExpressionFunction, ExpressionFunctionProvider, Functions, PhpFunctions,

@@ -13,6 +13,7 @@
 
 mod common;
 
+mod constant_function_provider;
 mod expression_function;
 mod expression_language;
 mod lexer;

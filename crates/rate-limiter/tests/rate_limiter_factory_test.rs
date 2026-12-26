@@ -12,7 +12,9 @@ use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
 use symfony_rate_limiter::storage::storage_interface::StorageInterface;
 use symfony_rate_limiter::{LimiterInterface, RateLimiterFactory, RateLimiterFactoryInterface};
 
-use crate::support::{assert_error, default_timezone_lock, shared, storage, with_clock_mock};
+use crate::support::{
+    assert_error, default_timezone_lock, interval, shared, storage, with_clock_mock,
+};
 
 fn config(entries: &[(&str, Value)]) -> PhpArray {
     entries.iter().cloned().collect()
@@ -73,6 +75,39 @@ fn valid_config_provider() -> Vec<(&'static str, PhpArray)> {
         (
             "NoLimiter",
             config(&[("policy", "no_limit".into()), ("id", "test".into())]),
+        ),
+        // fixed_window with a DateInterval
+        (
+            "FixedWindowLimiter",
+            config(&[
+                ("policy", "fixed_window".into()),
+                ("id", "test".into()),
+                ("limit", 5.into()),
+                ("interval", Value::new_object(interval("PT5S"))),
+            ]),
+        ),
+        // sliding_window with a DateInterval
+        (
+            "SlidingWindowLimiter",
+            config(&[
+                ("policy", "sliding_window".into()),
+                ("id", "test".into()),
+                ("limit", 5.into()),
+                ("interval", Value::new_object(interval("PT5S"))),
+            ]),
+        ),
+        // token_bucket with a DateInterval
+        (
+            "TokenBucketLimiter",
+            config(&[
+                ("policy", "token_bucket".into()),
+                ("id", "test".into()),
+                ("limit", 5.into()),
+                (
+                    "rate",
+                    config(&[("interval", Value::new_object(interval("PT5S")))]).into(),
+                ),
+            ]),
         ),
     ]
 }

@@ -7,6 +7,7 @@
 use std::sync::Arc;
 
 use rstest::rstest;
+use symfony_html_sanitizer::parser::{NativeParser, ParsedNode, Parser};
 use symfony_html_sanitizer::{AttributeSanitizer, HtmlSanitizer, HtmlSanitizerConfig};
 
 /// The anonymous sanitizer of `testCustomAttributeSanitizer`.
@@ -1621,4 +1622,62 @@ fn testMaxInputLengthDoesNotCutAMultibyteCharacter() -> Result<(), Box<dyn std::
         HtmlSanitizer::new(config.with_max_input_length(6)?).sanitize_for("textarea", "abcde日")
     );
     Ok(())
+}
+
+#[test]
+fn testSanitizeInvalidUtf8() {
+    let sanitize = |config, input: &[u8]| HtmlSanitizer::new(config).sanitize(input);
+
+    assert_eq!(
+        "",
+        sanitize(HtmlSanitizerConfig::new(), b"Invalid \xFF byte")
+    );
+    assert_eq!(
+        "Hello ",
+        sanitize(
+            HtmlSanitizerConfig::new().with_max_input_length(7).unwrap(),
+            "Hello é".as_bytes()
+        )
+    );
+}
+
+#[test]
+fn testSanitizePlainTextForOtherContexts() {
+    let sanitizer = HtmlSanitizer::new(HtmlSanitizerConfig::new().allow_element("pre", Vec::new()));
+
+    assert_eq!("", sanitizer.sanitize_for("head", "Hello world"));
+    assert_eq!(
+        "Hello world",
+        sanitizer.sanitize_for("pre", "\nHello world")
+    );
+}
+
+/// The anonymous parser of `testSanitizePlainTextWithCustomParser`.
+#[derive(Debug)]
+struct UpperCaseParser;
+
+impl Parser for UpperCaseParser {
+    fn parse(&self, html: &str, context: &str) -> Option<ParsedNode> {
+        NativeParser.parse(&html.to_ascii_uppercase(), context)
+    }
+}
+
+#[test]
+fn testSanitizePlainTextWithCustomParser() {
+    let sanitizer =
+        HtmlSanitizer::with_parser(HtmlSanitizerConfig::new(), Arc::new(UpperCaseParser));
+
+    assert_eq!("HELLO WORLD", sanitizer.sanitize("Hello world"));
+}
+
+#[test]
+fn testAllowSafeElementsAfterDropElement() {
+    let config = HtmlSanitizerConfig::new()
+        .drop_element("span")
+        .allow_safe_elements();
+
+    assert_eq!(
+        "<span>Hello</span> world",
+        sanitize(config, "<span>Hello</span> world")
+    );
 }

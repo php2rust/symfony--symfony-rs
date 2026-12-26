@@ -1,6 +1,7 @@
 //! Port of Symfony\Component\WebLink\EventListener\AddLinkHeaderListener.php:
 //! adds the links of the main request's `_links` attribute (a
-//! [`GenericLinkProvider`]) to the response as `Link` headers.
+//! [`GenericLinkProvider`]) to the response as `Link` headers, and the
+//! templated ones as `Link-Template` headers.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -8,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php_value::{PhpString, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
@@ -19,6 +20,7 @@ use symfony_http_kernel::http_kernel::KernelEvents;
 
 use crate::generic_link_provider::GenericLinkProvider;
 use crate::http_header_serializer::HttpHeaderSerializer;
+use crate::link_template_header_serializer::LinkTemplateHeaderSerializer;
 
 /// `Symfony\Component\WebLink\EventListener\AddLinkHeaderListener`.
 pub const CLASS: &str = "Symfony\\Component\\WebLink\\EventListener\\AddLinkHeaderListener";
@@ -27,13 +29,20 @@ pub const CLASS: &str = "Symfony\\Component\\WebLink\\EventListener\\AddLinkHead
 #[derive(Debug, Clone, Copy, Default)]
 pub struct AddLinkHeaderListener {
     serializer: HttpHeaderSerializer,
+    template_serializer: LinkTemplateHeaderSerializer,
 }
 
 impl AddLinkHeaderListener {
-    /// `new AddLinkHeaderListener($serializer)`.
+    /// `new AddLinkHeaderListener($serializer, $templateSerializer)`.
     #[must_use]
-    pub const fn new(serializer: HttpHeaderSerializer) -> Self {
-        Self { serializer }
+    pub const fn new(
+        serializer: HttpHeaderSerializer,
+        template_serializer: LinkTemplateHeaderSerializer,
+    ) -> Self {
+        Self {
+            serializer,
+            template_serializer,
+        }
     }
 
     /// `onKernelResponse($event)`.
@@ -61,16 +70,29 @@ impl AddLinkHeaderListener {
             return Ok(());
         }
 
+        let set = |name: &[u8], header: PhpString| {
+            event.get_response().with_mut(|response| {
+                response
+                    .headers_mut()
+                    .set(name, HeaderValues::One(Some(header)), false)
+                    .map_err(|e| Arc::new(e) as Throwable)
+            })
+        };
         let header = self
             .serializer
             .serialize(links.iter().map(AsRef::as_ref))
             .map_err(|e| Arc::new(e) as Throwable)?;
-        event.get_response().with_mut(|response| {
-            response
-                .headers_mut()
-                .set(b"Link", HeaderValues::One(header), false)
-                .map_err(|e| Arc::new(e) as Throwable)
-        })
+        if let Some(header) = header {
+            set(b"Link", header)?;
+        }
+        let header = self
+            .template_serializer
+            .serialize(links.iter().map(AsRef::as_ref))
+            .map_err(|e| Arc::new(e) as Throwable)?;
+        if let Some(header) = header {
+            set(b"Link-Template", PhpString::from(header))?;
+        }
+        Ok(())
     }
 
     /// `getSubscribedEvents()`.

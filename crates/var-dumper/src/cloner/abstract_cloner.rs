@@ -6,7 +6,7 @@
 //! `Caster::castPhpIncompleteClass()`, `StubCaster`'s, `ExceptionCaster`'s
 //! (exceptions, traces, frames, `FlattenException`,
 //! `SilencedErrorContext`), `ReflectionCaster`'s, `DateCaster`'s and
-//! `SplCaster`'s, `SymfonyCaster`'s uid casters, and the resource casters; the extension casters are
+//! `SplCaster`'s, `SymfonyCaster`'s uid and Messenger stamp casters, and the resource casters; the extension casters are
 //! not. PHP's error handler around a clone and the garbage collector
 //! switch have no counterpart.
 //!
@@ -16,10 +16,11 @@ use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value as php_value;
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 
 use super::data::Data;
-use super::stub::{Stub, StubObject};
+use super::stub::{Kind, Stub, StubObject};
+use super::var_cloner::object_id;
 use crate::caster::caster::Caster;
 use crate::caster::{
     date_caster, dom_caster, exception_caster, reflection_caster, resource_caster, spl_caster,
@@ -140,6 +141,18 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         (
             "Symfony\\Component\\Uid\\Uuid".to_owned(),
             caster(|c, a, _, _, _| symfony_caster::cast_uuid(c, a)),
+        ),
+        (
+            symfony_caster::ERROR_DETAILS_STAMP.to_owned(),
+            caster(|_, a, _, _, _| Ok(symfony_caster::cast_error_details_stamp(a))),
+        ),
+        (
+            symfony_caster::HANDLED_STAMP.to_owned(),
+            caster(|_, a, _, _, _| Ok(symfony_caster::cast_handled_stamp(a))),
+        ),
+        (
+            symfony_caster::SENT_STAMP.to_owned(),
+            caster(|_, a, _, _, _| Ok(symfony_caster::cast_sent_stamp(a))),
         ),
     ]);
     casters.push((
@@ -377,6 +390,9 @@ pub struct AbstractCloner {
     casters: Vec<(String, Vec<CasterFn>)>,
     class_info: HashMap<String, ClassInfo>,
     pub(crate) filter: i64,
+    /// `$previousExceptions`: the `PreviousExceptionStub`s of the current
+    /// clone, by exception and number of shared frames.
+    pub(crate) previous_exceptions: HashMap<(i64, i64), Value>,
 }
 
 impl AbstractCloner {
@@ -390,6 +406,7 @@ impl AbstractCloner {
             casters: Vec::new(),
             class_info: HashMap::new(),
             filter: 0,
+            previous_exceptions: HashMap::new(),
         };
         cloner.add_casters(casters.unwrap_or_else(default_casters));
         cloner
@@ -485,6 +502,17 @@ impl AbstractCloner {
             Value::Object(o) => o.clone(),
             _ => return PhpArray::new(),
         };
+        let previous = previous_exception(&stub.value);
+        if let Some((exception, shared_frames)) = &previous {
+            let key = (object_id(exception), *shared_frames);
+            if let Some(seen) = self.previous_exceptions.get(&key) {
+                stub.value = seen.clone();
+                return PhpArray::new();
+            }
+            self.previous_exceptions.insert(key, stub.value.clone());
+            stub.class = Value::from(exception.class());
+        }
+        let obj = previous.map_or(obj, |(exception, _)| exception);
         let class = stub.class_str();
         if class.contains("@anonymous\0") {
             stub.class = Value::from(php_value::value::debug_class_name(&class));
@@ -545,4 +573,17 @@ fn thrown(stub: &Stub, e: &Thrown, a: &PhpArray) -> PhpArray {
         }
     }
     out
+}
+
+/// The exception that a `PreviousExceptionStub` stands for, with the
+/// number of frames it shares with the exception it is previous to.
+fn previous_exception(value: &Value) -> Option<(Object, i64)> {
+    let previous = StubObject::from_value(value)?;
+    let Kind::PreviousExceptionStub(shared_frames) = *previous.kind() else {
+        return None;
+    };
+    match previous.get().value {
+        Value::Object(exception) => Some((exception, shared_frames)),
+        _ => None,
+    }
 }

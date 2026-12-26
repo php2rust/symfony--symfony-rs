@@ -1,1168 +1,588 @@
 {
  "Names": {
-  "ADP": [
-   "ADP",
-   "Andorra Pezetası"
-  ],
-  "AED": [
-   "AED",
-   "Birleşik Arap Emirlikleri dirhemi"
-  ],
-  "AFA": [
-   "AFA",
-   "Afganistan Afganisi (1927–2002)"
-  ],
-  "AFN": [
-   "AFN",
-   "Afganistan afganisi"
-  ],
-  "ALK": [
-   "ALK",
-   "Arnavutluk Leki (1946–1965)"
-  ],
-  "ALL": [
-   "ALL",
-   "Arnavutluk leki"
-  ],
-  "AMD": [
-   "AMD",
-   "Ermenistan dramı"
-  ],
-  "ANG": [
-   "ANG",
-   "Hollanda Antilleri guldeni"
-  ],
-  "AOA": [
-   "AOA",
-   "Angola kvanzası"
-  ],
-  "AOK": [
-   "AOK",
-   "Angola Kvanzası (1977–1990)"
-  ],
-  "AON": [
-   "AON",
-   "Yeni Angola Kvanzası (1990–2000)"
-  ],
-  "AOR": [
-   "AOR",
-   "Angola Kvanzası Reajustado (1995–1999)"
-  ],
-  "ARA": [
-   "ARA",
-   "Arjantin Australi"
-  ],
-  "ARL": [
-   "ARL",
-   "Arjantin Peso Leyi (1970–1983)"
-  ],
-  "ARM": [
-   "ARM",
-   "Arjantin Pesosu (1881–1970)"
-  ],
-  "ARP": [
-   "ARP",
-   "Arjantin Pezosu (1983–1985)"
-  ],
-  "ARS": [
-   "ARS",
-   "Arjantin pesosu"
-  ],
-  "ATS": [
-   "ATS",
-   "Avusturya Şilini"
-  ],
-  "AUD": [
-   "AU$",
-   "Avustralya doları"
-  ],
-  "AWG": [
-   "AWG",
-   "Aruba florini"
-  ],
-  "AZM": [
-   "AZM",
-   "Azerbaycan Manatı (1993–2006)"
-  ],
-  "AZN": [
-   "AZN",
-   "Azerbaycan manatı"
-  ],
-  "BAD": [
-   "BAD",
-   "Bosna Hersek Dinarı"
-  ],
-  "BAM": [
-   "BAM",
-   "Konvertibl Bosna Hersek markı"
-  ],
-  "BAN": [
-   "BAN",
-   "Yeni Bosna Hersek Dinarı (1994–1997)"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbados doları"
-  ],
-  "BDT": [
-   "BDT",
-   "Bangladeş takası"
-  ],
-  "BEC": [
-   "BEC",
-   "Belçika Frangı (konvertibl)"
-  ],
-  "BEF": [
-   "BEF",
-   "Belçika Frangı"
-  ],
-  "BEL": [
-   "BEL",
-   "Belçika Frangı (finansal)"
-  ],
-  "BGL": [
-   "BGL",
-   "Bulgar Levası (Hard)"
-  ],
-  "BGM": [
-   "BGM",
-   "Sosyalist Bulgaristan Levası"
-  ],
-  "BGN": [
-   "BGN",
-   "Bulgar levası"
-  ],
-  "BGO": [
-   "BGO",
-   "Bulgar Levası (1879–1952)"
-  ],
-  "BHD": [
-   "BHD",
-   "Bahreyn dinarı"
-  ],
-  "BIF": [
-   "BIF",
-   "Burundi frangı"
-  ],
-  "BMD": [
-   "BMD",
-   "Bermuda doları"
-  ],
-  "BND": [
-   "BND",
-   "Brunei doları"
-  ],
-  "BOB": [
-   "BOB",
-   "Bolivya bolivyanosu"
-  ],
-  "BOL": [
-   "BOL",
-   "Bolivya Bolivyanosu (1863–1963)"
-  ],
-  "BOP": [
-   "BOP",
-   "Bolivya Pezosu"
-  ],
-  "BOV": [
-   "BOV",
-   "Bolivya Mvdolu"
-  ],
-  "BRB": [
-   "BRB",
-   "Yeni Brezilya Kruzeirosu (1967–1986)"
-  ],
-  "BRC": [
-   "BRC",
-   "Brezilya Kruzadosu"
-  ],
-  "BRE": [
-   "BRE",
-   "Brezilya Kruzeirosu (1990–1993)"
-  ],
-  "BRL": [
-   "R$",
-   "Brezilya reali"
-  ],
-  "BRN": [
-   "BRN",
-   "Yeni Brezilya Kruzadosu"
-  ],
-  "BRR": [
-   "BRR",
-   "Brezilya Kruzeirosu"
-  ],
-  "BRZ": [
-   "BRZ",
-   "Brezilya Kruzeirosu (1942–1967)"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahama doları"
-  ],
-  "BTN": [
-   "BTN",
-   "Butan ngultrumu"
-  ],
-  "BUK": [
-   "BUK",
-   "Burma Kyatı"
-  ],
-  "BWP": [
-   "BWP",
-   "Botsvana pulası"
-  ],
-  "BYB": [
-   "BYB",
-   "Yeni Beyaz Rusya Rublesi (1994–1999)"
-  ],
-  "BYN": [
-   "BYN",
-   "Belarus rublesi"
-  ],
-  "BYR": [
-   "BYR",
-   "Beyaz Rusya Rublesi (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Belize doları"
-  ],
-  "CAD": [
-   "CA$",
-   "Kanada doları"
-  ],
-  "CDF": [
-   "CDF",
-   "Kongo frangı"
-  ],
-  "CHE": [
-   "CHE",
-   "WIR Avrosu"
-  ],
-  "CHF": [
-   "CHF",
-   "İsviçre frangı"
-  ],
-  "CHW": [
-   "CHW",
-   "WIR Frangı"
-  ],
-  "CLE": [
-   "CLE",
-   "Şili Esküdosu"
-  ],
-  "CLF": [
-   "CLF",
-   "Şili Unidades de Fomento"
-  ],
-  "CLP": [
-   "CLP",
-   "Şili pesosu"
-  ],
-  "CNH": [
-   "CNH",
-   "Çin yuanı (offshore)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Çin yuanı"
-  ],
-  "COP": [
-   "COP",
-   "Kolombiya pesosu"
-  ],
-  "COU": [
-   "COU",
-   "Unidad de Valor Real"
-  ],
-  "CRC": [
-   "CRC",
-   "Kosta Rika kolonu"
-  ],
-  "CSD": [
-   "CSD",
-   "Eski Sırbistan Dinarı"
-  ],
-  "CSK": [
-   "CSK",
-   "Çekoslavak Korunası (Hard)"
-  ],
-  "CUC": [
-   "CUC",
-   "Konvertibl Küba pesosu"
-  ],
-  "CUP": [
-   "CUP",
-   "Küba pesosu"
-  ],
-  "CVE": [
-   "CVE",
-   "Cape Verde esküdosu"
-  ],
-  "CYP": [
-   "CYP",
-   "Güney Kıbrıs Lirası"
-  ],
-  "CZK": [
-   "CZK",
-   "Çek korunası"
-  ],
-  "DDM": [
-   "DDM",
-   "Doğu Alman Markı"
-  ],
-  "DEM": [
-   "DEM",
-   "Alman Markı"
-  ],
-  "DJF": [
-   "DJF",
-   "Cibuti frangı"
-  ],
-  "DKK": [
-   "DKK",
-   "Danimarka kronu"
-  ],
-  "DOP": [
-   "DOP",
-   "Dominik pesosu"
-  ],
-  "DZD": [
-   "DZD",
-   "Cezayir dinarı"
-  ],
-  "ECS": [
-   "ECS",
-   "Ekvador Sukresi"
-  ],
-  "ECV": [
-   "ECV",
-   "Ekvador Unidad de Valor Constante (UVC)"
-  ],
-  "EEK": [
-   "EEK",
-   "Estonya Krunu"
-  ],
-  "EGP": [
-   "EGP",
-   "Mısır lirası"
-  ],
-  "ERN": [
-   "ERN",
-   "Eritre nakfası"
-  ],
-  "ESA": [
-   "ESA",
-   "İspanyol Pezetası (A hesabı)"
-  ],
-  "ESB": [
-   "ESB",
-   "İspanyol Pezetası (konvertibl hesap)"
-  ],
-  "ESP": [
-   "ESP",
-   "İspanyol Pezetası"
-  ],
-  "ETB": [
-   "ETB",
-   "Etiyopya birri"
-  ],
-  "EUR": [
-   "€",
-   "Euro"
-  ],
-  "FIM": [
-   "FIM",
-   "Fin Markkası"
-  ],
-  "FJD": [
-   "FJD",
-   "Fiji doları"
-  ],
-  "FKP": [
-   "FKP",
-   "Falkland Adaları lirası"
-  ],
-  "FRF": [
-   "FRF",
-   "Fransız Frangı"
-  ],
-  "GBP": [
-   "£",
-   "İngiliz sterlini"
-  ],
-  "GEK": [
-   "GEK",
-   "Gürcistan Kupon Larisi"
-  ],
-  "GEL": [
-   "GEL",
-   "Gürcistan larisi"
-  ],
-  "GHC": [
-   "GHC",
-   "Gana Sedisi (1979–2007)"
-  ],
-  "GHS": [
-   "GHS",
-   "Gana sedisi"
-  ],
-  "GIP": [
-   "GIP",
-   "Cebelitarık lirası"
-  ],
-  "GMD": [
-   "GMD",
-   "Gambiya dalasisi"
-  ],
-  "GNF": [
-   "GNF",
-   "Gine frangı"
-  ],
-  "GNS": [
-   "GNS",
-   "Gine Sylisi"
-  ],
-  "GQE": [
-   "GQE",
-   "Ekvator Ginesi Ekuelesi"
-  ],
-  "GRD": [
-   "GRD",
-   "Yunan Drahmisi"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Guatemala quetzalı"
-  ],
-  "GWE": [
-   "GWE",
-   "Portekiz Ginesi Esküdosu"
-  ],
-  "GWP": [
-   "GWP",
-   "Gine-Bissau Pezosu"
-  ],
-  "GYD": [
-   "GYD",
-   "Guyana doları"
-  ],
-  "HKD": [
-   "HK$",
-   "Hong Kong doları"
-  ],
-  "HNL": [
-   "HNL",
-   "Honduras lempirası"
-  ],
-  "HRD": [
-   "HRD",
-   "Hırvatistan Dinarı"
-  ],
-  "HRK": [
-   "HRK",
-   "Hırvatistan kunası"
-  ],
-  "HTG": [
-   "HTG",
-   "Haiti gurdu"
-  ],
-  "HUF": [
-   "HUF",
-   "Macar forinti"
-  ],
-  "IDR": [
-   "IDR",
-   "Endonezya rupisi"
-  ],
-  "IEP": [
-   "IEP",
-   "İrlanda Lirası"
-  ],
-  "ILP": [
-   "ILP",
-   "İsrail Lirası"
-  ],
-  "ILR": [
-   "ILR",
-   "İsrail Şekeli (1980–1985)"
-  ],
-  "ILS": [
-   "₪",
-   "Yeni İsrail şekeli"
-  ],
-  "INR": [
-   "₹",
-   "Hindistan rupisi"
-  ],
-  "IQD": [
-   "IQD",
-   "Irak dinarı"
-  ],
-  "IRR": [
-   "IRR",
-   "İran riyali"
-  ],
-  "ISJ": [
-   "ISJ",
-   "İzlanda Kronu (1918–1981)"
-  ],
-  "ISK": [
-   "ISK",
-   "İzlanda kronu"
-  ],
-  "ITL": [
-   "ITL",
-   "İtalyan Lireti"
-  ],
-  "JMD": [
-   "JMD",
-   "Jamaika doları"
-  ],
-  "JOD": [
-   "JOD",
-   "Ürdün dinarı"
-  ],
-  "JPY": [
-   "¥",
-   "Japon yeni"
-  ],
-  "KES": [
-   "KES",
-   "Kenya şilini"
-  ],
-  "KGS": [
-   "KGS",
-   "Kırgızistan somu"
-  ],
-  "KHR": [
-   "KHR",
-   "Kamboçya rieli"
-  ],
-  "KMF": [
-   "KMF",
-   "Komorlar frangı"
-  ],
-  "KPW": [
-   "KPW",
-   "Kuzey Kore wonu"
-  ],
-  "KRH": [
-   "KRH",
-   "Güney Kore Hwanı (1953–1962)"
-  ],
-  "KRO": [
-   "KRO",
-   "Güney Kore Wonu (1945–1953)"
-  ],
-  "KRW": [
-   "₩",
-   "Güney Kore wonu"
-  ],
-  "KWD": [
-   "KWD",
-   "Kuveyt dinarı"
-  ],
-  "KYD": [
-   "KYD",
-   "Cayman Adaları doları"
-  ],
-  "KZT": [
-   "KZT",
-   "Kazakistan tengesi"
-  ],
-  "LAK": [
-   "LAK",
-   "Laos kipi"
-  ],
-  "LBP": [
-   "LBP",
-   "Lübnan lirası"
-  ],
-  "LKR": [
-   "LKR",
-   "Sri Lanka rupisi"
-  ],
-  "LRD": [
-   "LRD",
-   "Liberya doları"
-  ],
-  "LSL": [
-   "LSL",
-   "Lesotho lotisi"
-  ],
-  "LTL": [
-   "LTL",
-   "Litvanya Litası"
-  ],
-  "LTT": [
-   "LTT",
-   "Litvanya Talonu"
-  ],
-  "LUC": [
-   "LUC",
-   "Konvertibl Lüksemburg Frangı"
-  ],
-  "LUF": [
-   "LUF",
-   "Lüksemburg Frangı"
-  ],
-  "LUL": [
-   "LUL",
-   "Finansal Lüksemburg Frangı"
-  ],
-  "LVL": [
-   "LVL",
-   "Letonya Latı"
-  ],
-  "LVR": [
-   "LVR",
-   "Letonya Rublesi"
-  ],
-  "LYD": [
-   "LYD",
-   "Libya dinarı"
-  ],
-  "MAD": [
-   "MAD",
-   "Fas dirhemi"
-  ],
-  "MAF": [
-   "MAF",
-   "Fas Frangı"
-  ],
-  "MCF": [
-   "MCF",
-   "Monako Frangı"
-  ],
-  "MDC": [
-   "MDC",
-   "Moldova Kuponu"
-  ],
-  "MDL": [
-   "MDL",
-   "Moldova leyi"
-  ],
-  "MGA": [
-   "MGA",
-   "Madagaskar ariarisi"
-  ],
-  "MGF": [
-   "MGF",
-   "Madagaskar Frangı"
-  ],
-  "MKD": [
-   "MKD",
-   "Makedonya dinarı"
-  ],
-  "MKN": [
-   "MKN",
-   "Makedonya Dinarı (1992–1993)"
-  ],
-  "MLF": [
-   "MLF",
-   "Mali Frangı"
-  ],
-  "MMK": [
-   "MMK",
-   "Myanmar kyatı"
-  ],
-  "MNT": [
-   "MNT",
-   "Moğolistan tugriki"
-  ],
-  "MOP": [
-   "MOP",
-   "Makao patakası"
-  ],
-  "MRO": [
-   "MRO",
-   "Moritanya Ugiyası (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Moritanya ugiyası"
-  ],
-  "MTL": [
-   "MTL",
-   "Malta Lirası"
-  ],
-  "MTP": [
-   "MTP",
-   "Malta Sterlini"
-  ],
-  "MUR": [
-   "MUR",
-   "Mauritius rupisi"
-  ],
-  "MVP": [
-   "MVP",
-   "Maldiv Rupisi"
-  ],
-  "MVR": [
-   "MVR",
-   "Maldiv rufiyaası"
-  ],
-  "MWK": [
-   "MWK",
-   "Malavi kvaçası"
-  ],
-  "MXN": [
-   "MX$",
-   "Meksika pesosu"
-  ],
-  "MXP": [
-   "MXP",
-   "Gümüş Meksika Pezosu (1861–1992)"
-  ],
-  "MXV": [
-   "MXV",
-   "Meksika Unidad de Inversion (UDI)"
-  ],
-  "MYR": [
-   "MYR",
-   "Malezya ringgiti"
-  ],
-  "MZE": [
-   "MZE",
-   "Mozambik Esküdosu"
-  ],
-  "MZM": [
-   "MZM",
-   "Eski Mozambik Metikali"
-  ],
-  "MZN": [
-   "MZN",
-   "Mozambik metikali"
-  ],
-  "NAD": [
-   "NAD",
-   "Namibya doları"
-  ],
-  "NGN": [
-   "NGN",
-   "Nijerya nairası"
-  ],
-  "NIC": [
-   "NIC",
-   "Nikaragua Kordobası (1988–1991)"
-  ],
-  "NIO": [
-   "NIO",
-   "Nikaragua kordobası"
-  ],
-  "NLG": [
-   "NLG",
-   "Hollanda Florini"
-  ],
-  "NOK": [
-   "NOK",
-   "Norveç kronu"
-  ],
-  "NPR": [
-   "NPR",
-   "Nepal rupisi"
-  ],
-  "NZD": [
-   "NZ$",
-   "Yeni Zelanda doları"
-  ],
-  "OMR": [
-   "OMR",
-   "Umman riyali"
-  ],
-  "PAB": [
-   "PAB",
-   "Panama balboası"
-  ],
-  "PEI": [
-   "PEI",
-   "Peru İnti"
-  ],
-  "PEN": [
-   "PEN",
-   "Peru solü"
-  ],
-  "PES": [
-   "PES",
-   "Peru Solü (1863–1965)"
-  ],
-  "PGK": [
-   "PGK",
-   "Papua Yeni Gine kinası"
-  ],
-  "PHP": [
-   "PHP",
-   "Filipinler pesosu"
-  ],
-  "PKR": [
-   "PKR",
-   "Pakistan rupisi"
-  ],
-  "PLN": [
-   "PLN",
-   "Polonya zlotisi"
-  ],
-  "PLZ": [
-   "PLZ",
-   "Polonya Zlotisi (1950–1995)"
-  ],
-  "PTE": [
-   "PTE",
-   "Portekiz Esküdosu"
-  ],
-  "PYG": [
-   "PYG",
-   "Paraguay guaranisi"
-  ],
-  "QAR": [
-   "QAR",
-   "Katar riyali"
-  ],
-  "RHD": [
-   "RHD",
-   "Rodezya Doları"
-  ],
-  "ROL": [
-   "ROL",
-   "Eski Romen Leyi"
-  ],
-  "RON": [
-   "RON",
-   "Romen leyi"
-  ],
-  "RSD": [
-   "RSD",
-   "Sırp dinarı"
-  ],
-  "RUB": [
-   "RUB",
-   "Rus rublesi"
-  ],
-  "RUR": [
-   "RUR",
-   "Rus Rublesi (1991–1998)"
-  ],
-  "RWF": [
-   "RWF",
-   "Ruanda frangı"
-  ],
-  "SAR": [
-   "SAR",
-   "Suudi Arabistan riyali"
-  ],
-  "SBD": [
-   "SBD",
-   "Solomon Adaları doları"
-  ],
-  "SCR": [
-   "SCR",
-   "Seyşeller rupisi"
-  ],
-  "SDD": [
-   "SDD",
-   "Eski Sudan Dinarı"
-  ],
-  "SDG": [
-   "SDG",
-   "Sudan lirası"
-  ],
-  "SDP": [
-   "SDP",
-   "Eski Sudan Lirası"
-  ],
-  "SEK": [
-   "SEK",
-   "İsveç kronu"
-  ],
-  "SGD": [
-   "SGD",
-   "Singapur doları"
-  ],
-  "SHP": [
-   "SHP",
-   "Saint Helena lirası"
-  ],
-  "SIT": [
-   "SIT",
-   "Slovenya Toları"
-  ],
-  "SKK": [
-   "SKK",
-   "Slovak Korunası"
-  ],
-  "SLE": [
-   "SLE",
-   "Sierra Leone leonesi"
-  ],
-  "SLL": [
-   "SLL",
-   "Sierra Leone leonesi (1964–2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Somali şilini"
-  ],
-  "SRD": [
-   "SRD",
-   "Surinam doları"
-  ],
-  "SRG": [
-   "SRG",
-   "Surinam Guldeni"
-  ],
-  "SSP": [
-   "SSP",
-   "Güney Sudan lirası"
-  ],
-  "STD": [
-   "STD",
-   "São Tomé ve Príncipe Dobrası (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Sao Tome ve Principe dobrası"
-  ],
-  "SUR": [
-   "SUR",
-   "Sovyet Rublesi"
-  ],
-  "SVC": [
-   "SVC",
-   "El Salvador Kolonu"
-  ],
-  "SYP": [
-   "SYP",
-   "Suriye lirası"
-  ],
-  "SZL": [
-   "SZL",
-   "Svaziland lilangenisi"
-  ],
-  "THB": [
-   "฿",
-   "Tayland bahtı"
-  ],
-  "TJR": [
-   "TJR",
-   "Tacikistan Rublesi"
-  ],
-  "TJS": [
-   "TJS",
-   "Tacikistan somonisi"
-  ],
-  "TMM": [
-   "TMM",
-   "Türkmenistan Manatı (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "Türkmenistan manatı"
-  ],
-  "TND": [
-   "TND",
-   "Tunus dinarı"
-  ],
-  "TOP": [
-   "TOP",
-   "Tonga paʻangası"
-  ],
-  "TPE": [
-   "TPE",
-   "Timor Esküdosu"
-  ],
-  "TRL": [
-   "TRL",
-   "Eski Türk Lirası"
-  ],
-  "TRY": [
-   "₺",
-   "Türk lirası"
-  ],
-  "TTD": [
-   "TTD",
-   "Trinidad ve Tobago doları"
-  ],
-  "TWD": [
-   "NT$",
-   "Yeni Tayvan doları"
-  ],
-  "TZS": [
-   "TZS",
-   "Tanzanya şilini"
-  ],
-  "UAH": [
-   "UAH",
-   "Ukrayna grivnası"
-  ],
-  "UAK": [
-   "UAK",
-   "Ukrayna Karbovanetz"
-  ],
-  "UGS": [
-   "UGS",
-   "Uganda Şilini (1966–1987)"
-  ],
-  "UGX": [
-   "UGX",
-   "Uganda şilini"
-  ],
-  "USD": [
-   "$",
-   "ABD doları"
-  ],
-  "USN": [
-   "USN",
-   "ABD Doları (Ertesi gün)"
-  ],
-  "USS": [
-   "USS",
-   "ABD Doları (Aynı gün)"
-  ],
-  "UYI": [
-   "UYI",
-   "Uruguay Peso en Unidades Indexadas"
-  ],
-  "UYP": [
-   "UYP",
-   "Uruguay Pezosu (1975–1993)"
-  ],
-  "UYU": [
-   "UYU",
-   "Uruguay pesosu"
-  ],
-  "UZS": [
-   "UZS",
-   "Özbekistan somu"
-  ],
-  "VEB": [
-   "VEB",
-   "Venezuela Bolivarı (1871–2008)"
-  ],
-  "VEF": [
-   "VEF",
-   "Venezuela Bolivarı (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "Venezuela bolivarı"
-  ],
-  "VND": [
-   "₫",
-   "Vietnam dongu"
-  ],
-  "VNN": [
-   "VNN",
-   "Vietnam Dongu (1978–1985)"
-  ],
-  "VUV": [
-   "VUV",
-   "Vanuatu vatusu"
-  ],
-  "WST": [
-   "WST",
-   "Samoa talası"
-  ],
-  "XAF": [
-   "FCFA",
-   "Orta Afrika CFA frangı"
-  ],
-  "XCD": [
-   "EC$",
-   "Doğu Karayip doları"
-  ],
-  "XCG": [
-   "Cg.",
-   "Karayip guldeni"
-  ],
-  "XEU": [
-   "XEU",
-   "Avrupa Para Birimi"
-  ],
-  "XFO": [
-   "XFO",
-   "Fransız Altın Frangı"
-  ],
-  "XFU": [
-   "XFU",
-   "Fransız UIC-Frangı"
-  ],
-  "XOF": [
-   "F CFA",
-   "Batı Afrika CFA frangı"
-  ],
-  "XPF": [
-   "CFPF",
-   "CFP frangı"
-  ],
-  "XRE": [
-   "XRE",
-   "RINET Fonları"
-  ],
-  "YDD": [
-   "YDD",
-   "Yemen Dinarı"
-  ],
-  "YER": [
-   "YER",
-   "Yemen riyali"
-  ],
-  "YUD": [
-   "YUD",
-   "Yugoslav Dinarı (Hard)"
-  ],
-  "YUM": [
-   "YUM",
-   "Yeni Yugoslav Dinarı"
-  ],
-  "YUN": [
-   "YUN",
-   "Konvertibl Yugoslav Dinarı"
-  ],
-  "YUR": [
-   "YUR",
-   "İyileştirilmiş Yugoslav Dinarı (1992–1993)"
-  ],
-  "ZAL": [
-   "ZAL",
-   "Güney Afrika Randı (finansal)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Güney Afrika randı"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Zambiya Kvaçası (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Zambiya kvaçası"
-  ],
-  "ZRN": [
-   "ZRN",
-   "Yeni Zaire Zairesi"
-  ],
-  "ZRZ": [
-   "ZRZ",
-   "Zaire Zairesi"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Zimbabve Doları"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbabve altını"
-  ],
-  "ZWL": [
-   "ZWL",
-   "Zimbabve Doları (2009)"
-  ],
-  "ZWR": [
-   "ZWR",
-   "Zimbabve Doları (2008)"
-  ]
+  "0": "Andorra Pezetası",
+  "1": "Birleşik Arap Emirlikleri dirhemi",
+  "2": "Afganistan Afganisi (1927–2002)",
+  "3": "Afganistan afganisi",
+  "4": "Arnavutluk Leki (1946–1965)",
+  "5": "Arnavutluk leki",
+  "6": "Ermenistan dramı",
+  "7": "Hollanda Antilleri guldeni",
+  "8": "Angola kvanzası",
+  "9": "Angola Kvanzası (1977–1990)",
+  "10": "Yeni Angola Kvanzası (1990–2000)",
+  "11": "Angola Kvanzası Reajustado (1995–1999)",
+  "12": "Arjantin Australi",
+  "13": "Arjantin Peso Leyi (1970–1983)",
+  "14": "Arjantin Pesosu (1881–1970)",
+  "15": "Arjantin Pezosu (1983–1985)",
+  "16": "Arjantin pesosu",
+  "17": "Avusturya Şilini",
+  "18": "Avustralya doları",
+  "19": "Aruba florini",
+  "20": "Azerbaycan Manatı (1993–2006)",
+  "21": "Azerbaycan manatı",
+  "22": "Bosna Hersek Dinarı",
+  "23": "Konvertibl Bosna Hersek markı",
+  "24": "Yeni Bosna Hersek Dinarı (1994–1997)",
+  "25": "Barbados doları",
+  "26": "Bangladeş takası",
+  "27": "Belçika Frangı (konvertibl)",
+  "28": "Belçika Frangı",
+  "29": "Belçika Frangı (finansal)",
+  "30": "Bulgar Levası (Hard)",
+  "31": "Sosyalist Bulgaristan Levası",
+  "32": "Bulgar levası",
+  "33": "Bulgar Levası (1879–1952)",
+  "34": "Bahreyn dinarı",
+  "35": "Burundi frangı",
+  "36": "Bermuda doları",
+  "37": "Brunei doları",
+  "38": "Bolivya bolivyanosu",
+  "39": "Bolivya Bolivyanosu (1863–1963)",
+  "40": "Bolivya Pezosu",
+  "41": "Bolivya Mvdolu",
+  "42": "Yeni Brezilya Kruzeirosu (1967–1986)",
+  "43": "Brezilya Kruzadosu",
+  "44": "Brezilya Kruzeirosu (1990–1993)",
+  "45": "Brezilya reali",
+  "46": "Yeni Brezilya Kruzadosu",
+  "47": "Brezilya Kruzeirosu",
+  "48": "Brezilya Kruzeirosu (1942–1967)",
+  "49": "Bahama doları",
+  "50": "Butan ngultrumu",
+  "51": "Burma Kyatı",
+  "52": "Botsvana pulası",
+  "53": "Yeni Beyaz Rusya Rublesi (1994–1999)",
+  "54": "Belarus rublesi",
+  "55": "Beyaz Rusya Rublesi (2000–2016)",
+  "56": "Belize doları",
+  "57": "Kanada doları",
+  "58": "Kongo frangı",
+  "59": "WIR Avrosu",
+  "60": "İsviçre frangı",
+  "61": "WIR Frangı",
+  "62": "Şili Esküdosu",
+  "63": "Şili Unidades de Fomento",
+  "64": "Şili pesosu",
+  "65": "Çin yuanı (offshore)",
+  "66": "Çin yuanı",
+  "67": "Kolombiya pesosu",
+  "68": "Unidad de Valor Real",
+  "69": "Kosta Rika kolonu",
+  "70": "Eski Sırbistan Dinarı",
+  "71": "Çekoslavak Korunası (Hard)",
+  "72": "Konvertibl Küba pesosu",
+  "73": "Küba pesosu",
+  "74": "Cape Verde esküdosu",
+  "75": "Güney Kıbrıs Lirası",
+  "76": "Çek korunası",
+  "77": "Doğu Alman Markı",
+  "78": "Alman Markı",
+  "79": "Cibuti frangı",
+  "80": "Danimarka kronu",
+  "81": "Dominik pesosu",
+  "82": "Cezayir dinarı",
+  "83": "Ekvador Sukresi",
+  "84": "Ekvador Unidad de Valor Constante (UVC)",
+  "85": "Estonya Krunu",
+  "86": "Mısır lirası",
+  "87": "Eritre nakfası",
+  "88": "İspanyol Pezetası (A hesabı)",
+  "89": "İspanyol Pezetası (konvertibl hesap)",
+  "90": "İspanyol Pezetası",
+  "91": "Etiyopya birri",
+  "92": "Euro",
+  "93": "Fin Markkası",
+  "94": "Fiji doları",
+  "95": "Falkland Adaları lirası",
+  "96": "Fransız Frangı",
+  "97": "İngiliz sterlini",
+  "98": "Gürcistan Kupon Larisi",
+  "99": "Gürcistan larisi",
+  "100": "Gana Sedisi (1979–2007)",
+  "101": "Gana sedisi",
+  "102": "Cebelitarık lirası",
+  "103": "Gambiya dalasisi",
+  "104": "Gine frangı",
+  "105": "Gine Sylisi",
+  "106": "Ekvator Ginesi Ekuelesi",
+  "107": "Yunan Drahmisi",
+  "108": "Guatemala quetzalı",
+  "109": "Portekiz Ginesi Esküdosu",
+  "110": "Gine-Bissau Pezosu",
+  "111": "Guyana doları",
+  "112": "Hong Kong doları",
+  "113": "Honduras lempirası",
+  "114": "Hırvatistan Dinarı",
+  "115": "Hırvatistan kunası",
+  "116": "Haiti gurdu",
+  "117": "Macar forinti",
+  "118": "Endonezya rupisi",
+  "119": "İrlanda Lirası",
+  "120": "İsrail Lirası",
+  "121": "İsrail Şekeli (1980–1985)",
+  "122": "Yeni İsrail şekeli",
+  "123": "Hindistan rupisi",
+  "124": "Irak dinarı",
+  "125": "İran riyali",
+  "126": "İzlanda Kronu (1918–1981)",
+  "127": "İzlanda kronu",
+  "128": "İtalyan Lireti",
+  "129": "Jamaika doları",
+  "130": "Ürdün dinarı",
+  "131": "Japon yeni",
+  "132": "Kenya şilini",
+  "133": "Kırgızistan somu",
+  "134": "Kamboçya rieli",
+  "135": "Komorlar frangı",
+  "136": "Kuzey Kore wonu",
+  "137": "Güney Kore Hwanı (1953–1962)",
+  "138": "Güney Kore Wonu (1945–1953)",
+  "139": "Güney Kore wonu",
+  "140": "Kuveyt dinarı",
+  "141": "Cayman Adaları doları",
+  "142": "Kazakistan tengesi",
+  "143": "Laos kipi",
+  "144": "Lübnan lirası",
+  "145": "Sri Lanka rupisi",
+  "146": "Liberya doları",
+  "147": "Lesotho lotisi",
+  "148": "Litvanya Litası",
+  "149": "Litvanya Talonu",
+  "150": "Konvertibl Lüksemburg Frangı",
+  "151": "Lüksemburg Frangı",
+  "152": "Finansal Lüksemburg Frangı",
+  "153": "Letonya Latı",
+  "154": "Letonya Rublesi",
+  "155": "Libya dinarı",
+  "156": "Fas dirhemi",
+  "157": "Fas Frangı",
+  "158": "Monako Frangı",
+  "159": "Moldova Kuponu",
+  "160": "Moldova leyi",
+  "161": "Madagaskar ariarisi",
+  "162": "Madagaskar Frangı",
+  "163": "Makedonya dinarı",
+  "164": "Makedonya Dinarı (1992–1993)",
+  "165": "Mali Frangı",
+  "166": "Myanmar kyatı",
+  "167": "Moğolistan tugriki",
+  "168": "Makao patakası",
+  "169": "Moritanya Ugiyası (1973–2017)",
+  "170": "Moritanya ugiyası",
+  "171": "Malta Lirası",
+  "172": "Malta Sterlini",
+  "173": "Mauritius rupisi",
+  "174": "Maldiv Rupisi",
+  "175": "Maldiv rufiyaası",
+  "176": "Malavi kvaçası",
+  "177": "Meksika pesosu",
+  "178": "Gümüş Meksika Pezosu (1861–1992)",
+  "179": "Meksika Unidad de Inversion (UDI)",
+  "180": "Malezya ringgiti",
+  "181": "Mozambik Esküdosu",
+  "182": "Eski Mozambik Metikali",
+  "183": "Mozambik metikali",
+  "184": "Namibya doları",
+  "185": "Nijerya nairası",
+  "186": "Nikaragua Kordobası (1988–1991)",
+  "187": "Nikaragua kordobası",
+  "188": "Hollanda Florini",
+  "189": "Norveç kronu",
+  "190": "Nepal rupisi",
+  "191": "Yeni Zelanda doları",
+  "192": "Umman riyali",
+  "193": "Panama balboası",
+  "194": "Peru İnti",
+  "195": "Peru solü",
+  "196": "Peru Solü (1863–1965)",
+  "197": "Papua Yeni Gine kinası",
+  "198": "Filipinler pesosu",
+  "199": "Pakistan rupisi",
+  "200": "Polonya zlotisi",
+  "201": "Polonya Zlotisi (1950–1995)",
+  "202": "Portekiz Esküdosu",
+  "203": "Paraguay guaranisi",
+  "204": "Katar riyali",
+  "205": "Rodezya Doları",
+  "206": "Eski Romen Leyi",
+  "207": "Romen leyi",
+  "208": "Sırp dinarı",
+  "209": "Rus rublesi",
+  "210": "Rus Rublesi (1991–1998)",
+  "211": "Ruanda frangı",
+  "212": "Suudi Arabistan riyali",
+  "213": "Solomon Adaları doları",
+  "214": "Seyşeller rupisi",
+  "215": "Eski Sudan Dinarı",
+  "216": "Sudan lirası",
+  "217": "Eski Sudan Lirası",
+  "218": "İsveç kronu",
+  "219": "Singapur doları",
+  "220": "Saint Helena lirası",
+  "221": "Slovenya Toları",
+  "222": "Slovak Korunası",
+  "223": "Sierra Leone leonesi",
+  "224": "Sierra Leone leonesi (1964–2022)",
+  "225": "Somali şilini",
+  "226": "Surinam doları",
+  "227": "Surinam Guldeni",
+  "228": "Güney Sudan lirası",
+  "229": "São Tomé ve Príncipe Dobrası (1977–2017)",
+  "230": "Sao Tome ve Principe dobrası",
+  "231": "Sovyet Rublesi",
+  "232": "El Salvador Kolonu",
+  "233": "Suriye lirası",
+  "234": "Svaziland lilangenisi",
+  "235": "Tayland bahtı",
+  "236": "Tacikistan Rublesi",
+  "237": "Tacikistan somonisi",
+  "238": "Türkmenistan Manatı (1993–2009)",
+  "239": "Türkmenistan manatı",
+  "240": "Tunus dinarı",
+  "241": "Tonga paʻangası",
+  "242": "Timor Esküdosu",
+  "243": "Eski Türk Lirası",
+  "244": "Türk lirası",
+  "245": "Trinidad ve Tobago doları",
+  "246": "Yeni Tayvan doları",
+  "247": "Tanzanya şilini",
+  "248": "Ukrayna grivnası",
+  "249": "Ukrayna Karbovanetz",
+  "250": "Uganda Şilini (1966–1987)",
+  "251": "Uganda şilini",
+  "252": "ABD doları",
+  "253": "ABD Doları (Ertesi gün)",
+  "254": "ABD Doları (Aynı gün)",
+  "255": "Uruguay Peso en Unidades Indexadas",
+  "256": "Uruguay Pezosu (1975–1993)",
+  "257": "Uruguay pesosu",
+  "259": "Özbekistan somu",
+  "260": "Venezuela Bolivarı (1871–2008)",
+  "262": "Venezuela Bolivarı (2008–2018)",
+  "263": "Venezuela bolivarı",
+  "264": "Vietnam dongu",
+  "265": "Vietnam Dongu (1978–1985)",
+  "266": "Vanuatu vatusu",
+  "267": "Samoa talası",
+  "268": "Orta Afrika CFA frangı",
+  "269": "Doğu Karayip doları",
+  "270": "Karayip guldeni",
+  "271": "Avrupa Para Birimi",
+  "272": "Fransız Altın Frangı",
+  "273": "Fransız UIC-Frangı",
+  "274": "Batı Afrika CFA frangı",
+  "275": "CFP frangı",
+  "276": "RINET Fonları",
+  "277": "Yemen Dinarı",
+  "278": "Yemen riyali",
+  "279": "Yugoslav Dinarı (Hard)",
+  "280": "Yeni Yugoslav Dinarı",
+  "281": "Konvertibl Yugoslav Dinarı",
+  "282": "İyileştirilmiş Yugoslav Dinarı (1992–1993)",
+  "283": "Güney Afrika Randı (finansal)",
+  "284": "Güney Afrika randı",
+  "285": "Zambiya Kvaçası (1968–2012)",
+  "286": "Zambiya kvaçası",
+  "287": "Yeni Zaire Zairesi",
+  "288": "Zaire Zairesi",
+  "289": "Zimbabve Doları",
+  "290": "Zimbabve altını",
+  "291": "Zimbabve Doları (2009)",
+  "292": "Zimbabve Doları (2008)"
+ },
+ "Symbols": {
+  "0": "",
+  "1": "",
+  "2": "",
+  "3": "",
+  "4": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "9": "",
+  "10": "",
+  "11": "",
+  "12": "",
+  "13": "",
+  "14": "",
+  "15": "",
+  "16": "",
+  "17": "",
+  "18": "AU$",
+  "19": "",
+  "20": "",
+  "21": "",
+  "22": "",
+  "23": "",
+  "24": "",
+  "25": "",
+  "26": "",
+  "27": "",
+  "28": "",
+  "29": "",
+  "30": "",
+  "31": "",
+  "32": "",
+  "33": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "39": "",
+  "40": "",
+  "41": "",
+  "42": "",
+  "43": "",
+  "44": "",
+  "45": "R$",
+  "46": "",
+  "47": "",
+  "48": "",
+  "49": "",
+  "50": "",
+  "51": "",
+  "52": "",
+  "53": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "59": "",
+  "60": "",
+  "61": "",
+  "62": "",
+  "63": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "68": "",
+  "69": "",
+  "70": "",
+  "71": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "75": "",
+  "76": "",
+  "77": "",
+  "78": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "83": "",
+  "84": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "88": "",
+  "89": "",
+  "90": "",
+  "91": "",
+  "92": "€",
+  "93": "",
+  "94": "",
+  "95": "",
+  "96": "",
+  "97": "£",
+  "98": "",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "106": "",
+  "107": "",
+  "108": "",
+  "109": "",
+  "110": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "114": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "119": "",
+  "120": "",
+  "121": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "126": "",
+  "127": "",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "137": "",
+  "138": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "149": "",
+  "150": "",
+  "151": "",
+  "152": "",
+  "153": "",
+  "154": "",
+  "155": "",
+  "156": "",
+  "157": "",
+  "158": "",
+  "159": "",
+  "160": "",
+  "161": "",
+  "162": "",
+  "163": "",
+  "164": "",
+  "165": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "174": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "178": "",
+  "179": "",
+  "180": "",
+  "181": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "186": "",
+  "187": "",
+  "188": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "194": "",
+  "195": "",
+  "196": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "201": "",
+  "202": "",
+  "203": "",
+  "204": "",
+  "205": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "210": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "215": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "221": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "227": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "231": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "236": "",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "242": "",
+  "243": "",
+  "244": "₺",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "249": "",
+  "250": "",
+  "251": "",
+  "252": "$",
+  "253": "",
+  "254": "",
+  "255": "",
+  "256": "",
+  "257": "",
+  "259": "",
+  "260": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "265": "",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "271": "",
+  "272": "",
+  "273": "",
+  "274": "F CFA",
+  "275": "CFPF",
+  "276": "",
+  "277": "",
+  "278": "",
+  "279": "",
+  "280": "",
+  "281": "",
+  "282": "",
+  "283": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "287": "",
+  "288": "",
+  "289": "",
+  "290": "",
+  "291": "",
+  "292": ""
  }
 }

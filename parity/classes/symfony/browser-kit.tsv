@@ -1,7 +1,7 @@
-# symfony/browser-kit at 25ad23e250f2f5d38c6826ab7a35abf21845b644: upstream file	classes	code lines	status	rust files
+# symfony/browser-kit at e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80: upstream file	classes	code lines	status	rust files
 AbstractBrowser.php	AbstractBrowser	401	ported	crates/browser-kit/src/abstract_browser.rs
-Cookie.php	Cookie	202	ported	crates/browser-kit/src/cookie.rs
-CookieJar.php	CookieJar	173	ported	crates/browser-kit/src/cookie_jar.rs
+Cookie.php	Cookie	215	ported	crates/browser-kit/src/cookie.rs
+CookieJar.php	CookieJar	196	ported	crates/browser-kit/src/cookie_jar.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/browser-kit/src/error.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/browser-kit/src/error.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/browser-kit/src/error.rs

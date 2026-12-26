@@ -1,672 +1,340 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Diami ti Awon Orílẹ́ède Arabu"
-  ],
-  "AFN": [
-   "AFN",
-   "Afugánì Afuganísítàànì"
-  ],
-  "ALL": [
-   "ALL",
-   "Lẹ́ẹ̀kì Àlìbáníà"
-  ],
-  "AMD": [
-   "AMD",
-   "Dírààmù Àmẹ́níà"
-  ],
-  "ANG": [
-   "ANG",
-   "Gílídà Netherlands Antillean"
-  ],
-  "AOA": [
-   "AOA",
-   "kíwánsà Angola"
-  ],
-  "ARS": [
-   "ARS",
-   "Pẹ́sò Agẹntínà"
-  ],
-  "AUD": [
-   "A$",
-   "Dọla ti Orílẹ́ède Ástràlìá"
-  ],
-  "AWG": [
-   "AWG",
-   "Fuloríìnì Àrúbà"
-  ],
-  "AZN": [
-   "AZN",
-   "Mánààtì Àsàbáíjáì"
-  ],
-  "BAM": [
-   "BAM",
-   "Àmi Yíyípadà Bosnia-Herzegovina"
-  ],
-  "BBD": [
-   "BBD",
-   "Dọ́là Bábádọ̀ọ̀sì"
-  ],
-  "BDT": [
-   "BDT",
-   "Tákà Báńgíládẹ̀ẹ̀ṣì"
-  ],
-  "BGN": [
-   "BGN",
-   "Owó Lẹ́fì Bọ̀lìgéríà"
-  ],
-  "BHD": [
-   "BHD",
-   "Dina ti Orílẹ́ède Báránì"
-  ],
-  "BIF": [
-   "BIF",
-   "Faransi Bùùrúndì"
-  ],
-  "BMD": [
-   "BMD",
-   "Dọ́là Bẹ̀múdà"
-  ],
-  "BND": [
-   "BND",
-   "Dọ́là Bùrùnéì"
-  ],
-  "BOB": [
-   "BOB",
-   "Bọlifiánò Bọ̀lífíà"
-  ],
-  "BRL": [
-   "R$",
-   "Owó ti Orílẹ̀-èdè Brazil"
-  ],
-  "BSD": [
-   "BSD",
-   "Dọ́là Bàhámà"
-  ],
-  "BTN": [
-   "BTN",
-   "Ìngọ́tírọ̀mù Bútàànì"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula Bọ̀tìsúwánà"
-  ],
-  "BYN": [
-   "BYN",
-   "Rọ́bù Bẹ̀lárùùsì"
-  ],
-  "BZD": [
-   "BZD",
-   "Dọ́là Bẹ̀lísè"
-  ],
-  "CAD": [
-   "CA$",
-   "Dọ́là Kánádà"
-  ],
-  "CDF": [
-   "CDF",
-   "Firanki Kongo"
-  ],
-  "CHF": [
-   "CHF",
-   "Faransí Síwíìsì"
-  ],
-  "CLP": [
-   "CLP",
-   "Pẹ́sò Ṣílè"
-  ],
-  "CNH": [
-   "CNH",
-   "Yúànì Sháínà"
-  ],
-  "CNY": [
-   "CN¥",
-   "Reminibi ti Orílẹ́ède ṣáínà"
-  ],
-  "COP": [
-   "COP",
-   "Pẹ́sò Kòlóḿbíà"
-  ],
-  "CRC": [
-   "CRC",
-   "Kólọ́ọ̀nì Kosita Ríkà"
-  ],
-  "CUC": [
-   "CUC",
-   "Pẹ́sò Yíyípadà Kúbà"
-  ],
-  "CUP": [
-   "CUP",
-   "Pẹ́sò Kúbà"
-  ],
-  "CVE": [
-   "CVE",
-   "Èsìkúdò Kapú Faadì"
-  ],
-  "CZK": [
-   "CZK",
-   "Koruna Ṣẹ́ẹ̀kì"
-  ],
-  "DJF": [
-   "DJF",
-   "Faransi Dibouti"
-  ],
-  "DKK": [
-   "DKK",
-   "Kírónì Dáníṣì"
-  ],
-  "DOP": [
-   "DOP",
-   "Pẹ́sò Dòníníkà"
-  ],
-  "DZD": [
-   "DZD",
-   "Dina ti Orílẹ́ède Àlùgèríánì"
-  ],
-  "EGP": [
-   "EGP",
-   "pọọn ti Orílẹ́ède Egipiti"
-  ],
-  "ERN": [
-   "ERN",
-   "Nakifasì Eritira"
-  ],
-  "ETB": [
-   "ETB",
-   "Báà Etópíà"
-  ],
-  "EUR": [
-   "€",
-   "owó Yúrò"
-  ],
-  "FJD": [
-   "FJD",
-   "Dọ́là Fíjì"
-  ],
-  "FKP": [
-   "FKP",
-   "Pọ́n-ùn Erékùsù Falkland"
-  ],
-  "GBP": [
-   "£",
-   "Pọ́n-ùn ti Orilẹ̀-èdè Gẹ̀ẹ́sì"
-  ],
-  "GEL": [
-   "GEL",
-   "Lárì Jọ́jíà"
-  ],
-  "GHC": [
-   "GHC",
-   "ṣidi ti Orílẹ́ède Gana"
-  ],
-  "GHS": [
-   "GHS",
-   "sídì Gana"
-  ],
-  "GIP": [
-   "GIP",
-   "Pọ́n-ùn Gibúrátà"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasi Gamibia"
-  ],
-  "GNF": [
-   "GNF",
-   "Fírànkì Gínì"
-  ],
-  "GNS": [
-   "GNS",
-   "Faransi ti Orílẹ́ède Gini"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Kúẹ́tísààlì Guatimílà"
-  ],
-  "GYD": [
-   "GYD",
-   "Dọ́là Gùyánà"
-  ],
-  "HKD": [
-   "HK$",
-   "Dọ́là Hong Kong"
-  ],
-  "HNL": [
-   "HNL",
-   "Lẹmipírà Ọ́ńdúrà"
-  ],
-  "HRK": [
-   "HRK",
-   "Kúnà Kúróṣíà"
-  ],
-  "HTG": [
-   "HTG",
-   "Gọ́dì Àítì"
-  ],
-  "HUF": [
-   "HUF",
-   "Fọ́ríǹtì Họ̀ngérí"
-  ],
-  "IDR": [
-   "IDR",
-   "Rúpìyá Indonésíà"
-  ],
-  "ILS": [
-   "₪",
-   "Ṣékélì Tuntun Ísírẹ̀ẹ̀lì"
-  ],
-  "INR": [
-   "₹",
-   "Rupi ti Orílẹ́ède Indina"
-  ],
-  "IQD": [
-   "IQD",
-   "Dínárì Ìráákì"
-  ],
-  "IRR": [
-   "IRR",
-   "Rial Iranian"
-  ],
-  "ISK": [
-   "ISK",
-   "Kòrónà Icelandic"
-  ],
-  "JMD": [
-   "JMD",
-   "Dọ́là Jàmáíkà"
-  ],
-  "JOD": [
-   "JOD",
-   "Dínárì Jọ́dàànì"
-  ],
-  "JPY": [
-   "JP¥",
-   "Yeni ti Orílẹ́ède Japani"
-  ],
-  "KES": [
-   "KES",
-   "Ṣiili Kenya"
-  ],
-  "KGS": [
-   "KGS",
-   "Sómú Kirijísítàànì"
-  ],
-  "KHR": [
-   "KHR",
-   "Ráyò Kàm̀bọ́díà"
-  ],
-  "KMF": [
-   "KMF",
-   "Faransi Komori"
-  ],
-  "KPW": [
-   "KPW",
-   "Wọ́ọ̀nù Àríwá Kòríà"
-  ],
-  "KRW": [
-   "₩",
-   "Wọ́ọ̀nù Gúúsù Kòríà"
-  ],
-  "KWD": [
-   "KWD",
-   "Dínárì Kuwaiti"
-  ],
-  "KYD": [
-   "KYD",
-   "Dọ́là Erékùsù Cayman"
-  ],
-  "KZT": [
-   "KZT",
-   "Tẹngé Kasakísítàànì"
-  ],
-  "LAK": [
-   "LAK",
-   "Kíììpù Làótì"
-  ],
-  "LBP": [
-   "LBP",
-   "Pọ́n-ùn Lebanese"
-  ],
-  "LKR": [
-   "LKR",
-   "Rúpìì Siri Láńkà"
-  ],
-  "LRD": [
-   "LRD",
-   "Dọla Liberia"
-  ],
-  "LSL": [
-   "LSL",
-   "Loti ti Orílẹ́ède Lesoto"
-  ],
-  "LYD": [
-   "LYD",
-   "Dínà Líbíyà"
-  ],
-  "MAD": [
-   "MAD",
-   "Dírámì Morokò"
-  ],
-  "MDL": [
-   "MDL",
-   "Owó Léhù Moldovan"
-  ],
-  "MGA": [
-   "MGA",
-   "Faransi Malagasi"
-  ],
-  "MKD": [
-   "MKD",
-   "Dẹ́nà Masidóníà"
-  ],
-  "MMK": [
-   "MMK",
-   "Kíyàtì Myanmar"
-  ],
-  "MNT": [
-   "MNT",
-   "Túgúrììkì Mòǹgólíà"
-  ],
-  "MOP": [
-   "MOP",
-   "Pàtákà Màkáò"
-  ],
-  "MRO": [
-   "MRO",
-   "Ouguiya ti Orílẹ́ède Maritania (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Ouguiya ti Orílẹ́ède Maritania"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupi Maritusi"
-  ],
-  "MVR": [
-   "MVR",
-   "Rúfìyá Mọ̀lìdífà"
-  ],
-  "MWK": [
-   "MWK",
-   "Kásà Màláwì"
-  ],
-  "MXN": [
-   "MX$",
-   "Pẹ́sò Mẹ́síkò"
-  ],
-  "MYR": [
-   "MYR",
-   "Ríngìtì Màléṣíà"
-  ],
-  "MZM": [
-   "MZM",
-   "Metika ti Orílẹ́ède Mosamibiki"
-  ],
-  "MZN": [
-   "MZN",
-   "Mẹ́tíkààlì Mòsáḿbíìkì"
-  ],
-  "NAD": [
-   "NAD",
-   "Dọla Namibíà"
-  ],
-  "NGN": [
-   "₦",
-   "Náírà Nàìjíríà"
-  ],
-  "NIO": [
-   "NIO",
-   "Kọ̀dóbà Naikarágúà"
-  ],
-  "NOK": [
-   "NOK",
-   "kórónì Nọ́wè"
-  ],
-  "NPR": [
-   "NPR",
-   "Rúpìì Nẹ̵́pààlì"
-  ],
-  "NZD": [
-   "NZ$",
-   "Dọ́là New Zealand"
-  ],
-  "OMR": [
-   "OMR",
-   "Ráyò Omani"
-  ],
-  "PAB": [
-   "PAB",
-   "Bálíbóà Pànámà"
-  ],
-  "PEN": [
-   "PEN",
-   "Sólì Pèrúù"
-  ],
-  "PGK": [
-   "PGK",
-   "Kínà Papua Guinea Tuntun"
-  ],
-  "PHP": [
-   "₱",
-   "Písò Fílípìnì"
-  ],
-  "PKR": [
-   "PKR",
-   "Rúpìì Pakisitánì"
-  ],
-  "PLN": [
-   "PLN",
-   "Sílọ̀tì Pọ́líṣì"
-  ],
-  "PYG": [
-   "PYG",
-   "Gúáránì Párágúwè"
-  ],
-  "QAR": [
-   "QAR",
-   "Ráyò Kàtárì"
-  ],
-  "RON": [
-   "RON",
-   "Léhù Ròméníà"
-  ],
-  "RSD": [
-   "RSD",
-   "Dínárì Sàbíà"
-  ],
-  "RUB": [
-   "₽",
-   "Owó ruble ti ilẹ̀ Rọ́ṣíà"
-  ],
-  "RWF": [
-   "RWF",
-   "Faransi Ruwanda"
-  ],
-  "SAR": [
-   "SAR",
-   "Riya ti Orílẹ́ède Saudi"
-  ],
-  "SBD": [
-   "SBD",
-   "Dọ́là Erékùsù Sọ́lómọ́nì"
-  ],
-  "SCR": [
-   "SCR",
-   "Rúpì Sayiselesi"
-  ],
-  "SDG": [
-   "SDG",
-   "Pọ́n-ùn Sùdáànì"
-  ],
-  "SDP": [
-   "SDP",
-   "Pọọun ti Orílẹ́ède Sudani"
-  ],
-  "SEK": [
-   "SEK",
-   "Kòrónà Súwídìn"
-  ],
-  "SGD": [
-   "SGD",
-   "Dọ́là Síngápọ̀"
-  ],
-  "SHP": [
-   "SHP",
-   "Pọ́n-un Elena"
-  ],
-  "SLE": [
-   "SLE",
-   "Líónì Sira Líonì"
-  ],
-  "SLL": [
-   "SLL",
-   "Líónì Sira Líonì (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Ṣílè Somali"
-  ],
-  "SRD": [
-   "SRD",
-   "Dọ́là Súrínámì"
-  ],
-  "SSP": [
-   "SSP",
-   "Pọ́n-un Gúúsù Sùdáànì"
-  ],
-  "STD": [
-   "STD",
-   "Dobira ti Orílẹ́ède Sao tome Ati Pirisipe (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dọbíra Sao tome àti Pirisipi"
-  ],
-  "SYP": [
-   "SYP",
-   "Pọ́n-ùn Sírìà"
-  ],
-  "SZL": [
-   "SZL",
-   "Lilangeni Suwasi"
-  ],
-  "THB": [
-   "THB",
-   "Báàtì Tháì"
-  ],
-  "TJS": [
-   "TJS",
-   "Sómónì Tajikístàànì"
-  ],
-  "TMT": [
-   "TMT",
-   "Mánààtì Tọkimẹnístàànì"
-  ],
-  "TND": [
-   "TND",
-   "Dínà Tuniṣíà"
-  ],
-  "TOP": [
-   "TOP",
-   "Pàángà Tóńgà"
-  ],
-  "TRY": [
-   "TRY",
-   "Lírà Tọ́kì"
-  ],
-  "TTD": [
-   "TTD",
-   "Dọ́là Trinidad & Tobago"
-  ],
-  "TWD": [
-   "NT$",
-   "Dọ́là Tàìwánì Tuntun"
-  ],
-  "TZS": [
-   "TZS",
-   "Sile Tansania"
-  ],
-  "UAH": [
-   "UAH",
-   "Ọrifiníyà Yukiréníà"
-  ],
-  "UGX": [
-   "UGX",
-   "Ṣile Uganda"
-  ],
-  "USD": [
-   "$",
-   "Dọ́là"
-  ],
-  "UYU": [
-   "UYU",
-   "Pẹ́sò Úrúgúwè"
-  ],
-  "UZS": [
-   "UZS",
-   "Sómú Usibẹkísítàànì"
-  ],
-  "VES": [
-   "VES",
-   "Bọ̀lífà Fẹnẹsuẹ́là"
-  ],
-  "VND": [
-   "₫",
-   "Dáhùn Vietnamese"
-  ],
-  "VUV": [
-   "VUV",
-   "Fátù Vanuatu"
-  ],
-  "WST": [
-   "WST",
-   "Tálà Sàmóà"
-  ],
-  "XAF": [
-   "FCFA",
-   "Firanki àárín Afíríkà"
-  ],
-  "XCD": [
-   "EC$",
-   "Dọ́là Ilà Oòrùn Karíbíà"
-  ],
-  "XCG": [
-   "Cg.",
-   "Owó ìlú Kùrásọ̀ àti Saint Mátìnì"
-  ],
-  "XOF": [
-   "F CFA",
-   "Faransì ìwọ̀-oorùn Afíríkà"
-  ],
-  "XPF": [
-   "CFPF",
-   "Fírànkì CFP"
-  ],
-  "YER": [
-   "YER",
-   "Ráyò Yẹ́mẹ̀nì"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rándì Gúúsù Afíríkà"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Kawaṣa ti Orílẹ́ède Saabia (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kàwasà Sámbíà"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Dọla ti Orílẹ́ède Siibabuwe"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Owó ìlú Sìnbábúwè"
-  ]
+  "1": "Diami ti Awon Orílẹ́ède Arabu",
+  "3": "Afugánì Afuganísítàànì",
+  "5": "Lẹ́ẹ̀kì Àlìbáníà",
+  "6": "Dírààmù Àmẹ́níà",
+  "7": "Gílídà Netherlands Antillean",
+  "8": "kíwánsà Angola",
+  "16": "Pẹ́sò Agẹntínà",
+  "18": "Dọla ti Orílẹ́ède Ástràlìá",
+  "19": "Fuloríìnì Àrúbà",
+  "21": "Mánààtì Àsàbáíjáì",
+  "23": "Àmi Yíyípadà Bosnia-Herzegovina",
+  "25": "Dọ́là Bábádọ̀ọ̀sì",
+  "26": "Tákà Báńgíládẹ̀ẹ̀ṣì",
+  "32": "Owó Lẹ́fì Bọ̀lìgéríà",
+  "34": "Dina ti Orílẹ́ède Báránì",
+  "35": "Faransi Bùùrúndì",
+  "36": "Dọ́là Bẹ̀múdà",
+  "37": "Dọ́là Bùrùnéì",
+  "38": "Bọlifiánò Bọ̀lífíà",
+  "45": "Owó ti Orílẹ̀-èdè Brazil",
+  "49": "Dọ́là Bàhámà",
+  "50": "Ìngọ́tírọ̀mù Bútàànì",
+  "52": "Pula Bọ̀tìsúwánà",
+  "54": "Rọ́bù Bẹ̀lárùùsì",
+  "56": "Dọ́là Bẹ̀lísè",
+  "57": "Dọ́là Kánádà",
+  "58": "Firanki Kongo",
+  "60": "Faransí Síwíìsì",
+  "64": "Pẹ́sò Ṣílè",
+  "65": "Yúànì Sháínà",
+  "66": "Reminibi ti Orílẹ́ède ṣáínà",
+  "67": "Pẹ́sò Kòlóḿbíà",
+  "69": "Kólọ́ọ̀nì Kosita Ríkà",
+  "72": "Pẹ́sò Yíyípadà Kúbà",
+  "73": "Pẹ́sò Kúbà",
+  "74": "Èsìkúdò Kapú Faadì",
+  "76": "Koruna Ṣẹ́ẹ̀kì",
+  "79": "Faransi Dibouti",
+  "80": "Kírónì Dáníṣì",
+  "81": "Pẹ́sò Dòníníkà",
+  "82": "Dina ti Orílẹ́ède Àlùgèríánì",
+  "86": "pọọn ti Orílẹ́ède Egipiti",
+  "87": "Nakifasì Eritira",
+  "91": "Báà Etópíà",
+  "92": "owó Yúrò",
+  "94": "Dọ́là Fíjì",
+  "95": "Pọ́n-ùn Erékùsù Falkland",
+  "97": "Pọ́n-ùn ti Orilẹ̀-èdè Gẹ̀ẹ́sì",
+  "99": "Lárì Jọ́jíà",
+  "100": "ṣidi ti Orílẹ́ède Gana",
+  "101": "sídì Gana",
+  "102": "Pọ́n-ùn Gibúrátà",
+  "103": "Dalasi Gamibia",
+  "104": "Fírànkì Gínì",
+  "105": "Faransi ti Orílẹ́ède Gini",
+  "108": "Kúẹ́tísààlì Guatimílà",
+  "111": "Dọ́là Gùyánà",
+  "112": "Dọ́là Hong Kong",
+  "113": "Lẹmipírà Ọ́ńdúrà",
+  "115": "Kúnà Kúróṣíà",
+  "116": "Gọ́dì Àítì",
+  "117": "Fọ́ríǹtì Họ̀ngérí",
+  "118": "Rúpìyá Indonésíà",
+  "122": "Ṣékélì Tuntun Ísírẹ̀ẹ̀lì",
+  "123": "Rupi ti Orílẹ́ède Indina",
+  "124": "Dínárì Ìráákì",
+  "125": "Rial Iranian",
+  "127": "Kòrónà Icelandic",
+  "129": "Dọ́là Jàmáíkà",
+  "130": "Dínárì Jọ́dàànì",
+  "131": "Yeni ti Orílẹ́ède Japani",
+  "132": "Ṣiili Kenya",
+  "133": "Sómú Kirijísítàànì",
+  "134": "Ráyò Kàm̀bọ́díà",
+  "135": "Faransi Komori",
+  "136": "Wọ́ọ̀nù Àríwá Kòríà",
+  "139": "Wọ́ọ̀nù Gúúsù Kòríà",
+  "140": "Dínárì Kuwaiti",
+  "141": "Dọ́là Erékùsù Cayman",
+  "142": "Tẹngé Kasakísítàànì",
+  "143": "Kíììpù Làótì",
+  "144": "Pọ́n-ùn Lebanese",
+  "145": "Rúpìì Siri Láńkà",
+  "146": "Dọla Liberia",
+  "147": "Loti ti Orílẹ́ède Lesoto",
+  "155": "Dínà Líbíyà",
+  "156": "Dírámì Morokò",
+  "160": "Owó Léhù Moldovan",
+  "161": "Faransi Malagasi",
+  "163": "Dẹ́nà Masidóníà",
+  "166": "Kíyàtì Myanmar",
+  "167": "Túgúrììkì Mòǹgólíà",
+  "168": "Pàtákà Màkáò",
+  "169": "Ouguiya ti Orílẹ́ède Maritania (1973–2017)",
+  "170": "Ouguiya ti Orílẹ́ède Maritania",
+  "173": "Rupi Maritusi",
+  "175": "Rúfìyá Mọ̀lìdífà",
+  "176": "Kásà Màláwì",
+  "177": "Pẹ́sò Mẹ́síkò",
+  "180": "Ríngìtì Màléṣíà",
+  "182": "Metika ti Orílẹ́ède Mosamibiki",
+  "183": "Mẹ́tíkààlì Mòsáḿbíìkì",
+  "184": "Dọla Namibíà",
+  "185": "Náírà Nàìjíríà",
+  "187": "Kọ̀dóbà Naikarágúà",
+  "189": "kórónì Nọ́wè",
+  "190": "Rúpìì Nẹ̵́pààlì",
+  "191": "Dọ́là New Zealand",
+  "192": "Ráyò Omani",
+  "193": "Bálíbóà Pànámà",
+  "195": "Sólì Pèrúù",
+  "197": "Kínà Papua Guinea Tuntun",
+  "198": "Písò Fílípìnì",
+  "199": "Rúpìì Pakisitánì",
+  "200": "Sílọ̀tì Pọ́líṣì",
+  "203": "Gúáránì Párágúwè",
+  "204": "Ráyò Kàtárì",
+  "207": "Léhù Ròméníà",
+  "208": "Dínárì Sàbíà",
+  "209": "Owó ruble ti ilẹ̀ Rọ́ṣíà",
+  "211": "Faransi Ruwanda",
+  "212": "Riya ti Orílẹ́ède Saudi",
+  "213": "Dọ́là Erékùsù Sọ́lómọ́nì",
+  "214": "Rúpì Sayiselesi",
+  "216": "Pọ́n-ùn Sùdáànì",
+  "217": "Pọọun ti Orílẹ́ède Sudani",
+  "218": "Kòrónà Súwídìn",
+  "219": "Dọ́là Síngápọ̀",
+  "220": "Pọ́n-un Elena",
+  "223": "Líónì Sira Líonì",
+  "224": "Líónì Sira Líonì (1964—2022)",
+  "225": "Ṣílè Somali",
+  "226": "Dọ́là Súrínámì",
+  "228": "Pọ́n-un Gúúsù Sùdáànì",
+  "229": "Dobira ti Orílẹ́ède Sao tome Ati Pirisipe (1977–2017)",
+  "230": "Dọbíra Sao tome àti Pirisipi",
+  "233": "Pọ́n-ùn Sírìà",
+  "234": "Lilangeni Suwasi",
+  "235": "Báàtì Tháì",
+  "237": "Sómónì Tajikístàànì",
+  "239": "Mánààtì Tọkimẹnístàànì",
+  "240": "Dínà Tuniṣíà",
+  "241": "Pàángà Tóńgà",
+  "244": "Lírà Tọ́kì",
+  "245": "Dọ́là Trinidad & Tobago",
+  "246": "Dọ́là Tàìwánì Tuntun",
+  "247": "Sile Tansania",
+  "248": "Ọrifiníyà Yukiréníà",
+  "251": "Ṣile Uganda",
+  "252": "Dọ́là",
+  "257": "Pẹ́sò Úrúgúwè",
+  "259": "Sómú Usibẹkísítàànì",
+  "263": "Bọ̀lífà Fẹnẹsuẹ́là",
+  "264": "Dáhùn Vietnamese",
+  "266": "Fátù Vanuatu",
+  "267": "Tálà Sàmóà",
+  "268": "Firanki àárín Afíríkà",
+  "269": "Dọ́là Ilà Oòrùn Karíbíà",
+  "270": "Owó ìlú Kùrásọ̀ àti Saint Mátìnì",
+  "274": "Faransì ìwọ̀-oorùn Afíríkà",
+  "275": "Fírànkì CFP",
+  "278": "Ráyò Yẹ́mẹ̀nì",
+  "284": "Rándì Gúúsù Afíríkà",
+  "285": "Kawaṣa ti Orílẹ́ède Saabia (1968–2012)",
+  "286": "Kàwasà Sámbíà",
+  "289": "Dọla ti Orílẹ́ède Siibabuwe",
+  "290": "Owó ìlú Sìnbábúwè"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "₦",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "₽",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": "",
+  "290": ""
  }
 }

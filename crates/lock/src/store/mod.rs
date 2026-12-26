@@ -8,6 +8,8 @@ mod connection_registry;
 #[cfg(any(feature = "pdo", feature = "doctrine-dbal"))]
 pub mod database_table_trait;
 #[cfg(feature = "doctrine-dbal")]
+pub mod doctrine_dbal_mysql_store;
+#[cfg(feature = "doctrine-dbal")]
 pub mod doctrine_dbal_postgre_sql_store;
 #[cfg(feature = "doctrine-dbal")]
 pub mod doctrine_dbal_store;
@@ -18,6 +20,8 @@ pub mod in_memory_store;
 pub mod memcached_store;
 #[cfg(feature = "mongodb")]
 pub mod mongo_db_store;
+#[cfg(feature = "pdo")]
+pub mod mysql_store;
 pub mod null_store;
 #[cfg(feature = "pdo")]
 pub mod pdo_store;
@@ -32,6 +36,8 @@ pub mod zookeeper_store;
 
 pub use combined_store::CombinedStore;
 #[cfg(feature = "doctrine-dbal")]
+pub use doctrine_dbal_mysql_store::DoctrineDbalMysqlStore;
+#[cfg(feature = "doctrine-dbal")]
 pub use doctrine_dbal_postgre_sql_store::DoctrineDbalPostgreSqlStore;
 #[cfg(feature = "doctrine-dbal")]
 pub use doctrine_dbal_store::DoctrineDbalStore;
@@ -41,6 +47,8 @@ pub use in_memory_store::InMemoryStore;
 pub use memcached_store::MemcachedStore;
 #[cfg(feature = "mongodb")]
 pub use mongo_db_store::MongoDbStore;
+#[cfg(feature = "pdo")]
+pub use mysql_store::MysqlStore;
 pub use null_store::NullStore;
 #[cfg(feature = "pdo")]
 pub use pdo_store::PdoStore;

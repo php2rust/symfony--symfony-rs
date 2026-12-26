@@ -1,8 +1,7 @@
 //! The generators of new UIDs and the state PHP keeps in static
-//! properties between calls: `uuid_create(UUID_TYPE_TIME)` of
-//! symfony/polyfill-uuid (`uuid_generate_time()`), `UuidV1::generate()`,
+//! properties between calls: `UuidV1::generate()`,
 //! `UuidV4::__construct()`, `UuidV6::generate()`, `UuidV7::generate()`
-//! and `Ulid::generate()`.
+//! and `Ulid::generate()`, and their `createBoundaries()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -17,63 +16,11 @@ use crate::abstract_uid::{base_convert, bin2hex, substr, to_crockford, zero_pad}
 use crate::binary_util::{self, TIME_OFFSET_INT};
 use crate::exception::{Error, Result};
 use crate::random;
-use crate::uuid::{NIL, Uuid};
+use crate::uuid::Uuid;
 
 // PHP keeps this state in static properties, one copy per PHP process;
 // here each thread is such a process, so that tests that run at the same
 // time do not share their sequences.
-
-/// The statics of `uuid_generate_time()`.
-#[derive(Default)]
-struct TimeState {
-    last_time: Option<i64>,
-    clock_seq: u32,
-    node: Option<String>,
-}
-
-thread_local! {
-    static TIME: RefCell<TimeState> = const { RefCell::new(TimeState {
-    last_time: None,
-    clock_seq: 0,
-    node: None,
-}) };
-}
-
-/// `uuid_create(UUID_TYPE_TIME)` of symfony/polyfill-uuid (no `APCu`).
-pub fn uuid_create_time() -> String {
-    let (seconds, micros) = random::microtime();
-    // substr($time, 11).substr($time, 2, 7): seconds and 7 digits
-    let time = seconds * 10_000_000 + i64::from(micros) * 10 + TIME_OFFSET_INT;
-    let hex = format!("{time:016x}");
-
-    let mut state = TIME.take();
-    if state.last_time == Some(time) {
-        state.clock_seq = (state.clock_seq + 1) & 0x3fff;
-    } else {
-        state.last_time = Some(time);
-        state.clock_seq = random::int(0, 0x3fff);
-    }
-    let node = state
-        .node
-        .get_or_insert_with(|| {
-            format!(
-                "{:06x}{:06x}",
-                random::int(0, 0xff_ffff) | 0x01_0000,
-                random::int(0, 0xff_ffff)
-            )
-        })
-        .clone();
-
-    let uuid = format!(
-        "{}-{}-1{}-{:04x}-{node}",
-        &hex[hex.len() - 8..],
-        &hex[hex.len() - 12..hex.len() - 8],
-        &hex[hex.len() - 15..hex.len() - 12],
-        state.clock_seq | 0x8000
-    );
-    TIME.set(state);
-    uuid
-}
 
 /// `UuidV4::__construct()` without an argument.
 pub fn v4() -> String {
@@ -92,9 +39,58 @@ pub fn v4() -> String {
     String::from_utf8_lossy(&uuid).into_owned()
 }
 
+/// The statics of `UuidV1`.
+struct V1State {
+    /// `$pid`: the process that drew the clock sequences and the node.
+    pid: Option<u32>,
+    /// `$time`: the timestamp of the last UUID.
+    time: i64,
+    /// `$clock`: the clock at the last UUID, in ticks of 100 ns.
+    clock: i64,
+    /// `$seq`, of UUIDs for the current time.
+    seq: u32,
+    /// `$clockSeq`, of UUIDs for a given time.
+    clock_seq: u32,
+    node: String,
+}
+
 thread_local! {
-    /// `UuidV1::$clockSeq`.
-    static CLOCK_SEQ: RefCell<Option<String>> = const { RefCell::new(None) };
+    static V1: RefCell<V1State> = const { RefCell::new(V1State {
+    pid: None,
+    time: 0,
+    clock: 0,
+    seq: 0,
+    clock_seq: 0,
+    node: String::new(),
+}) };
+}
+
+impl V1State {
+    /// Each process draws its own clock sequences and node, forks included,
+    /// so that they never collide. The multicast bit of the node tells that
+    /// it is not a MAC address.
+    fn draw(&mut self, pid: u32) {
+        let seq = || random::int(0, 0x3fff) | 0x8000;
+        self.pid = Some(pid);
+        self.seq = seq();
+        self.clock_seq = loop {
+            let candidate = seq();
+            if candidate != self.seq {
+                break candidate;
+            }
+        };
+        self.node = format!(
+            "{:06x}{:06x}",
+            random::int(0, 0xff_ffff) | 0x01_0000,
+            random::int(0, 0xff_ffff)
+        );
+    }
+}
+
+/// The current time in ticks of 100 ns since 1582-10-15.
+pub fn current_tick() -> i64 {
+    let (seconds, micros) = random::microtime();
+    seconds * 10_000_000 + i64::from(micros) * 10 + TIME_OFFSET_INT
 }
 
 /// `UuidV1::generate($time, $node)`.
@@ -105,50 +101,41 @@ thread_local! {
 pub fn v1(time: Option<&DateTimeImmutable>, node: Option<&Uuid>) -> Result<String> {
     use crate::abstract_uid::AbstractUid as _;
 
-    let mut uuid = if time.is_none() || node.is_none() {
-        uuid_create_time()
-    } else {
-        NIL.to_owned()
-    };
+    let tick = time.is_none().then(current_tick);
 
-    if let Some(time) = time {
-        let seq = if let Some(node) = node {
-            substr(node.uid(), 19, 4).to_owned()
-        } else {
-            match CLOCK_SEQ.with_borrow(Clone::clone) {
-                Some(seq) if !seq.is_empty() => seq,
-                _ => {
-                    let seq = substr(&uuid, 19, 4).to_owned();
-                    let new = loop {
-                        let candidate = format!("{:04x}", random::int(0, 0x3fff) | 0x8000);
-                        if candidate != seq {
-                            break candidate;
-                        }
-                    };
-                    CLOCK_SEQ.set(Some(new.clone()));
-                    new
-                }
+    V1.with_borrow_mut(|state| {
+        // Forking takes much longer than 10 µs, so the process id is checked
+        // only when the clock moved further than that since the last call.
+        if tick.is_none_or(|tick| (tick - state.clock).abs() > 100) {
+            let pid = std::process::id();
+            if state.pid != Some(pid) {
+                state.draw(pid);
             }
+        }
+
+        let (time, seq) = if let Some(time) = time {
+            let seq = node.map_or_else(
+                || format!("{:04x}", state.clock_seq),
+                |node| substr(node.uid(), 19, 4).to_owned(),
+            );
+            (binary_util::date_time_to_hex(time)?, seq)
+        } else {
+            // The timestamp moves 100 ns past the previous one when the clock
+            // did not move, or when it went backwards
+            let tick = tick.unwrap_or_default();
+            state.clock = tick;
+            state.time = tick.max(state.time + 1);
+            (format!("{:016x}", state.time), format!("{:04x}", state.seq))
         };
-        let time = binary_util::date_time_to_hex(time)?;
-        uuid = format!(
-            "{}-{}-1{}-{seq}{}",
+        let node = node.map_or(state.node.as_str(), |node| &node.uid()[24..]);
+
+        Ok(format!(
+            "{}-{}-1{}-{seq}-{node}",
             &time[8..],
             substr(&time, 4, 4),
             substr(&time, 1, 3),
-            &uuid[23..]
-        );
-    }
-
-    if let Some(node) = node {
-        uuid = format!("{}{}", &uuid[..24], &node.uid()[24..]);
-    }
-    Ok(uuid)
-}
-
-thread_local! {
-    /// `UuidV6::$node`.
-    static V6_NODE: RefCell<Option<String>> = const { RefCell::new(None) };
+        ))
+    })
 }
 
 /// `UuidV6::generate($time, $node)`.
@@ -158,33 +145,85 @@ thread_local! {
 /// `InvalidArgumentException` for a date before 1582-10-15.
 pub fn v6(time: Option<&DateTimeImmutable>, node: Option<&Uuid>) -> Result<String> {
     let v1 = v1(time, node)?;
-    let uuid = format!(
+    Ok(format!(
         "{}{}{}-{}-6{}{}",
         substr(&v1, 15, 3),
         substr(&v1, 9, 4),
         substr(&v1, 0, 1),
         substr(&v1, 1, 4),
         substr(&v1, 5, 3),
-        substr(&v1, 18, 6)
-    );
-    if node.is_some() {
-        return Ok(format!("{uuid}{}", &v1[24..]));
-    }
+        &v1[18..]
+    ))
+}
 
-    let mut v6_node = V6_NODE.take();
-    let suffix = v6_node.get_or_insert_with(|| {
-        let seed = [random::int(0, 0xff_ffff), random::int(0, 0xff_ffff)];
-        let part = |hex: &str| u32::from_str_radix(hex, 16).unwrap_or(0);
-        let node = [part(substr(&v1, 24, 6)), part(&v1[30..])];
-        format!(
-            "{:06x}{:06x}",
-            (seed[0] ^ node[0]) | 0x01_0000,
-            seed[1] ^ node[1]
-        )
-    });
-    let uuid = format!("{uuid}{suffix}");
-    V6_NODE.set(v6_node);
-    Ok(uuid)
+/// The lowest and highest `UUIDv6` of a time (now for `None`), for
+/// `UuidV6::createBoundaries()`.
+///
+/// # Errors
+///
+/// `InvalidArgumentException` for a date before 1582-10-15.
+pub fn v6_boundaries(time: Option<&DateTimeImmutable>) -> Result<[String; 2]> {
+    let time = match time {
+        Some(time) => binary_util::date_time_to_hex(time)?,
+        None => format!("{:016x}", current_tick()),
+    };
+    let time = format!(
+        "{}-{}-6{}",
+        substr(&time, 1, 8),
+        substr(&time, 9, 4),
+        substr(&time, 13, 3)
+    );
+    Ok([
+        format!("{time}-8000-000000000000"),
+        format!("{time}-bfff-ffffffffffff"),
+    ])
+}
+
+/// The milliseconds since 1970 of a date, or of now.
+fn milliseconds(at: Option<&DateTimeImmutable>) -> Result<i64> {
+    let Some(at) = at else {
+        let (seconds, micros) = random::microtime();
+        return Ok(seconds * 1000 + i64::from(micros / 1000));
+    };
+    at.format("Uv")
+        .parse::<i64>()
+        .ok()
+        .filter(|&t| t >= 0)
+        .ok_or_else(|| Error::invalid_argument("The timestamp must be positive.", None))
+}
+
+/// The lowest and highest `UUIDv7` of a millisecond (now for `None`), for
+/// `UuidV7::createBoundaries()`.
+///
+/// # Errors
+///
+/// `InvalidArgumentException` for a date before 1970.
+pub fn v7_boundaries(time: Option<&DateTimeImmutable>) -> Result<[String; 2]> {
+    let time = format!("{:012x}", milliseconds(time)?);
+    let time = format!("{}-{}", &time[..8], &time[8..]);
+    Ok([
+        format!("{time}-7000-8000-000000000000"),
+        format!("{time}-7fff-bfff-ffffffffffff"),
+    ])
+}
+
+/// The lowest and highest ULID of a millisecond (now for `None`), for
+/// `Ulid::createBoundaries()`.
+///
+/// # Errors
+///
+/// `InvalidArgumentException` for a date before 1970.
+pub fn ulid_boundaries(time: Option<&DateTimeImmutable>) -> Result<[String; 2]> {
+    let time = timestamp_to_base32(milliseconds(time)?);
+    Ok([
+        format!("{time}0000000000000000"),
+        format!("{time}ZZZZZZZZZZZZZZZZ"),
+    ])
+}
+
+/// `Ulid::timestampToBase32($time)`.
+fn timestamp_to_base32(time: i64) -> String {
+    to_crockford(&zero_pad(&base_convert(&time.to_string(), 10, 32), 10))
 }
 
 /// The statics of `UuidV7`.
@@ -374,19 +413,7 @@ impl UlidState {
 /// `InvalidArgumentException` for a date before 1970, or one whose
 /// milliseconds do not fit in 48 bits.
 pub fn ulid(at: Option<&DateTimeImmutable>) -> Result<String> {
-    let time = match at {
-        None => {
-            let (seconds, micros) = random::microtime();
-            seconds * 1000 + i64::from(micros / 1000)
-        }
-        Some(at) => at
-            .format("Uv")
-            .parse::<i64>()
-            .ok()
-            .filter(|&t| t >= 0)
-            .ok_or_else(|| Error::invalid_argument("The timestamp must be positive.", None))?,
-    };
-
+    let time = milliseconds(at)?;
     ULID.with_borrow_mut(|state| ulid_next(state, time, at.is_some()))
 }
 
@@ -409,14 +436,14 @@ fn ulid_next(state: &mut UlidState, time: i64, dated: bool) -> Result<String> {
     let time = state.time.unwrap_or(time);
 
     let part = |n: u32| zero_pad(&base_convert(&n.to_string(), 10, 32), 4);
-    let ulid = to_crockford(&format!(
-        "{}{}{}{}{}",
-        zero_pad(&base_convert(&time.to_string(), 10, 32), 10),
-        part(state.rand[0]),
-        part(state.rand[1]),
-        part(state.rand[2]),
-        part(state.rand[3])
-    ));
+    let ulid = timestamp_to_base32(time)
+        + &to_crockford(&format!(
+            "{}{}{}{}",
+            part(state.rand[0]),
+            part(state.rand[1]),
+            part(state.rand[2]),
+            part(state.rand[3])
+        ));
     Ok(ulid)
 }
 

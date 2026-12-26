@@ -1,7 +1,7 @@
 # symfony-webhook
 
-Port of [symfony/webhook](https://github.com/symfony/webhook) v8.1.15
-(`4dac5fb3`): receive webhooks (`Client\RequestParser`,
+Port of [symfony/webhook](https://github.com/symfony/webhook) v8.2.2
+(`172eedc0`): receive webhooks (`Client\RequestParser`,
 `Controller\WebhookController`) and send them (`Server\Transport`, the
 request configurators, `Messenger\SendWebhookHandler`).
 
@@ -9,6 +9,14 @@ request configurators, `Messenger\SendWebhookHandler`).
   `Option<Parsed>`.
 - `AbstractRequestParser` is a trait: a type that implements it is a
   `RequestParserInterface`.
+- `SignatureFormat` tells the signature scheme that a sender emits and a
+  receiver requires: Symfony's own, the one of the Standard Webhooks
+  specification, or both. The optional constructor arguments are `with_*()`
+  methods (`with_format()`, `with_clock()`, `with_timestamp_tolerance()`).
+- `Test\RequestFactory` is `test::RequestFactory`, and
+  `Server\TraceableTransport` records the webhooks sent through a transport.
+- `WebhookBundle` and its compiler pass are not ported yet; FrameworkBundle
+  registers the services.
 - `RejectWebhookException` is an `Exception` of class `RejectWebhook` with
   a status code; its `instanceof` answers include http-kernel's
   `HttpException` and `HttpExceptionInterface`.

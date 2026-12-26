@@ -262,13 +262,23 @@ impl RedisCluster {
         }
     }
 
+    /// `resetLazyObject()` of a `RedisClusterProxy`: drops the connections,
+    /// so that the proxy connects again when used next. A `\RedisCluster`
+    /// that is not such a proxy stays connected.
+    pub fn reset_lazy_object(&self) {
+        if self.proxy && lock(&self.nodes).take().is_some() {
+            *lock(&self.options) = Options::default();
+            *lock(&self.last_error) = None;
+        }
+    }
+
     /// The masters, the initializer of a lazy proxy run once.
     fn nodes(&self) -> Result<Arc<Nodes>, Throwable> {
         let mut nodes = lock(&self.nodes);
         if let Some(nodes) = nodes.as_ref() {
             return Ok(Arc::clone(nodes));
         }
-        let mut initializer = lock(&self.initializer);
+        let initializer = lock(&self.initializer);
         let Some(init) = initializer.as_ref() else {
             return Err(redis_cluster_exception(
                 "Couldn't map cluster keyspace using any provided seed",
@@ -276,7 +286,6 @@ impl RedisCluster {
         };
         let cluster = init()?;
         let connected = cluster.nodes()?;
-        *initializer = None;
         let options = lock(&self.options).clone();
         apply_options(&connected, &options);
         *nodes = Some(Arc::clone(&connected));

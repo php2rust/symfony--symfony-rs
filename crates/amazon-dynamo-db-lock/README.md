@@ -1,9 +1,9 @@
 # symfony-amazon-dynamo-db-lock
 
 Port of [symfony/amazon-dynamo-db-lock](https://github.com/symfony/dynamo-db-lock)
-v8.1.11 (`47f58ecd`): the Amazon DynamoDB store of symfony/lock. The split
-repository is `symfony/dynamo-db-lock`; its v8.1.11 tree is the same as
-`src/Symfony/Component/Lock/Bridge/DynamoDb` of the monorepo at v8.1.15.
+v8.2.0 (`d5b291c4`): the Amazon DynamoDB store of symfony/lock. The split
+repository is `symfony/dynamo-db-lock`; its v8.2.0 tree is the same as
+`src/Symfony/Component/Lock/Bridge/DynamoDb` of the monorepo at v8.2.2.
 
 The DynamoDB client is the Rust port of async-aws/dynamo-db
 ([php2rust/async-aws--aws-rs](https://github.com/php2rust/async-aws--aws-rs)).

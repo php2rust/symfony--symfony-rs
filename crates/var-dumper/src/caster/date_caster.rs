@@ -86,7 +86,7 @@ fn add(date: &DateTimeImmutable, interval: &PeriodInterval) -> Result<DateTimeIm
     .map_err(|e| thrown(&e))
 }
 
-/// `new \DateTimeImmutable('@0', new \DateTimeZone('UTC'))`.
+/// `\DateTimeImmutable::createFromTimestamp(0)`.
 fn epoch() -> Result<DateTimeImmutable, Thrown> {
     DateTimeImmutable::new("@0", Some(&DateTimeZone::utc())).map_err(|e| thrown(&e))
 }
@@ -279,9 +279,10 @@ pub fn cast_time_zone(
     })
 }
 
-/// `(float) $date->format('U.u')`.
-fn seconds(date: &DateTimeImmutable) -> f64 {
-    date.format("U.u").parse().unwrap_or(0.0)
+/// `toTimestamp()`.
+#[expect(clippy::cast_precision_loss, reason = "PHP adds the int to a float")]
+fn to_timestamp(date: &DateTimeImmutable) -> f64 {
+    date.get_timestamp() as f64 + f64::from(date.get_microsecond()) / 1e6
 }
 
 /// `castPeriod()`.
@@ -310,12 +311,14 @@ pub fn cast_period(
 
             let now = DateTimeImmutable::new("now", Some(&DateTimeZone::utc()))
                 .map_err(|e| thrown(&e))?;
-            let number_of_seconds = seconds(&add(&now, p.interval())?) - seconds(&now);
+            let number_of_seconds = to_timestamp(&add(&now, p.interval())?) - to_timestamp(&now);
 
             if 0.0 < number_of_seconds {
                 dates.push(format!(
                     "{} more",
-                    float_to_string(((seconds(end) - seconds(&d)) / number_of_seconds).ceil())
+                    float_to_string(
+                        ((to_timestamp(end) - to_timestamp(&d)) / number_of_seconds).ceil()
+                    )
                 ));
             }
 

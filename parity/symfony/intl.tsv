@@ -1,4 +1,4 @@
-# symfony/intl at 36bda08732b400e68e5aa156c7b1e8b95feba39d: upstream test	method	status	rust test
+# symfony/intl at 5e80f100e89892c34a0234efd6020ade6b89cad2: upstream test	method	status	rust test
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarNotSet	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarNotSet
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarSetFalse	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarSetFalse
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarSetTrue	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarSetTrue
@@ -73,6 +73,7 @@ Tests/CurrenciesTest.php	CurrenciesTest::testGetNumericCode	ported	crates/intl/t
 Tests/CurrenciesTest.php	CurrenciesTest::testGetNumericCodeFailsIfNoNumericEquivalent	ported	crates/intl/tests/currencies_test.rs::testGetNumericCodeFailsIfNoNumericEquivalent
 Tests/CurrenciesTest.php	CurrenciesTest::testGetRoundingIncrement	ported	crates/intl/tests/currencies_test.rs::testGetRoundingIncrement
 Tests/CurrenciesTest.php	CurrenciesTest::testGetSymbol	ported	crates/intl/tests/currencies_test.rs::testGetSymbol
+Tests/CurrenciesTest.php	CurrenciesTest::testGetSymbolAndNameOfLocalizedSymbols	ported	crates/intl/tests/currencies_test.rs::testGetSymbolAndNameOfLocalizedSymbols
 Tests/CurrenciesTest.php	CurrenciesTest::testInactiveCurrenciesOfFranceIn2025	ported	crates/intl/tests/currencies_test.rs::testInactiveCurrenciesOfFranceIn2025
 Tests/CurrenciesTest.php	CurrenciesTest::testIsValidInAnyCountryWithUnknownCurrencyThrowsException	ported	crates/intl/tests/currencies_test.rs::testIsValidInAnyCountryWithUnknownCurrencyThrowsException
 Tests/CurrenciesTest.php	CurrenciesTest::testIsValidInCountryWithUnknownCurrencyThrowsException	ported	crates/intl/tests/currencies_test.rs::testIsValidInCountryWithUnknownCurrencyThrowsException
@@ -83,6 +84,7 @@ Tests/CurrenciesTest.php	CurrenciesTest::testUssCurrencyIsExpiredAfterItsEndDate
 Tests/CurrenciesTest.php	CurrenciesTest::testUssCurrencyIsReportedAsInactiveAfterItsEndDate	ported	crates/intl/tests/currencies_test.rs::testUssCurrencyIsReportedAsInactiveAfterItsEndDate
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testDontFallbackIfEntryDoesNotExistAndFallbackDisabled	ported	crates/intl/tests/bundle_entry_reader_test.rs::testDontFallbackIfEntryDoesNotExistAndFallbackDisabled
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testDontFallbackIfLocaleDoesNotExistAndFallbackDisabled	ported	crates/intl/tests/bundle_entry_reader_test.rs::testDontFallbackIfLocaleDoesNotExistAndFallbackDisabled
+Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testDontFallbackToDefaultLocaleIfDisabled	ported	crates/intl/tests/bundle_entry_reader_test.rs::testDontFallbackToDefaultLocaleIfDisabled
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testDontFollowRootLocaleParents	ported	crates/intl/tests/bundle_entry_reader_test.rs::testDontFollowRootLocaleParents
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testDontMergeDataIfFallbackDisabled	ported	crates/intl/tests/bundle_entry_reader_test.rs::testDontMergeDataIfFallbackDisabled
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFailIfEntryFoundNeitherInParentNorChild	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFailIfEntryFoundNeitherInParentNorChild
@@ -90,6 +92,7 @@ Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFa
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFallbackIfLocaleDoesNotExist	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFallbackIfLocaleDoesNotExist
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFollowLocaleAliases	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFollowLocaleAliases
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFollowLocaleParents	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFollowLocaleParents
+Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFollowLocaleParentsIfDefaultFallbackDisabled	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFollowLocaleParentsIfDefaultFallbackDisabled
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testForwardCallToRead	ported	crates/intl/tests/bundle_entry_reader_test.rs::testForwardCallToRead
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testMergeDataWithFallbackData	ported	crates/intl/tests/bundle_entry_reader_test.rs::testMergeDataWithFallbackData
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testMergeExistingEntryWithExistingFallbackEntry	ported	crates/intl/tests/bundle_entry_reader_test.rs::testMergeExistingEntryWithExistingFallbackEntry
@@ -112,10 +115,12 @@ Tests/Data/Bundle/Reader/JsonBundleReaderTest.php	JsonBundleReaderTest::testRead
 Tests/Data/Bundle/Reader/JsonBundleReaderTest.php	JsonBundleReaderTest::testReadFailsIfNotAFile	ported	crates/intl/tests/json_bundle_reader_test.rs::testReadFailsIfNotAFile
 Tests/Data/Bundle/Reader/JsonBundleReaderTest.php	JsonBundleReaderTest::testReadReturnsArray	ported	crates/intl/tests/json_bundle_reader_test.rs::testReadReturnsArray
 Tests/Data/Bundle/Reader/JsonBundleReaderTest.php	JsonBundleReaderTest::testReaderDoesNotBreakOutOfGivenPath	ported	crates/intl/tests/json_bundle_reader_test.rs::testReaderDoesNotBreakOutOfGivenPath
+Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadCompressedFile	n/a: reads .php.gz bundles with GzipStreamWrapper; the port's data are JSON files without compression	
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadFailsIfNonExistingDirectory	ported	crates/intl/tests/php_bundle_reader_test.rs::testReadFailsIfNonExistingDirectory
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadFailsIfNonExistingLocale	ported	crates/intl/tests/php_bundle_reader_test.rs::testReadFailsIfNonExistingLocale
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadFailsIfNotAFile	ported	crates/intl/tests/php_bundle_reader_test.rs::testReadFailsIfNotAFile
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadReturnsArray	ported	crates/intl/tests/php_bundle_reader_test.rs::testReadReturnsArray
+Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadWhenBothPlainAndCompressedFilesExist	n/a: reads .php.gz bundles with GzipStreamWrapper; the port's data are JSON files without compression	
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReaderDoesNotBreakOutOfGivenPath	ported	crates/intl/tests/php_bundle_reader_test.rs::testReaderDoesNotBreakOutOfGivenPath
 Tests/Data/Bundle/Writer/JsonBundleWriterTest.php	JsonBundleWriterTest::testWrite	n/a: the bundle writers are for the data update only; not ported	
 Tests/Data/Bundle/Writer/JsonBundleWriterTest.php	JsonBundleWriterTest::testWriteResourceBundle	n/a: the bundle writers are for the data update only; not ported	
@@ -168,11 +173,21 @@ Tests/LocalesTest.php	LocalesTest::testGetAliases	ported	crates/intl/tests/local
 Tests/LocalesTest.php	LocalesTest::testGetLocales	ported	crates/intl/tests/locales_test.rs::testGetLocales
 Tests/LocalesTest.php	LocalesTest::testGetName	ported	crates/intl/tests/locales_test.rs::testGetName
 Tests/LocalesTest.php	LocalesTest::testGetNameDefaultLocale	ported	crates/intl/tests/locales_test.rs::testGetNameDefaultLocale
+Tests/LocalesTest.php	LocalesTest::testGetNameInDefaultLocaleWhenNotFullyTranslated	ported	crates/intl/tests/locales_test.rs::testGetNameInDefaultLocaleWhenNotFullyTranslated
+Tests/LocalesTest.php	LocalesTest::testGetNameUsesTheNamesOfParentLocales	ported	crates/intl/tests/locales_test.rs::testGetNameUsesTheNamesOfParentLocales
 Tests/LocalesTest.php	LocalesTest::testGetNameWithAliasLocale	ported	crates/intl/tests/locales_test.rs::testGetNameWithAliasLocale
 Tests/LocalesTest.php	LocalesTest::testGetNameWithInvalidLocale	ported	crates/intl/tests/locales_test.rs::testGetNameWithInvalidLocale
+Tests/LocalesTest.php	LocalesTest::testGetNameWithRegionThatIsNotACountry	ported	crates/intl/tests/locales_test.rs::testGetNameWithRegionThatIsNotACountry
+Tests/LocalesTest.php	LocalesTest::testGetNameWithScriptAndRegion	ported	crates/intl/tests/locales_test.rs::testGetNameWithScriptAndRegion
 Tests/LocalesTest.php	LocalesTest::testGetNames	ported	crates/intl/tests/locales_test.rs::testGetNames
 Tests/LocalesTest.php	LocalesTest::testGetNamesDefaultLocale	ported	crates/intl/tests/locales_test.rs::testGetNamesDefaultLocale
 Tests/LocalesTest.php	LocalesTest::testGetNamesSupportsAliases	ported	crates/intl/tests/locales_test.rs::testGetNamesSupportsAliases
+Tests/PruneScriptTest.php	PruneScriptTest::testPrune	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneFailsOnUnknownLocales	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneFailsWithoutLocales	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneKeepsCompressedFiles	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneKeepsRegionalVariantsAndTheirParents	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneResolvesAliases	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
 Tests/ScriptsTest.php	ScriptsTest::testExists	ported	crates/intl/tests/scripts_test.rs::testExists
 Tests/ScriptsTest.php	ScriptsTest::testGetName	ported	crates/intl/tests/scripts_test.rs::testGetName
 Tests/ScriptsTest.php	ScriptsTest::testGetNameDefaultLocale	ported	crates/intl/tests/scripts_test.rs::testGetNameDefaultLocale

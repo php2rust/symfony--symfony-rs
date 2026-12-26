@@ -17,6 +17,7 @@ pub struct RateLimit {
     retry_after: DateTimeImmutable,
     accepted: bool,
     limit: i64,
+    reset_at: Option<DateTimeImmutable>,
 }
 
 impl RateLimit {
@@ -31,7 +32,15 @@ impl RateLimit {
             retry_after,
             accepted,
             limit,
+            reset_at: None,
         }
+    }
+
+    /// The constructor's `$resetAt`.
+    #[must_use]
+    pub fn with_reset_at(mut self, reset_at: Option<DateTimeImmutable>) -> Self {
+        self.reset_at = reset_at;
+        self
     }
 
     pub fn is_accepted(&self) -> bool {
@@ -57,6 +66,12 @@ impl RateLimit {
 
     pub fn get_limit(&self) -> i64 {
         self.limit
+    }
+
+    /// `getResetAt()`: when the limiter is back to its full capacity, or
+    /// `None` if the policy has no such moment.
+    pub fn get_reset_at(&self) -> Option<&DateTimeImmutable> {
+        self.reset_at.as_ref()
     }
 
     /// `wait()`: sleeps until the retry-after time.

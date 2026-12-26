@@ -250,16 +250,13 @@ impl EmojiTransliterator {
     /// `transliterate($string, $start, $end)`; `$start` and `$end` count
     /// UTF-16 code units, as in ext-intl.
     ///
-    /// ICU 72 never returns when `$end` (and for some strings `$start`)
-    /// falls inside a surrogate pair; the port gives the
-    /// `Error converting value to UTF-8` error of the other such slices
-    /// there.
+    /// A slice that splits a surrogate pair is extended to the whole
+    /// character.
     ///
     /// # Errors
     ///
     /// The `\ValueError` of bad offsets; the ext-intl error of a string
-    /// that is not UTF-8, offsets past the end, or a slice that splits a
-    /// surrogate pair.
+    /// that is not UTF-8, or of offsets past the end.
     pub fn transliterate(
         &self,
         string: &[u8],
@@ -302,7 +299,9 @@ impl EmojiTransliterator {
     }
 
     /// The byte range of the UTF-16 range `$start..$end` of `string`, or
-    /// `None` when the range is empty.
+    /// `None` when the range is empty. A range that splits a surrogate pair
+    /// is extended to the whole characters it splits (ICU can loop forever
+    /// on it).
     fn slice(
         string: Option<&str>,
         start: i64,
@@ -337,10 +336,9 @@ impl EmojiTransliterator {
         if start == end {
             return Ok(None);
         }
-        match (offsets[start], offsets[end]) {
-            (Some(from), Some(to)) => Ok(Some((from, to))),
-            _ => Err(IntlError::invalid_char("Error converting value to UTF-8")),
-        }
+        let from = offsets[start].or_else(|| offsets[start - 1]);
+        let to = offsets[end].or_else(|| offsets[end + 1]);
+        Ok(from.zip(to))
     }
 
     /// The quick check, then `strtr($string, $this->map)`.

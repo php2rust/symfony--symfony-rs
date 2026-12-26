@@ -1,4 +1,4 @@
-# symfony/stopwatch at 68b2fb16c40f6f4b103966aaa7c5c52c033a4620: upstream test	method	status	rust test
+# symfony/stopwatch at b9fd34eddfe49284ff011f1d1b8a64e2fc50fe3e: upstream test	method	status	rust test
 Tests/StopwatchEventTest.php	StopwatchEventTest::testDuration	ported	crates/stopwatch/tests/stopwatch_event.rs::testDuration
 Tests/StopwatchEventTest.php	StopwatchEventTest::testDurationBeforeStop	ported	crates/stopwatch/tests/stopwatch_event.rs::testDurationBeforeStop
 Tests/StopwatchEventTest.php	StopwatchEventTest::testDurationWithMultipleStarts	ported	crates/stopwatch/tests/stopwatch_event.rs::testDurationWithMultipleStarts

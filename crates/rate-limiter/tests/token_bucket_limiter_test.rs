@@ -11,7 +11,7 @@ use symfony_rate_limiter::policy::token_bucket::TokenBucket;
 use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::storage::storage_interface::StorageInterface;
-use symfony_rate_limiter::{LimiterInterface, php};
+use symfony_rate_limiter::{LimiterInterface, RateLimit, php};
 
 use crate::support::{
     DummyWindow, assert_delta, assert_error, interval, shared, storage, time_sensitive,
@@ -220,6 +220,71 @@ fn testConsume() {
     assert!(retry_after >= php::microtime() + 1.0);
     assert!(retry_after < php::microtime() + 2.0);
     assert_eq!(10, rate_limit.get_limit());
+}
+
+/// `$rateLimit->getResetAt()->getTimestamp()`.
+fn reset_at(rate_limit: &RateLimit) -> i64 {
+    rate_limit.get_reset_at().unwrap().get_timestamp()
+}
+
+#[test]
+fn testResetTimeDiffersFromRetryAfterWhileTokensRemain() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter = create_limiter(&storage, 10, Some(Rate::per_second(1).unwrap()));
+
+    let rate_limit = limiter.consume(5).unwrap();
+    assert!(rate_limit.is_accepted());
+    assert!((php::time() - rate_limit.get_retry_after().get_timestamp()).abs() <= 1);
+    // 5 of 10 tokens used at 1/s, so the bucket is full again in 5s
+    assert!((php::time() + 5 - reset_at(&rate_limit)).abs() <= 1);
+}
+
+#[test]
+fn testResetTimeOnRejectionCountsOnlyTheMissingTokens() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter = create_limiter(&storage, 10, Some(Rate::per_second(1).unwrap()));
+    limiter.consume(10).unwrap();
+
+    sleep(3); // 3 tokens back
+
+    let rate_limit = limiter.consume(5).unwrap();
+    assert!(!rate_limit.is_accepted());
+    assert_eq!(3, rate_limit.get_remaining_tokens());
+    // 7 of 10 tokens are missing, so the bucket is full again in 7s -- not 10
+    assert!((php::time() + 7 - reset_at(&rate_limit)).abs() <= 1);
+}
+
+#[test]
+fn testResetTimeIsNotBeforeTheBucketIsFull() {
+    let storage = storage();
+    let limiter = create_limiter(&storage, 10, Some(Rate::per_second(1).unwrap()));
+    let reset_at = {
+        let _clock = with_clock_mock(1_729_990_780.75);
+        limiter.consume(5).unwrap();
+        reset_at(&limiter.consume(0).unwrap())
+    };
+
+    let _clock = with_clock_mock(php::float(reset_at));
+    assert_eq!(10, limiter.consume(0).unwrap().get_remaining_tokens());
+}
+
+#[test]
+fn testResetTimeIsCountedFromTheLastRefill() {
+    let _clock = with_clock_mock(1_729_990_800.0);
+    let storage = storage();
+    let limiter = create_limiter(&storage, 10, Some(Rate::per_minute(10).unwrap()));
+    limiter.consume(5).unwrap();
+
+    sleep(50);
+
+    assert_eq!(1_729_990_860, reset_at(&limiter.consume(5).unwrap()));
+    assert_eq!(1_729_990_860, reset_at(&limiter.consume(1).unwrap()));
+    assert_eq!(
+        1_729_990_920,
+        reset_at(limiter.reserve(10, None).unwrap().get_rate_limit())
+    );
 }
 
 #[test]

@@ -1,8 +1,20 @@
-# symfony/semaphore at 9af3febc3696f6a30adf39cc4766da06697c9086: upstream test	method	status	rust test
+# symfony/semaphore at bb182dc94965a539b6f6d84e0fd312df0b6e36d0: upstream test	method	status	rust test
+Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testResourceNamesWithDashesAreNotNormalized	pending	
+Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testValidSemaphoreConfiguration	pending	
+Tests/DependencyInjection/SemaphoreBundleExtensionTest.php	SemaphoreBundleExtensionTest::testDefaultSemaphore	pending	
+Tests/DependencyInjection/SemaphoreBundleExtensionTest.php	SemaphoreBundleExtensionTest::testNamedSemaphores	pending	
+Tests/DependencyInjection/SemaphoreBundleExtensionTest.php	SemaphoreBundleExtensionTest::testSemaphoreDisabled	pending	
+Tests/DependencyInjection/SemaphoreBundleExtensionTest.php	SemaphoreBundleExtensionTest::testSemaphoreEnabledByDefault	pending	
+Tests/DependencyInjection/SemaphoreBundleExtensionTest.php	SemaphoreBundleExtensionTest::testSemaphoreFromARootLevelDsn	pending	
+Tests/DependencyInjection/SemaphoreBundleExtensionTest.php	SemaphoreBundleExtensionTest::testSemaphoreWithLock	pending	
+Tests/DependencyInjection/SemaphoreBundleExtensionTest.php	SemaphoreBundleExtensionTest::testSemaphoreWithNamedLock	pending	
+Tests/DependencyInjection/SemaphoreBundleExtensionTest.php	SemaphoreBundleExtensionTest::testSemaphoreWithService	pending	
 Tests/KeyTest.php	KeyTest::testCannotSerializeUnserializableKey	ported	crates/semaphore/tests/key_test.rs::testCannotSerializeUnserializableKey
 Tests/KeyTest.php	KeyTest::testSerialize	ported	crates/semaphore/tests/key_test.rs::testSerialize
 Tests/KeyTest.php	KeyTest::testUnserializeRejectsInvariantViolations	ported	crates/semaphore/tests/key_test.rs::testUnserializeRejectsInvariantViolations
 Tests/KeyTest.php	KeyTest::testUnserializeRejectsStringableTrampoline	ported	crates/semaphore/tests/key_test.rs::testUnserializeRejectsStringableTrampoline
+Tests/SemaphoreBundleTest.php	SemaphoreBundleTest::testSemaphoreFactoriesAreRegistered	pending	
+Tests/SemaphoreBundleTest.php	SemaphoreBundleTest::testShutdownClosesTheConnectionsOfStoresInAReferenceCycle	pending	
 Tests/SemaphoreFactoryTest.php	SemaphoreFactoryTest::testCreateSemaphore	ported	crates/semaphore/tests/semaphore_factory_test.rs::testCreateSemaphore
 Tests/SemaphoreFactoryTest.php	SemaphoreFactoryTest::testCreateSemaphoreFromKey	ported	crates/semaphore/tests/semaphore_factory_test.rs::testCreateSemaphoreFromKey
 Tests/SemaphoreTest.php	SemaphoreTest::testAcquireReturnsFalse	ported	crates/semaphore/tests/semaphore_test.rs::testAcquireReturnsFalse
@@ -92,6 +104,8 @@ Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithDiffere
 Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithDifferentResources	ported	crates/semaphore/tests/store/redis_cluster_store_test.rs::testSaveWithDifferentResources
 Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithLimitAt2	ported	crates/semaphore/tests/store/redis_cluster_store_test.rs::testSaveWithLimitAt2
 Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithWeightAndLimitAt3	ported	crates/semaphore/tests/store/redis_cluster_store_test.rs::testSaveWithWeightAndLimitAt3
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testCloseKeepsAnEagerConnection	ported	crates/semaphore/tests/store/redis_store_test.rs::testCloseKeepsAnEagerConnection
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testCloseResetsALazyConnection	ported	crates/semaphore/tests/store/redis_store_test.rs::testCloseResetsALazyConnection
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testExpirationIsNotTruncatedToTheSecond	ported	crates/semaphore/tests/store/redis_store_test.rs::testExpirationIsNotTruncatedToTheSecond
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testPutOffExpiration	ported	crates/semaphore/tests/store/redis_store_test.rs::testPutOffExpiration
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testPutOffExpirationWhenSaveHasNotBeenCalled	ported	crates/semaphore/tests/store/redis_store_test.rs::testPutOffExpirationWhenSaveHasNotBeenCalled

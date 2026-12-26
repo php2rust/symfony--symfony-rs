@@ -20,6 +20,10 @@ impl SmsEvent {
     pub const FAILED: &'static str = "failed";
     /// `DELIVERED`.
     pub const DELIVERED: &'static str = "delivered";
+    /// `CLICKED`.
+    pub const CLICKED: &'static str = "clicked";
+    /// `UNSUBSCRIBED`.
+    pub const UNSUBSCRIBED: &'static str = "unsubscribed";
 
     /// `new SmsEvent($name, $id, $payload)`.
     pub fn new(name: impl Into<String>, id: impl Into<String>, payload: PhpArray) -> Self {

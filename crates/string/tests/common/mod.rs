@@ -166,6 +166,7 @@ pub trait UnicodeMethods: AbstractString {
     fn code_points(&self, offset: i64) -> Vec<u32>;
     fn ascii_with(&self, rules: &[php2rs_rustfony_string::AsciiRule]) -> Self;
     fn locale_case(&self, case: &str, locale: &str) -> Self;
+    fn locale_case_matches(&self, case: &str, locale: &str, regexp: &[u8]) -> Self;
 }
 
 impl UnicodeMethods for UnicodeString {
@@ -186,6 +187,14 @@ impl UnicodeMethods for UnicodeString {
             _ => self.locale_title(locale),
         }
     }
+    fn locale_case_matches(&self, case: &str, locale: &str, regexp: &[u8]) -> Self {
+        match case {
+            "lower" => self.locale_lower_matches(locale, regexp),
+            "upper" => self.locale_upper_matches(locale, regexp),
+            _ => self.locale_title_matches(locale, regexp),
+        }
+        .unwrap_or_else(|e| panic!("{case}: {e}"))
+    }
 }
 
 impl UnicodeMethods for CodePointString {
@@ -205,6 +214,14 @@ impl UnicodeMethods for CodePointString {
             "upper" => self.locale_upper(locale),
             _ => self.locale_title(locale),
         }
+    }
+    fn locale_case_matches(&self, case: &str, locale: &str, regexp: &[u8]) -> Self {
+        match case {
+            "lower" => self.locale_lower_matches(locale, regexp),
+            "upper" => self.locale_upper_matches(locale, regexp),
+            _ => self.locale_title_matches(locale, regexp),
+        }
+        .unwrap_or_else(|e| panic!("{case}: {e}"))
     }
 }
 
@@ -513,6 +530,53 @@ macro_rules! ascii_tests {
             }
         }
 
+        fn run_case_with_regexp(
+            test: &str,
+            convert: impl Fn(&S, &[u8]) -> Result<S, php2rs_rustfony_string::Error>,
+        ) {
+            for (name, a) in rows(test) {
+                // assertNotSame(): a new value always
+                let instance = convert(&c(a[1].bytes()), &a[2].bytes())
+                    .unwrap_or_else(|e| panic!("{name}: {e}"));
+                assert_eq!(a[0].bytes(), instance.as_bytes(), "{name}");
+            }
+        }
+
+        pub(crate) fn run_testLowerWithRegexp() {
+            run_case_with_regexp("testLowerWithRegexp", S::lower_matches);
+        }
+
+        pub(crate) fn run_testUpperWithRegexp() {
+            run_case_with_regexp("testUpperWithRegexp", S::upper_matches);
+        }
+
+        pub(crate) fn run_testTitleWithRegexp() {
+            run_case_with_regexp("testTitleWithRegexp", S::title_matches);
+        }
+
+        /// `$allWords` has no meaning with a pattern, so `title_matches()` does
+        /// not take it.
+        pub(crate) fn run_testTitleWithRegexpIgnoresAllWords() {
+            let s = c("hello world");
+            assert_eq!(
+                b"Hello World",
+                s.title_matches(br"/\b./").unwrap().as_bytes()
+            );
+            assert_eq!(b"Hello world", s.title_matches(b"/^./").unwrap().as_bytes());
+        }
+
+        pub(crate) fn run_testCaseWithInvalidRegexp() {
+            let s = c("hello world");
+            assert!(
+                s.lower_matches(b"/[/")
+                    .is_err_and(|e| e.is_invalid_argument())
+            );
+            assert!(
+                s.upper_matches(b"/[/")
+                    .is_err_and(|e| e.is_invalid_argument())
+            );
+        }
+
         pub(crate) fn run_testSlice() {
             for (name, a) in rows("testSlice") {
                 let length = a.get(3).and_then(Arg::opt_int);
@@ -668,7 +732,11 @@ macro_rules! ascii_tests {
 
         pub(crate) fn run_testReplace() {
             for (name, a) in rows("testReplace") {
-                let result = c(a[2].bytes())
+                let mut origin = c(a[2].bytes());
+                if let Some(form) = a.get(5).and_then(Arg::opt_int) {
+                    origin = $normalize(&origin, form);
+                }
+                let result = origin
                     .replace(&a[3].bytes(), &a[4].bytes())
                     .unwrap_or_else(|e| panic!("{name}: {e}"));
                 assert_eq!(c(a[0].bytes()), result, "{name}");
@@ -1071,6 +1139,26 @@ macro_rules! unicode_tests {
 
         pub(crate) fn run_testLocaleTitle() {
             run_locale_case("testLocaleTitle", "title");
+        }
+
+        fn run_locale_case_with_regexp(test: &str, case: &str) {
+            for (name, a) in rows(test) {
+                let locale = String::from_utf8(a[0].bytes()).expect("a UTF-8 locale");
+                let instance = c(a[2].bytes()).locale_case_matches(case, &locale, &a[3].bytes());
+                assert_eq!(a[1].bytes(), instance.as_bytes(), "{name}");
+            }
+        }
+
+        pub(crate) fn run_testLocaleLowerWithRegexp() {
+            run_locale_case_with_regexp("testLocaleLowerWithRegexp", "lower");
+        }
+
+        pub(crate) fn run_testLocaleUpperWithRegexp() {
+            run_locale_case_with_regexp("testLocaleUpperWithRegexp", "upper");
+        }
+
+        pub(crate) fn run_testLocaleTitleWithRegexp() {
+            run_locale_case_with_regexp("testLocaleTitleWithRegexp", "title");
         }
 
         pub(crate) fn run_testCreateFromStringWithInvalidUtf8Input() {

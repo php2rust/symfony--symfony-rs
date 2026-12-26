@@ -12,6 +12,10 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# StandardWebhooksSignature's base64_encode() and base64_decode().
+base64 = "0.23.1"
+# RequestFactory's random_bytes().
+getrandom = "0.4"
 # RequestParser's and HeaderSignatureConfigurator's hash_hmac() and
 # hash_equals() (the same crates as messenger's SigningSerializer).
 hmac = "0.13.0"
@@ -24,6 +28,8 @@ php-date = { workspace = true, optional = true }
 php-value = { workspace = true }
 # test::recorded_fixtures(): the recorded remote events, as typed JSON.
 serde_json = { version = "1.0.154", optional = true }
+# The timestamps of the Standard Webhooks signatures.
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 # A webhook exception as messenger passes it on.
 symfony-error-handler = { path = "../error-handler" }
 # Transport's HttpClientInterface and HttpOptions.

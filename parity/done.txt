@@ -1,4 +1,6 @@
 # Packages whose manifests must have no pending rows (scripts/parity-check.sh).
+# Not here until the bundle that Symfony 8.2 gave them is ported: expression-language
+# (CompiledExpressionLanguage), html-sanitizer, rate-limiter, uid, web-link.
 symfony/stopwatch
 symfony/css-selector
 symfony/dom-crawler
@@ -6,19 +8,14 @@ symfony/options-resolver
 symfony/finder
 symfony/yaml
 symfony/dotenv
-symfony/expression-language
 symfony/clock
 symfony/intl
-symfony/rate-limiter
-symfony/web-link
-symfony/uid
 symfony/mime
 symfony/security-core
 symfony/ldap
 symfony/security-http
 symfony/security-bundle
 symfony/filesystem
-symfony/html-sanitizer
 symfony/emoji
 symfony/string
 symfony/twig-bridge

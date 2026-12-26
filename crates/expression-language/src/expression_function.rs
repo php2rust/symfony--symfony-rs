@@ -6,7 +6,7 @@
 //! argument values. `fromPhp()` wraps a PHP function: PHP looks it up by
 //! name at run time; here the name is looked up in a [`PhpFunctions`]
 //! table, which holds Rust implementations of PHP functions
-//! (`constant()`, `min()`, `max()`, `strtoupper()`, `strtolower()`, and
+//! (`constant()`, `min()`, `max()`, `count()`, `strtoupper()`, `strtolower()`, and
 //! what the application defines).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -20,6 +20,7 @@ use std::sync::Arc;
 use php_value::constants::Registry;
 use php_value::{PhpArray, PhpString, Value};
 
+use crate::exception::Exception;
 use crate::php;
 use crate::syntax_error::{Class, Error};
 
@@ -38,6 +39,15 @@ pub struct ExpressionFunction {
     name: PhpString,
     compiler: CompilerFn,
     evaluator: EvaluatorFn,
+    deprecation: Option<Arc<Deprecation>>,
+}
+
+/// The arguments of `trigger_deprecation()` for a deprecated function.
+#[derive(Debug)]
+pub(crate) struct Deprecation {
+    pub(crate) package: &'static str,
+    pub(crate) version: &'static str,
+    pub(crate) message: String,
 }
 
 impl fmt::Debug for ExpressionFunction {
@@ -58,6 +68,24 @@ impl ExpressionFunction {
             name: name.into(),
             compiler: Arc::new(compiler),
             evaluator: Arc::new(evaluator),
+            deprecation: None,
+        }
+    }
+
+    /// The function with a `deprecation` that the parser triggers.
+    pub(crate) fn deprecated(mut self, deprecation: Deprecation) -> Self {
+        self.deprecation = Some(Arc::new(deprecation));
+        self
+    }
+
+    /// Triggers the deprecation of the function, if it has one.
+    pub(crate) fn trigger_deprecation(&self) {
+        if let Some(d) = &self.deprecation {
+            symfony_deprecation_contracts::trigger_deprecation(
+                d.package.as_bytes(),
+                d.version.as_bytes(),
+                d.message.as_bytes(),
+            );
         }
     }
 
@@ -95,8 +123,8 @@ impl ExpressionFunction {
     ) -> Result<Self, Error> {
         let php_function_name = php_function_name.trim_start_matches('\\').to_owned();
         let Some(function) = php.get(&php_function_name) else {
-            return Err(Error::new(
-                Class::InvalidArgumentException,
+            return Err(Error::component(
+                Exception::InvalidArgumentException,
                 format!("PHP function \"{php_function_name}\" does not exist."),
             ));
         };
@@ -104,8 +132,8 @@ impl ExpressionFunction {
         let expression_function_name =
             expression_function_name.filter(|name| !name.is_empty() && *name != "0");
         if expression_function_name.is_none() && parts.len() > 1 {
-            return Err(Error::new(
-                Class::InvalidArgumentException,
+            return Err(Error::component(
+                Exception::InvalidArgumentException,
                 format!(
                     "An expression function name must be defined when PHP function \"{php_function_name}\" is namespaced."
                 ),
@@ -131,6 +159,7 @@ impl ExpressionFunction {
                 Ok(PhpString::from(out))
             }),
             evaluator: Arc::new(move |_values: &PhpArray, arguments: &[Value]| function(arguments)),
+            deprecation: None,
         })
     }
 }
@@ -214,7 +243,7 @@ impl PhpFunctions {
     }
 
     /// The PHP functions this crate implements: `constant()` (reading
-    /// `constants`), `min()`, `max()`, `strtoupper()` and `strtolower()`.
+    /// `constants`), `min()`, `max()`, `count()`, `strtoupper()` and `strtolower()`.
     pub fn builtin(constants: Arc<Registry>) -> Self {
         let mut php = Self::default();
         php.define("constant", move |arguments: &[Value]| {
@@ -232,6 +261,7 @@ impl PhpFunctions {
         });
         php.define("min", |arguments: &[Value]| php::min_max("min", arguments));
         php.define("max", |arguments: &[Value]| php::min_max("max", arguments));
+        php.define("count", php::count);
         php.define("strtoupper", |arguments: &[Value]| {
             php::change_case("strtoupper", arguments)
         });

@@ -1,240 +1,124 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Dirham"
-  ],
-  "AOA": [
-   "AOA",
-   "kwanza angoley"
-  ],
-  "AUD": [
-   "A$",
-   "Dolara aostralianina"
-  ],
-  "BHD": [
-   "BHD",
-   "dinar bahreïni"
-  ],
-  "BIF": [
-   "BIF",
-   "Farantsa Borondi"
-  ],
-  "BWP": [
-   "BWP",
-   "Pola botsoaney"
-  ],
-  "CAD": [
-   "CA$",
-   "Dôlara Kanadianina"
-  ],
-  "CDF": [
-   "CDF",
-   "Farantsa kôngôley"
-  ],
-  "CHF": [
-   "CHF",
-   "Farantsa soisa"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yoan sinoa Renminbi"
-  ],
-  "CVE": [
-   "CVE",
-   "Escudo"
-  ],
-  "DJF": [
-   "DJF",
-   "Farantsa Djibotianina"
-  ],
-  "DZD": [
-   "DZD",
-   "Dinara alzerianina"
-  ],
-  "EGP": [
-   "EGP",
-   "vola venty ejipsiana"
-  ],
-  "ERN": [
-   "ERN",
-   "Nakfà Eritreanina"
-  ],
-  "ETB": [
-   "ETB",
-   "Bir etiopianina"
-  ],
-  "EUR": [
-   "€",
-   "Eoro"
-  ],
-  "GBP": [
-   "£",
-   "livre sterling"
-  ],
-  "GHC": [
-   "GHC",
-   "cédi"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasi gambianina"
-  ],
-  "GNS": [
-   "GNS",
-   "Farantsa Gineanina"
-  ],
-  "INR": [
-   "₹",
-   "Ropia Indianina"
-  ],
-  "JPY": [
-   "JP¥",
-   "Yen Japoney"
-  ],
-  "KES": [
-   "KES",
-   "Shilling kenianina"
-  ],
-  "KMF": [
-   "KMF",
-   "Farantsa Komorianina"
-  ],
-  "LRD": [
-   "LRD",
-   "Dôlara Liberianina"
-  ],
-  "LSL": [
-   "LSL",
-   "Loti"
-  ],
-  "LYD": [
-   "LYD",
-   "Dinara Libyanina"
-  ],
-  "MAD": [
-   "MAD",
-   "Dirham marokianina"
-  ],
-  "MGA": [
-   "Ar",
-   "Ariary"
-  ],
-  "MRO": [
-   "MRO",
-   "Ouguiya moritanianina (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Ouguiya moritanianina"
-  ],
-  "MUR": [
-   "MUR",
-   "Ropia maorisianina"
-  ],
-  "MWK": [
-   "MWK",
-   "kwacha malawite"
-  ],
-  "MZM": [
-   "MZM",
-   "Metikaly"
-  ],
-  "NAD": [
-   "NAD",
-   "Dolara namibianina"
-  ],
-  "NGN": [
-   "NGN",
-   "Naira nigerianina"
-  ],
-  "RWF": [
-   "RWF",
-   "Farantsa Roande"
-  ],
-  "SAR": [
-   "SAR",
-   "Rial saodianina"
-  ],
-  "SCR": [
-   "SCR",
-   "Ropia Seysheloà"
-  ],
-  "SDG": [
-   "SDG",
-   "Dinara Sodaney"
-  ],
-  "SDP": [
-   "SDP",
-   "livre soudanaise (1956–2007)"
-  ],
-  "SHP": [
-   "SHP",
-   "livre de Sainte-Hélène"
-  ],
-  "SLE": [
-   "SLE",
-   "Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Shilling somalianina"
-  ],
-  "STD": [
-   "STD",
-   "Dobra (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobra"
-  ],
-  "SZL": [
-   "SZL",
-   "Lilangeni"
-  ],
-  "TND": [
-   "TND",
-   "Dinar tonizianina"
-  ],
-  "TZS": [
-   "TZS",
-   "Shilling tanzanianina"
-  ],
-  "UGX": [
-   "UGX",
-   "Shilling ogandianina"
-  ],
-  "USD": [
-   "US$",
-   "Dolara amerikanina"
-  ],
-  "XAF": [
-   "FCFA",
-   "Farantsa CFA (BEAC)"
-  ],
-  "XOF": [
-   "F CFA",
-   "Farantsa CFA (BCEAO)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rand afrikanina tatsimo"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Kwacha zambianina (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kwacha zambianina"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Dôlara Zimbaboeanina"
-  ]
+  "1": "Dirham",
+  "8": "kwanza angoley",
+  "18": "Dolara aostralianina",
+  "34": "dinar bahreïni",
+  "35": "Farantsa Borondi",
+  "52": "Pola botsoaney",
+  "57": "Dôlara Kanadianina",
+  "58": "Farantsa kôngôley",
+  "60": "Farantsa soisa",
+  "66": "Yoan sinoa Renminbi",
+  "74": "Escudo",
+  "79": "Farantsa Djibotianina",
+  "82": "Dinara alzerianina",
+  "86": "vola venty ejipsiana",
+  "87": "Nakfà Eritreanina",
+  "91": "Bir etiopianina",
+  "92": "Eoro",
+  "97": "livre sterling",
+  "100": "cédi",
+  "103": "Dalasi gambianina",
+  "105": "Farantsa Gineanina",
+  "123": "Ropia Indianina",
+  "131": "Yen Japoney",
+  "132": "Shilling kenianina",
+  "135": "Farantsa Komorianina",
+  "146": "Dôlara Liberianina",
+  "147": "Loti",
+  "155": "Dinara Libyanina",
+  "156": "Dirham marokianina",
+  "161": "Ariary",
+  "169": "Ouguiya moritanianina (1973–2017)",
+  "170": "Ouguiya moritanianina",
+  "173": "Ropia maorisianina",
+  "176": "kwacha malawite",
+  "182": "Metikaly",
+  "184": "Dolara namibianina",
+  "185": "Naira nigerianina",
+  "211": "Farantsa Roande",
+  "212": "Rial saodianina",
+  "214": "Ropia Seysheloà",
+  "216": "Dinara Sodaney",
+  "217": "livre soudanaise (1956–2007)",
+  "220": "livre de Sainte-Hélène",
+  "223": "Leone",
+  "224": "Leone (1964—2022)",
+  "225": "Shilling somalianina",
+  "229": "Dobra (1977–2017)",
+  "230": "Dobra",
+  "234": "Lilangeni",
+  "240": "Dinar tonizianina",
+  "247": "Shilling tanzanianina",
+  "251": "Shilling ogandianina",
+  "252": "Dolara amerikanina",
+  "268": "Farantsa CFA (BEAC)",
+  "274": "Farantsa CFA (BCEAO)",
+  "284": "Rand afrikanina tatsimo",
+  "285": "Kwacha zambianina (1968–2012)",
+  "286": "Kwacha zambianina",
+  "289": "Dôlara Zimbaboeanina"
+ },
+ "Symbols": {
+  "1": "",
+  "8": "",
+  "18": "A$",
+  "34": "",
+  "35": "",
+  "52": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "66": "CN¥",
+  "74": "",
+  "79": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "97": "£",
+  "100": "",
+  "103": "",
+  "105": "",
+  "123": "₹",
+  "131": "JP¥",
+  "132": "",
+  "135": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "161": "Ar",
+  "169": "",
+  "170": "",
+  "173": "",
+  "176": "",
+  "182": "",
+  "184": "",
+  "185": "",
+  "211": "",
+  "212": "",
+  "214": "",
+  "216": "",
+  "217": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "229": "",
+  "230": "",
+  "234": "",
+  "240": "",
+  "247": "",
+  "251": "",
+  "252": "US$",
+  "268": "FCFA",
+  "274": "F CFA",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": ""
  }
 }

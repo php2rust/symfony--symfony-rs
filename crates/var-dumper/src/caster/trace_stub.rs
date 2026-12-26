@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use crate::cloner::stub::{Kind, Stub, StubObject, TraceOptions};
 
 /// `new TraceStub($trace, $keepArgs, $sliceOffset, $sliceLength,
-/// $numberingOffset)`.
+/// $numberingOffset, $srcContext)`.
 pub fn new(trace: PhpArray, options: TraceOptions) -> Arc<StubObject> {
     StubObject::new(
         Kind::TraceStub(options),

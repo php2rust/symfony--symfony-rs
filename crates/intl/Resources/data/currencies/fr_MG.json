@@ -1,8 +1,8 @@
 {
  "Names": {
-  "MGA": [
-   "Ar",
-   "ariary malgache"
-  ]
+  "161": "ariary malgache"
+ },
+ "Symbols": {
+  "161": "Ar"
  }
 }

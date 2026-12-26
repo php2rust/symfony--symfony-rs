@@ -282,6 +282,32 @@ impl Ulid {
         generator::ulid(time)
     }
 
+    /// `Ulid::createBoundaries($time)`: the lowest and highest ULIDs of a
+    /// millisecond (now for `None`), for range comparisons.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` ("The timestamp must be positive.").
+    pub fn create_boundaries(time: Option<&DateTimeImmutable>) -> Result<[Self; 2]> {
+        Self::create_boundaries_as(Static::Class(UlidClass::Ulid), time)
+    }
+
+    /// `$class::createBoundaries($time)`.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` ("The timestamp must be positive.").
+    pub fn create_boundaries_as(
+        class: Static<'_>,
+        time: Option<&DateTimeImmutable>,
+    ) -> Result<[Self; 2]> {
+        let [min, max] = generator::ulid_boundaries(time)?;
+        Ok([
+            Self::from_string_as(class, min.as_bytes())?,
+            Self::from_string_as(class, max.as_bytes())?,
+        ])
+    }
+
     /// The class.
     pub const fn class(&self) -> UlidClass {
         self.class
@@ -302,6 +328,7 @@ impl Ulid {
                 "Symfony\\Component\\Uid\\AbstractUid",
                 "Symfony\\Component\\Uid\\HashableInterface",
                 "Symfony\\Component\\Uid\\TimeBasedUidInterface",
+                "Symfony\\Component\\Uid\\TimeOrderedUidInterface",
                 "JsonSerializable",
                 "Stringable",
             ]

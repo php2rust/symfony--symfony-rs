@@ -182,6 +182,7 @@ pub fn reports_error_replies(case: &Case, test: &str, exists: bool) {
     let store = case.store();
     let key = Key::new(&resource);
     let e = if exists {
+        key.set_state(REDIS_STORE, Value::from("token"));
         store
             .exists(&key)
             .map(|_| ())

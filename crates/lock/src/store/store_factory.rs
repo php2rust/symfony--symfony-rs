@@ -1,11 +1,11 @@
 //! `StoreFactory::createStore()` for DSN strings.
 //!
 //! The stores of this port are made from their DSNs (`flock`,
-//! `flock://<dir>`, `semaphore`, `in-memory`, `null`; with the `redis`
+//! `flock://<dir>`, `flock+remove`, `flock+remove://<dir>`, `semaphore`, `in-memory`, `null`; with the `redis`
 //! feature `redis:`/`rediss:`/`valkey:`/`valkeys:`; with the `memcached`
 //! feature `memcached:`; with the `pdo` feature
-//! the PDO DSNs and `pgsql+advisory:`; with the `doctrine-dbal` feature the
-//! Doctrine URLs and `pgsql+advisory://`; with the `zookeeper` feature `zookeeper://`; with the `mongodb` feature `mongodb` URIs), or from a connection object
+//! the PDO DSNs, `pgsql+advisory:` and `mysql+advisory:`; with the `doctrine-dbal` feature the
+//! Doctrine URLs, `pgsql+advisory://` and `mysql+advisory://`; with the `zookeeper` feature `zookeeper://`; with the `mongodb` feature `mongodb` URIs), or from a connection object
 //! ([`StoreFactory::create_store_for`]). The DSNs of the other stores
 //! (`DynamoDB`, and of a feature that is
 //! off) are recognised, but their stores are not here: they throw a
@@ -126,6 +126,80 @@ impl StoreFactory {
         }
     }
 
+    /// `StoreFactory::createStore($connection, true)`: advisory locks
+    /// (PostgreSQL or MySQL) instead of the table of a `\PDO` or DBAL
+    /// connection; the other connections as [`Self::create_store_for`].
+    ///
+    /// The database session holds advisory locks, not a table: a
+    /// reconnection, a close or the server's idle timeout releases every
+    /// lock, and nothing detects it. Prefer a connection only for locks.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for a driver or platform without
+    /// advisory locks, DBAL's exceptions, and those of
+    /// [`Self::create_store_for`].
+    #[cfg(any(
+        feature = "redis",
+        feature = "memcached",
+        feature = "pdo",
+        feature = "doctrine-dbal",
+        feature = "mongodb",
+        feature = "zookeeper"
+    ))]
+    pub fn create_advisory_store_for(connection: Connection) -> Result<Store> {
+        match connection {
+            #[cfg(feature = "pdo")]
+            Connection::Pdo(pdo) => {
+                use crate::store::mysql_store::{MysqlConnOrDsn, MysqlStore, MysqlStoreOptions};
+                use crate::store::postgre_sql_store::{
+                    PostgreSqlConnOrDsn, PostgreSqlStore, PostgreSqlStoreOptions,
+                };
+                match pdo.driver_name().as_str() {
+                    "pgsql" => Ok(Arc::new(PostgreSqlStore::new(
+                        PostgreSqlConnOrDsn::Pdo(pdo),
+                        PostgreSqlStoreOptions::default(),
+                    )?)),
+                    "mysql" => Ok(Arc::new(MysqlStore::new(
+                        MysqlConnOrDsn::Pdo(pdo),
+                        MysqlStoreOptions::default(),
+                    )?)),
+                    driver => Err(Exception::invalid_argument(format!(
+                        "The \"{driver}\" PDO driver does not support advisory locks."
+                    ))),
+                }
+            }
+            #[cfg(feature = "doctrine-dbal")]
+            Connection::Dbal(conn) => {
+                use crate::store::doctrine_dbal_mysql_store::DoctrineDbalMysqlStore;
+                use crate::store::doctrine_dbal_postgre_sql_store::DoctrineDbalPostgreSqlStore;
+                use crate::store::doctrine_dbal_store::{DbalConnOrUrl, Platform, run};
+                let (platform, class) = {
+                    let platform = run(conn.get_database_platform())?;
+                    (Platform::of(platform), platform.class().to_owned())
+                };
+                match platform {
+                    Platform::PostgreSql => Ok(Arc::new(DoctrineDbalPostgreSqlStore::new(
+                        DbalConnOrUrl::Connection(conn),
+                    )?)),
+                    Platform::MySql => Ok(Arc::new(DoctrineDbalMysqlStore::new(
+                        DbalConnOrUrl::Connection(conn),
+                    )?)),
+                    _ => Err(Exception::invalid_argument(format!(
+                        "The \"{class}\" platform does not support advisory locks."
+                    ))),
+                }
+            }
+            #[cfg(any(
+                feature = "redis",
+                feature = "memcached",
+                feature = "mongodb",
+                feature = "zookeeper"
+            ))]
+            connection => Self::create_store_for(connection),
+        }
+    }
+
     /// `StoreFactory::createStore($connection)` for a DSN string.
     pub fn create_store(connection: &str) -> Result<Store> {
         let starts = |prefixes: &[&str]| prefixes.iter().any(|p| connection.starts_with(p));
@@ -134,6 +208,16 @@ impl StoreFactory {
         }
         if let Some(dir) = connection.strip_prefix("flock://") {
             return Ok(Arc::new(FlockStore::new(Some(dir))?));
+        }
+        if connection == "flock+remove" {
+            return Ok(Arc::new(
+                FlockStore::new(None)?.with_remove_on_release(true),
+            ));
+        }
+        if let Some(dir) = connection.strip_prefix("flock+remove://") {
+            return Ok(Arc::new(
+                FlockStore::new(Some(dir))?.with_remove_on_release(true),
+            ));
         }
         if connection == "semaphore" {
             return Err(semaphore(""));
@@ -177,6 +261,10 @@ impl StoreFactory {
             doctrine_dbal_postgre_sql_store(connection)
         } else if starts(&["pgsql+advisory:"]) {
             postgre_sql_store(connection)
+        } else if starts(&["mysql+advisory://", "mysql2+advisory://"]) {
+            doctrine_dbal_mysql_store(connection)
+        } else if starts(&["mysql+advisory:"]) {
+            mysql_store(connection)
         } else if starts(&["zookeeper://"]) {
             zookeeper_store(connection)
         } else if connection == "in-memory" {
@@ -356,6 +444,43 @@ fn postgre_sql_store(dsn: &str) -> Result<Store> {
     {
         let _ = dsn;
         Err(unported("PostgreSqlStore"))
+    }
+}
+
+/// `new DoctrineDbalMysqlStore($connection)`.
+fn doctrine_dbal_mysql_store(url: &str) -> Result<Store> {
+    #[cfg(feature = "doctrine-dbal")]
+    {
+        use crate::store::doctrine_dbal_mysql_store::DoctrineDbalMysqlStore;
+        use crate::store::doctrine_dbal_store::DbalConnOrUrl;
+        Ok(Arc::new(DoctrineDbalMysqlStore::new(DbalConnOrUrl::Url(
+            url.to_owned(),
+        ))?))
+    }
+    #[cfg(not(feature = "doctrine-dbal"))]
+    {
+        let _ = url;
+        Err(unported("DoctrineDbalMysqlStore"))
+    }
+}
+
+/// `new MysqlStore(preg_replace('/^([^:+]+)\+advisory/', '$1',
+/// $connection))`.
+fn mysql_store(dsn: &str) -> Result<Store> {
+    #[cfg(feature = "pdo")]
+    {
+        let dsn = format!(
+            "mysql{}",
+            dsn.strip_prefix("mysql+advisory").unwrap_or_default()
+        );
+        Ok(Arc::new(crate::store::mysql_store::MysqlStore::with_dsn(
+            &dsn, None, None,
+        )?))
+    }
+    #[cfg(not(feature = "pdo"))]
+    {
+        let _ = dsn;
+        Err(unported("MysqlStore"))
     }
 }
 

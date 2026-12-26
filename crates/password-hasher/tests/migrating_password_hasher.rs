@@ -1,5 +1,5 @@
 //! MigratingPasswordHasherTest.php at symfony/password-hasher
-//! 6934d16beaa4677f2c4584229fff1b51099dd7af. Names and assertions are
+//! 464fff1b1e3d2c7e0af29392a55e6abc0928ec5d. Names and assertions are
 //! PHPUnit's; the mocks are a hasher that counts its calls and checks
 //! their arguments.
 //!

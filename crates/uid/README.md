@@ -1,6 +1,6 @@
 # Symfony Uid
 
-Private workspace crate: a port of `symfony/uid` v8.1.14 (`674a5fac`).
+Private workspace crate: a port of `symfony/uid` v8.2.1 (`980a866e`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

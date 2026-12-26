@@ -1,8 +1,8 @@
 {
  "Names": {
-  "AUD": [
-   "$",
-   "Australian Dollar"
-  ]
+  "18": "Australian Dollar"
+ },
+ "Symbols": {
+  "18": "$"
  }
 }

@@ -1,6 +1,6 @@
 # Symfony Ldap
 
-Private workspace crate: a port of `symfony/ldap` v8.1.14 (`8529f30e`).
+Private workspace crate: a port of `symfony/ldap` v8.2.1 (`6aacab20`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

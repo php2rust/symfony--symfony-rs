@@ -1,8 +1,8 @@
 {
  "Names": {
-  "LUF": [
-   "F",
-   "Luxemburgischer Franc"
-  ]
+  "151": "Luxemburgischer Franc"
+ },
+ "Symbols": {
+  "151": "F"
  }
 }

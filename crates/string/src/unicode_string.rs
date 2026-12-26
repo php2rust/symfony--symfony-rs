@@ -17,9 +17,11 @@
 //!
 //! Upstream: symfony/string UnicodeString.php
 
+use std::collections::HashSet;
+
 use php2rs_compatibility_tools::value::Value;
 use unicode_normalization::is_nfc;
-use unicode_segmentation::UnicodeSegmentation;
+use unicode_segmentation::{GraphemeCursor, UnicodeSegmentation};
 
 use crate::abstract_string::{self as base, AbstractString, Needle, Replacement};
 use crate::abstract_unicode_string::{self as au, utf8};
@@ -139,16 +141,83 @@ impl UnicodeString {
         au::locale_lower(self, locale)
     }
 
+    /// `localeLower($locale, $regexp)`: only the parts that `$regexp` matches.
+    pub fn locale_lower_matches(&self, locale: &str, regexp: &[u8]) -> Result<Self> {
+        au::locale_lower_matches(self, locale, regexp)
+    }
+
     /// `localeUpper($locale)`.
     #[must_use]
     pub fn locale_upper(&self, locale: &str) -> Self {
         au::locale_upper(self, locale)
     }
 
+    /// `localeUpper($locale, $regexp)`: only the parts that `$regexp` matches.
+    pub fn locale_upper_matches(&self, locale: &str, regexp: &[u8]) -> Result<Self> {
+        au::locale_upper_matches(self, locale, regexp)
+    }
+
     /// `localeTitle($locale)`.
     #[must_use]
     pub fn locale_title(&self, locale: &str) -> Self {
         au::locale_title(self, locale)
+    }
+
+    /// `localeTitle($locale, $regexp)`: only the parts that `$regexp` matches.
+    pub fn locale_title_matches(&self, locale: &str, regexp: &[u8]) -> Result<Self> {
+        au::locale_title_matches(self, locale, regexp)
+    }
+
+    /// `isGraphemeBoundary($i)`: whether a grapheme cluster starts or ends at
+    /// byte `i`.
+    fn is_grapheme_boundary(&self, i: usize) -> bool {
+        if i == 0 || i >= self.string.len() {
+            return true;
+        }
+        self.string.is_char_boundary(i)
+            && GraphemeCursor::new(i, self.string.len(), true).is_boundary(&self.string, 0)
+                == Ok(true)
+    }
+
+    /// `trimGraphemes($chars, $start, $end)`: whole grapheme clusters only.
+    /// Upstream trims code points and corrects the two cuts where no listed
+    /// one joins its neighbors; the result is the same.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
+    fn trim_graphemes(&self, chars: Option<&[u8]>, start: bool, end: bool) -> Result<Self> {
+        let chars = chars.unwrap_or(au::TRIM_CHARS.as_bytes());
+        if chars.is_empty() {
+            return Ok(self.cloned());
+        }
+        let list = TrimChars::parse(chars)?;
+        let s = self.string.as_str();
+
+        // Printable ASCII edges that are not listed: nothing to trim.
+        let stays = |b: Option<&u8>| {
+            b.is_some_and(|&b| {
+                (0x20..0x7f).contains(&b) && !list.contains(char::from(b).encode_utf8(&mut [0; 4]))
+            })
+        };
+        let next = s.as_bytes().get(1).is_none_or(u8::is_ascii);
+        if (!start || (next && stays(s.as_bytes().first()))) && (!end || stays(s.as_bytes().last()))
+        {
+            return Ok(self.cloned());
+        }
+
+        let mut clusters = pcre_graphemes(s);
+        if end {
+            while clusters.last().is_some_and(|g| list.contains(g)) {
+                clusters.pop();
+            }
+        }
+        let skipped = if start {
+            clusters.iter().take_while(|g| list.contains(g)).count()
+        } else {
+            0
+        };
+        Ok(self.with_string(clusters[skipped..].concat().into_bytes()))
     }
 
     /// `search($haystack, $needle, &$length)`: the byte offset and length of
@@ -327,10 +396,12 @@ impl AbstractString for UnicodeString {
         }
         let start = self.string.len() as i64 - suffix.len() as i64;
         let grapheme = self.extract(suffix.len(), start);
-        if self.ci() {
-            return mb::strpos(grapheme, &suffix, 0, true) == Some(0);
-        }
-        suffix == grapheme
+        let found = if self.ci() {
+            mb::strpos(grapheme, &suffix, 0, true) == Some(0)
+        } else {
+            suffix == grapheme
+        };
+        found && self.is_grapheme_boundary(self.string.len() - grapheme.len())
     }
 
     fn equals_to_str(&self, string: &[u8]) -> bool {
@@ -391,6 +462,10 @@ impl AbstractString for UnicodeString {
         au::lower(self)
     }
 
+    fn lower_matches(&self, regexp: &[u8]) -> Result<Self> {
+        au::convert_matches(self, regexp, au::lower_text)
+    }
+
     fn matches(&self, regexp: &[u8], flags: i64, offset: i64) -> Result<Value> {
         base::match_regex(self, regexp, flags, offset)
     }
@@ -411,14 +486,16 @@ impl AbstractString for UnicodeString {
         let Some(from) = std::str::from_utf8(from).ok().map(nfc) else {
             return Ok(self.cloned());
         };
-        if from.is_empty() {
-            return Ok(self.cloned());
+        // The clone's string is NFC: that of a string that normalize() gave can be NFD.
+        let str = self.cloned();
+        if from.is_empty() || (!self.ci() && !str.string.contains(&from)) {
+            return Ok(str);
         }
-        let string = self.string.as_bytes();
+        let string = str.string.as_bytes();
         let mut result = Vec::new();
         let mut offset = 0;
         while offset < string.len() {
-            let Some((i, length)) = self.search_from(&self.string, &from, offset) else {
+            let Some((i, length)) = self.search_from(&str.string, &from, offset) else {
                 break;
             };
             result.extend_from_slice(&string[offset..i]);
@@ -525,16 +602,20 @@ impl AbstractString for UnicodeString {
         au::title(self, all_words)
     }
 
+    fn title_matches(&self, regexp: &[u8]) -> Result<Self> {
+        au::convert_matches(self, regexp, mb::convert_case_title)
+    }
+
     fn trim(&self, chars: Option<&[u8]>) -> Result<Self> {
-        au::trim(self, chars, true, true)
+        self.trim_graphemes(chars, true, true)
     }
 
     fn trim_end(&self, chars: Option<&[u8]>) -> Result<Self> {
-        au::trim(self, chars, false, true)
+        self.trim_graphemes(chars, false, true)
     }
 
     fn trim_start(&self, chars: Option<&[u8]>) -> Result<Self> {
-        au::trim(self, chars, true, false)
+        self.trim_graphemes(chars, true, false)
     }
 
     fn trim_prefix(&self, prefix: impl Into<Needle>) -> Result<Self> {
@@ -543,12 +624,19 @@ impl AbstractString for UnicodeString {
                 Ok(s) => nfc(s).into_bytes(),
                 Err(_) => p,
             }),
-            many @ Needle::Many(_) => many,
+            many @ Needle::Many(_) => return base_trim_prefix(self, many),
         };
-        if !self.ci() {
-            return base_trim_prefix(self, prefix);
-        }
-        au::trim_affix_ignore_case(self, prefix, false)
+        let str = if self.ci() {
+            au::trim_affix_ignore_case(self, prefix, false)?
+        } else {
+            base_trim_prefix(self, prefix)?
+        };
+        let cut = self.string.len().saturating_sub(str.string.len());
+        Ok(if self.is_grapheme_boundary(cut) {
+            str
+        } else {
+            self.cloned()
+        })
     }
 
     fn trim_suffix(&self, suffix: impl Into<Needle>) -> Result<Self> {
@@ -557,16 +645,26 @@ impl AbstractString for UnicodeString {
                 Ok(s) => nfc(s).into_bytes(),
                 Err(_) => x,
             }),
-            many @ Needle::Many(_) => many,
+            many @ Needle::Many(_) => return base_trim_suffix(self, many),
         };
-        if !self.ci() {
-            return base_trim_suffix(self, suffix);
-        }
-        au::trim_affix_ignore_case(self, suffix, true)
+        let str = if self.ci() {
+            au::trim_affix_ignore_case(self, suffix, true)?
+        } else {
+            base_trim_suffix(self, suffix)?
+        };
+        Ok(if self.is_grapheme_boundary(str.string.len()) {
+            str
+        } else {
+            self.cloned()
+        })
     }
 
     fn upper(&self) -> Self {
         au::upper(self)
+    }
+
+    fn upper_matches(&self, regexp: &[u8]) -> Result<Self> {
+        au::convert_matches(self, regexp, mb::strtoupper)
     }
 
     fn width(&self, ignore_ansi_decoration: bool) -> usize {
@@ -577,6 +675,67 @@ impl AbstractString for UnicodeString {
 impl std::fmt::Display for UnicodeString {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.string)
+    }
+}
+
+/// `parseTrimChars($chars)`: the grapheme clusters that a `trim()` list
+/// names, and its `x..y` ranges, which match clusters of one code point.
+struct TrimChars {
+    graphemes: HashSet<String>,
+    ranges: Vec<(char, char)>,
+}
+
+impl TrimChars {
+    fn parse(chars: &[u8]) -> Result<Self> {
+        let chars =
+            std::str::from_utf8(chars).map_err(|_| Error::invalid("Invalid UTF-8 chars."))?;
+        let points: Vec<char> = chars.chars().collect();
+        let mut pieces = vec![String::new()];
+        let mut ranges = Vec::new();
+        let mut i = 0;
+        while i < points.len() {
+            if let Some(&[from, '.', '.', to]) = points.get(i..i + 4)
+                && from <= to
+            {
+                ranges.push((from, to));
+                pieces.push(String::new());
+                i += 4;
+                continue;
+            }
+            if (points[i] != '.' || points.get(i + 1) != Some(&'.'))
+                && let Some(piece) = pieces.last_mut()
+            {
+                piece.push(points[i]);
+            }
+            i += 1;
+        }
+        let mut graphemes = HashSet::new();
+        for piece in &pieces {
+            for grapheme in pcre_graphemes(&nfc(piece)) {
+                if grapheme == "\r\n" {
+                    graphemes.insert("\r".to_owned());
+                    graphemes.insert("\n".to_owned());
+                } else {
+                    graphemes.insert(grapheme.to_owned());
+                }
+            }
+        }
+        let mut list = Self { graphemes, ranges };
+        if list.contains("\r") && list.contains("\n") {
+            list.graphemes.insert("\r\n".to_owned());
+        }
+        Ok(list)
+    }
+
+    fn contains(&self, grapheme: &str) -> bool {
+        if self.graphemes.contains(grapheme) {
+            return true;
+        }
+        let mut chars = grapheme.chars();
+        match (chars.next(), chars.next()) {
+            (Some(c), None) => self.ranges.iter().any(|&(from, to)| from <= c && c <= to),
+            _ => false,
+        }
     }
 }
 

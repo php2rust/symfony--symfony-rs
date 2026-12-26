@@ -1,5 +1,5 @@
 //! NativeClockTest.php at symfony/clock
-//! 945ea3b64d6da9c1c2c354fe5c07b27455df6442. Names and assertions are
+//! 7e6b34563da2870b8041066a12f21e2f69101458. Names and assertions are
 //! PHPUnit's. Like upstream, these run on the system clock.
 //!
 //! Upstream: symfony/clock Tests/NativeClockTest.php
@@ -44,6 +44,21 @@ fn testNow() -> TestResult {
 
     assert!(*now > before);
     assert!(*now < after);
+    Ok(())
+}
+
+#[test]
+fn testGetTimezone() -> TestResult {
+    let clock = NativeClock::new(Some("Europe/Paris".into()))?;
+    assert_eq!("Europe/Paris", clock.get_timezone().get_name());
+    assert_eq!(
+        date_default_timezone_get().get_name(),
+        NativeClock::new(None)?.get_timezone().get_name()
+    );
+    assert_eq!(
+        "UTC",
+        clock.with_time_zone("UTC")?.get_timezone().get_name()
+    );
     Ok(())
 }
 

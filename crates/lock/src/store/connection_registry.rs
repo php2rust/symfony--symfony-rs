@@ -1,4 +1,5 @@
-//! The `static $storeRegistry = new \WeakMap()` of the PostgreSQL stores:
+//! The `static $storeRegistry = new \WeakMap()` of the advisory
+//! lock stores (PostgreSQL and MySQL):
 //! one `InMemoryStore` per connection object, forgotten when the
 //! connection is dropped (so a new connection never gets the store of a
 //! freed one, even at the same address).
@@ -86,5 +87,32 @@ pub(crate) fn finish(acquired: Result<bool>, cleanup: impl FnOnce() -> Result<()
             cleanup()?;
             other
         }
+    }
+}
+
+/// What the MySQL stores' `GET_LOCK()` statement gives: 1 (the lock was
+/// taken) and -1 (this connection has it already) are fine.
+///
+/// # Errors
+///
+/// `LockConflictedException` for 0, `LockAcquiringException` for `null`
+/// and any other result.
+pub(crate) fn mysql_lock_result(result: &php_value::Value) -> Result<()> {
+    use crate::exception::{Exception, ExceptionClass};
+    let result = if matches!(result, php_value::Value::Null) {
+        None
+    } else {
+        Some(php_value::ops::to_int(result))
+    };
+    match result {
+        Some(1 | -1) => Ok(()),
+        Some(0) => Err(Exception::new(
+            ExceptionClass::LockConflicted,
+            "Lock already acquired by other connection.",
+        )),
+        _ => Err(Exception::new(
+            ExceptionClass::LockAcquiring,
+            "Failed to acquire lock due to mysql error.",
+        )),
     }
 }

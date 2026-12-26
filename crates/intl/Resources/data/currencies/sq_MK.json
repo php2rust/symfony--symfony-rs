@@ -1,8 +1,8 @@
 {
  "Names": {
-  "MKD": [
-   "den",
-   "Denari maqedonas"
-  ]
+  "163": "Denari maqedonas"
+ },
+ "Symbols": {
+  "163": "den"
  }
 }

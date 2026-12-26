@@ -1,9 +1,9 @@
 {
  "Names": {
-  "Cyrl": "Sirilik",
-  "Hans": "Sederhana",
-  "Hant": "Tradisional",
-  "Latn": "Basa Latin",
-  "Zxxx": "Non-tulisan"
+  "32": "Sirilik",
+  "61": "Sederhana",
+  "62": "Tradisional",
+  "94": "Basa Latin",
+  "213": "Non-tulisan"
  }
 }

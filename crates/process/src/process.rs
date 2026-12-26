@@ -251,6 +251,7 @@ struct State {
     incremental_error_output_offset: usize,
     tty: bool,
     pty: bool,
+    stdio_inherited: bool,
     options: Options,
     ignored_signals: Vec<i64>,
     pipes: Option<Pipes>,
@@ -671,6 +672,7 @@ impl Process {
             incremental_output_offset: 0,
             incremental_error_output_offset: 0,
             tty: false,
+            stdio_inherited: false,
             pty: false,
             options: Options::default(),
             ignored_signals: Vec::new(),
@@ -815,6 +817,7 @@ impl Process {
             new.output_disabled = state.output_disabled;
             new.tty = state.tty;
             new.pty = state.pty;
+            new.stdio_inherited = state.stdio_inherited;
             new.options = state.options.clone();
             new.ignored_signals.clone_from(&state.ignored_signals);
             new.overrides.clone_from(&state.overrides);
@@ -888,6 +891,7 @@ impl Process {
             state.pty,
             state.input.clone(),
             !state.output_disabled || has_callback,
+            state.stdio_inherited,
         )?;
 
         // On Windows, environment names compare without case
@@ -1145,10 +1149,14 @@ impl Process {
             }
         }
 
+        // Once its pipes are closed, the process is usually only a few microseconds away from exiting.
+        // Start polling with short sleeps so a short command does not wait a whole millisecond for nothing.
+        let mut sleep = 10;
         while self.is_running() {
             self.take_pending_error()?;
             self.check_timeout()?;
-            std::thread::sleep(Duration::from_millis(1));
+            std::thread::sleep(Duration::from_micros(sleep));
+            sleep = (2 * sleep).min(1000);
         }
         self.take_pending_error()?;
 
@@ -1166,6 +1174,7 @@ impl Process {
     /// `waitUntil($callback)`: waits until the callback returns `true` for
     /// some output, or the process ends (`false`).
     pub fn wait_until(&self, callback: Callback) -> Result<bool> {
+        self.require_output_is_readable()?;
         self.require_process_is_started("waitUntil")?;
         self.take_pending_error()?;
 
@@ -1273,6 +1282,16 @@ impl Process {
             }
             std::thread::sleep(Duration::from_millis(1));
         }
+    }
+
+    /// The check of `waitUntil()` and `getIterator()`.
+    fn require_output_is_readable(&self) -> Result<()> {
+        if self.is_stdio_inherited() {
+            return Err(Error::logic(
+                "The output cannot be read while the standard streams are inherited.",
+            ));
+        }
+        Ok(())
     }
 
     /// `getPid()`: the process id while it runs.
@@ -1564,6 +1583,11 @@ impl Process {
                 "Idle timeout cannot be set while the output is disabled.",
             ));
         }
+        if timeout.is_some() && state.stdio_inherited {
+            return Err(Error::logic(
+                "Idle timeout cannot be set while the standard streams are inherited.",
+            ));
+        }
         state.idle_timeout = validate_timeout(timeout)?;
         Ok(self)
     }
@@ -1573,6 +1597,11 @@ impl Process {
         if WINDOWS && tty {
             return Err(Error::runtime(
                 "TTY mode is not supported on Windows platform.",
+            ));
+        }
+        if tty && self.is_stdio_inherited() {
+            return Err(Error::logic(
+                "TTY mode cannot be enabled while the standard streams are inherited.",
             ));
         }
         if tty && !Self::is_tty_supported() {
@@ -1598,6 +1627,43 @@ impl Process {
     /// `isPty()`.
     pub fn is_pty(&self) -> bool {
         self.lock().pty
+    }
+
+    /// `inheritStdio()`: the process inherits the standard input, output
+    /// and error of the current process, like a command run from a shell
+    /// script.
+    ///
+    /// The output is neither captured nor passed to callbacks, and the
+    /// process sees the terminal the current process is attached to, if
+    /// any. When an input is set, it is written to the standard input of
+    /// the process instead of inheriting it.
+    ///
+    /// The process runs in the process group of the current process:
+    /// signals sent by the terminal (e.g. Ctrl+C) reach both processes.
+    pub fn inherit_stdio(&self) -> Result<&Self> {
+        if self.is_running() {
+            return Err(Error::runtime(
+                "Inheriting the standard streams while the process is running is not possible.",
+            ));
+        }
+        let mut state = self.lock();
+        if state.tty {
+            return Err(Error::logic(
+                "The standard streams cannot be inherited while the TTY mode is enabled.",
+            ));
+        }
+        if state.idle_timeout.is_some() {
+            return Err(Error::logic(
+                "The standard streams cannot be inherited while an idle timeout is set.",
+            ));
+        }
+        state.stdio_inherited = true;
+        Ok(self)
+    }
+
+    /// `isStdioInherited()`.
+    pub fn is_stdio_inherited(&self) -> bool {
+        self.lock().stdio_inherited
     }
 
     /// `getWorkingDirectory()`.
@@ -2192,7 +2258,11 @@ impl Iterator for ProcessIterator {
             match self.phase {
                 Phase::Done => return None,
                 Phase::Start => {
-                    if let Err(error) = self.process.read_pipes_for_output("getIterator", false) {
+                    if let Err(error) = self
+                        .process
+                        .require_output_is_readable()
+                        .and_then(|()| self.process.read_pipes_for_output("getIterator", false))
+                    {
                         self.phase = Phase::Done;
                         return Some(Err(error));
                     }

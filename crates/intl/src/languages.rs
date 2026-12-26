@@ -6,13 +6,15 @@ use php_value::PhpArray;
 
 use crate::Error;
 use crate::intl::Intl;
-use crate::resource_bundle::{array_entry, asort, key, string_entry, strings};
+use crate::resource_bundle::{
+    array_entry, asort, key, read_name, read_names, string_entry, strings,
+};
 
 /// `Languages`.
 #[derive(Debug)]
 pub struct Languages;
 
-fn path() -> String {
+pub(crate) fn path() -> String {
     format!("{}/{}", Intl::get_data_directory(), Intl::LANGUAGE_DIR)
 }
 
@@ -40,7 +42,7 @@ impl Languages {
     ///
     /// What reading the data throws, but a missing resource.
     pub fn exists(language: &str) -> Result<bool, Error> {
-        missing_to_false(string_entry(&path(), &["Names", language], None))
+        missing_to_false(read_name(&path(), language, None, true))
     }
 
     /// `getName($language, $displayLocale)`: the name, else the localized
@@ -50,7 +52,7 @@ impl Languages {
     ///
     /// `MissingResourceException` for an unknown language.
     pub fn get_name(language: &str, display_locale: Option<&str>) -> Result<String, Error> {
-        match string_entry(&path(), &["Names", language], display_locale) {
+        match read_name(&path(), language, display_locale, true) {
             Err(e) if e.is_missing_resource() => {
                 match string_entry(&path(), &["LocalizedNames", language], display_locale) {
                     Err(e) if e.is_missing_resource() => match language.rfind('_') {
@@ -70,10 +72,7 @@ impl Languages {
     ///
     /// What reading the data and the collator throw.
     pub fn get_names(display_locale: Option<&str>) -> Result<PhpArray, Error> {
-        asort(
-            &array_entry(&path(), &["Names"], display_locale)?,
-            display_locale,
-        )
+        asort(&read_names(&path(), display_locale, true)?, display_locale)
     }
 
     /// `getAlpha3Code($language)`.

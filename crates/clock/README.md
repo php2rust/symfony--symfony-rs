@@ -1,6 +1,6 @@
 # Symfony Clock
 
-A port of `symfony/clock` v8.1.9 (`945ea3b6`), as
+A port of `symfony/clock` v8.2.0 (`7e6b3456`), as
 installed by symfony/demo. MIT; Symfony source and tests copyright Fabien
 Potencier. No PHP source code is used: the PHP date layer
 (`php2rs_rustfony_clock::php`, now the php2rust-date crate of

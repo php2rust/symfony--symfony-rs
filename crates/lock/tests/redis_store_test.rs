@@ -3,12 +3,14 @@
 use std::sync::{Arc, MutexGuard};
 
 use symfony_cache::redis_trait::RedisConnection;
+use symfony_lock::Key;
+use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
 use symfony_lock::store::RedisStore;
 
 use crate::abstract_redis_store_test_case::{self as redis, CLOCK_DELAY, Case};
 use crate::{
     abstract_store_test_case as base, expiring_store_test_trait as expiring,
-    shared_lock_store_test_trait as shared,
+    fresh_key_test_trait as fresh, shared_lock_store_test_trait as shared,
 };
 
 const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\RedisStoreTest";
@@ -214,4 +216,67 @@ fn testInvalidTtl() {
         e.is_a("Symfony\\Component\\Lock\\Exception\\InvalidTtlException"),
         "{e:?}"
     );
+}
+
+#[test]
+fn testExistsOnFreshKeyDoesNotCreateState() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    fresh::exists_on_fresh_key_does_not_create_state(&CASE.store());
+}
+
+#[test]
+fn testDeleteOnFreshKeyDoesNotCreateState() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    fresh::delete_on_fresh_key_does_not_create_state(&CASE.store());
+}
+
+#[test]
+fn testPutOffExpirationOnFreshKeyThrows() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    expiring::put_off_expiration_on_fresh_key_throws(&CASE.store(), CLASS);
+}
+
+/// `StoreFactory::createStore('redis://'.getenv('REDIS_HOST'))` makes its
+/// store on this lazy connection.
+#[test]
+fn testCloseResetsALazyConnection() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let mut options = php_value::PhpArray::new();
+    options.insert("lazy", php_value::Value::Bool(true));
+    let dsn = format!("redis://{}", std::env::var("REDIS_HOST").unwrap());
+    let connection = symfony_cache::redis_trait::create_connection(&dsn, &options).unwrap();
+    let RedisConnection::Redis(redis) = connection.clone() else {
+        panic!("a lazy \\Redis")
+    };
+    let store = RedisStore::with_connection(connection).unwrap();
+    let key = Key::new(format!("{CLASS}::testCloseResetsALazyConnection"));
+    store.save(&key).unwrap();
+    assert!(redis.is_lazy_object_initialized());
+
+    store.close();
+    assert!(!redis.is_lazy_object_initialized());
+
+    assert!(store.exists(&key).unwrap());
+    store.delete(&key).unwrap();
+}
+
+#[test]
+fn testCloseKeepsAnEagerConnection() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let redis = Arc::new(redis::phpredis().unwrap());
+    let store = RedisStore::with_connection(RedisConnection::Redis(Arc::clone(&redis))).unwrap();
+
+    store.close();
+
+    assert!(redis.is_connected());
 }

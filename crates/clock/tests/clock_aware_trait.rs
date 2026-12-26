@@ -1,5 +1,5 @@
 //! ClockAwareTraitTest.php at symfony/clock
-//! 945ea3b64d6da9c1c2c354fe5c07b27455df6442. Names and assertions are
+//! 7e6b34563da2870b8041066a12f21e2f69101458. Names and assertions are
 //! PHPUnit's. `assertInstanceOf(DatePoint::class, ...)` holds by type.
 //! The test reads the global clock, so it takes
 //! `ClockSensitiveTrait::before_test()` like the tests that mock it.

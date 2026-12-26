@@ -210,7 +210,12 @@ pub enum Kind {
     FrameStub {
         keep_args: bool,
         in_trace_stub: bool,
+        /// `FrameStub::$srcContext`: `None` is `ExceptionCaster::$srcContext`.
+        src_context: Option<i64>,
     },
+    /// `PreviousExceptionStub::$sharedFrames`: a previous exception, dumped
+    /// without the trace frames that its wrapper also has.
+    PreviousExceptionStub(i64),
     /// `ArgsStub`: `EnumStub::$dumpKeys`.
     ArgsStub(bool),
     ClassDumpStub,
@@ -223,6 +228,9 @@ pub struct TraceOptions {
     pub slice_offset: i64,
     pub slice_length: Option<i64>,
     pub numbering_offset: i64,
+    /// The source lines around each frame's line; `None` is
+    /// `ExceptionCaster::$srcContext`.
+    pub src_context: Option<i64>,
 }
 
 impl Default for TraceOptions {
@@ -233,6 +241,7 @@ impl Default for TraceOptions {
             slice_offset: 0,
             slice_length: None,
             numbering_offset: 0,
+            src_context: None,
         }
     }
 }
@@ -254,6 +263,9 @@ impl Kind {
             Self::VirtualStub => "Symfony\\Component\\VarDumper\\Caster\\VirtualStub",
             Self::TraceStub(_) => "Symfony\\Component\\VarDumper\\Caster\\TraceStub",
             Self::FrameStub { .. } => "Symfony\\Component\\VarDumper\\Caster\\FrameStub",
+            Self::PreviousExceptionStub(_) => {
+                "Symfony\\Component\\VarDumper\\Caster\\PreviousExceptionStub"
+            }
             Self::ArgsStub(_) => "Symfony\\Component\\VarDumper\\Caster\\ArgsStub",
             Self::ClassDumpStub => "Symfony\\Component\\VarDumper\\Caster\\ClassDumpStub",
         }
@@ -277,7 +289,9 @@ impl Kind {
             Self::FrameStub {
                 keep_args: true,
                 in_trace_stub: false,
+                src_context: None,
             },
+            Self::PreviousExceptionStub(0),
             Self::ArgsStub(true),
             Self::ClassDumpStub,
         ]
@@ -300,6 +314,7 @@ impl Kind {
             | Self::EnumStub(_)
             | Self::ScalarStub
             | Self::TraceStub(_)
+            | Self::PreviousExceptionStub(_)
             | Self::ClassDumpStub => &[STUB],
             Self::FrameStub { .. } | Self::ArgsStub(_) => &[ENUM, STUB],
             Self::CutArrayStub(_) => &[CUT, STUB],
@@ -407,10 +422,15 @@ impl PhpObject for StubObject {
             Kind::FrameStub {
                 keep_args,
                 in_trace_stub,
+                src_context,
             } => {
                 a.insert("dumpKeys", Value::Bool(true));
                 a.insert("keepArgs", Value::Bool(*keep_args));
                 a.insert("inTraceStub", Value::Bool(*in_trace_stub));
+                a.insert("srcContext", src_context.map_or(Value::Null, Value::Int));
+            }
+            Kind::PreviousExceptionStub(shared_frames) => {
+                a.insert("sharedFrames", Value::Int(*shared_frames));
             }
             Kind::TraceStub(options) => {
                 a.insert("keepArgs", Value::Bool(options.keep_args));
@@ -420,6 +440,10 @@ impl PhpObject for StubObject {
                     options.slice_length.map_or(Value::Null, Value::Int),
                 );
                 a.insert("numberingOffset", Value::Int(options.numbering_offset));
+                a.insert(
+                    "srcContext",
+                    options.src_context.map_or(Value::Null, Value::Int),
+                );
             }
             _ => {}
         }
@@ -495,15 +519,26 @@ static CLASS_INFO: LazyLock<HashMap<&'static str, ClassInfo>> = LazyLock::new(||
                 ("sliceOffset", "int"),
                 ("sliceLength", "?int"),
                 ("numberingOffset", "int"),
+                ("srcContext", "?int"),
             ],
         ),
         child(
             &Kind::FrameStub {
                 keep_args: true,
                 in_trace_stub: false,
+                src_context: None,
             },
             &enum_stub,
-            &[("keepArgs", "bool"), ("inTraceStub", "bool")],
+            &[
+                ("keepArgs", "bool"),
+                ("inTraceStub", "bool"),
+                ("srcContext", "?int"),
+            ],
+        ),
+        child(
+            &Kind::PreviousExceptionStub(0),
+            &stub,
+            &[("sharedFrames", "int")],
         ),
         child(&Kind::ArgsStub(true), &enum_stub, &[]),
     ];

@@ -1,4 +1,4 @@
-//! ExpressionLanguageTest.php at symfony/expression-language v8.1.15.
+//! ExpressionLanguageTest.php at symfony/expression-language v8.2.2.
 //!
 //! The tests that `eval()` a compiled expression compare the compiled
 //! source with the source PHP 8.4.27 ran, and PHP's result with upstream's
@@ -24,11 +24,15 @@ use php_value::object::{EnumCase, StdClass};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use serde_json::Value as Json;
 use symfony_expression_language::{
-    CacheItemPool, Class, Error, ExpressionFunction, ExpressionFunctionProvider,
-    ExpressionLanguage, IGNORE_UNKNOWN_VARIABLES, MethodObject, ParsedExpression, PhpFunctions,
+    ArrayCache, CacheItemPool, Class, ConstantFunctionProvider, Error, Exception,
+    ExpressionFunction, ExpressionFunctionProvider, ExpressionLanguage, IGNORE_UNKNOWN_VARIABLES,
+    MethodObject, ParsedExpression, PhpFunctions,
 };
 
 use crate::common;
+
+/// The component's `RuntimeException`.
+const RUNTIME_EXCEPTION: Class = Class::Component(Exception::RuntimeException);
 
 const FOO_ENUM: &str = "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum";
 const FOO_BACKED_ENUM: &str =
@@ -127,18 +131,13 @@ fn testCachedParse() {
     let parsed_expression = expression_language.parse("1 + 1", &none(), 0).unwrap();
     assert!(Arc::ptr_eq(&saved, &parsed_expression));
 
-    assert_eq!(pool.gets.load(Ordering::SeqCst), 2);
+    assert_eq!(pool.gets.load(Ordering::SeqCst), 1);
     assert_eq!(pool.saves.load(Ordering::SeqCst), 1);
 }
 
 #[test]
 fn testBasicPhpFunction() {
     for (expression, expected, compiled) in [
-        (
-            "constant(\"PHP_VERSION\")",
-            Value::from("8.4.27"),
-            "\\constant(\"PHP_VERSION\")",
-        ),
         ("min(1,2,3)", Value::Int(1), "\\min(1, 2, 3)"),
         ("max(1,2,3)", Value::Int(3), "\\max(1, 2, 3)"),
     ] {
@@ -156,11 +155,103 @@ fn testBasicPhpFunction() {
     }
 }
 
+/// Runs `f`, which uses the built-in function `name`: its result, after
+/// the check of the deprecation.
+fn deprecated<R>(name: &str, f: impl FnOnce() -> R) -> R {
+    let (result, deprecations) = symfony_deprecation_contracts::collect(f);
+    let expected = format!(
+        "Since symfony/expression-language 8.2: Using the built-in \"{name}()\" expression function is deprecated, register a \"Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider\" listing the allowed constants instead."
+    );
+    assert!(
+        deprecations
+            .iter()
+            .any(|d| d.message == expected.as_bytes()),
+        "{deprecations:?}"
+    );
+    result
+}
+
+#[test]
+fn testKeepsTheLastUsedParsedExpressionsInMemory() {
+    /// An `ArrayAdapter` in a `TraceableAdapter`: the calls of `getItem()`.
+    #[derive(Default)]
+    struct Traceable {
+        pool: ArrayCache,
+        gets: AtomicUsize,
+    }
+
+    impl CacheItemPool for Traceable {
+        fn get_item(&self, key: &[u8]) -> Option<Arc<ParsedExpression>> {
+            self.gets.fetch_add(1, Ordering::SeqCst);
+            self.pool.get_item(key)
+        }
+
+        fn save(&self, key: &[u8], value: Arc<ParsedExpression>) -> bool {
+            self.pool.save(key, value)
+        }
+    }
+
+    let cache = Arc::new(Traceable::default());
+    let expression_language =
+        ExpressionLanguage::with(Some(Arc::clone(&cache) as Arc<dyn CacheItemPool>), &[]).unwrap();
+    let parse = |i: usize| {
+        expression_language
+            .parse(i.to_string(), &none(), 0)
+            .unwrap()
+    };
+
+    for i in 0..1024 {
+        parse(i);
+    }
+
+    parse(0);
+    parse(1024);
+    cache.gets.store(0, Ordering::SeqCst);
+
+    parse(0);
+    parse(1024);
+    assert_eq!(cache.gets.load(Ordering::SeqCst), 0);
+
+    parse(1);
+    assert_eq!(cache.gets.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn testConstantFunction() {
+    deprecated("constant", || {
+        let expression_language = language();
+        assert_eq!(
+            expression_language
+                .evaluate("constant(\"PHP_VERSION\")", &none())
+                .unwrap(),
+            Value::from("8.4.27")
+        );
+        assert_eq!(
+            expression_language
+                .compile("constant(\"PHP_VERSION\")", &none())
+                .unwrap(),
+            "\\constant(\"PHP_VERSION\")"
+        );
+    });
+}
+
+#[test]
+fn testLintingBuiltinConstantFunctionsIsDeprecated() {
+    for function in ["constant", "enum"] {
+        deprecated(function, || {
+            language().lint(format!("{function}(\"PHP_VERSION\")"), &none(), 0)
+        })
+        .unwrap();
+    }
+}
+
 #[test]
 fn testEnumFunctionWithConstantThrows() {
     let expression_language = language();
     expect_error(
-        expression_language.evaluate("enum(\"PHP_VERSION\")", &none()),
+        deprecated("enum", || {
+            expression_language.evaluate("enum(\"PHP_VERSION\")", &none())
+        }),
         &Class::TypeError,
         "The string \"PHP_VERSION\" is not the name of a valid enum case.",
     );
@@ -209,9 +300,9 @@ fn assert_php_returned(outcome: &Json, expected: Value) {
 
 #[test]
 fn testCompiledEnumFunctionWithConstantThrows() {
-    let (outcome, _) = php_eval("enum(\"PHP_VERSION\")", &none(), None);
-    let expected = Err(Error::new(
-        Class::TypeError,
+    let (outcome, _) = deprecated("enum", || php_eval("enum(\"PHP_VERSION\")", &none(), None));
+    let expected = Err(Error::component(
+        Exception::TypeError,
         "The string \"PHP_VERSION\" is not the name of a valid enum case.",
     ));
     assert_eq!(check(&outcome, &expected), None);
@@ -234,30 +325,32 @@ fn el_enum_one() -> Value {
 #[test]
 fn testEnumFunction() {
     let expression_language = language();
-    let value = expression_language
-        .evaluate(
+    let value = deprecated("enum", || {
+        expression_language.evaluate(
             "enum(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooEnum::Foo\")",
             &none(),
         )
-        .unwrap();
+    })
+    .unwrap();
     assert!(same(&foo_enum(), &value));
 }
 
 #[test]
 fn testCompiledEnumFunction() {
-    let (outcome, _) = php_eval("enum(\"ElEnum::One\")", &none(), None);
+    let (outcome, _) = deprecated("enum", || php_eval("enum(\"ElEnum::One\")", &none(), None));
     assert_php_returned(&outcome, el_enum_one());
 }
 
 #[test]
 fn testBackedEnumFunction() {
     let expression_language = language();
-    let value = expression_language
-        .evaluate(
+    let value = deprecated("enum", || {
+        expression_language.evaluate(
             "enum(\"Symfony\\\\Component\\\\ExpressionLanguage\\\\Tests\\\\Fixtures\\\\FooBackedEnum::Bar\")",
             &none(),
         )
-        .unwrap();
+    })
+    .unwrap();
     let bar = registry()
         .constant(&format!("{FOO_BACKED_ENUM}::Bar"))
         .unwrap()
@@ -276,7 +369,9 @@ fn testBackedEnumFunction() {
 
 #[test]
 fn testCompiledEnumFunctionWithBackedEnum() {
-    let (outcome, _) = php_eval("enum(\"ElBacked::Bar\")", &none(), None);
+    let (outcome, _) = deprecated("enum", || {
+        php_eval("enum(\"ElBacked::Bar\")", &none(), None)
+    });
     let bar = common::vectors::registry()
         .constant("ElBacked::Bar")
         .unwrap()
@@ -289,7 +384,9 @@ fn testCompiledEnumFunctionInsideExpression() {
     let r#enum = "enum(\"ElEnum::One\")";
     let foo = Some(Value::Null);
     let v = Value::from("bar");
-    let (outcome, _) = php_eval(&format!("{enum} == foo"), &names(&["foo"]), foo.as_ref());
+    let (outcome, _) = deprecated("enum", || {
+        php_eval(&format!("{enum} == foo"), &names(&["foo"]), foo.as_ref())
+    });
     assert_php_returned(&outcome, Value::Bool(false));
     let (outcome, _) = php_eval(&format!("foo == {enum}"), &names(&["foo"]), foo.as_ref());
     assert_php_returned(&outcome, Value::Bool(false));
@@ -495,7 +592,7 @@ fn testCachingWithDifferentNamesOrder() {
     expression_language
         .compile(expression, &a_and_b(true))
         .unwrap();
-    assert_eq!(pool.gets.load(Ordering::SeqCst), 2);
+    assert_eq!(pool.gets.load(Ordering::SeqCst), 1);
     assert_eq!(pool.saves.load(Ordering::SeqCst), 1);
 }
 
@@ -544,7 +641,11 @@ fn testRegisterAfterParse() {
     for register_callback in get_register_callbacks() {
         let mut el = language();
         el.parse("1 + 1", &none(), 0).unwrap();
-        expect_error(register_callback(&mut el), &Class::LogicException, "");
+        expect_error(
+            register_callback(&mut el),
+            &Class::Component(Exception::LogicException),
+            "",
+        );
     }
 }
 
@@ -553,7 +654,11 @@ fn testRegisterAfterEval() {
     for register_callback in get_register_callbacks() {
         let mut el = language();
         el.evaluate("1 + 1", &none()).unwrap();
-        expect_error(register_callback(&mut el), &Class::LogicException, "");
+        expect_error(
+            register_callback(&mut el),
+            &Class::Component(Exception::LogicException),
+            "",
+        );
     }
 }
 
@@ -562,7 +667,11 @@ fn testRegisterAfterCompile() {
     for register_callback in get_register_callbacks() {
         let mut el = language();
         el.compile("1 + 1", &none()).unwrap();
-        expect_error(register_callback(&mut el), &Class::LogicException, "");
+        expect_error(
+            register_callback(&mut el),
+            &Class::Component(Exception::LogicException),
+            "",
+        );
     }
 }
 
@@ -672,7 +781,7 @@ fn testNullSafeEvaluateFails() {
         let expression_language = language();
         expect_error(
             expression_language.evaluate(expression, &array(&[("foo", foo)])),
-            &Class::RuntimeException,
+            &RUNTIME_EXCEPTION,
             message,
         );
     }
@@ -707,12 +816,40 @@ fn testNullSafeEvaluateFailsWithReusedParsedExpression() {
             Value::Null
         );
         match expression_language.evaluate(&parsed_expression, &array(&[("foo", foo)])) {
-            Err(e) if e.is_a(&Class::RuntimeException) => {
+            Err(e) if e.is_a(&RUNTIME_EXCEPTION) => {
                 assert_eq!(e.message().to_string_lossy(), message);
             }
             other => panic!("Evaluating \"{expression}\" again should throw: {other:?}"),
         }
     }
+}
+
+/// PHP suspends the first evaluation in a fiber; here `bar()` evaluates the
+/// shared parsed expression itself, so it is also between the two halves of
+/// the first evaluation.
+#[test]
+fn testNullSafeEvaluateFailsWhileAnotherFiberEvaluatesTheSameParsedExpression() {
+    let expression_language = Arc::new(language());
+    let parsed_expression = expression_language
+        .parse("foo?.bar().baz", &names(&["foo"]), 0)
+        .unwrap();
+    let foo = MethodObject::new("class@anonymous")
+        .method("bar", {
+            let expression_language = Arc::clone(&expression_language);
+            let parsed_expression = Arc::clone(&parsed_expression);
+            move |_| {
+                let value = expression_language
+                    .evaluate(&parsed_expression, &array(&[("foo", Value::Null)]))?;
+                assert_eq!(value, Value::Null);
+                Ok(Value::Null)
+            }
+        })
+        .into_value();
+    expect_error(
+        expression_language.evaluate(&parsed_expression, &array(&[("foo", foo)])),
+        &RUNTIME_EXCEPTION,
+        "Unable to get property \"baz\" of non-object \"foo?.bar()\".",
+    );
 }
 
 /// The recorder's `ElItems`: an `\ArrayAccess` that throws for a missing
@@ -845,7 +982,7 @@ fn testNullCoalescingEvaluateFailsOnObjectWithoutArrayAccess() {
             "foo[\"bar\"] ?? \"default\"",
             &array(&[("foo", object(&[]))]),
         ),
-        &Class::RuntimeException,
+        &RUNTIME_EXCEPTION,
         "Unable to get an item of non-array \"foo\".",
     );
 }
@@ -857,11 +994,11 @@ fn testNullSafeArrayCoalescingFailsOnObjectWithoutArrayAccess() {
     let foo = object(&[]);
     expect_error(
         language().evaluate(expression, &array(&[("foo", foo.clone())])),
-        &Class::RuntimeException,
+        &RUNTIME_EXCEPTION,
         message,
     );
     let (outcome, _) = php_eval(expression, &foo_name(), Some(&foo));
-    let expected = Err(Error::new(Class::RuntimeException, message));
+    let expected = Err(Error::component(Exception::RuntimeException, message));
     assert_eq!(check(&outcome, &expected), None);
 }
 
@@ -871,7 +1008,7 @@ fn testNullSafeArrayCoalescingDoesNotShortCircuitMethodCallOnNullItem() {
     let foo = Value::Array(array(&[("bar", Value::Null)]));
     expect_error(
         language().evaluate(expression, &array(&[("foo", foo.clone())])),
-        &Class::RuntimeException,
+        &RUNTIME_EXCEPTION,
         "Unable to call method \"baz\" of non-object \"foo?.[\"bar\"]\".",
     );
     let (outcome, _) = php_eval(expression, &foo_name(), Some(&foo));
@@ -885,7 +1022,7 @@ fn testNullSafeArrayCoalescingDoesNotShortCircuitMethodCallOnNullItem() {
 fn testNullCoalescingEvaluateDoesNotCoalesceNullSafeArrayKey() {
     expect_error(
         language().evaluate("foo?.[bar?.[\"baz\"]] ?? \"default\"", &foo_and_bar()),
-        &Class::RuntimeException,
+        &RUNTIME_EXCEPTION,
         "Unable to get an item of non-array \"bar\".",
     );
 }
@@ -897,8 +1034,8 @@ fn testNullCoalescingCompileDoesNotCoalesceNullSafeArrayKey() {
         &names(&["foo", "bar"]),
         None,
     );
-    let expected = Err(Error::new(
-        Class::RuntimeException,
+    let expected = Err(Error::component(
+        Exception::RuntimeException,
         "Unable to get an item of non-array \"bar\".",
     ));
     assert_eq!(check(&outcome, &expected), None);
@@ -968,7 +1105,7 @@ fn testNullCoalescingEvaluateDoesNotShortCircuitMethodCalls() {
     for (expression, foo, message) in provide_invalid_null_coalescing_method_calls() {
         expect_error(
             language().evaluate(expression, &array(&[("foo", foo)])),
-            &Class::RuntimeException,
+            &RUNTIME_EXCEPTION,
             message,
         );
     }
@@ -997,9 +1134,67 @@ fn testNullCoalescingDoesNotCoalesceArrayKeyExpression() {
             "foo[bar.baz] ?? \"default\"",
             &array(&[("foo", foo), ("bar", Value::Null)]),
         ),
-        &Class::RuntimeException,
+        &RUNTIME_EXCEPTION,
         "Unable to get property \"baz\" of non-object \"bar\".",
     );
+}
+
+#[test]
+fn testCountFunction() {
+    let language = language();
+    assert_eq!(
+        language.evaluate("count([1, 2, 3])", &none()).unwrap(),
+        Value::Int(3)
+    );
+    assert_eq!(
+        language.evaluate("count([])", &none()).unwrap(),
+        Value::Int(0)
+    );
+}
+
+#[test]
+fn testEvaluateThrowsAnExceptionOfTheComponent() {
+    let runtime = || RUNTIME_EXCEPTION;
+    let foo = |value: Value| array(&[("foo", value)]);
+    for (expression, values, class) in [
+        ("1 +", none(), Class::SyntaxError),
+        ("foo", none(), Class::SyntaxError),
+        (
+            "\"a\" matches foo",
+            foo("not a regexp".into()),
+            Class::SyntaxError,
+        ),
+        ("foo.bar", foo(Value::Null), runtime()),
+        ("foo.bar()", foo(Value::Null), runtime()),
+        ("foo.bar()", foo(object(&[])), runtime()),
+        ("foo[\"bar\"]", foo(Value::Null), runtime()),
+        ("constant(\"E_ALL\")", none(), runtime()),
+        ("enum(\"E_ALL\")", none(), runtime()),
+        (
+            "enum(\"PHP_VERSION\")",
+            none(),
+            Class::Component(Exception::TypeError),
+        ),
+        (
+            "1 / 0",
+            none(),
+            Class::Component(Exception::DivisionByZeroError),
+        ),
+        (
+            "1 % 0",
+            none(),
+            Class::Component(Exception::DivisionByZeroError),
+        ),
+    ] {
+        let constants = Arc::new(registry());
+        let provider = ConstantFunctionProvider::new(&["PHP_VERSION"], constants).unwrap();
+        let expression_language = ExpressionLanguage::with(None, &[&provider]).unwrap();
+        let error = expression_language
+            .evaluate(expression, &values)
+            .expect_err(expression);
+        assert!(error.class().is_component(), "{expression}");
+        assert_eq!(&class, error.class(), "{expression}");
+    }
 }
 
 #[test]

@@ -27,6 +27,7 @@ symfony-options-resolver = { path = "../options-resolver" }
 symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-password-hasher = { path = "../password-hasher", optional = true }
 symfony-security-core = { path = "../security-core", optional = true }
 symfony-security-http = { path = "../security-http", optional = true }
 
@@ -35,6 +36,7 @@ security = [
     "dep:symfony-event-dispatcher",
     "dep:symfony-http-foundation",
     "dep:symfony-http-kernel",
+    "dep:symfony-password-hasher",
     "dep:symfony-security-core",
     "dep:symfony-security-http",
 ]

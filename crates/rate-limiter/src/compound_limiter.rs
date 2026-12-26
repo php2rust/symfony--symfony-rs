@@ -6,12 +6,16 @@
 
 use std::sync::Arc;
 
+use php_date::DateTimeImmutable;
+
 use crate::exception::Error;
 use crate::limiter_interface::LimiterInterface;
 use crate::rate_limit::RateLimit;
 use crate::reservation::Reservation;
 
-/// Several limiters at once: a hit is accepted when all accept it.
+/// Several limiters at once: a hit is accepted when all accept it. The
+/// first limiter that refuses it stops the hit: the next ones do not
+/// count it.
 pub struct CompoundLimiter {
     limiters: Vec<Arc<dyn LimiterInterface>>,
 }
@@ -65,8 +69,23 @@ impl LimiterInterface for CompoundLimiter {
 
     fn consume(&self, tokens: i64) -> Result<RateLimit, Error> {
         let mut minimal_rate_limit: Option<RateLimit> = None;
+        let mut reset_at: Option<DateTimeImmutable> = None;
         for limiter in &self.limiters {
             let rate_limit = limiter.consume(tokens)?;
+
+            // the latest reset time is when all the consulted limiters are back to their full capacity
+            if let Some(limiter_reset_at) = rate_limit.get_reset_at()
+                && reset_at
+                    .as_ref()
+                    .is_none_or(|latest| limiter_reset_at > latest)
+            {
+                reset_at = Some(limiter_reset_at.clone());
+            }
+
+            if !rate_limit.is_accepted() {
+                minimal_rate_limit = Some(rate_limit);
+                break;
+            }
 
             if minimal_rate_limit
                 .as_ref()
@@ -76,7 +95,10 @@ impl LimiterInterface for CompoundLimiter {
             }
         }
 
-        minimal_rate_limit.ok_or_else(|| Error::Logic("No limiter.".to_owned()))
+        let minimal_rate_limit =
+            minimal_rate_limit.ok_or_else(|| Error::Logic("No limiter.".to_owned()))?;
+
+        Ok(minimal_rate_limit.with_reset_at(reset_at))
     }
 
     fn reset(&self) -> Result<(), Error> {

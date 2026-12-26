@@ -801,7 +801,7 @@ fn mutator_methods(mutator: &PropertyWriteInfo) -> Result<Vec<&str>, Thrown> {
 /// Default implementation of [`PropertyAccessorInterface`].
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "upstream's two exception flags, kept as its fields"
+    reason = "upstream's flags, kept as its fields"
 )]
 pub struct PropertyAccessor {
     magic_methods_flags: i64,
@@ -813,6 +813,7 @@ pub struct PropertyAccessor {
     write_info_extractor: Arc<dyn PropertyWriteInfoExtractor>,
     read_property_cache: Mutex<Cache<Option<PropertyReadInfo>>>,
     write_property_cache: Mutex<Cache<PropertyWriteInfo>>,
+    wildcard_reads: bool,
 }
 
 impl std::fmt::Debug for PropertyAccessor {
@@ -872,7 +873,83 @@ impl PropertyAccessor {
                 .unwrap_or_else(|| Arc::new(extractor(&["set"]))),
             read_property_cache: Mutex::default(),
             write_property_cache: Mutex::default(),
+            wildcard_reads: false,
         }
+    }
+
+    /// The `$wildcardReads` argument: whether `[*]` expands to every
+    /// element of a collection when reading. With it, `[\*]` reads the
+    /// literal `*` index, and writing through a wildcard throws.
+    #[must_use]
+    pub fn with_wildcard_reads(mut self, wildcard_reads: bool) -> Self {
+        self.wildcard_reads = wildcard_reads;
+        self
+    }
+
+    /// `$this->wildcardReads && $this->hasWildcard($propertyPath)`.
+    fn has_wildcard(&self, path: &dyn PropertyPathInterface) -> Result<bool, Error> {
+        if !self.wildcard_reads {
+            return Ok(false);
+        }
+        for i in 0..length_of(path) {
+            if path.is_index(i)? && path.get_element(i)? == "*" {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// `unescapeWildcard()`: an index of backslashes and a last `*` loses
+    /// one backslash.
+    fn unescape_wildcard(&self, index: String) -> String {
+        if self.wildcard_reads
+            && let Some(backslashes) = index.strip_suffix('*')
+            && !backslashes.is_empty()
+            && backslashes.bytes().all(|b| b == b'\\')
+        {
+            return index[1..].to_owned();
+        }
+        index
+    }
+
+    /// `expandWildcard()`: reads the rest of the path from every element of
+    /// a collection.
+    fn expand_wildcard(
+        &self,
+        collection: &Value,
+        path: &dyn PropertyPathInterface,
+        next_index: i64,
+        last_index: i64,
+        ignore_invalid_indices: bool,
+    ) -> Result<Value, Error> {
+        if !is_iterable(collection) {
+            return Err(Error::new(
+                Class::NoSuchIndex,
+                format!(
+                    "Cannot expand the wildcard in path \"{}\" because the value of type \"{}\" is not iterable.",
+                    path.to_path_string(),
+                    collection.debug_type()
+                ),
+            ));
+        }
+        let mut values = Vec::new();
+        for value in iterable_values(collection)? {
+            values.push(if next_index < last_index {
+                self.read_branch(
+                    Zval::new(value),
+                    path,
+                    next_index..last_index,
+                    ignore_invalid_indices,
+                    true,
+                    None,
+                )?
+                .pop()
+                .map_or(Value::Null, |zval| zval.value)
+            } else {
+                value
+            });
+        }
+        Ok(Value::Array(PhpArray::list(values)))
     }
 
     /// `PropertyAccessor::createCache($namespace, $defaultLifetime,
@@ -920,22 +997,61 @@ impl PropertyAccessor {
         path: &dyn PropertyPathInterface,
         last_index: i64,
         ignore_invalid_indices: bool,
+        root: Option<&mut Value>,
+    ) -> Result<Vec<Zval>, Error> {
+        self.read_branch(
+            zval,
+            path,
+            0..last_index,
+            ignore_invalid_indices,
+            false,
+            root,
+        )
+    }
+
+    /// `readPropertiesUntil()` with its `$expandWildcards` and
+    /// `$startIndex` arguments: reads these elements of the path.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "upstream's readPropertiesUntil() parameters"
+    )]
+    fn read_branch(
+        &self,
+        zval: Zval,
+        path: &dyn PropertyPathInterface,
+        elements: std::ops::Range<i64>,
+        ignore_invalid_indices: bool,
+        expand_wildcards: bool,
         mut root: Option<&mut Value>,
     ) -> Result<Vec<Zval>, Error> {
         if !matches!(zval.value, Value::Object(_) | Value::Array(_)) {
-            return Err(Error::unexpected_type(&zval.value, path, 0)?);
+            return Err(Error::unexpected_type(&zval.value, path, elements.start)?);
         }
 
         let length = length_of(path);
         let mut zval = zval;
         let mut property_values = vec![zval.clone()];
 
-        for i in 0..last_index {
-            let property = path.get_element(i)?;
+        let last_index = elements.end;
+        for i in elements {
+            let mut property = path.get_element(i)?;
             let is_index = path.is_index(i)?;
             let is_null_safe = path.is_null_safe(i)?;
 
+            if self.wildcard_reads && expand_wildcards && is_index && property == "*" {
+                property_values.push(Zval::new(self.expand_wildcard(
+                    &zval.value,
+                    path,
+                    i + 1,
+                    last_index,
+                    ignore_invalid_indices,
+                )?));
+                break;
+            }
+
             if is_index {
+                property = self.unescape_wildcard(property);
+
                 // Create missing nested arrays on demand
                 let missing = match &zval.value {
                     Value::Object(object) if is_array_access(object) => !object
@@ -1744,11 +1860,12 @@ impl PropertyAccessorInterface for PropertyAccessor {
         let path = self.get_property_path(property_path)?;
         let path = path.get();
 
-        let property_values = self.read_properties_until(
+        let property_values = self.read_branch(
             zval,
             path,
-            length_of(path),
+            0..length_of(path),
             self.ignore_invalid_indices,
+            true,
             None,
         )?;
 
@@ -1777,6 +1894,15 @@ impl PropertyAccessorInterface for PropertyAccessor {
         let path = path.get();
         let path_string = path.to_path_string();
 
+        if self.has_wildcard(path)? {
+            return Err(Error::new(
+                Class::InvalidArgument,
+                format!(
+                    "Cannot write to the property path \"{path_string}\" because it contains a wildcard."
+                ),
+            ));
+        }
+
         let zval = Zval {
             value: object_or_array.clone(),
             reference: Some(Ref::Root(Vec::new())),
@@ -1798,6 +1924,7 @@ impl PropertyAccessorInterface for PropertyAccessor {
             // `Ok(true)`: written through a reference, so nothing above
             // needs to change ($overwrite turns false).
             let written: Result<bool, Fail> = if path.is_index(i)? {
+                let property = self.unescape_wildcard(property);
                 match (
                     Self::check_index_writable(&zval, &property),
                     &zval.reference,
@@ -1841,14 +1968,8 @@ impl PropertyAccessorInterface for PropertyAccessor {
         property_path: PathArg<'_>,
     ) -> Result<bool, Error> {
         Self::check_root(object_or_array, "isReadable")?;
-        let parsed;
-        let path: &dyn PropertyPathInterface = match property_path {
-            PathArg::Path(path) => path,
-            PathArg::String(string) => {
-                parsed = PropertyPath::new(string)?;
-                &parsed
-            }
-        };
+        let path = self.get_property_path(property_path)?;
+        let path = path.get();
 
         let zval = Zval::new(object_or_array.clone());
 
@@ -1858,11 +1979,12 @@ impl PropertyAccessorInterface for PropertyAccessor {
                 .map(drop)
                 .map_err(Fail::into_error)
         } else {
-            self.read_properties_until(
+            self.read_branch(
                 zval,
                 path,
-                length_of(path),
+                0..length_of(path),
                 self.ignore_invalid_indices,
+                true,
                 None,
             )
             .map(drop)
@@ -1883,6 +2005,10 @@ impl PropertyAccessorInterface for PropertyAccessor {
         Self::check_root(object_or_array, "isWritable")?;
         let path = self.get_property_path(property_path)?;
         let path = path.get();
+
+        if self.has_wildcard(path)? {
+            return Ok(false);
+        }
 
         let answer = (|| -> Result<bool, Error> {
             let zval = Zval::new(object_or_array.clone());
@@ -1935,7 +2061,11 @@ impl PropertyAccessorInterface for PropertyAccessor {
 
 #[cfg(test)]
 mod tests {
-    use super::{Cache, argument_type_error, assignment_type_error, without_anonymous_path};
+    use super::{
+        Cache, DISALLOW_MAGIC_METHODS, PathArg, PhpArray, PropertyAccessor,
+        PropertyAccessorInterface, PropertyPathInterface, THROW_ON_INVALID_PROPERTY_PATH, Value,
+        argument_type_error, assignment_type_error, lock, without_anonymous_path,
+    };
 
     /// Upstream's testCacheSizeLimit reads the three private caches.
     #[test]
@@ -1947,6 +2077,30 @@ mod tests {
             assert_eq!(Some(i), cache.get(&format!("property{i}")));
         }
         assert_eq!(None, cache.get("property0"));
+    }
+
+    #[test]
+    #[expect(non_snake_case, reason = "the name of the PHPUnit test")]
+    fn testIsReadableCachesPropertyPath() {
+        let accessor = PropertyAccessor::new(
+            DISALLOW_MAGIC_METHODS,
+            THROW_ON_INVALID_PROPERTY_PATH,
+            None,
+            None,
+            None,
+        );
+        let mut foo = PhpArray::new();
+        foo.insert("bar", Value::from("baz"));
+        let mut data = PhpArray::new();
+        data.insert("foo", Value::Array(foo));
+
+        let readable = accessor.is_readable(&Value::Array(data), PathArg::String("[foo][bar]"));
+        assert!(readable.is_ok_and(|readable| readable));
+
+        let cache = lock(&accessor.property_path_cache);
+        let keys: Vec<&String> = cache.0.keys().collect();
+        assert_eq!(vec!["[foo][bar]"], keys);
+        assert_eq!("[foo][bar]", cache.0[0].to_path_string());
     }
 
     /// The messages of PHP 8.4 for an anonymous class, and one with the

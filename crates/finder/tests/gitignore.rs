@@ -1,5 +1,5 @@
 //! GitignoreTest.php at symfony/finder
-//! 2f4c0f26106520d82e1b71759d2fb8d32d8b7a43. Names and assertions are
+//! 56d63a0e663c8369e06d3a53db022426afc9246a. Names and assertions are
 //! PHPUnit's; the rows of `provider` and `providerExtended` (both feed
 //! testToRegex) and of `provideNegatedPatternsCases` are replayed from
 //! tests/data/providers.json. `assertMatchesRegularExpression` is

@@ -437,3 +437,28 @@ fn testToByteStringFromWindows1252() {
         &*converted("\u{E9}".as_bytes(), Some("Windows-1252"))
     );
 }
+
+#[test]
+fn testLowerWithRegexp() {
+    run_testLowerWithRegexp();
+}
+
+#[test]
+fn testUpperWithRegexp() {
+    run_testUpperWithRegexp();
+}
+
+#[test]
+fn testTitleWithRegexp() {
+    run_testTitleWithRegexp();
+}
+
+#[test]
+fn testTitleWithRegexpIgnoresAllWords() {
+    run_testTitleWithRegexpIgnoresAllWords();
+}
+
+#[test]
+fn testCaseWithInvalidRegexp() {
+    run_testCaseWithInvalidRegexp();
+}

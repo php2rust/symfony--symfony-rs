@@ -1,1156 +1,582 @@
 {
  "Names": {
-  "ADP": [
-   "ADP",
-   "Đồng Peseta của Andora"
-  ],
-  "AED": [
-   "AED",
-   "Dirham UAE"
-  ],
-  "AFA": [
-   "AFA",
-   "Đồng Afghani của Afghanistan (1927–2002)"
-  ],
-  "AFN": [
-   "AFN",
-   "Afghani Afghanistan"
-  ],
-  "ALL": [
-   "ALL",
-   "Lek Albania"
-  ],
-  "AMD": [
-   "AMD",
-   "Dram Armenia"
-  ],
-  "ANG": [
-   "ANG",
-   "Guilder Antille Hà Lan"
-  ],
-  "AOA": [
-   "AOA",
-   "Kwanza Angola"
-  ],
-  "AOK": [
-   "AOK",
-   "Đồng Kwanza của Angola (1977–1991)"
-  ],
-  "AON": [
-   "AON",
-   "Đồng Kwanza Mới của Angola (1990–2000)"
-  ],
-  "AOR": [
-   "AOR",
-   "Đồng Kwanza Điều chỉnh lại của Angola (1995–1999)"
-  ],
-  "ARA": [
-   "ARA",
-   "Đồng Austral của Argentina"
-  ],
-  "ARL": [
-   "ARL",
-   "Đồng Peso Ley của Argentina (1970–1983)"
-  ],
-  "ARM": [
-   "ARM",
-   "Đồng Peso Argentina (1881–1970)"
-  ],
-  "ARP": [
-   "ARP",
-   "Đồng Peso Argentina (1983–1985)"
-  ],
-  "ARS": [
-   "ARS",
-   "Peso Argentina"
-  ],
-  "ATS": [
-   "ATS",
-   "Đồng Schiling Áo"
-  ],
-  "AUD": [
-   "AU$",
-   "Đô la Australia"
-  ],
-  "AWG": [
-   "AWG",
-   "Florin Aruba"
-  ],
-  "AZM": [
-   "AZM",
-   "Đồng Manat của Azerbaijan (1993–2006)"
-  ],
-  "AZN": [
-   "AZN",
-   "Manat Azerbaijan"
-  ],
-  "BAD": [
-   "BAD",
-   "Đồng Dinar của Bosnia-Herzegovina (1992–1994)"
-  ],
-  "BAM": [
-   "BAM",
-   "Mark Bosnia-Herzegovina có thể chuyển đổi"
-  ],
-  "BAN": [
-   "BAN",
-   "Đồng Dinar Mới của Bosnia-Herzegovina (1994–1997)"
-  ],
-  "BBD": [
-   "BBD",
-   "Đô la Barbados"
-  ],
-  "BDT": [
-   "BDT",
-   "Taka Bangladesh"
-  ],
-  "BEC": [
-   "BEC",
-   "Đồng Franc Bỉ (có thể chuyển đổi)"
-  ],
-  "BEF": [
-   "BEF",
-   "Đồng Franc Bỉ"
-  ],
-  "BEL": [
-   "BEL",
-   "Đồng Franc Bỉ (tài chính)"
-  ],
-  "BGL": [
-   "BGL",
-   "Đồng Lev Xu của Bun-ga-ri"
-  ],
-  "BGM": [
-   "BGM",
-   "Đồng Lev Xã hội chủ nghĩa của Bun-ga-ri"
-  ],
-  "BGN": [
-   "BGN",
-   "Lev Bulgaria"
-  ],
-  "BGO": [
-   "BGO",
-   "Đồng Lev của Bun-ga-ri (1879–1952)"
-  ],
-  "BHD": [
-   "BHD",
-   "Dinar Bahrain"
-  ],
-  "BIF": [
-   "BIF",
-   "Franc Burundi"
-  ],
-  "BMD": [
-   "BMD",
-   "Đô la Bermuda"
-  ],
-  "BND": [
-   "BND",
-   "Đô la Brunei"
-  ],
-  "BOB": [
-   "BOB",
-   "Boliviano Bolivia"
-  ],
-  "BOL": [
-   "BOL",
-   "Đồng Boliviano của Bolivia (1863–1963)"
-  ],
-  "BOP": [
-   "BOP",
-   "Đồng Peso Bolivia"
-  ],
-  "BOV": [
-   "BOV",
-   "Đồng Mvdol Bolivia"
-  ],
-  "BRB": [
-   "BRB",
-   "Đồng Cruzerio Mới của Braxin (1967–1986)"
-  ],
-  "BRC": [
-   "BRC",
-   "Đồng Cruzado của Braxin (1986–1989)"
-  ],
-  "BRE": [
-   "BRE",
-   "Đồng Cruzerio của Braxin (1990–1993)"
-  ],
-  "BRL": [
-   "R$",
-   "Real Braxin"
-  ],
-  "BRN": [
-   "BRN",
-   "Đồng Cruzado Mới của Braxin (1989–1990)"
-  ],
-  "BRR": [
-   "BRR",
-   "Đồng Cruzeiro của Braxin (1993–1994)"
-  ],
-  "BRZ": [
-   "BRZ",
-   "Đồng Cruzeiro của Braxin (1942–1967)"
-  ],
-  "BSD": [
-   "BSD",
-   "Đô la Bahamas"
-  ],
-  "BTN": [
-   "BTN",
-   "Ngultrum Bhutan"
-  ],
-  "BUK": [
-   "BUK",
-   "Đồng Kyat Miến Điện"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula Botswana"
-  ],
-  "BYB": [
-   "BYB",
-   "Đồng Rúp Mới của Belarus (1994–1999)"
-  ],
-  "BYN": [
-   "BYN",
-   "Rúp Belarus"
-  ],
-  "BYR": [
-   "BYR",
-   "Rúp Belarus (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Đô la Belize"
-  ],
-  "CAD": [
-   "CA$",
-   "Đô la Canada"
-  ],
-  "CDF": [
-   "CDF",
-   "Franc Congo"
-  ],
-  "CHE": [
-   "CHE",
-   "Đồng Euro WIR"
-  ],
-  "CHF": [
-   "CHF",
-   "Franc Thụy sĩ"
-  ],
-  "CHW": [
-   "CHW",
-   "Đồng France WIR"
-  ],
-  "CLE": [
-   "CLE",
-   "Đồng Escudo của Chile"
-  ],
-  "CLF": [
-   "CLF",
-   "Đơn vị Kế toán của Chile (UF)"
-  ],
-  "CLP": [
-   "CLP",
-   "Peso Chile"
-  ],
-  "CNH": [
-   "CNH",
-   "Nhân dân tệ (hải ngoại)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Nhân dân tệ"
-  ],
-  "COP": [
-   "COP",
-   "Peso Colombia"
-  ],
-  "COU": [
-   "COU",
-   "Đơn vị Giá trị Thực của Colombia"
-  ],
-  "CRC": [
-   "CRC",
-   "Colón Costa Rica"
-  ],
-  "CSD": [
-   "CSD",
-   "Đồng Dinar của Serbia (2002–2006)"
-  ],
-  "CSK": [
-   "CSK",
-   "Đồng Koruna Xu của Czechoslovakia"
-  ],
-  "CUC": [
-   "CUC",
-   "Peso Cuba có thể chuyển đổi"
-  ],
-  "CUP": [
-   "CUP",
-   "Peso Cuba"
-  ],
-  "CVE": [
-   "CVE",
-   "Escudo Cape Verde"
-  ],
-  "CYP": [
-   "CYP",
-   "Đồng Bảng Síp"
-  ],
-  "CZK": [
-   "CZK",
-   "Koruna Cộng hòa Séc"
-  ],
-  "DDM": [
-   "DDM",
-   "Đồng Mark Đông Đức"
-  ],
-  "DEM": [
-   "DEM",
-   "Đồng Mark Đức"
-  ],
-  "DJF": [
-   "DJF",
-   "Franc Djibouti"
-  ],
-  "DKK": [
-   "DKK",
-   "Krone Đan Mạch"
-  ],
-  "DOP": [
-   "DOP",
-   "Peso Dominica"
-  ],
-  "DZD": [
-   "DZD",
-   "Dinar Algeria"
-  ],
-  "ECS": [
-   "ECS",
-   "Đồng Scure Ecuador"
-  ],
-  "ECV": [
-   "ECV",
-   "Đơn vị Giá trị Không đổi của Ecuador"
-  ],
-  "EEK": [
-   "EEK",
-   "Crun Extônia"
-  ],
-  "EGP": [
-   "EGP",
-   "Bảng Ai Cập"
-  ],
-  "ERN": [
-   "ERN",
-   "Nakfa Eritrea"
-  ],
-  "ESA": [
-   "ESA",
-   "Đồng Peseta Tây Ban Nha (Tài khoản)"
-  ],
-  "ESB": [
-   "ESB",
-   "Đồng Peseta Tây Ban Nha (tài khoản có thể chuyển đổi)"
-  ],
-  "ESP": [
-   "ESP",
-   "Đồng Peseta Tây Ban Nha"
-  ],
-  "ETB": [
-   "ETB",
-   "Birr Ethiopia"
-  ],
-  "EUR": [
-   "€",
-   "Euro"
-  ],
-  "FIM": [
-   "FIM",
-   "Đồng Markka Phần Lan"
-  ],
-  "FJD": [
-   "FJD",
-   "Đô la Fiji"
-  ],
-  "FKP": [
-   "FKP",
-   "Bảng Quần đảo Falkland"
-  ],
-  "FRF": [
-   "FRF",
-   "Franc Pháp"
-  ],
-  "GBP": [
-   "£",
-   "Bảng Anh"
-  ],
-  "GEK": [
-   "GEK",
-   "Đồng Kupon Larit của Georgia"
-  ],
-  "GEL": [
-   "GEL",
-   "Lari Georgia"
-  ],
-  "GHC": [
-   "GHC",
-   "Cedi Ghana (1979–2007)"
-  ],
-  "GHS": [
-   "GHS",
-   "Cedi Ghana"
-  ],
-  "GIP": [
-   "GIP",
-   "Bảng Gibraltar"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasi Gambia"
-  ],
-  "GNF": [
-   "GNF",
-   "Franc Guinea"
-  ],
-  "GNS": [
-   "GNS",
-   "Syli Guinea"
-  ],
-  "GQE": [
-   "GQE",
-   "Đồng Ekwele của Guinea Xích Đạo"
-  ],
-  "GRD": [
-   "GRD",
-   "Drachma Hy Lạp"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Quetzal Guatemala"
-  ],
-  "GWE": [
-   "GWE",
-   "Đồng Guinea Escudo Bồ Đào Nha"
-  ],
-  "GWP": [
-   "GWP",
-   "Peso Guinea-Bissau"
-  ],
-  "GYD": [
-   "GYD",
-   "Đô la Guyana"
-  ],
-  "HKD": [
-   "HK$",
-   "Đô la Hồng Kông"
-  ],
-  "HNL": [
-   "HNL",
-   "Lempira Honduras"
-  ],
-  "HRD": [
-   "HRD",
-   "Đồng Dinar Croatia"
-  ],
-  "HRK": [
-   "HRK",
-   "Kuna Croatia"
-  ],
-  "HTG": [
-   "HTG",
-   "Gourde Haiti"
-  ],
-  "HUF": [
-   "HUF",
-   "Forint Hungary"
-  ],
-  "IDR": [
-   "IDR",
-   "Rupiah Indonesia"
-  ],
-  "IEP": [
-   "IEP",
-   "Pao Ai-len"
-  ],
-  "ILP": [
-   "ILP",
-   "Pao Ixraen"
-  ],
-  "ILS": [
-   "₪",
-   "Sheqel Israel mới"
-  ],
-  "INR": [
-   "₹",
-   "Rupee Ấn Độ"
-  ],
-  "IQD": [
-   "IQD",
-   "Dinar Iraq"
-  ],
-  "IRR": [
-   "IRR",
-   "Rial Iran"
-  ],
-  "ISK": [
-   "ISK",
-   "Króna Iceland"
-  ],
-  "ITL": [
-   "ITL",
-   "Lia Ý"
-  ],
-  "JMD": [
-   "JMD",
-   "Đô la Jamaica"
-  ],
-  "JOD": [
-   "JOD",
-   "Dinar Jordan"
-  ],
-  "JPY": [
-   "¥",
-   "Yên Nhật"
-  ],
-  "KES": [
-   "KES",
-   "Shilling Kenya"
-  ],
-  "KGS": [
-   "KGS",
-   "Som Kyrgyzstan"
-  ],
-  "KHR": [
-   "KHR",
-   "Riel Campuchia"
-  ],
-  "KMF": [
-   "KMF",
-   "Franc Comoros"
-  ],
-  "KPW": [
-   "KPW",
-   "Won Triều Tiên"
-  ],
-  "KRH": [
-   "KRH",
-   "Đồng Hwan Hàn Quốc (1953–1962)"
-  ],
-  "KRO": [
-   "KRO",
-   "Đồng Won Hàn Quốc (1945–1953)"
-  ],
-  "KRW": [
-   "₩",
-   "Won Hàn Quốc"
-  ],
-  "KWD": [
-   "KWD",
-   "Dinar Kuwait"
-  ],
-  "KYD": [
-   "KYD",
-   "Đô la Quần đảo Cayman"
-  ],
-  "KZT": [
-   "KZT",
-   "Tenge Kazakhstan"
-  ],
-  "LAK": [
-   "LAK",
-   "Kip Lào"
-  ],
-  "LBP": [
-   "LBP",
-   "Bảng Li-băng"
-  ],
-  "LKR": [
-   "LKR",
-   "Rupee Sri Lanka"
-  ],
-  "LRD": [
-   "LRD",
-   "Đô la Liberia"
-  ],
-  "LSL": [
-   "LSL",
-   "Loti Lesotho"
-  ],
-  "LTL": [
-   "LTL",
-   "Litas Lít-va"
-  ],
-  "LTT": [
-   "LTT",
-   "Đồng Talonas Litva"
-  ],
-  "LUC": [
-   "LUC",
-   "Đồng Franc Luxembourg có thể chuyển đổi"
-  ],
-  "LUF": [
-   "LUF",
-   "Đồng Franc Luxembourg"
-  ],
-  "LUL": [
-   "LUL",
-   "Đồng Franc Luxembourg tài chính"
-  ],
-  "LVL": [
-   "LVL",
-   "Lats Latvia"
-  ],
-  "LVR": [
-   "LVR",
-   "Đồng Rúp Latvia"
-  ],
-  "LYD": [
-   "LYD",
-   "Dinar Libi"
-  ],
-  "MAD": [
-   "MAD",
-   "Dirham Ma-rốc"
-  ],
-  "MAF": [
-   "MAF",
-   "Đồng Franc Ma-rốc"
-  ],
-  "MCF": [
-   "MCF",
-   "Đồng Franc Monegasque"
-  ],
-  "MDC": [
-   "MDC",
-   "Đồng Cupon Moldova"
-  ],
-  "MDL": [
-   "MDL",
-   "Leu Moldova"
-  ],
-  "MGA": [
-   "MGA",
-   "Ariary Madagascar"
-  ],
-  "MGF": [
-   "MGF",
-   "Đồng Franc Magalasy"
-  ],
-  "MKD": [
-   "MKD",
-   "Denar Macedonia"
-  ],
-  "MKN": [
-   "MKN",
-   "Đồng Denar Macedonia (1992–1993)"
-  ],
-  "MLF": [
-   "MLF",
-   "Đồng Franc Mali"
-  ],
-  "MMK": [
-   "MMK",
-   "Kyat Myanma"
-  ],
-  "MNT": [
-   "MNT",
-   "Tugrik Mông Cổ"
-  ],
-  "MOP": [
-   "MOP",
-   "Pataca Ma Cao"
-  ],
-  "MRO": [
-   "MRO",
-   "Ouguiya Mauritania (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Ouguiya Mauritania"
-  ],
-  "MTL": [
-   "MTL",
-   "Lia xứ Man-tơ"
-  ],
-  "MTP": [
-   "MTP",
-   "Đồng Bảng Malta"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupee Mauritius"
-  ],
-  "MVP": [
-   "MVP",
-   "Rupee Maldives (1947–1981)"
-  ],
-  "MVR": [
-   "MVR",
-   "Rufiyaa Maldives"
-  ],
-  "MWK": [
-   "MWK",
-   "Kwacha Malawi"
-  ],
-  "MXN": [
-   "MX$",
-   "Peso Mexico"
-  ],
-  "MXP": [
-   "MXP",
-   "Đồng Peso Bạc Mê-hi-cô (1861–1992)"
-  ],
-  "MXV": [
-   "MXV",
-   "Đơn vị Đầu tư Mê-hi-cô"
-  ],
-  "MYR": [
-   "MYR",
-   "Ringgit Malaysia"
-  ],
-  "MZE": [
-   "MZE",
-   "Escudo Mozambique"
-  ],
-  "MZM": [
-   "MZM",
-   "Đồng Metical Mozambique (1980–2006)"
-  ],
-  "MZN": [
-   "MZN",
-   "Metical Mozambique"
-  ],
-  "NAD": [
-   "NAD",
-   "Đô la Namibia"
-  ],
-  "NGN": [
-   "NGN",
-   "Naira Nigeria"
-  ],
-  "NIC": [
-   "NIC",
-   "Đồng Córdoba Nicaragua (1988–1991)"
-  ],
-  "NIO": [
-   "NIO",
-   "Córdoba Nicaragua"
-  ],
-  "NLG": [
-   "NLG",
-   "Đồng Guilder Hà Lan"
-  ],
-  "NOK": [
-   "NOK",
-   "Krone Na Uy"
-  ],
-  "NPR": [
-   "NPR",
-   "Rupee Nepal"
-  ],
-  "NZD": [
-   "NZ$",
-   "Đô la New Zealand"
-  ],
-  "OMR": [
-   "OMR",
-   "Rial Oman"
-  ],
-  "PAB": [
-   "PAB",
-   "Balboa Panama"
-  ],
-  "PEI": [
-   "PEI",
-   "Đồng Inti Peru"
-  ],
-  "PEN": [
-   "PEN",
-   "Sol Peru"
-  ],
-  "PES": [
-   "PES",
-   "Đồng Sol Peru (1863–1965)"
-  ],
-  "PGK": [
-   "PGK",
-   "Kina Papua New Guinea"
-  ],
-  "PHP": [
-   "PHP",
-   "Peso Philipin"
-  ],
-  "PKR": [
-   "PKR",
-   "Rupee Pakistan"
-  ],
-  "PLN": [
-   "PLN",
-   "Zloty Ba Lan"
-  ],
-  "PLZ": [
-   "PLZ",
-   "Đồng Zloty Ba Lan (1950–1995)"
-  ],
-  "PTE": [
-   "PTE",
-   "Đồng Escudo Bồ Đào Nha"
-  ],
-  "PYG": [
-   "PYG",
-   "Guarani Paraguay"
-  ],
-  "QAR": [
-   "QAR",
-   "Rial Qatar"
-  ],
-  "RHD": [
-   "RHD",
-   "Đồng Đô la Rhode"
-  ],
-  "ROL": [
-   "ROL",
-   "Đồng Leu Rumani (1952–2006)"
-  ],
-  "RON": [
-   "RON",
-   "Leu Romania"
-  ],
-  "RSD": [
-   "RSD",
-   "Dinar Serbia"
-  ],
-  "RUB": [
-   "RUB",
-   "Rúp Nga"
-  ],
-  "RUR": [
-   "RUR",
-   "Đồng Rúp Nga (1991–1998)"
-  ],
-  "RWF": [
-   "RWF",
-   "Franc Rwanda"
-  ],
-  "SAR": [
-   "SAR",
-   "Riyal Ả Rập Xê-út"
-  ],
-  "SBD": [
-   "SBD",
-   "Đô la quần đảo Solomon"
-  ],
-  "SCR": [
-   "SCR",
-   "Rupee Seychelles"
-  ],
-  "SDD": [
-   "SDD",
-   "Đồng Dinar Sudan (1992–2007)"
-  ],
-  "SDG": [
-   "SDG",
-   "Bảng Sudan"
-  ],
-  "SDP": [
-   "SDP",
-   "Đồng Bảng Sudan (1957–1998)"
-  ],
-  "SEK": [
-   "SEK",
-   "Krona Thụy Điển"
-  ],
-  "SGD": [
-   "SGD",
-   "Đô la Singapore"
-  ],
-  "SHP": [
-   "SHP",
-   "Bảng St. Helena"
-  ],
-  "SIT": [
-   "SIT",
-   "Tôla Xlôvênia"
-  ],
-  "SKK": [
-   "SKK",
-   "Cuaron Xlôvác"
-  ],
-  "SLE": [
-   "SLE",
-   "Leone Sierra Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "Leone Sierra Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Shilling Somali"
-  ],
-  "SRD": [
-   "SRD",
-   "Đô la Suriname"
-  ],
-  "SRG": [
-   "SRG",
-   "Đồng Guilder Surinam"
-  ],
-  "SSP": [
-   "SSP",
-   "Bảng Nam Sudan"
-  ],
-  "STD": [
-   "STD",
-   "Dobra São Tomé và Príncipe (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobra São Tomé và Príncipe"
-  ],
-  "SUR": [
-   "SUR",
-   "Đồng Rúp Sô viết"
-  ],
-  "SVC": [
-   "SVC",
-   "Colón El Salvador"
-  ],
-  "SYP": [
-   "SYP",
-   "Bảng Syria"
-  ],
-  "SZL": [
-   "SZL",
-   "Lilangeni Swaziland"
-  ],
-  "THB": [
-   "฿",
-   "Bạt Thái Lan"
-  ],
-  "TJR": [
-   "TJR",
-   "Đồng Rúp Tajikistan"
-  ],
-  "TJS": [
-   "TJS",
-   "Somoni Tajikistan"
-  ],
-  "TMM": [
-   "TMM",
-   "Đồng Manat Turkmenistan (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "Manat Turkmenistan"
-  ],
-  "TND": [
-   "TND",
-   "Dinar Tunisia"
-  ],
-  "TOP": [
-   "TOP",
-   "Paʻanga Tonga"
-  ],
-  "TPE": [
-   "TPE",
-   "Đồng Escudo Timor"
-  ],
-  "TRL": [
-   "TRL",
-   "Lia Thổ Nhĩ Kỳ (1922–2005)"
-  ],
-  "TRY": [
-   "TRY",
-   "Lia Thổ Nhĩ Kỳ"
-  ],
-  "TTD": [
-   "TTD",
-   "Đô la Trinidad và Tobago"
-  ],
-  "TWD": [
-   "NT$",
-   "Đô la Đài Loan mới"
-  ],
-  "TZS": [
-   "TZS",
-   "Shilling Tanzania"
-  ],
-  "UAH": [
-   "UAH",
-   "Hryvnia Ukraina"
-  ],
-  "UAK": [
-   "UAK",
-   "Đồng Karbovanets Ucraina"
-  ],
-  "UGS": [
-   "UGS",
-   "Đồng Shilling Uganda (1966–1987)"
-  ],
-  "UGX": [
-   "UGX",
-   "Shilling Uganda"
-  ],
-  "USD": [
-   "US$",
-   "Đô la Mỹ"
-  ],
-  "USN": [
-   "USN",
-   "Đô la Mỹ (Ngày tiếp theo)"
-  ],
-  "USS": [
-   "USS",
-   "Đô la Mỹ (Cùng ngày)"
-  ],
-  "UYI": [
-   "UYI",
-   "Đồng Peso Uruguay (Đơn vị Theo chỉ số)"
-  ],
-  "UYP": [
-   "UYP",
-   "Đồng Peso Uruguay (1975–1993)"
-  ],
-  "UYU": [
-   "UYU",
-   "Peso Uruguay"
-  ],
-  "UZS": [
-   "UZS",
-   "Som Uzbekistan"
-  ],
-  "VEB": [
-   "VEB",
-   "Đồng bolívar của Venezuela (1871–2008)"
-  ],
-  "VEF": [
-   "VEF",
-   "Bolívar Venezuela (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "Bolívar Venezuela"
-  ],
-  "VND": [
-   "₫",
-   "Đồng Việt Nam"
-  ],
-  "VNN": [
-   "VNN",
-   "Đồng Việt Nam (1978–1985)"
-  ],
-  "VUV": [
-   "VUV",
-   "Vatu Vanuatu"
-  ],
-  "WST": [
-   "WST",
-   "Tala Samoa"
-  ],
-  "XAF": [
-   "FCFA",
-   "Franc CFA Trung Phi"
-  ],
-  "XCD": [
-   "EC$",
-   "Đô la Đông Caribê"
-  ],
-  "XCG": [
-   "Cg.",
-   "Guilder Caribe"
-  ],
-  "XEU": [
-   "XEU",
-   "Đơn vị Tiền Châu Âu"
-  ],
-  "XFO": [
-   "XFO",
-   "Đồng France Pháp Vàng"
-  ],
-  "XFU": [
-   "XFU",
-   "Đồng UIC-Franc Pháp"
-  ],
-  "XOF": [
-   "F CFA",
-   "Franc CFA Tây Phi"
-  ],
-  "XPF": [
-   "CFPF",
-   "Franc CFP"
-  ],
-  "XRE": [
-   "XRE",
-   "Quỹ RINET"
-  ],
-  "YDD": [
-   "YDD",
-   "Đồng Dinar Yemen"
-  ],
-  "YER": [
-   "YER",
-   "Rial Yemen"
-  ],
-  "YUD": [
-   "YUD",
-   "Đồng Dinar Nam Tư Xu (1966–1990)"
-  ],
-  "YUM": [
-   "YUM",
-   "Đồng Dinar Nam Tư Mới (1994–2002)"
-  ],
-  "YUN": [
-   "YUN",
-   "Đồng Dinar Nam Tư Có thể chuyển đổi (1990–1992)"
-  ],
-  "YUR": [
-   "YUR",
-   "Đồng Dinar Nam Tư Tái cơ cấu (1992–1993)"
-  ],
-  "ZAL": [
-   "ZAL",
-   "Đồng Rand Nam Phi (tài chính)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rand Nam Phi"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Đồng kwacha của Zambia (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kwacha Zambia"
-  ],
-  "ZRN": [
-   "ZRN",
-   "Đồng Zaire Mới (1993–1998)"
-  ],
-  "ZRZ": [
-   "ZRZ",
-   "Đồng Zaire (1971–1993)"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Đồng Đô la Zimbabwe (1980–2008)"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbabwe Gold"
-  ],
-  "ZWL": [
-   "ZWL",
-   "Đồng Đô la Zimbabwe (2009)"
-  ],
-  "ZWR": [
-   "ZWR",
-   "Đồng Đô la Zimbabwe (2008)"
-  ]
+  "0": "Đồng Peseta của Andora",
+  "1": "Dirham UAE",
+  "2": "Đồng Afghani của Afghanistan (1927–2002)",
+  "3": "Afghani Afghanistan",
+  "5": "Lek Albania",
+  "6": "Dram Armenia",
+  "7": "Guilder Antille Hà Lan",
+  "8": "Kwanza Angola",
+  "9": "Đồng Kwanza của Angola (1977–1991)",
+  "10": "Đồng Kwanza Mới của Angola (1990–2000)",
+  "11": "Đồng Kwanza Điều chỉnh lại của Angola (1995–1999)",
+  "12": "Đồng Austral của Argentina",
+  "13": "Đồng Peso Ley của Argentina (1970–1983)",
+  "14": "Đồng Peso Argentina (1881–1970)",
+  "15": "Đồng Peso Argentina (1983–1985)",
+  "16": "Peso Argentina",
+  "17": "Đồng Schiling Áo",
+  "18": "Đô la Australia",
+  "19": "Florin Aruba",
+  "20": "Đồng Manat của Azerbaijan (1993–2006)",
+  "21": "Manat Azerbaijan",
+  "22": "Đồng Dinar của Bosnia-Herzegovina (1992–1994)",
+  "23": "Mark Bosnia-Herzegovina có thể chuyển đổi",
+  "24": "Đồng Dinar Mới của Bosnia-Herzegovina (1994–1997)",
+  "25": "Đô la Barbados",
+  "26": "Taka Bangladesh",
+  "27": "Đồng Franc Bỉ (có thể chuyển đổi)",
+  "28": "Đồng Franc Bỉ",
+  "29": "Đồng Franc Bỉ (tài chính)",
+  "30": "Đồng Lev Xu của Bun-ga-ri",
+  "31": "Đồng Lev Xã hội chủ nghĩa của Bun-ga-ri",
+  "32": "Lev Bulgaria",
+  "33": "Đồng Lev của Bun-ga-ri (1879–1952)",
+  "34": "Dinar Bahrain",
+  "35": "Franc Burundi",
+  "36": "Đô la Bermuda",
+  "37": "Đô la Brunei",
+  "38": "Boliviano Bolivia",
+  "39": "Đồng Boliviano của Bolivia (1863–1963)",
+  "40": "Đồng Peso Bolivia",
+  "41": "Đồng Mvdol Bolivia",
+  "42": "Đồng Cruzerio Mới của Braxin (1967–1986)",
+  "43": "Đồng Cruzado của Braxin (1986–1989)",
+  "44": "Đồng Cruzerio của Braxin (1990–1993)",
+  "45": "Real Braxin",
+  "46": "Đồng Cruzado Mới của Braxin (1989–1990)",
+  "47": "Đồng Cruzeiro của Braxin (1993–1994)",
+  "48": "Đồng Cruzeiro của Braxin (1942–1967)",
+  "49": "Đô la Bahamas",
+  "50": "Ngultrum Bhutan",
+  "51": "Đồng Kyat Miến Điện",
+  "52": "Pula Botswana",
+  "53": "Đồng Rúp Mới của Belarus (1994–1999)",
+  "54": "Rúp Belarus",
+  "55": "Rúp Belarus (2000–2016)",
+  "56": "Đô la Belize",
+  "57": "Đô la Canada",
+  "58": "Franc Congo",
+  "59": "Đồng Euro WIR",
+  "60": "Franc Thụy sĩ",
+  "61": "Đồng France WIR",
+  "62": "Đồng Escudo của Chile",
+  "63": "Đơn vị Kế toán của Chile (UF)",
+  "64": "Peso Chile",
+  "65": "Nhân dân tệ (hải ngoại)",
+  "66": "Nhân dân tệ",
+  "67": "Peso Colombia",
+  "68": "Đơn vị Giá trị Thực của Colombia",
+  "69": "Colón Costa Rica",
+  "70": "Đồng Dinar của Serbia (2002–2006)",
+  "71": "Đồng Koruna Xu của Czechoslovakia",
+  "72": "Peso Cuba có thể chuyển đổi",
+  "73": "Peso Cuba",
+  "74": "Escudo Cape Verde",
+  "75": "Đồng Bảng Síp",
+  "76": "Koruna Cộng hòa Séc",
+  "77": "Đồng Mark Đông Đức",
+  "78": "Đồng Mark Đức",
+  "79": "Franc Djibouti",
+  "80": "Krone Đan Mạch",
+  "81": "Peso Dominica",
+  "82": "Dinar Algeria",
+  "83": "Đồng Scure Ecuador",
+  "84": "Đơn vị Giá trị Không đổi của Ecuador",
+  "85": "Crun Extônia",
+  "86": "Bảng Ai Cập",
+  "87": "Nakfa Eritrea",
+  "88": "Đồng Peseta Tây Ban Nha (Tài khoản)",
+  "89": "Đồng Peseta Tây Ban Nha (tài khoản có thể chuyển đổi)",
+  "90": "Đồng Peseta Tây Ban Nha",
+  "91": "Birr Ethiopia",
+  "92": "Euro",
+  "93": "Đồng Markka Phần Lan",
+  "94": "Đô la Fiji",
+  "95": "Bảng Quần đảo Falkland",
+  "96": "Franc Pháp",
+  "97": "Bảng Anh",
+  "98": "Đồng Kupon Larit của Georgia",
+  "99": "Lari Georgia",
+  "100": "Cedi Ghana (1979–2007)",
+  "101": "Cedi Ghana",
+  "102": "Bảng Gibraltar",
+  "103": "Dalasi Gambia",
+  "104": "Franc Guinea",
+  "105": "Syli Guinea",
+  "106": "Đồng Ekwele của Guinea Xích Đạo",
+  "107": "Drachma Hy Lạp",
+  "108": "Quetzal Guatemala",
+  "109": "Đồng Guinea Escudo Bồ Đào Nha",
+  "110": "Peso Guinea-Bissau",
+  "111": "Đô la Guyana",
+  "112": "Đô la Hồng Kông",
+  "113": "Lempira Honduras",
+  "114": "Đồng Dinar Croatia",
+  "115": "Kuna Croatia",
+  "116": "Gourde Haiti",
+  "117": "Forint Hungary",
+  "118": "Rupiah Indonesia",
+  "119": "Pao Ai-len",
+  "120": "Pao Ixraen",
+  "122": "Sheqel Israel mới",
+  "123": "Rupee Ấn Độ",
+  "124": "Dinar Iraq",
+  "125": "Rial Iran",
+  "127": "Króna Iceland",
+  "128": "Lia Ý",
+  "129": "Đô la Jamaica",
+  "130": "Dinar Jordan",
+  "131": "Yên Nhật",
+  "132": "Shilling Kenya",
+  "133": "Som Kyrgyzstan",
+  "134": "Riel Campuchia",
+  "135": "Franc Comoros",
+  "136": "Won Triều Tiên",
+  "137": "Đồng Hwan Hàn Quốc (1953–1962)",
+  "138": "Đồng Won Hàn Quốc (1945–1953)",
+  "139": "Won Hàn Quốc",
+  "140": "Dinar Kuwait",
+  "141": "Đô la Quần đảo Cayman",
+  "142": "Tenge Kazakhstan",
+  "143": "Kip Lào",
+  "144": "Bảng Li-băng",
+  "145": "Rupee Sri Lanka",
+  "146": "Đô la Liberia",
+  "147": "Loti Lesotho",
+  "148": "Litas Lít-va",
+  "149": "Đồng Talonas Litva",
+  "150": "Đồng Franc Luxembourg có thể chuyển đổi",
+  "151": "Đồng Franc Luxembourg",
+  "152": "Đồng Franc Luxembourg tài chính",
+  "153": "Lats Latvia",
+  "154": "Đồng Rúp Latvia",
+  "155": "Dinar Libi",
+  "156": "Dirham Ma-rốc",
+  "157": "Đồng Franc Ma-rốc",
+  "158": "Đồng Franc Monegasque",
+  "159": "Đồng Cupon Moldova",
+  "160": "Leu Moldova",
+  "161": "Ariary Madagascar",
+  "162": "Đồng Franc Magalasy",
+  "163": "Denar Macedonia",
+  "164": "Đồng Denar Macedonia (1992–1993)",
+  "165": "Đồng Franc Mali",
+  "166": "Kyat Myanma",
+  "167": "Tugrik Mông Cổ",
+  "168": "Pataca Ma Cao",
+  "169": "Ouguiya Mauritania (1973–2017)",
+  "170": "Ouguiya Mauritania",
+  "171": "Lia xứ Man-tơ",
+  "172": "Đồng Bảng Malta",
+  "173": "Rupee Mauritius",
+  "174": "Rupee Maldives (1947–1981)",
+  "175": "Rufiyaa Maldives",
+  "176": "Kwacha Malawi",
+  "177": "Peso Mexico",
+  "178": "Đồng Peso Bạc Mê-hi-cô (1861–1992)",
+  "179": "Đơn vị Đầu tư Mê-hi-cô",
+  "180": "Ringgit Malaysia",
+  "181": "Escudo Mozambique",
+  "182": "Đồng Metical Mozambique (1980–2006)",
+  "183": "Metical Mozambique",
+  "184": "Đô la Namibia",
+  "185": "Naira Nigeria",
+  "186": "Đồng Córdoba Nicaragua (1988–1991)",
+  "187": "Córdoba Nicaragua",
+  "188": "Đồng Guilder Hà Lan",
+  "189": "Krone Na Uy",
+  "190": "Rupee Nepal",
+  "191": "Đô la New Zealand",
+  "192": "Rial Oman",
+  "193": "Balboa Panama",
+  "194": "Đồng Inti Peru",
+  "195": "Sol Peru",
+  "196": "Đồng Sol Peru (1863–1965)",
+  "197": "Kina Papua New Guinea",
+  "198": "Peso Philipin",
+  "199": "Rupee Pakistan",
+  "200": "Zloty Ba Lan",
+  "201": "Đồng Zloty Ba Lan (1950–1995)",
+  "202": "Đồng Escudo Bồ Đào Nha",
+  "203": "Guarani Paraguay",
+  "204": "Rial Qatar",
+  "205": "Đồng Đô la Rhode",
+  "206": "Đồng Leu Rumani (1952–2006)",
+  "207": "Leu Romania",
+  "208": "Dinar Serbia",
+  "209": "Rúp Nga",
+  "210": "Đồng Rúp Nga (1991–1998)",
+  "211": "Franc Rwanda",
+  "212": "Riyal Ả Rập Xê-út",
+  "213": "Đô la quần đảo Solomon",
+  "214": "Rupee Seychelles",
+  "215": "Đồng Dinar Sudan (1992–2007)",
+  "216": "Bảng Sudan",
+  "217": "Đồng Bảng Sudan (1957–1998)",
+  "218": "Krona Thụy Điển",
+  "219": "Đô la Singapore",
+  "220": "Bảng St. Helena",
+  "221": "Tôla Xlôvênia",
+  "222": "Cuaron Xlôvác",
+  "223": "Leone Sierra Leone",
+  "224": "Leone Sierra Leone (1964—2022)",
+  "225": "Shilling Somali",
+  "226": "Đô la Suriname",
+  "227": "Đồng Guilder Surinam",
+  "228": "Bảng Nam Sudan",
+  "229": "Dobra São Tomé và Príncipe (1977–2017)",
+  "230": "Dobra São Tomé và Príncipe",
+  "231": "Đồng Rúp Sô viết",
+  "232": "Colón El Salvador",
+  "233": "Bảng Syria",
+  "234": "Lilangeni Swaziland",
+  "235": "Bạt Thái Lan",
+  "236": "Đồng Rúp Tajikistan",
+  "237": "Somoni Tajikistan",
+  "238": "Đồng Manat Turkmenistan (1993–2009)",
+  "239": "Manat Turkmenistan",
+  "240": "Dinar Tunisia",
+  "241": "Paʻanga Tonga",
+  "242": "Đồng Escudo Timor",
+  "243": "Lia Thổ Nhĩ Kỳ (1922–2005)",
+  "244": "Lia Thổ Nhĩ Kỳ",
+  "245": "Đô la Trinidad và Tobago",
+  "246": "Đô la Đài Loan mới",
+  "247": "Shilling Tanzania",
+  "248": "Hryvnia Ukraina",
+  "249": "Đồng Karbovanets Ucraina",
+  "250": "Đồng Shilling Uganda (1966–1987)",
+  "251": "Shilling Uganda",
+  "252": "Đô la Mỹ",
+  "253": "Đô la Mỹ (Ngày tiếp theo)",
+  "254": "Đô la Mỹ (Cùng ngày)",
+  "255": "Đồng Peso Uruguay (Đơn vị Theo chỉ số)",
+  "256": "Đồng Peso Uruguay (1975–1993)",
+  "257": "Peso Uruguay",
+  "259": "Som Uzbekistan",
+  "260": "Đồng bolívar của Venezuela (1871–2008)",
+  "262": "Bolívar Venezuela (2008–2018)",
+  "263": "Bolívar Venezuela",
+  "264": "Đồng Việt Nam",
+  "265": "Đồng Việt Nam (1978–1985)",
+  "266": "Vatu Vanuatu",
+  "267": "Tala Samoa",
+  "268": "Franc CFA Trung Phi",
+  "269": "Đô la Đông Caribê",
+  "270": "Guilder Caribe",
+  "271": "Đơn vị Tiền Châu Âu",
+  "272": "Đồng France Pháp Vàng",
+  "273": "Đồng UIC-Franc Pháp",
+  "274": "Franc CFA Tây Phi",
+  "275": "Franc CFP",
+  "276": "Quỹ RINET",
+  "277": "Đồng Dinar Yemen",
+  "278": "Rial Yemen",
+  "279": "Đồng Dinar Nam Tư Xu (1966–1990)",
+  "280": "Đồng Dinar Nam Tư Mới (1994–2002)",
+  "281": "Đồng Dinar Nam Tư Có thể chuyển đổi (1990–1992)",
+  "282": "Đồng Dinar Nam Tư Tái cơ cấu (1992–1993)",
+  "283": "Đồng Rand Nam Phi (tài chính)",
+  "284": "Rand Nam Phi",
+  "285": "Đồng kwacha của Zambia (1968–2012)",
+  "286": "Kwacha Zambia",
+  "287": "Đồng Zaire Mới (1993–1998)",
+  "288": "Đồng Zaire (1971–1993)",
+  "289": "Đồng Đô la Zimbabwe (1980–2008)",
+  "290": "Zimbabwe Gold",
+  "291": "Đồng Đô la Zimbabwe (2009)",
+  "292": "Đồng Đô la Zimbabwe (2008)"
+ },
+ "Symbols": {
+  "0": "",
+  "1": "",
+  "2": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "9": "",
+  "10": "",
+  "11": "",
+  "12": "",
+  "13": "",
+  "14": "",
+  "15": "",
+  "16": "",
+  "17": "",
+  "18": "AU$",
+  "19": "",
+  "20": "",
+  "21": "",
+  "22": "",
+  "23": "",
+  "24": "",
+  "25": "",
+  "26": "",
+  "27": "",
+  "28": "",
+  "29": "",
+  "30": "",
+  "31": "",
+  "32": "",
+  "33": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "39": "",
+  "40": "",
+  "41": "",
+  "42": "",
+  "43": "",
+  "44": "",
+  "45": "R$",
+  "46": "",
+  "47": "",
+  "48": "",
+  "49": "",
+  "50": "",
+  "51": "",
+  "52": "",
+  "53": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "59": "",
+  "60": "",
+  "61": "",
+  "62": "",
+  "63": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "68": "",
+  "69": "",
+  "70": "",
+  "71": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "75": "",
+  "76": "",
+  "77": "",
+  "78": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "83": "",
+  "84": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "88": "",
+  "89": "",
+  "90": "",
+  "91": "",
+  "92": "€",
+  "93": "",
+  "94": "",
+  "95": "",
+  "96": "",
+  "97": "£",
+  "98": "",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "106": "",
+  "107": "",
+  "108": "",
+  "109": "",
+  "110": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "114": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "119": "",
+  "120": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "137": "",
+  "138": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "149": "",
+  "150": "",
+  "151": "",
+  "152": "",
+  "153": "",
+  "154": "",
+  "155": "",
+  "156": "",
+  "157": "",
+  "158": "",
+  "159": "",
+  "160": "",
+  "161": "",
+  "162": "",
+  "163": "",
+  "164": "",
+  "165": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "174": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "178": "",
+  "179": "",
+  "180": "",
+  "181": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "186": "",
+  "187": "",
+  "188": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "194": "",
+  "195": "",
+  "196": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "201": "",
+  "202": "",
+  "203": "",
+  "204": "",
+  "205": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "210": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "215": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "221": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "227": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "231": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "236": "",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "242": "",
+  "243": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "249": "",
+  "250": "",
+  "251": "",
+  "252": "US$",
+  "253": "",
+  "254": "",
+  "255": "",
+  "256": "",
+  "257": "",
+  "259": "",
+  "260": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "265": "",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "271": "",
+  "272": "",
+  "273": "",
+  "274": "F CFA",
+  "275": "CFPF",
+  "276": "",
+  "277": "",
+  "278": "",
+  "279": "",
+  "280": "",
+  "281": "",
+  "282": "",
+  "283": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "287": "",
+  "288": "",
+  "289": "",
+  "290": "",
+  "291": "",
+  "292": ""
  }
 }

@@ -332,6 +332,10 @@ namespace {
                 }
             }
 
+            if ($rows = $method->getAttributes(PHPUnit\Framework\Attributes\TestWith::class)) {
+                $datasets = array_map(static fn (ReflectionAttribute $row): array => $row->getArguments()[0], $rows);
+            }
+
             foreach ($datasets as $name => $arguments) {
                 Symfony\Component\JsonPath\Recorder::$crawls = [];
                 Symfony\Component\JsonPath\Recorder::$crawlers = 0;

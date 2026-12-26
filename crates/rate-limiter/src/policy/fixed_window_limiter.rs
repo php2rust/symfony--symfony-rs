@@ -65,6 +65,13 @@ impl FixedWindow {
         }
     }
 
+    fn calculate_availability_time(&self, tokens: i64, now: f64) -> Result<f64, Error> {
+        match self {
+            Self::Plain(window) => Ok(window.calculate_availability_time(tokens, now)),
+            Self::Calendar(window) => window.calculate_availability_time(tokens, now),
+        }
+    }
+
     fn add(&mut self, tokens: i64, now: f64) {
         match self {
             Self::Plain(window) => window.add(tokens, Some(now)),
@@ -164,8 +171,19 @@ impl FixedWindowLimiter {
                     window.configure(self.interval_in_seconds, self.limit);
                     window
                 }
-                None => Window::new(&self.id, self.interval_in_seconds, self.limit, None),
+                None => Window::new(&self.id, self.interval_in_seconds, self.limit, Some(now)),
             },
+        ))
+    }
+
+    fn reset_at(&self, window: &FixedWindow, now: f64) -> Result<DateTimeImmutable, Error> {
+        if window.get_available_tokens(now) >= self.limit {
+            return Ok(php::date_from_seconds(now));
+        }
+
+        // the window's end is fixed, so the reset must not drift as the clock advances inside it
+        Ok(php::date_from_seconds(
+            window.calculate_availability_time(self.limit, now)?.ceil(),
         ))
     }
 
@@ -236,7 +254,8 @@ impl LimiterInterface for FixedWindowLimiter {
                         php::date_from_seconds(retry_after),
                         true,
                         self.limit,
-                    ),
+                    )
+                    .with_reset_at(Some(self.reset_at(&window, now)?)),
                 )
             } else if available_tokens >= tokens {
                 window.add(tokens, now);
@@ -253,7 +272,8 @@ impl LimiterInterface for FixedWindowLimiter {
                         php::date_from_seconds(retry_after),
                         true,
                         self.limit,
-                    ),
+                    )
+                    .with_reset_at(Some(self.reset_at(&window, now)?)),
                 )
             } else {
                 let wait_duration = window.calculate_time_for_tokens(tokens, now)?;
@@ -268,12 +288,15 @@ impl LimiterInterface for FixedWindowLimiter {
                     // process needs to wait longer than set interval
                     return Err(Error::MaxWaitDurationExceeded {
                         message: Self::message(wait_duration, max_time),
-                        rate_limit: Box::new(RateLimit::new(
-                            window.get_available_tokens(now),
-                            retry_after,
-                            false,
-                            self.limit,
-                        )),
+                        rate_limit: Box::new(
+                            RateLimit::new(
+                                window.get_available_tokens(now),
+                                retry_after,
+                                false,
+                                self.limit,
+                            )
+                            .with_reset_at(Some(self.reset_at(&window, now)?)),
+                        ),
                     });
                 }
 
@@ -286,7 +309,8 @@ impl LimiterInterface for FixedWindowLimiter {
                         retry_after,
                         false,
                         self.limit,
-                    ),
+                    )
+                    .with_reset_at(Some(self.reset_at(&window, now)?)),
                 )
             };
 

@@ -417,3 +417,43 @@ fn testSnakeWithLongUppercaseRun() {
 fn testEnsureStartAndEndWithManyRepetitions() {
     run_testEnsureStartAndEndWithManyRepetitions();
 }
+
+#[test]
+fn testLowerWithRegexp() {
+    run_testLowerWithRegexp();
+}
+
+#[test]
+fn testUpperWithRegexp() {
+    run_testUpperWithRegexp();
+}
+
+#[test]
+fn testTitleWithRegexp() {
+    run_testTitleWithRegexp();
+}
+
+#[test]
+fn testTitleWithRegexpIgnoresAllWords() {
+    run_testTitleWithRegexpIgnoresAllWords();
+}
+
+#[test]
+fn testCaseWithInvalidRegexp() {
+    run_testCaseWithInvalidRegexp();
+}
+
+#[test]
+fn testLocaleLowerWithRegexp() {
+    run_testLocaleLowerWithRegexp();
+}
+
+#[test]
+fn testLocaleUpperWithRegexp() {
+    run_testLocaleUpperWithRegexp();
+}
+
+#[test]
+fn testLocaleTitleWithRegexp() {
+    run_testLocaleTitleWithRegexp();
+}

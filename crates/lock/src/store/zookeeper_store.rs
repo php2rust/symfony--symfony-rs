@@ -151,6 +151,10 @@ impl PersistingStoreInterface for ZookeeperStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
+        if !key.has_state(CLASS) {
+            return Ok(false);
+        }
+
         let resource = Self::key_resource(key);
         Ok(match self.zookeeper.get(&resource) {
             Ok(value) => value.as_deref() == Some(Self::unique_token(key).as_bytes()),

@@ -1,7 +1,7 @@
 # Symfony EventDispatcher Contracts
 
 A port of `symfony/event-dispatcher-contracts`
-v3.7.1 (`c7de7a00`). MIT; Symfony source copyright Fabien Potencier.
+v3.8.1 (`658e2975`). MIT; Symfony source copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony.
 
 | Contract | Source | Evidence |

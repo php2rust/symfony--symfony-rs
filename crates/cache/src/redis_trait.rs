@@ -48,6 +48,16 @@ pub enum RedisConnection {
 }
 
 impl RedisConnection {
+    /// `if ($redis instanceof LazyObjectInterface) { $redis->resetLazyObject(); }`:
+    /// a lazy connection connects again when used next.
+    pub fn reset_lazy_object(&self) {
+        match self {
+            Self::Redis(redis) => redis.reset_lazy_object(),
+            Self::Cluster(cluster) => cluster.reset_lazy_object(),
+            Self::Array(_) | Self::Predis(_) => {}
+        }
+    }
+
     /// `get_class()`.
     pub fn class(&self) -> &'static str {
         match self {

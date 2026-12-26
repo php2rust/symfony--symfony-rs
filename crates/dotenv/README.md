@@ -1,6 +1,6 @@
 # Symfony Dotenv
 
-Private workspace crate: a port of `symfony/dotenv` v8.1.15 (`583119f8`), as
+Private workspace crate: a port of `symfony/dotenv` v8.2.2 (`406b2e23`), as
 installed by symfony/demo. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 

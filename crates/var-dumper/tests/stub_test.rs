@@ -98,6 +98,21 @@ fn testUnserializeNullInTypedProperty() {
 }
 
 #[test]
+fn testUnserializeValuesLooselyEqualToTheirDefault() {
+    let mut s = Stub::new();
+    s.class = Value::Null;
+    s.value = Value::Bool(false);
+    let stub = Value::Object(StubObject::new(Kind::Stub, s));
+
+    let stub = round_trip(&stub);
+
+    let stub = stub.as_object().unwrap();
+    let stub = stub.downcast_ref::<StubObject>().unwrap().get();
+    assert_eq!(stub.class, Value::Null);
+    assert_eq!(stub.value, Value::Bool(false));
+}
+
+#[test]
 fn testUninitializedStubPropertiesAreLeftUninitialized() {
     let stub = Value::Object(Arc::new(MyStub::default()));
 

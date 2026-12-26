@@ -1,8 +1,8 @@
 {
  "Names": {
-  "TND": [
-   "DT",
-   "dinar tunisien"
-  ]
+  "240": "dinar tunisien"
+ },
+ "Symbols": {
+  "240": "DT"
  }
 }

@@ -4,8 +4,6 @@
 //!
 //! Upstream: symfony/rate-limiter Policy/NoLimiter.php
 
-use php_date::DateTimeImmutable;
-
 use crate::exception::Error;
 use crate::limiter_interface::LimiterInterface;
 use crate::php;
@@ -22,16 +20,18 @@ impl NoLimiter {
 
 impl LimiterInterface for NoLimiter {
     fn reserve(&self, _tokens: i64, _max_time: Option<f64>) -> Result<Reservation, Error> {
+        let now = php::microtime();
+
         Ok(Reservation::new(
-            php::microtime(),
-            RateLimit::new(i64::MAX, DateTimeImmutable::now(), true, i64::MAX),
+            now,
+            RateLimit::new(i64::MAX, php::date_in_default_timezone(now), true, i64::MAX),
         ))
     }
 
     fn consume(&self, _tokens: i64) -> Result<RateLimit, Error> {
         Ok(RateLimit::new(
             i64::MAX,
-            DateTimeImmutable::now(),
+            php::date_in_default_timezone(php::microtime()),
             true,
             i64::MAX,
         ))

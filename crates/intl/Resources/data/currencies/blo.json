@@ -1,640 +1,324 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Emiir baGanɔ gaɖɔŋkɔnɔ kaAlaaributǝna kaɖiram"
-  ],
-  "AFN": [
-   "AFN",
-   "Afganistan kahafganii"
-  ],
-  "ALL": [
-   "ALL",
-   "Albanii kalɛɛkɩ"
-  ],
-  "AMD": [
-   "AMD",
-   "Armenii kaɖram"
-  ],
-  "ANG": [
-   "ANG",
-   "Holanɖ kaKarayiib kafɔlɔrɛŋ"
-  ],
-  "AOA": [
-   "AOA",
-   "Aŋgolaa kakʊwansa"
-  ],
-  "ARS": [
-   "ARS",
-   "Arjantin kapɛsoo"
-  ],
-  "AUD": [
-   "A$",
-   "Ɔstraliya kaɖala"
-  ],
-  "AWG": [
-   "AWG",
-   "Arubaa kafɔlɔrɛŋ"
-  ],
-  "AZN": [
-   "AZN",
-   "Asɛrbaɩjaŋ kamanaatɩ"
-  ],
-  "BAM": [
-   "BAM",
-   "Bɔsniya na Hɛrsegɔfina kamarkɩ"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbaɖɔɔsɩ kaɖala"
-  ],
-  "BDT": [
-   "BDT",
-   "Baŋglaɖɛɛshɩ kataka"
-  ],
-  "BGN": [
-   "BGN",
-   "Bulgarii kalɛɛfʊ"
-  ],
-  "BHD": [
-   "BHD",
-   "Barɛɛn kaɖinaa"
-  ],
-  "BIF": [
-   "BIF",
-   "Burunɖii kafaraŋ"
-  ],
-  "BMD": [
-   "BMD",
-   "Bɛrmuɖaa kaɖala"
-  ],
-  "BND": [
-   "BND",
-   "Brunɛɩ kaɖala"
-  ],
-  "BOB": [
-   "BOB",
-   "Bolifiya kabolifiyano"
-  ],
-  "BRL": [
-   "R$",
-   "Bresil kareyal"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahamaasɩ kaɖala"
-  ],
-  "BTN": [
-   "BTN",
-   "Butan kaŋgulturɔm"
-  ],
-  "BWP": [
-   "BWP",
-   "Bɔsʊwanaa kapula"
-  ],
-  "BYN": [
-   "BYN",
-   "Belaruus karubǝl"
-  ],
-  "BZD": [
-   "BZD",
-   "Beliis kaɖala"
-  ],
-  "CAD": [
-   "CA$",
-   "Kanaɖaa kaɖala"
-  ],
-  "CDF": [
-   "CDF",
-   "Koŋgoo kafaraŋ"
-  ],
-  "CHF": [
-   "CHF",
-   "Suwis kafaraŋ"
-  ],
-  "CLP": [
-   "CLP",
-   "Shilii kapɛsoo"
-  ],
-  "CNH": [
-   "CNH",
-   "Caɩna kayuwan ba sǝ̂ra afʊba ma"
-  ],
-  "CNY": [
-   "CN¥",
-   "Caɩna kayuwan"
-  ],
-  "COP": [
-   "COP",
-   "Kolɔmbii kapɛsoo"
-  ],
-  "CRC": [
-   "CRC",
-   "Kɔsta Rikaa kakolɔn"
-  ],
-  "CUC": [
-   "CUC",
-   "Kubaa kapɛsoo ba sǝ̂ra afʊba ma"
-  ],
-  "CUP": [
-   "CUP",
-   "Kubaa kapɛsoo"
-  ],
-  "CVE": [
-   "CVE",
-   "Kapfɛɛr kahɛskuɖoo"
-  ],
-  "CZK": [
-   "CZK",
-   "Cɛk kakrona"
-  ],
-  "DJF": [
-   "DJF",
-   "Jibutii kafaraŋ"
-  ],
-  "DKK": [
-   "DKK",
-   "Ɖanǝmark kakrona"
-  ],
-  "DOP": [
-   "DOP",
-   "Ɖominikaa kapɛsoo"
-  ],
-  "DZD": [
-   "DZD",
-   "Aljerii kaɖinaa"
-  ],
-  "EGP": [
-   "EGP",
-   "Ejipti kapɔŋ"
-  ],
-  "ERN": [
-   "ERN",
-   "Eritree kanafka"
-  ],
-  "ETB": [
-   "ETB",
-   "Etiyopii kabiir"
-  ],
-  "EUR": [
-   "€",
-   "eroo"
-  ],
-  "FJD": [
-   "FJD",
-   "Fiji kaɖala"
-  ],
-  "FKP": [
-   "FKP",
-   "Fɔklanɖ kaBʊtukǝltǝna kapɔŋ"
-  ],
-  "GBP": [
-   "£",
-   "Gagɛɛshɩtǝna kapɔŋ"
-  ],
-  "GEL": [
-   "GEL",
-   "Jɔrjiya kalari"
-  ],
-  "GHS": [
-   "GHS",
-   "Gana kasiɖi"
-  ],
-  "GIP": [
-   "GIP",
-   "Gibraltaa kapɔŋ"
-  ],
-  "GMD": [
-   "GMD",
-   "Gambii kaɖalaasi"
-  ],
-  "GNF": [
-   "GNF",
-   "Ginee kafaraŋ"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Guwatemalaa kakesaal"
-  ],
-  "GYD": [
-   "GYD",
-   "Guyanaa kaɖala"
-  ],
-  "HKD": [
-   "HK$",
-   "Hɔŋ Kɔŋ kaɖala"
-  ],
-  "HNL": [
-   "HNL",
-   "Hɔnɖuraasɩ kalampira"
-  ],
-  "HRK": [
-   "HRK",
-   "Krowasii kakuna"
-  ],
-  "HTG": [
-   "HTG",
-   "Hayitii kaguurɖi"
-  ],
-  "HUF": [
-   "HUF",
-   "Ɔŋgrii kafɔrɩntɩ"
-  ],
-  "IDR": [
-   "IDR",
-   "Ɛnɖonosii karupiyaa"
-  ],
-  "ILS": [
-   "₪",
-   "Yishraɛl kashekɛl afɔlɩ"
-  ],
-  "INR": [
-   "₹",
-   "Inɖiya karupii"
-  ],
-  "IQD": [
-   "IQD",
-   "Ɩraakɩ kaɖinaa"
-  ],
-  "IRR": [
-   "IRR",
-   "Iraŋ kariyal"
-  ],
-  "ISK": [
-   "ISK",
-   "Islanɖ kakrona"
-  ],
-  "JMD": [
-   "JMD",
-   "Jamaɩka kaɖala"
-  ],
-  "JOD": [
-   "JOD",
-   "Jɔrɖanii kaɖinaa"
-  ],
-  "JPY": [
-   "JP¥",
-   "Japaŋ kayɛn"
-  ],
-  "KES": [
-   "KES",
-   "Keniya kashílè"
-  ],
-  "KGS": [
-   "KGS",
-   "Kirgistan kasɔm"
-  ],
-  "KHR": [
-   "KHR",
-   "Kamboɖiya kariyɛl"
-  ],
-  "KMF": [
-   "KMF",
-   "Komɔɔr kafaraŋ"
-  ],
-  "KPW": [
-   "KPW",
-   "Koree gʊnyɩpɛnɛlaŋ kawɔn"
-  ],
-  "KRW": [
-   "₩",
-   "Koree gʊnyɩsonolaŋ kawɔn"
-  ],
-  "KWD": [
-   "KWD",
-   "Koweeti kaɖinaa"
-  ],
-  "KYD": [
-   "KYD",
-   "Kayimaan kaBʊtukǝltǝna kaɖala"
-  ],
-  "KZT": [
-   "KZT",
-   "Kasastan katɛŋgɛ"
-  ],
-  "LAK": [
-   "LAK",
-   "Lawɔs kakip"
-  ],
-  "LBP": [
-   "LBP",
-   "Liibaaŋ kapɔŋ"
-  ],
-  "LKR": [
-   "LKR",
-   "Siri Laŋkaa karupii"
-  ],
-  "LRD": [
-   "LRD",
-   "Liberiya kaɖala"
-  ],
-  "LSL": [
-   "LSL",
-   "Lesotoo kaloti"
-  ],
-  "LYD": [
-   "LYD",
-   "Libii kaɖinaa"
-  ],
-  "MAD": [
-   "MAD",
-   "Morooko kaɖiram"
-  ],
-  "MDL": [
-   "MDL",
-   "Molɖafiya kalewu"
-  ],
-  "MGA": [
-   "MGA",
-   "Maɖagaskaa kaharɩyaarɩ"
-  ],
-  "MKD": [
-   "MKD",
-   "Maseɖoniya kaɖenaa"
-  ],
-  "MMK": [
-   "MMK",
-   "Miyanmaa kakiyaatɩ"
-  ],
-  "MNT": [
-   "MNT",
-   "Mɔŋgolii katugiriiki"
-  ],
-  "MOP": [
-   "MOP",
-   "Makawoo kapataka"
-  ],
-  "MRU": [
-   "MRU",
-   "Moritanii kahugiya"
-  ],
-  "MUR": [
-   "MUR",
-   "Imoris karupii"
-  ],
-  "MVR": [
-   "MVR",
-   "Malɖiifu karufiyaa"
-  ],
-  "MWK": [
-   "MWK",
-   "Malawii kakʊwaasha"
-  ],
-  "MXN": [
-   "MX$",
-   "Mɛsik kapɛsoo"
-  ],
-  "MYR": [
-   "MYR",
-   "Malɛsii kariŋgiiti"
-  ],
-  "MZN": [
-   "MZN",
-   "Mosambii kametikal"
-  ],
-  "NAD": [
-   "NAD",
-   "Namibii kaɖala"
-  ],
-  "NGN": [
-   "NGN",
-   "Nanjiiriya kanɛɛra"
-  ],
-  "NIO": [
-   "NIO",
-   "Nikaraguwaa kakɔrɖoba"
-  ],
-  "NOK": [
-   "NOK",
-   "Nɔrfɛsh kakrona"
-  ],
-  "NPR": [
-   "NPR",
-   "Neepal karupii"
-  ],
-  "NZD": [
-   "NZ$",
-   "Selanɖ afɔlɩ kaɖala"
-  ],
-  "OMR": [
-   "OMR",
-   "Oman kariyal"
-  ],
-  "PAB": [
-   "PAB",
-   "Panamaa kabalbowa"
-  ],
-  "PEN": [
-   "PEN",
-   "Peruu kasol"
-  ],
-  "PGK": [
-   "PGK",
-   "Papuasii Ginee afɔlɩ kakina"
-  ],
-  "PHP": [
-   "₱",
-   "Filipiin kapɛsoo"
-  ],
-  "PKR": [
-   "PKR",
-   "Pakistan karupii"
-  ],
-  "PLN": [
-   "PLN",
-   "Polanɖ kasǝlɔɔtɩ"
-  ],
-  "PYG": [
-   "PYG",
-   "Paraguwee kaguwarani"
-  ],
-  "QAR": [
-   "QAR",
-   "Kataa kariyal"
-  ],
-  "RON": [
-   "RON",
-   "Romanii kalewu"
-  ],
-  "RSD": [
-   "RSD",
-   "Sɛrbii kaɖinaa"
-  ],
-  "RUB": [
-   "RUB",
-   "Rɔɔshɩya karubǝl"
-  ],
-  "RWF": [
-   "RWF",
-   "Rʊwanɖaa kafaraŋ"
-  ],
-  "SAR": [
-   "SAR",
-   "Sauɖiya kariyal"
-  ],
-  "SBD": [
-   "SBD",
-   "Salomɔɔn kaBʊtukǝltǝna kaɖala"
-  ],
-  "SCR": [
-   "SCR",
-   "Seshɛl karupii"
-  ],
-  "SDG": [
-   "SDG",
-   "Suɖaŋ kapɔŋ"
-  ],
-  "SEK": [
-   "SEK",
-   "Sʊwɛɖ kakrona"
-  ],
-  "SGD": [
-   "SGD",
-   "Siŋgapuur kaɖala"
-  ],
-  "SHP": [
-   "SHP",
-   "Sɛŋ Elenaa kapɔŋ"
-  ],
-  "SLE": [
-   "SLE",
-   "Seraleyɔn kaleyɔn"
-  ],
-  "SLL": [
-   "SLL",
-   "Seraleyɔn kaleyɔn (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Somalii kashílè"
-  ],
-  "SRD": [
-   "SRD",
-   "Surinam kaɖala"
-  ],
-  "SSP": [
-   "SSP",
-   "Suɖaŋ gʊnyɩsonolaŋ kapɔŋ"
-  ],
-  "STN": [
-   "STN",
-   "Saotomee kaɖobra"
-  ],
-  "SYP": [
-   "SYP",
-   "Sirii kapɔŋ"
-  ],
-  "SZL": [
-   "SZL",
-   "Sʊwasilanɖ kalilaŋgenii"
-  ],
-  "THB": [
-   "THB",
-   "Taɩlanɖ kabaatɩ"
-  ],
-  "TJS": [
-   "TJS",
-   "Tajikistan kasomooni"
-  ],
-  "TMT": [
-   "TMT",
-   "Turkmenistan kamanaatɩ"
-  ],
-  "TND": [
-   "TND",
-   "Tunisii kaɖinaa"
-  ],
-  "TOP": [
-   "TOP",
-   "Tɔŋga kapaŋga"
-  ],
-  "TRY": [
-   "TRY",
-   "Turkii kalira"
-  ],
-  "TTD": [
-   "TTD",
-   "Triniɖaaɖ na Tobagoo kaɖala"
-  ],
-  "TWD": [
-   "NT$",
-   "Taɩwan kaɖala afɔlɩ"
-  ],
-  "TZS": [
-   "TZS",
-   "Taŋsanii kashílè"
-  ],
-  "UAH": [
-   "UAH",
-   "Ikrɛɛn karifniya"
-  ],
-  "UGX": [
-   "UGX",
-   "Uganɖaa kashílè"
-  ],
-  "USD": [
-   "US$",
-   "Amalɩka kaɖala"
-  ],
-  "UYU": [
-   "UYU",
-   "Uruguwee kapɛsoo"
-  ],
-  "UZS": [
-   "UZS",
-   "Usbeekistan kasɔm"
-  ],
-  "VES": [
-   "VES",
-   "Fenesuwelaa kabolifar"
-  ],
-  "VND": [
-   "₫",
-   "Fɛtnam kaɖɔŋgɩ"
-  ],
-  "VUV": [
-   "VUV",
-   "Fanuwatu kafatu"
-  ],
-  "WST": [
-   "WST",
-   "Samowa katala"
-  ],
-  "XAF": [
-   "FCFA",
-   "Garɩɖontǝna gɩcɩɩca kasɛɛfa"
-  ],
-  "XCD": [
-   "EC$",
-   "Karayiib gajakalaŋ kaɖala"
-  ],
-  "XCG": [
-   "Cg.",
-   "Karayiib kafɔlɔrɛŋ"
-  ],
-  "XOF": [
-   "F CFA",
-   "Garɩɖontǝna gɩteŋshilelaŋ kasɛɛfa"
-  ],
-  "XPF": [
-   "CFPF",
-   "Polinesiya Gafɔntǝna kaja kafaraŋ"
-  ],
-  "YER": [
-   "YER",
-   "Yemɛn kariyal"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Sautafrika karanɖɩ"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Sambii kakʊwaasha"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Simbabʊwee kawura"
-  ]
+  "1": "Emiir baGanɔ gaɖɔŋkɔnɔ kaAlaaributǝna kaɖiram",
+  "3": "Afganistan kahafganii",
+  "5": "Albanii kalɛɛkɩ",
+  "6": "Armenii kaɖram",
+  "7": "Holanɖ kaKarayiib kafɔlɔrɛŋ",
+  "8": "Aŋgolaa kakʊwansa",
+  "16": "Arjantin kapɛsoo",
+  "18": "Ɔstraliya kaɖala",
+  "19": "Arubaa kafɔlɔrɛŋ",
+  "21": "Asɛrbaɩjaŋ kamanaatɩ",
+  "23": "Bɔsniya na Hɛrsegɔfina kamarkɩ",
+  "25": "Barbaɖɔɔsɩ kaɖala",
+  "26": "Baŋglaɖɛɛshɩ kataka",
+  "32": "Bulgarii kalɛɛfʊ",
+  "34": "Barɛɛn kaɖinaa",
+  "35": "Burunɖii kafaraŋ",
+  "36": "Bɛrmuɖaa kaɖala",
+  "37": "Brunɛɩ kaɖala",
+  "38": "Bolifiya kabolifiyano",
+  "45": "Bresil kareyal",
+  "49": "Bahamaasɩ kaɖala",
+  "50": "Butan kaŋgulturɔm",
+  "52": "Bɔsʊwanaa kapula",
+  "54": "Belaruus karubǝl",
+  "56": "Beliis kaɖala",
+  "57": "Kanaɖaa kaɖala",
+  "58": "Koŋgoo kafaraŋ",
+  "60": "Suwis kafaraŋ",
+  "64": "Shilii kapɛsoo",
+  "65": "Caɩna kayuwan ba sǝ̂ra afʊba ma",
+  "66": "Caɩna kayuwan",
+  "67": "Kolɔmbii kapɛsoo",
+  "69": "Kɔsta Rikaa kakolɔn",
+  "72": "Kubaa kapɛsoo ba sǝ̂ra afʊba ma",
+  "73": "Kubaa kapɛsoo",
+  "74": "Kapfɛɛr kahɛskuɖoo",
+  "76": "Cɛk kakrona",
+  "79": "Jibutii kafaraŋ",
+  "80": "Ɖanǝmark kakrona",
+  "81": "Ɖominikaa kapɛsoo",
+  "82": "Aljerii kaɖinaa",
+  "86": "Ejipti kapɔŋ",
+  "87": "Eritree kanafka",
+  "91": "Etiyopii kabiir",
+  "92": "eroo",
+  "94": "Fiji kaɖala",
+  "95": "Fɔklanɖ kaBʊtukǝltǝna kapɔŋ",
+  "97": "Gagɛɛshɩtǝna kapɔŋ",
+  "99": "Jɔrjiya kalari",
+  "101": "Gana kasiɖi",
+  "102": "Gibraltaa kapɔŋ",
+  "103": "Gambii kaɖalaasi",
+  "104": "Ginee kafaraŋ",
+  "108": "Guwatemalaa kakesaal",
+  "111": "Guyanaa kaɖala",
+  "112": "Hɔŋ Kɔŋ kaɖala",
+  "113": "Hɔnɖuraasɩ kalampira",
+  "115": "Krowasii kakuna",
+  "116": "Hayitii kaguurɖi",
+  "117": "Ɔŋgrii kafɔrɩntɩ",
+  "118": "Ɛnɖonosii karupiyaa",
+  "122": "Yishraɛl kashekɛl afɔlɩ",
+  "123": "Inɖiya karupii",
+  "124": "Ɩraakɩ kaɖinaa",
+  "125": "Iraŋ kariyal",
+  "127": "Islanɖ kakrona",
+  "129": "Jamaɩka kaɖala",
+  "130": "Jɔrɖanii kaɖinaa",
+  "131": "Japaŋ kayɛn",
+  "132": "Keniya kashílè",
+  "133": "Kirgistan kasɔm",
+  "134": "Kamboɖiya kariyɛl",
+  "135": "Komɔɔr kafaraŋ",
+  "136": "Koree gʊnyɩpɛnɛlaŋ kawɔn",
+  "139": "Koree gʊnyɩsonolaŋ kawɔn",
+  "140": "Koweeti kaɖinaa",
+  "141": "Kayimaan kaBʊtukǝltǝna kaɖala",
+  "142": "Kasastan katɛŋgɛ",
+  "143": "Lawɔs kakip",
+  "144": "Liibaaŋ kapɔŋ",
+  "145": "Siri Laŋkaa karupii",
+  "146": "Liberiya kaɖala",
+  "147": "Lesotoo kaloti",
+  "155": "Libii kaɖinaa",
+  "156": "Morooko kaɖiram",
+  "160": "Molɖafiya kalewu",
+  "161": "Maɖagaskaa kaharɩyaarɩ",
+  "163": "Maseɖoniya kaɖenaa",
+  "166": "Miyanmaa kakiyaatɩ",
+  "167": "Mɔŋgolii katugiriiki",
+  "168": "Makawoo kapataka",
+  "170": "Moritanii kahugiya",
+  "173": "Imoris karupii",
+  "175": "Malɖiifu karufiyaa",
+  "176": "Malawii kakʊwaasha",
+  "177": "Mɛsik kapɛsoo",
+  "180": "Malɛsii kariŋgiiti",
+  "183": "Mosambii kametikal",
+  "184": "Namibii kaɖala",
+  "185": "Nanjiiriya kanɛɛra",
+  "187": "Nikaraguwaa kakɔrɖoba",
+  "189": "Nɔrfɛsh kakrona",
+  "190": "Neepal karupii",
+  "191": "Selanɖ afɔlɩ kaɖala",
+  "192": "Oman kariyal",
+  "193": "Panamaa kabalbowa",
+  "195": "Peruu kasol",
+  "197": "Papuasii Ginee afɔlɩ kakina",
+  "198": "Filipiin kapɛsoo",
+  "199": "Pakistan karupii",
+  "200": "Polanɖ kasǝlɔɔtɩ",
+  "203": "Paraguwee kaguwarani",
+  "204": "Kataa kariyal",
+  "207": "Romanii kalewu",
+  "208": "Sɛrbii kaɖinaa",
+  "209": "Rɔɔshɩya karubǝl",
+  "211": "Rʊwanɖaa kafaraŋ",
+  "212": "Sauɖiya kariyal",
+  "213": "Salomɔɔn kaBʊtukǝltǝna kaɖala",
+  "214": "Seshɛl karupii",
+  "216": "Suɖaŋ kapɔŋ",
+  "218": "Sʊwɛɖ kakrona",
+  "219": "Siŋgapuur kaɖala",
+  "220": "Sɛŋ Elenaa kapɔŋ",
+  "223": "Seraleyɔn kaleyɔn",
+  "224": "Seraleyɔn kaleyɔn (1964—2022)",
+  "225": "Somalii kashílè",
+  "226": "Surinam kaɖala",
+  "228": "Suɖaŋ gʊnyɩsonolaŋ kapɔŋ",
+  "230": "Saotomee kaɖobra",
+  "233": "Sirii kapɔŋ",
+  "234": "Sʊwasilanɖ kalilaŋgenii",
+  "235": "Taɩlanɖ kabaatɩ",
+  "237": "Tajikistan kasomooni",
+  "239": "Turkmenistan kamanaatɩ",
+  "240": "Tunisii kaɖinaa",
+  "241": "Tɔŋga kapaŋga",
+  "244": "Turkii kalira",
+  "245": "Triniɖaaɖ na Tobagoo kaɖala",
+  "246": "Taɩwan kaɖala afɔlɩ",
+  "247": "Taŋsanii kashílè",
+  "248": "Ikrɛɛn karifniya",
+  "251": "Uganɖaa kashílè",
+  "252": "Amalɩka kaɖala",
+  "257": "Uruguwee kapɛsoo",
+  "259": "Usbeekistan kasɔm",
+  "263": "Fenesuwelaa kabolifar",
+  "264": "Fɛtnam kaɖɔŋgɩ",
+  "266": "Fanuwatu kafatu",
+  "267": "Samowa katala",
+  "268": "Garɩɖontǝna gɩcɩɩca kasɛɛfa",
+  "269": "Karayiib gajakalaŋ kaɖala",
+  "270": "Karayiib kafɔlɔrɛŋ",
+  "274": "Garɩɖontǝna gɩteŋshilelaŋ kasɛɛfa",
+  "275": "Polinesiya Gafɔntǝna kaja kafaraŋ",
+  "278": "Yemɛn kariyal",
+  "284": "Sautafrika karanɖɩ",
+  "286": "Sambii kakʊwaasha",
+  "290": "Simbabʊwee kawura"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "286": "",
+  "290": ""
  }
 }

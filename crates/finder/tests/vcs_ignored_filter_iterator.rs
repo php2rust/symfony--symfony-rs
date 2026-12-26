@@ -1,5 +1,5 @@
 //! VcsIgnoredFilterIteratorTest.php at symfony/finder
-//! 2f4c0f26106520d82e1b71759d2fb8d32d8b7a43. Names and assertions are
+//! 56d63a0e663c8369e06d3a53db022426afc9246a. Names and assertions are
 //! PHPUnit's; testAccept replays the recorded `getAcceptData` rows. Each
 //! test gets its own directory (`symfony_finder_vcs_ignored_<test>`),
 //! since Rust runs the tests in parallel where PHPUnit runs them one by
@@ -14,6 +14,7 @@
 )]
 
 use std::fs;
+use std::sync::{Arc, Mutex};
 
 use common::fixture::{
     assert_iterator, can_symlink, infos, remove_dir, symlink, temp_root, touch, upstream_tests,
@@ -373,5 +374,55 @@ fn testAcceptMatchesSymlinksAgainstTheirOwnPath() -> TestResult {
         ]),
         iterator,
     );
+    Ok(())
+}
+
+#[test]
+fn testFinderDoesNotTraverseIgnoredDirectories() -> TestResult {
+    let tmp = TmpDir::new("not_traversed");
+    tmp.mkdir(".git");
+    tmp.mkdir("node_modules/package");
+    tmp.put(".gitignore", "/node_modules/\n");
+    tmp.touch("node_modules/package/index.js");
+    tmp.touch("visible.txt");
+
+    let visited = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&visited);
+    let mut finder = tmp.finder(&tmp.0)?;
+    finder.filter(
+        move |file| {
+            seen.lock()
+                .unwrap()
+                .push(String::from_utf8_lossy(file.get_relative_pathname()).into_owned());
+            true
+        },
+        false,
+    );
+
+    assert_iterator(tmp.to_absolute(&["visible.txt"]), finder.get_iterator()?);
+    let mut visited = visited.lock().unwrap().clone();
+    visited.sort();
+    assert_eq!(vec![".gitignore", "visible.txt"], visited);
+    Ok(())
+}
+
+/// PHP's `WeakReference` to the iterator is a weak pointer to what a
+/// filter of the iterator owns.
+#[test]
+fn testFinderIteratorIsFreedOnUnset() -> TestResult {
+    let tmp = TmpDir::new("freed");
+    tmp.mkdir(".git");
+    tmp.touch("visible.txt");
+
+    let owned = Arc::new(());
+    let reference = Arc::downgrade(&owned);
+    let iterator = tmp
+        .finder(&tmp.0)?
+        .filter(move |_| Arc::strong_count(&owned) > 0, false)
+        .get_iterator()?;
+    assert!(reference.upgrade().is_some());
+    assert_iterator(tmp.to_absolute(&["visible.txt"]), iterator);
+
+    assert!(reference.upgrade().is_none());
     Ok(())
 }
