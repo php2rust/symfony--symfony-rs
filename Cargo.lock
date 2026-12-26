@@ -6929,6 +6929,7 @@ dependencies = [
 name = "symfony-expression-language"
 version = "0.1.0"
 dependencies = [
+ "php2rs-rustfony-deprecation-contracts",
  "php2rust-regex",
  "php2rust-value",
  "serde_json",
@@ -7420,6 +7421,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-ldap",
  "symfony-options-resolver",
+ "symfony-password-hasher",
  "symfony-security-core",
  "symfony-security-http",
 ]
@@ -8008,6 +8010,7 @@ dependencies = [
  "hmac 0.13.0",
  "md-5",
  "php2rs-rustfony-console",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rust-value",
  "rstest",
  "serde_json",

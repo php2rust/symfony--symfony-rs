@@ -8,7 +8,7 @@ use php_value::clock::{sleep, usleep};
 use php_value::date_interval::DateInterval;
 use symfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::{LimiterInterface, php};
+use symfony_rate_limiter::{LimiterInterface, RateLimit, php};
 
 use crate::support::{
     assert_delta, assert_error, interval, shared, storage, time_sensitive, with_clock_mock,
@@ -89,6 +89,62 @@ fn testRetryAfterWhenRefusedByTheHitsOfTheCurrentWindow() {
 
     sleep(2);
     assert!(limiter.consume(1).unwrap().is_accepted());
+}
+
+/// `$rateLimit->getResetAt()->getTimestamp()`.
+fn reset_at(rate_limit: &RateLimit) -> i64 {
+    rate_limit.get_reset_at().unwrap().get_timestamp()
+}
+
+#[test]
+fn testResetTimeIsWhenCarriedHitsHaveFullyDecayed() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter =
+        SlidingWindowLimiter::new("decay", 10, &interval("PT4S"), shared(&storage)).unwrap();
+
+    let reset_at = reset_at(&limiter.consume(1).unwrap());
+
+    sleep(reset_at - php::time() - 1);
+    assert_eq!(9, limiter.consume(0).unwrap().get_remaining_tokens());
+
+    sleep(1);
+    assert_eq!(10, limiter.consume(0).unwrap().get_remaining_tokens());
+}
+
+#[test]
+fn testResetTimeAfterRolloverTracksTheCarriedHits() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter = create_limiter(&storage);
+
+    limiter.consume(3).unwrap();
+    sleep(13); // the window rolls over, so the 3 hits are now the carried count
+
+    let reset_at = reset_at(&limiter.consume(0).unwrap());
+
+    sleep(reset_at - php::time() - 1);
+    assert_eq!(9, limiter.consume(0).unwrap().get_remaining_tokens());
+
+    sleep(1);
+    assert_eq!(10, limiter.consume(0).unwrap().get_remaining_tokens());
+}
+
+#[test]
+fn testResetTimeWaitsForTheReservationsOfTheNextWindows() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter = create_limiter(&storage);
+    limiter.consume(10).unwrap();
+    limiter.reserve(10, None).unwrap();
+
+    let reset_at = reset_at(limiter.reserve(1, None).unwrap().get_rate_limit());
+
+    sleep(reset_at - php::time() - 1);
+    assert_eq!(9, limiter.consume(0).unwrap().get_remaining_tokens());
+
+    sleep(1);
+    assert_eq!(10, limiter.consume(0).unwrap().get_remaining_tokens());
 }
 
 #[test]

@@ -18,6 +18,7 @@ mod limiter_test;
 mod lock;
 mod no_limiter_test;
 mod rate_limit_test;
+mod rate_limiter_builder_test;
 mod rate_limiter_factory_test;
 mod rate_test;
 mod sliding_window_limiter_test;

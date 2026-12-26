@@ -56,6 +56,23 @@ impl TokenBucketLimiter {
         }
     }
 
+    fn reset_at(
+        &self,
+        available_tokens: i64,
+        now: f64,
+        timer: f64,
+    ) -> Result<php_date::DateTimeImmutable, Error> {
+        if available_tokens >= self.max_burst {
+            return Ok(Self::date(now));
+        }
+
+        // the bucket refills at whole intervals from its timer, not from now
+        let missing = self
+            .rate
+            .calculate_time_for_tokens(self.max_burst - available_tokens)?;
+        Ok(Self::date((timer + php::float(missing)).ceil()))
+    }
+
     fn date(seconds: f64) -> php_date::DateTimeImmutable {
         php::date_from_seconds(seconds)
     }
@@ -104,7 +121,12 @@ impl LimiterInterface for TokenBucketLimiter {
                         }),
                         true,
                         self.max_burst,
-                    ),
+                    )
+                    .with_reset_at(Some(self.reset_at(
+                        available_tokens - tokens,
+                        now,
+                        bucket.get_timer(),
+                    )?)),
                 )
             } else {
                 // peeking with 0 tokens tells when the next token is available
@@ -122,7 +144,12 @@ impl LimiterInterface for TokenBucketLimiter {
                         Self::date((now + wait_duration).ceil()),
                         false,
                         self.max_burst,
-                    );
+                    )
+                    .with_reset_at(Some(self.reset_at(
+                        available_tokens,
+                        now,
+                        bucket.get_timer(),
+                    )?));
 
                     return Err(Error::MaxWaitDurationExceeded {
                         message: format!(
@@ -145,7 +172,12 @@ impl LimiterInterface for TokenBucketLimiter {
                         Self::date((now + wait_duration).ceil()),
                         false,
                         self.max_burst,
-                    ),
+                    )
+                    .with_reset_at(Some(self.reset_at(
+                        available_tokens - tokens,
+                        now,
+                        bucket.get_timer(),
+                    )?)),
                 )
             };
 

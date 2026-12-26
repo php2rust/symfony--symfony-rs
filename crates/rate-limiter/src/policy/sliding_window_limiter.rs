@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use php_date::DateTimeImmutable;
 use php_value::date_interval::DateInterval;
 
 use crate::exception::Error;
@@ -82,13 +83,31 @@ impl SlidingWindowLimiter {
         self.limit - hit_count
     }
 
-    fn rate_limit(&self, available_tokens: i64, retry_after: f64, accepted: bool) -> RateLimit {
+    fn rate_limit(
+        &self,
+        available_tokens: i64,
+        retry_after: f64,
+        accepted: bool,
+        reset_at: DateTimeImmutable,
+    ) -> RateLimit {
         RateLimit::new(
             available_tokens,
             php::date_from_seconds(retry_after),
             accepted,
             self.limit,
         )
+        .with_reset_at(Some(reset_at))
+    }
+
+    fn reset_at(window: &SlidingWindow, now: f64) -> DateTimeImmutable {
+        if window.get_hit_count() == 0 {
+            return php::date_from_seconds(now);
+        }
+
+        // the decay crosses below one hit strictly after that instant
+        php::date_from_seconds(php::float(
+            php::int(now.max(window.get_full_capacity_time())) + 1,
+        ))
     }
 }
 
@@ -128,7 +147,12 @@ impl LimiterInterface for SlidingWindowLimiter {
 
                 return Ok(Reservation::new(
                     now,
-                    self.rate_limit(available_tokens, reset_time, true),
+                    self.rate_limit(
+                        available_tokens,
+                        reset_time,
+                        true,
+                        Self::reset_at(&window, now),
+                    ),
                 ));
             }
             let reservation = if available_tokens >= tokens {
@@ -149,6 +173,7 @@ impl LimiterInterface for SlidingWindowLimiter {
                             retry_after.floor()
                         },
                         true,
+                        Self::reset_at(&window, now),
                     ),
                 )
             } else {
@@ -169,6 +194,7 @@ impl LimiterInterface for SlidingWindowLimiter {
                             self.get_available_tokens(window.get_hit_count()),
                             (now + wait_duration).ceil(),
                             false,
+                            Self::reset_at(&window, now),
                         )),
                     });
                 }
@@ -181,6 +207,7 @@ impl LimiterInterface for SlidingWindowLimiter {
                         self.get_available_tokens(window.get_hit_count()),
                         (now + wait_duration).ceil(),
                         false,
+                        Self::reset_at(&window, now),
                     ),
                 )
             };

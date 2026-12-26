@@ -1,6 +1,6 @@
 //! The PHP built-ins symfony/rate-limiter calls: `microtime(true)`,
 //! `time()`, `sleep()`, `usleep()`, `sha1()`,
-//! `DateTimeImmutable::createFromFormat('U', $seconds)` and
+//! `DateTimeImmutable::createFromTimestamp($seconds)` and
 //! `(float) $date->format('U.u')`.
 //!
 //! The clock is php-value's: a test mocks it as symfony/phpunit-bridge's
@@ -13,7 +13,7 @@ use std::fmt::Write;
 use std::thread;
 use std::time::Duration;
 
-use php_date::DateTimeImmutable;
+use php_date::{DateTimeImmutable, date_default_timezone_get};
 use php_value::clock;
 use sha1::{Digest, Sha1};
 
@@ -58,12 +58,22 @@ pub fn float(value: i64) -> f64 {
     value as f64
 }
 
-/// `\DateTimeImmutable::createFromFormat('U', $seconds)` for the whole
-/// number of seconds the limiters pass (an int, or a float from `floor()`
-/// or `ceil()`): that instant in the zone `+00:00`.
+/// `\DateTimeImmutable::createFromTimestamp((int) $seconds)` (upstream
+/// passes a whole number of seconds: an int, or a float from `floor()` or
+/// `ceil()`): that instant in the zone `+00:00`.
 pub fn date_from_seconds(seconds: f64) -> DateTimeImmutable {
     DateTimeImmutable::create_from_timestamp(int(seconds))
         .unwrap_or_else(|_| DateTimeImmutable::now())
+}
+
+/// `\DateTimeImmutable::createFromTimestamp($seconds)->setTimezone(new
+/// \DateTimeZone(date_default_timezone_get()))`: that instant, with its
+/// microseconds, in PHP's default time zone.
+pub fn date_in_default_timezone(seconds: f64) -> DateTimeImmutable {
+    DateTimeImmutable::create_from_timestamp(seconds).map_or_else(
+        |_| DateTimeImmutable::now(),
+        |date| date.set_timezone(&date_default_timezone_get()),
+    )
 }
 
 /// `(float) $date->format('U.u')`.

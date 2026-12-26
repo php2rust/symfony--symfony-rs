@@ -84,14 +84,24 @@ impl Window {
     /// `calculateTimeForTokens($tokens, $now)`: whole seconds until the
     /// tokens are free.
     pub fn calculate_time_for_tokens(&self, tokens: i64, now: f64) -> i64 {
+        php::int((self.calculate_availability_time(tokens, now) - now).ceil())
+    }
+
+    /// `calculateAvailabilityTime($tokens, $now)`: the instant the tokens
+    /// become available, as a Unix timestamp with microseconds.
+    ///
+    /// Unlike the duration returned by `calculateTimeForTokens()`, it does
+    /// not move with the clock, so it can be exposed as the moment the limit
+    /// resets.
+    pub fn calculate_availability_time(&self, tokens: i64, now: f64) -> f64 {
         if (self.max_size - self.hit_count) >= tokens {
-            return 0;
+            return now;
         }
 
         let in_window =
             php::int((php::float(self.hit_count + tokens) / php::float(self.max_size)).ceil()) - 1;
 
-        php::int((self.timer + php::float(self.interval_in_seconds * in_window) - now).ceil())
+        self.timer + php::float(self.interval_in_seconds * in_window)
     }
 
     /// `__unserialize($data)`.

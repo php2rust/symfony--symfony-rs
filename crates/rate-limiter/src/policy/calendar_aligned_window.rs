@@ -106,17 +106,22 @@ impl CalendarAlignedWindow {
     /// `calculateTimeForTokens($tokens, $now)`: whole seconds until the
     /// tokens are free.
     pub fn calculate_time_for_tokens(&self, tokens: i64, now: f64) -> Result<i64, Error> {
+        Ok(php::int((self.calculate_availability_time(tokens, now)? - now).ceil()).max(0))
+    }
+
+    /// `calculateAvailabilityTime($tokens, $now)`: the instant the tokens
+    /// become available, as a Unix timestamp with microseconds.
+    pub fn calculate_availability_time(&self, tokens: i64, now: f64) -> Result<f64, Error> {
         if (self.max_size - self.hit_count) >= tokens {
-            return Ok(0);
+            return Ok(now);
         }
 
         let periods =
             php::int((php::float(self.hit_count + tokens) / php::float(self.max_size)).ceil()) - 1;
 
-        Ok(
-            php::int((php::float(self.get_period_boundary(periods)?.get_timestamp()) - now).ceil())
-                .max(0),
-        )
+        Ok(php::float(
+            self.get_period_boundary(periods)?.get_timestamp(),
+        ))
     }
 
     fn get_period_boundary(&self, periods: i64) -> Result<DateTimeImmutable, Error> {

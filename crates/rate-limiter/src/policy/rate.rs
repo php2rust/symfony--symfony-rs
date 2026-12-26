@@ -101,10 +101,10 @@ impl Rate {
         ))
     }
 
-    /// `calculateNextTokenAvailability()`: now (the real clock) plus the
-    /// refill time.
+    /// `calculateNextTokenAvailability()`: now, in PHP's default time
+    /// zone, plus the refill time.
     pub fn calculate_next_token_availability(&self) -> Result<DateTimeImmutable, Error> {
-        Ok(DateTimeImmutable::now().add(&self.refill_time)?)
+        Ok(php::date_in_default_timezone(php::microtime()).add(&self.refill_time)?)
     }
 
     /// `calculateNewTokensDuringInterval($duration)`.
