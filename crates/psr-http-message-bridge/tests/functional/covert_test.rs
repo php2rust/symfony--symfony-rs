@@ -246,7 +246,7 @@ fn psr_request_getters(request: &dyn ServerRequestInterface) -> Vec<(&'static st
 }))]
 #[case::https(RequestCase::Psr7(|| psr7_request("GET", "https://hey-octave.com/")))]
 #[case::http2(RequestCase::Psr7(|| {
-    psr7_request("GET", "https://hey-octave.com/").with_protocol_version(b"2.0")
+    psr7_request("GET", "https://hey-octave.com/").with_protocol_version(b"2.0").unwrap()
 }))]
 #[case::https_port_443(RequestCase::Psr7(|| psr7_request("GET", "https://hey-octave.com:443/")))]
 #[case::https_port_4242(RequestCase::Psr7(|| psr7_request("GET", "https://hey-octave.com:4242/")))]

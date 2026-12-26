@@ -102,7 +102,7 @@ where
         for (key, value) in uploaded_files.iter() {
             let entry = if matches!(value, Value::Null) {
                 UploadedFileEntry::File(self.uploaded_file_factory.create_uploaded_file(
-                    self.stream_factory.create_stream(b""),
+                    self.stream_factory.create_stream(b"")?,
                     Some(0),
                     UPLOAD_ERR_NO_FILE,
                     None,
@@ -208,8 +208,10 @@ where
         if let Some(protocol) = symfony_request.get_protocol_version()?
             && let Some(version) = http_version(protocol.as_bytes())
         {
-            // an implementation that rejects the version keeps its default
-            request = request.with_protocol_version(version);
+            if let Ok(with) = request.with_protocol_version(version) {
+                request = with;
+            }
+            // an invalid protocol version is ignored
         }
 
         for (name, values) in symfony_request.headers().all().iter() {
@@ -230,7 +232,7 @@ where
         };
         let body = self
             .stream_factory
-            .create_stream_from_resource(temp_stream(content.as_bytes()));
+            .create_stream_from_resource(temp_stream(content.as_bytes()))?;
         let format = symfony_request.get_content_type_format();
 
         let parsed_body = if format.as_ref().is_some_and(|f| f.as_bytes() == b"json") {
@@ -260,7 +262,7 @@ where
         let status = symfony_response.get_status_code();
         let response = self
             .response_factory
-            .create_response(status, Some(status_text(status).unwrap_or("").as_bytes()));
+            .create_response(status, Some(status_text(status).unwrap_or("").as_bytes()))?;
 
         let binary_path = symfony_response
             .binary_file()
@@ -322,6 +324,6 @@ where
         }
 
         let protocol_version = symfony_response.get_protocol_version().clone();
-        Ok(response.with_protocol_version(protocol_version.as_bytes()))
+        Ok(response.with_protocol_version(protocol_version.as_bytes())?)
     }
 }

@@ -77,7 +77,7 @@ fn testPostRequest() {
     let request = factory
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(factory.create_stream(b"foo=0123456789"))
+        .with_body(factory.create_stream(b"foo=0123456789").unwrap())
         .unwrap();
 
     let response = client.send_request(&request).unwrap();
@@ -276,7 +276,7 @@ fn testInvalidHeaderResponse() {
     let request = client
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(client.create_stream(b"foo=0123456789"))
+        .with_body(client.create_stream(b"foo=0123456789").unwrap())
         .unwrap();
 
     let result_response = client.send_request(&request).unwrap();
@@ -297,7 +297,7 @@ fn testResponseReasonPhrase() {
     let request = client
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(client.create_stream(b"foo=0123456789"))
+        .with_body(client.create_stream(b"foo=0123456789").unwrap())
         .unwrap();
 
     let result_response = client.send_request(&request).unwrap();
@@ -337,7 +337,7 @@ fn testAutoUpgradeHttpVersion() {
         let request = client_without_option
             .create_request(b"GET", "http://localhost:8057".into())
             .unwrap()
-            .try_with_protocol_version(http_version.as_bytes())
+            .with_protocol_version(http_version.as_bytes())
             .unwrap();
 
         let response_without_option = client_without_option.send_request(&request).unwrap();
@@ -373,7 +373,7 @@ fn testSendRequestWithTraceableClient() {
     let response = client.send_request(&get("http://localhost:8057")).unwrap();
 
     assert_eq!(200, response.get_status_code());
-    let body = json(&response.get_body().to_php_string());
+    let body = json(&response.get_body().to_php_string().unwrap());
     assert_eq!("HTTP/1.1", body["SERVER_PROTOCOL"]);
 }
 

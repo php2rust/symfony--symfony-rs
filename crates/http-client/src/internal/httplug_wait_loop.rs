@@ -132,7 +132,9 @@ where
         ));
     }
 
-    let empty_response = response_factory.create_response(status, reason.as_deref());
+    let empty_response = response_factory
+        .create_response(status, reason.as_deref())
+        .map_err(Exception::from)?;
     let mut with_headers = None;
 
     // Header values are validated one by one on the response that has no header yet,
@@ -167,7 +169,9 @@ where
     let psr_response = with_headers.unwrap_or(empty_response);
 
     let body = if buffer {
-        stream_factory.create_stream(response.get_content(false)?.as_bytes())
+        stream_factory
+            .create_stream(response.get_content(false)?.as_bytes())
+            .map_err(Exception::from)?
     } else {
         let resource = StreamWrapper::create_resource(response, Some(client))?;
         BodyStream::create(resource)

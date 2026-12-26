@@ -437,7 +437,7 @@ fn create_uploaded_file_with_error_does_not_read_the_stream(#[case] error: i64) 
     let psr17_factory = Psr17Factory;
     let uploaded_file = psr17_factory
         .create_uploaded_file(
-            psr17_factory.create_stream(b""),
+            psr17_factory.create_stream(b"").unwrap(),
             Some(0),
             error,
             Some(b"a.php"),

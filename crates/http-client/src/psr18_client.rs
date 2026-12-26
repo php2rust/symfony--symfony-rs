@@ -133,13 +133,13 @@ impl<C, R: UriFactoryInterface, S> UriFactoryInterface for Psr18Client<C, R, S> 
 
 impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for Psr18Client<C, R, S> {
     /// `createStream($content)`: rewound when it can seek.
-    fn create_stream(&self, content: &[u8]) -> Stream {
-        let stream = self.stream_factory.create_stream(content);
+    fn create_stream(&self, content: &[u8]) -> std::result::Result<Stream, Thrown> {
+        let stream = self.stream_factory.create_stream(content)?;
         if stream.is_seekable() {
             // A \RuntimeException is ignored.
             let _ = stream.seek(0, Whence::Set);
         }
-        stream
+        Ok(stream)
     }
 
     fn create_stream_from_file(
@@ -150,7 +150,10 @@ impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for Psr18Client<C, 
         self.stream_factory.create_stream_from_file(filename, mode)
     }
 
-    fn create_stream_from_resource(&self, resource: php_value::stream::Resource) -> Stream {
+    fn create_stream_from_resource(
+        &self,
+        resource: php_value::stream::Resource,
+    ) -> std::result::Result<Stream, Thrown> {
         self.stream_factory.create_stream_from_resource(resource)
     }
 }

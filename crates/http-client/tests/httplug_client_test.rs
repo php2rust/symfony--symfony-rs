@@ -197,7 +197,7 @@ fn testPostRequest() {
     let request = client
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(client.create_stream(b"foo=0123456789"))
+        .with_body(client.create_stream(b"foo=0123456789").unwrap())
         .unwrap();
 
     let response = client.send_request(&request).unwrap();
@@ -502,7 +502,7 @@ fn testInvalidHeaderResponse() {
     let request = client
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(client.create_stream(b"foo=0123456789"))
+        .with_body(client.create_stream(b"foo=0123456789").unwrap())
         .unwrap();
 
     let result_response = client.send_request(&request).unwrap();
@@ -523,7 +523,7 @@ fn testResponseReasonPhrase() {
     let request = client
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(client.create_stream(b"foo=0123456789"))
+        .with_body(client.create_stream(b"foo=0123456789").unwrap())
         .unwrap();
 
     let result_response = client.send_request(&request).unwrap();
@@ -564,7 +564,7 @@ fn testAutoUpgradeHttpVersion() {
         let request = client_without_option
             .create_request(b"GET", "http://localhost:8057".into())
             .unwrap()
-            .try_with_protocol_version(http_version.as_bytes())
+            .with_protocol_version(http_version.as_bytes())
             .unwrap();
 
         let response_without_option = client_without_option.send_request(&request).unwrap();

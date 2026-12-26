@@ -59,9 +59,10 @@ fn psr_request(arguments: &[Value]) -> Result<ServerRequestObject, Throwable> {
 fn response(status: i64, body: &[u8]) -> Result<ControllerResult, Throwable> {
     let response = Psr17Factory
         .create_response(200, None)
+        .map_err(thrown)?
         .with_status(status, b"")
         .map_err(thrown)?
-        .with_body(Psr17Factory.create_stream(body))
+        .with_body(Psr17Factory.create_stream(body).map_err(thrown)?)
         .map_err(thrown)?;
     Ok(ControllerResult::Value(Value::Object(Arc::new(
         ResponseObject::new(response),
