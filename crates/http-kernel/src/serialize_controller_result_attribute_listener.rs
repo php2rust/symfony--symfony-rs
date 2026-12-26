@@ -314,7 +314,9 @@ impl SerializeControllerResultAttributeListener {
             controller_result = self.map(controller_result, map)?;
         }
 
-        if let Some(stream_writer) = self.stream_writer.get().filter(|_| attribute.stream) {
+        if attribute.stream
+            && let Some(stream_writer) = self.stream_writer.get()
+        {
             let type_ =
                 self.resolve_type(&controller_result, attribute.map.as_deref(), kernel_event)?;
             let data = stream_writer.write(controller_result, &type_, &attribute.context)?;

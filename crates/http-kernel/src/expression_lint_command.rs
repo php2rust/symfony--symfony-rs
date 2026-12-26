@@ -120,7 +120,7 @@ impl CommandHandler for ExpressionLintCommand {
                         .map(|name| Value::from(name.as_str())),
                 );
                 if let Err(e) = expression_language.lint(collected.text(), &names, flags) {
-                    errors.push((collected.source, e.to_string()));
+                    errors.push((collected.source, e.message().to_string_lossy().into_owned()));
                 }
             }
         }

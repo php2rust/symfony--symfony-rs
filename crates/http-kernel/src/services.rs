@@ -19,13 +19,11 @@
 //! `DateTimeValueResolver` takes the `clock` service as a [`ValueClock`]
 //! when the object has a `now` method.
 //!
-//! Not ported, and refused only where they would act: the
-//! targeted resolvers (`RequestPayloadValueResolver`,
-//! `QueryParameterValueResolver`, `RequestHeaderValueResolver`: the
-//! locator fails when an argument names one), and output buffering
-//! (`HtmlErrorRenderer::getAndCleanOutputBuffer()` gives a closure that
-//! returns `''`, as PHP does when no buffer was started after the
-//! request's).
+//! Not here: `RequestPayloadValueResolver`, whose constructor the
+//! application gives (framework-bundle's `payload_services`), and output
+//! buffering (`HtmlErrorRenderer::getAndCleanOutputBuffer()` gives a
+//! closure that returns `''`, as PHP does when no buffer was started after
+//! the request's).
 //!
 //! Upstream: none
 
@@ -83,6 +81,8 @@ use crate::is_signature_valid_attribute_listener::{self, IsSignatureValidAttribu
 use crate::kernel::HttpKernelObject;
 use crate::locale_aware_listener::{self, LocaleAwareListener};
 use crate::locale_listener::{self, LocaleListener};
+use crate::query_parameter_value_resolver::QueryParameterValueResolver;
+use crate::request_header_value_resolver::RequestHeaderValueResolver;
 use crate::response_listener::{self, ResponseListener};
 use crate::router_listener::RequestContextAwareInterface;
 use crate::service_value_resolver::ServiceValueResolver;
@@ -1593,6 +1593,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(ValueResolverObject::value(BackedEnumValueResolver::new(
             program::current().enums,
         )))
+    });
+    add(registry, QueryParameterValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(
+            QueryParameterValueResolver::new(program::current().enums),
+        ))
+    });
+    add(registry, RequestHeaderValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(RequestHeaderValueResolver))
     });
     if registry.class(REQUEST_PAYLOAD_VALUE_RESOLVER).is_none() {
         // the class's methods, which a lazy proxy of the service forwards

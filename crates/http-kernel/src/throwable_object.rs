@@ -68,8 +68,32 @@ impl PhpObject for ThrowableObject {
         class_of(&*self.0)
     }
 
+    /// The properties of PHP's `Exception` or `Error`; the file and the
+    /// line only when they are known.
     fn properties(&self) -> PhpArray {
-        PhpArray::new()
+        let view = ErrorView(&*self.0);
+        let mut properties = PhpArray::new();
+        properties.insert(
+            "\0*\0message",
+            Value::String(symfony_error_handler::Throwable::message(&view)),
+        );
+        properties.insert("\0*\0code", symfony_error_handler::Throwable::code(&view));
+        let file = symfony_error_handler::Throwable::file(&view);
+        if !file.is_empty() {
+            let line = symfony_error_handler::Throwable::line(&view);
+            properties.insert("\0*\0file", Value::String(file));
+            properties.insert("\0*\0line", Value::Int(line));
+        }
+        let previous = if self.instance_of("Error") {
+            "\0Error\0previous"
+        } else {
+            "\0Exception\0previous"
+        };
+        properties.insert(
+            previous,
+            previous_of(&*self.0).map_or(Value::Null, |p| throwable_value(&p)),
+        );
+        properties
     }
 
     fn instance_of(&self, class: &str) -> bool {

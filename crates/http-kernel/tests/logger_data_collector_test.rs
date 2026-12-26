@@ -512,6 +512,12 @@ impl PhpObject for Located {
                 "/tests/logger_data_collector_test.rs"
             )),
         );
+        let mut frame = PhpArray::new();
+        frame.insert("function", s("provideDeprecations"));
+        a.insert(
+            "\0Exception\0trace",
+            Value::Array(PhpArray::list([Value::Array(frame)])),
+        );
         a
     }
 

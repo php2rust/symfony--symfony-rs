@@ -142,12 +142,15 @@ fn testEmptyIntervalIsKept() {
 }
 
 #[rstest]
-#[case("P200000000000Y")]
-#[case("P292277024596Y")]
-fn testIntervalTooLongToBeRoundedIsKept(#[case] spec: &str) {
+#[case::p200000000000y(200_000_000_000, "6311390401767225600")]
+#[case::p292277024596y(292_277_024_596, "-9223372036063580416")]
+fn testIntervalTooLongToBeRoundedIsKept(#[case] years: i64, #[case] timestamp: &str) {
     let _clock = ClockSensitiveTrait::before_test();
     ClockSensitiveTrait::mock_time("2026-01-01 00:00:00 UTC").unwrap();
-    let expiration = Expiration::Interval(interval(spec));
+    let expiration = Expiration::Interval(DateInterval {
+        y: years,
+        ..DateInterval::default()
+    });
     let generator = generator().with_expiration(expiration.clone());
 
     let expected = signer()
@@ -157,5 +160,11 @@ fn testIntervalTooLongToBeRoundedIsKept(#[case] spec: &str) {
             None,
         )
         .unwrap();
-    assert_eq!(expected.to_string_lossy(), generate(&generator, true));
+    let expected = expected.to_string_lossy();
+    assert_eq!(expected, generate(&generator, true));
+    // the timestamp that PHP gives
+    assert!(
+        expected.contains(&format!("?_expiration={timestamp}&")),
+        "{expected}"
+    );
 }

@@ -67,7 +67,7 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::bundle::{BUNDLE_INTERFACE, Bundle, BundleSubclass};
+use symfony_http_kernel::bundle::{BUNDLE_INTERFACE, Bundle, BundleAdapter, BundleSubclass};
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_cache::http_cache::{HttpCache, Options};
@@ -872,9 +872,12 @@ fn testBundlesWithNothingToDoAtRuntimeAreInstantiatedOnDemand() {
 
     let bundle = kernel.get_bundle("LazyDiBundle").unwrap();
 
-    // BundleAdapter::getNamespace(), which only an adapter answers here
     assert!(bundle.instance_of(BUNDLE_INTERFACE));
-    assert_eq!(LAZY_DI_BUNDLE, bundle.class());
+    let adapter = bundle
+        .as_any()
+        .and_then(|b| b.downcast_ref::<BundleAdapter>())
+        .unwrap();
+    assert_eq!(LAZY_DI_BUNDLE, adapter.get_inner_bundle().class());
     let bundles = kernel.get_bundles();
     assert_eq!(1, bundles.len());
     assert_eq!("LazyDiBundle", bundles[0].0);

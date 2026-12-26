@@ -62,7 +62,7 @@
         },
         "symfony/error-handler": {
             "dev_requirement": false,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/event-dispatcher": {
             "dev_requirement": false,
@@ -86,11 +86,11 @@
         },
         "symfony/http-foundation": {
             "dev_requirement": false,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/http-kernel": {
             "dev_requirement": false,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "psr/log-implementation": {
             "dev_requirement": false,
@@ -110,7 +110,7 @@
         },
         "symfony/routing": {
             "dev_requirement": false,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/service-contracts": {
             "dev_requirement": false,
@@ -36765,6 +36765,230 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\DependencyInjection\\Compiler\\BeforeAfterSorter",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/dependency-injection/Compiler/BeforeAfterSorter.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Reorders items to satisfy \"before\" and \"after\" constraints, keeping the seed order everywhere else.\n *\n * Items are emitted depth-first in seed order, which keeps the seed order intact wherever the\n * constraints allow it. \"A before B\" and \"B after A\" describe the same edge and yield the same\n * order. References to items that are not in the seed are ignored: the package declaring them may\n * simply not be installed. An item referencing itself is ignored too.\n * Callers can give the two kinds of constraints the names that fit their domain, like \"within\" and \"around\" for decorators.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "sort",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "seed",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "constraints",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "aliases",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "before",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "YmVmb3Jl"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "after",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "YWZ0ZXI="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param list<string>                               $seed        Items in the order they would have without any constraint\n     * @param array<string, array<string, list<string>>> $constraints Items mapped to the items they go before and after, listed under the $before and $after keys\n     * @param array<string, list<string>>                $aliases     Alternative names, each designating the items it stands for; a name that is not listed here designates the item bearing it\n     * @param string                                     $before      The name of the constraints listing the items an item goes before\n     * @param string                                     $after       The name of the constraints listing the items an item goes after\n     *\n     * @return list<string>\n     *\n     * @throws InvalidArgumentException when the constraints are cyclic\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "sortWithPriorities",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "priorities",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "constraints",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "aliases",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "before",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "YmVmb3Jl"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "after",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "YWZ0ZXI="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Sorts items by priority first, then applies the constraints.\n     *\n     * An explicit priority is a claim: constraints reorder such an item only among the items sharing its\n     * priority, and a constraint that would need it to cross a priority is an error. An item without priority\n     * is free: its constraints place it, and it adopts the priority its place requires, 0 when that fits.\n     *\n     * @param array<string, int|null>                    $priorities  Items in their default order, mapped to their declared priority, null when none was declared\n     * @param array<string, array<string, list<string>>> $constraints See sort()\n     * @param array<string, list<string>>                $aliases     See sort()\n     * @param string                                     $before      See sort()\n     * @param string                                     $after       See sort()\n     *\n     * @return array<string, int> The items in their final order, mapped to their effective priority\n     *\n     * @throws InvalidArgumentException when the constraints are cyclic or contradict an explicit priority\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "visit",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "item",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "predecessors",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "states",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        },
+                        {
+                            "name": "sorted",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        },
+                        {
+                            "name": "path",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "before",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "after",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @param array<string, list<string>> $predecessors\n     * @param array<string, int>          $states\n     * @param list<string>                $sorted\n     * @param list<string>                $path\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\DependencyInjection\\Compiler\\CheckArgumentsValidityPass",
             "kind": "class",
             "internal": false,
@@ -69184,6 +69408,38 @@
                     "attributes": []
                 },
                 {
+                    "name": "setNonce",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "scriptNonce",
+                            "type": "Closure|string|null",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "styleNonce",
+                            "type": "Closure|string|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets CSP nonces for the renderer's scripts and styles.\n     *\n     * Closures resolve once per render. Omit $styleNonce to use $scriptNonce for both.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "render",
                     "returns": null,
                     "visibility": "public",
@@ -69223,6 +69479,17 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Gets the HTML content associated with the given exception.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getJavaScript",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": "/**\n     * Gets the JavaScript associated with the given exception.\n     */",
                     "attributes": []
                 },
                 {
@@ -69321,14 +69588,56 @@
                     "attributes": []
                 },
                 {
-                    "name": "dumpValue",
+                    "name": "showExceptionProperties",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
                     "abstract": false,
                     "parameters": [
                         {
-                            "name": "value",
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Whether to show the \"Exception properties\" block for the given exception class.\n     *\n     * It's only meaningful for an application's (or a third-party library's) own exception classes,\n     * which may carry custom properties worth inspecting. Ignore built-in PHP exceptions (\\RuntimeException,\n     * \\TypeError, …), and HTTP exceptions, whose statusCode/headers are already shown in the status line.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isVendorExceptionClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Whether the exception class is defined outside the application's own code (vendors, the\n     * framework, or PHP built-ins).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "dumpExceptionProperties",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "data",
                             "type": "Symfony\\Component\\VarDumper\\Cloner\\Data",
                             "default": null,
                             "optional": false,
@@ -69338,6 +69647,17 @@
                         }
                     ],
                     "return": "string",
+                    "doc": "/**\n     * Renders the exception's own properties as a table (one row per property), dumping each value\n     * with VarDumper so nested arrays/objects stay expandable.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createHtmlDumper",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\VarDumper\\Dumper\\HtmlDumper",
                     "doc": null,
                     "attributes": []
                 },
@@ -69356,10 +69676,61 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "formatForHtml",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "string",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatArgToken",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "html",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "formatForHtml",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Formats the given (already-escaped) content for rendering it on text or HTML (e.g. wraps it in a <span>\n     * to allow syntax highlighting in HTML rendering).\n     */",
                     "attributes": []
                 },
                 {
@@ -69412,7 +69783,7 @@
                     "abstract": false,
                     "parameters": [
                         {
-                            "name": "class",
+                            "name": "fqcnClass",
                             "type": "string",
                             "default": null,
                             "optional": false,
@@ -69444,6 +69815,27 @@
                     ],
                     "return": "?string",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isVendorTraceFile",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "file",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether a stack trace frame belongs to \"vendor\" code rather than the application.\n     *\n     * A frame is considered to belong to the application only when its file lives inside the project\n     * directory but outside vendor/ and the compiled cache (var/cache/). Everything else (third-party\n     * dependencies, the framework, the compiled container, and fileless internal calls) is \"vendor\".\n     */",
                     "attributes": []
                 },
                 {
@@ -69530,6 +69922,57 @@
                     "attributes": []
                 },
                 {
+                    "name": "countCommonLeadingWhitespace",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "htmlLines",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Number of leading whitespace characters shared by every non-blank line, i.e. the common\n     * indentation that can be stripped from a syntax-highlighted excerpt without losing relative depth.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "stripLeadingWhitespace",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "html",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "count",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the first $count leading whitespace characters of a syntax-highlighted line,\n     * skipping (and preserving) any HTML tags that wrap the indentation. For example:\n     *\n     *     $html   = '<span style=\"...\">        $tag = null;</span>'\n     *     $count  = 4\n     *     $output = '<span style=\"...\">    $tag = null;</span>'\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "fixCodeMarkup",
                     "returns": null,
                     "visibility": "private",
@@ -69599,6 +70042,27 @@
                     ],
                     "return": "string",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatLogContext",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Pretty-prints a log's context as syntax-highlighted JSON.\n     *\n     * The context is rendered as JSON (the format it is logged in) and then tokenized in a single\n     * left-to-right pass: strings/keys are matched first so that numbers or keywords appearing inside\n     * a string value aren't highlighted again. Tokens are wrapped in spans mapped to the shared\n     * --code-syntax-* theme variables, so the dump follows the page's light/dark theme.\n     */",
                     "attributes": []
                 },
                 {
@@ -69703,6 +70167,59 @@
                     "type": "Closure|string",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "scriptNonce",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Closure|string|null",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "styleNonce",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Closure|string|null",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "nonces",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "null"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "null"
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "template",
@@ -79763,6 +80280,54 @@
                     "return": "void",
                     "doc": "/**\n     * @param bool $default The default value of the \"secure\" flag when it is set to null\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "validateNamePrefix",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "secure",
+                            "type": "?bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "domain",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Rejects a \"__Host-\" prefixed name combined with attributes that make browsers discard the cookie.\n     *\n     * @see https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis#section-4.1.3\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -80429,7 +80994,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * Returns the headers.\n     *\n     * @param string|null $key The name of the headers to return or null to get them all\n     *\n     * @return ($key is null ? array<string, list<string|null>> : list<string|null>)\n     */",
+                    "doc": "/**\n     * Returns the headers.\n     *\n     * @param string|null $key The name of the headers to return or null to get them all\n     *\n     * @return ($key is null ? array<list<string|null>> : list<string|null>)\n     */",
                     "attributes": []
                 },
                 {
@@ -81597,7 +82162,7 @@
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param array<string, mixed> $parameters\n     */",
+                    "doc": "/**\n     * @param array<mixed> $parameters\n     */",
                     "attributes": []
                 },
                 {
@@ -81620,7 +82185,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * Returns the parameters.\n     *\n     * @template TKey of string|null\n     *\n     * @param TKey $key The name of the parameter to return or null to get them all\n     *\n     * @return (TKey is null ? array<string, mixed> : array<mixed>)\n     *\n     * @throws BadRequestException if the value is not an array\n     */",
+                    "doc": "/**\n     * Returns the parameters.\n     *\n     * @param string|null $key The name of the parameter to return or null to get them all\n     *\n     * @return array<mixed>\n     *\n     * @throws BadRequestException if the value is not an array\n     */",
                     "attributes": []
                 },
                 {
@@ -81655,7 +82220,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Replaces the current parameters by a new set.\n     *\n     * @param array<string, mixed> $parameters\n     */",
+                    "doc": "/**\n     * Replaces the current parameters by a new set.\n     *\n     * @param array<mixed> $parameters\n     */",
                     "attributes": []
                 },
                 {
@@ -81679,7 +82244,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Adds parameters.\n     *\n     * @param array<string, mixed> $parameters\n     */",
+                    "doc": "/**\n     * Adds parameters.\n     *\n     * @param array<mixed> $parameters\n     */",
                     "attributes": []
                 },
                 {
@@ -82078,7 +82643,60 @@
                         }
                     ],
                     "return": "mixed",
-                    "doc": "/**\n     * Filter key.\n     *\n     * @param int                                     $filter  FILTER_* constant\n     * @param int|array{flags?: int, options?: array} $options Flags from FILTER_* constants\n     *\n     * @see https://php.net/filter-var\n     *\n     * @throws UnexpectedValueException if the parameter value is a non-stringable object\n     * @throws UnexpectedValueException if the parameter value is invalid and \\FILTER_NULL_ON_FAILURE is not set\n     */",
+                    "doc": "/**\n     * Filter key.\n     *\n     * @param int                                              $filter  FILTER_* constant\n     * @param int|array{flags?: int, options?: array|\\Closure} $options Flags from FILTER_* constants, and a Closure when using FILTER_CALLBACK\n     *\n     * @see https://php.net/filter-var\n     *\n     * @throws UnexpectedValueException if the parameter value is a non-stringable object\n     * @throws UnexpectedValueException if the parameter value is invalid and \\FILTER_NULL_ON_FAILURE is not set\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "filterCallback",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "callback",
+                            "type": "Closure",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "default",
+                            "type": "mixed",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "flags",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Filters the value of a parameter through a callback.\n     *\n     * Per FILTER_CALLBACK semantics, the callback receives the value cast to a string:\n     * e.g. 42 arrives as \"42\", and a missing key with a null default arrives as \"\".\n     *\n     * An array value is mapped entry by entry, unless $flags is passed without FILTER_REQUIRE_ARRAY.\n     *\n     * @param \\Closure(string): mixed                                                                               $callback\n     * @param int-mask<\\FILTER_REQUIRE_SCALAR, \\FILTER_REQUIRE_ARRAY, \\FILTER_FORCE_ARRAY, \\FILTER_NULL_ON_FAILURE> $flags\n     */",
                     "attributes": []
                 },
                 {
@@ -83234,6 +83852,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "getStructuredSuffixFormat",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "mimeType",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the format associated with the structured syntax suffix of the mime type.\n     *\n     * Unlike getFormat(), registered formats take no part in the resolution: only\n     * the \"+suffix\" of an \"application/*\" mime type is considered, e.g.\n     * \"application/vnd.api+json\" -> \"json\". Use it when the underlying\n     * serialization format matters more than the registered alias.\n     *\n     * @see https://datatracker.ietf.org/doc/html/rfc6839\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "setFormat",
                     "returns": null,
                     "visibility": "public",
@@ -83502,7 +84141,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "array",
-                    "doc": "/**\n     * Gets the Etags.\n     */",
+                    "doc": "/**\n     * @return list<string>\n     */",
                     "attributes": []
                 },
                 {
@@ -84010,45 +84649,6 @@
                     "attributes": []
                 },
                 {
-                    "name": "setProperty",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": true,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "request",
-                            "type": "self",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "name",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "value",
-                            "type": "mixed",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "void",
-                    "doc": null,
-                    "attributes": []
-                },
-                {
                     "name": "compileHostPatterns",
                     "returns": null,
                     "visibility": "private",
@@ -84494,6 +85094,18 @@
                         "bool",
                         false
                     ]
+                },
+                {
+                    "name": "writingBags",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
                 }
             ],
             "constants": [
@@ -84873,7 +85485,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Request stack that controls the lifecycle of requests.\n *\n * @author Benjamin Eberlei <kontakt@beberlei.de>\n */",
+            "doc": "/**\n * Gives access to the current, main and parent requests, and to the session.\n *\n * @author Benjamin Eberlei <kontakt@beberlei.de>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -85338,6 +85950,27 @@
                     "parameters": [],
                     "return": "bool",
                     "doc": "/**\n     * Returns true if the response includes headers that can be used to validate\n     * the response with the origin server using a conditional GET request.\n     *\n     * @final\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "cacheControl",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "target",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\TargetedCacheControl",
+                    "doc": "/**\n     * Returns the cache directives addressed to one cache, as defined by RFC 9213.\n     *\n     * The cache identifying itself as the given target reads them instead of\n     * \"Cache-Control\", so it can be told to keep the response much longer than\n     * the browser is:\n     *\n     *     $response->setMaxAge(0)->setPrivate();\n     *     $response->cacheControl('CDN')->setMaxAge(3600);\n     *\n     * @param string $target The cache the directives are addressed to, e.g. \"CDN\"\n     *\n     * @throws \\InvalidArgumentException When the target is not a valid token\n     *\n     * @final\n     */",
                     "attributes": []
                 },
                 {
@@ -86032,36 +86665,6 @@
                     ],
                     "return": "void",
                     "doc": "/**\n     * Checks if we need to remove Cache-Control for SSL encrypted downloads when using IE < 9.\n     *\n     * @see http://support.microsoft.com/kb/323308\n     *\n     * @final\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "setHeaders",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": true,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "response",
-                            "type": "self",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "headers",
-                            "type": "Symfony\\Component\\HttpFoundation\\ResponseHeaderBag",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "void",
-                    "doc": null,
                     "attributes": []
                 }
             ],
@@ -86763,6 +87366,18 @@
                     "type": "array",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "writingHeaders",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
                 }
             ],
             "constants": [
@@ -87654,7 +88269,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * Returns an array with all cookies.\n     *\n     * @return Cookie[]\n     *\n     * @throws \\InvalidArgumentException When the $format is invalid\n     */",
+                    "doc": "/**\n     * Returns an array with all cookies.\n     *\n     * @return ($format is self::COOKIES_ARRAY ? array<array<array<Cookie>>> : list<Cookie>)\n     *\n     * @throws \\InvalidArgumentException When the $format is invalid\n     */",
                     "attributes": []
                 },
                 {
@@ -87802,6 +88417,38 @@
                     "attributes": []
                 },
                 {
+                    "name": "getCacheControlHeader",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "parseCacheControl",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "header",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "initDate",
                     "returns": null,
                     "visibility": "private",
@@ -87849,6 +88496,39 @@
                         "array",
                         []
                     ]
+                },
+                {
+                    "name": "tokenCacheControl",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "array",
+                                    []
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    ""
+                                ]
+                            ]
+                        ]
+                    ]
                 }
             ],
             "constants": [
@@ -87878,6 +88558,90 @@
                     [
                         "string",
                         "aW5saW5l"
+                    ]
+                ],
+                [
+                    "LOWERCASE_TOKEN_CHARS",
+                    [
+                        "string",
+                        "ISMkJSYnKi0uXl9gfH4wMTIzNDU2Nzg5YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXo="
+                    ]
+                ],
+                [
+                    "TOKEN_CHARS",
+                    [
+                        "string",
+                        "ISMkJSYnKi0uXl9gfH4wMTIzNDU2Nzg5YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXpBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWg=="
+                    ]
+                ],
+                [
+                    "DEFAULT_CACHE_CONTROL",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "bm8tY2FjaGUsIHByaXZhdGU="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "bm8tY2FjaGU="
+                                            ],
+                                            [
+                                                "bool",
+                                                true
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "cHJpdmF0ZQ=="
+                                            ],
+                                            [
+                                                "bool",
+                                                true
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cHJpdmF0ZSwgbXVzdC1yZXZhbGlkYXRl"
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "cHJpdmF0ZQ=="
+                                            ],
+                                            [
+                                                "bool",
+                                                true
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "bXVzdC1yZXZhbGlkYXRl"
+                                            ],
+                                            [
+                                                "bool",
+                                                true
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
                     ]
                 ]
             ]
@@ -87947,10 +88711,34 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "isolate",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "debug",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param string $storageKey The key used to store attributes in the session\n     */",
+                    "doc": "/**\n     * @param string $storageKey The key used to store attributes in the session\n     * @param bool   $isolate    Whether to deep-clone the values read from and passed to the bag, so that only values passed to set() are saved\n     * @param bool   $debug      Whether to report changes saved without calling set() when $isolate is false\n     */",
                     "attributes": []
                 },
                 {
@@ -88185,6 +88973,80 @@
                     "return": "int",
                     "doc": "/**\n     * Returns the number of attributes.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "reportChangesWithoutSet",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Triggers a deprecation for each value changed since it was read or set without calling set() again.\n     *\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getIsolatedValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "deepClone",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "object|array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "object|array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getPayload",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?array",
+                    "doc": "/**\n     * Returns the deepclone payload of values that hold objects, null otherwise.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -88213,11 +89075,53 @@
                     ]
                 },
                 {
+                    "name": "isolatedValues",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "payloads",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
                     "name": "storageKey",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
                     "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "isolate",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "debug",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
                     "attributes": [],
                     "default": null
                 }
@@ -88330,7 +89234,7 @@
                     "abstract": true,
                     "parameters": [],
                     "return": "array",
-                    "doc": "/**\n     * Returns attributes.\n     *\n     * @return array<string, mixed>\n     */",
+                    "doc": "/**\n     * Returns attributes.\n     *\n     * @return array<mixed>\n     */",
                     "attributes": []
                 },
                 {
@@ -89509,6 +90413,15 @@
                     "default": null
                 },
                 {
+                    "name": "attributeBag",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\HttpFoundation\\Session\\Attribute\\AttributeBagInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
                     "name": "data",
                     "visibility": "private",
                     "static": false,
@@ -89845,10 +90758,21 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "attributeBagFactory",
+                            "type": "?Closure",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param (\\Closure(): AttributeBagInterface)|null $attributeBagFactory\n     */",
                     "attributes": []
                 },
                 {
@@ -89888,6 +90812,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\HttpFoundation\\Session\\Storage\\SessionStorageFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "attributeBagFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Closure",
                     "attributes": [],
                     "default": null
                 }
@@ -90350,6 +91283,17 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "clock",
+                            "type": "?Psr\\Clock\\ClockInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -90600,6 +91544,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "?int",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "clock",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Clock\\ClockInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -91580,7 +92533,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Signs URIs and checks their signature, with an optional expiration.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -91592,7 +92545,7 @@
                     "parameters": [
                         {
                             "name": "secret",
-                            "type": "string",
+                            "type": "array|string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -91641,10 +92594,21 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "defaultExpiration",
+                            "type": "DateInterval|int|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param string $hashParameter       Query string parameter to use\n     * @param string $expirationParameter Query string parameter to use for expiration\n     */",
+                    "doc": "/**\n     * @param string|non-empty-list<string> $secret              The secret, or a list of secrets to rotate it: the first one signs, all of them verify\n     * @param string                        $hashParameter       Query string parameter to use\n     * @param string                        $expirationParameter Query string parameter to use for expiration\n     * @param \\DateInterval|int|null        $defaultExpiration   The expiration applied when none is passed to sign(); an int is a number of seconds\n     */",
                     "attributes": []
                 },
                 {
@@ -91676,7 +92640,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Signs a URI.\n     *\n     * The given URI is signed by adding the query string parameter\n     * which value depends on the URI and the secret.\n     *\n     * @param \\DateTimeInterface|\\DateInterval|int|null $expiration The expiration for the given URI.\n     *                                                              If $expiration is a \\DateTimeInterface, it's expected to be the exact date + time.\n     *                                                              If $expiration is a \\DateInterval, the interval is added to \"now\" to get the date + time.\n     *                                                              If $expiration is an int, it's expected to be a timestamp in seconds of the exact date + time.\n     *                                                              If $expiration is null, no expiration.\n     *\n     * The expiration is added as a query string parameter.\n     */",
+                    "doc": "/**\n     * Signs a URI.\n     *\n     * The given URI is signed by adding the query string parameter\n     * which value depends on the URI and the secret.\n     *\n     * @param \\DateTimeInterface|\\DateInterval|int|null $expiration The expiration for the given URI.\n     *                                                              If $expiration is a \\DateTimeInterface, it's expected to be the exact date + time.\n     *                                                              If $expiration is a \\DateInterval, the interval is added to \"now\" to get the date + time.\n     *                                                              If $expiration is an int, it's expected to be a timestamp in seconds of the exact date + time.\n     *                                                              If $expiration is null, the default expiration passed to the constructor is used.\n     * @param string|null                               $version    A token bound to the URI's state (e.g. a user's password hash, to invalidate a reset link\n     *                                                              when the password changes). It is folded into the signature and never exposed in the URI.\n     *\n     * The expiration is added as a query string parameter.\n     */",
                     "attributes": []
                 },
                 {
@@ -91697,7 +92661,7 @@
                         }
                     ],
                     "return": "bool",
-                    "doc": "/**\n     * Checks that a URI contains the correct hash.\n     * Also checks if the URI has not expired (If you used expiration during signing).\n     */",
+                    "doc": "/**\n     * Checks that a URI contains the correct hash.\n     * Also checks if the URI has not expired (If you used expiration during signing).\n     *\n     * @param string|null $version Expected \"state\" for the given URI\n     */",
                     "attributes": []
                 },
                 {
@@ -91718,7 +92682,7 @@
                         }
                     ],
                     "return": "bool",
-                    "doc": null,
+                    "doc": "/**\n     * @param string|null $version Expected \"state\" for the given URI\n     */",
                     "attributes": []
                 },
                 {
@@ -91739,7 +92703,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Verify a Request or string URI.\n     *\n     * @throws UnsignedUriException         If the URI is not signed\n     * @throws UnverifiedSignedUriException If the signature is invalid\n     * @throws ExpiredSignedUriException    If the URI has expired\n     * @throws SignedUriException\n     */",
+                    "doc": "/**\n     * Verify a Request or string URI.\n     *\n     * @param string|null $version Expected \"state\" for the given URI\n     *\n     * @throws UnsignedUriException         If the URI is not signed\n     * @throws UnverifiedSignedUriException If the signature is invalid\n     * @throws ExpiredSignedUriException    If the URI has expired\n     * @throws SignedUriException\n     */",
                     "attributes": []
                 },
                 {
@@ -91750,6 +92714,23 @@
                     "abstract": false,
                     "parameters": [
                         {
+                            "name": "secret",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": [
+                                [
+                                    "SensitiveParameter",
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
                             "name": "uri",
                             "type": "string",
                             "default": null,
@@ -91757,6 +92738,25 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "version",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": [
+                                [
+                                    "SensitiveParameter",
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ]
+                            ]
                         }
                     ],
                     "return": "string",
@@ -91843,6 +92843,15 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "version",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "int",
@@ -91873,11 +92882,20 @@
             ],
             "properties": [
                 {
-                    "name": "secret",
+                    "name": "secrets",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "string",
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "defaultExpiration",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?DateInterval",
                     "attributes": [],
                     "default": null
                 },
@@ -92264,7 +93282,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * CacheClearerInterface.\n *\n * @author Dustin Dobervich <ddobervich@gmail.com>\n */",
+            "doc": "/**\n * Clears a cache when the cache:clear command runs.\n *\n * @author Dustin Dobervich <ddobervich@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -92639,7 +93657,7 @@
                 "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Interface for classes able to warm up the cache.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Fills a cache before the app needs it.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -92754,6 +93772,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "getParameters",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "reflector",
+                            "type": "ReflectionFunctionAbstract",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return list<array{string, ?string, bool, ?\\ReflectionParameter, bool, list<object>, string}>\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getType",
                     "returns": null,
                     "visibility": "private",
@@ -92796,7 +93835,20 @@
                     "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "parametersCache",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
             "constants": []
         },
         {
@@ -93427,10 +94479,11 @@
             "final": true,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface"
+                "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
+                "Symfony\\Component\\HttpKernel\\Controller\\SourceValueResolverInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Resolve arguments of type: array, string, int, float, bool, \\BackedEnum from query parameters.\n *\n * @author Ruud Kamphuis <ruud@ticketswap.com>\n * @author Nicolas Grekas <p@tchwork.com>\n * @author Mateusz Anders <anders_mateusz@outlook.com>\n * @author Ionut Enache <i.ovidiuenache@yahoo.com>\n */",
+            "doc": "/**\n * Resolve arguments of type: array, string, int, float, bool, \\BackedEnum from query parameters.\n *\n * Arguments of any other class type are staged in the request attributes so that a type-aware\n * resolver further down the chain can convert them.\n *\n * @author Ruud Kamphuis <ruud@ticketswap.com>\n * @author Nicolas Grekas <p@tchwork.com>\n * @author Mateusz Anders <anders_mateusz@outlook.com>\n * @author Ionut Enache <i.ovidiuenache@yahoo.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -93525,7 +94578,8 @@
             "final": true,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface"
+                "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
+                "Symfony\\Component\\HttpKernel\\Controller\\SourceValueResolverInterface"
             ],
             "traits": [],
             "doc": null,
@@ -93713,8 +94767,8 @@
                                     [
                                         [
                                             [
-                                                "int",
-                                                0
+                                                "string",
+                                                "bWV0aG9k"
                                             ],
                                             [
                                                 "string",
@@ -93723,12 +94777,22 @@
                                         ],
                                         [
                                             [
-                                                "int",
-                                                1
+                                                "string",
+                                                "cHJpb3JpdHk="
                                             ],
                                             [
                                                 "int",
                                                 -10100
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "YWZ0ZXI="
+                                            ],
+                                            [
+                                                "string",
+                                                "U3ltZm9ueVxDb21wb25lbnRcSHR0cEtlcm5lbFxFdmVudExpc3RlbmVyXENvbnRyb2xsZXJBdHRyaWJ1dGVzTGlzdGVuZXI="
                                             ]
                                         ]
                                     ]
@@ -94288,18 +95352,19 @@
             "constants": []
         },
         {
-            "name": "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\TraceableValueResolver",
+            "name": "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\TraceableSourceValueResolver",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/vendor/symfony/http-kernel/Controller/ArgumentResolver/TraceableValueResolver.php",
+            "file": "ROOT/vendor/symfony/http-kernel/Controller/ArgumentResolver/TraceableSourceValueResolver.php",
             "abstract": false,
             "final": true,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface"
+                "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
+                "Symfony\\Component\\HttpKernel\\Controller\\SourceValueResolverInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Provides timing information via the stopwatch.\n *\n * @author Iltar van der Berg <kjarli@gmail.com>\n */",
+            "doc": "/**\n * @internal\n */",
             "attributes": [],
             "methods": [
                 {
@@ -94307,6 +95372,36 @@
                     "returns": null,
                     "visibility": "public",
                     "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "inner",
+                            "type": "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface&Symfony\\Component\\HttpKernel\\Controller\\SourceValueResolverInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "stopwatch",
+                            "type": "Symfony\\Component\\Stopwatch\\Stopwatch",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "wrap",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
                     "abstract": false,
                     "parameters": [
                         {
@@ -94328,7 +95423,7 @@
                             "attributes": []
                         }
                     ],
-                    "return": null,
+                    "return": "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
                     "doc": null,
                     "attributes": []
                 },
@@ -94370,26 +95465,17 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
-                    "doc": "/**\n     * @internal\n     */",
+                    "doc": null,
                     "attributes": []
                 }
             ],
             "properties": [
                 {
-                    "name": "inner",
+                    "name": "resolver",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
-                    "attributes": [],
-                    "default": null
-                },
-                {
-                    "name": "stopwatch",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "Symfony\\Component\\Stopwatch\\Stopwatch",
+                    "type": "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\TraceableValueResolver",
                     "attributes": [],
                     "default": null
                 }
@@ -94987,6 +96073,22 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\HttpKernel\\Controller\\SourceValueResolverInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/http-kernel/Controller/SourceValueResolverInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Marks a value resolver that selects where a value comes from, leaving its type to another resolver.\n *\n * Such a resolver reads a raw value from the request (a query parameter, a header, the body) and, when it\n * cannot build the argument type itself, stages that value in the request attributes and abstains. The\n * resolvers registered after it then see the value exactly as if it had come from the route, so the\n * existing type-aware resolvers apply without knowing which bag the value came from.\n *\n * Pinning such a resolver with a #[ValueResolver] attribute keeps the whole resolver chain behind it,\n * instead of narrowing it to the request-attribute and default resolvers.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\HttpKernel\\Controller\\TraceableArgumentResolver",
             "kind": "class",
             "internal": false,
@@ -95194,7 +96296,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Responsible for resolving the value of an argument based on its metadata.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "doc": "/**\n * Resolves the value of a controller argument from its metadata and the request.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -96453,6 +97555,66 @@
                     "attributes": []
                 },
                 {
+                    "name": "restrictTargetedFields",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "response",
+                            "type": "Symfony\\Component\\HttpFoundation\\Response",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "names",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Called after each attribute, so that the fields get the final Cache-Control of the response.\n     *\n     * @param array<string, string> $names\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "processTargetedAttributeAfterController",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "cache",
+                            "type": "Symfony\\Component\\HttpKernel\\Attribute\\Cache",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "cacheControl",
+                            "type": "Symfony\\Component\\HttpFoundation\\TargetedCacheControl",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "getVariables",
                     "returns": null,
                     "visibility": "private",
@@ -96595,6 +97757,15 @@
                     "default": null
                 },
                 {
+                    "name": "restrictedTargetedFields",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "WeakMap",
+                    "attributes": [],
+                    "default": null
+                },
+                {
                     "name": "expressionLanguage",
                     "visibility": "private",
                     "static": false,
@@ -96729,6 +97900,225 @@
                     ],
                     "return": "void",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "recover",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerEvent|Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attribute",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "exception",
+                            "type": "Throwable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Passes the failure of a recoverable attribute to the controller parameter typed to receive it, once the arguments are resolved.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "injectRecoveredFailures",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "inject",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "exception",
+                            "type": "Throwable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "recoverableExceptions",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * @param list<class-string<\\Throwable>> $recoverableExceptions\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "findRecoverableException",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "classes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "exception",
+                            "type": "Throwable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Throwable",
+                    "doc": "/**\n     * Returns the exception, or the first of its previous ones, that is one of the recoverable exceptions.\n     *\n     * @param list<class-string<\\Throwable>> $classes\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getRecoverableExceptions",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param class-string $class\n     *\n     * @return list<class-string<\\Throwable>>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "accepts",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "parameter",
+                            "type": "ReflectionParameter",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "exception",
+                            "type": "Throwable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "recoverableExceptions",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * @param list<class-string<\\Throwable>> $recoverableExceptions\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getAttributes",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerEvent|Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "controller",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return list<object>\n     */",
                     "attributes": []
                 },
                 {
@@ -96965,6 +98355,15 @@
             ],
             "properties": [
                 {
+                    "name": "recoveredFailures",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "WeakMap",
+                    "attributes": [],
+                    "default": null
+                },
+                {
                     "name": "attributesWithListenersByEvent",
                     "visibility": "private",
                     "static": false,
@@ -96984,6 +98383,30 @@
                 },
                 {
                     "name": "attributeHierarchyCache",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "recoverableExceptionsCache",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "attributesCache",
                     "visibility": "private",
                     "static": true,
                     "readonly": false,
@@ -97032,7 +98455,7 @@
                         },
                         {
                             "name": "webMode",
-                            "type": "?bool",
+                            "type": "Closure|bool|null",
                             "default": [
                                 "null"
                             ],
@@ -97043,7 +98466,7 @@
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param callable|null $exceptionHandler A handler that must support \\Throwable instances that will be called on Exception\n     */",
+                    "doc": "/**\n     * @param callable|null                $exceptionHandler A handler that must support \\Throwable instances that will be called on Exception\n     * @param bool|(\\Closure(): bool)|null $webMode          A closure is called only when a console event needs the value\n     */",
                     "attributes": []
                 },
                 {
@@ -97067,6 +98490,17 @@
                     ],
                     "return": "void",
                     "doc": "/**\n     * Configures the error handler.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "reset",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Restores the exception handler replaced for the main request, so that the error handler doesn't keep the kernel and the request alive.\n     */",
                     "attributes": []
                 },
                 {
@@ -97140,7 +98574,7 @@
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "bool",
+                    "type": "Closure|bool",
                     "attributes": [],
                     "default": null
                 },
@@ -97166,6 +98600,28 @@
                     "default": [
                         "bool",
                         false
+                    ]
+                },
+                {
+                    "name": "configuredErrorHandler",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?WeakReference",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "installedExceptionHandler",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
                     ]
                 }
             ],
@@ -98067,33 +99523,32 @@
                                     [
                                         [
                                             [
-                                                "int",
-                                                0
+                                                "string",
+                                                "bWV0aG9k"
                                             ],
                                             [
-                                                "array",
-                                                [
-                                                    [
-                                                        [
-                                                            "int",
-                                                            0
-                                                        ],
-                                                        [
-                                                            "string",
-                                                            "b25LZXJuZWxSZXF1ZXN0"
-                                                        ]
-                                                    ],
-                                                    [
-                                                        [
-                                                            "int",
-                                                            1
-                                                        ],
-                                                        [
-                                                            "int",
-                                                            15
-                                                        ]
-                                                    ]
-                                                ]
+                                                "string",
+                                                "b25LZXJuZWxSZXF1ZXN0"
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "cHJpb3JpdHk="
+                                            ],
+                                            [
+                                                "int",
+                                                15
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "YWZ0ZXI="
+                                            ],
+                                            [
+                                                "string",
+                                                "U3ltZm9ueVxDb21wb25lbnRcSHR0cEtlcm5lbFxFdmVudExpc3RlbmVyXExvY2FsZUxpc3RlbmVyOjpvbktlcm5lbFJlcXVlc3Q="
                                             ]
                                         ]
                                     ]
@@ -98232,6 +99687,17 @@
                         }
                     ],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getLocaleAwareServices",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
                     "doc": null,
                     "attributes": []
                 },
@@ -98562,8 +100028,8 @@
                                                 [
                                                     [
                                                         [
-                                                            "int",
-                                                            0
+                                                            "string",
+                                                            "bWV0aG9k"
                                                         ],
                                                         [
                                                             "string",
@@ -98572,12 +100038,22 @@
                                                     ],
                                                     [
                                                         [
-                                                            "int",
-                                                            1
+                                                            "string",
+                                                            "cHJpb3JpdHk="
                                                         ],
                                                         [
                                                             "int",
                                                             16
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "YWZ0ZXI="
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "U3ltZm9ueVxDb21wb25lbnRcSHR0cEtlcm5lbFxFdmVudExpc3RlbmVyXFJvdXRlckxpc3RlbmVy"
                                                         ]
                                                     ]
                                                 ]
@@ -99112,6 +100588,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "getRequestUri",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Builds the same URI as Request::getUri() from the context, which was just filled from the request.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "createWelcomeResponse",
                     "returns": null,
                     "visibility": "private",
@@ -99214,16 +100711,60 @@
                     "parameters": [
                         {
                             "name": "serializer",
-                            "type": "?Symfony\\Component\\Serializer\\SerializerInterface",
+                            "type": "Symfony\\Component\\Serializer\\SerializerInterface|Closure|null",
                             "default": null,
                             "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "objectMapper",
+                            "type": "Symfony\\Component\\ObjectMapper\\ObjectMapperInterface|Closure|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "streamWriter",
+                            "type": "Symfony\\Component\\JsonStreamer\\StreamWriterInterface|Closure|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "typeResolver",
+                            "type": "Symfony\\Component\\TypeInfo\\TypeResolver\\TypeResolverInterface|Closure|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "typeCache",
+                            "type": "Psr\\Cache\\CacheItemPoolInterface|Closure|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param SerializerInterface|(\\Closure(): ?SerializerInterface)|null       $serializer\n     * @param ObjectMapperInterface|(\\Closure(): ?ObjectMapperInterface)|null   $objectMapper\n     * @param StreamWriterInterface|(\\Closure(): ?StreamWriterInterface)|null   $streamWriter\n     * @param TypeResolverInterface|(\\Closure(): ?TypeResolverInterface)|null   $typeResolver\n     * @param CacheItemPoolInterface|(\\Closure(): ?CacheItemPoolInterface)|null $typeCache    The cache of the return types of controllers\n     */",
                     "attributes": []
                 },
                 {
@@ -99310,6 +100851,117 @@
                     "return": "array",
                     "doc": "/**\n     * @return array<string, scalar>\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "map",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "resolveType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "controllerResult",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "map",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ViewEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\TypeInfo\\Type",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "resolveReturnType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "reflector",
+                            "type": "?ReflectionFunctionAbstract",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\TypeInfo\\Type",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "resolve",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dependency",
+                            "type": "?object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?object",
+                    "doc": "/**\n     * @template T of object\n     *\n     * @param T|(\\Closure(): ?T)|null $dependency\n     *\n     * @param-out T|null $dependency\n     *\n     * @return T|null\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -99317,8 +100969,44 @@
                     "name": "serializer",
                     "visibility": "private",
                     "static": false,
-                    "readonly": true,
-                    "type": "?Symfony\\Component\\Serializer\\SerializerInterface",
+                    "readonly": false,
+                    "type": "Symfony\\Component\\Serializer\\SerializerInterface|Closure|null",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "objectMapper",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\ObjectMapper\\ObjectMapperInterface|Closure|null",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "streamWriter",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\JsonStreamer\\StreamWriterInterface|Closure|null",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "typeResolver",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\TypeInfo\\TypeResolver\\TypeResolverInterface|Closure|null",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "typeCache",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Psr\\Cache\\CacheItemPoolInterface|Closure|null",
                     "attributes": [],
                     "default": null
                 }
@@ -99585,6 +101273,17 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "callable",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getControllerReflector",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "ReflectionFunctionAbstract",
                     "doc": null,
                     "attributes": []
                 },
@@ -101242,6 +102941,17 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "logger",
+                            "type": "?Psr\\Log\\LoggerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -101348,6 +103058,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "logger",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Log\\LoggerInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -101937,7 +103656,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * HttpKernelInterface handles a Request to convert it to a Response.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Handles a Request to convert it to a Response.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -102271,6 +103990,27 @@
                     "parameters": [],
                     "return": "array",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "instantiateBundle",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpKernel\\Bundle\\BundleInterface",
+                    "doc": "/**\n     * @param class-string<BaseBundleInterface> $class\n     */",
                     "attributes": []
                 },
                 {
@@ -102779,14 +104519,14 @@
                     "VERSION",
                     [
                         "string",
-                        "OC4xLjE1"
+                        "OC4yLjI="
                     ]
                 ],
                 [
                     "VERSION_ID",
                     [
                         "int",
-                        80115
+                        80202
                     ]
                 ],
                 [
@@ -102800,14 +104540,14 @@
                     "MINOR_VERSION",
                     [
                         "int",
-                        1
+                        2
                     ]
                 ],
                 [
                     "RELEASE_VERSION",
                     [
                         "int",
-                        15
+                        2
                     ]
                 ],
                 [
@@ -102821,14 +104561,14 @@
                     "END_OF_MAINTENANCE",
                     [
                         "string",
-                        "MDEvMjAyNw=="
+                        "MDcvMjAyNw=="
                     ]
                 ],
                 [
                     "END_OF_LIFE",
                     [
                         "string",
-                        "MDEvMjAyNw=="
+                        "MDcvMjAyNw=="
                     ]
                 ]
             ]
@@ -108315,7 +110055,7 @@
                 "Symfony\\Component\\Routing\\RequestContextAwareInterface"
             ],
             "traits": [],
-            "doc": "/**\n * UrlGeneratorInterface is the interface that all URL generator classes must implement.\n *\n * The constants in this interface define the different types of resource references that\n * are declared in RFC 3986: http://tools.ietf.org/html/rfc3986\n * We are using the term \"URL\" instead of \"URI\" as this is more common in web applications\n * and we do not need to distinguish them as the difference is mostly semantical and\n * less technical. Generating URIs, i.e. representation-independent resource identifiers,\n * is also possible.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Tobias Schultze <http://tobion.de>\n */",
+            "doc": "/**\n * Generates URLs and paths from route names and parameters.\n *\n * The constants in this interface define the different types of resource references that\n * are declared in RFC 3986: http://tools.ietf.org/html/rfc3986\n * We are using the term \"URL\" instead of \"URI\" as this is more common in web applications\n * and we do not need to distinguish them as the difference is mostly semantical and\n * less technical. Generating URIs, i.e. representation-independent resource identifiers,\n * is also possible.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Tobias Schultze <http://tobion.de>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -109209,7 +110949,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This class provides array-shapes for configuring the routes of an application.\n *\n * Example:\n *\n *     ```php\n *     // config/routes.php\n *     namespace Symfony\\Component\\Routing\\Loader\\Configurator;\n *\n *     return Routes::config([\n *         'controllers' => [\n *             'resource' => 'routing.controllers',\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type RouteConfig = array{\n *     path: string|array<string,string>,\n *     controller?: string,\n *     methods?: string|list<string>,\n *     requirements?: array<string,string>,\n *     defaults?: array<string,mixed>,\n *     options?: array<string,mixed>,\n *     host?: string|array<string,string>,\n *     schemes?: string|list<string>,\n *     condition?: string,\n *     locale?: string,\n *     format?: string,\n *     utf8?: bool,\n *     stateless?: bool,\n * }\n * @psalm-type ImportConfig = array{\n *     resource: string,\n *     type?: string,\n *     exclude?: string|list<string>,\n *     prefix?: string|array<string,string>,\n *     name_prefix?: string,\n *     trailing_slash_on_root?: bool,\n *     controller?: string,\n *     methods?: string|list<string>,\n *     requirements?: array<string,string>,\n *     defaults?: array<string,mixed>,\n *     options?: array<string,mixed>,\n *     host?: string|array<string,string>,\n *     schemes?: string|list<string>,\n *     condition?: string,\n *     locale?: string,\n *     format?: string,\n *     utf8?: bool,\n *     stateless?: bool,\n * }\n * @psalm-type AliasConfig = array{\n *     alias: string,\n *     deprecated?: array{package:string, version:string, message?:string},\n * }\n * @psalm-type RoutesConfig = array<string, RouteConfig|ImportConfig|AliasConfig|array<string, RouteConfig|ImportConfig|AliasConfig>>\n */",
+            "doc": "/**\n * This class provides array-shapes for configuring the routes of an application.\n *\n * Example:\n *\n *     ```php\n *     // config/routes.php\n *     namespace Symfony\\Component\\Routing\\Loader\\Configurator;\n *\n *     return Routes::config([\n *         'controllers' => [\n *             'resource' => 'routing.controllers',\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type RouteConfig = array{\n *     path: string|array<string,string>,\n *     controller?: string,\n *     template?: string,\n *     redirect_to_route?: string,\n *     redirect_to?: string,\n *     methods?: string|list<string>,\n *     requirements?: array<string,string>,\n *     defaults?: array<string,mixed>,\n *     options?: array<string,mixed>,\n *     host?: string|array<string,string>,\n *     schemes?: string|list<string>,\n *     condition?: string,\n *     add_condition?: string,\n *     locale?: string,\n *     format?: string,\n *     utf8?: bool,\n *     stateless?: bool,\n *     firewall?: string,\n * }\n * @psalm-type ImportConfig = array{\n *     resource: string,\n *     type?: string,\n *     exclude?: string|list<string>,\n *     prefix?: string|array<string,string>,\n *     name_prefix?: string,\n *     trailing_slash_on_root?: bool,\n *     controller?: string,\n *     methods?: string|list<string>,\n *     requirements?: array<string,string>,\n *     defaults?: array<string,mixed>,\n *     options?: array<string,mixed>,\n *     host?: string|array<string,string>,\n *     schemes?: string|list<string>,\n *     condition?: string,\n *     add_condition?: string,\n *     locale?: string,\n *     format?: string,\n *     utf8?: bool,\n *     stateless?: bool,\n *     firewall?: string,\n * }\n * @psalm-type AliasConfig = array{\n *     alias: string,\n *     deprecated?: array{package:string, version:string, message?:string},\n * }\n * @psalm-type RoutesConfig = array<string, RouteConfig|ImportConfig|AliasConfig|array<string, RouteConfig|ImportConfig|AliasConfig>>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -109839,6 +111579,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "hasPlaceholder",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "placeholder",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "addHost",
                     "returns": null,
                     "visibility": "protected",
@@ -110115,7 +111885,7 @@
                                 ],
                                 [
                                     "string",
-                                    "Y29udHJvbGxlcg=="
+                                    "YWRkX2NvbmRpdGlvbg=="
                                 ]
                             ],
                             [
@@ -110125,7 +111895,7 @@
                                 ],
                                 [
                                     "string",
-                                    "bmFtZV9wcmVmaXg="
+                                    "Y29udHJvbGxlcg=="
                                 ]
                             ],
                             [
@@ -110135,7 +111905,7 @@
                                 ],
                                 [
                                     "string",
-                                    "dHJhaWxpbmdfc2xhc2hfb25fcm9vdA=="
+                                    "dGVtcGxhdGU="
                                 ]
                             ],
                             [
@@ -110145,7 +111915,7 @@
                                 ],
                                 [
                                     "string",
-                                    "bG9jYWxl"
+                                    "cmVkaXJlY3RfdG9fcm91dGU="
                                 ]
                             ],
                             [
@@ -110155,7 +111925,7 @@
                                 ],
                                 [
                                     "string",
-                                    "Zm9ybWF0"
+                                    "cmVkaXJlY3RfdG8="
                                 ]
                             ],
                             [
@@ -110165,7 +111935,7 @@
                                 ],
                                 [
                                     "string",
-                                    "dXRmOA=="
+                                    "bmFtZV9wcmVmaXg="
                                 ]
                             ],
                             [
@@ -110175,7 +111945,7 @@
                                 ],
                                 [
                                     "string",
-                                    "ZXhjbHVkZQ=="
+                                    "dHJhaWxpbmdfc2xhc2hfb25fcm9vdA=="
                                 ]
                             ],
                             [
@@ -110185,7 +111955,95 @@
                                 ],
                                 [
                                     "string",
+                                    "bG9jYWxl"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    19
+                                ],
+                                [
+                                    "string",
+                                    "Zm9ybWF0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    20
+                                ],
+                                [
+                                    "string",
+                                    "dXRmOA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    21
+                                ],
+                                [
+                                    "string",
+                                    "ZXhjbHVkZQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    22
+                                ],
+                                [
+                                    "string",
                                     "c3RhdGVsZXNz"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    23
+                                ],
+                                [
+                                    "string",
+                                    "ZmlyZXdhbGw="
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "CONTROLLER_SHORTCUT_KEYS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "dGVtcGxhdGU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "cmVkaXJlY3RfdG9fcm91dGU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "cmVkaXJlY3RfdG8="
                                 ]
                             ]
                         ]
@@ -110797,6 +112655,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "hasPlaceholder",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "placeholder",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "addHost",
                     "returns": null,
                     "visibility": "protected",
@@ -111103,7 +112991,7 @@
                                 ],
                                 [
                                     "string",
-                                    "Y29udHJvbGxlcg=="
+                                    "YWRkX2NvbmRpdGlvbg=="
                                 ]
                             ],
                             [
@@ -111113,7 +113001,7 @@
                                 ],
                                 [
                                     "string",
-                                    "bmFtZV9wcmVmaXg="
+                                    "Y29udHJvbGxlcg=="
                                 ]
                             ],
                             [
@@ -111123,7 +113011,7 @@
                                 ],
                                 [
                                     "string",
-                                    "dHJhaWxpbmdfc2xhc2hfb25fcm9vdA=="
+                                    "dGVtcGxhdGU="
                                 ]
                             ],
                             [
@@ -111133,7 +113021,7 @@
                                 ],
                                 [
                                     "string",
-                                    "bG9jYWxl"
+                                    "cmVkaXJlY3RfdG9fcm91dGU="
                                 ]
                             ],
                             [
@@ -111143,7 +113031,7 @@
                                 ],
                                 [
                                     "string",
-                                    "Zm9ybWF0"
+                                    "cmVkaXJlY3RfdG8="
                                 ]
                             ],
                             [
@@ -111153,7 +113041,7 @@
                                 ],
                                 [
                                     "string",
-                                    "dXRmOA=="
+                                    "bmFtZV9wcmVmaXg="
                                 ]
                             ],
                             [
@@ -111163,7 +113051,7 @@
                                 ],
                                 [
                                     "string",
-                                    "ZXhjbHVkZQ=="
+                                    "dHJhaWxpbmdfc2xhc2hfb25fcm9vdA=="
                                 ]
                             ],
                             [
@@ -111173,7 +113061,95 @@
                                 ],
                                 [
                                     "string",
+                                    "bG9jYWxl"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    19
+                                ],
+                                [
+                                    "string",
+                                    "Zm9ybWF0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    20
+                                ],
+                                [
+                                    "string",
+                                    "dXRmOA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    21
+                                ],
+                                [
+                                    "string",
+                                    "ZXhjbHVkZQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    22
+                                ],
+                                [
+                                    "string",
                                     "c3RhdGVsZXNz"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    23
+                                ],
+                                [
+                                    "string",
+                                    "ZmlyZXdhbGw="
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "CONTROLLER_SHORTCUT_KEYS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "dGVtcGxhdGU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "cmVkaXJlY3RfdG9fcm91dGU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "cmVkaXJlY3RfdG8="
                                 ]
                             ]
                         ]
@@ -111807,6 +113783,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "hasPlaceholder",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "placeholder",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "addHost",
                     "returns": null,
                     "visibility": "protected",
@@ -112123,7 +114129,7 @@
                                 ],
                                 [
                                     "string",
-                                    "Y29udHJvbGxlcg=="
+                                    "YWRkX2NvbmRpdGlvbg=="
                                 ]
                             ],
                             [
@@ -112133,7 +114139,7 @@
                                 ],
                                 [
                                     "string",
-                                    "bmFtZV9wcmVmaXg="
+                                    "Y29udHJvbGxlcg=="
                                 ]
                             ],
                             [
@@ -112143,7 +114149,7 @@
                                 ],
                                 [
                                     "string",
-                                    "dHJhaWxpbmdfc2xhc2hfb25fcm9vdA=="
+                                    "dGVtcGxhdGU="
                                 ]
                             ],
                             [
@@ -112153,7 +114159,7 @@
                                 ],
                                 [
                                     "string",
-                                    "bG9jYWxl"
+                                    "cmVkaXJlY3RfdG9fcm91dGU="
                                 ]
                             ],
                             [
@@ -112163,7 +114169,7 @@
                                 ],
                                 [
                                     "string",
-                                    "Zm9ybWF0"
+                                    "cmVkaXJlY3RfdG8="
                                 ]
                             ],
                             [
@@ -112173,7 +114179,7 @@
                                 ],
                                 [
                                     "string",
-                                    "dXRmOA=="
+                                    "bmFtZV9wcmVmaXg="
                                 ]
                             ],
                             [
@@ -112183,7 +114189,7 @@
                                 ],
                                 [
                                     "string",
-                                    "ZXhjbHVkZQ=="
+                                    "dHJhaWxpbmdfc2xhc2hfb25fcm9vdA=="
                                 ]
                             ],
                             [
@@ -112193,7 +114199,95 @@
                                 ],
                                 [
                                     "string",
+                                    "bG9jYWxl"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    19
+                                ],
+                                [
+                                    "string",
+                                    "Zm9ybWF0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    20
+                                ],
+                                [
+                                    "string",
+                                    "dXRmOA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    21
+                                ],
+                                [
+                                    "string",
+                                    "ZXhjbHVkZQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    22
+                                ],
+                                [
+                                    "string",
                                     "c3RhdGVsZXNz"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    23
+                                ],
+                                [
+                                    "string",
+                                    "ZmlyZXdhbGw="
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "CONTROLLER_SHORTCUT_KEYS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "dGVtcGxhdGU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "cmVkaXJlY3RfdG9fcm91dGU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "cmVkaXJlY3RfdG8="
                                 ]
                             ]
                         ]
@@ -112251,7 +114345,7 @@
                 "Symfony\\Component\\Routing\\RequestContextAwareInterface"
             ],
             "traits": [],
-            "doc": "/**\n * UrlMatcherInterface is the interface that all URL matcher classes must implement.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Matches a URL path to a route and returns the parameters of that route.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -112871,6 +114965,126 @@
                     "return": "bool",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "runWith",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "callback",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "baseUrl",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "method",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "host",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "scheme",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "httpPort",
+                            "type": "?int",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "httpsPort",
+                            "type": "?int",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "pathInfo",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "queryString",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "parameters",
+                            "type": "?array",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Runs the given callback with the given values temporarily applied to this context.\n     *\n     * Arguments left to null keep their current value. The values are applied to this very\n     * instance, so that every service sharing it generates and matches URLs accordingly, and\n     * they are restored afterwards, including when the callback throws.\n     *\n     * @template T\n     *\n     * @param callable():T $callback\n     *\n     * @return T\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -112971,7 +115185,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": null,
+            "doc": "/**\n * Gives access to the request context used to generate and match URLs.\n */",
             "attributes": [],
             "methods": [
                 {
@@ -113560,7 +115774,7 @@
                 "Symfony\\Component\\Routing\\RequestContextAwareInterface"
             ],
             "traits": [],
-            "doc": "/**\n * RouterInterface is the interface that all Router classes must implement.\n *\n * This interface is the concatenation of UrlMatcherInterface and UrlGeneratorInterface.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Matches URL paths to routes and generates URLs from routes.\n *\n * This interface is the concatenation of UrlMatcherInterface and UrlGeneratorInterface.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {

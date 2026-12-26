@@ -720,7 +720,7 @@ impl ResultSerializer for LazySerializer {
     fn serialize(&self, data: &Value, _: &str, _: &PhpArray) -> Result<PhpString, SerializeError> {
         assert!(!self.0.load(Ordering::SeqCst));
         let object = data.as_object().unwrap();
-        assert!(object.instance_of("Generator"));
+        assert_eq!("Generator", object.class());
 
         let mut items = PhpArray::new();
         for pair in foreach(object.as_ref(), Keys::With).unwrap().unwrap() {

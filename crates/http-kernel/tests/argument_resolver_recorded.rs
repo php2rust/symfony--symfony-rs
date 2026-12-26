@@ -165,6 +165,10 @@ fn parameters(metadata: &[Json]) -> (String, Vec<Parameter>) {
             let mut p = Parameter::new(m[0].as_str().unwrap());
             if let Some(t) = m[1].as_str() {
                 p = p.typed(t);
+                if t == "Foo\\Request" {
+                    // the recorder declares no such class
+                    p = p.with_missing_class();
+                }
             }
             if m[2].as_bool().unwrap() {
                 p = p.variadic();

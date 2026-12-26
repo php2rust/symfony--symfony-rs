@@ -30,13 +30,16 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::{self, CallbackOrChunks, echo};
 use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{
+    Throwable, ThrowableConversion, register_throwable_conversion,
+};
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_mime::part::multipart::form_data_part::{FormKey, FormValue};
 use symfony_mime::part::{DataPart, MultipartPart, TextPart};
 
 use crate::callback::Callback;
 use crate::contracts::{HttpClientInterface, Response as ClientResponse};
+use crate::exception::Exception;
 use crate::http_client::HttpClient;
 use crate::http_client_trait::BodyCallback;
 
@@ -122,6 +125,14 @@ impl HttpClientKernel {
             Some(client) => client,
             None => Arc::new(HttpClient::create(PhpArray::new(), 6, 50)?),
         };
+        register_throwable_conversion(ThrowableConversion {
+            to_thrown: |e| {
+                e.downcast_ref::<Exception>()
+                    .map(|e| e.clone().into_thrown())
+            },
+            instance_of: |e, class| e.downcast_ref::<Exception>().is_some_and(|e| e.is_a(class)),
+            http_status: |_| None,
+        });
         Ok(Self { client })
     }
 

@@ -57,10 +57,8 @@ fn testArgumentValueResolverDisabled() {
             .and_then(|at| message.get(at + "UidController::anyFormat".len() + 1..))
             .is_some_and(|rest| rest.contains("$userId"));
         assert!(matches, "{message}");
-        // PHP's TypeError, but for where it was called.
-        let expected = recorded[1].as_str().expect("message");
-        assert_eq!(recorded[0], "TypeError");
-        assert!(expected.starts_with(&message), "{message}");
+        assert_eq!(recorded[0], "RuntimeException");
+        assert_eq!(recorded[1], message.as_str());
     });
 }
 

@@ -21,7 +21,7 @@ use symfony_http_kernel::data_collector::{
 };
 use symfony_http_kernel::kernel::{END_OF_LIFE, END_OF_MAINTENANCE, MAJOR_VERSION, MINOR_VERSION};
 use symfony_http_kernel::profiler::ProfiledCollector as _;
-use symfony_var_dumper::StubObject;
+use symfony_var_dumper::Data;
 
 /// `new KernelForTest('test', true)`.
 struct KernelForTest;
@@ -125,14 +125,12 @@ fn testCollectListsTheInnerClassOfAdaptedBundles() {
     c.collect(&Request::default(), &Response::default(), None);
     LateDataCollectorInterface::late_collect(&mut c);
 
-    let Value::Array(bundles) = c.get_bundles() else {
-        panic!("no bundles")
-    };
-    let class = bundles
-        .get(&Key::from("ServicesBundle"))
-        .and_then(Value::as_object)
-        .and_then(|stub| stub.downcast_ref::<StubObject>().map(|s| s.get().value));
-    assert_eq!(Some(Value::from(SERVICES_BUNDLE)), class);
+    let bundles = c.get_bundles();
+    let class = Data::from_value(&bundles)
+        .and_then(|bundles| bundles.seek(&Key::from("ServicesBundle")))
+        .unwrap()
+        .get_value(false);
+    assert_eq!(Value::from(SERVICES_BUNDLE), class);
 }
 
 #[test]

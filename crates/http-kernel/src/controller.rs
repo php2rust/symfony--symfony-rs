@@ -57,6 +57,9 @@ pub struct Parameter {
     pub type_name: Option<String>,
     /// A nullable type: `?T`, `T|null`, or a `null` default.
     pub nullable: bool,
+    /// The type names a class that does not exist (`class_exists()` and
+    /// `interface_exists()` say no); a declared class is taken to exist.
+    pub missing_class: bool,
     /// The parameter's attributes, as objects (`getAttributes()` then
     /// `newInstance()`).
     pub attributes: Vec<Value>,
@@ -71,6 +74,7 @@ impl Parameter {
             default: None,
             type_name: None,
             nullable: false,
+            missing_class: false,
             attributes: Vec::new(),
         }
     }
@@ -86,6 +90,13 @@ impl Parameter {
     #[must_use]
     pub fn nullable(mut self) -> Self {
         self.nullable = true;
+        self
+    }
+
+    /// With a type that names a class that does not exist.
+    #[must_use]
+    pub fn with_missing_class(mut self) -> Self {
+        self.missing_class = true;
         self
     }
 
@@ -134,8 +145,11 @@ impl php_value::PhpObject for RequestObject {
         REQUEST_CLASS
     }
 
+    /// Its public bags (`attributes`, `query`, `headers`, ...).
     fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+        symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
+            .as_object()
+            .map_or_else(php_value::PhpArray::new, |o| o.properties())
     }
 
     /// http-foundation's `RequestObject` getters (`getClientIp()`,

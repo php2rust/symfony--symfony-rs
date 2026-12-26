@@ -59,20 +59,6 @@ resolver!(SessionValueResolver, "SessionValueResolver");
 resolver!(DefaultValueResolver, "DefaultValueResolver");
 resolver!(VariadicValueResolver, "VariadicValueResolver");
 
-/// `class_exists($type) || interface_exists($type)`: Rust cannot know the
-/// classes of an application, so a type that is not a built-in one counts
-/// as an existing class.
-pub(crate) fn is_class_type(type_name: &str) -> bool {
-    const BUILTIN: [&str; 17] = [
-        "array", "bool", "callable", "false", "float", "int", "iterable", "mixed", "never", "null",
-        "object", "parent", "self", "static", "string", "true", "void",
-    ];
-    !type_name.contains(['|', '&'])
-        && !BUILTIN
-            .iter()
-            .any(|builtin| type_name.eq_ignore_ascii_case(builtin))
-}
-
 /// `new NearMissValueResolverException($message)`.
 pub(crate) fn near_miss(message: String) -> Throwable {
     PhpException::new(PhpClass::NearMissValueResolverException, message).throwable()
@@ -207,7 +193,7 @@ impl ValueResolverInterface for RequestAttributeValueResolver {
             // are passed through: a listener on kernel.controller_arguments
             // may still replace them, as ErrorListener does for
             // FlattenException.
-            _ if !matches!(value, Value::Null | Value::Object(_)) && is_class_type(type_name) => {
+            _ if !matches!(value, Value::Null | Value::Object(_)) && argument.has_class_type() => {
                 return Err(near_miss(format!(
                     "The \"{name}\" request attribute holds a \"{}\", which cannot be passed to a parameter typed \"{type_name}\".",
                     value.debug_type()

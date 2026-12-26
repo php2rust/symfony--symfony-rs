@@ -19,7 +19,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
 use crate::controller_metadata::ArgumentMetadata;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
-use crate::value_resolver::{is_class_type, near_miss};
+use crate::value_resolver::near_miss;
 
 /// `Symfony\Component\HttpFoundation\AcceptHeader`.
 pub const ACCEPT_HEADER_CLASS: &str = "Symfony\\Component\\HttpFoundation\\AcceptHeader";
@@ -188,7 +188,7 @@ impl ValueResolverInterface for RequestHeaderValueResolver {
         };
 
         if !["string", "array", ACCEPT_HEADER_CLASS].contains(&type_name) {
-            if !type_name.is_empty() && !argument.is_variadic() && is_class_type(type_name) {
+            if !argument.is_variadic() && argument.has_class_type() {
                 if !request.with(|r| r.headers().has(&name_str)) {
                     if argument.is_nullable() || argument.has_default_value() {
                         return Ok(Vec::new());

@@ -354,7 +354,9 @@ impl RequestDataCollector {
     }
 
     fn string(&self, key: &str) -> PhpString {
-        self.data(key).to_php_string().unwrap_or_default()
+        self.data(key)
+            .to_php_string_or_stringable()
+            .unwrap_or_default()
     }
 
     /// `getMethod()`.

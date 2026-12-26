@@ -218,7 +218,9 @@ fn count_values(params: &PhpArray) -> usize {
         .sum()
 }
 
-/// `$date->add($interval)`.
+/// `$date->add($interval)`. A date whose timestamp does not fit in 64 bits
+/// gives the timestamp that is left when its higher bits are cut off, as in
+/// PHP.
 ///
 /// # Errors
 ///
@@ -227,8 +229,30 @@ pub fn add_interval(
     date: &DateTimeImmutable,
     interval: &DateInterval,
 ) -> Result<DateTimeImmutable> {
-    date.modify(&interval_modifier(interval))
-        .map_err(|e| Error::new(Class::PhpError, e.to_string()))
+    /// The Gregorian calendar repeats after 400 years, in seconds.
+    const CYCLE: i64 = 146_097 * 86_400;
+
+    let e = match date.modify(&interval_modifier(interval)) {
+        Ok(date) => return Ok(date),
+        Err(e) => Error::new(Class::PhpError, e.to_string()),
+    };
+    let cycles = interval.y / 400;
+    if cycles == 0 {
+        return Err(e);
+    }
+    let rest = DateInterval {
+        y: interval.y % 400,
+        ..*interval
+    };
+    let date = date
+        .modify(&interval_modifier(&rest))
+        .map_err(|e| Error::new(Class::PhpError, e.to_string()))?;
+    let seconds = cycles.wrapping_mul(CYCLE);
+    Ok(date.set_timestamp(if interval.invert {
+        date.get_timestamp().wrapping_sub(seconds)
+    } else {
+        date.get_timestamp().wrapping_add(seconds)
+    }))
 }
 
 fn interval_modifier(interval: &DateInterval) -> String {

@@ -406,5 +406,5 @@ fn a_booted_kernel_shows_a_source_file() {
 
     let response = last_response(&client);
     assert_eq!(200, response.get_status_code());
-    assert!(content_contains(&client, "https://symfony.com/doc/8.1/"));
+    assert!(content_contains(&client, "https://symfony.com/doc/8.2/"));
 }

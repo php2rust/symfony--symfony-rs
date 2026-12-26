@@ -38,7 +38,7 @@ use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
 use crate::controller_metadata::ArgumentMetadata;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use crate::uid_value_resolver::{self, UidClass, UidValue, UidValueResolver};
-use crate::value_resolver::{is_class_type, near_miss};
+use crate::value_resolver::near_miss;
 
 /// `#[MapQueryParameter($name, $filter, $flags, $options, $resolver,
 /// $validationFailedStatusCode)]`.
@@ -582,7 +582,7 @@ impl ValueResolverInterface for QueryParameterValueResolver {
             && uid_type.is_none()
             && !argument.is_variadic()
             && self.backing_type(type_name).is_none()
-            && is_class_type(type_name)
+            && argument.has_class_type()
         {
             if matches!(value, Value::Array(_)) {
                 return Err(invalid(validation_failed_code, &name_str));
