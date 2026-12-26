@@ -63,18 +63,20 @@ fn create_factory(
         Box::new(move || {
             // mock the AssetMapper to behave like normal: by calling back to the factory
             let factory_slot = Arc::clone(&mapper_slot);
-            Arc::new(FnAssetMapper::default().on_source_path(move |source_path| {
-                let Some(logical_path) = logical_path_of(source_path) else {
-                    return Err(Error::new(
-                        Class::PhpRuntime,
-                        format!("Could not find asset \"{}\".", s(source_path)),
-                    ));
-                };
-                let factory = factory_slot.get().and_then(Weak::upgrade);
-                factory.map_or(Ok(None), |f| {
-                    f.create_mapped_asset(logical_path, source_path)
-                })
-            })) as Arc<dyn AssetMapperInterface>
+            let mapper: Arc<dyn AssetMapperInterface> =
+                Arc::new(FnAssetMapper::default().on_source_path(move |source_path| {
+                    let Some(logical_path) = logical_path_of(source_path) else {
+                        return Err(Error::new(
+                            Class::PhpRuntime,
+                            format!("Could not find asset \"{}\".", s(source_path)),
+                        ));
+                    };
+                    let factory = factory_slot.get().and_then(Weak::upgrade);
+                    factory.map_or(Ok(None), |f| {
+                        f.create_mapped_asset(logical_path, source_path)
+                    })
+                }));
+            Ok(mapper)
         }),
     );
 

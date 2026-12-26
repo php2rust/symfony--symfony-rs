@@ -3,6 +3,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod services;
 pub mod translation_data_collector;
 
 pub use translation_data_collector::TranslationDataCollector;

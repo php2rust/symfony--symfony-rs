@@ -34,7 +34,8 @@ use crate::data_collector_translator::{
 #[derive(Clone)]
 pub struct TranslationDataCollector {
     base: DataCollector,
-    translator: Arc<DataCollectorTranslator>,
+    /// `None` for a collector read back from a storage.
+    translator: Option<Arc<DataCollectorTranslator>>,
 }
 
 impl std::fmt::Debug for TranslationDataCollector {
@@ -59,7 +60,18 @@ impl TranslationDataCollector {
     pub fn new(translator: Arc<DataCollectorTranslator>) -> Self {
         Self {
             base: DataCollector::new(),
-            translator,
+            translator: Some(translator),
+        }
+    }
+
+    /// The collector made again from its `__serialize()` data (a profile
+    /// read back from a storage).
+    pub fn from_serialized(data: &PhpArray) -> Self {
+        let mut base = DataCollector::new();
+        base.unserialize(data);
+        Self {
+            base,
+            translator: None,
         }
     }
 
@@ -206,7 +218,10 @@ impl TranslationDataCollector {
 
 impl LateDataCollectorInterface for TranslationDataCollector {
     fn late_collect(&mut self) {
-        let messages = Self::sanitize_collected_messages(&self.translator.get_collected_messages());
+        let Some(translator) = &self.translator else {
+            return;
+        };
+        let messages = Self::sanitize_collected_messages(&translator.get_collected_messages());
         let mut data = match &self.base.data {
             Value::Array(data) => data.clone(),
             _ => PhpArray::new(),
@@ -230,13 +245,16 @@ impl DataCollectorInterface for TranslationDataCollector {
         _response: &Response,
         _exception: Option<&Throwable>,
     ) {
+        let Some(translator) = &self.translator else {
+            return;
+        };
         let mut data = match &self.base.data {
             Value::Array(data) => data.clone(),
             _ => PhpArray::new(),
         };
-        data.insert("locale", Value::from(self.translator.get_locale()));
+        data.insert("locale", Value::from(translator.get_locale()));
         let fallback_locales =
-            TranslatorBag::get_fallback_locales(self.translator.as_ref()).unwrap_or_default();
+            TranslatorBag::get_fallback_locales(translator.as_ref()).unwrap_or_default();
         data.insert(
             "fallback_locales",
             Value::Array(PhpArray::list(
@@ -246,7 +264,7 @@ impl DataCollectorInterface for TranslationDataCollector {
         data.insert(
             "global_parameters",
             Value::Array(
-                TranslatorBag::get_global_parameters(self.translator.as_ref()).unwrap_or_default(),
+                TranslatorBag::get_global_parameters(translator.as_ref()).unwrap_or_default(),
             ),
         );
         self.base.data = Value::Array(data);

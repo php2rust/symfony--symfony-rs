@@ -71,13 +71,16 @@ impl SecurityBundle {
 
     /// `new SecurityBundle()`. The bundle's `Resources/views` directory
     /// exists under `vendor://`, as in PHP's install: `TwigBundle` adds it
-    /// to the Twig loader as the `Security` namespace. Its profiler
-    /// template is not ported: only its presence is embedded.
+    /// to the Twig loader as the `Security` namespace. The
+    /// web profiler bundle has the profiler's template and embeds it: here
+    /// only its presence is, when that bundle is not installed.
     pub fn new() -> Bundle<Self> {
-        symfony_finder::embedded::embed(
-            "symfony/security-bundle/Resources/views/Collector/security.html.twig",
-            b"",
-        );
+        let panel = "symfony/security-bundle/Resources/views/Collector/security.html.twig";
+        if !symfony_finder::fs::is_file(
+            format!("{}://{panel}", symfony_finder::embedded::SCHEME).as_bytes(),
+        ) {
+            symfony_finder::embedded::embed(panel, b"");
+        }
         Bundle::new(Self::CLASS, Self)
     }
 }

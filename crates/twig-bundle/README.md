@@ -28,7 +28,7 @@ php_files()`). None of the six files asks PHP about the install.
 | Contract | Source | Evidence |
 |---|---|---|
 | The six service files (`console.php`, `form.php`, `importmap.php`, `mailer.php`, `twig.php`, `validator.php`): each loaded into an empty container leaves upstream's definitions (class, flags, factory, configurator, arguments, method calls, tags, decoration), aliases and parameters, in upstream's order; `twig.php`'s `container.preload` classes | `Resources/config/*.php` | 6 recorded containers |
-| `lint:twig` (`command::LintCommand`): the bridge's command with the bundle help, and a file name that starts with `@` located by `FrameworkBundle`'s console application's kernel (`getKernel()` through the console's `ApplicationSubclass::kernel()`); PHP's `\Error` without an application. The `twig.command.lint` service has no run-time constructor yet | `Command/LintCommand.php` | lint_command_test (3; help, a bundle path and the error recorded from PHP 8.4: `scripts/record.sh twig-bundle-lint-command`) |
+| `lint:twig` (`command::LintCommand`): the bridge's command with the bundle help, and a file name that starts with `@` located by `FrameworkBundle`'s console application's kernel (`getKernel()` through the console's `ApplicationSubclass::kernel()`); PHP's `\Error` without an application. | `Command/LintCommand.php` | lint_command_test (3; help, a bundle path and the error recorded from PHP 8.4: `scripts/record.sh twig-bundle-lint-command`) |
 
 The recorded containers come from PHP (`scripts/record.sh
 twig-bundle-services`, `tests/data/services.json`). The replay compares

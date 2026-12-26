@@ -926,6 +926,7 @@ pub fn object_methods() -> Vec<String> {
         "hasItem",
         "prune",
         "reset",
+        "setCallbackWrapper",
         "setLogger",
     ]
     .map(str::to_owned)
@@ -933,7 +934,7 @@ pub fn object_methods() -> Vec<String> {
 }
 
 /// A cache error as a PHP throwable.
-pub(crate) fn to_thrown(e: &Throwable) -> php_value::value::Thrown {
+pub fn to_thrown(e: &Throwable) -> php_value::value::Thrown {
     let (class, message) = Exception::of(&**e).map_or_else(
         || ("Exception".to_owned(), e.to_string()),
         |e| (e.class().to_owned(), e.message.clone()),
@@ -943,8 +944,9 @@ pub(crate) fn to_thrown(e: &Throwable) -> php_value::value::Thrown {
 
 /// `$adapter->$name(...$arguments)` on a pool that is a PHP object (a
 /// container service): `clear()`, `prune()`, `reset()`, `commit()`,
-/// `hasItem()`, `deleteItem()`, `deleteItems()`, `enableVersioning()` and
-/// `setLogger()` (a logger object); `None` for another method.
+/// `hasItem()`, `deleteItem()`, `deleteItems()`, `enableVersioning()`,
+/// `setCallbackWrapper()` (a [`CallbackWrapperObject`](crate::CallbackWrapperObject))
+/// and `setLogger()` (a logger object); `None` for another method.
 pub fn call_object_method<B: Backend + PruneableInterface>(
     adapter: &AbstractAdapter<B>,
     name: &str,
@@ -989,6 +991,11 @@ pub fn call_unpruneable_object_method<B: Backend>(
                 adapter.set_logger(Arc::new(ObjectLogger(logger.clone())));
             }
             Ok(Value::Null)
+        }
+        "setcallbackwrapper" => {
+            crate::contracts_trait::call_set_callback_wrapper(CLASS, arguments, |wrapper| {
+                adapter.set_callback_wrapper(wrapper)
+            })
         }
         "reset" => {
             adapter.reset();

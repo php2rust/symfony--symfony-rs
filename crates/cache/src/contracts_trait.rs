@@ -15,7 +15,7 @@ use std::cell::Cell;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_cache::{CacheItemPoolInterface, Throwable};
 use psr_log::LoggerInterface;
 use symfony_cache_contracts::{Callback, METADATA_CTIME, METADATA_EXPIRY, METADATA_TAGS};
@@ -39,6 +39,89 @@ pub type CallbackWrapper = Arc<
         + Send
         + Sync,
 >;
+
+/// A pool's callback wrapper as a PHP value: what `setCallbackWrapper()`
+/// takes and gives back when a container calls it.
+#[derive(Clone)]
+pub struct CallbackWrapperObject {
+    class: String,
+    wrapper: Option<CallbackWrapper>,
+}
+
+impl std::fmt::Debug for CallbackWrapperObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CallbackWrapperObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+impl CallbackWrapperObject {
+    /// The wrapper as an object of `class`; `None` is the wrapper of a
+    /// pool that was given none, which calls the callback directly.
+    pub fn value(class: impl Into<String>, wrapper: Option<CallbackWrapper>) -> Value {
+        Value::new_object(Self {
+            class: class.into(),
+            wrapper,
+        })
+    }
+
+    /// The wrapper a `?callable` argument is: `null` and the wrapper of a
+    /// pool that was given none are `None`.
+    ///
+    /// # Errors
+    ///
+    /// A `TypeError` for another value: a PHP callable cannot take the
+    /// item and `$save` by reference here.
+    pub fn wrapper_of(method: &str, value: &Value) -> Result<Option<CallbackWrapper>, Thrown> {
+        if value.is_null() {
+            return Ok(None);
+        }
+        value
+            .as_object()
+            .and_then(|object| object.downcast_ref::<Self>())
+            .map(|object| object.wrapper.clone())
+            .ok_or_else(|| {
+                Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{method}(): Argument #1 ($callbackWrapper) must be of type ?callable, {} given",
+                        value.debug_type()
+                    ),
+                    0,
+                )
+            })
+    }
+}
+
+impl PhpObject for CallbackWrapperObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["__invoke".to_owned()]
+    }
+}
+
+/// `$pool->setCallbackWrapper(...$arguments)` on a pool of `class` that is
+/// a PHP object: `set` gives the pool its wrapper and returns the previous
+/// one.
+pub(crate) fn call_set_callback_wrapper(
+    class: &str,
+    arguments: &[Value],
+    set: impl FnOnce(Option<CallbackWrapper>) -> Option<CallbackWrapper>,
+) -> Result<Value, Thrown> {
+    let wrapper = CallbackWrapperObject::wrapper_of(
+        &format!("{class}::setCallbackWrapper"),
+        arguments.first().unwrap_or(&Value::Null),
+    )?;
+    Ok(CallbackWrapperObject::value("Closure", set(wrapper)))
+}
 
 /// What a [`CallbackWrapper`] gets beside the callback and the item.
 pub struct WrapperContext<'a> {

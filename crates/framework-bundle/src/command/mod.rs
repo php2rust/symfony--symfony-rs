@@ -52,10 +52,12 @@ use symfony_http_kernel::kernel::KernelInterface;
 use symfony_http_kernel::services::arc_of;
 
 use crate::console::application::kernel_of;
+use crate::secrets::{ABSTRACT_VAULT, vault_of};
 
 /// The constructors of the ported commands.
 pub fn register_classes(registry: &mut ClassRegistry) {
     about_command::register_classes(registry);
+    assets_install_command::register_classes(registry);
     cache_pool_clear_command::register_classes(registry);
     cache_pool_delete_command::register_classes(registry);
     cache_pool_invalidate_tags_command::register_classes(registry);
@@ -71,7 +73,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     event_dispatcher_debug_command::register_classes(registry);
     router_debug_command::register_classes(registry);
     router_match_command::register_classes(registry);
+    register_secrets_commands(registry);
     translation_debug_command::register_classes(registry);
+    translation_extract_command::register_classes(registry);
     xliff_lint_command::register_classes(registry);
     yaml_lint_command::register_classes(registry);
 }
@@ -96,6 +100,82 @@ fn add_command(
 
 /// A secrets vault, as the `secrets:*` commands hold it.
 pub type Vault = Arc<dyn crate::secrets::AbstractVault>;
+
+/// The constructors of the `secrets:*` commands: `AbstractVault $vault,
+/// ?AbstractVault $localVault = null`.
+fn register_secrets_commands(registry: &mut ClassRegistry) {
+    type NewCommand = fn(Vault, Option<Vault>) -> Result<Command>;
+    let commands: [(&'static str, NewCommand); 7] = [
+        (
+            secrets_decrypt_to_local_command::CLASS,
+            secrets_decrypt_to_local_command::SecretsDecryptToLocalCommand::command,
+        ),
+        (
+            secrets_encrypt_from_local_command::CLASS,
+            secrets_encrypt_from_local_command::SecretsEncryptFromLocalCommand::command,
+        ),
+        (
+            secrets_generate_keys_command::CLASS,
+            secrets_generate_keys_command::SecretsGenerateKeysCommand::command,
+        ),
+        (
+            secrets_list_command::CLASS,
+            secrets_list_command::SecretsListCommand::command,
+        ),
+        (
+            secrets_remove_command::CLASS,
+            secrets_remove_command::SecretsRemoveCommand::command,
+        ),
+        (
+            secrets_reveal_command::CLASS,
+            secrets_reveal_command::SecretsRevealCommand::command,
+        ),
+        (
+            secrets_set_command::CLASS,
+            secrets_set_command::SecretsSetCommand::command,
+        ),
+    ];
+    for (class, new_command) in commands {
+        add_command(registry, class, move |arguments| {
+            let vault = argument(arguments, 0, "vault").unwrap_or_default();
+            let vault = vault_of(&vault)
+                .ok_or_else(|| argument_type_error(class, 1, "vault", ABSTRACT_VAULT, &vault))?;
+            let local_vault = argument(arguments, 1, "localVault").unwrap_or_default();
+            let local_vault = if local_vault.is_null() {
+                None
+            } else {
+                Some(vault_of(&local_vault).ok_or_else(|| {
+                    argument_type_error(
+                        class,
+                        2,
+                        "localVault",
+                        &format!("?{ABSTRACT_VAULT}"),
+                        &local_vault,
+                    )
+                })?)
+            };
+            new_command(vault, local_vault)
+        });
+    }
+}
+
+/// PHP's `TypeError` for an argument of a constructor.
+fn argument_type_error(
+    class: &str,
+    position: usize,
+    name: &str,
+    expected: &str,
+    given: &Value,
+) -> ConsoleError {
+    ConsoleError::Thrown(Thrown::new(
+        "TypeError",
+        format!(
+            "{class}::__construct(): Argument #{position} (${name}) must be of type {expected}, {} given",
+            given.debug_type()
+        ),
+        0,
+    ))
+}
 
 /// `$this->vault === $vault`.
 fn same_vault(a: &Vault, b: Option<&Vault>) -> bool {
@@ -246,6 +326,6 @@ fn di_error(error: &Error) -> ConsoleError {
 }
 
 /// A console error as the container's error, for a constructor.
-fn constructor_error(error: &ConsoleError) -> Error {
+pub(crate) fn constructor_error(error: &ConsoleError) -> Error {
     Error::new(ErrorKind::Other(error.class().to_owned()), error.message())
 }

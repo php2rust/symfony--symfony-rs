@@ -2,8 +2,7 @@
 //! `sanitize_html` filter, which sanitizes HTML with a sanitizer of a
 //! container (the default one, or the one named).
 //!
-//! symfony/html-sanitizer is not ported: the sanitizers and their
-//! container are symfony-form's [`HtmlSanitizerInterface`] and
+//! The sanitizers and their container are symfony-form's [`HtmlSanitizerInterface`] and
 //! [`SanitizerContainer`] (what the form's `sanitize_html` option uses).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.

@@ -60,4 +60,16 @@ impl TrimmedBufferOutput {
     pub fn fetch(&mut self) -> Vec<u8> {
         std::mem::take(&mut self.sink_mut().buffer)
     }
+
+    /// The buffer, which stays as it is.
+    pub(crate) fn peek(&mut self) -> Vec<u8> {
+        self.sink_mut().buffer.clone()
+    }
+
+    /// Puts other bytes in the buffer: the last `$maxLength` of them.
+    pub(crate) fn replace(&mut self, bytes: &[u8]) {
+        let sink = self.sink_mut();
+        let start = bytes.len().saturating_sub(sink.max_length);
+        sink.buffer = bytes[start..].to_vec();
+    }
 }

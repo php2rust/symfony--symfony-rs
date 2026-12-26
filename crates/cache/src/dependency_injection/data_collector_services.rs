@@ -20,8 +20,10 @@ use symfony_http_kernel::profiler::services::{
 };
 
 use super::system_cache::pool_of;
+use crate::adapter::{call_pool_method, pool_methods};
 use crate::data_collector::{CacheDataCollector, TraceableInstance};
 use crate::filesystem_tag_aware_adapter::FilesystemTagAwareAdapterObject;
+use crate::tag_aware_adapter::TagAwareAdapterObject;
 use crate::traceable_adapter::{Disabled, TraceableAdapter, TraceableTagAwareAdapter};
 use crate::{AdapterInterface, TagAwareAdapterInterface};
 
@@ -115,62 +117,6 @@ impl PhpObject for TraceableTagAwareAdapterObject {
     }
 }
 
-/// The PHP pool methods a recorder service answers.
-fn pool_methods() -> Vec<String> {
-    [
-        "clear",
-        "commit",
-        "deleteItem",
-        "deleteItems",
-        "hasItem",
-        "prune",
-        "reset",
-    ]
-    .map(str::to_owned)
-    .to_vec()
-}
-
-/// Calls a PHP pool method on a recorder.
-fn call_pool_method(
-    pool: &dyn AdapterInterface,
-    name: &str,
-    arguments: &[Value],
-) -> Option<std::result::Result<Value, Thrown>> {
-    let thrown = |e| crate::abstract_adapter::to_thrown(&e);
-    let string = |i: usize| -> Vec<u8> {
-        arguments
-            .get(i)
-            .and_then(Value::to_php_string)
-            .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
-    };
-    Some(match name.to_ascii_lowercase().as_str() {
-        "clear" => Ok(Value::Bool(pool.clear_prefix(&string(0)))),
-        "commit" => Ok(Value::Bool(pool.commit())),
-        "prune" => Ok(Value::Bool(pool.prune_pool().unwrap_or(false))),
-        "reset" => {
-            pool.reset_pool();
-            Ok(Value::Null)
-        }
-        "hasitem" => pool.has_item(&string(0)).map(Value::Bool).map_err(thrown),
-        "deleteitem" => pool
-            .delete_item(&string(0))
-            .map(Value::Bool)
-            .map_err(thrown),
-        "deleteitems" => {
-            let keys: Vec<Vec<u8>> = match arguments.first() {
-                Some(Value::Array(keys)) => keys
-                    .values()
-                    .map(|k| k.to_php_string().unwrap_or_default().as_bytes().to_vec())
-                    .collect(),
-                _ => Vec::new(),
-            };
-            let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
-            pool.delete_items(&keys).map(Value::Bool).map_err(thrown)
-        }
-        _ => return None,
-    })
-}
-
 /// The pool a recorder service is.
 pub(super) fn traceable_pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     let object = value.as_object()?;
@@ -247,26 +193,31 @@ fn new_traceable_adapter(arguments: &PhpArray) -> Result<Value> {
 }
 
 /// `new TraceableTagAwareAdapter($pool, $disabled)`: the pool a
-/// `FilesystemTagAwareAdapter` made here (another tag-aware pool is not
-/// ported).
+/// `FilesystemTagAwareAdapter` or a `TagAwareAdapter` made here (another
+/// tag-aware pool is not ported).
 fn new_traceable_tag_aware_adapter(arguments: &PhpArray) -> Result<Value> {
     let class = TraceableTagAwareAdapter::CLASS;
     let pool_value = argument(arguments, 0, "pool");
-    let pool: Arc<dyn TagAwareAdapterInterface> = match pool_value
-        .as_object()
-        .and_then(|object| object.downcast_ref::<FilesystemTagAwareAdapterObject>())
-    {
-        Some(pool) => pool.0.clone(),
-        None => {
-            return Err(type_error(
-                class,
-                1,
-                "pool",
-                "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
-                &pool_value,
-            ));
-        }
-    };
+    let tag_aware =
+        pool_value
+            .as_object()
+            .and_then(|object| -> Option<Arc<dyn TagAwareAdapterInterface>> {
+                if let Some(pool) = object.downcast_ref::<FilesystemTagAwareAdapterObject>() {
+                    return Some(pool.0.clone());
+                }
+                object
+                    .downcast_ref::<TagAwareAdapterObject>()
+                    .map(|pool| pool.adapter.clone() as Arc<dyn TagAwareAdapterInterface>)
+            });
+    let pool = tag_aware.ok_or_else(|| {
+        type_error(
+            class,
+            1,
+            "pool",
+            "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
+            &pool_value,
+        )
+    })?;
     let disabled = disabled(class, argument(arguments, 1, "disabled"))?;
     Ok(Value::new_object(TraceableTagAwareAdapterObject(Arc::new(
         TraceableTagAwareAdapter::new(pool, disabled),

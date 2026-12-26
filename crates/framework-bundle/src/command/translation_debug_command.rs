@@ -530,7 +530,7 @@ impl DebugTranslator for ContainerTranslator {
 }
 
 /// A `?string` argument.
-fn optional_string(value: Option<Value>) -> Option<String> {
+pub(super) fn optional_string(value: Option<Value>) -> Option<String> {
     value.filter(|v| !v.is_null()).map(|v| super::text(&v))
 }
 

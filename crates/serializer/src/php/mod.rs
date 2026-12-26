@@ -212,7 +212,7 @@ pub fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
             return (callback.0)(arguments);
         }
         if let Some(closure) = object.downcast_ref::<php_value::object::Closure>() {
-            return Ok(closure.call(arguments));
+            return closure.call(arguments);
         }
         return engine::call(object, "__invoke", arguments);
     }

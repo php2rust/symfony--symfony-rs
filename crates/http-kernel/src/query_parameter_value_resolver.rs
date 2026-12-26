@@ -28,7 +28,7 @@ use php_value::constants::Registry;
 use php_value::filter::{
     FILTER_DEFAULT, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY, FILTER_REQUIRE_SCALAR,
     FILTER_VALIDATE_BOOL, FILTER_VALIDATE_FLOAT, FILTER_VALIDATE_INT, FILTER_VALIDATE_REGEXP,
-    filter_var,
+    FilterError, filter_var,
 };
 use php_value::object::{EnumCase, backed_enum_from};
 use php_value::{Key, PhpArray, PhpString, Value};
@@ -363,7 +363,14 @@ fn filter_value(
             let mut arguments = PhpArray::new();
             arguments.insert("flags", Value::Int(flags));
             arguments.insert("options", Value::Array(options.clone()));
-            return filter_var(value, filter, &Value::Array(arguments)).map_err(not_ported);
+            return filter_var(value, filter, &Value::Array(arguments)).map_err(
+                |error| -> Throwable {
+                    match error {
+                        FilterError::Thrown(thrown) => Arc::new(thrown),
+                        FilterError::Unsupported(unsupported) => not_ported(unsupported),
+                    }
+                },
+            );
         }
     };
     let known_options: &[&str] = match own {

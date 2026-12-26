@@ -79,7 +79,7 @@ impl SmimeEncryptedMessageListener {
         let mut certificate_paths = Vec::new();
         for recipient in &recipients {
             let email = String::from_utf8_lossy(recipient.get_address());
-            let Some(path) = self.smime_repository.find_certificate_path_for(&email) else {
+            let Some(path) = self.smime_repository.find_certificate_path_for(&email)? else {
                 return Ok(());
             };
             certificate_paths.push(path);

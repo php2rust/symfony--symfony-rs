@@ -6,8 +6,9 @@
 //! and compiles its container on the class registry PHP's autoloader gave
 //! (every class PHP declared), and the compiled container must dump to
 //! the same XML. Booted, it must hold the services PHP's booted
-//! container holds. (`asset_url`, the URL `public.assets.packages` gives,
-//! waits for the asset and asset-mapper classes to be registered.)
+//! container holds. A kernel with the fixtures of the asset-mapper crate
+//! and the constructors of its services must give the URL that PHP's
+//! `public.assets.packages` gives (`asset_url`).
 //!
 //! Upstream: none
 
@@ -85,12 +86,18 @@ fn install() {
 struct RecordedTestKernel {
     classes: Arc<ClassRegistry>,
     bundle_classes: BundleClasses,
+    /// The directory of the asset mapper's fixtures.
+    fixtures: String,
+    /// The services that get the public alias `app.<id>`.
+    public: &'static [&'static str],
 }
 
 impl RecordedTestKernel {
     fn new() -> Self {
         Self {
             classes: Arc::new(classes()),
+            fixtures: PHP_FIXTURES.to_owned(),
+            public: &[],
             // symfony/console is installed.
             bundle_classes: BundleClasses::new()
                 .with(SERVICES_BUNDLE, Vec::new(), || {
@@ -153,6 +160,7 @@ impl KernelSubclass for RecordedTestKernel {
         container: &SharedContainer,
         _loader: &Arc<dyn LoaderInterface>,
     ) -> Result<()> {
+        let fixtures = &self.fixtures;
         let mut container = container.lock().unwrap_or_else(PoisonError::into_inner);
         container.load_from_extension(
             "framework",
@@ -161,13 +169,13 @@ impl KernelSubclass for RecordedTestKernel {
                 "assets" => php_value::Value::Null,
                 "asset_mapper" => php_array![
                     "paths" => php_array![
-                        format!("{PHP_FIXTURES}/dir1"),
-                        format!("{PHP_FIXTURES}/dir2"),
-                        format!("{PHP_FIXTURES}/non_ascii"),
-                        format!("{PHP_FIXTURES}/assets"),
+                        format!("{fixtures}/dir1"),
+                        format!("{fixtures}/dir2"),
+                        format!("{fixtures}/non_ascii"),
+                        format!("{fixtures}/assets"),
                     ],
-                    "importmap_path" => format!("{PHP_FIXTURES}/importmap.php"),
-                    "vendor_dir" => format!("{PHP_FIXTURES}/assets/vendor"),
+                    "importmap_path" => format!("{fixtures}/importmap.php"),
+                    "vendor_dir" => format!("{fixtures}/assets/vendor"),
                     "public_prefix" => "assets",
                 ],
                 "test" => true,
@@ -177,6 +185,9 @@ impl KernelSubclass for RecordedTestKernel {
             "public.assets.packages",
             Alias::new("assets.packages", true),
         )?;
+        for id in self.public {
+            container.set_alias(&format!("app.{id}"), Alias::new(*id, true))?;
+        }
         Ok(())
     }
 
@@ -287,6 +298,86 @@ fn the_booted_container_holds_the_services_php_holds() {
         system.class(),
         "Symfony\\Component\\Cache\\Adapter\\PhpFilesAdapter"
     );
+}
+
+/// The asset mapper services that no other test creates: with their
+/// arguments, they are all services of `asset_mapper.php`.
+const ASSET_MAPPER_SERVICES: &[&str] = &[
+    "asset_mapper",
+    "asset_mapper.command.compile",
+    "asset_mapper.command.debug",
+    "asset_mapper.importmap.command.require",
+    "asset_mapper.importmap.command.remove",
+    "asset_mapper.importmap.command.update",
+    "asset_mapper.importmap.command.install",
+    "asset_mapper.importmap.command.audit",
+    "asset_mapper.importmap.command.outdated",
+    "asset_mapper.assets.command.compress",
+    "asset_mapper.importmap.renderer",
+    "asset_mapper.dev_server_subscriber",
+    "asset_mapper.compressor.brotli",
+    "asset_mapper.compressor.zstandard",
+    "asset_mapper.compressor.gzip",
+    "request_stack",
+];
+
+/// The asset mapper of the container maps the fixtures: the asset
+/// package gives PHP's URL, and the importmap renderer adds the preload
+/// links to the current request.
+#[test]
+fn the_asset_mapper_services_map_the_assets() {
+    use symfony_asset::service_object::PackagesObject;
+    use symfony_asset_mapper::import_map::ImportMapRenderer;
+    use symfony_asset_mapper::service_object::ServiceObject;
+    use symfony_framework_bundle::asset_mapper_services;
+    use symfony_http_foundation::request::Request;
+    use symfony_http_foundation::request_stack_object::RequestStackObject;
+    use symfony_web_link::GenericLinkProvider;
+
+    install();
+
+    let mut registry = classes();
+    symfony_dependency_injection::logger_object::register_classes(&mut registry);
+    symfony_framework_bundle::asset_services::register_classes(&mut registry);
+    symfony_framework_bundle::request_services::register_classes(&mut registry);
+    asset_mapper_services::register_classes(&mut registry);
+    let mut methods = RecordedTestKernel::new();
+    methods.classes = Arc::new(registry);
+    methods.fixtures = format!(
+        "{}/../asset-mapper/tests/Fixtures",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    methods.public = ASSET_MAPPER_SERVICES;
+    let kernel = Kernel::create("mapper", true, methods).unwrap();
+    kernel.boot().unwrap();
+    let container = kernel.get_container().unwrap();
+    let get = |id: &str| {
+        container
+            .get(id, InvalidBehavior::Exception)
+            .unwrap_or_else(|e| panic!("{id}: {}", e.message()))
+            .unwrap_or_else(|| panic!("{id}"))
+    };
+    for id in ASSET_MAPPER_SERVICES {
+        get(&format!("app.{id}"));
+    }
+
+    let packages = PackagesObject::of(&get("public.assets.packages")).unwrap();
+    assert_eq!(
+        DATA["asset_url"].as_str().unwrap(),
+        String::from_utf8(packages.get_url(b"file1.css", None).unwrap()).unwrap()
+    );
+
+    let request = php_value::Handle::new(Request::create("/").unwrap());
+    let stack = RequestStackObject::stack(&get("app.request_stack")).unwrap();
+    stack.push(request.clone());
+    let renderer =
+        ServiceObject::<ImportMapRenderer>::of(&get("app.asset_mapper.importmap.renderer"))
+            .unwrap();
+    let html = renderer.render(&[b"file6"], &php_array![]).unwrap();
+    let html = String::from_utf8(html).unwrap();
+    assert!(html.contains("import 'file6';"), "{html}");
+    let links = request.with(|r| r.attributes().get("_links", php_value::Value::Null));
+    assert!(GenericLinkProvider::of(&links).is_some());
 }
 
 /// The lines only one side has, `-` for PHP's and `+` for ours (first 80).

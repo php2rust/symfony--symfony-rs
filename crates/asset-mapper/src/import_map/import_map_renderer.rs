@@ -3,9 +3,8 @@
 //! the entrypoint imports.
 //!
 //! Upstream adds `preload` links to the request's `_links` attribute when
-//! symfony/web-link is installed. The port's packages (as symfony/demo
-//! installs them) have no symfony/web-link, so `class_exists()` is false
-//! there and the renderer takes no request stack. Only the `UTF-8`
+//! symfony/web-link is installed: here with the feature `web-link`, for
+//! a renderer that has a request stack. Only the `UTF-8`
 //! charset is supported; another is refused when the renderer is made.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -21,6 +20,11 @@ use php_value::json::{
 };
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_asset::Packages;
+#[cfg(feature = "web-link")]
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::request_stack::RequestStack;
+#[cfg(feature = "web-link")]
+use symfony_web_link::{GenericLinkProvider, Link};
 
 use super::ImportMapGenerator;
 use crate::exception::{Class, Error, Result};
@@ -67,6 +71,7 @@ pub struct ImportMapRenderer {
     asset_packages: Option<Packages>,
     polyfill_import_name: Option<Vec<u8>>,
     script_attributes: PhpArray,
+    request_stack: Option<RequestStack>,
 }
 
 impl fmt::Debug for ImportMapRenderer {
@@ -98,7 +103,16 @@ impl ImportMapRenderer {
             asset_packages,
             polyfill_import_name,
             script_attributes,
+            request_stack: None,
         })
+    }
+
+    /// The constructor's `$requestStack`: with the feature `web-link`,
+    /// `render()` adds the preload links to the current request.
+    #[must_use]
+    pub fn with_request_stack(mut self, request_stack: Option<RequestStack>) -> Self {
+        self.request_stack = request_stack;
+        self
     }
 
     /// `render($entryPoint, $attributes)`: the HTML for these
@@ -119,6 +133,15 @@ impl ImportMapRenderer {
                 output.extend(escape_attribute_value(url, Quotes::Double, true));
                 output.extend_from_slice(b"\">");
             }
+        }
+
+        #[cfg(feature = "web-link")]
+        if let Some(request) = self
+            .request_stack
+            .as_ref()
+            .and_then(RequestStack::get_current_request)
+        {
+            add_web_link_preloads(&request, &web_links);
         }
 
         let script_attributes = if attributes.is_empty() && self.script_attributes.is_empty() {
@@ -443,6 +466,32 @@ fn encode_import_map(import_map: PhpArray) -> Result<String> {
         Ok(_) => Err(Error::new(Class::Json, "json_encode() failed")),
         Err(failure) => Err(Error::new(Class::Json, format!("{failure:?}"))),
     }
+}
+
+/// `addWebLinkPreloads($request, $links)`.
+#[cfg(feature = "web-link")]
+fn add_web_link_preloads(request: &RequestHandle, links: &[(Vec<u8>, &'static str)]) {
+    let links = links.iter().map(|(url, r#as)| {
+        let link =
+            Link::new(Some("preload"), &String::from_utf8_lossy(url)).with_attribute("as", *r#as);
+        Arc::new(if *r#as == "fetch" {
+            link.with_attribute("crossorigin", "anonymous")
+        } else {
+            link
+        })
+    });
+    request.with_mut(|request| {
+        let current = request.attributes().get("_links", Value::Null);
+        let provider = if current.is_null() {
+            GenericLinkProvider::new(links)
+        } else {
+            let Some(provider) = GenericLinkProvider::of(&current) else {
+                return;
+            };
+            links.fold(provider, |provider, link| provider.with_link(link))
+        };
+        request.attributes_mut().set("_links", provider.value());
+    });
 }
 
 /// `$webLinks[$path] = $as`: replaces in place, or appends.

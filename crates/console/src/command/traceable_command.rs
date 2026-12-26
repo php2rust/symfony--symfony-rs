@@ -11,11 +11,9 @@
 //! here. Not ported: the stopwatch events of `initialize()`,
 //! `interact()`, `execute()` and of the code (PHP's `TraceableCommand`
 //! wraps them, but its `run()` calls the traced command's own `run()`,
-//! which does not call them); signals (`handleSignal()` is not ported:
-//! the subscribed and handled signals stay empty); the invokable
-//! command's file and line (`$invokableCommandInfo`, read from PHP
-//! reflection). The input is kept as its string (`(string) $input`), the
-//! output as its verbosity.
+//! which does not call them); the invokable command's file and line
+//! (`$invokableCommandInfo`, read from PHP reflection). The input is kept
+//! as its string (`(string) $input`), the output as its verbosity.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -24,11 +22,12 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value as php_value;
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_stopwatch::Stopwatch;
 use symfony_stopwatch::php::Number;
 
 use super::command::{Command, CommandHandler};
+use super::signalable_command_interface::SignalableCommandInterface;
 use crate::application::{ApplicationHandle, SharedCommand};
 use crate::exception::Result;
 use crate::input::input::Input;
@@ -93,6 +92,63 @@ struct Handler {
     command: SharedCommand,
     stopwatch: Arc<Stopwatch>,
     trace: Arc<Mutex<Trace>>,
+    /// The signals of a signalable command.
+    signals: Option<Arc<TracedSignals>>,
+}
+
+/// `getSubscribedSignals()` and `handleSignal()`: the traced command's,
+/// which is busy with its run when a signal comes.
+struct TracedSignals {
+    signalable: Arc<dyn SignalableCommandInterface>,
+    name: String,
+    stopwatch: Arc<Stopwatch>,
+    trace: Arc<Mutex<Trace>>,
+}
+
+impl SignalableCommandInterface for TracedSignals {
+    fn get_subscribed_signals(&self) -> Result<Vec<i64>> {
+        self.signalable.get_subscribed_signals()
+    }
+
+    fn handle_signal(&self, signal: i64, previous_exit_code: Option<i64>) -> Result<Option<i64>> {
+        let event = self
+            .stopwatch
+            .start(&format!("{}.handle_signal", self.name), None);
+
+        let exit = self.signalable.handle_signal(signal, previous_exit_code)?;
+
+        let _ = event.stop();
+
+        let mut trace = lock(&self.trace);
+        let key = Key::Int(signal);
+        let handled = trace.handled_signals.get(&key).and_then(Value::as_array);
+        let field = |name: &str| {
+            handled
+                .and_then(|handled| handled.get(&Key::from(name)))
+                .cloned()
+                .unwrap_or(Value::Int(0))
+        };
+        let times = php_value::ops::to_int(&field("handled")) + 1;
+        let duration = add(&field("duration"), event.get_duration());
+        let memory = php_value::ops::to_int(&field("memory")).max(event.get_memory() >> 20);
+        trace.handled_signals.insert(
+            key,
+            Value::Array(php_array![
+                "handled" => times,
+                "duration" => duration,
+                "memory" => memory,
+            ]),
+        );
+        Ok(exit)
+    }
+}
+
+/// `$total + $number`.
+fn add(total: &Value, number: Number) -> Value {
+    match (total, number) {
+        (Value::Int(total), Number::Int(number)) => Value::Int(total + number),
+        (total, number) => Value::Float(php_value::ops::to_float(total) + number.as_f64()),
+    }
 }
 
 fn lock(trace: &Mutex<Trace>) -> MutexGuard<'_, Trace> {
@@ -118,6 +174,12 @@ impl CommandHandler for Handler {
 
     fn is_enabled(&self, _command: &Command) -> bool {
         self.command.lock().is_enabled()
+    }
+
+    fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        self.signals
+            .clone()
+            .map(|signals| signals as Arc<dyn SignalableCommandInterface>)
     }
 
     /// `setApplication($application)`: the traced command's.
@@ -233,10 +295,19 @@ impl TraceableCommand {
             max_memory_usage: "n/a".to_owned(),
             ..Trace::default()
         }));
+        let signals = command.lock().signalable().map(|signalable| {
+            Arc::new(TracedSignals {
+                signalable,
+                name: name.clone().unwrap_or_default(),
+                stopwatch: Arc::clone(&stopwatch),
+                trace: Arc::clone(&trace),
+            })
+        });
         let handler = Handler {
             command: command.clone(),
             stopwatch,
             trace: Arc::clone(&trace),
+            signals,
         };
         let mut traceable = Command::with_handler(handler, name.as_deref())?;
         traceable.set_description(&description);

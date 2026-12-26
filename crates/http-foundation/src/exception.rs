@@ -531,6 +531,17 @@ impl From<php_value::filter::Unsupported> for Error {
     }
 }
 
+impl From<php_value::filter::FilterError> for Error {
+    fn from(error: php_value::filter::FilterError) -> Self {
+        match error {
+            php_value::filter::FilterError::Unsupported(unsupported) => unsupported.into(),
+            php_value::filter::FilterError::Thrown(thrown) => {
+                Self::from_throwable(std::sync::Arc::new(thrown))
+            }
+        }
+    }
+}
+
 impl From<symfony_mime::Error> for Error {
     fn from(error: symfony_mime::Error) -> Self {
         let class = match error.class() {

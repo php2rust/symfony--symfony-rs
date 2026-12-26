@@ -5,8 +5,7 @@
 //! A Twig profile is bound to the thread of its environment: the
 //! collector reads the profile of the thread it runs in through its
 //! [`ProfileSource`], and keeps the profile it collected as PHP does, as
-//! `serialize($profile)` in its data. `getHtmlCallGraph()` is not
-//! ported (no web profiler templates use it here).
+//! `serialize($profile)` in its data.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -30,7 +29,10 @@ use symfony_http_kernel::data_collector::{
 };
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_http_kernel::template_getters;
+use twig::markup::Markup;
 use twig::profiler::Profile;
+use twig::profiler::dumper::{BaseDumper, HtmlDumper};
 
 use crate::service::EnvironmentObject;
 
@@ -160,10 +162,45 @@ impl TwigDataCollector {
         self.computed().macro_count
     }
 
+    /// `getHtmlCallGraph()`: the profile as HTML, with the profiler's CSS
+    /// classes in place of the dumper's styles.
+    pub fn get_html_call_graph(&self) -> Markup {
+        let dump = HtmlDumper.dump(&self.get_profile());
+        // needed to remove the hardcoded CSS styles
+        let dump = [
+            ("background-color: #ffd", "status-warning"),
+            ("color: #d44", "status-error"),
+            ("background-color: #dfd", "status-success"),
+            ("background-color: #ddf", "status-info"),
+        ]
+        .into_iter()
+        .fold(dump, |dump, (style, class)| {
+            replace(
+                &dump,
+                format!("<span style=\"{style}\">").as_bytes(),
+                format!("<span class=\"{class}\">").as_bytes(),
+            )
+        });
+        Markup::new(PhpString::from(dump), "UTF-8")
+    }
+
     /// `getComputedData()`: computed from the profile at each call.
     fn computed(&self) -> Computed {
         compute_data(&self.get_profile())
     }
+}
+
+/// `str_replace($search, $replace, $subject)`.
+fn replace(subject: &[u8], search: &[u8], replace: &[u8]) -> Vec<u8> {
+    let mut replaced = Vec::with_capacity(subject.len());
+    let mut rest = subject;
+    while let Some(at) = rest.windows(search.len()).position(|w| w == search) {
+        replaced.extend_from_slice(&rest[..at]);
+        replaced.extend_from_slice(replace);
+        rest = &rest[at + search.len()..];
+    }
+    replaced.extend_from_slice(rest);
+    replaced
 }
 
 /// `$templateFinder`: the paths of the templates of `profile` and its
@@ -255,6 +292,16 @@ impl LateDataCollectorInterface for TwigDataCollector {
 impl ProfiledCollector for TwigDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getTime" => Value::Float(self.get_time()),
+        "getTemplateCount" => Value::Int(self.get_template_count()),
+        "getTemplatePaths" => Value::Array(self.get_template_paths()),
+        "getTemplates" => Value::Array(self.get_templates()),
+        "getBlockCount" => Value::Int(self.get_block_count()),
+        "getMacroCount" => Value::Int(self.get_macro_count()),
+        "getHtmlCallGraph" => Value::new_object(self.get_html_call_graph()),
     }
 
     fn serialize(&self) -> PhpArray {

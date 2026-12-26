@@ -365,7 +365,7 @@ fn exception_callable(value: Value) -> Result<Option<ExceptionCallable>, Thrown>
             if let Value::Object(object) = &value
                 && let Some(closure) = object.downcast_ref::<Closure>()
             {
-                closure.call(&[ThrowableObject::value(Arc::new(e))]);
+                closure.call(&[ThrowableObject::value(Arc::new(e))])?;
             }
             Ok(())
         },

@@ -714,4 +714,64 @@ impl php_value::PhpObject for ArrayAdapterObject {
             .iter()
             .any(|c| c.eq_ignore_ascii_case(class))
     }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "clear",
+            "commit",
+            "deleteItem",
+            "deleteItems",
+            "hasItem",
+            "reset",
+            "setLogger",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        let bytes = |value: &Value| {
+            value
+                .to_php_string()
+                .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+        };
+        let string = || arguments.first().map_or_else(Vec::new, bytes);
+        let thrown = |e: Throwable| crate::abstract_adapter::to_thrown(&e);
+        Some(match name.to_ascii_lowercase().as_str() {
+            "clear" => Ok(Value::Bool(self.0.clear_prefix(&string()))),
+            "commit" => Ok(Value::Bool(self.0.commit())),
+            "deleteitem" => self
+                .0
+                .delete_item(&string())
+                .map(Value::Bool)
+                .map_err(thrown),
+            "deleteitems" => {
+                let keys: Vec<Vec<u8>> = arguments
+                    .first()
+                    .and_then(Value::as_array)
+                    .map_or_else(Vec::new, |keys| keys.values().map(bytes).collect());
+                let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
+                self.0.delete_items(&keys).map(Value::Bool).map_err(thrown)
+            }
+            "hasitem" => self.0.has_item(&string()).map(Value::Bool).map_err(thrown),
+            "reset" => {
+                ResettableInterface::reset(&self.0);
+                Ok(Value::Null)
+            }
+            "setlogger" => {
+                if let Some(Value::Object(logger)) = arguments.first() {
+                    self.0
+                        .set_logger(Arc::new(crate::abstract_adapter::ObjectLogger(
+                            logger.clone(),
+                        )));
+                }
+                Ok(Value::Null)
+            }
+            _ => return None,
+        })
+    }
 }

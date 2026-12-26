@@ -10,6 +10,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod class_loader_test;
 mod class_not_found_error_enhancer_test;
 mod cli_dumper_file_link_format_test;
 mod debug_class_loader_test;

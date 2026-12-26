@@ -498,4 +498,25 @@ impl php_value::PhpObject for ChainAdapterObject {
             .iter()
             .any(|c| c.eq_ignore_ascii_case(class))
     }
+
+    fn methods(&self) -> Vec<String> {
+        let mut methods = crate::adapter::pool_methods();
+        methods.push("setCallbackWrapper".to_owned());
+        methods
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        if name.eq_ignore_ascii_case("setCallbackWrapper") {
+            return Some(contracts_trait::call_set_callback_wrapper(
+                ChainAdapter::CLASS,
+                arguments,
+                |wrapper| self.0.set_callback_wrapper(wrapper),
+            ));
+        }
+        crate::adapter::call_pool_method(&*self.0, name, arguments)
+    }
 }

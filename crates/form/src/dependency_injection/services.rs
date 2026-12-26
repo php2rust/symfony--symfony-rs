@@ -7,11 +7,11 @@
 //! [`FormFactoryRef`], `form.type.choice` a [`FormTypeRef`]...): the
 //! `*_of()` functions give it back. The static `getExtendedTypes()` of the
 //! type extension classes that `form.php` defines is declared in the
-//! registry, for `FormPass`: from the Rust extension when it is ported,
-//! else upstream's value.
+//! registry, for `FormPass`.
 //!
-//! Not ported: the HTML sanitizer extension. Its class has no constructor
-//! here.
+//! The sanitizers of the HTML sanitizer extension are the services of a
+//! locator, called by their `sanitize()` method ([`sanitizers_of`]): this
+//! crate does not depend on symfony-html-sanitizer.
 //!
 //! Upstream: none
 
@@ -44,6 +44,9 @@ use crate::extension::core::types::{
 use crate::extension::csrf::types::{DefaultTokenId, FormTypeCsrfExtension};
 use crate::extension::dependency_injection::{
     DependencyInjectionExtension, Services, TypeContainer,
+};
+use crate::extension::html_sanitizer::{
+    HtmlSanitizerInterface, SanitizerContainer, TextTypeHtmlSanitizerExtension,
 };
 use crate::extension::http_foundation::{
     FormFlowTypeSessionDataStorageExtension, FormTypeHttpFoundationExtension,
@@ -92,9 +95,7 @@ const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextTy
 const FORM_FLOW_SESSION_EXTENSION: &str = form_flow_type_session_data_storage_extension::CLASS;
 const ENUM_FORM_TYPE_GUESSER: &str = "Symfony\\Component\\Form\\EnumFormTypeGuesser";
 
-/// The type extension of `form.php` that has no constructor here.
-const HTML_SANITIZER_EXTENSION: &str =
-    "Symfony\\Component\\Form\\Extension\\HtmlSanitizer\\Type\\TextTypeHtmlSanitizerExtension";
+const HTML_SANITIZER_EXTENSION: &str = TextTypeHtmlSanitizerExtension::CLASS;
 
 /// A method of a service object: its name and what it does.
 pub type Method<T> = (&'static str, fn(&T, &[Value]) -> Result<Value, Thrown>);
@@ -226,6 +227,60 @@ pub fn form_type_extension_value(extension: FormTypeExtensionRef) -> Value {
 /// The form type extension a value holds ([`form_type_extension_value`]).
 pub fn form_type_extension_of(value: &Value) -> Option<FormTypeExtensionRef> {
     ServiceObject::<dyn FormTypeExtensionInterface>::of(value)
+}
+
+/// A sanitizer service: an object with `sanitize($input)`.
+struct SanitizerService(php_value::value::Object);
+
+impl HtmlSanitizerInterface for SanitizerService {
+    fn sanitize(&self, input: &str) -> String {
+        match self.0.call_method("sanitize", &[Value::from(input)]) {
+            Some(Ok(clean)) => clean
+                .to_php_string()
+                .map_or_default(|clean| clean.to_string_lossy().into_owned()),
+            _ => String::new(),
+        }
+    }
+}
+
+/// The service locator of the `html_sanitizer` tag.
+struct SanitizerLocator(Value);
+
+impl SanitizerContainer for SanitizerLocator {
+    fn get(&self, id: &str) -> Result<Arc<dyn HtmlSanitizerInterface>, Error> {
+        let sanitizer = symfony_dependency_injection::object::downcast::<
+            symfony_dependency_injection::service_locator::ServiceLocator,
+        >(&self.0)
+        .map(|locator| locator.get(id))
+        .transpose()
+        .map_err(|error| from_container(&error))?
+        .unwrap_or_default();
+        match sanitizer {
+            Value::Object(sanitizer) if sanitizer.methods().iter().any(|m| m == "sanitize") => {
+                Ok(Arc::new(SanitizerService(sanitizer)))
+            }
+            other => Err(Error::from(Thrown::new(
+                "TypeError",
+                format!(
+                    "The sanitizer \"{id}\" must be of type {HTML_SANITIZER_INTERFACE}, {} given",
+                    other.debug_type()
+                ),
+                0,
+            ))),
+        }
+    }
+}
+
+const HTML_SANITIZER_INTERFACE: &str = "Symfony\\Component\\HtmlSanitizer\\HtmlSanitizerInterface";
+
+/// The sanitizers of a service locator, by name, for the `$sanitizers`
+/// argument of `TextTypeHtmlSanitizerExtension` and of the Twig bridge's
+/// `HtmlSanitizerExtension`; `None` for another value.
+pub fn sanitizers_of(value: &Value) -> Option<Arc<dyn SanitizerContainer>> {
+    symfony_dependency_injection::object::downcast::<
+        symfony_dependency_injection::service_locator::ServiceLocator,
+    >(value)?;
+    Some(Arc::new(SanitizerLocator(value.clone())))
 }
 
 /// A type guesser as a PHP value, of class `class`.
@@ -997,6 +1052,27 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )?;
         Ok(form_type_extension_value(Arc::new(
             FormFlowTypeSessionDataStorageExtension::new(request_stack),
+        )))
+    });
+    add(registry, HTML_SANITIZER_EXTENSION, |arguments| {
+        let sanitizers = required(
+            arguments,
+            (
+                HTML_SANITIZER_EXTENSION,
+                0,
+                "sanitizers",
+                "Psr\\Container\\ContainerInterface",
+            ),
+            sanitizers_of,
+        )?;
+        let default = arguments_value(arguments, 1, "defaultSanitizer")
+            .and_then(|name| name.to_php_string())
+            .map_or_else(
+                || "default".to_owned(),
+                |name| name.to_string_lossy().into_owned(),
+            );
+        Ok(form_type_extension_value(Arc::new(
+            TextTypeHtmlSanitizerExtension::new(sanitizers, &default),
         )))
     });
     add(registry, ENUM_FORM_TYPE_GUESSER, |_| {

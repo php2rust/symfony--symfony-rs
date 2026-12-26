@@ -40,20 +40,20 @@ impl UnknownSizeStream {
 }
 
 impl StreamInterface for UnknownSizeStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         self.inner.to_php_string()
     }
 
-    fn close(&self) {
-        self.inner.close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.inner.close()
     }
 
     fn detach(&self) -> Option<Resource> {
         self.inner.detach()
     }
 
-    fn get_size(&self) -> Option<i64> {
-        self.size
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(self.size)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

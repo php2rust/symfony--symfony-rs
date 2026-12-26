@@ -9,8 +9,8 @@
 //! dump of an object of the traced command's class (no properties),
 //! `input` the dump of the input's string, `output` the dump of its
 //! verbosity, `helper_set` the dumps of the helpers' names by name.
-//! Signals are not ported (`signalable` and `handled_signals` are empty),
-//! nor `getCommand()` (it reads the class's file and line by reflection).
+//! `getCommand()` gives the executor (`Class::execute`) with no file and
+//! line: PHP reads them by reflection.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -21,18 +21,22 @@
 use std::any::Any;
 
 use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_console::output::output::{
     VERBOSITY_DEBUG, VERBOSITY_QUIET, VERBOSITY_SILENT, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
+use symfony_console::signal_registry::signal_map::SignalMap;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_var_dumper::Data;
 
 use super::cli_request;
 use crate::data_collector::{DataCollector, DataCollectorInterface};
 use crate::exception::Throwable;
 use crate::profiler::ProfiledCollector;
+use crate::profiler::collector::optional_string;
+use crate::template_getters;
 
 /// `CommandDataCollector::class`.
 pub const CLASS: &str = "Symfony\\Component\\Console\\DataCollector\\CommandDataCollector";
@@ -134,32 +138,93 @@ impl CommandDataCollector {
         self.array("helper_set")
     }
 
-    /// `getSignalable()`: no signals (module documentation).
-    #[expect(
-        clippy::unused_self,
-        reason = "signals are not ported: no run records one"
-    )]
+    /// `getSignalable()`: the subscribed signals, as `SIGINT (2)`.
     pub fn get_signalable(&self) -> Vec<String> {
-        Vec::new()
+        self.array("signalable")
+            .values()
+            .map(|signal| signal_label(php_value::ops::to_int(signal)))
+            .collect()
     }
 
-    /// `getInterruptedBySignal()`: no signals (module documentation).
-    #[expect(
-        clippy::unused_self,
-        reason = "signals are not ported: no run records one"
-    )]
+    /// `getHandledSignals()`: how many times each signal was handled, with
+    /// the duration and the memory, by `SIGINT (2)`.
+    pub fn get_handled_signals(&self) -> PhpArray {
+        self.array("handled_signals")
+            .iter()
+            .map(|(signal, handled)| {
+                let signal = match signal {
+                    Key::Int(signal) => *signal,
+                    Key::Str(_) => 0,
+                };
+                (Key::from(signal_label(signal).as_str()), handled.clone())
+            })
+            .collect()
+    }
+
+    /// `getInterruptedBySignal()`.
     pub fn get_interrupted_by_signal(&self) -> Option<String> {
-        None
+        self.data("interrupted_by_signal")
+            .filter(|signal| !signal.is_null())
+            .map(|signal| signal_label(php_value::ops::to_int(signal)))
+    }
+
+    /// `getCommand()`: `executor` (or `class`, for a command without an
+    /// `execute()` of its own), `file` and `line`.
+    pub fn get_command(&self) -> PhpArray {
+        if let Some(Value::Array(command)) = self.data("command") {
+            return command.clone();
+        }
+        let class = self
+            .data("command")
+            .and_then(Data::from_value)
+            .and_then(Data::get_type)
+            .unwrap_or_default();
+        php_array!["executor" => format!("{class}::execute"), "file" => "", "line" => 0]
+    }
+
+    /// `getInput()`.
+    pub fn get_input(&self) -> Value {
+        self.data("input").cloned().unwrap_or_default()
+    }
+
+    /// `getOutput()`.
+    pub fn get_output(&self) -> Value {
+        self.data("output").cloned().unwrap_or_default()
+    }
+
+    /// The cloned `inputs` of the command; those the application defines go
+    /// to `application_inputs`, with `prefix` before their name.
+    fn command_inputs(
+        &mut self,
+        inputs: Option<&PhpArray>,
+        is_defined: impl Fn(&str) -> bool,
+        prefix: &str,
+        application_inputs: &mut PhpArray,
+    ) -> PhpArray {
+        let mut own = PhpArray::new();
+        for (name, value) in inputs.iter().flat_map(|inputs| inputs.iter()) {
+            let text = String::from_utf8_lossy(&name.bytes()).into_owned();
+            let cloned = self.base.clone_var(value).to_value();
+            if !is_defined(&text) {
+                own.insert(name.clone(), cloned);
+            } else if prefix.is_empty() {
+                application_inputs.insert(name.clone(), cloned);
+            } else {
+                application_inputs.insert(Key::from(format!("{prefix}{text}").as_str()), cloned);
+            }
+        }
+        own
     }
 
     fn collect_cli(&mut self, cli: &cli_request::CliRequest) {
         let command = &cli.command;
         let traced = command.command().clone();
-        let (class, enabled, application) = {
+        let (class, enabled, signalable, application) = {
             let traced = traced.lock();
             (
                 traced.class().to_owned(),
                 traced.is_enabled(),
+                traced.get_subscribed_signals().unwrap_or_default(),
                 traced.get_application().cloned(),
             )
         };
@@ -202,7 +267,10 @@ impl CommandDataCollector {
             .map(|(key, value)| (key.clone(), clone(&mut self.base, value)))
             .collect();
         data.insert("interactive_inputs", Value::Array(interactive_inputs));
-        data.insert("signalable", Value::Array(PhpArray::new()));
+        data.insert(
+            "signalable",
+            Value::Array(PhpArray::list(signalable.into_iter().map(Value::Int))),
+        );
         data.insert(
             "handled_signals",
             Value::Array(trace.handled_signals.clone()),
@@ -219,32 +287,22 @@ impl CommandDataCollector {
         data.insert("helper_set", Value::Array(helpers));
 
         let mut application_inputs = PhpArray::new();
-        let mut arguments = PhpArray::new();
-        let mut options = PhpArray::new();
-        for (name, value) in trace.arguments.iter().flat_map(PhpArray::iter) {
-            let text = String::from_utf8_lossy(&name.bytes()).into_owned();
-            let cloned = clone(&mut self.base, value);
-            if base_definition
-                .as_ref()
-                .is_some_and(|d| d.has_argument(&text))
-            {
-                application_inputs.insert(name.clone(), cloned);
-            } else {
-                arguments.insert(name.clone(), cloned);
-            }
-        }
-        for (name, value) in trace.options.iter().flat_map(PhpArray::iter) {
-            let text = String::from_utf8_lossy(&name.bytes()).into_owned();
-            let cloned = clone(&mut self.base, value);
-            if base_definition
-                .as_ref()
-                .is_some_and(|d| d.has_option(&text))
-            {
-                application_inputs.insert(Key::from(format!("--{text}").as_str()), cloned);
-            } else {
-                options.insert(name.clone(), cloned);
-            }
-        }
+        let arguments = self.command_inputs(
+            trace.arguments.as_ref(),
+            |name| {
+                base_definition
+                    .as_ref()
+                    .is_some_and(|d| d.has_argument(name))
+            },
+            "",
+            &mut application_inputs,
+        );
+        let options = self.command_inputs(
+            trace.options.as_ref(),
+            |name| base_definition.as_ref().is_some_and(|d| d.has_option(name)),
+            "--",
+            &mut application_inputs,
+        );
         if !application_inputs.is_empty() {
             data.insert("application_inputs", Value::Array(application_inputs));
         }
@@ -287,6 +345,31 @@ impl ProfiledCollector for CommandDataCollector {
         CLASS
     }
 
+    template_getters! { self, _arguments;
+        "getCommand" => Value::Array(self.get_command()),
+        "getInterruptedBySignal" => optional_string(self.get_interrupted_by_signal()),
+        "getDuration" => Value::from(self.get_duration().as_str()),
+        "getMaxMemoryUsage" => Value::from(self.get_max_memory_usage().as_str()),
+        "getVerbosityLevel" => Value::from(self.get_verbosity_level().as_str()),
+        "getInteractive" => Value::Bool(self.get_interactive()),
+        "getValidateInput" => Value::Bool(self.get_validate_input()),
+        "getEnabled" => Value::Bool(self.get_enabled()),
+        "getVisible" => Value::Bool(self.get_visible()),
+        "getInput" => self.get_input(),
+        "getOutput" => self.get_output(),
+        "getArguments" => Value::Array(self.get_arguments()),
+        "getOptions" => Value::Array(self.get_options()),
+        "getApplicationInputs" => Value::Array(self.get_application_inputs()),
+        "getInteractiveInputs" => Value::Array(self.get_interactive_inputs()),
+        "getSignalable" => Value::Array(PhpArray::list(
+            self.get_signalable()
+                .iter()
+                .map(|signal| Value::from(signal.as_str())),
+        )),
+        "getHandledSignals" => Value::Array(self.get_handled_signals()),
+        "getHelperSet" => Value::Array(self.get_helper_set()),
+    }
+
     fn serialize(&self) -> PhpArray {
         self.base.serialize()
     }
@@ -302,6 +385,14 @@ impl ProfiledCollector for CommandDataCollector {
     fn as_any_mut(&mut self) -> &mut dyn Any {
         self
     }
+}
+
+/// `sprintf('%s (%d)', SignalMap::getSignalName($signal), $signal)`.
+fn signal_label(signal: i64) -> String {
+    format!(
+        "{} ({signal})",
+        SignalMap::get_signal_name(signal).unwrap_or_default()
+    )
 }
 
 /// The verbosity level's name, as PHP's `match` in `collect()` gives it.

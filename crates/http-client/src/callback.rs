@@ -81,7 +81,7 @@ pub fn call(value: &Value, arguments: &[Value]) -> Result<Value> {
             return callback.call(arguments);
         }
         if let Some(closure) = object.downcast_ref::<Closure>() {
-            return Ok(closure.call(arguments));
+            return closure.call(arguments).map_err(Exception::from);
         }
     }
     Err(Exception::other(

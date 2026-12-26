@@ -19,6 +19,7 @@ use hmac::{Hmac, KeyInit, Mac};
 use php_value::array::Key;
 use php_value::error_handler::{self, ErrorLevel};
 use php_value::serialize::serialize;
+use php_value::value::Object;
 use php_value::{PhpArray, PhpString, Thrown, Value, ops};
 use subtle::ConstantTimeEq;
 
@@ -42,7 +43,8 @@ const SIGN_ALGO: &str = "Sign-Algo";
 /// `SigningSerializer` (final).
 pub struct SigningSerializer {
     inner: Arc<dyn SerializerInterface>,
-    signing_key: PhpString,
+    /// A string, or a `\Stringable` that gives it when it is used.
+    signing_key: Value,
     signed_message_types: Vec<String>,
     algorithm: String,
 }
@@ -90,10 +92,18 @@ impl SigningSerializer {
     ) -> Self {
         Self {
             inner,
-            signing_key: signing_key.into(),
+            signing_key: Value::String(signing_key.into()),
             signed_message_types,
             algorithm: algorithm.unwrap_or("sha256").to_owned(),
         }
+    }
+
+    /// The serializer with a `\Stringable` for `$signingKey` (a
+    /// `LazyString`), which is read at each use only.
+    #[must_use]
+    pub fn with_stringable_key(mut self, signing_key: Object) -> Self {
+        self.signing_key = Value::Object(signing_key);
+        self
     }
 
     fn should_sign(&self, r#type: &str) -> std::result::Result<bool, Thrown> {
@@ -149,13 +159,14 @@ impl SigningSerializer {
     }
 
     fn signing_key(&self, body_only: bool) -> std::result::Result<Vec<u8>, Thrown> {
+        let signing_key = ops::to_string(&self.signing_key)?;
         if body_only {
-            Ok(self.signing_key.as_bytes().to_vec())
+            Ok(signing_key.as_bytes().to_vec())
         } else {
             hash_hmac(
                 &self.algorithm,
                 SIGNATURE_MARKER.as_bytes(),
-                self.signing_key.as_bytes(),
+                signing_key.as_bytes(),
             )
         }
     }

@@ -28,13 +28,16 @@ impl Repository {
 }
 
 impl SmimeCertificateRepositoryInterface for Repository {
-    fn find_certificate_path_for(&self, _email: &str) -> Option<String> {
+    fn find_certificate_path_for(
+        &self,
+        _email: &str,
+    ) -> symfony_mailer::exception::Result<Option<String>> {
         let mut answers = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        if answers.len() > 1 {
+        Ok(if answers.len() > 1 {
             answers.remove(0)
         } else {
             answers[0].clone()
-        }
+        })
     }
 }
 

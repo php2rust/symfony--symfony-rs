@@ -38,6 +38,11 @@ impl StopwatchPeriod {
         }
     }
 
+    /// The period that `unserialize()` makes from its properties.
+    pub const fn restored(start: Number, end: Number, memory: i64) -> Self {
+        Self { start, end, memory }
+    }
+
     pub fn get_start_time(&self) -> Number {
         self.start
     }

@@ -539,6 +539,41 @@ pub fn with_class_registry<T>(classes: &Arc<ClassRegistry>, f: impl FnOnce() -> 
     f()
 }
 
+/// `$_ENV`, `$_SERVER` and `getenv()`, shared: those a kernel reads and
+/// writes.
+pub type SharedGlobals = Arc<std::sync::Mutex<symfony_dotenv::Globals>>;
+
+thread_local! {
+    static CURRENT_GLOBALS: std::cell::RefCell<Vec<SharedGlobals>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// PHP's superglobals for a constructor that reads them: those of the
+/// kernel whose container creates a service on this thread, else a copy of
+/// the process's.
+pub fn current_globals() -> SharedGlobals {
+    CURRENT_GLOBALS
+        .with(|current| current.borrow().last().cloned())
+        .unwrap_or_else(|| {
+            Arc::new(std::sync::Mutex::new(
+                symfony_dotenv::Globals::from_process(true),
+            ))
+        })
+}
+
+/// Runs `f` with `globals` as [`current_globals()`].
+pub fn with_globals<T>(globals: &SharedGlobals, f: impl FnOnce() -> T) -> T {
+    struct Pop;
+    impl Drop for Pop {
+        fn drop(&mut self) {
+            CURRENT_GLOBALS.with(|current| current.borrow_mut().pop());
+        }
+    }
+    CURRENT_GLOBALS.with(|current| current.borrow_mut().push(Arc::clone(globals)));
+    let _pop = Pop;
+    f()
+}
+
 /// The classes and functions a build knows.
 #[derive(Debug, Clone, Default)]
 pub struct ClassRegistry {

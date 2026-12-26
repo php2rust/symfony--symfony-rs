@@ -26,9 +26,11 @@ use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
 use symfony_console::input::input_option::{Shortcut, VALUE_NONE};
 use symfony_console::output::output::{OutputInterface, VERBOSITY_VERBOSE};
 use symfony_console::style::symfony_style::SymfonyStyle;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_filesystem::{Error as FilesystemError, Filesystem, MirrorOptions};
 use symfony_finder::{Finder, fs};
 
+use super::{add_command, argument, text};
 use crate::console::application::kernel_of;
 
 /// `AssetsInstallCommand::class`.
@@ -459,4 +461,15 @@ impl CommandHandler for AssetsInstallCommand {
 
         Ok(exit_code)
     }
+}
+
+/// `new AssetsInstallCommand($filesystem, $projectDir)` for a container's
+/// class registry (a `Filesystem` has no state).
+pub(super) fn register_classes(registry: &mut ClassRegistry) {
+    add_command(registry, CLASS, |arguments| {
+        AssetsInstallCommand::command(
+            Filesystem::new(),
+            &text(&argument(arguments, 1, "projectDir").unwrap_or_default()),
+        )
+    });
 }

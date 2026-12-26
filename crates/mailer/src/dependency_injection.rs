@@ -22,13 +22,23 @@ use symfony_dependency_injection::argument::rewindable_generator::RewindableGene
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
+use symfony_dependency_injection::service_object::call_method;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, callable_of, dispatcher_of};
 use symfony_messenger::dependency_injection::services::{HandlerObject, bus_of};
 use symfony_mime::address::AddressArg;
+use symfony_mime::dependency_injection::mailer_objects::{
+    BODY_RENDERER_INTERFACE, BodyRendererObject, DKIM_SIGNER, DkimSignerObject, HEADERS,
+    HeadersObject, SMimeSignerObject,
+};
 
+use crate::event_listener::dkim_signed_message_listener::DkimSignedMessageListener;
 use crate::event_listener::envelope_listener::EnvelopeListener;
+use crate::event_listener::message_listener::MessageListener;
 use crate::event_listener::message_logger_listener::MessageLoggerListener;
 use crate::event_listener::messenger_transport_listener::MessengerTransportListener;
+use crate::event_listener::smime_certificate_repository_interface::SmimeCertificateRepositoryInterface;
+use crate::event_listener::smime_encrypted_message_listener::SmimeEncryptedMessageListener;
+use crate::event_listener::smime_signed_message_listener::SmimeSignedMessageListener;
 use crate::exception::Error as MailerError;
 use crate::mailer::{Mailer, MailerInterface};
 use crate::messenger::message_handler::MessageHandler;
@@ -64,6 +74,18 @@ const ENVELOPE_LISTENER: &str = "Symfony\\Component\\Mailer\\EventListener\\Enve
 /// `MessengerTransportListener::class`.
 const MESSENGER_TRANSPORT_LISTENER: &str =
     "Symfony\\Component\\Mailer\\EventListener\\MessengerTransportListener";
+/// `DkimSignedMessageListener::class`.
+const DKIM_SIGNED_MESSAGE_LISTENER: &str =
+    "Symfony\\Component\\Mailer\\EventListener\\DkimSignedMessageListener";
+/// `SmimeSignedMessageListener::class`.
+const SMIME_SIGNED_MESSAGE_LISTENER: &str =
+    "Symfony\\Component\\Mailer\\EventListener\\SmimeSignedMessageListener";
+/// `SmimeEncryptedMessageListener::class`.
+const SMIME_ENCRYPTED_MESSAGE_LISTENER: &str =
+    "Symfony\\Component\\Mailer\\EventListener\\SmimeEncryptedMessageListener";
+/// `SmimeCertificateRepositoryInterface::class`.
+const SMIME_CERTIFICATE_REPOSITORY_INTERFACE: &str =
+    "Symfony\\Component\\Mailer\\EventListener\\SmimeCertificateRepositoryInterface";
 /// `Symfony\Contracts\Service\ResetInterface`.
 const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
 
@@ -476,6 +498,139 @@ fn new_envelope_listener(arguments: &PhpArray) -> Result<Value> {
     Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
 }
 
+/// `new MessageListener($headers, $renderer, $headerRules)`.
+fn new_message_listener(arguments: &PhpArray) -> Result<Value> {
+    let method = format!("{}::__construct", MessageListener::CLASS);
+    let headers_value = argument(arguments, 0, "headers");
+    let headers = if headers_value.is_null() {
+        None
+    } else {
+        Some(HeadersObject::of(&headers_value).ok_or_else(|| {
+            type_error(
+                &method,
+                1,
+                "headers",
+                &format!("?{HEADERS}"),
+                &headers_value,
+            )
+        })?)
+    };
+    let renderer_value = argument(arguments, 1, "renderer");
+    let renderer = if renderer_value.is_null() {
+        None
+    } else {
+        Some(BodyRendererObject::of(&renderer_value).ok_or_else(|| {
+            type_error(
+                &method,
+                2,
+                "renderer",
+                &format!("?{BODY_RENDERER_INTERFACE}"),
+                &renderer_value,
+            )
+        })?)
+    };
+    let rules: Vec<(String, i64)> = argument(arguments, 2, "headerRules")
+        .as_array()
+        .map_or_else(
+            || {
+                MessageListener::DEFAULT_RULES
+                    .iter()
+                    .map(|(name, rule)| ((*name).to_owned(), *rule))
+                    .collect()
+            },
+            |rules| {
+                rules
+                    .iter()
+                    .map(|(name, rule)| {
+                        (
+                            String::from_utf8_lossy(&name.bytes()).into_owned(),
+                            php_value::ops::to_int(rule),
+                        )
+                    })
+                    .collect()
+            },
+        );
+    let rules: Vec<(&str, i64)> = rules.iter().map(|(name, rule)| (&**name, *rule)).collect();
+    let listener =
+        MessageListener::new(headers, renderer, &rules).map_err(|e| container_error(&e))?;
+    Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
+}
+
+/// `new DkimSignedMessageListener($signer)`.
+fn new_dkim_signed_message_listener(arguments: &PhpArray) -> Result<Value> {
+    let signer_value = argument(arguments, 0, "signer");
+    let signer = DkimSignerObject::of(&signer_value).ok_or_else(|| {
+        type_error(
+            &format!("{DKIM_SIGNED_MESSAGE_LISTENER}::__construct"),
+            1,
+            "signer",
+            DKIM_SIGNER,
+            &signer_value,
+        )
+    })?;
+    Ok(CallableObject::subscriber(Arc::new(DkimSignedMessageListener::new(signer))).into_value())
+}
+
+/// `new SmimeSignedMessageListener($signer)`.
+fn new_smime_signed_message_listener(arguments: &PhpArray) -> Result<Value> {
+    let signer_value = argument(arguments, 0, "signer");
+    let signer = SMimeSignerObject::of(&signer_value).ok_or_else(|| {
+        type_error(
+            &format!("{SMIME_SIGNED_MESSAGE_LISTENER}::__construct"),
+            1,
+            "signer",
+            symfony_mime::crypto::SMimeSigner::CLASS,
+            &signer_value,
+        )
+    })?;
+    Ok(CallableObject::subscriber(Arc::new(SmimeSignedMessageListener::new(signer))).into_value())
+}
+
+/// The certificate repository a service is: its
+/// `findCertificatePathFor()` method, called by name.
+struct ObjectCertificateRepository(Value);
+
+impl SmimeCertificateRepositoryInterface for ObjectCertificateRepository {
+    fn find_certificate_path_for(&self, email: &str) -> crate::exception::Result<Option<String>> {
+        let path = call_method(
+            &self.0,
+            "findCertificatePathFor",
+            &[Value::from(email.to_owned())],
+        )
+        .map_err(|e| {
+            symfony_mime::Error::foreign(
+                vec![e.class(), "Exception".to_owned(), "Throwable".to_owned()],
+                e.message(),
+            )
+        })?;
+        Ok(if path.is_null() { None } else { text(&path) })
+    }
+}
+
+/// `new SmimeEncryptedMessageListener($smimeRepository, $cipher)`.
+fn new_smime_encrypted_message_listener(arguments: &PhpArray) -> Result<Value> {
+    let repository = argument(arguments, 0, "smimeRepository");
+    if !repository
+        .as_object()
+        .is_some_and(|object| object.instance_of(SMIME_CERTIFICATE_REPOSITORY_INTERFACE))
+    {
+        return Err(type_error(
+            &format!("{SMIME_ENCRYPTED_MESSAGE_LISTENER}::__construct"),
+            1,
+            "smimeRepository",
+            SMIME_CERTIFICATE_REPOSITORY_INTERFACE,
+            &repository,
+        ));
+    }
+    let cipher = argument(arguments, 1, "cipher");
+    let cipher = (!cipher.is_null()).then(|| php_value::ops::to_int(&cipher));
+    let listener = SmimeEncryptedMessageListener::new(
+        Arc::new(ObjectCertificateRepository(repository)),
+        cipher,
+    );
+    Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
+}
+
 /// `new MessageLoggerListener()`: with `reset()` (`kernel.reset`).
 fn new_message_logger_listener() -> Value {
     let listener = Arc::new(MessageLoggerListener::new(None));
@@ -526,6 +681,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     });
     add(registry, MessageHandler::CLASS, new_message_handler);
     add(registry, ENVELOPE_LISTENER, new_envelope_listener);
+    add(registry, MessageListener::CLASS, new_message_listener);
+    add(
+        registry,
+        DKIM_SIGNED_MESSAGE_LISTENER,
+        new_dkim_signed_message_listener,
+    );
+    add(
+        registry,
+        SMIME_SIGNED_MESSAGE_LISTENER,
+        new_smime_signed_message_listener,
+    );
+    add(
+        registry,
+        SMIME_ENCRYPTED_MESSAGE_LISTENER,
+        new_smime_encrypted_message_listener,
+    );
     add(registry, MessageLoggerListener::CLASS, |_| {
         Ok(new_message_logger_listener())
     });

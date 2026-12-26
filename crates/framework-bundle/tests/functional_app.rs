@@ -259,6 +259,14 @@ static JSON_STREAMER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/JsonStreamer.json"))
         .expect("data/functional/JsonStreamer.json")
 });
+/// What PHP gave for `CachePoolsTest::testTagAwareEarlyExpiration` (the
+/// `CachePools` directory; not in [`TEST_CASES`]).
+static CACHE_POOLS_EARLY_EXPIRATION: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "data/functional/CachePoolsEarlyExpiration.json"
+    ))
+    .expect("data/functional/CachePoolsEarlyExpiration.json")
+});
 /// What PHP gave for `CachePoolsTest`'s Redis configs (the `CachePools`
 /// directory; not in [`TEST_CASES`]).
 static CACHE_POOLS_REDIS: LazyLock<Json> = LazyLock::new(|| {
@@ -326,12 +334,20 @@ const TEST_CASES: [&str; 37] = [
 
 /// The recording of a kernel of `test_case` with `root_config`: the
 /// Redis configs of `CachePools` and the native session config have a
-/// recording of their own (`CachePoolsRedis`, `SessionNative`), else
+/// recording of their own (`CachePoolsEarlyExpiration`,
+/// `CachePoolsRedis`, `SessionNative`), else
 /// [`data()`].
 fn recording(test_case: &str, root_config: &str) -> Option<&'static Json> {
     let file_name = root_config.rsplit('/').next().unwrap_or_default();
     if test_case == "CachePools" && CACHE_POOLS_REDIS["kernels"].get(file_name).is_some() {
         return Some(&CACHE_POOLS_REDIS);
+    }
+    if test_case == "CachePools"
+        && CACHE_POOLS_EARLY_EXPIRATION["kernels"]
+            .get(file_name)
+            .is_some()
+    {
+        return Some(&CACHE_POOLS_EARLY_EXPIRATION);
     }
     if test_case == "Session" && SESSION_NATIVE["kernels"].get(file_name).is_some() {
         return Some(&SESSION_NATIVE);
@@ -380,6 +396,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "Notifier" => Some(&NOTIFIER),
         "TransDebug" => Some(&TRANS_DEBUG),
         "Slugger" => Some(&SLUGGER),
+        "CachePoolsEarlyExpiration" => Some(&CACHE_POOLS_EARLY_EXPIRATION),
         "CachePoolsRedis" => Some(&CACHE_POOLS_REDIS),
         "SessionNative" => Some(&SESSION_NATIVE),
         _ => None,
@@ -625,6 +642,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     );
     super::slugger_locale_aware_test::register_services(&mut registry);
     super::functional_cache_attribute_controller::register_services(&mut registry);
+    super::cache_pools_test::register_services(&mut registry);
     super::functional_email_controller::register_services(&mut registry);
     super::functional_notifier::register_services(&mut registry);
     super::functional_routing_condition_bundle::register_services(&mut registry);

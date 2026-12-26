@@ -37,7 +37,7 @@ symfony-console = { package = "php2rs-rustfony-console", path = "../console", fe
 symfony-console-dependency-injection = { path = "../console-dependency-injection" }
 # `redis`: the Redis pools of CachePoolsTest's redis configs (RedisAdapter and
 # its createConnection() factory).
-symfony-cache = { path = "../cache", features = ["data-collector", "dependency-injection", "redis", "session"] }
+symfony-cache = { path = "../cache", features = ["data-collector", "dependency-injection", "messenger", "redis", "session"] }
 symfony-cache-contracts = { path = "../cache-contracts" }
 # YamlReferenceDumper (config:dump-reference).
 symfony-config = { path = "../config", features = ["yaml"] }
@@ -50,8 +50,12 @@ serde_json = "1.0.154"
 symfony-http-foundation = { path = "../http-foundation" }
 # The asset services (assets.php) as PHP objects.
 symfony-asset = { path = "../asset" }
+# The asset mapper services (asset_mapper.php) as PHP objects.
+symfony-asset-mapper = { path = "../asset-mapper", features = ["console", "http-kernel", "web-link"] }
 # The run-time rate limiter services.
 symfony-rate-limiter = { path = "../rate-limiter" }
+# The html_sanitizer services (html_sanitizer.php) as PHP objects.
+symfony-html-sanitizer = { path = "../html-sanitizer" }
 # KernelBrowser.
 symfony-browser-kit = { path = "../browser-kit" }
 # WebTestCase's DomCrawler assertions.
@@ -104,7 +108,7 @@ symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 # ConsoleProfilerListener and the TraceableCommand of `--profile`.
 symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
 # Translation\Translator (src/translation/translator.rs) and TranslatorPass.
-symfony-translation = { path = "../translation", features = ["dependency-injection", "console", "php-ast"] }
+symfony-translation = { path = "../translation", features = ["dependency-injection", "console", "php-ast", "data-collector"] }
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
 # The http-client services (HttpClientPass, the clients and the
 # data_collector.http_client collector) of http_client.php.
@@ -114,7 +118,7 @@ symfony-http-client = { path = "../http-client", features = ["dependency-injecti
 symfony-mailer = { path = "../mailer", features = ["dependency-injection", "data-collector"] }
 # The workflow compiler passes and the classes of a workflow definition
 # (WorkflowValidatorPass builds the definitions).
-symfony-workflow = { path = "../workflow", features = ["dependency-injection"] }
+symfony-workflow = { path = "../workflow", features = ["dependency-injection", "data-collector"] }
 # The object mapper services (object_mapper.php) and ReverseMappingPass.
 symfony-object-mapper = { path = "../object-mapper", features = ["dependency-injection"] }
 symfony-messenger = { path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
