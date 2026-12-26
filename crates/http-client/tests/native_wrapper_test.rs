@@ -225,6 +225,7 @@ fn native_wrapper_cases() {
                     format!("{:?} != {expected:?}", warning.message),
                 );
             }
+            Err(Failure::Thrown(thrown)) => check("open", false, format!("{thrown:?}")),
             Err(Failure::Callback(())) => check("open", false, "callback error".to_owned()),
         }
 

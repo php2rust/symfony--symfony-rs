@@ -296,7 +296,9 @@ impl NativeResponse {
                 let mut notify = |event| notification(&self.core, on_progress.as_deref(), event);
                 let handle = http_wrapper::open(&url, &context, &mut notify).map_err(
                     |failure| match failure {
-                        Failure::Warning(warning) => Exception::transport(warning.message),
+                        // The error handler throws with the first warning
+                        Failure::Warning(warning) => Exception::transport(warning.first()),
+                        Failure::Thrown(thrown) => Exception::from(*thrown),
                         Failure::Callback(e) => e,
                     },
                 )?;

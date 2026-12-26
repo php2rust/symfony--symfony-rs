@@ -54,6 +54,7 @@ mod test_logger;
 mod test_proxy_server;
 mod test_redirect_server;
 mod throttling_http_client_test;
+mod tls_trust_test;
 mod traceable_http_client_test;
 mod transport_response_trait_test;
 mod unknown_size_stream;

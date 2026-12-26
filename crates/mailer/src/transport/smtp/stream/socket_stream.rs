@@ -2,13 +2,10 @@
 //! a TCP connection, with TLS from the start (`ssl://`) or after STARTTLS.
 //!
 //! PHP opens it with `stream_socket_client()` and a stream context; here
-//! it is a `TcpStream` (bound to the source IP with `socket2`) and TLS
-//! on rustls ([`super::tls`]). Of the context's `ssl` options, `verify_peer`, `verify_peer_name`,
-//! `peer_name`, `allow_self_signed`, `cafile`, `capath`, `local_cert`,
-//! `local_pk`, `passphrase`, `ciphers` and `peer_fingerprint` are read;
-//! the others are kept in [`SocketStream::get_stream_options`] only. The
-//! warnings PHP turns into the `TransportException` are written as PHP
-//! writes them (recorded from PHP 8.4.27).
+//! it is a `TcpStream` (bound to the source IP with `socket2`) and the TLS
+//! of compatibility-tools' module `http_stream`, which reads the context's
+//! `ssl` options and gives PHP's warnings; the first one becomes the
+//! `TransportException`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -21,11 +18,12 @@ use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
 use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php_value::stream::{StreamError, stream_context_create};
+use php_value::{PhpArray, Value, error_handler};
+use php2rs_compatibility_tools::http_stream::{TlsStream, enable_crypto};
 use socket2::{Domain, Socket, Type};
 
 use super::abstract_stream::{AbstractStream, Stream, StreamIo, error_text, socket_readable};
-use super::tls::{self, TlsStream};
 use crate::exception::{Error, Result};
 
 /// PHP's `default_socket_timeout` (60 in the default php.ini).
@@ -34,7 +32,7 @@ const DEFAULT_SOCKET_TIMEOUT: f64 = 60.0;
 /// The open connection: plain, or wrapped in TLS.
 enum Connection {
     Plain(TcpStream),
-    Tls(Box<TlsStream>),
+    Tls(Box<TlsStream<TcpStream>>),
 }
 
 impl StreamIo for Connection {
@@ -55,24 +53,57 @@ impl StreamIo for Connection {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         match self {
             Self::Plain(socket) => Read::read(socket, buffer),
-            Self::Tls(tls) => tls.read(buffer),
+            // PHP reads an end when the server closes without TLS's message
+            Self::Tls(tls) => match tls.read(buffer) {
+                Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => Ok(0),
+                result => result,
+            },
         }
     }
 
     fn poll_readable(&mut self) -> bool {
         match self {
             Self::Plain(socket) => socket_readable(socket),
-            Self::Tls(tls) => {
-                tls.conn
-                    .process_new_packets()
-                    .is_ok_and(|state| state.plaintext_bytes_to_read() > 0)
-                    || socket_readable(&tls.sock)
-            }
+            Self::Tls(tls) => tls.is_ready(),
         }
     }
 
     fn into_any(self: Box<Self>) -> Box<dyn Any + Send> {
         self
+    }
+}
+
+/// `stream_socket_enable_crypto()`, or what `stream_socket_client()` does
+/// for `ssl://`: the error is PHP's first warning, with the name of
+/// `function`. `None` is PHP's `false` without a warning, as for a
+/// `ciphers` list that OpenSSL rejects.
+fn encrypt(
+    socket: TcpStream,
+    host: &str,
+    options: &PhpArray,
+    timeout: Option<Duration>,
+    function: &str,
+) -> std::result::Result<Option<Connection>, String> {
+    let host = host.trim_matches(['[', ']']);
+    let (encrypted, warnings) = error_handler::collect(|| {
+        let context = stream_context_create(options)?;
+        enable_crypto(socket, host.as_bytes(), &context, timeout, function)
+    });
+    if let Some(warning) = warnings.first() {
+        return Err(warning.message.to_string_lossy().into_owned());
+    }
+    match encrypted {
+        Ok(Some(tls)) => {
+            // The handshake has left the socket without limits
+            let _ = tls.socket().set_read_timeout(timeout);
+            let _ = tls.socket().set_write_timeout(timeout);
+            Ok(Some(Connection::Tls(Box::new(tls))))
+        }
+        Ok(None) => Ok(None),
+        Err(StreamError::Thrown(thrown)) => Err(thrown.message.to_string_lossy().into_owned()),
+        Err(StreamError::Unsupported(what)) => {
+            Err(format!("{} is not supported by this port.", what.0))
+        }
     }
 }
 
@@ -141,6 +172,13 @@ impl SocketStream {
     /// `getTimeout()`: `default_socket_timeout` when not set.
     pub fn get_timeout(&self) -> f64 {
         self.timeout.unwrap_or(DEFAULT_SOCKET_TIMEOUT)
+    }
+
+    /// The timeout; `None` waits without an end.
+    fn timeout_duration(&self) -> Option<Duration> {
+        Duration::try_from_secs_f64(self.get_timeout())
+            .ok()
+            .filter(|timeout| !timeout.is_zero())
     }
 
     /// `setHost()`: a literal IPv6 address in square brackets.
@@ -246,9 +284,7 @@ impl SocketStream {
                 .map(|b| b.to_string_lossy().into_owned()),
             _ => None,
         };
-        let timeout = Duration::try_from_secs_f64(self.get_timeout())
-            .ok()
-            .filter(|d| !d.is_zero());
+        let timeout = self.timeout_duration();
         let mut last = None;
         for address in addresses {
             match Self::connect_one(address, bind.as_deref(), timeout) {
@@ -302,15 +338,22 @@ impl Stream for SocketStream {
             ))
         };
         let socket = self.connect(&options).map_err(fail)?;
-        let timeout = Duration::try_from_secs_f64(self.get_timeout())
-            .ok()
-            .filter(|d| !d.is_zero());
+        let timeout = self.timeout_duration();
         let _ = socket.set_read_timeout(timeout);
         let _ = socket.set_write_timeout(timeout);
         let connection = if self.tls {
-            Connection::Tls(Box::new(
-                tls::handshake(socket, &self.host, &options).map_err(fail)?,
-            ))
+            encrypt(
+                socket,
+                &self.host,
+                &options,
+                timeout,
+                "stream_socket_client",
+            )
+            .and_then(|tls| {
+                let failed = || "stream_socket_client(): Failed to enable crypto".to_owned();
+                tls.ok_or_else(failed)
+            })
+            .map_err(fail)?
         } else {
             Connection::Plain(socket)
         };
@@ -360,10 +403,14 @@ impl Stream for SocketStream {
             }
         };
         let options = self.context_options();
-        let tls = tls::handshake(socket, &self.host, &options)
-            .map_err(|m| fail(format!("stream_socket_enable_crypto(): {m}")))?;
-        self.base.set_io(Box::new(Connection::Tls(Box::new(tls))));
-        Ok(true)
+        let timeout = self.timeout_duration();
+        let function = "stream_socket_enable_crypto";
+        let connection = encrypt(socket, &self.host, &options, timeout, function).map_err(fail)?;
+        let is_encrypted = connection.is_some();
+        if let Some(connection) = connection {
+            self.base.set_io(Box::new(connection));
+        }
+        Ok(is_encrypted)
     }
 
     fn terminate(&mut self) -> Result<()> {

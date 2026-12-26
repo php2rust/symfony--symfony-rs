@@ -571,7 +571,7 @@ version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "08807e080ed7f9d5433fa9b275196cfc35414f66a0c79d864dc51a0d825231a3"
 dependencies = [
- "bit-vec",
+ "bit-vec 0.8.0",
 ]
 
 [[package]]
@@ -579,6 +579,15 @@ name = "bit-vec"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
+
+[[package]]
+name = "bit-vec"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "bitflags"
@@ -5411,6 +5420,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "rcgen"
+version = "0.14.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "583c44c2a24fa99b42f798a62fb22a13ec819d1d381d58a424453ebfda8e724e"
+dependencies = [
+ "pem",
+ "ring",
+ "rustls-pki-types",
+ "time",
+ "x509-parser",
+ "yasna",
+]
+
+[[package]]
 name = "redis"
 version = "1.8.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7162,6 +7185,7 @@ dependencies = [
  "nyholm-psr7",
  "php-http-httplug",
  "php-http-promise",
+ "php2rs-compatibility-tools",
  "php2rs-php-fig-log",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-stopwatch",
@@ -7173,9 +7197,9 @@ dependencies = [
  "psr-http-client",
  "psr-http-factory",
  "psr-http-message",
+ "rcgen",
  "rstest",
  "rustls",
- "rustls-native-certs",
  "serde_json",
  "sha1 0.11.0",
  "sha2 0.11.3",
@@ -7385,10 +7409,12 @@ dependencies = [
 name = "symfony-ldap"
 version = "0.1.0"
 dependencies = [
+ "php2rs-compatibility-tools",
  "php2rust-regex",
  "php2rust-value",
+ "rcgen",
  "rustls",
- "rustls-native-certs",
+ "serde_json",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -7542,18 +7568,17 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
  "md-5",
+ "php2rs-compatibility-tools",
  "php2rs-php-fig-log",
  "php2rs-rustfony-console",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-regex",
  "php2rust-twig",
  "php2rust-value",
- "pkcs8",
+ "rcgen",
  "rstest",
  "rustls",
- "rustls-native-certs",
- "sha1 0.11.0",
- "sha2 0.11.3",
+ "serde_json",
  "socket2",
  "symfony-dependency-injection",
  "symfony-error-handler",
@@ -10397,6 +10422,16 @@ name = "yansi"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"
+
+[[package]]
+name = "yasna"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b5f6765e852b9b4dc8e2a76843e4d64d1cea8e79bcde0b6901aea8e7c7f08282"
+dependencies = [
+ "bit-vec 0.9.1",
+ "time",
+]
 
 [[package]]
 name = "yoke"

@@ -47,8 +47,10 @@ psr-http-client = { workspace = true }
 psr-http-factory = { workspace = true }
 # idn_to_ascii() with UTS #46 (PLAN.md stack row "HttpClient").
 idna = "1.1.0"
-# NativeHttpClient's https:// and fingerprints (PLAN.md stack row "Wire and TLS for HttpClient").
-md-5 = "0.11.0"
+# NativeHttpClient's https://: TLS with PHP's `ssl` context options
+# (compatibility-tools' module `http_stream`; PLAN.md stack row "Wire and
+# TLS for HttpClient").
+php2rs-compatibility-tools = { workspace = true, features = ["http-stream"] }
 # strtotime() of HarFileResponseFactory.
 php-date = { workspace = true }
 php-pcre = { workspace = true }
@@ -58,11 +60,9 @@ psr-cache = { workspace = true }
 psr-http-message = { workspace = true }
 # RetryableHttpClient's logger.
 psr-log = { workspace = true }
-rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
-rustls-native-certs = "0.8.5"
 # The `bindto` socket option: bind before connect (PLAN.md stack row "Wire and TLS for HttpClient").
 socket2 = "0.6.5"
-sha1 = "0.11.0"
+# CachingHttpClient's hash of a cache key (SHA-256).
 sha2 = "0.11.2"
 # Decoding gzip answers (PLAN.md stack row "gzip and deflate for HttpClient").
 flate2 = "1.1.11"
@@ -84,6 +84,9 @@ symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-du
 
 [dev-dependencies]
 xxhash-rust = { version = "0.8", features = ["xxh3"] }
+# HttpClientTraitTest's fingerprints (hash() with md5 and sha1).
+md-5 = "0.11.0"
+sha1 = "0.11.0"
 php-value = { workspace = true, features = ["vectors"] }
 # CachingHttpClientTest's TagAwareAdapter over an ArrayAdapter.
 symfony-cache = { path = "../cache" }
@@ -91,6 +94,10 @@ symfony-http-client = { path = ".", features = ["dependency-injection", "data-co
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-http-kernel = { path = "../http-kernel" }
 rstest = "0.26.1"
+# The TLS servers of the tests (test_redirect_server, tls_trust_test) and
+# the certificates of tls_trust_test.
+rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 symfony-http-client-contracts = { path = "../http-client-contracts", features = ["test-server"] }
 

@@ -36,8 +36,12 @@ fn testSocketErrorBeforeConnectError() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = i64::from(listener.local_addr().unwrap().port());
     let mut ssl = PhpArray::new();
-    // not a CA file :)
-    ssl.insert("cafile", Value::string(file!()));
+    // not a CA file :) (`__FILE__` is absolute in PHP)
+    let file = format!(
+        "{}/tests/smtp/stream/socket_stream_test.rs",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    ssl.insert("cafile", Value::string(file.as_str()));
     let mut options = PhpArray::new();
     options.insert("ssl", Value::Array(ssl));
     let mut s = SocketStream::new().with_host("127.0.0.1").with_port(port);
@@ -52,4 +56,35 @@ fn testSocketErrorBeforeConnectError() {
         "{}",
         error.message()
     );
+}
+
+/// Not upstream's: for a list that OpenSSL rejects, PHP 8.4.27's
+/// `stream_socket_enable_crypto()` is false without a warning, and
+/// `stream_socket_client()` warns.
+#[test]
+fn a_rejected_list_of_ciphers_gives_no_connection() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = i64::from(listener.local_addr().unwrap().port());
+    let mut ssl = PhpArray::new();
+    ssl.insert("ciphers", Value::string("NONSENSE"));
+    let mut options = PhpArray::new();
+    options.insert("ssl", Value::Array(ssl));
+
+    let mut s = SocketStream::new().with_host("127.0.0.1").with_port(port);
+    s.set_stream_options(options.clone());
+    let error = s.initialize().unwrap_err();
+    assert_eq!(
+        format!(
+            "Connection could not be established with host \"ssl://127.0.0.1:{port}\": stream_socket_client(): Failed to enable crypto"
+        ),
+        error.message()
+    );
+
+    let mut s = SocketStream::new()
+        .with_host("127.0.0.1")
+        .with_port(port)
+        .without_tls();
+    s.set_stream_options(options);
+    s.initialize().unwrap();
+    assert!(!s.start_tls().unwrap());
 }
