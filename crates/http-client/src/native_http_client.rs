@@ -9,8 +9,8 @@
 //! info array, which they lock for each update. The wrapper itself is
 //! [`http_wrapper`].
 //!
-//! Not supported, as the wrapper has no use for them: the `ssl` options
-//! `passphrase` and `ciphers`. PHP's logger is not ported.
+//! Not supported: the `ssl` options `passphrase` and `ciphers`, which the
+//! wrapper does not get. PHP's logger is not ported.
 //!
 //! Upstream: symfony/http-client NativeHttpClient.php
 
@@ -310,6 +310,7 @@ impl NativeHttpClient {
                 local_cert: string_option(&options, "local_cert").map(PathBuf::from),
                 local_pk: string_option(&options, "local_pk").map(PathBuf::from),
                 peer_name: None,
+                allow_self_signed: !peer_fingerprint.is_empty(),
                 peer_fingerprint: peer_fingerprint
                     .iter()
                     .map(|(k, v)| {

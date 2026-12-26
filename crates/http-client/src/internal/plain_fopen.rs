@@ -8,8 +8,9 @@
 //! `oracle/recorders/http_client_plain_fopen.php`); no PHP source code is
 //! used (PLAN.md decision 8). The request goes through this crate's
 //! wrapper ([`super::http_wrapper`]) with PHP's defaults (HTTP/1.1,
-//! `GET`, `Connection: close`, `default_socket_timeout` 60 s). What the
-//! recordings show, and this stream does:
+//! `GET`, `Connection: close`, `default_socket_timeout` 60 s, and for
+//! `https://` the checks of the certificate and of its name, with the
+//! system's authorities). What the recordings show, and this stream does:
 //!
 //! - A `3xx` answer with a `Location` is followed (up to 20 times); its
 //!   head lines stay in `wrapper_data` before the next answer's.
@@ -59,7 +60,7 @@ use php_value::stream::{self, CustomStream, Resource};
 use php_value::{PhpArray, Thrown, Value};
 
 use super::dechunker::Dechunker;
-use super::http_wrapper::{self, Failure, HttpContext, HttpStream, Notification};
+use super::http_wrapper::{self, Failure, HttpContext, HttpStream, Notification, SslOptions};
 
 /// PHP's `default_socket_timeout`.
 const TIMEOUT: f64 = 60.0;
@@ -94,6 +95,12 @@ pub fn open(url: &[u8], mode: &[u8]) -> Result<Option<Resource>, Unsupported> {
         protocol_version: "1.1".to_owned(),
         method: "GET".to_owned(),
         timeout: TIMEOUT,
+        // PHP's defaults: the certificate and its name are checked.
+        ssl: SslOptions {
+            verify_peer: true,
+            verify_peer_name: true,
+            ..SslOptions::default()
+        },
         ..HttpContext::default()
     };
 
@@ -104,8 +111,18 @@ pub fn open(url: &[u8], mode: &[u8]) -> Result<Option<Resource>, Unsupported> {
         let stream = match http_wrapper::open(&target, &context, &mut notify) {
             Ok(stream) => stream,
             Err(Failure::Warning(e)) => {
+                for warning in e.earlier {
+                    stream::warn_custom(warning);
+                }
                 stream::warn_custom(e.message);
                 return Ok(None);
+            }
+            Err(Failure::Thrown(thrown)) => {
+                return Err(unsupported(&format!(
+                    "{}: {}",
+                    thrown.class,
+                    thrown.message.to_string_lossy()
+                )));
             }
             Err(Failure::Callback(())) => return Ok(None),
         };

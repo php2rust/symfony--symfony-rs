@@ -30,12 +30,35 @@
 //!   bytes read so far and the `Content-Length` (0 when there is none),
 //!   once when the head is read and after each read.
 //!
-//! HTTPS is TLS 1.2 or 1.3 through rustls (PHP's OpenSSL also offers older
-//! versions; `crypto_method` only chooses between these two). The trusted
-//! roots are `cafile` and `capath` when given, else the system's store, as
-//! OpenSSL's default paths are. `ciphers` and `passphrase` are not
-//! supported (an encrypted `local_pk` fails), and
-//! `capture_peer_cert_chain` keeps the certificates as DER bytes.
+//! HTTPS is TLS 1.2 or 1.3 (PHP's OpenSSL also offers older versions;
+//! `crypto_method` only chooses between these two). The handshake and the
+//! checks of the other side are compatibility-tools' `enable_crypto()`
+//! (module `http_stream`), which decides as PHP's recorded answers do for
+//! the `ssl` options `verify_peer`, `verify_peer_name`, `peer_name`,
+//! `cafile`, `capath`, `local_cert`, `local_pk`, `peer_fingerprint`,
+//! `allow_self_signed`, `crypto_method` and `capture_peer_cert_chain`
+//! (kept here as DER bytes). So an authority counts only while it is
+//! valid, is one and may sign, `capath` takes the files with OpenSSL's
+//! hashed names, and the name is checked also without `verify_peer`.
+//! Without `cafile` and `capath` the system's store counts. `ciphers` and
+//! `passphrase` are not supported (an encrypted `local_pk` fails).
+//!
+//! The connection to an `ssl://` proxy is encrypted with the same options:
+//! the proxy's certificate has to be trusted and be for the proxy's host
+//! (or for `peer_name`).
+//!
+//! A connection that TLS refuses fails with PHP's warnings in PHP's order
+//! (`tests/tls_trust_test.rs`): the one of TLS (`fopen(): SSL operation
+//! failed with code 1. ...` for the certificate, `fopen(): Peer
+//! certificate ...` for its name), `fopen(): Failed to enable crypto`,
+//! then `fopen(<url>): Failed to open stream: operation failed`. After a
+//! proxy's tunnel the last two are one: `fopen(<url>): Failed to open
+//! stream: Cannot connect to HTTPS server through proxy`.
+//!
+//! Not copied: in a proxy's tunnel PHP offers TLS 1.0 to 1.2 whatever
+//! `crypto_method` says, and this wrapper offers what `crypto_method`
+//! says. An `https://` URL through an `ssl://` proxy fails as in PHP, but
+//! with this wrapper's own text.
 //!
 //! Upstream: none
 
@@ -43,17 +66,12 @@ use std::fmt::Write as _;
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use rustls::client::WebPkiServerVerifier;
-use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
-use rustls::pki_types::pem::PemObject;
-use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime};
-use rustls::{
-    ClientConfig, ClientConnection, DigitallySignedStruct, RootCertStore, SignatureScheme,
-    StreamOwned,
-};
+use php_value::array::Key;
+use php_value::stream::{Resource, StreamError, stream_context_create, stream_context_get_options};
+use php_value::{PhpArray, Thrown, Value, error_handler};
+use php2rs_compatibility_tools::http_stream::{OpenSslCertificate, TlsStream, enable_crypto};
 
 /// PHP's `STREAM_NOTIFY_*` events that `NativeHttpClient` listens to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,9 +105,12 @@ pub struct SslOptions {
     pub local_pk: Option<PathBuf>,
     /// `peer_name`: the name to check, and sent as SNI.
     pub peer_name: Option<String>,
-    /// `peer_fingerprint`: algorithm (`md5`, `sha1`, `sha256`) and the
-    /// expected lower-case hex digest of the leaf certificate.
+    /// `peer_fingerprint`: a digest algorithm (as `md5`, `sha1`, `sha256`)
+    /// and the expected hex digest of the leaf certificate.
     pub peer_fingerprint: Vec<(String, String)>,
+    /// `allow_self_signed`: a certificate that is its own issuer needs no
+    /// authority.
+    pub allow_self_signed: bool,
     /// `crypto_method`: PHP's `STREAM_CRYPTO_METHOD_*` bits.
     pub crypto_method: i64,
     /// `capture_peer_cert_chain`.
@@ -119,24 +140,44 @@ pub struct HttpContext {
     pub bindto: Option<String>,
 }
 
-/// A failed `fopen()`: PHP's warning, and the notice it may have raised.
+/// A failed `fopen()`: PHP's warnings.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpenError {
-    /// The warning's text.
+    /// The last warning, which says that the stream did not open:
+    /// `fopen(<url>): Failed to open stream: <reason>`.
     pub message: String,
+    /// The warnings before it, in PHP's order: those of TLS.
+    pub earlier: Vec<String>,
+}
+
+impl OpenError {
+    /// `fopen(<url>): Failed to open stream: <reason>`, after the warnings
+    /// `earlier`.
+    fn new(url: &str, reason: &str, earlier: Vec<String>) -> Self {
+        Self {
+            message: format!("fopen({url}): Failed to open stream: {reason}"),
+            earlier,
+        }
+    }
+
+    /// The first warning: all that an error handler sees when it throws,
+    /// as the one of `NativeResponse` does.
+    pub fn first(&self) -> &str {
+        self.earlier.first().unwrap_or(&self.message)
+    }
 }
 
 /// The connection.
 enum Conn {
     Plain(TcpStream),
-    Tls(Box<StreamOwned<ClientConnection, TcpStream>>),
+    Tls(Box<TlsStream<TcpStream>>),
 }
 
 impl Conn {
     fn tcp(&self) -> &TcpStream {
         match self {
             Self::Plain(s) => s,
-            Self::Tls(s) => s.get_ref(),
+            Self::Tls(s) => s.socket(),
         }
     }
 }
@@ -145,7 +186,12 @@ impl Read for Conn {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         match self {
             Self::Plain(s) => s.read(buf),
-            Self::Tls(s) => s.read(buf),
+            // PHP reads an end when the server closes without TLS's
+            // closing message.
+            Self::Tls(s) => match s.read(buf) {
+                Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => Ok(0),
+                result => result,
+            },
         }
     }
 }
@@ -174,6 +220,9 @@ pub struct HttpStream {
     pub wrapper_data: Vec<Vec<u8>>,
     /// Body bytes read with the head.
     pending: Vec<u8>,
+    /// A body byte that [`closed()`](Self::closed) took from a TLS
+    /// connection to see that it has not ended: the next read's first.
+    peeked: Option<u8>,
     eof: bool,
     dl_now: i64,
     dl_size: i64,
@@ -197,8 +246,11 @@ pub type Notify<'a, E> = &'a mut dyn FnMut(Notification) -> Result<(), E>;
 /// Why opening failed.
 #[derive(Debug)]
 pub enum Failure<E> {
-    /// PHP's warning.
+    /// PHP's warnings.
     Warning(OpenError),
+    /// What PHP throws for an `ssl` option: a `ValueError` for an empty
+    /// `cafile`.
+    Thrown(Box<Thrown>),
     /// The notification callback's error.
     Callback(E),
 }
@@ -360,11 +412,7 @@ pub fn open<E>(
     context: &HttpContext,
     notify: Notify<'_, E>,
 ) -> Result<HttpStream, Failure<E>> {
-    let fail = |reason: &str| {
-        Failure::Warning(OpenError {
-            message: format!("fopen({url}): Failed to open stream: {reason}"),
-        })
-    };
+    let fail = |reason: &str| Failure::Warning(OpenError::new(url, reason, Vec::new()));
     let Some(target) = parse_target(url) else {
         return Err(fail("operation failed"));
     };
@@ -396,7 +444,12 @@ pub fn open<E>(
     }
 
     let mut conn = match &proxy {
-        Some((true, host, _)) => tls(tcp, host, &context.ssl, false).map_err(|r| fail(&r))?.0,
+        // An `ssl://` proxy shows a certificate too, for its own host.
+        Some((true, host, _)) => {
+            encrypt(tcp, host, &context.ssl, timeout)
+                .map_err(|refused| refused.failure(url, false))?
+                .0
+        }
         _ => Conn::Plain(tcp),
     };
     notify(Notification::Connect).map_err(Failure::Callback)?;
@@ -409,12 +462,8 @@ pub fn open<E>(
             Conn::Plain(tcp) => tcp,
             Conn::Tls(_) => return Err(fail("TLS through an HTTPS proxy is not supported")),
         };
-        let name = context
-            .ssl
-            .peer_name
-            .clone()
-            .unwrap_or_else(|| target.host.clone());
-        let (tls_conn, peer) = tls(tcp, &name, &context.ssl, true).map_err(|r| fail(&r))?;
+        let (tls_conn, peer) = encrypt(tcp, &target.host, &context.ssl, timeout)
+            .map_err(|refused| refused.failure(url, proxy.is_some()))?;
         conn = tls_conn;
         peer
     } else {
@@ -444,6 +493,7 @@ pub fn open<E>(
         conn,
         wrapper_data,
         pending,
+        peeked: None,
         eof,
         dl_now: 0,
         dl_size,
@@ -672,21 +722,34 @@ impl HttpStream {
         } else if !self.eof {
             drop(self.conn.tcp().set_nonblocking(true));
             let mut buffer = vec![0; length.max(1)];
-            match self.conn.read(&mut buffer) {
-                Ok(0) => self.eof = true,
+            // The byte that `closed()` took comes first.
+            let taken = usize::from(self.peeked.is_some());
+            if let Some(byte) = self.peeked.take() {
+                buffer[0] = byte;
+            }
+            match self.conn.read(&mut buffer[taken..]) {
                 Ok(n) => {
-                    buffer.truncate(n);
-                    data = buffer;
+                    // Nothing is the end, unless `closed()` took a byte:
+                    // then the next read finds the end.
+                    self.eof = taken + n == 0;
+                    buffer.truncate(taken + n);
                 }
                 Err(e)
                     if matches!(
                         e.kind(),
                         io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
-                    ) => {}
+                    ) =>
+                {
+                    buffer.truncate(taken);
+                }
                 // A reset or a TLS error ends the stream, as PHP's read
                 // returns nothing more.
-                Err(_) => self.eof = true,
+                Err(_) => {
+                    self.eof = true;
+                    buffer.truncate(taken);
+                }
             }
+            data = buffer;
         }
         if !data.is_empty() {
             self.dl_now += i64::try_from(data.len()).unwrap_or(i64::MAX);
@@ -717,23 +780,21 @@ impl HttpStream {
     /// Whether a read would find something (data or the end): PHP's
     /// `stream_select()` on this stream.
     pub fn ready(&mut self) -> bool {
-        if !self.pending.is_empty() || self.eof {
+        if !self.pending.is_empty() || self.peeked.is_some() || self.eof {
             return true;
         }
-        if let Conn::Tls(tls) = &mut self.conn
-            && tls
-                .conn
-                .process_new_packets()
-                .is_ok_and(|state| state.plaintext_bytes_to_read() > 0)
-        {
-            return true;
-        }
-        let tcp = self.conn.tcp();
-        drop(tcp.set_nonblocking(true));
-        let mut byte = [0];
-        match tcp.peek(&mut byte) {
-            Ok(_) => true,
-            Err(e) => e.kind() != io::ErrorKind::WouldBlock,
+        match &mut self.conn {
+            Conn::Plain(tcp) => {
+                drop(tcp.set_nonblocking(true));
+                let mut byte = [0];
+                match tcp.peek(&mut byte) {
+                    Ok(_) => true,
+                    Err(e) => e.kind() != io::ErrorKind::WouldBlock,
+                }
+            }
+            // Decoded bytes, the end or an error: bytes that are not a
+            // whole record yet are nothing to read.
+            Conn::Tls(tls) => tls.is_ready(),
         }
     }
 
@@ -741,23 +802,38 @@ impl HttpStream {
     /// read, found without waiting: what PHP's `feof($h)` finds when the
     /// close came after the last read.
     pub fn closed(&mut self) -> bool {
-        if self.eof || !self.pending.is_empty() {
+        if self.eof || !self.pending.is_empty() || self.peeked.is_some() {
             return self.eof();
         }
-        if let Conn::Tls(tls) = &mut self.conn
-            && tls
-                .conn
-                .process_new_packets()
-                .is_ok_and(|state| state.plaintext_bytes_to_read() > 0)
-        {
-            return false;
+        match &mut self.conn {
+            Conn::Plain(tcp) => {
+                drop(tcp.set_nonblocking(true));
+                // No byte and no error is the peer's close.
+                let mut byte = [0];
+                self.eof = matches!(tcp.peek(&mut byte), Ok(0));
+            }
+            // With TLS the close is a record too, and only a read tells
+            // it from the body: a byte of the body waits for the next
+            // read.
+            Conn::Tls(tls) => {
+                if tls.is_ready() {
+                    drop(tls.socket().set_nonblocking(true));
+                    let mut byte = [0];
+                    match tls.read(&mut byte) {
+                        Ok(0) => self.eof = true,
+                        Ok(_) => self.peeked = Some(byte[0]),
+                        Err(e)
+                            if matches!(
+                                e.kind(),
+                                io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+                            ) => {}
+                        // An end without TLS's closing message, a reset
+                        // or a TLS error: nothing more comes.
+                        Err(_) => self.eof = true,
+                    }
+                }
+            }
         }
-        let tcp = self.conn.tcp();
-        drop(tcp.set_nonblocking(true));
-        // No byte and no error is the peer's close. Bytes are data or,
-        // with TLS, a record that the next read decodes.
-        let mut byte = [0];
-        self.eof = matches!(tcp.peek(&mut byte), Ok(0));
         self.eof
     }
 
@@ -770,327 +846,128 @@ impl HttpStream {
 /// Certificates in DER, leaf first.
 type CertificateChain = Vec<Vec<u8>>;
 
-/// A TLS connection over `tcp`, checked as the `ssl` options say.
-fn tls(
+/// Why a connection is not encrypted.
+enum Refused {
+    /// PHP's warnings, in its order.
+    Warnings(Vec<String>),
+    /// What PHP throws for an option.
+    Thrown(Box<Thrown>),
+    /// What PHP's OpenSSL does and rustls does not.
+    Unsupported(String),
+}
+
+impl Refused {
+    /// How `fopen(url)` fails: the warnings of TLS, then those of
+    /// `fopen()`. After a proxy's tunnel PHP has one text for its two.
+    fn failure<E>(self, url: &str, tunnelled: bool) -> Failure<E> {
+        let error = match self {
+            Self::Warnings(mut earlier) => {
+                let reason = if tunnelled {
+                    "Cannot connect to HTTPS server through proxy"
+                } else {
+                    earlier.push("fopen(): Failed to enable crypto".to_owned());
+                    "operation failed"
+                };
+                OpenError::new(url, reason, earlier)
+            }
+            Self::Thrown(thrown) => return Failure::Thrown(thrown),
+            Self::Unsupported(what) => {
+                let reason = format!("{what} is not supported by this port");
+                OpenError::new(url, &reason, Vec::new())
+            }
+        };
+        Failure::Warning(error)
+    }
+}
+
+/// The `ssl` options as a PHP context has them.
+fn context_options(ssl: &SslOptions) -> PhpArray {
+    let mut options = PhpArray::new();
+    options.insert("verify_peer", Value::Bool(ssl.verify_peer));
+    options.insert("verify_peer_name", Value::Bool(ssl.verify_peer_name));
+    let paths = [
+        ("cafile", &ssl.cafile),
+        ("capath", &ssl.capath),
+        ("local_cert", &ssl.local_cert),
+        ("local_pk", &ssl.local_pk),
+    ];
+    for (name, path) in paths {
+        if let Some(path) = path {
+            options.insert(name, Value::string(path.to_string_lossy().into_owned()));
+        }
+    }
+    if let Some(name) = &ssl.peer_name {
+        options.insert("peer_name", Value::string(name.as_str()));
+    }
+    if !ssl.peer_fingerprint.is_empty() {
+        let mut fingerprints = PhpArray::new();
+        for (algorithm, digest) in &ssl.peer_fingerprint {
+            fingerprints.insert(algorithm.as_str(), Value::string(digest.as_str()));
+        }
+        options.insert("peer_fingerprint", Value::Array(fingerprints));
+    }
+    options.insert("allow_self_signed", Value::Bool(ssl.allow_self_signed));
+    if ssl.crypto_method != 0 {
+        options.insert("crypto_method", Value::Int(ssl.crypto_method));
+    }
+    options.insert(
+        "capture_peer_cert_chain",
+        Value::Bool(ssl.capture_peer_cert_chain),
+    );
+    let mut context = PhpArray::new();
+    context.insert("ssl", Value::Array(options));
+    context
+}
+
+/// TLS over `tcp` as PHP sets it up with the `ssl` options: the handshake
+/// and the checks of the certificate, of its name and of its fingerprint
+/// are compatibility-tools' `enable_crypto()`. `host` is the name that the
+/// certificate has to have when there is no `peer_name`.
+fn encrypt(
     tcp: TcpStream,
-    name: &str,
+    host: &str,
     ssl: &SslOptions,
-    check: bool,
-) -> Result<(Conn, Option<CertificateChain>), String> {
-    let config = client_config(ssl, check)?;
-    let server_name = ServerName::try_from(name.to_owned())
-        .map_err(|_| format!("Unable to set the TLS server name \"{name}\""))?;
-    let connection = ClientConnection::new(Arc::new(config), server_name)
-        .map_err(|e| format!("SSL operation failed: {e}"))?;
-    let mut stream = StreamOwned::new(connection, tcp);
-    while stream.conn.is_handshaking() {
-        stream
-            .conn
-            .complete_io(&mut stream.sock)
-            .map_err(|e| format!("SSL operation failed: {e}"))?;
-    }
-    let chain: Option<Vec<Vec<u8>>> = stream
-        .conn
-        .peer_certificates()
-        .map(|certs| certs.iter().map(|c| c.as_ref().to_vec()).collect());
-    if check && !ssl.peer_fingerprint.is_empty() {
-        let leaf = chain
-            .as_ref()
-            .and_then(|c| c.first())
-            .cloned()
-            .unwrap_or_default();
-        check_fingerprint(&leaf, &ssl.peer_fingerprint)?;
-    }
-    Ok((Conn::Tls(Box::new(stream)), chain))
-}
-
-fn check_fingerprint(leaf: &[u8], expected: &[(String, String)]) -> Result<(), String> {
-    use md5::Md5;
-    use sha1::Sha1;
-    use sha2::{Digest, Sha256};
-    for (algorithm, digest) in expected {
-        let actual = match algorithm.as_str() {
-            "md5" => hex(&Md5::digest(leaf)),
-            "sha1" => hex(&Sha1::digest(leaf)),
-            "sha256" => hex(&Sha256::digest(leaf)),
-            _ => {
-                return Err(
-                    "Invalid peer_fingerprint array; md5, sha1 and sha256 are supported".to_owned(),
-                );
-            }
-        };
-        if !actual.eq_ignore_ascii_case(digest) {
-            return Err("peer_fingerprint match failure".to_owned());
+    timeout: f64,
+) -> Result<(Conn, Option<CertificateChain>), Refused> {
+    let timeout = duration(timeout);
+    let (encrypted, warnings) = error_handler::collect(|| {
+        let context = stream_context_create(&context_options(ssl))?;
+        let stream = enable_crypto(tcp, host.as_bytes(), &context, timeout, "fopen")?;
+        Ok::<_, StreamError>((stream, context))
+    });
+    match encrypted {
+        Ok((Some(stream), context)) if warnings.is_empty() => {
+            // The handshake has left the socket without limits.
+            drop(stream.socket().set_read_timeout(timeout));
+            drop(stream.socket().set_write_timeout(timeout));
+            Ok((Conn::Tls(Box::new(stream)), captured_chain(&context)))
         }
-    }
-    Ok(())
-}
-
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().fold(String::new(), |mut out, b| {
-        let _ = write!(out, "{b:02x}");
-        out
-    })
-}
-
-#[expect(
-    deprecated,
-    reason = "ring's provider has no post-quantum key exchange; aws-lc-rs needs CMake (PLAN.md stack row)"
-)]
-fn client_config(ssl: &SslOptions, check: bool) -> Result<ClientConfig, String> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
-    // TLS 1.3 alone when only its bit is set; else 1.2 and 1.3.
-    let versions: &[&rustls::SupportedProtocolVersion] =
-        if ssl.crypto_method != 0 && ssl.crypto_method & !0x41 == 0 {
-            &[&rustls::version::TLS13]
-        } else {
-            rustls::DEFAULT_VERSIONS
-        };
-    let builder = ClientConfig::builder_with_provider(Arc::clone(&provider))
-        .with_protocol_versions(versions)
-        .map_err(|e| e.to_string())?;
-
-    let verify = check && ssl.verify_peer;
-    let builder = if verify {
-        let roots = Arc::new(roots(ssl));
-        let webpki = WebPkiServerVerifier::builder_with_provider(roots, Arc::clone(&provider))
-            .build()
-            .map_err(|e| e.to_string())?;
-        builder
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(Verifier {
-                inner: Some(webpki),
-                check_name: ssl.verify_peer_name,
-                provider,
-            }))
-    } else {
-        builder
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(Verifier {
-                inner: None,
-                check_name: false,
-                provider,
-            }))
-    };
-
-    match (&ssl.local_cert, check) {
-        (Some(cert), true) => {
-            let certs: Vec<CertificateDer<'static>> = CertificateDer::pem_file_iter(cert)
-                .map_err(|_| format!("Unable to set local cert chain file `{}'", cert.display()))?
-                .filter_map(Result::ok)
-                .collect();
-            let key_file = ssl.local_pk.as_ref().unwrap_or(cert);
-            let key = PrivateKeyDer::from_pem_file(key_file)
-                .map_err(|_| format!("Unable to set private key file `{}'", key_file.display()))?;
-            builder
-                .with_client_auth_cert(certs, key)
-                .map_err(|e| e.to_string())
-        }
-        _ => Ok(builder.with_no_client_auth()),
+        Ok(_) => Err(Refused::Warnings(
+            warnings
+                .iter()
+                .map(|warning| warning.message.to_string_lossy().into_owned())
+                .collect(),
+        )),
+        Err(StreamError::Thrown(thrown)) => Err(Refused::Thrown(Box::new(thrown))),
+        Err(StreamError::Unsupported(what)) => Err(Refused::Unsupported(what.0)),
     }
 }
 
-fn roots(ssl: &SslOptions) -> RootCertStore {
-    let mut store = RootCertStore::empty();
-    let mut files: Vec<PathBuf> = Vec::new();
-    if let Some(cafile) = &ssl.cafile {
-        files.push(cafile.clone());
-    }
-    if let Some(capath) = &ssl.capath
-        && let Ok(entries) = std::fs::read_dir(capath)
-    {
-        files.extend(
-            entries
-                .filter_map(Result::ok)
-                .map(|e| e.path())
-                .filter(|p| p.is_file()),
-        );
-    }
-    if files.is_empty() {
-        for cert in rustls_native_certs::load_native_certs().certs {
-            drop(store.add(cert));
-        }
-    } else {
-        for file in files {
-            let Ok(certs) = CertificateDer::pem_file_iter(&file) else {
-                continue;
-            };
-            for cert in certs.filter_map(Result::ok) {
-                drop(store.add(cert));
-            }
-        }
-    }
-    store
-}
-
-/// `verify_peer` and `verify_peer_name`.
-#[derive(Debug)]
-struct Verifier {
-    inner: Option<Arc<WebPkiServerVerifier>>,
-    check_name: bool,
-    provider: Arc<rustls::crypto::CryptoProvider>,
-}
-
-impl Verifier {
-    /// The handshake signature, checked with the certificate's public key
-    /// alone: with `verify_peer` off, OpenSSL takes any certificate (an
-    /// X.509 v1 one too, which webpki refuses to parse) but still checks
-    /// that the server holds its key.
-    fn verify_with_key(
-        &self,
-        message: &[u8],
-        cert: &CertificateDer<'_>,
-        dss: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        let bad = || rustls::Error::InvalidCertificate(rustls::CertificateError::BadEncoding);
-        let (algorithm, key) = subject_public_key(cert.as_ref()).ok_or_else(bad)?;
-        let candidates = self
-            .provider
-            .signature_verification_algorithms
-            .mapping
-            .iter()
-            .filter(|(scheme, _)| *scheme == dss.scheme)
-            .flat_map(|(_, algorithms)| algorithms.iter());
-        let mut error = rustls::Error::InvalidCertificate(
-            rustls::CertificateError::UnsupportedSignatureAlgorithmForPublicKeyContext {
-                signature_algorithm_id: Vec::new(),
-                public_key_algorithm_id: algorithm.to_vec(),
-            },
-        );
-        for candidate in candidates {
-            if candidate.public_key_alg_id().as_ref() != algorithm {
-                continue;
-            }
-            match candidate.verify_signature(key, message, dss.signature()) {
-                Ok(()) => return Ok(HandshakeSignatureValid::assertion()),
-                Err(_) => {
-                    error =
-                        rustls::Error::InvalidCertificate(rustls::CertificateError::BadSignature);
-                }
-            }
-        }
-        Err(error)
-    }
-}
-
-/// One DER element: its tag, its contents and what follows it.
-fn der_element(input: &[u8]) -> Option<(u8, &[u8], &[u8])> {
-    let (&tag, rest) = input.split_first()?;
-    let (&first, rest) = rest.split_first()?;
-    let (length, rest) = if first < 0x80 {
-        (usize::from(first), rest)
-    } else {
-        let count = usize::from(first & 0x7f);
-        if count == 0 || count > std::mem::size_of::<usize>() || rest.len() < count {
-            return None;
-        }
-        let (bytes, rest) = rest.split_at(count);
-        let length = bytes
-            .iter()
-            .fold(0_usize, |length, b| (length << 8) | usize::from(*b));
-        (length, rest)
-    };
-    if rest.len() < length {
-        return None;
-    }
-    let (contents, rest) = rest.split_at(length);
-    Some((tag, contents, rest))
-}
-
-/// The contents of the certificate's `AlgorithmIdentifier` (without its
-/// SEQUENCE header, as webpki compares them) and its public key bits.
-fn subject_public_key(cert: &[u8]) -> Option<(&[u8], &[u8])> {
-    const SEQUENCE: u8 = 0x30;
-    let (SEQUENCE, certificate, _) = der_element(cert)? else {
+/// The certificates that `capture_peer_cert_chain` has put into the
+/// context.
+fn captured_chain(context: &Resource) -> Option<CertificateChain> {
+    let options = stream_context_get_options(context).ok()?;
+    let Some(Value::Array(ssl)) = options.get(&Key::from("ssl")) else {
         return None;
     };
-    let (SEQUENCE, mut tbs, _) = der_element(certificate)? else {
+    let Some(Value::Array(chain)) = ssl.get(&Key::from("peer_certificate_chain")) else {
         return None;
     };
-    // [0] version, absent in a v1 certificate.
-    if tbs.first() == Some(&0xa0) {
-        tbs = der_element(tbs)?.2;
-    }
-    // serialNumber, signature, issuer, validity, subject.
-    for _ in 0..5 {
-        tbs = der_element(tbs)?.2;
-    }
-    let (SEQUENCE, spki, _) = der_element(tbs)? else {
-        return None;
+    let der = |certificate: &Value| {
+        let certificate: &OpenSslCertificate = certificate.as_object()?.downcast_ref()?;
+        Some(certificate.der().to_vec())
     };
-    let (SEQUENCE, algorithm, rest) = der_element(spki)? else {
-        return None;
-    };
-    let (0x03, bits, _) = der_element(rest)? else {
-        return None;
-    };
-    // The bit string's count of unused bits is 0 for a key.
-    let (0, key) = bits.split_first()? else {
-        return None;
-    };
-    Some((algorithm, key))
-}
-
-impl ServerCertVerifier for Verifier {
-    fn verify_server_cert(
-        &self,
-        end_entity: &CertificateDer<'_>,
-        intermediates: &[CertificateDer<'_>],
-        server_name: &ServerName<'_>,
-        ocsp_response: &[u8],
-        now: UnixTime,
-    ) -> Result<ServerCertVerified, rustls::Error> {
-        let Some(inner) = &self.inner else {
-            return Ok(ServerCertVerified::assertion());
-        };
-        match inner.verify_server_cert(end_entity, intermediates, server_name, ocsp_response, now) {
-            Err(rustls::Error::InvalidCertificate(
-                rustls::CertificateError::NotValidForName
-                | rustls::CertificateError::NotValidForNameContext { .. },
-            )) if !self.check_name => Ok(ServerCertVerified::assertion()),
-            other => other,
-        }
-    }
-
-    fn verify_tls12_signature(
-        &self,
-        message: &[u8],
-        cert: &CertificateDer<'_>,
-        dss: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        if self.inner.is_none() {
-            return self.verify_with_key(message, cert, dss);
-        }
-        rustls::crypto::verify_tls12_signature(
-            message,
-            cert,
-            dss,
-            &self.provider.signature_verification_algorithms,
-        )
-    }
-
-    fn verify_tls13_signature(
-        &self,
-        message: &[u8],
-        cert: &CertificateDer<'_>,
-        dss: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        if self.inner.is_none() {
-            return self.verify_with_key(message, cert, dss);
-        }
-        rustls::crypto::verify_tls13_signature(
-            message,
-            cert,
-            dss,
-            &self.provider.signature_verification_algorithms,
-        )
-    }
-
-    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-        self.provider
-            .signature_verification_algorithms
-            .supported_schemes()
-    }
+    Some(chain.values().filter_map(der).collect())
 }
 
 #[cfg(test)]
