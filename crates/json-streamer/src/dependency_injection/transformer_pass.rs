@@ -103,9 +103,12 @@ impl CompilerPassInterface for TransformerPass {
         container
             .get_definition("json_streamer.stream_writer")?
             .replace_argument(0, transformers.clone())?;
-        container
-            .get_definition(".json_streamer.cache_warmer.streamer")?
-            .set_argument(7, transformers);
+        let cache_warmer = ".json_streamer.cache_warmer.streamer";
+        if container.has_definition(cache_warmer) {
+            container
+                .get_definition(cache_warmer)?
+                .set_argument(7, transformers);
+        }
         Ok(())
     }
 }

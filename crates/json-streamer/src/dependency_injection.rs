@@ -5,10 +5,14 @@
 //!
 //! Upstream: none
 
+pub mod check_type_info_pass;
+pub mod deprecate_value_transformer_tag_pass;
 pub mod services;
 pub mod streamable_pass;
 pub mod transformer_pass;
 
+pub use check_type_info_pass::CheckTypeInfoPass;
+pub use deprecate_value_transformer_tag_pass::DeprecateValueTransformerTagPass;
 pub use streamable_pass::StreamablePass;
 pub use transformer_pass::TransformerPass;
 

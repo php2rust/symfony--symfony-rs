@@ -3,6 +3,8 @@
 //! Upstream: symfony/json-streamer Tests/Read/DecoderTest.php
 
 use php_value::Value;
+use php_value::json::decode_object;
+use rstest::rstest;
 use symfony_json_streamer::read::decoder;
 use symfony_json_streamer::stream::Stream;
 
@@ -46,8 +48,38 @@ fn testDecodeThrowOnInvalidJsonString() {
 #[test]
 fn testDecodeThrowOnInvalidJsonStream() {
     let error = decoder::decode_stream(&stream("foo\""), 0, None).unwrap_err();
-    assert!(error.is_a("Symfony\\Component\\JsonStreamer\\Exception\\UnexpectedValueException"));
+    assert!(error.is_a("Symfony\\Component\\JsonStreamer\\Exception\\InvalidStreamException"));
     assert_eq!("JSON is not valid: Syntax error", error.message());
+}
+
+#[rstest]
+#[case(false, "1")]
+#[case(false, "[]")]
+#[case(false, "{}")]
+#[case(false, "{\"\":1}")]
+#[case(false, "{\"id\":1,\"name\":\"foo\"}")]
+#[case(false, "{ \"id\" : 1 , \"name\" : \"a:b\" }")]
+#[case(false, "{\"a\":\"x\",\":b\":1}")]
+#[case(false, "{\"a\":\"\\\":\",\"b\\\"\":\":\"}")]
+#[case(false, "[{\"id\":1},{\"id\":1}]")]
+#[case(false, "{\"a\":{\"id\":1},\"b\":[{\"id\":1,\"name\":{\"id\":1}}]}")]
+#[case(false, "{\"a\\\\\":1,\"b\":\"\\\\\"}")]
+#[case(false, "{\"1\":1,\"01\":2}")]
+#[case(true, "{\"id\":1,\"id\":2}")]
+#[case(true, "{\"id\":1,\"\\u0069d\":2}")]
+#[case(true, "{\"1\":1,\"1\":2}")]
+#[case(true, "{\"1\":1,\"\\u0031\":2}")]
+#[case(true, "{\"\":1,\"\":2}")]
+#[case(true, "{\"a\":{\"id\":1,\"id\":2}}")]
+#[case(true, "[[{\"id\":1,\"id\":2}]]")]
+#[case(true, "{\"a\":{\"id\":1},\"a\":{\"id\":2}}")]
+fn testHasDuplicateKeys(#[case] has_duplicate_keys: bool, #[case] encoded: &str) {
+    let decoded = decode_object(encoded.as_bytes(), 512, false).unwrap();
+    let resource = stream(&format!("  {encoded}"));
+    assert_eq!(
+        has_duplicate_keys,
+        decoder::has_duplicate_keys(&resource, 2, encoded.len(), &decoded).unwrap()
+    );
 }
 
 #[test]

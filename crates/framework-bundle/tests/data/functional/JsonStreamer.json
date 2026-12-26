@@ -106893,7 +106893,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n */",
+            "doc": "/**\n * Generates the JSON stream reader and writer of the class when the cache is warmed up.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n */",
             "attributes": [
                 [
                     "Attribute",
@@ -107233,11 +107233,9 @@
                         },
                         {
                             "name": "logger",
-                            "type": "Psr\\Log\\LoggerInterface",
+                            "type": "?Psr\\Log\\LoggerInterface",
                             "default": [
-                                "object",
-                                "Psr\\Log\\NullLogger",
-                                []
+                                "null"
                             ],
                             "optional": true,
                             "variadic": false,
@@ -107265,10 +107263,22 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "defaultOptions",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param iterable<class-string, array{object: bool, list: bool}> $streamable\n     */",
+                    "doc": "/**\n     * @param iterable<class-string, array{object: bool, list: bool}> $streamable\n     * @param array<string, mixed>                                    $defaultOptions\n     */",
                     "attributes": []
                 },
                 {
@@ -107377,6 +107387,15 @@
                     "default": null
                 },
                 {
+                    "name": "logger",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Psr\\Log\\LoggerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
                     "name": "streamable",
                     "visibility": "private",
                     "static": false,
@@ -107386,11 +107405,11 @@
                     "default": null
                 },
                 {
-                    "name": "logger",
+                    "name": "defaultOptions",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "Psr\\Log\\LoggerInterface",
+                    "type": "array",
                     "attributes": [],
                     "default": null
                 }
@@ -108696,7 +108715,7 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Sets the streamable metadata to the services that need them.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n */",
+            "doc": "/**\n * Sets the streamable metadata to the services that need them.\n *\n * The cache warmer is dropped when nothing is streamable.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -108776,7 +108795,7 @@
                 "Symfony\\Component\\JsonStreamer\\StreamReaderInterface"
             ],
             "traits": [],
-            "doc": "/**\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @psalm-type Options = array{\n *     date_time_format?: string,\n *     date_time_timezone?: string|\\DateTimeZone,\n *     date_interval_format?: string,\n *     ...<string, mixed>,\n * }\n *\n * @implements StreamReaderInterface<Options>\n */",
+            "doc": "/**\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @psalm-type Options = array{\n *     date_time_format?: string,\n *     date_time_timezone?: string|\\DateTimeZone,\n *     date_interval_format?: string,\n *     uid_format?: string,\n *     cache_variant?: string,\n *     ...<string, mixed>,\n * }\n *\n * The \"cache_variant\" option does not change the output on its own. It is appended to the\n * name of the generated code cache file, so that a custom property metadata loader can\n * produce several payload shapes for one PHP type without them overwriting each other.\n * It must match \"[a-zA-Z0-9_-]+\".\n *\n * @implements StreamReaderInterface<Options>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -108930,15 +108949,6 @@
                     "default": null
                 },
                 {
-                    "name": "instantiator",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "Symfony\\Component\\JsonStreamer\\Read\\Instantiator",
-                    "attributes": [],
-                    "default": null
-                },
-                {
                     "name": "lazyInstantiator",
                     "visibility": "private",
                     "static": false,
@@ -108992,7 +109002,7 @@
                 "Symfony\\Component\\JsonStreamer\\StreamWriterInterface"
             ],
             "traits": [],
-            "doc": "/**\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @psalm-type Options = array{\n *     date_time_format?: string,\n *     date_time_timezone?: string|\\DateTimeZone,\n *     date_interval_format?: string,\n *     include_null_properties?: bool,\n *     ...<string, mixed>,\n * }\n *\n * @implements StreamWriterInterface<Options>\n */",
+            "doc": "/**\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @psalm-type Options = array{\n *     date_time_format?: string,\n *     date_time_timezone?: string|\\DateTimeZone,\n *     date_interval_format?: string,\n *     uid_format?: string,\n *     include_null_properties?: bool,\n *     cache_variant?: string,\n *     ...<string, mixed>,\n * }\n *\n * The \"cache_variant\" option does not change the output on its own. It is appended to the\n * name of the generated code cache file, so that a custom property metadata loader can\n * produce several payload shapes for one PHP type without them overwriting each other.\n * It must match \"[a-zA-Z0-9_-]+\".\n *\n * @implements StreamWriterInterface<Options>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -109295,58 +109305,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * @param class-string $className\n     *\n     * @return array<class-string, array<string, Type>>\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "resolveParentClassVariableTypes",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "className",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "variableTypes",
-                            "type": "array",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "array",
-                    "doc": "/**\n     * Resolves the variable types of the templates of a class and of its parents.\n     *\n     * A parent gets the variable types that its child gives in its \"@extends\" and \"@implements\" tags. When a child does not declare them, its parent class gets the variable types of the templates that have the same name.\n     *\n     * @param class-string        $className\n     * @param array<string, Type> $variableTypes\n     *\n     * @return array<class-string, array<string, Type>>\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "getParentVariableTypes",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "className",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "array",
-                    "doc": "/**\n     * Returns the variable types that a class gives to its parents in its \"@extends\" and \"@implements\" tags.\n     *\n     * @param class-string $className\n     *\n     * @return array<class-string, list<Type>>\n     */",
+                    "doc": "/**\n     * @param class-string $className\n     *\n     * @return array<string, Type>\n     */",
                     "attributes": []
                 },
                 {
@@ -109381,51 +109340,6 @@
                 }
             ],
             "properties": [
-                {
-                    "name": "phpDocLexer",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "?PHPStan\\PhpDocParser\\Lexer\\Lexer",
-                    "attributes": [],
-                    "default": [
-                        "null"
-                    ]
-                },
-                {
-                    "name": "phpDocParser",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "?PHPStan\\PhpDocParser\\Parser\\PhpDocParser",
-                    "attributes": [],
-                    "default": [
-                        "null"
-                    ]
-                },
-                {
-                    "name": "stringTypeResolver",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "?Symfony\\Component\\TypeInfo\\TypeResolver\\StringTypeResolver",
-                    "attributes": [],
-                    "default": [
-                        "null"
-                    ]
-                },
-                {
-                    "name": "inheritedClassVariableTypes",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "array",
-                    "attributes": [],
-                    "default": [
-                        "array",
-                        []
-                    ]
-                },
                 {
                     "name": "decorated",
                     "visibility": "private",
@@ -110340,10 +110254,130 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "associative",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * @param resource $stream\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateStream",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "stream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "offset",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "length",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @param resource $stream\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasDuplicateKeys",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "stream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "offset",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "length",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "data",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the JSON stream part holds an object key twice, as \"json_decode\" silently keeps the last value.\n     *\n     * Objects must have been decoded as \"\\stdClass\" in $data, associative arrays lead to false positives only.\n     *\n     * @param resource $stream\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "countKeys",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "data",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -110628,7 +110662,256 @@
                     "attributes": []
                 },
                 {
+                    "name": "generateDescribedCollectionBranches",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\CompositeNode",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "conditions",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Generates the branches of a composite provider for a JSON collection that was described by a split and decoded already.\n     *\n     * Decoding the collection again would read all its nested collections again at each level.\n     * Instead, the conditions are evaluated on a small array that is a list only when \"json_decode\" would return a list. When the union also has another collection, the array is a list only for JSON arrays.\n     *\n     * @param list<string>         $conditions\n     * @param array<string, mixed> $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasListAndOtherCollection",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\CompositeNode",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells if a union has a list and another collection.\n     *\n     * When reading a stream, JSON objects then go to the other collection, as lists can only be split from JSON arrays.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "generateNestedArguments",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "cyclicParent",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "child",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Generates the arguments that pass the description of a nested collection to the stream provider or the reader of a cyclic node.\n     *\n     * @param array<string, mixed> $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isCyclic",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells if the stream provider of the node can be called again while reading the value it is called for.\n     *\n     * The stream providers of cyclic nodes track the collections nested in what they split.\n     * When a cyclic provider splits a nested value in turn, it skips the collections that were read already.\n     * Cyclic providers also pass on whether the value was decoded already, as decoding validated the whole value.\n     *\n     * @param array<string, mixed> $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "collectCyclicNodes",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dataModel",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "objectNodes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param array<string, ObjectNode> $objectNodes\n     *\n     * @return array<string, true>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getStreamChildNodes",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "objectNodes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the nodes whose stream providers are called by the stream provider of the given node.\n     *\n     * @param array<string, ObjectNode> $objectNodes\n     *\n     * @return list<DataModelNodeInterface>\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "generateValueFormat",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "accessor",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "generateCheckedScalarValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "accessor",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "generateUnexpectedValueThrow",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -110833,14 +111116,197 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "denormalize",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "providerAccessor",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param array<string, mixed> $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "generateCollectionCondition",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "type",
+                            "type": "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "accessor",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "generateEagerReader",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param array<string, mixed> $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "generateValidators",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param array<string, mixed> $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "collectObjectNodes",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "nodes",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param array<string, ObjectNode> $nodes\n     *\n     * @return array<string, ObjectNode>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isStructured",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
                     "doc": null,
                     "attributes": []
                 },
                 {
-                    "name": "generateCyclicCompositeCollectionBranches",
+                    "name": "canBeReadAtOnce",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -110848,7 +111314,7 @@
                     "parameters": [
                         {
                             "name": "node",
-                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\CompositeNode",
+                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -110856,149 +111322,29 @@
                             "attributes": []
                         },
                         {
-                            "name": "context",
+                            "name": "objectNodes",
                             "type": "array",
                             "default": null,
                             "optional": false,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
-                        }
-                    ],
-                    "return": "string",
-                    "doc": "/**\n     * Generates the branches of a composite provider for a JSON collection that a split already described.\n     *\n     * Decoding the collection to evaluate the conditions would make each level read all the nested ones again,\n     * so the conditions are evaluated on an array that is a list when the collection would be decoded as a list. When the union also has another collection, the array is a list only for JSON arrays.\n     *\n     * @param array<string, mixed> $context\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "hasListAndOtherCollection",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
+                        },
                         {
-                            "name": "node",
-                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\CompositeNode",
-                            "default": null,
-                            "optional": false,
+                            "name": "visited",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
                             "variadic": false,
-                            "reference": false,
+                            "reference": true,
                             "attributes": []
                         }
                     ],
                     "return": "bool",
-                    "doc": "/**\n     * Tells if a union has a list and another collection.\n     *\n     * When reading a stream, JSON objects then go to the other collection, as lists can only be split from JSON arrays.\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "generateNestedArgument",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "parent",
-                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "child",
-                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "context",
-                            "type": "array",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "string",
-                    "doc": "/**\n     * Generates the argument that passes the description of a nested collection to the provider of a cyclic node.\n     *\n     * @param array<string, mixed> $context\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "isCyclic",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "node",
-                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "context",
-                            "type": "array",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "bool",
-                    "doc": "/**\n     * Tells if the node can contain itself, such as a class that refers to itself.\n     *\n     * The stream providers of such nodes track the collections nested in what they split, so that splitting them\n     * in turn skips the collections already read, as reading them again at each level would make the cost grow with the depth.\n     *\n     * @param array<string, mixed> $context\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "collectCyclicNodes",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "dataModel",
-                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "array",
-                    "doc": "/**\n     * @return array<string, true>\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "getChildNodes",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "node",
-                            "type": "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\DataModelNodeInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "array",
-                    "doc": "/**\n     * @return list<DataModelNodeInterface>\n     */",
+                    "doc": "/**\n     * @param array<string, ObjectNode> $objectNodes\n     * @param array<string, true>       $visited\n     */",
                     "attributes": []
                 },
                 {
@@ -111018,7 +111364,7 @@
                             "attributes": []
                         },
                         {
-                            "name": "decodeFromStream",
+                            "name": "keepDecodedCollections",
                             "type": "bool",
                             "default": null,
                             "optional": false,
@@ -111214,6 +111560,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "cacheVariant",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "options",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param array<string, mixed> $options\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "createDataModel",
                     "returns": null,
                     "visibility": "private",
@@ -111386,7 +111753,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Reads an $input and convert it to given $type according to $options.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @template T of array<string, mixed>\n */",
+            "doc": "/**\n * Reads a string or a stream into a PHP value of the given type.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @template T of array<string, mixed>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -111445,7 +111812,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Writes $data into a specific format according to $options.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @template T of array<string, mixed>\n */",
+            "doc": "/**\n * Writes a PHP value of the given type as a stream of string chunks.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @template T of array<string, mixed>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -111673,7 +112040,15 @@
                     "default": null
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "FORMAT_VERSION",
+                    [
+                        "string",
+                        "OC4y"
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\JsonStreamer\\Transformer\\DateIntervalValueObjectTransformer",
@@ -112468,7 +112843,7 @@
                     "attributes": []
                 },
                 {
-                    "name": "yieldEncoded",
+                    "name": "appendEncoded",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -112588,14 +112963,14 @@
                     "attributes": []
                 },
                 {
-                    "name": "yield",
+                    "name": "append",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
                     "abstract": false,
                     "parameters": [
                         {
-                            "name": "value",
+                            "name": "expression",
                             "type": "string",
                             "default": null,
                             "optional": false,
@@ -112618,7 +112993,7 @@
                     "attributes": []
                 },
                 {
-                    "name": "yieldInterpolatedString",
+                    "name": "appendString",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -112660,7 +113035,7 @@
                     "attributes": []
                 },
                 {
-                    "name": "flushYieldBuffer",
+                    "name": "flushBuffer",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -112678,6 +113053,61 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * @param array<string, mixed> $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "yieldBuffer",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "whenFull",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param array<string, mixed> $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "closePendingString",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "takePendingExpression",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?string",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -113114,7 +113544,7 @@
             ],
             "properties": [
                 {
-                    "name": "yieldBuffer",
+                    "name": "pendingString",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
@@ -113123,6 +113553,30 @@
                     "default": [
                         "string",
                         ""
+                    ]
+                },
+                {
+                    "name": "pendingExpressions",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "isBufferDefined",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        true
                     ]
                 },
                 {
@@ -113167,6 +113621,13 @@
                     [
                         "int",
                         512
+                    ]
+                ],
+                [
+                    "BUFFER_SIZE",
+                    [
+                        "int",
+                        8192
                     ]
                 ]
             ]
@@ -113265,6 +113726,27 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Generates and writes an stream writer PHP file and return its path.\n     *\n     * @param array<string, mixed> $options\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "cacheVariant",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "options",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param array<string, mixed> $options\n     */",
                     "attributes": []
                 },
                 {

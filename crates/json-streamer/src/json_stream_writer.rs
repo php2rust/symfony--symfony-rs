@@ -26,8 +26,10 @@ use crate::mapping::{
     GenericTypePropertyMetadataLoader, PropertyMetadataLoader, PropertyMetadataLoaderInterface,
 };
 use crate::transformer::{
-    DateIntervalValueObjectTransformer, DateTimeValueObjectTransformer,
-    DateTimeZoneValueObjectTransformer,
+    BcMathNumberValueObjectTransformer, DateIntervalValueObjectTransformer,
+    DateTimeValueObjectTransformer, DateTimeZoneValueObjectTransformer,
+    GmpNumberValueObjectTransformer, UlidValueObjectTransformer, UuidValueObjectTransformer,
+    ValueObjectTransformerInterface, uid,
 };
 use crate::transformers::{Transformer, TransformerMap, Transformers};
 use crate::write::StreamWriterGenerator;
@@ -179,20 +181,28 @@ impl JsonStreamWriter {
     }
 }
 
-/// `$transformers += [the date transformers]` and its container.
+/// `$transformers += [the default transformers]` and its container.
 pub(crate) fn default_transformers(transformers: Vec<(String, Transformer)>) -> TransformerMap {
+    uid::declare_classes();
     let mut map = TransformerMap::new(transformers);
-    map.add_default(
-        "DateTimeInterface",
-        Transformer::ValueObject(Arc::new(DateTimeValueObjectTransformer)),
-    );
-    map.add_default(
-        "DateInterval",
-        Transformer::ValueObject(Arc::new(DateIntervalValueObjectTransformer)),
-    );
-    map.add_default(
-        "DateTimeZone",
-        Transformer::ValueObject(Arc::new(DateTimeZoneValueObjectTransformer)),
-    );
+    for transformer in default_value_object_transformers() {
+        map.add_default(
+            transformer.value_object_class_name(),
+            Transformer::ValueObject(transformer),
+        );
+    }
     map
+}
+
+/// The value object transformers of `create()`, in its order.
+pub(crate) fn default_value_object_transformers() -> [Arc<dyn ValueObjectTransformerInterface>; 7] {
+    [
+        Arc::new(DateTimeValueObjectTransformer),
+        Arc::new(DateIntervalValueObjectTransformer),
+        Arc::new(DateTimeZoneValueObjectTransformer),
+        Arc::new(BcMathNumberValueObjectTransformer),
+        Arc::new(GmpNumberValueObjectTransformer),
+        Arc::new(UuidValueObjectTransformer),
+        Arc::new(UlidValueObjectTransformer),
+    ]
 }

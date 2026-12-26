@@ -91,3 +91,12 @@ fn testKeepsStreamableResourcesForOtherPasses() {
         ids
     );
 }
+
+#[test]
+fn testRemoveCacheWarmerWhenNothingIsStreamable() {
+    let mut container = container();
+
+    StreamablePass::new().process(&mut container).unwrap();
+
+    assert!(!container.has_definition(".json_streamer.cache_warmer.streamer"));
+}

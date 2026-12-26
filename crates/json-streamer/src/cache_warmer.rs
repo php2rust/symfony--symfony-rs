@@ -39,14 +39,19 @@ pub struct StreamerCacheWarmer {
     stream_writer_generator: StreamWriterGenerator,
     stream_reader_generator: StreamReaderGenerator,
     logger: Option<Arc<dyn LoggerInterface>>,
+    default_options: PhpArray,
 }
 
 impl StreamerCacheWarmer {
     /// `new StreamerCacheWarmer($streamable,
     /// $streamWriterPropertyMetadataLoader,
     /// $streamReaderPropertyMetadataLoader, $streamWritersDir,
-    /// $streamReadersDir, $logger, null, $transformers)`: without
-    /// transformers, a container that has none.
+    /// $streamReadersDir, $logger, null, $transformers, $defaultOptions)`:
+    /// without transformers, a container that has none.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the parameters of the upstream constructor"
+    )]
     pub fn new(
         streamable: Vec<(String, Streamable)>,
         stream_writer_property_metadata_loader: Arc<dyn PropertyMetadataLoaderInterface>,
@@ -55,6 +60,7 @@ impl StreamerCacheWarmer {
         stream_readers_dir: impl Into<Vec<u8>>,
         logger: Option<Arc<dyn LoggerInterface>>,
         transformers: Option<Arc<dyn Transformers>>,
+        default_options: PhpArray,
     ) -> Self {
         let transformers = transformers
             .unwrap_or_else(|| Arc::new(TransformerMap::default()) as Arc<dyn Transformers>);
@@ -71,6 +77,7 @@ impl StreamerCacheWarmer {
                 stream_readers_dir,
             ),
             logger,
+            default_options,
         }
     }
 
@@ -122,7 +129,9 @@ impl StreamerCacheWarmer {
     }
 
     fn warm_up_stream_writer(&self, ty: &Type) -> Result<()> {
-        let result = self.stream_writer_generator.generate(ty, &PhpArray::new());
+        let result = self
+            .stream_writer_generator
+            .generate(ty, &self.default_options);
         self.log_exception(
             result,
             "Cannot generate \"json\" stream writer for \"{type}\": {exception}",
@@ -133,7 +142,7 @@ impl StreamerCacheWarmer {
     fn warm_up_stream_readers(&self, ty: &Type) -> Result<()> {
         let result = self
             .stream_reader_generator
-            .generate(ty, false, &PhpArray::new());
+            .generate(ty, false, &self.default_options);
         self.log_exception(
             result,
             "Cannot generate \"json\" string stream reader for \"{type}\": {exception}",
@@ -141,7 +150,7 @@ impl StreamerCacheWarmer {
         )?;
         let result = self
             .stream_reader_generator
-            .generate(ty, true, &PhpArray::new());
+            .generate(ty, true, &self.default_options);
         self.log_exception(
             result,
             "Cannot generate \"json\" resource stream reader for \"{type}\": {exception}",

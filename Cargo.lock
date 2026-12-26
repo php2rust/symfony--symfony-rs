@@ -7405,13 +7405,13 @@ dependencies = [
  "php2rust-date",
  "php2rust-regex",
  "php2rust-value",
- "phpstan-phpdoc-parser",
  "rstest",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-php-classes",
  "symfony-type-info",
+ "symfony-uid",
  "twox-hash",
 ]
 
@@ -8063,6 +8063,7 @@ dependencies = [
 name = "symfony-php-classes"
 version = "0.1.0"
 dependencies = [
+ "num-bigint 0.5.1",
  "php2rust-value",
 ]
 
@@ -8617,7 +8618,6 @@ dependencies = [
  "base64 0.23.1",
  "encoding_rs",
  "getrandom 0.4.4",
- "num-bigint 0.5.1",
  "php2rs-rustfony-console",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-finder",
@@ -8639,6 +8639,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-mime",
  "symfony-php-call-stack",
+ "symfony-php-classes",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-serializer",

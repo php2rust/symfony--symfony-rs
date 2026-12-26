@@ -76,7 +76,7 @@ symfony/intl	v8.2.2	5e80f100e89892c34a0234efd6020ade6b89cad2	https://github.com/
 symfony/iqsms-notifier	v8.1.0	1aa6be98d86902b93e235f830155fe36d81bbb8b	https://github.com/symfony/iqsms-notifier.git
 symfony/isendpro-notifier	v8.1.0	add146419769b1f0ef1b1c044780d3d0e5041b60	https://github.com/symfony/isendpro-notifier.git
 symfony/json-path	v8.2.2	d75bd12f5240c75060849085c57209fcfc56c7e2	https://github.com/symfony/json-path.git
-symfony/json-streamer	v8.1.14	a7400341df0e57f42c2d9f14ddb415876d98128b	https://github.com/symfony/json-streamer.git
+symfony/json-streamer	v8.2.1	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa	https://github.com/symfony/json-streamer.git
 symfony/kaz-info-teh-notifier	v8.1.14	01629858b27b8a0fa44d89f23c4aaa14c6dc7c0f	https://github.com/symfony/kaz-info-teh-notifier.git
 symfony/ldap	v8.2.1	6aacab20c533ac37da5a678b08c48c942e10feae	https://github.com/symfony/ldap.git
 symfony/light-sms-notifier	v8.1.14	d296ceaca08a2c73b2b3a49ef573d463b5c171b1	https://github.com/symfony/light-sms-notifier.git

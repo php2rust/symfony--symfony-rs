@@ -23,9 +23,8 @@ php-date = { workspace = true }
 php-pcre = { workspace = true }
 # The types that drive the streams.
 symfony-type-info = { path = "../type-info" }
-# GenericTypePropertyMetadataLoader reads `@extends` and `@implements`
-# tags, as upstream does with phpstan/phpdoc-parser.
-phpstan-phpdoc-parser = { workspace = true }
+# UuidValueObjectTransformer and UlidValueObjectTransformer.
+symfony-uid = { path = "../uid" }
 # The generated files' names: `hash('xxh128', (string) $type)`.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 # The user classes the streams read and write: their objects, attributes,
@@ -44,7 +43,7 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 
 [features]
 config = ["dep:symfony-config"]
-# StreamablePass, TransformerPass and the constructors of the services
+# The compiler passes (DependencyInjection/*.php) and the constructors of the services
 # FrameworkBundle's json_streamer.php defines (src/dependency_injection).
 dependency-injection = [
   "dep:symfony-dependency-injection",

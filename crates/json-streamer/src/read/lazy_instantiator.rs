@@ -24,6 +24,16 @@ fn internal_instance(class_name: &str) -> std::result::Result<Object, Thrown> {
     symfony_php_classes::new_instance_without_constructor(class_name)
 }
 
+/// `(new \ReflectionClass($class_name))->newInstanceWithoutConstructor()`.
+pub(crate) fn instance_without_constructor(
+    class_name: &str,
+) -> std::result::Result<Object, Thrown> {
+    if symfony_php_classes::class(class_name).is_none() {
+        return internal_instance(class_name);
+    }
+    symfony_php_classes::new_instance_without_constructor(class_name)
+}
+
 /// Instantiates a new object whose properties are set when it is first
 /// used (a PHP 8.4 lazy ghost).
 #[derive(Debug, Clone, Copy, Default)]

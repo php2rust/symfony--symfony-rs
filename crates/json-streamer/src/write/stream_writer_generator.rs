@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Value};
 use symfony_type_info::ty::CollectionType;
 use symfony_type_info::{Type, class_table};
 
@@ -40,6 +40,40 @@ pub struct StreamWriterGenerator {
 /// `hash('xxh128', $data)`.
 pub(crate) fn xxh128(data: &[u8]) -> String {
     format!("{:032x}", twox_hash::XxHash3_128::oneshot(data))
+}
+
+/// `hash('xxh128', StreamerDumper::FORMAT_VERSION.$type)`, a dot and
+/// `cacheVariant($options)`: the start of a generated file's name.
+///
+/// # Errors
+///
+/// `InvalidArgumentException` for a `cache_variant` option that is not a
+/// part of a file name.
+pub(crate) fn cache_name(ty: &Type, options: &PhpArray) -> Result<String> {
+    let variant = match options.get(&"cache_variant".into()) {
+        None | Some(Value::Null) => "json".to_owned(),
+        // the value ends up in the cache file name, so it must not reach the
+        // filesystem unchecked
+        Some(option) => {
+            let given = match option {
+                Value::String(variant) => variant.to_string_lossy().into_owned(),
+                other => other.debug_type(),
+            };
+            let valid = matches!(option, Value::String(_))
+                && !given.is_empty()
+                && given
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'));
+            if !valid {
+                return Err(Error::invalid_argument(format!(
+                    "The \"cache_variant\" option must match \"[a-zA-Z0-9_-]+\", \"{given}\" given."
+                )));
+            }
+            given
+        }
+    };
+    let hash = xxh128(format!("{}{ty}", StreamerDumper::FORMAT_VERSION).as_bytes());
+    Ok(format!("{hash}.{variant}"))
 }
 
 /// `$context['generated_classes'][$typeString] ??= false` and its read.
@@ -147,8 +181,8 @@ impl StreamWriterGenerator {
     pub fn generate(&self, ty: &Type, options: &PhpArray) -> Result<Vec<u8>> {
         let mut path = self.stream_writers_dir.clone();
         path.push(b'/');
-        path.extend_from_slice(xxh128(ty.to_string().as_bytes()).as_bytes());
-        path.extend_from_slice(b".json.php");
+        path.extend_from_slice(cache_name(ty, options)?.as_bytes());
+        path.extend_from_slice(b".php");
         self.dumper.dump(ty, &path, || {
             let data_model = self.data_model(ty, options)?;
             let ids = self.ids();
