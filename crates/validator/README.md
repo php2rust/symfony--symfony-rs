@@ -26,7 +26,7 @@ assert_eq!(test.context.get_violations().count(), 1);
 | `ConstraintViolationList`: PHP array offsets, `addAll()`, `findByCodes()`, `createFromMessage()`, `__toString()` | `ConstraintViolationList.php`, `ConstraintViolationListInterface.php` | ConstraintViolationListTest (9) |
 | `ConstraintViolationBuilder`: paths, parameters (integers, floats, `\Stringable` and date objects keep their type), plural, code, cause, translation domain or none | `Violation/*.php` | ConstraintViolationBuilderTest (7) |
 | `ExecutionContext` and its factory: the node, groups, constraint, the validated-objects caches, object cache keys | `Context/*.php` | the constraint validator tests below |
-| `ConstraintValidator`'s `formatValue()`, `formatValues()`, `formatTypeOf()`; `PRETTY_DATE` writes the `en` form of ICU 72 and later whatever the default locale is (no ICU date formatter here) | `ConstraintValidator.php` | ConstraintValidatorTest (2); the constraint validator tests below |
+| `ConstraintValidator`'s `formatValue()`, `formatValues()`, `formatTypeOf()`; `PRETTY_DATE` writes the date in the default locale | `ConstraintValidator.php` | ConstraintValidatorTest (2); the constraint validator tests below |
 | `ConstraintValidatorFactory`: validators by `validatedBy()`, cached; given instances by class | `ConstraintValidatorFactory.php` | ConstraintValidatorFactoryTest (2); used by the test case |
 | `ConstraintValidatorTestCase`, `ConstraintViolationAssertion`, `AssertingContextualValidator`; `GroupSequence` (`cascadeCurrentGroup`) | `Test/ConstraintValidatorTestCase.php`, `Constraints/GroupSequence.php` | ConstraintValidatorTestCaseTest (2), GroupSequenceTest (2); used by the tests below |
 | `NotNull`, `IsNull`, `Blank`, `NotBlank` (with `allowNull` and a normalizer), `IsTrue`, `IsFalse`, `Valid` (`traverse`, `restrictGroups`), `Callback` (closures, and methods whose bodies the program registers; with `message`, a violation when the body gives `false`) | `Constraints/*.php` | NotNullValidatorTest (2), IsNullValidatorTest (3), BlankValidatorTest (3), NotBlankValidatorTest (8), IsTrueValidatorTest (3), IsFalseValidatorTest (3), CallbackValidatorTest (25 of 26, 1 n/a) |
@@ -130,10 +130,9 @@ Known differences:
   as an encoding mbstring does not know (the charset violation).
 - A composite constraint takes its nested values as `Nested` (a
   constraint or another PHP value, which it refuses as upstream does).
-- `PRETTY_DATE` writes a date as ICU 72 and later do for the `en` locale
-  (`Mar 10, 2014, 12:00\u{202F}AM`, MEDIUM date and SHORT time in UTC);
-  this port has no ICU date formatter, so other default locales are not
-  followed.
+- `PRETTY_DATE` writes a date in the default locale. A date or a locale
+  that the formatter of compatibility-tools does not support has the
+  English form.
 - Dates are php-date's `DateTime`/`DateTimeImmutable`; `Range` refuses a
   date object of another implementation, and a date text php-date does
   not read is an error, never "not a date".

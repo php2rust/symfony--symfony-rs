@@ -96,6 +96,16 @@ pub fn expected_entity(
     }
     expected.add_property_constraint(
         "firstName",
+        shared(Sequentially::new(
+            list([
+                shared(Type::new(Some("object".into()), None, Common::default())?),
+                shared(Valid::default()),
+            ]),
+            Common::default(),
+        )?),
+    )?;
+    expected.add_property_constraint(
+        "firstName",
         shared(Collection::new(
             Some(vec![
                 (
@@ -128,16 +138,6 @@ pub fn expected_entity(
             choices: Some(PhpArray::list([Value::string("A"), Value::string("B")])),
             ..ChoiceOptions::default()
         })),
-    )?;
-    expected.add_property_constraint(
-        "firstName",
-        shared(Sequentially::new(
-            list([
-                shared(Type::new(Some("object".into()), None, Common::default())?),
-                shared(Valid::default()),
-            ]),
-            Common::default(),
-        )?),
     )?;
     expected.add_getter_constraint("lastName", not_null())?;
     expected.add_getter_constraint("valid", shared(IsTrue::new(None, Common::default())))?;

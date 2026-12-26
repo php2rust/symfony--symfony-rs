@@ -256,11 +256,14 @@ fn submit(factory: &FormFactoryRef, data: &Json) -> (bool, Json) {
             .map(|(key, value)| {
                 (
                     String::from_utf8_lossy(&key.bytes()).into_owned(),
-                    Json::String(
-                        value
-                            .to_php_string()
-                            .map_or_default(|s| s.to_string_lossy().into_owned()),
-                    ),
+                    match value {
+                        Value::Int(value) => Json::from(*value),
+                        _ => Json::String(
+                            value
+                                .to_php_string()
+                                .map_or_default(|s| s.to_string_lossy().into_owned()),
+                        ),
+                    },
                 )
             })
             .collect();

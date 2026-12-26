@@ -1,7 +1,7 @@
 //! The constructors of the run-time rate limiter services
 //! (`Resources/config/rate_limiter.php` and the `limiter.*` services
-//! `FrameworkExtension` makes): `CacheStorage`, `InMemoryStorage` and
-//! `RateLimiterFactory`.
+//! `FrameworkExtension` makes): `CacheStorage`, `InMemoryStorage`,
+//! `RateLimiterFactory` and `RateLimitAttributeListener`.
 //!
 //! Upstream: none
 
@@ -12,6 +12,13 @@ use symfony_cache::adapter::SharedAdapter;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::rate_limit_attribute_listener::{
+    self, RateLimitAttributeListener, RateLimiterProvider,
+};
+use symfony_http_kernel::services::arc_of;
 use symfony_lock::dependency_injection::lock_factory_of;
 use symfony_rate_limiter::service_object::{
     CACHE_STORAGE, IN_MEMORY_STORAGE, RATE_LIMITER_FACTORY, RateLimiterFactoryObject, StorageObject,
@@ -19,7 +26,41 @@ use symfony_rate_limiter::service_object::{
 use symfony_rate_limiter::state_classes::StateClasses;
 use symfony_rate_limiter::storage::cache_storage::CacheStorage;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::{LimiterLockFactory, RateLimiterFactory};
+use symfony_rate_limiter::{LimiterLockFactory, RateLimiterFactory, RateLimiterFactoryInterface};
+
+/// The limiters of the attribute listener: the locator of the services
+/// tagged `rate_limiter`.
+struct LocatedLimiters(Arc<ServiceLocator>);
+
+impl RateLimiterProvider for LocatedLimiters {
+    fn has(&self, id: &str) -> bool {
+        self.0.has(id)
+    }
+
+    fn get(
+        &self,
+        id: &str,
+    ) -> std::result::Result<Arc<dyn RateLimiterFactoryInterface>, Throwable> {
+        let service = self.0.get(id).map_err(|e| Arc::new(e) as Throwable)?;
+        RateLimiterFactoryObject::of(&service).ok_or_else(|| {
+            Arc::new(Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "The service \"{id}\" must be a Symfony\\Component\\RateLimiter\\RateLimiterFactoryInterface, {} given",
+                    service.debug_type()
+                ),
+            )) as Throwable
+        })
+    }
+
+    fn provided_services(&self) -> Vec<String> {
+        self.0
+            .get_provided_services()
+            .into_iter()
+            .map(|(id, _)| id)
+            .collect()
+    }
+}
 
 fn add(
     registry: &mut ClassRegistry,
@@ -86,6 +127,28 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(InMemoryStorage::new()),
         ))
     });
+    // `new RateLimitAttributeListener($limiters, $expressionLanguage)`: the
+    // listener makes its own `ExpressionLanguage`; the container's (with a
+    // cache pool) only caches the parsed expressions.
+    add(
+        registry,
+        rate_limit_attribute_listener::CLASS,
+        |arguments| {
+            let given = argument(arguments, 0, "limiters");
+            let limiters = arc_of::<ServiceLocator>(&given).ok_or_else(|| {
+                type_error(
+                    rate_limit_attribute_listener::CLASS,
+                    0,
+                    "limiters",
+                    "Symfony\\Contracts\\Service\\ServiceProviderInterface",
+                    &given,
+                )
+            })?;
+            let listener =
+                RateLimitAttributeListener::new(Arc::new(LocatedLimiters(limiters)), None);
+            Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
+        },
+    );
     // `new RateLimiterFactory($config, $storage, $lockFactory)`.
     add(registry, RATE_LIMITER_FACTORY, |arguments| {
         let config = match argument(arguments, 0, "config") {

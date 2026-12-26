@@ -10,7 +10,7 @@
         },
         "symfony/validator": {
             "dev_requirement": true,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/security-csrf": {
             "dev_requirement": true,
@@ -30,7 +30,7 @@
         },
         "symfony/cache": {
             "dev_requirement": false,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "psr/cache-implementation": {
             "dev_requirement": false,
@@ -15093,7 +15093,7 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
-                    "doc": "/**\n     * Returns the best possible adapter that your runtime supports.\n     *\n     * Using ApcuAdapter makes system caches compatible with read-only filesystems.\n     */",
+                    "doc": "/**\n     * Returns the best possible adapter that your runtime supports.\n     *\n     * PhpFilesAdapter is used alone when OPcache is enabled and the directory is writable.\n     * Otherwise, ApcuAdapter is put in front of it when available, which makes system caches compatible with read-only filesystems.\n     */",
                     "attributes": []
                 },
                 {
@@ -15143,6 +15143,62 @@
                     ],
                     "return": "mixed",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createAdapter",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "connection",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "namespace",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "defaultLifetime",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "marshaller",
+                            "type": "?Symfony\\Component\\Cache\\Marshaller\\MarshallerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+                    "doc": "/**\n     * Creates the adapter matching a connection returned by createConnection().\n     */",
                     "attributes": []
                 },
                 {
@@ -15497,7 +15553,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "void",
-                    "doc": null,
+                    "doc": "/**\n     * @param bool $shutdown Whether the pool is being shut down\n     */",
                     "attributes": []
                 },
                 {
@@ -15686,7 +15742,7 @@
                         }
                     ],
                     "return": "callable",
-                    "doc": "/**\n     * Wraps the callback passed to ->get() in a callable.\n     *\n     * @return callable the previous callback wrapper\n     */",
+                    "doc": "/**\n     * Wraps the callback passed to ->get() in a callable.\n     *\n     * A wrapper that saves the item itself calls $setMetadata($item) before saving it, then $setMetadata($item, $saved) with the result of save(), and sets $save to false.\n     *\n     * @return callable the previous callback wrapper\n     */",
                     "attributes": []
                 },
                 {
@@ -15822,76 +15878,6 @@
                     "attributes": []
                 },
                 {
-                    "name": "contractsGet",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "pool",
-                            "type": "Psr\\Cache\\CacheItemPoolInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "key",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "callback",
-                            "type": "callable",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "beta",
-                            "type": "?float",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "metadata",
-                            "type": "?array",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": true,
-                            "attributes": []
-                        },
-                        {
-                            "name": "logger",
-                            "type": "?Psr\\Log\\LoggerInterface",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "mixed",
-                    "doc": "/**\n     * @param-immediately-invoked-callable $callback\n     */",
-                    "attributes": []
-                },
-                {
                     "name": "electEarlyRecomputation",
                     "returns": null,
                     "visibility": "private",
@@ -15949,6 +15935,18 @@
                     "type": "bool",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "writableDirectories",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
                 },
                 {
                     "name": "createCacheItem",
@@ -17431,7 +17429,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "void",
-                    "doc": null,
+                    "doc": "/**\n     * @param bool $shutdown Whether the pool is being shut down\n     */",
                     "attributes": []
                 },
                 {
@@ -17452,7 +17450,7 @@
                         }
                     ],
                     "return": "callable",
-                    "doc": "/**\n     * Wraps the callback passed to ->get() in a callable.\n     *\n     * @return callable the previous callback wrapper\n     */",
+                    "doc": "/**\n     * Wraps the callback passed to ->get() in a callable.\n     *\n     * A wrapper that saves the item itself calls $setMetadata($item) before saving it, then $setMetadata($item, $saved) with the result of save(), and sets $save to false.\n     *\n     * @return callable the previous callback wrapper\n     */",
                     "attributes": []
                 },
                 {
@@ -17533,76 +17531,6 @@
                     ],
                     "return": "bool",
                     "doc": null,
-                    "attributes": []
-                },
-                {
-                    "name": "contractsGet",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "pool",
-                            "type": "Psr\\Cache\\CacheItemPoolInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "key",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "callback",
-                            "type": "callable",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "beta",
-                            "type": "?float",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "metadata",
-                            "type": "?array",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": true,
-                            "attributes": []
-                        },
-                        {
-                            "name": "logger",
-                            "type": "?Psr\\Log\\LoggerInterface",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "mixed",
-                    "doc": "/**\n     * @param-immediately-invoked-callable $callback\n     */",
                     "attributes": []
                 },
                 {
@@ -18619,7 +18547,7 @@
                         }
                     ],
                     "return": "callable",
-                    "doc": "/**\n     * Wraps the callback passed to ->get() in a callable.\n     *\n     * @return callable the previous callback wrapper\n     */",
+                    "doc": "/**\n     * Wraps the callback passed to ->get() in a callable.\n     *\n     * A wrapper that saves the item itself calls $setMetadata($item) before saving it, then $setMetadata($item, $saved) with the result of save(), and sets $save to false.\n     *\n     * @return callable the previous callback wrapper\n     */",
                     "attributes": []
                 },
                 {
@@ -18703,76 +18631,6 @@
                     "attributes": []
                 },
                 {
-                    "name": "contractsGet",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "pool",
-                            "type": "Psr\\Cache\\CacheItemPoolInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "key",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "callback",
-                            "type": "callable",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "beta",
-                            "type": "?float",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "metadata",
-                            "type": "?array",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": true,
-                            "attributes": []
-                        },
-                        {
-                            "name": "logger",
-                            "type": "?Psr\\Log\\LoggerInterface",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "mixed",
-                    "doc": "/**\n     * @param-immediately-invoked-callable $callback\n     */",
-                    "attributes": []
-                },
-                {
                     "name": "electEarlyRecomputation",
                     "returns": null,
                     "visibility": "private",
@@ -18839,7 +18697,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "void",
-                    "doc": null,
+                    "doc": "/**\n     * @param bool $shutdown Whether the pool is being shut down\n     */",
                     "attributes": []
                 }
             ],
@@ -19457,6 +19315,15 @@
                     ]
                 },
                 {
+                    "name": "checkOpcache",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
+                },
+                {
                     "name": "appendOnly",
                     "visibility": "private",
                     "static": false,
@@ -19714,6 +19581,38 @@
                     "return": "bool",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "now",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "float",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "toTimestamp",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "date",
+                            "type": "DateTimeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "float",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -19912,6 +19811,36 @@
                         {
                             "name": "container",
                             "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "addResetTag",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "definition",
+                            "type": "Symfony\\Component\\DependencyInjection\\Definition",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "method",
+                            "type": "mixed",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -20738,7 +20667,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "void",
-                    "doc": null,
+                    "doc": "/**\n     * @param bool $shutdown Whether the pool is being shut down\n     */",
                     "attributes": []
                 },
                 {
@@ -21065,7 +20994,7 @@
                         }
                     ],
                     "return": "callable",
-                    "doc": "/**\n     * Wraps the callback passed to ->get() in a callable.\n     *\n     * @return callable the previous callback wrapper\n     */",
+                    "doc": "/**\n     * Wraps the callback passed to ->get() in a callable.\n     *\n     * A wrapper that saves the item itself calls $setMetadata($item) before saving it, then $setMetadata($item, $saved) with the result of save(), and sets $save to false.\n     *\n     * @return callable the previous callback wrapper\n     */",
                     "attributes": []
                 },
                 {
@@ -21198,76 +21127,6 @@
                     ],
                     "return": "bool",
                     "doc": null,
-                    "attributes": []
-                },
-                {
-                    "name": "contractsGet",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "pool",
-                            "type": "Psr\\Cache\\CacheItemPoolInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "key",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "callback",
-                            "type": "callable",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "beta",
-                            "type": "?float",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "metadata",
-                            "type": "?array",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": true,
-                            "attributes": []
-                        },
-                        {
-                            "name": "logger",
-                            "type": "?Psr\\Log\\LoggerInterface",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "mixed",
-                    "doc": "/**\n     * @param-immediately-invoked-callable $callback\n     */",
                     "attributes": []
                 },
                 {
@@ -22068,7 +21927,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "void",
-                    "doc": null,
+                    "doc": "/**\n     * @param bool $shutdown Whether the pool is being shut down\n     */",
                     "attributes": []
                 }
             ],
@@ -126864,6 +126723,28 @@
                     ]
                 },
                 {
+                    "name": "dateFormatter",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?IntlDateFormatter",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "dateFormatterLocale",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
                     "name": "context",
                     "visibility": "protected",
                     "static": false,
@@ -126938,7 +126819,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Bernhard Schussek <bschussek@gmail.com>\n *\n * @method void validateInContext(mixed $value, Constraint $constraint, ExecutionContextInterface $context)\n */",
+            "doc": "/**\n * Validates a value against a constraint and reports the violations.\n *\n * @author Bernhard Schussek <bschussek@gmail.com>\n *\n * @method void validateInContext(mixed $value, Constraint $constraint, ExecutionContextInterface $context)\n */",
             "attributes": [],
             "methods": [
                 {
@@ -127005,7 +126886,9 @@
             "final": false,
             "parent": "Symfony\\Component\\Validator\\ConstraintValidator",
             "interfaces": [],
-            "traits": [],
+            "traits": [
+                "Symfony\\Component\\Validator\\Constraints\\BcMathNumberTrait"
+            ],
             "doc": "/**\n * Provides a base class for the validation of property comparisons.\n *\n * @author Daniel Holmes <daniel@danielholmes.org>\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
             "attributes": [],
             "methods": [
@@ -127124,6 +127007,48 @@
                     "return": "?string",
                     "doc": "/**\n     * Returns the error code used if the comparison fails.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "toBcMathNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Converts a numeric value to a BcMath\\Number, so that comparing it with another\n     * BcMath\\Number keeps the arbitrary precision. PHP truncates the other operand to\n     * an integer instead, which makes Number('10.2') greater than 10.5.\n     *\n     * Values that cannot be represented, such as INF and NAN, are returned unchanged.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "toPlainDecimalNotation",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "number",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Rewrites the exponent notation BcMath\\Number cannot parse, e.g. \"1.0E-7\" to \"0.0000001\".\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -127236,6 +127161,112 @@
                     ],
                     "return": "void",
                     "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Validator\\Constraints\\AudioValidator",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/validator/Constraints/AudioValidator.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Validator\\Constraints\\FileValidator",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * @author Valmont PEHAUT-PIETRI <https://github.com/Valmonzo>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "validate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "constraint",
+                            "type": "Symfony\\Component\\Validator\\Constraint",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Validator\\Constraints\\BcMathNumberTrait",
+            "kind": "trait",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/validator/Constraints/BcMathNumberTrait.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "toBcMathNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Converts a numeric value to a BcMath\\Number, so that comparing it with another\n     * BcMath\\Number keeps the arbitrary precision. PHP truncates the other operand to\n     * an integer instead, which makes Number('10.2') greater than 10.5.\n     *\n     * Values that cannot be represented, such as INF and NAN, are returned unchanged.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "toPlainDecimalNotation",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "number",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Rewrites the exponent notation BcMath\\Number cannot parse, e.g. \"1.0E-7\" to \"0.0000001\".\n     */",
                     "attributes": []
                 }
             ],
@@ -128435,6 +128466,241 @@
             ],
             "properties": [],
             "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Validator\\Constraints\\CronValidator",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/validator/Constraints/CronValidator.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Validator\\ConstraintValidator",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Validates whether the value is a valid cron expression.\n *\n * @author Erfan Momeni <erfamm5@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "validate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "constraint",
+                            "type": "Symfony\\Component\\Validator\\Constraint",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isValid",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "mode",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "resolveHashed",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Replaces Scheduler-style hash placeholders (`#`, `#(min-max)`) and hash aliases\n     * (`#daily`, ...) with concrete values, so the resulting expression can be validated\n     * by the underlying cron parser.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": [
+                [
+                    "ALIAS_MAP",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "QG1pZG5pZ2h0"
+                                ],
+                                [
+                                    "string",
+                                    "QGRhaWx5"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "HASH_ALIAS_MAP",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "I2hvdXJseQ=="
+                                ],
+                                [
+                                    "string",
+                                    "IyAqICogKiAq"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I2RhaWx5"
+                                ],
+                                [
+                                    "string",
+                                    "IyAjICogKiAq"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I3dlZWtseQ=="
+                                ],
+                                [
+                                    "string",
+                                    "IyAjICogKiAj"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I3dlZWtseUBtaWRuaWdodA=="
+                                ],
+                                [
+                                    "string",
+                                    "IyAjKDAtMikgKiAqICM="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I21vbnRobHk="
+                                ],
+                                [
+                                    "string",
+                                    "IyAjICMgKiAq"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I21vbnRobHlAbWlkbmlnaHQ="
+                                ],
+                                [
+                                    "string",
+                                    "IyAjKDAtMikgIyAqICo="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I2FubnVhbGx5"
+                                ],
+                                [
+                                    "string",
+                                    "IyAjICMgIyAq"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I2FubnVhbGx5QG1pZG5pZ2h0"
+                                ],
+                                [
+                                    "string",
+                                    "IyAjKDAtMikgIyAjICo="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I3llYXJseQ=="
+                                ],
+                                [
+                                    "string",
+                                    "IyAjICMgIyAq"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I3llYXJseUBtaWRuaWdodA=="
+                                ],
+                                [
+                                    "string",
+                                    "IyAjKDAtMikgIyAjICo="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "I21pZG5pZ2h0"
+                                ],
+                                [
+                                    "string",
+                                    "IyAjKDAtMikgKiAqICo="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\Validator\\Constraints\\CssColorValidator",
@@ -131418,7 +131684,7 @@
                                 ],
                                 [
                                     "string",
-                                    "MTkyLjAuMi4wLzI0"
+                                    "MTkyLjAuMC4wLzI0"
                                 ]
                             ],
                             [
@@ -131428,7 +131694,7 @@
                                 ],
                                 [
                                     "string",
-                                    "MTkyLjE2OC4wLjAvMTY="
+                                    "MTkyLjAuMi4wLzI0"
                                 ]
                             ],
                             [
@@ -131438,7 +131704,7 @@
                                 ],
                                 [
                                     "string",
-                                    "MTk4LjE4LjAuMC8xNQ=="
+                                    "MTkyLjg4Ljk5LjAvMjQ="
                                 ]
                             ],
                             [
@@ -131448,7 +131714,7 @@
                                 ],
                                 [
                                     "string",
-                                    "MTk4LjUxLjEwMC4wLzI0"
+                                    "MTkyLjE2OC4wLjAvMTY="
                                 ]
                             ],
                             [
@@ -131458,13 +131724,43 @@
                                 ],
                                 [
                                     "string",
-                                    "MjAzLjAuMTEzLjAvMjQ="
+                                    "MTk4LjE4LjAuMC8xNQ=="
                                 ]
                             ],
                             [
                                 [
                                     "int",
                                     11
+                                ],
+                                [
+                                    "string",
+                                    "MTk4LjUxLjEwMC4wLzI0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    12
+                                ],
+                                [
+                                    "string",
+                                    "MjAzLjAuMTEzLjAvMjQ="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    13
+                                ],
+                                [
+                                    "string",
+                                    "MjI0LjAuMC4wLzQ="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    14
                                 ],
                                 [
                                     "string",
@@ -131546,7 +131842,7 @@
                                 ],
                                 [
                                     "string",
-                                    "MjAwMjo6LzE2"
+                                    "MTAwOjovNjQ="
                                 ]
                             ],
                             [
@@ -131556,7 +131852,7 @@
                                 ],
                                 [
                                     "string",
-                                    "MjAwMTo6LzMy"
+                                    "MjAwMjo6LzE2"
                                 ]
                             ],
                             [
@@ -131566,7 +131862,7 @@
                                 ],
                                 [
                                     "string",
-                                    "MjAwMTpkYjg6Oi8zMg=="
+                                    "MjAwMTo6LzMy"
                                 ]
                             ],
                             [
@@ -131576,7 +131872,7 @@
                                 ],
                                 [
                                     "string",
-                                    "MjAwMTowMDAyOjovNDg="
+                                    "MjAwMTpkYjg6Oi8zMg=="
                                 ]
                             ],
                             [
@@ -131586,7 +131882,7 @@
                                 ],
                                 [
                                     "string",
-                                    "NjQ6ZmY5Yjo6Lzk2"
+                                    "MjAwMTowMDAyOjovNDg="
                                 ]
                             ],
                             [
@@ -131596,7 +131892,27 @@
                                 ],
                                 [
                                     "string",
+                                    "NjQ6ZmY5Yjo6Lzk2"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    12
+                                ],
+                                [
+                                    "string",
                                     "NjQ6ZmY5YjoxOjovNDg="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    13
+                                ],
+                                [
+                                    "string",
+                                    "ZmYwMDo6Lzg="
                                 ]
                             ]
                         ]
@@ -133358,7 +133674,9 @@
             "final": false,
             "parent": "Symfony\\Component\\Validator\\ConstraintValidator",
             "interfaces": [],
-            "traits": [],
+            "traits": [
+                "Symfony\\Component\\Validator\\Constraints\\BcMathNumberTrait"
+            ],
             "doc": "/**\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
             "attributes": [],
             "methods": [
@@ -133546,6 +133864,48 @@
                     ],
                     "return": "bool",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "toBcMathNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Converts a numeric value to a BcMath\\Number, so that comparing it with another\n     * BcMath\\Number keeps the arbitrary precision. PHP truncates the other operand to\n     * an integer instead, which makes Number('10.2') greater than 10.5.\n     *\n     * Values that cannot be represented, such as INF and NAN, are returned unchanged.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "toPlainDecimalNotation",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "number",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Rewrites the exponent notation BcMath\\Number cannot parse, e.g. \"1.0E-7\" to \"0.0000001\".\n     */",
                     "attributes": []
                 }
             ],
@@ -134334,6 +134694,29 @@
             "attributes": [],
             "methods": [
                 {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "propertyAccessor",
+                            "type": "?Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "validate",
                     "returns": null,
                     "visibility": "public",
@@ -134423,7 +134806,7 @@
                         },
                         {
                             "name": "element",
-                            "type": "array",
+                            "type": "object|array",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -134434,9 +134817,60 @@
                     "return": "array",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "getPropertyAccessor",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "canonicalizeDateTimes",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "instants",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Replaces date-time objects by the first one seen for the same instant, so that === finds them identical.\n     */",
+                    "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "propertyAccessor",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {
@@ -135372,6 +135806,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "addClassesToPropertyInfoCacheWarmer",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "classes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @param class-string[] $classes\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "tagClassesWithConstraintsOnNonPublicMembers",
                     "returns": null,
                     "visibility": "private",
@@ -135988,6 +136452,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "addMappedClasses",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "classesByFile",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * Declares which classes are mapped by the given mapping files.\n     *\n     * Files missing from this list are read for every class.\n     *\n     * @param array<string, array<class-string, mixed>> $classesByFile The classes mapped by each file, given as keys\n     *\n     * @throws ValidatorException When the ValidatorBuilder is already initialized with a custom metadata factory\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "addMethodMapping",
                     "returns": null,
                     "visibility": "public",
@@ -136005,7 +136490,7 @@
                         }
                     ],
                     "return": "static",
-                    "doc": "/**\n     * Enables constraint mapping using the given static method.\n     *\n     * @return $this\n     */",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -136091,6 +136576,27 @@
                     ],
                     "return": "static",
                     "doc": "/**\n     * Sets the cache for caching class metadata.\n     *\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setSharedMetadataKey",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * Sets a key so that the validators created with it share the metadata they load.\n     *\n     * The validators that use the same key must use the same mapping.\n     *\n     * @return $this\n     */",
                     "attributes": []
                 },
                 {
@@ -136241,6 +136747,17 @@
                     "return": "Symfony\\Component\\Validator\\Validator\\ValidatorInterface",
                     "doc": "/**\n     * Builds and returns a new validator object.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "createLoaders",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return array{0: LoaderInterface[], 1: array<int, array<class-string, mixed>>}\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -136317,6 +136834,18 @@
                     ]
                 },
                 {
+                    "name": "mappedClasses",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
                     "name": "enableAttributeMapping",
                     "visibility": "private",
                     "static": false,
@@ -136365,6 +136894,17 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Psr\\Cache\\CacheItemPoolInterface",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "sharedMetadataKey",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
                     "attributes": [],
                     "default": [
                         "null"

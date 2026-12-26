@@ -78,6 +78,7 @@ symfony-intl = { path = "../intl" }
 # DateTimeZone::listIdentifiers() is in php-date; IntlTimeZone and
 # Locale::canonicalize() for Timezone and Locale.
 php-intl = { workspace = true }
+php-intl-format = { workspace = true }
 # The Expression, ExpressionSyntax and When constraints.
 symfony-expression-language = { path = "../expression-language" }
 # The PSR-6 pool of the metadata factory (setMappingCache()).
