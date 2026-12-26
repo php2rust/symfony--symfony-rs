@@ -375,19 +375,21 @@ impl Default for Stream {
 }
 
 impl StreamInterface for Stream {
-    fn to_php_string(&self) -> PhpString {
-        self.string_content.clone()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        Ok(self.string_content.clone())
     }
 
-    fn close(&self) {}
+    fn close(&self) -> Result<(), Thrown> {
+        Ok(())
+    }
 
     /// `fopen('data://text/plain,'.$content, 'r')`.
     fn detach(&self) -> Option<Resource> {
         Some(temp_stream(self.string_content.as_bytes()))
     }
 
-    fn get_size(&self) -> Option<i64> {
-        None
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(None)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

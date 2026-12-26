@@ -564,7 +564,7 @@ fn testAutoUpgradeHttpVersion() {
         let request = client_without_option
             .create_request(b"GET", "http://localhost:8057".into())
             .unwrap()
-            .try_with_protocol_version(http_version.as_bytes())
+            .with_protocol_version(http_version.as_bytes())
             .unwrap();
 
         let response_without_option = client_without_option.send_request(&request).unwrap();

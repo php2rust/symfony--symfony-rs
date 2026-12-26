@@ -423,7 +423,7 @@ impl ControllerEvent {
         if let Value::Object(o) = value
             && let Some(closure) = o.downcast_ref::<Closure>()
         {
-            return Ok(closure.call(&[Value::Array(args), request, controller]));
+            return Ok(closure.call(&[Value::Array(args), request, controller])?);
         }
 
         let Some(expression_language) = expression_language else {

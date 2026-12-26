@@ -112,7 +112,10 @@ impl HttpFoundationFactory {
             }
 
             if !body.is_readable() {
-                streamed_response::echo(body.to_php_string());
+                match body.to_php_string() {
+                    Ok(content) => streamed_response::echo(content),
+                    Err(e) => return Err(Arc::new(e)),
+                }
                 return Ok(());
             }
 
@@ -219,7 +222,7 @@ impl HttpFoundationFactoryInterface for HttpFoundationFactory {
             };
             Content::Resource(Stream::new(bytes))
         } else {
-            Content::String(body.to_php_string())
+            Content::String(body.to_php_string()?)
         };
 
         let mut request = Request::new(Parameters {
@@ -263,7 +266,7 @@ impl HttpFoundationFactoryInterface for HttpFoundationFactory {
             )?
         } else {
             Response::new(
-                Some(psr_response.get_body().to_php_string()),
+                Some(psr_response.get_body().to_php_string()?),
                 psr_response.get_status_code(),
                 ResponseHeaderBag::new(headers)?,
             )?

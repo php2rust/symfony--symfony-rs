@@ -307,6 +307,8 @@ php2rust-symfony-deprecation-contracts = { path = "old-names/php2rust-symfony-de
 # this repository by git: build it from the path, so both share one copy of
 # the client types.
 symfony-http-client = { path = "crates/http-client" }
+symfony-cache-contracts = { path = "crates/cache-contracts" }
+php2rs-rustfony-deprecation-contracts = { path = "crates/deprecation-contracts" }
 # The same for doctrine/dbal, whose type registry reads a service locator
 # (by the crate's old name before DBAL 4.6, by its new name since).
 symfony-service-contracts = { path = "old-names/symfony-service-contracts" }
