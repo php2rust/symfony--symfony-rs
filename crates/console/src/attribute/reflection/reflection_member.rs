@@ -15,10 +15,13 @@
 //!
 //! Upstream: symfony/console Attribute/Reflection/ReflectionMember.php
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::reflection::{ParameterInfo, ParameterKind, Type};
 use symfony_string::{AbstractString, UnicodeString};
 
+use super::doc_block_type_resolver::FileContext;
 use crate::attribute::argument::Argument;
 use crate::attribute::ask::Ask;
 use crate::attribute::ask_choice::AskChoice;
@@ -72,6 +75,13 @@ pub struct Parameter {
     pub info: ParameterInfo,
     /// Its attributes, in declaration order.
     pub attributes: Vec<MemberAttribute>,
+    /// The doc comment that has its type: the function's (`@param`), or
+    /// the property's (`@var`).
+    pub doc_comment: Option<String>,
+    /// For a promoted property, the constructor's doc comment (`@param`).
+    pub constructor_doc_comment: Option<String>,
+    /// The namespace and the imports of the file that declares it.
+    pub file: Option<Arc<FileContext>>,
 }
 
 impl Parameter {
@@ -80,6 +90,9 @@ impl Parameter {
         Self {
             info: ParameterInfo::new(name),
             attributes: Vec::new(),
+            doc_comment: None,
+            constructor_doc_comment: None,
+            file: None,
         }
     }
 
@@ -107,6 +120,29 @@ impl Parameter {
     #[must_use]
     pub fn variadic(mut self) -> Self {
         self.info = self.info.variadic();
+        self
+    }
+
+    /// The parameter with the doc comment of its function, or the
+    /// property with its own: `/** @param list<Suit> $suits */`.
+    #[must_use]
+    pub fn documented(mut self, doc_comment: &str) -> Self {
+        self.doc_comment = Some(doc_comment.to_owned());
+        self
+    }
+
+    /// The promoted property with the doc comment of the constructor.
+    #[must_use]
+    pub fn promoted_by(mut self, constructor_doc_comment: &str) -> Self {
+        self.constructor_doc_comment = Some(constructor_doc_comment.to_owned());
+        self
+    }
+
+    /// The parameter as a file of this namespace and these imports
+    /// declares it, which the names in the doc comment are read with.
+    #[must_use]
+    pub fn in_file(mut self, file: &Arc<FileContext>) -> Self {
+        self.file = Some(Arc::clone(file));
         self
     }
 

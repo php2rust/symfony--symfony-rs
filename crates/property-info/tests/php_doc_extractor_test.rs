@@ -911,6 +911,22 @@ fn testScalarPseudoType() {
     );
 }
 
+/// `getTypeFromConstructor()` of each class, property and type.
+fn check_constructor_types(extractor: &PhpDocExtractor, rows: Vec<(String, &str, Option<Type>)>) {
+    let failures: Vec<String> = rows
+        .into_iter()
+        .filter_map(|(class, property, expected)| {
+            match extractor.get_type_from_constructor(&class, property) {
+                Ok(actual) if actual == expected => None,
+                other => Some(format!(
+                    "{class}::{property}: expected {expected:?}, got {other:?}"
+                )),
+            }
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
 fn check_constructor_rows(class: &str, rows: Vec<(&str, Option<Type>)>) {
     let extractor = extractor();
     let failures: Vec<String> = rows
@@ -1144,4 +1160,481 @@ fn testIterableTypes(#[case] property: &str, #[case] ty: Type) {
         Some(ty),
         get_type(&extractor(), &fixture("DummyIterableType"), property)
     );
+}
+
+/// `Type::list(Type::object(PhpDocInheritance\Item::class))`.
+fn items() -> Type {
+    list(fobj("PhpDocInheritance\\Item"))
+}
+
+#[test]
+fn testExtractConstructorTypesOfSeveralClassesWithOneExtractor() {
+    let cases = || {
+        let dummy_class = fixture("ConstructorDummy");
+        vec![
+            (dummy_class.clone(), "timezone", Some(obj("DateTimeZone"))),
+            (dummy_class.clone(), "date", Some(Type::int())),
+            (dummy_class.clone(), "dateTime", None),
+            (fixture("ConstructorDummyWithoutDocBlock"), "date", None),
+            (
+                dummy(),
+                "rootDummyItem",
+                Some(nullable(fobj("RootDummy\\RootDummyItem"))),
+            ),
+            (dummy_class, "dateObject", Some(obj("DateTimeInterface"))),
+        ]
+    };
+    let extractor = extractor();
+    check_constructor_types(&extractor, cases());
+    check_constructor_types(&extractor, cases());
+
+    check_rows(
+        &extractor,
+        rows_of(
+            &fixture("Extractor\\PromotedPropertiesWithDocBlock"),
+            vec![
+                ("foo", Some(Type::string())),
+                ("bar", None),
+                ("baz", Some(Type::string())),
+                ("qux", Some(Type::int())),
+                ("corge", None),
+            ],
+        ),
+    );
+}
+
+#[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "upstream's data provider, case by case"
+)]
+fn testInheritedTypes() {
+    let rows = vec![
+        // parent method
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "items",
+            Some(items()),
+        ),
+        // parent method without native types
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "untyped",
+            Some(items()),
+        ),
+        // native type added by the override
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "addedNative",
+            Some(items()),
+        ),
+        // docblock with a description only
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "described",
+            Some(items()),
+        ),
+        // docblock with another tag
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "deprecated",
+            Some(items()),
+        ),
+        // inheritDoc
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "inheritDoc",
+            Some(items()),
+        ),
+        // own tag
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "own",
+            Some(dict(fobj("PhpDocInheritance\\Item"))),
+        ),
+        // nullable native type made non-nullable
+        (fixture("PhpDocInheritance\\ChildDummy"), "nullable", None),
+        // iterable native type made an array
+        (fixture("PhpDocInheritance\\ChildDummy"), "iterable", None),
+        // native self type
+        (fixture("PhpDocInheritance\\ChildDummy"), "nativeSelf", None),
+        // unsupported type
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "unsupported",
+            None,
+        ),
+        // private parent method
+        (fixture("PhpDocInheritance\\ChildDummy"), "private", None),
+        // parent mutator
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "tags",
+            Some(items()),
+        ),
+        // parent mutator with a renamed parameter
+        (
+            fixture("PhpDocInheritance\\ChildDummy"),
+            "renamed",
+            Some(items()),
+        ),
+        // parent mutator with a wider parameter
+        (fixture("PhpDocInheritance\\ChildDummy"), "widened", None),
+        // grandparent method
+        (
+            fixture("PhpDocInheritance\\GrandChildDummy"),
+            "items",
+            Some(items()),
+        ),
+        // chain of overrides
+        (
+            fixture("PhpDocInheritance\\GrandChildDummy"),
+            "chain",
+            Some(items()),
+        ),
+        // interface method
+        (
+            fixture("PhpDocInheritance\\ImplementsInterface"),
+            "items",
+            Some(items()),
+        ),
+        // interface mutator
+        (
+            fixture("PhpDocInheritance\\ImplementsInterface"),
+            "tags",
+            Some(items()),
+        ),
+        // interface of the parent
+        (
+            fixture("PhpDocInheritance\\ChildOfImplementing"),
+            "items",
+            Some(items()),
+        ),
+        // interface of the parent, not overridden
+        (
+            fixture("PhpDocInheritance\\ChildOfImplementing"),
+            "tags",
+            Some(items()),
+        ),
+        // first interface
+        (
+            fixture("PhpDocInheritance\\ImplementsAB"),
+            "items",
+            Some(list(fobj("PhpDocInheritance\\A"))),
+        ),
+        // first interface in another order
+        (
+            fixture("PhpDocInheritance\\ImplementsBA"),
+            "items",
+            Some(list(fobj("PhpDocInheritance\\B"))),
+        ),
+        // first documented interface
+        (
+            fixture("PhpDocInheritance\\ImplementsUndocumentedFirst"),
+            "items",
+            Some(list(fobj("PhpDocInheritance\\B"))),
+        ),
+        // parent interface
+        (
+            fixture("PhpDocInheritance\\ImplementsSub"),
+            "items",
+            Some(list(fobj("PhpDocInheritance\\A"))),
+        ),
+        // parent before interface
+        (
+            fixture("PhpDocInheritance\\ParentAImplementsB"),
+            "items",
+            Some(list(fobj("PhpDocInheritance\\A"))),
+        ),
+        // interface after a parent docblock without tag
+        (
+            fixture("PhpDocInheritance\\DescribedParentAndInterface"),
+            "items",
+            Some(items()),
+        ),
+        // abstract trait method
+        (
+            fixture("PhpDocInheritance\\ImplementsAbstractTrait"),
+            "items",
+            Some(items()),
+        ),
+        // private abstract trait method
+        (
+            fixture("PhpDocInheritance\\ImplementsAbstractTrait"),
+            "hidden",
+            Some(items()),
+        ),
+        // self in an abstract trait method
+        (
+            fixture("PhpDocInheritance\\ImplementsAbstractTrait"),
+            "selves",
+            Some(list(fobj("PhpDocInheritance\\ImplementsAbstractTrait"))),
+        ),
+        // native self type of an abstract trait method
+        (
+            fixture("PhpDocInheritance\\ImplementsAbstractTrait"),
+            "nativeSelf",
+            Some(fobj("PhpDocInheritance\\ImplementsAbstractTrait")),
+        ),
+        // concrete trait method
+        (
+            fixture("PhpDocInheritance\\OverridesConcreteTrait"),
+            "items",
+            None,
+        ),
+        // trait method overriding a parent method
+        (
+            fixture("PhpDocInheritance\\UndocumentedTraitWithParent"),
+            "items",
+            Some(list(fobj("PhpDocInheritance\\A"))),
+        ),
+        // trait method implementing an interface method
+        (
+            fixture("PhpDocInheritance\\UndocumentedTraitWithInterface"),
+            "items",
+            Some(items()),
+        ),
+        // parent before abstract trait method
+        (
+            fixture("PhpDocInheritance\\ParentVsAbstractTrait"),
+            "items",
+            Some(list(fobj("PhpDocInheritance\\A"))),
+        ),
+        // interface before abstract trait method
+        (
+            fixture("PhpDocInheritance\\InterfaceVsAbstractTrait"),
+            "items",
+            Some(list(fobj("PhpDocInheritance\\B"))),
+        ),
+        // abstract trait method replaced by the parent method
+        (
+            fixture("PhpDocInheritance\\ParentKeptOverAbstractTrait"),
+            "items",
+            None,
+        ),
+        // template of an abstract trait method
+        (
+            fixture("PhpDocInheritance\\AfterUseDocBlock"),
+            "items",
+            None,
+        ),
+        // parent method declared by a trait
+        (
+            fixture("PhpDocInheritance\\ChildOfParentUsingDocumentedTrait"),
+            "items",
+            Some(items()),
+        ),
+        // class imported by the parent
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "thing",
+            Some(fobj("PhpDocInheritance\\Model\\Sub\\Thing")),
+        ),
+        // class in the namespace of the parent
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "widget",
+            Some(fobj("PhpDocInheritance\\Model\\Widget")),
+        ),
+        // self
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "self",
+            Some(fobj("PhpDocInheritance\\Model\\ParentInModel")),
+        ),
+        // static
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "static",
+            Some(fobj("PhpDocInheritance\\Entity\\ChildInEntity")),
+        ),
+        // $this
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "this",
+            Some(fobj("PhpDocInheritance\\Entity\\ChildInEntity")),
+        ),
+        // list of self
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "selfList",
+            Some(list(fobj("PhpDocInheritance\\Model\\ParentInModel"))),
+        ),
+        // parent
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "parentObject",
+            Some(fobj("PhpDocInheritance\\Model\\GrandParentInModel")),
+        ),
+        // type alias of the parent
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "aliased",
+            None,
+        ),
+        // parent method declared by a trait in another namespace
+        (
+            fixture("PhpDocInheritance\\Entity\\ChildInEntity"),
+            "gadget",
+            Some(fobj("PhpDocInheritance\\Model\\Sub\\Gadget")),
+        ),
+        // template bound by the class
+        (fixture("PhpDocInheritance\\BoundChild"), "items", None),
+        // template bound by an implementation
+        (
+            fixture("PhpDocInheritance\\BoundImplementation"),
+            "items",
+            None,
+        ),
+        // unbound template
+        (fixture("PhpDocInheritance\\UnboundChild"), "items", None),
+        // template bound by a parent for its trait
+        (
+            fixture("PhpDocInheritance\\ChildOfParentUsingGenericTrait"),
+            "items",
+            None,
+        ),
+        // template bound through a parent
+        (fixture("PhpDocInheritance\\BoundLeaf"), "items", None),
+        // promoted property of the parent
+        (
+            fixture("PhpDocInheritance\\ChildWithoutParameter"),
+            "items",
+            Some(items()),
+        ),
+        // promoted property documented by the parent constructor
+        (
+            fixture("PhpDocInheritance\\ChildPromotingOwn"),
+            "items",
+            Some(items()),
+        ),
+        // promoted property documented nowhere
+        (
+            fixture("PhpDocInheritance\\ChildPromotingOwn"),
+            "name",
+            None,
+        ),
+        // promoted property promoted again
+        (
+            fixture("PhpDocInheritance\\ChildPromotingAgain"),
+            "items",
+            Some(items()),
+        ),
+        // property redeclaring a promoted property
+        (
+            fixture("PhpDocInheritance\\ChildRedeclaringPromotedProperty"),
+            "items",
+            Some(items()),
+        ),
+        // promoted property declared by the parent
+        (
+            fixture("PhpDocInheritance\\ChildPromotingParentProperty"),
+            "items",
+            None,
+        ),
+        // typed property
+        (
+            fixture("PhpDocInheritance\\ChildWithProperties"),
+            "typed",
+            Some(items()),
+        ),
+        // untyped property
+        (
+            fixture("PhpDocInheritance\\ChildWithProperties"),
+            "untyped",
+            Some(items()),
+        ),
+        // protected property made public
+        (
+            fixture("PhpDocInheritance\\ChildWithProperties"),
+            "widened",
+            Some(items()),
+        ),
+        // private parent property
+        (
+            fixture("PhpDocInheritance\\ChildWithProperties"),
+            "private",
+            None,
+        ),
+        // trait property declared again
+        (
+            fixture("PhpDocInheritance\\ChildWithProperties"),
+            "fromTrait",
+            None,
+        ),
+        // interface property
+        (
+            fixture("PhpDocInheritance\\ImplementsPropertyInterface"),
+            "items",
+            Some(items()),
+        ),
+        // abstract property
+        (
+            fixture("PhpDocInheritance\\ImplementsAbstractProperty"),
+            "items",
+            Some(items()),
+        ),
+        // property after a docblock on the use statement
+        (
+            fixture("PhpDocInheritance\\AfterUseDocBlockProperty"),
+            "typed",
+            Some(items()),
+        ),
+    ];
+    check_rows(&extractor(), rows);
+}
+
+#[test]
+fn testInheritedConstructorTypes() {
+    let rows = vec![
+        // promoted property
+        (
+            fixture("PhpDocInheritance\\ChildPromotingOwn"),
+            "items",
+            Some(items()),
+        ),
+        // promoted property promoted again
+        (
+            fixture("PhpDocInheritance\\ChildPromotingAgain"),
+            "items",
+            Some(items()),
+        ),
+        // parameter
+        (
+            fixture("PhpDocInheritance\\ChildPlain"),
+            "items",
+            Some(items()),
+        ),
+        // parameter at another position
+        (
+            fixture("PhpDocInheritance\\ChildReordered"),
+            "items",
+            Some(items()),
+        ),
+        // abstract parent constructor
+        (
+            fixture("PhpDocInheritance\\ImplementsAbstractConstructor"),
+            "items",
+            Some(items()),
+        ),
+        // interface constructor
+        (
+            fixture("PhpDocInheritance\\ImplementsConstructorInterface"),
+            "items",
+            Some(items()),
+        ),
+    ];
+    check_constructor_types(&extractor(), rows);
+}
+
+#[test]
+fn testInheritedTypesKeepTheOwnDescriptions() {
+    let extractor = extractor();
+    let class = fixture("PhpDocInheritance\\ChildDummy");
+    assert_eq!(
+        Some("Returns the items.".to_owned()),
+        short(&extractor, &class, "described")
+    );
+    assert_eq!(None, short(&extractor, &class, "items"));
+    assert_eq!(None, extractor.get_doc_block(&class, "items").unwrap());
 }

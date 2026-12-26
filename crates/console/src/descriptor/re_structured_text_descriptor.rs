@@ -16,8 +16,8 @@ use symfony_string::UnicodeString;
 
 use super::application_description::ApplicationDescription;
 use super::descriptor::{
-    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, replace_line_breaks,
-    truthy, with_command, write,
+    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, describes_something,
+    remove_hidden_options, replace_line_breaks, truthy, with_command, write,
 };
 use super::markdown_descriptor::exported_default;
 use crate::application::{Application, SharedCommand};
@@ -308,12 +308,14 @@ impl Descriptor for ReStructuredTextDescriptor {
         write_rst(
             output,
             &format!(
-                "{name}\n{}\n\n{option_description}- **Accept value**: {}\n- **Is value required**: {}\n- **Is multiple**: {}\n- **Is negatable**: {}\n- **Default**: ``{}``\n",
+                "{name}\n{}\n\n{option_description}- **Accept value**: {}\n- **Is value required**: {}\n- **Is multiple**: {}\n- **Is negatable**: {}\n- **Is deprecated**: {}\n- **Is hidden**: {}\n- **Default**: ``{}``\n",
                 underline(PARAGRAPHS_CHAR, &name),
                 yes_no(option.accept_value()),
                 yes_no(option.is_value_required()),
                 yes_no(option.is_array()),
                 yes_no(option.is_negatable()),
+                yes_no(option.is_deprecated()),
+                yes_no(option.is_hidden()),
                 exported_default(option.get_default())
             ),
         )
@@ -323,9 +325,8 @@ impl Descriptor for ReStructuredTextDescriptor {
         &mut self,
         output: &mut dyn OutputInterface,
         definition: &InputDefinition,
-        _: &DescribeOptions,
+        options: &DescribeOptions,
     ) -> Result<()> {
-        let none = DescribeOptions::default();
         let show_arguments = !definition.get_arguments().is_empty();
         if show_arguments {
             write_rst(
@@ -334,12 +335,12 @@ impl Descriptor for ReStructuredTextDescriptor {
             )?;
             for argument in definition.get_arguments() {
                 write_rst(output, "\n\n")?;
-                self.describe_input_argument(output, argument, &none)?;
+                self.describe_input_argument(output, argument, options)?;
             }
         }
 
-        let non_default_options = non_default_options(definition);
-        if !non_default_options.is_empty() {
+        let input_options = remove_hidden_options(non_default_options(definition), options);
+        if !input_options.is_empty() {
             if show_arguments {
                 write_rst(output, "\n\n")?;
             }
@@ -348,8 +349,8 @@ impl Descriptor for ReStructuredTextDescriptor {
                 output,
                 &format!("Options\n{}\n\n", SUBSUBSECTION_CHAR.repeat(7)),
             )?;
-            for option in non_default_options {
-                self.describe_input_option(output, option, &none)?;
+            for option in input_options {
+                self.describe_input_option(output, option, options)?;
                 write_rst(output, "\n")?;
             }
         }
@@ -409,7 +410,7 @@ impl Descriptor for ReStructuredTextDescriptor {
         }
 
         let definition = command.get_definition().clone();
-        if !definition.get_options().is_empty() || !definition.get_arguments().is_empty() {
+        if describes_something(&definition, options) {
             write_rst(output, "\n\n")?;
             self.describe_input_definition(output, &definition, options)?;
         }

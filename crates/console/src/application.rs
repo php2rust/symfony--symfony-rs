@@ -67,6 +67,7 @@ use crate::argument_resolver::argument_resolver::ArgumentResolverInterface;
 use crate::command::command::{Code, Command};
 use crate::command::default_commands::{self, HelpCommand};
 use crate::command::signalable_command_interface::SignalableCommandInterface;
+use crate::command_chain::CommandChain;
 use crate::command_loader::command_loader_interface::CommandLoaderInterface;
 use crate::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
@@ -141,7 +142,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 #[derive(Clone)]
 pub struct SharedCommand(Arc<SharedInner>);
 
-struct SharedInner {
+pub(crate) struct SharedInner {
     class: String,
     /// [`CommandHandler::properties`] of the command, kept outside its
     /// lock.
@@ -170,11 +171,16 @@ pub const LAZY_COMMAND: &str = "Symfony\\Component\\Console\\Command\\LazyComman
 
 /// What the registry reads of a command without locking it.
 #[derive(Clone)]
+#[expect(clippy::struct_excessive_bools, reason = "the command's flags")]
 struct Meta {
     name: Option<String>,
     aliases: Vec<String>,
     hidden: bool,
     description: String,
+    /// `getNativeDefinition()`.
+    definition: Arc<InputDefinition>,
+    /// `$ignoreValidationErrors`.
+    ignores_validation_errors: bool,
     application: Option<Weak<State>>,
 }
 
@@ -185,6 +191,8 @@ impl Meta {
             aliases: command.get_aliases().to_vec(),
             hidden: command.is_hidden(),
             description: command.get_description().to_owned(),
+            definition: Arc::clone(command.native_definition()),
+            ignores_validation_errors: command.ignores_validation_errors(),
             application: command.get_application().map(|a| Arc::downgrade(&a.0)),
         }
     }
@@ -217,15 +225,35 @@ impl Drop for CommandGuard<'_> {
 }
 
 impl SharedCommand {
-    pub fn new(command: Command) -> Self {
+    pub fn new(mut command: Command) -> Self {
         let meta = Mutex::new(Meta::of(&command));
-        Self(Arc::new(SharedInner {
+        Self(Arc::new_cyclic(|shared| {
+            command.set_shared(shared.clone());
+            SharedInner {
+                class: command.class().to_owned(),
+                properties: command.properties(),
+                command: Mutex::new(command),
+                meta,
+                lazy: None,
+            }
+        }))
+    }
+
+    /// What stands for a command that no application holds, in the chain
+    /// that its code asks for: its class, name and description.
+    pub(crate) fn stand_in(command: &Command) -> Result<Self> {
+        Ok(Self(Arc::new(SharedInner {
             class: command.class().to_owned(),
             properties: command.properties(),
-            command: Mutex::new(command),
-            meta,
+            command: Mutex::new(Command::new(command.get_name(), None)?),
+            meta: Mutex::new(Meta::of(command)),
             lazy: None,
-        }))
+        })))
+    }
+
+    /// The command that shares `inner`, if it still exists.
+    pub(crate) fn upgrade(inner: &Weak<SharedInner>) -> Option<Self> {
+        inner.upgrade().map(Self)
     }
 
     /// `new LazyCommand($name, $aliases, $description, $isHidden,
@@ -400,6 +428,19 @@ impl SharedCommand {
         lock(&self.target().meta).description.clone()
     }
 
+    /// `getNativeDefinition()`, as the command had it when last unlocked:
+    /// a lazy command makes its real command.
+    pub fn native_definition(&self) -> Arc<InputDefinition> {
+        let _ = self.get_command();
+        Arc::clone(&lock(&self.target().meta).definition)
+    }
+
+    /// `$ignoreValidationErrors`, likewise.
+    pub fn ignores_validation_errors(&self) -> bool {
+        let _ = self.get_command();
+        lock(&self.target().meta).ignores_validation_errors
+    }
+
     /// `isEnabled()`: a lazy command's own flag when it has one, without
     /// making its real command; otherwise the command's.
     ///
@@ -453,8 +494,8 @@ impl php_value::PhpObject for SharedCommand {
 
     /// `setCode()` (a callable a registered resolver turns into a
     /// [`Code`](crate::command::command::Code)), `setName()`,
-    /// `setAliases()`, `setHidden()`, `setHelp()`, `addUsage()` and
-    /// `setDescription()`, as a container calls them;
+    /// `setAliases()`, `setHidden()`, `setHelp()`, `addUsage()`,
+    /// `addOption()` and `setDescription()`, as a container calls them;
     /// each returns the command (`$this`).
     fn call_method(
         &self,
@@ -509,6 +550,28 @@ impl php_value::PhpObject for SharedCommand {
                 command.add_usage(&text(0));
                 Ok(())
             }
+            "addOption" => {
+                let shortcut = text(1);
+                let mode = match arguments.get(2) {
+                    Some(Value::Int(mode)) => Some(*mode),
+                    _ => None,
+                };
+                let suggested_values = arguments.get(5).and_then(Value::as_array);
+                command
+                    .add_option(
+                        &text(0),
+                        Shortcut::One(&shortcut),
+                        mode,
+                        &text(3),
+                        arguments.get(4).cloned().unwrap_or_default(),
+                        SuggestedValues::list(
+                            suggested_values
+                                .into_iter()
+                                .flat_map(|values| values.values().cloned()),
+                        ),
+                    )
+                    .map(|_| ())
+            }
             _ => {
                 command.set_description(&text(0));
                 Ok(())
@@ -524,13 +587,14 @@ impl php_value::PhpObject for SharedCommand {
 }
 
 /// The `Command` setters a container calls on a command service.
-const COMMAND_SETTERS: [&str; 7] = [
+const COMMAND_SETTERS: [&str; 8] = [
     "setCode",
     "setName",
     "setAliases",
     "setHidden",
     "setHelp",
     "addUsage",
+    "addOption",
     "setDescription",
 ];
 
@@ -569,8 +633,9 @@ struct Core {
     default_command: String,
     single_command: bool,
     commands: Vec<(String, SharedCommand)>,
-    want_helps: bool,
     running_command: Option<SharedCommand>,
+    /// `$commandChain`.
+    command_chain: Option<CommandChain>,
     command_loader: Option<Arc<dyn CommandLoaderInterface>>,
     catch_exceptions: bool,
     catch_errors: bool,
@@ -699,6 +764,21 @@ impl ApplicationHandle {
             definition.set_arguments(Vec::new())?;
         }
         f(definition)
+    }
+
+    /// `getCommandChain()` (see [`Application::get_command_chain`]).
+    pub fn get_command_chain(&self) -> Option<CommandChain> {
+        lock(&self.0.core).command_chain.clone()
+    }
+
+    /// Gives the running command's input again to the chain that ends on
+    /// it, after `run()` changed it, as PHP's chain shares the object.
+    pub(crate) fn share_input_with_chain(&self, command: &SharedCommand, input: &Input) {
+        if let Some(chain) = &mut lock(&self.0.core).command_chain
+            && chain.ends_on(command)
+        {
+            chain.set_running_input(input);
+        }
     }
 
     /// `isSingleCommand()`.
@@ -880,6 +960,7 @@ impl ApplicationHandle {
                     (
                         std::mem::take(&mut core.commands),
                         core.running_command.take(),
+                        core.command_chain.take(),
                         core.default_commands.take(),
                     )
                 };
@@ -979,8 +1060,8 @@ impl Application {
                 default_command: "list".to_owned(),
                 single_command: false,
                 commands: Vec::new(),
-                want_helps: false,
                 running_command: None,
+                command_chain: None,
                 command_loader: None,
                 catch_exceptions: true,
                 catch_errors: false,
@@ -1198,6 +1279,7 @@ impl Application {
         }
 
         let mut name = self.get_command_name(input)?;
+        let mut want_helps = false;
         let mut help_input;
         let mut input = input;
         if input.has_parameter_option(&["--help", "-h"], true) {
@@ -1208,7 +1290,7 @@ impl Application {
                 help_input = Input::array(parameters, None)?;
                 input = &mut help_input;
             } else {
-                self.core().want_helps = true;
+                want_helps = true;
             }
         }
 
@@ -1243,6 +1325,12 @@ impl Application {
         // the command name MUST be the first element of the input
         let command = match self.find(&name) {
             Ok(command) => command,
+            // the name is a namespace: an implicit node roots the walk, and lists when invoked bare
+            Err(ConsoleError::CommandNotFound(..))
+                if !self.get_tree_descendants(&name)?.is_empty() =>
+            {
+                self.implicit_command(&name)?
+            }
             Err(e) => match e.alternatives() {
                 Some([alternative])
                     if matches!(e, ConsoleError::CommandNotFound(..)) && input.is_interactive() =>
@@ -1301,13 +1389,275 @@ impl Application {
             },
         };
 
-        let command = command.get_command()?;
+        let mut command = command.get_command()?;
 
-        self.core().running_command = Some(command.clone());
-        let exit_code = self.do_run_command(&command, input, output)?;
-        self.core().running_command = None;
+        let mut chain = None;
+        let mut leaf_input;
+        match self.resolve_command_tree(&command, input) {
+            Ok(Some((leaf, resolved_input, resolved_chain))) => {
+                command = leaf;
+                leaf_input = resolved_input;
+                input = &mut leaf_input;
+                chain = Some(resolved_chain);
+            }
+            Ok(None) => {}
+            Err(e @ (ConsoleError::CommandNotFound(..) | ConsoleError::NamespaceNotFound(..))) => {
+                if self.core().dispatcher.is_none() {
+                    return Err(e);
+                }
+                let (code, error) = self.dispatch_error(e, None, input, output)?;
+                return if code == 0 { Ok(0) } else { Err(error) };
+            }
+            Err(e) => return Err(e),
+        }
 
-        Ok(exit_code)
+        if want_helps {
+            let help_command = self.get("help")?.get_command()?;
+            if let Some(help) = help_command.lock().handler_mut::<HelpCommand>() {
+                help.set_command(command);
+            }
+            command = help_command;
+        }
+
+        let chain =
+            chain.unwrap_or_else(|| CommandChain::new(vec![(command.clone(), input.clone())]));
+        let previous_chain = {
+            let mut core = self.core();
+            core.running_command = Some(command.clone());
+            core.command_chain.replace(chain)
+        };
+
+        let result = self.do_run_command(&command, input, output);
+
+        // $runningCommand is left as is when the command failed: renderThrowable() reports its synopsis
+        let mut core = self.core();
+        let ended = std::mem::replace(&mut core.command_chain, previous_chain);
+        let ran = if result.is_ok() {
+            core.running_command.take()
+        } else {
+            None
+        };
+        // Without the lock held: a command may hold anything.
+        drop(core);
+        drop((ended, ran));
+
+        result
+    }
+
+    /// The node of a tree level that no command is registered at: its
+    /// default behaviour applies, which lists the commands below it.
+    pub(crate) fn implicit_command(&self, path: &str) -> Result<SharedCommand> {
+        let mut command = Command::new(Some(path), None)?;
+        command.set_application(Some(self.handle.clone()));
+        Ok(command.into())
+    }
+
+    /// `getCommandChain()`: the commands resolved for the current
+    /// invocation and their bound inputs, or `None` when no command is
+    /// running.
+    pub fn get_command_chain(&self) -> Option<CommandChain> {
+        self.handle.get_command_chain()
+    }
+
+    /// `resolveCommandTree($command, $input)`: resolves a spaced
+    /// sub-command invocation through the tree derived from registered
+    /// names.
+    ///
+    /// The leaf command, the input it must run with and the resolved
+    /// chain, or `None` when the resolved command has no registered
+    /// descendants and the regular, flat pipeline applies.
+    fn resolve_command_tree(
+        &mut self,
+        command: &SharedCommand,
+        input: &Input,
+    ) -> Result<Option<(SharedCommand, Input, CommandChain)>> {
+        let mut path = command.name().unwrap_or_default();
+        if self.is_single_command()
+            || is_falsy(Some(&path))
+            || self.get_tree_descendants(&path)?.is_empty()
+        {
+            return Ok(None);
+        }
+
+        let mut tokens = input
+            .is_argv()
+            .then(|| input.get_raw_tokens(false))
+            .transpose()?;
+        let mut node = self.has(&path)?.then(|| command.clone());
+        let mut is_root = true;
+        let mut application_options: Vec<String> = Vec::new();
+        let mut levels: Vec<(SharedCommand, Input)> = Vec::new();
+
+        loop {
+            let application_definition = self.get_definition()?;
+            let definition = tree_definition(node.as_ref(), &application_definition, is_root)?;
+
+            let mut level_input = match &tokens {
+                None => input.clone(),
+                Some(tokens) => argv_of(tokens)?,
+            };
+            match level_input.bind(definition) {
+                Err(e) if e.is_console_exception() => {
+                    if !ignores_validation_errors(node.as_ref())? {
+                        return Err(e);
+                    }
+
+                    // the node ignores validation errors, so the remaining tokens are its own
+                    break;
+                }
+                bound => bound?,
+            }
+            let mut unparsed = level_input.get_unparsed_tokens();
+            let consumed: Vec<String> = tokens.as_ref().map_or_default(|tokens| {
+                tokens[..tokens.len().saturating_sub(unparsed.len())].to_vec()
+            });
+
+            if unparsed.first().is_none_or(|token| token == "--")
+                || consumed.last().is_some_and(|token| token == "--")
+            {
+                // no sub-command given, or "--" marked the remaining tokens as this node's own arguments
+                break;
+            }
+
+            let segment = unparsed.remove(0);
+            let mut child_path = format!("{path}:{segment}");
+            // an alias of the current node is not a sub-command
+            let child = if self.has(&child_path)? {
+                Some(self.get(&child_path)?).filter(|c| c.name().as_deref() != Some(&path))
+            } else {
+                None
+            };
+
+            if child.is_none() && self.get_tree_descendants(&child_path)?.is_empty() {
+                if !has_own_arguments(node.as_ref()) && !ignores_validation_errors(node.as_ref())? {
+                    return Err(self.unknown_segment_exception(&segment, &path)?);
+                }
+
+                // the segment names no sub-command: it starts the node's own arguments
+                break;
+            }
+
+            application_options.extend(application_option_tokens(
+                &application_definition,
+                &level_input,
+                &consumed,
+            )?);
+            if let Some(node) = &node {
+                levels.push((node.get_command()?, level_input));
+            }
+
+            let is_leaf = if let Some(child) = &child {
+                let name = child.name().unwrap_or_default();
+                if !self.get_tree_descendants(&name)?.is_empty()
+                    || self.get_tree_descendants(&child_path)?.is_empty()
+                {
+                    // an alias names the command it points to, unless that would orphan the sub-commands registered under it
+                    child_path = name;
+                }
+                self.get_tree_descendants(&child_path)?.is_empty()
+            } else {
+                false
+            };
+
+            node = child;
+            path = child_path;
+            tokens = Some(unparsed);
+            is_root = false;
+
+            if is_leaf {
+                break;
+            }
+        }
+
+        if is_root {
+            return Ok(None);
+        }
+
+        let command = if self.has(&path)? {
+            self.get(&path)?.get_command()?
+        } else {
+            // implicit node: no command is registered at this level, its default behavior applies
+            self.implicit_command(&path)?
+        };
+
+        let mut leaf_tokens = vec![path];
+        leaf_tokens.append(&mut application_options);
+        leaf_tokens.extend(tokens.unwrap_or_default());
+        let mut leaf_input = argv_of(&leaf_tokens)?;
+        leaf_input.set_interactive(input.is_interactive());
+        if let Some(stream) = input.get_stream() {
+            leaf_input.set_stream(stream.clone());
+        }
+
+        levels.push((command.clone(), leaf_input.clone()));
+
+        Ok(Some((command, leaf_input, CommandChain::new(levels))))
+    }
+
+    /// `getTreeDescendants($path)`: the registered command names below the
+    /// given path, `$path:` excluded.
+    fn get_tree_descendants(&self, path: &str) -> Result<Vec<String>> {
+        let (commands, loader) = {
+            let core = self.core();
+            (core.commands.clone(), core.command_loader.clone())
+        };
+        let mut names: Vec<String> = commands.iter().map(|(name, _)| name.clone()).collect();
+        if let Some(loader) = loader {
+            for name in loader.get_names()? {
+                // the names below the path are only counted and listed
+                // once per segment: a repeated one adds nothing
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+            }
+        }
+
+        let prefix = format!("{path}:");
+        names.retain(|name| {
+            name.starts_with(&prefix)
+                && *name != prefix
+                && commands
+                    .iter()
+                    .find(|(n, _)| n == name)
+                    .is_none_or(|(_, command)| command.name().as_deref() != Some(path))
+        });
+        Ok(names)
+    }
+
+    /// `createUnknownSegmentException($segment, $path)`.
+    fn unknown_segment_exception(&self, segment: &str, path: &str) -> Result<ConsoleError> {
+        let mut message = format!(
+            "There is no command \"{segment}\" under \"{}\".",
+            path.replace(':', " ")
+        );
+
+        let mut children: Vec<String> = Vec::new();
+        for name in self.get_tree_descendants(path)? {
+            let child = name[path.len() + 1..]
+                .split(':')
+                .next()
+                .unwrap_or_default()
+                .to_owned();
+            if !children.contains(&child) {
+                children.push(child);
+            }
+        }
+
+        let found = find_alternatives(segment, &children);
+        let alternatives: Vec<String> = children
+            .into_iter()
+            .filter(|child| found.contains(child))
+            .map(|child| format!("{path}:{child}"))
+            .collect();
+        if !alternatives.is_empty() {
+            let _ = write!(
+                message,
+                "\n\nDid you mean one of these?\n    {}",
+                alternatives.join("\n    ")
+            );
+        }
+
+        Ok(ConsoleError::CommandNotFound(message, alternatives))
     }
 
     /// The list of a namespace's commands that `doRun()` writes, to the
@@ -1448,9 +1798,16 @@ impl Application {
     ) -> Result<()> {
         let mut current = Some(e.clone());
         while let Some(e) = current {
-            let message = e
+            let mut message = e
                 .message()
-                .trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B']);
+                .trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B'])
+                .to_owned();
+            if let Some(binary) = env::server("SYMFONY_CLI_BINARY_NAME").filter(|b| !b.is_empty()) {
+                message = message.replace(
+                    "\"composer require ",
+                    &format!("\"{binary} composer require "),
+                );
+            }
             let verbose = VERBOSITY_VERBOSE <= output.get_verbosity();
             let title = if message.is_empty() || verbose {
                 let code = e.code();
@@ -1471,7 +1828,7 @@ impl Application {
             };
             let mut lines: Vec<(String, usize)> = Vec::new();
             if !message.is_empty() {
-                for line in split_lines(message) {
+                for line in split_lines(&message) {
                     for line in split_string_by_width(line, width - 4) {
                         // pre-format lines to get the right string length
                         let line_length = Helper::width(&line) + 4;
@@ -1755,8 +2112,10 @@ impl Application {
                 let event_base =
                     || ConsoleEvent::new(Some(h.command.clone()), h.input.clone(), output.clone());
                 // When this application runs inside another application that handles the signal, the outer application decides if the process exits
+                // Otherwise, exit with 128 + the signal number, the exit code a shell reports for a process killed by the signal
                 let previous_handler = pcntl::pcntl_signal_get_handler(signal)?;
-                let exit_code = (!SignalRegistry::is_handler(&previous_handler)).then_some(0);
+                let exit_code =
+                    (!SignalRegistry::is_handler(&previous_handler)).then_some(128 + signal);
                 let signal_event =
                     Mutex::new(ConsoleSignalEvent::new(event_base(), signal, exit_code));
                 let alarm_event = (pcntl::SIGALRM == signal)
@@ -1837,7 +2196,8 @@ impl Application {
                     }
 
                     if let Some(signalable) = &signalable
-                        && let Some(exit_code) = signalable.handle_signal(signal, Some(0))?
+                        && let Some(exit_code) =
+                            signalable.handle_signal(signal, Some(128 + signal))?
                     {
                         exit(exit_code);
                     }
@@ -2156,26 +2516,14 @@ impl Application {
         }
 
         // When the command has a different name than the one used at the command loader level
-        let Some(command) = self.lookup(name) else {
-            return Err(ConsoleError::CommandNotFound(
+        self.lookup(name).ok_or_else(|| {
+            ConsoleError::CommandNotFound(
                 format!(
                     "The \"{name}\" command cannot be found because it is registered under multiple names. Make sure you don't set a different name via constructor or \"setName()\"."
                 ),
                 Vec::new(),
-            ));
-        };
-
-        let want_helps = std::mem::take(&mut self.core().want_helps);
-        if want_helps {
-            let help_command = self.get("help")?;
-            if let Some(help) = help_command.lock().handler_mut::<HelpCommand>() {
-                help.set_command(command);
-            }
-
-            return Ok(help_command);
-        }
-
-        Ok(command)
+            )
+        })
     }
 
     /// `has($name)`.
@@ -2338,8 +2686,6 @@ impl Application {
 
             let mut alternatives = find_alternatives(name, &all_commands);
             if !alternatives.is_empty() {
-                let want_helps = std::mem::take(&mut self.core().want_helps);
-
                 // remove hidden commands
                 let mut visible = Vec::with_capacity(alternatives.len());
                 for alternative in alternatives {
@@ -2360,7 +2706,6 @@ impl Application {
                         alternatives.join("\n    ")
                     );
                 }
-                self.core().want_helps = want_helps;
             }
 
             return Err(ConsoleError::CommandNotFound(message, alternatives));
@@ -2543,13 +2888,6 @@ impl Application {
     )]
     pub fn extract_namespace(&self, name: &str, limit: Option<usize>) -> String {
         extract_namespace(name, limit)
-    }
-
-    /// The private `$wantHelps` that `doRun()` sets for `--help` (upstream's
-    /// tests set it by reflection): the next `get()` returns `help`, set
-    /// to describe the command asked for.
-    pub fn set_want_helps(&mut self, want_helps: bool) {
-        self.core().want_helps = want_helps;
     }
 
     /// A subclass's `getDefaultCommands()`: the commands registered in
@@ -2783,10 +3121,105 @@ fn split_lines(message: &str) -> Vec<&str> {
         .collect()
 }
 
+/// `new ArgvInput(['', ...$tokens])`.
+pub(crate) fn argv_of(tokens: &[String]) -> Result<Input> {
+    let argv: Vec<&str> = std::iter::once("")
+        .chain(tokens.iter().map(String::as_str))
+        .collect();
+    Input::argv(&argv, None)
+}
+
+/// The definition a tree level is bound with: the node's own options and
+/// the application's, and the application's arguments for the first level.
+pub(crate) fn tree_definition(
+    node: Option<&SharedCommand>,
+    application: &InputDefinition,
+    is_root: bool,
+) -> Result<InputDefinition> {
+    let mut definition = InputDefinition::default();
+    if let Some(node) = node {
+        definition.set_options(node.native_definition().get_options().to_vec())?;
+        definition.add_options(application.get_options().to_vec())?;
+    } else {
+        definition.set_options(application.get_options().to_vec())?;
+    }
+    if is_root {
+        definition.set_arguments(application.get_arguments().to_vec())?;
+    }
+    definition.set_ignore_extra_arguments(true);
+    Ok(definition)
+}
+
+/// `$node?->getNativeDefinition()->getArguments()`, tested for truth.
+pub(crate) fn has_own_arguments(node: Option<&SharedCommand>) -> bool {
+    node.is_some_and(|node| !node.native_definition().get_arguments().is_empty())
+}
+
+/// `ignoresValidationErrors($command)`.
+fn ignores_validation_errors(command: Option<&SharedCommand>) -> Result<bool> {
+    Ok(match command {
+        Some(command) => command.get_command()?.ignores_validation_errors(),
+        None => false,
+    })
+}
+
+/// `getApplicationOptionTokens($input, $consumed)`: the application options
+/// bound at a tree level as tokens, so that the leaf input carries them
+/// too.
+fn application_option_tokens(
+    definition: &InputDefinition,
+    input: &Input,
+    consumed: &[String],
+) -> Result<Vec<String>> {
+    let mut tokens = Vec::new();
+    for option in definition.get_options() {
+        let name = option.get_name();
+        let value = input.get_option(name)?;
+        if value == *option.get_default() {
+            continue;
+        }
+
+        if !option.accept_value() {
+            // the token is replayed as it was given, so that a repeated shortcut such as "-vv" keeps its meaning
+            let long = format!("--{name}");
+            let given: Vec<String> = option
+                .get_shortcut()
+                .unwrap_or_default()
+                .split('|')
+                .filter(|shortcut| !is_falsy(Some(shortcut)))
+                .map(|shortcut| format!("-{shortcut}"))
+                .collect();
+            tokens.push(if value.is_truthy() {
+                consumed
+                    .iter()
+                    .find(|token| **token == long || given.contains(token))
+                    .cloned()
+                    .unwrap_or(long)
+            } else {
+                format!("--no-{name}")
+            });
+        } else if value.is_null() {
+            tokens.push(format!("--{name}"));
+        } else {
+            let text = |v: &Value| {
+                v.to_php_string()
+                    .map_or_default(|s| s.to_string_lossy().into_owned())
+            };
+            match &value {
+                Value::Array(values) => {
+                    tokens.extend(values.values().map(|v| format!("--{name}={}", text(v))));
+                }
+                value => tokens.push(format!("--{name}={}", text(value))),
+            }
+        }
+    }
+    Ok(tokens)
+}
+
 /// `splitStringByWidth($string, $width)`: the lines of at most `$width`
-/// columns, each but the last padded to `$width` bytes (`str_pad()`). A
-/// Rust string is always valid UTF-8, so the `str_split()` branch for
-/// other encodings is never taken.
+/// columns, broken after a word where there is one, each but a single one
+/// padded to `$width` bytes (`str_pad()`). A Rust string is always valid
+/// UTF-8, so the `wordwrap()` branch for other encodings is never taken.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -2800,17 +3233,33 @@ fn split_string_by_width(string: &str, width: i64) -> Vec<String> {
     let pad = |line: &str| format!("{line}{}", " ".repeat(width.saturating_sub(line.len())));
     let mut lines: Vec<String> = Vec::new();
     let mut line = String::new();
-    for char in string.chars() {
-        // test if $char could be appended to current line
-        let mut candidate = line.clone();
-        candidate.push(char);
-        if Helper::width(&candidate) <= width {
-            line = candidate;
+    // `.` matches no newline: preg_match() takes the runs between them.
+    for char in string.split('\n').next().unwrap_or_default().chars() {
+        // spaces that follow a word never start a new line: they are dropped when the line breaks on them
+        let after_word = char == ' ' && line.bytes().any(|b| b != b' ');
+        line.push(char);
+        if after_word || Helper::width(&line) <= width {
             continue;
         }
-        // if not, push current line to array and make new line
-        lines.push(pad(&line));
-        line = char.to_string();
+        line.pop();
+
+        let head = line
+            .rfind(' ')
+            .map(|i| (line[..i].trim_end_matches(' '), i))
+            .filter(|(head, _)| !head.is_empty());
+        if let Some((head, i)) = head {
+            // break the line after its last word
+            lines.push(pad(head));
+            line = format!("{}{char}", &line[i + 1..]);
+        } else {
+            // cut a word that is wider than the line
+            lines.push(pad(&line));
+            line = char.to_string();
+        }
+    }
+
+    if Helper::width(&line) > width {
+        line.truncate(line.trim_end_matches(' ').len());
     }
 
     let last = if lines.is_empty() { line } else { pad(&line) };

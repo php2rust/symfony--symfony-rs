@@ -290,6 +290,55 @@ fn testThrowsNearMissExceptionOnServiceLocatorError() {
     assert_eq!(error.class(), NEAR_MISS_CLASS);
 }
 
+/// `DummyServiceInterfaceA&DummyServiceInterfaceB`.
+const COMPOSITE: &str = "Symfony\\Component\\Console\\Tests\\ArgumentResolver\\ValueResolver\\DummyServiceInterfaceA&Symfony\\Component\\Console\\Tests\\ArgumentResolver\\ValueResolver\\DummyServiceInterfaceB";
+
+/// `class DummyCompositeService implements DummyServiceInterfaceA,
+/// DummyServiceInterfaceB {}`.
+#[derive(Debug)]
+struct DummyCompositeService;
+
+impl PhpObject for DummyCompositeService {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Tests\\ArgumentResolver\\ValueResolver\\DummyCompositeService"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == self.class() || COMPOSITE.split('&').any(|interface| interface == class)
+    }
+}
+
+#[rstest]
+fn testCompositeTypeIsResolvedThroughServiceLocator() {
+    let service = Value::new_object(DummyCompositeService);
+    let returned = service.clone();
+    let locator = ServiceLocator::default().with(
+        "app:test",
+        command_locator(Arc::new(move || Ok(returned.clone()))),
+    );
+
+    let result = resolve(locator, "dummy", COMPOSITE, &app_test()).expect("resolve");
+    assert_eq!(vec![service], result);
+}
+
+#[rstest]
+fn testDoesNotFallBackToTypeNameForCompositeTypes() {
+    let mut locator = ServiceLocator::default();
+    for interface in COMPOSITE.split('&') {
+        locator = locator.with(
+            interface,
+            Arc::new(|| Ok(Value::new_object(DummyCompositeService))),
+        );
+    }
+
+    let result = resolve(locator, "dummy", COMPOSITE, &app_test()).expect("resolve");
+    assert_eq!(Vec::<Value>::new(), result);
+}
+
 #[rstest]
 fn testDoesNotResolveWhenNoCommandArgument() {
     let locator = ServiceLocator::default().with("app:test", command_locator(new_dummy()));

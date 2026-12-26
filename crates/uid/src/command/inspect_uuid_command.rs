@@ -61,9 +61,9 @@ impl CommandHandler for InspectUuidCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> displays information about a UUID.\n",
             "\n",
-            "    <info>php %command.full_name% a7613e0a-5986-11eb-a861-2bf05af69e52</info>\n",
-            "    <info>php %command.full_name% MfnmaUvvQ1h8B14vTwt6dX</info>\n",
-            "    <info>php %command.full_name% 57C4Z0MPC627NTGR9BY1DFD7JJ</info>",
+            "    <info>%command.invocation% a7613e0a-5986-11eb-a861-2bf05af69e52</info>\n",
+            "    <info>%command.invocation% MfnmaUvvQ1h8B14vTwt6dX</info>\n",
+            "    <info>%command.invocation% 57C4Z0MPC627NTGR9BY1DFD7JJ</info>",
         ));
         Ok(())
     }

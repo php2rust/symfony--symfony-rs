@@ -1,6 +1,6 @@
 # Symfony Console (subset)
 
-A port of parts of `symfony/console` v8.1.15 (`2fc7394e`): first the parts
+A port of parts of `symfony/console` v8.2.2 (`a4d1531d`): first the parts
 that the symfony-rs Yaml and Dotenv commands use, then what the Doctrine ORM
 console commands need. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony. "PLAN.md" and milestone names (M1-B, M7) below
@@ -35,7 +35,10 @@ refer to the symfony-rs plan, where this crate came from.
 | Tables: headers (one or several rows), rows, separators, TableCell colspan and rowspan, multi-line cells, cell styles and alignment, the seven styles and custom ones, column styles, minimum and maximum widths, header and footer titles, horizontal and vertical orientation, `appendRow()` on a console section | `Helper/Table.php`, `Helper/TableStyle.php`, `Helper/TableCell.php`, `Helper/TableCellStyle.php`, `Helper/TableSeparator.php`, `Helper/TableRows.php` | TableTest (70 of 70), TableStyleTest (3 of 3), TableCellStyleTest (1 of 1); 1,500 generated tables recorded from PHP |
 | SymfonyStyle: blocks (success, error, warning, note, info, caution, comment, custom), outline blocks, title, section, listing, text, table, horizontal table, definition list, new lines and the blank lines it puts between them, trees, progress bars (`progressStart()`, `progressIterate()`, shade characters), questions in a console section; tables and trees on a new section of a `ConsoleOutput` (`ConsoleOutput::section()`) | `Style/SymfonyStyle.php`, `Style/OutputStyle.php`, `Output/TrimmedBufferOutput.php`, `Output/ConsoleOutput.php` | SymfonyStyleTest (27 of 29, 2 `n/a`) and all its output fixtures |
 | GitHub Actions annotations | `CI/GithubActionReporter.php` | GithubActionReporterTest (2 of 2) |
-| From Console 8.2, needed by `lint:yaml`: GitLab Code Quality reports; command invocations as shell text (`%command.invocation%` in help texts); path completion in `CompletionSuggestions` (the completion scripts do not read it yet) | `CI/GitlabCiReporter.php`, `Helper/CommandInvocation.php`, `Completion/CompletionSuggestions.php` | GitlabCiReporterTest, CommandInvocationTest |
+| GitLab Code Quality reports; command invocations as shell text (`%command.invocation%` in help texts); path completion in `CompletionSuggestions` | `CI/GitlabCiReporter.php`, `Helper/CommandInvocation.php`, `Completion/CompletionSuggestions.php` | GitlabCiReporterTest, CommandInvocationTest |
+| Command trees: `docker compose up` runs `docker:compose:up`, the options of the commands on the way, `CommandChain`, group commands, `Command::setIgnoreExtraArguments()` | `Application.php`, `CommandChain.php` | ApplicationCommandTreeTest (1 `n/a`), CommandChainTest |
+| Deprecated and hidden options (`DEPRECATED`, `HIDDEN`), `InputInterface::getUnparsedTokens()` | `Input/*.php` | InputOptionTest, ArgvInputTest, ArrayInputTest |
+| Input files of a list or variadic parameter; the item type of an array from the declared PHPDoc | `Input/File/InputFileType.php`, `Attribute/Reflection/DocBlockTypeResolver.php` | InputFileTypeTest, DocBlockTypeResolverTest |
 | Event names and `ConsoleEvents::ALIASES`; `#[AsTargetedValueResolver]` (its name) | `ConsoleEvents.php`, `Attribute/AsTargetedValueResolver.php` | ConsoleEventsTest (1 of 1, in symfony-console-dependency-injection: aliased events reach a subscriber registered by event class) and its ConsoleBundle cases |
 | CommandTester's `execute()` and display, `setInputs()` (an in-memory input stream), `capture_stderr_separately` (`set_capture_stderr_separately()`: a ConsoleOutput over memory streams, `getErrorOutput()`); `run()` with an ExecutionResult over a TestOutput (output, error output and display); a ConsoleOutput's questions go to its error output; CommandCompletionTester | `Tester/CommandTester.php`, `Tester/TesterTrait.php`, `Tester/ExecutionResult.php`, `Output/TestOutput.php`, `Output/CombinedOutput.php`, `Tester/CommandCompletionTester.php` | CommandTesterTest (44 of 44: `execute()`, `setInputs()`, `run()`, invokable commands, and lazy `write_iterable()` messages) and through CommandTest |
 | The tester constraints `CommandIsSuccessful`, `CommandFailed`, `CommandIsInvalid` (with PHPUnit's `evaluate()` as a trait method) | `Tester/Constraint/*.php` | CommandIsSuccessfulTest, CommandFailedTest, CommandIsInvalidTest (2 of 2 each) |
@@ -156,6 +159,12 @@ refer to the symfony-rs plan, where this crate came from.
   its parameters (name, type, default, variadic) and their attributes, and
   a closure gets the resolved values in an `Invocation`. Enums are
   declared with `php::register_enum`.
+- A command cannot run itself in its own run (one ApplicationCommandTreeTest
+  test is `n/a`): the running code borrows the command.
+- The PHPDoc and the imports of a parameter are declared on it
+  (`Parameter::documented()`, `in_file()`); a subclass of `InputFile` is
+  not seen as an input file. The callables that `#[AsCommand]` takes for
+  its description and help are evaluated by the converter.
 - Descriptors: `UnicodeString::ascii()` (rst option descriptions) needs
   ICU's transliterators, so a non-ASCII option description is refused in
   the `rst` format. `createElement('usage', $usage)` parses entity

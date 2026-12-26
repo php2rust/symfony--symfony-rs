@@ -279,14 +279,16 @@ impl CommandHandler for DebugCommand {
         // $this->getAvailableVars(...): the closure cannot reach the
         // command's helper set, so it truncates with a FormatterHelper of
         // its own (only the values' display uses it, not the names given)
-        let available_vars = SuggestedValues::Closure(Arc::new(move |_: &CompletionInput| {
-            let globals = lock(&globals);
-            Value::Array(PhpArray::list(
-                scanner
-                    .get_available_vars(&globals, Some(&FormatterHelper))
-                    .unwrap_or_default(),
-            ))
-        }));
+        let available_vars = SuggestedValues::Closure(Arc::new(
+            move |_: &CompletionInput, _: &mut CompletionSuggestions| {
+                let globals = lock(&globals);
+                Value::Array(PhpArray::list(
+                    scanner
+                        .get_available_vars(&globals, Some(&FormatterHelper))
+                        .unwrap_or_default(),
+                ))
+            },
+        ));
         command.set_definition_items(vec![
             InputArgument::new(
                 "filter",
@@ -298,13 +300,13 @@ impl CommandHandler for DebugCommand {
             .into(),
         ])?;
         command.set_help(concat!(
-            "The <info>%command.full_name%</info> command displays all the environment variables configured by dotenv:\n",
+            "The <info>%command.name%</info> command displays all the environment variables configured by dotenv:\n",
             "\n",
-            "  <info>php %command.full_name%</info>\n",
+            "  <info>%command.invocation%</info>\n",
             "\n",
             "To get specific variables, specify its full or partial name:\n",
             "\n",
-            "    <info>php %command.full_name% FOO_BAR</info>\n",
+            "    <info>%command.invocation% FOO_BAR</info>\n",
         ));
         Ok(())
     }

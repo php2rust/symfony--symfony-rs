@@ -1271,3 +1271,78 @@ fn testGetRawTokensAfterOptionValueMatchingCommand() -> R {
     }
     Ok(())
 }
+
+fn ignoring_extra_arguments(items: Vec<Item>) -> Result<InputDefinition, ConsoleError> {
+    let mut definition = def(items)?;
+    definition.set_ignore_extra_arguments(true);
+    Ok(definition)
+}
+
+#[test]
+fn testGetUnparsedTokens() -> R {
+    let mut input = Input::argv(&["cli.php", "--verbose", "compose", "up", "--detach"], None)?;
+    input.bind(ignoring_extra_arguments(vec![opt(
+        "verbose",
+        Some("v"),
+        Some(VALUE_NONE),
+    )?])?)?;
+
+    assert_eq!(Value::Bool(true), input.get_option("verbose")?);
+    assert_eq!(PhpArray::new(), input.get_arguments());
+    assert_eq!(["compose", "up", "--detach"], *input.get_unparsed_tokens());
+    Ok(())
+}
+
+#[test]
+fn testGetUnparsedTokensAfterParsedArguments() -> R {
+    let mut input = Input::argv(&["cli.php", "foo", "sub", "--opt=1"], None)?;
+    input.bind(ignoring_extra_arguments(vec![arg(
+        "name",
+        Some(REQUIRED),
+    )?])?)?;
+
+    assert_eq!(params(vec![("name", s("foo"))]), input.get_arguments());
+    assert_eq!(["sub", "--opt=1"], *input.get_unparsed_tokens());
+    Ok(())
+}
+
+#[test]
+fn testGetUnparsedTokensWithFullyParsedInput() -> R {
+    let mut input = Input::argv(&["cli.php", "foo", "bar"], None)?;
+    input.bind(ignoring_extra_arguments(vec![arg(
+        "names",
+        Some(IS_ARRAY),
+    )?])?)?;
+
+    assert_eq!(
+        params(vec![("names", list(&["foo", "bar"]))]),
+        input.get_arguments()
+    );
+    assert_eq!(Vec::<String>::new(), *input.get_unparsed_tokens());
+    Ok(())
+}
+
+#[test]
+fn testIgnoreExtraArgumentsDoesNotIgnoreUnknownOptions() -> R {
+    let error = Input::argv(&["cli.php", "--unknown", "sub"], None)?
+        .bind(ignoring_extra_arguments(Vec::new())?)
+        .expect_err("a RuntimeException");
+
+    assert!(matches!(error, ConsoleError::Runtime(_)), "{error:?}");
+    assert_eq!("The \"--unknown\" option does not exist.", error.message());
+    Ok(())
+}
+
+#[test]
+fn testExtraArgumentsThrowUnexpectedArgumentException() -> R {
+    let error = Input::argv(&["cli.php", "sub"], None)?
+        .bind(InputDefinition::default())
+        .expect_err("an UnexpectedArgumentException");
+
+    assert!(
+        matches!(error, ConsoleError::UnexpectedArgument(_)),
+        "{error:?}"
+    );
+    assert_eq!("No arguments expected, got \"sub\".", error.message());
+    Ok(())
+}

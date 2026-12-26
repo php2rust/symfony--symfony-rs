@@ -13,6 +13,7 @@
 pub mod image;
 
 use std::cell::Cell;
+use std::io::IsTerminal;
 use std::process::{Command, Stdio};
 
 use php2rs_compatibility_tools::value as php_value;
@@ -148,7 +149,14 @@ fn dimensions() -> (Option<i64>, Option<i64>) {
     if let Some(dimensions) = DIMENSIONS.get() {
         return dimensions;
     }
-    let dimensions = stty_columns().map_or((None, None), |s| parse_stty(&s));
+    // stty reads the size of the terminal on the standard input it inherits, so it always fails when that is not a TTY
+    let columns = if std::io::stdin().is_terminal() {
+        stty_columns()
+    } else {
+        None
+    };
+    // a failed probe is remembered too, so that the next call doesn't run it again
+    let dimensions = columns.map_or((None, None), |s| parse_stty(&s));
     DIMENSIONS.set(Some(dimensions));
     dimensions
 }

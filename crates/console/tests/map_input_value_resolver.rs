@@ -27,8 +27,11 @@ use php2rs_rustfony_console::argument_resolver::value_resolver::map_input_value_
 };
 use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use php2rs_rustfony_console::attribute::argument::Argument;
-use php2rs_rustfony_console::attribute::map_input::{MapInput, register_input_class};
+use php2rs_rustfony_console::attribute::map_input::{
+    InputClassDocs, MapInput, register_documented_input_class, register_input_class,
+};
 use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::doc_block_type_resolver::FileContext;
 use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     MemberAttribute, Parameter, ReflectionMember,
 };
@@ -37,7 +40,7 @@ use php2rs_rustfony_console::input::file::input_file::{INPUT_FILE_CLASS, InputFi
 use php2rs_rustfony_console::input::input::Input;
 use php2rs_rustfony_console::input::input_argument::InputArgument;
 use php2rs_rustfony_console::input::input_definition::Item;
-use php2rs_rustfony_console::input::input_option::InputOption;
+use php2rs_rustfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
 use php2rs_rustfony_console::php::{enum_cases, register_enum};
 use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::console_input::InputValidatorAdapter;
@@ -327,6 +330,68 @@ fn testResolvesDateTimeAndBackedEnum() {
     let status_value = property_of(&result[0], "status");
     assert_eq!(class("DummyStatus"), class_of(&status_value));
     assert_eq!(Value::from("Active"), property_of(&status_value, "name"));
+}
+
+#[test]
+fn testResolvesBackedEnumList() {
+    let resolver = resolver(None);
+    let input = input(
+        php_array!["--statuses" => php_array!["active", "pending"]],
+        vec![Item::from(
+            InputOption::simple("statuses", None, Some(VALUE_REQUIRED | VALUE_IS_ARRAY), "")
+                .expect("option"),
+        )],
+    );
+    let name = class("DummyInputWithEnumList");
+    register_documented_input_class(
+        ClassInfo::new(&name).property(property(
+            &name,
+            "array",
+            "statuses",
+            Some(Value::Array(PhpArray::new())),
+        )),
+        &[(
+            "statuses".to_owned(),
+            vec![OptionAttribute::default().into()],
+        )],
+        Vec::new(),
+        &InputClassDocs {
+            file: Some(Arc::new(FileContext::new(
+                NAMESPACE.trim_end_matches('\\'),
+                &[],
+            ))),
+            constructor: None,
+            properties: vec![(
+                "statuses".to_owned(),
+                "/** @var list<DummyStatus> */".to_owned(),
+            )],
+        },
+    );
+
+    let result = resolve(
+        &resolver,
+        &input,
+        "DummyInputWithEnumList",
+        MapInput::default(),
+    )
+    .expect("resolve");
+
+    assert_eq!(1, result.len());
+    assert_eq!(name, class_of(&result[0]));
+    let Value::Array(statuses) = property_of(&result[0], "statuses") else {
+        panic!("a list");
+    };
+    let statuses: Vec<(String, Value)> = statuses
+        .values()
+        .map(|status| (class_of(status), property_of(status, "name")))
+        .collect();
+    assert_eq!(
+        vec![
+            (class("DummyStatus"), Value::from("Active")),
+            (class("DummyStatus"), Value::from("Pending")),
+        ],
+        statuses
+    );
 }
 
 #[test]

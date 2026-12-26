@@ -11,14 +11,14 @@ use php_value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, Type as ReflectionType, Visibility,
 };
-use php_value::vectors;
+use php_value::{PhpArray, Value, vectors};
 use serde_json::Value as Json;
 use symfony_property_info::{
     ConstructorArgumentTypeExtractor, Context, PropertyAccessExtractor,
     PropertyDescriptionExtractor, PropertyInfoExtractor, PropertyInitializableExtractor,
-    PropertyListExtractor, PropertyTypeExtractor,
+    PropertyListExtractor, PropertyNameExtractor, PropertyTypeExtractor,
 };
-use symfony_type_info::class_table::{self, ClassKind, ClassSource};
+use symfony_type_info::class_table::{self, AttributeSource, ClassKind, ClassSource};
 use symfony_type_info::type_context_factory::collect_uses;
 use symfony_type_info::{Exception, Type, TypeIdentifier};
 
@@ -137,6 +137,26 @@ fn property(json: &Json) -> PropertyInfo {
     }
 }
 
+/// The attributes of the class's own properties.
+#[expect(
+    clippy::expect_used,
+    reason = "recorded fixture data; a failure fails the test"
+)]
+fn property_attributes(class: &Json) -> Vec<(String, AttributeSource)> {
+    list(class, "properties")
+        .iter()
+        .flat_map(|p| list(p, "attributes").iter().map(move |a| (p, a)))
+        .map(|(p, a)| {
+            let arguments = match vectors::decode(&a[1]).expect("recorded arguments") {
+                Value::Array(arguments) => arguments,
+                _ => PhpArray::new(),
+            };
+            let name = a[0].as_str().expect("an attribute name").to_owned();
+            (text(p, "name"), AttributeSource { name, arguments })
+        })
+        .collect()
+}
+
 fn doc_comments(json: &Json, key: &str) -> Vec<(String, String)> {
     list(json, key)
         .iter()
@@ -203,6 +223,10 @@ fn declare() {
                 .iter()
                 .filter_map(|m| Some((m[0].as_str()?.to_owned(), m[1].as_str()?.to_owned())))
                 .collect(),
+            trait_use_doc_comments: list(class, "trait_use_docs")
+                .iter()
+                .filter_map(|doc| doc.as_str().map(str::to_owned))
+                .collect(),
             abstract_methods: list(class, "methods")
                 .iter()
                 .filter(|m| flag(m, "abstract"))
@@ -211,6 +235,7 @@ fn declare() {
             doc_comment: class["doc"].as_str().map(str::to_owned),
             method_doc_comments: doc_comments(class, "methods"),
             property_doc_comments: doc_comments(class, "properties"),
+            property_attributes: property_attributes(class),
             promoted_properties: list(class, "properties")
                 .iter()
                 .filter(|p| flag(p, "promoted"))
@@ -276,18 +301,29 @@ impl ConstructorArgumentTypeExtractor for DummyExtractor {
 }
 
 impl PropertyAccessExtractor for DummyExtractor {
-    fn is_readable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
-        Some(true)
+    fn is_readable(&self, _: &str, _: &str, _: &Context) -> Result<Option<bool>, Exception> {
+        Ok(Some(true))
     }
 
-    fn is_writable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
-        Some(true)
+    fn is_writable(&self, _: &str, _: &str, _: &Context) -> Result<Option<bool>, Exception> {
+        Ok(Some(true))
     }
 }
 
 impl PropertyListExtractor for DummyExtractor {
-    fn get_properties(&self, _: &str, _: &Context) -> Option<Vec<String>> {
-        Some(vec!["a".to_owned(), "b".to_owned()])
+    fn get_properties(&self, _: &str, _: &Context) -> Result<Option<Vec<String>>, Exception> {
+        Ok(Some(vec!["a".to_owned(), "b".to_owned()]))
+    }
+}
+
+impl PropertyNameExtractor for DummyExtractor {
+    fn get_property_name(
+        &self,
+        _: &str,
+        _: &str,
+        _: &Context,
+    ) -> Result<Option<String>, Exception> {
+        Ok(Some("property".to_owned()))
     }
 }
 
@@ -318,18 +354,29 @@ impl PropertyTypeExtractor for NullExtractor {
 }
 
 impl PropertyAccessExtractor for NullExtractor {
-    fn is_readable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
-        None
+    fn is_readable(&self, _: &str, _: &str, _: &Context) -> Result<Option<bool>, Exception> {
+        Ok(None)
     }
 
-    fn is_writable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
-        None
+    fn is_writable(&self, _: &str, _: &str, _: &Context) -> Result<Option<bool>, Exception> {
+        Ok(None)
     }
 }
 
 impl PropertyListExtractor for NullExtractor {
-    fn get_properties(&self, _: &str, _: &Context) -> Option<Vec<String>> {
-        None
+    fn get_properties(&self, _: &str, _: &Context) -> Result<Option<Vec<String>>, Exception> {
+        Ok(None)
+    }
+}
+
+impl PropertyNameExtractor for NullExtractor {
+    fn get_property_name(
+        &self,
+        _: &str,
+        _: &str,
+        _: &Context,
+    ) -> Result<Option<String>, Exception> {
+        Ok(None)
     }
 }
 
@@ -349,6 +396,7 @@ pub fn property_info_extractor() -> PropertyInfoExtractor {
         vec![null.clone(), dummy.clone()],
         vec![null.clone(), dummy.clone()],
         vec![null.clone(), dummy.clone()],
-        vec![null, dummy],
+        vec![null.clone(), dummy.clone()],
     )
+    .with_property_name_extractors(vec![null, dummy])
 }

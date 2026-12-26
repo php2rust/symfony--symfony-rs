@@ -231,8 +231,10 @@ impl DoctrineExtractor {
 }
 
 impl PropertyListExtractor for DoctrineExtractor {
-    fn get_properties(&self, class: &str, _: &Context) -> Option<Vec<String>> {
-        let metadata = self.get_metadata(class).ok()??;
+    fn get_properties(&self, class: &str, _: &Context) -> Result<Option<Vec<String>>, Exception> {
+        let Ok(Some(metadata)) = self.get_metadata(class) else {
+            return Ok(None);
+        };
         let metadata = metadata.read();
 
         let mut properties = metadata.get_field_names();
@@ -244,7 +246,7 @@ impl PropertyListExtractor for DoctrineExtractor {
             properties.extend(metadata.embedded_classes.keys().map(str::to_owned));
         }
 
-        Some(properties)
+        Ok(Some(properties))
     }
 }
 
@@ -260,12 +262,19 @@ impl PropertyTypeExtractor for DoctrineExtractor {
 }
 
 impl PropertyAccessExtractor for DoctrineExtractor {
-    fn is_readable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
-        None
+    fn is_readable(&self, _: &str, _: &str, _: &Context) -> Result<Option<bool>, Exception> {
+        Ok(None)
     }
 
-    fn is_writable(&self, class: &str, property: &str, _: &Context) -> Option<bool> {
-        let metadata = self.get_metadata(class).ok()??;
+    fn is_writable(
+        &self,
+        class: &str,
+        property: &str,
+        _: &Context,
+    ) -> Result<Option<bool>, Exception> {
+        let Ok(Some(metadata)) = self.get_metadata(class) else {
+            return Ok(None);
+        };
         let metadata = metadata.read();
         if metadata.generator_type == GENERATOR_TYPE_NONE
             || !metadata
@@ -273,10 +282,10 @@ impl PropertyAccessExtractor for DoctrineExtractor {
                 .iter()
                 .any(|name| name == property)
         {
-            return None;
+            return Ok(None);
         }
 
-        Some(false)
+        Ok(Some(false))
     }
 }
 

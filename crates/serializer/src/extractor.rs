@@ -20,7 +20,7 @@ pub trait ObjectPropertyListExtractorInterface: Send + Sync {
     ///
     /// # Errors
     ///
-    /// What the object class resolver throws.
+    /// What the object class resolver and the list extractor throw.
     fn get_properties(
         &self,
         object: &Object,
@@ -63,6 +63,8 @@ impl ObjectPropertyListExtractorInterface for ObjectPropertyListExtractor {
                 .to_php_string()
                 .map_or_default(|s| s.to_string_lossy().into_owned()),
         };
-        Ok(self.property_list_extractor.get_properties(&class, context))
+        Ok(self
+            .property_list_extractor
+            .get_properties(&class, context)?)
     }
 }

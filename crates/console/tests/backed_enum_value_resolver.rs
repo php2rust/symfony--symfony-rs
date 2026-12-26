@@ -11,11 +11,14 @@
     reason = "a helper's failed step is a test failure"
 )]
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_console::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use php2rs_rustfony_console::attribute::argument::Argument;
 use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::doc_block_type_resolver::FileContext;
 use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
@@ -26,6 +29,8 @@ use php2rs_rustfony_console::input::input_definition::{InputDefinition, Item};
 use php2rs_rustfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
 use php2rs_rustfony_console::php::register_enum;
 
+/// The namespace of the test file.
+const NAMESPACE: &str = "Symfony\\Component\\Console\\Tests\\ArgumentResolver\\ValueResolver";
 /// `BackedEnumTestStatus::class`.
 const STATUS: &str =
     "Symfony\\Component\\Console\\Tests\\ArgumentResolver\\ValueResolver\\BackedEnumTestStatus";
@@ -275,6 +280,97 @@ fn testBackedEnumOptionThrowsOnInvalidValue() {
     let error = resolve("status", &input, &parameter, &invoke()).expect_err("an exception");
 
     assert!(matches!(error, ConsoleError::InvalidOption(_)), "{error:?}");
+}
+
+/// The input option `statuses` with these values, or without one.
+fn statuses_option(values: Option<PhpArray>) -> Input {
+    input(
+        values.map_or_else(PhpArray::new, |values| php_array!["--statuses" => values]),
+        vec![
+            InputOption::simple("statuses", None, Some(VALUE_REQUIRED | VALUE_IS_ARRAY), "")
+                .expect("option")
+                .into(),
+        ],
+    )
+}
+
+/// `/** @param list<BackedEnumTestStatus> $statuses */ array $statuses = []`.
+fn statuses_parameter() -> Parameter {
+    Parameter::new("statuses")
+        .typed("array")
+        .optional(Value::Array(PhpArray::new()))
+        .documented("/** @param list<BackedEnumTestStatus> $statuses */")
+        .in_file(&Arc::new(FileContext::new(NAMESPACE, &[])))
+}
+
+/// The cases of the only result, a list.
+fn listed(result: &[Value]) -> Vec<String> {
+    let [Value::Array(list)] = result else {
+        panic!("one list: {result:?}");
+    };
+    cases(&list.values().cloned().collect::<Vec<_>>())
+}
+
+#[test]
+fn testResolveBackedEnumListArgument() {
+    let input = input(
+        php_array!["statuses" => php_array!["pending", "completed"]],
+        vec![
+            InputArgument::simple("statuses", Some(IS_ARRAY), "")
+                .expect("argument")
+                .into(),
+        ],
+    );
+    let parameter = statuses_parameter().with(Argument::default());
+
+    let result = resolve("statuses", &input, &parameter, &invoke()).expect("resolve");
+
+    assert_eq!(
+        vec![case(STATUS, "Pending"), case(STATUS, "Completed")],
+        listed(&result)
+    );
+}
+
+#[test]
+fn testResolveBackedEnumListOption() {
+    let input = statuses_option(Some(php_array!["pending", "completed"]));
+    let parameter = statuses_parameter().with(OptionAttribute::default());
+
+    let result = resolve("statuses", &input, &parameter, &invoke()).expect("resolve");
+
+    assert_eq!(
+        vec![case(STATUS, "Pending"), case(STATUS, "Completed")],
+        listed(&result)
+    );
+}
+
+#[test]
+fn testResolveNullableBackedEnumListOption() {
+    let input = statuses_option(None);
+    let parameter = Parameter::new("statuses")
+        .typed("?array")
+        .optional(Value::Null)
+        .documented("/** @param list<BackedEnumTestStatus>|null $statuses */")
+        .in_file(&Arc::new(FileContext::new(NAMESPACE, &[])))
+        .with(OptionAttribute::default());
+
+    let result = resolve("statuses", &input, &parameter, &invoke()).expect("resolve");
+
+    assert_eq!(vec![Value::Null], result);
+}
+
+#[test]
+fn testBackedEnumListOptionThrowsOnInvalidValue() {
+    let input = statuses_option(Some(php_array!["pending", "invalid"]));
+    let parameter = statuses_parameter().with(OptionAttribute::default());
+
+    let error = resolve("statuses", &input, &parameter, &invoke()).expect_err("an exception");
+
+    assert!(matches!(error, ConsoleError::InvalidOption(_)), "{error:?}");
+    assert_eq!(
+        "The value \"invalid\" is not valid for the \"statuses\" option. Supported values are \"pending\", \"completed\", \"failed\".",
+        error.message()
+    );
 }
 
 #[test]

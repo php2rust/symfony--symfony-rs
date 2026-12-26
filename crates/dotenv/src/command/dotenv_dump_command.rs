@@ -150,7 +150,7 @@ impl CommandHandler for DotenvDumpCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command compiles .env files into a PHP-optimized file called .env.local.php.\n",
             "\n",
-            "    <info>%command.full_name%</info>",
+            "    <info>%command.invocation%</info>",
         ));
         Ok(())
     }

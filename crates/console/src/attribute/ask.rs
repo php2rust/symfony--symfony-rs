@@ -28,6 +28,7 @@ use crate::attribute::reflection::reflection_member::{
 use crate::exception::{ConsoleError, Result};
 use crate::input::SuggestedValues;
 use crate::input::file::input_file::INPUT_FILE_CLASS;
+use crate::input::file::input_file_type::is_input_file_collection;
 use crate::input::input::Input;
 use crate::output::output::OutputInterface;
 use crate::question::question::{Callback, Constraint, Question};
@@ -50,6 +51,8 @@ pub struct InteractiveMember {
     pub nullable: bool,
     /// `$reflection->isProperty()`.
     pub is_property: bool,
+    /// `InputFileType::isInputFileCollection($reflection)`.
+    pub is_file_collection: bool,
     /// `$reflection->getMemberName()`.
     pub kind: &'static str,
     /// `$reflection->getSourceName()`.
@@ -74,6 +77,7 @@ impl InteractiveMember {
             type_name: type_name.to_owned(),
             nullable: member.is_nullable(),
             is_property: member.is_property(),
+            is_file_collection: is_input_file_collection(member),
             kind: member.get_member_name(),
             source_name: member.get_source_name(),
         })
@@ -334,8 +338,12 @@ impl Ask {
 
         let type_name = member.type_name.as_str();
 
-        if type_name.trim_start_matches('\\') == INPUT_FILE_CLASS {
-            let mut question = Question::file(self.question.clone(), true, true)?;
+        // A collection keeps prompting until an empty answer, so a single call returns every
+        // file dropped at once or stacked across answers.
+        let collection = member.is_file_collection;
+        if collection || type_name.trim_start_matches('\\') == INPUT_FILE_CLASS {
+            let mut question =
+                Question::file(self.question.clone(), true, true)?.with_multiple(collection);
             question.set_validator(self.validator.clone());
             question.set_max_attempts(self.max_attempts)?;
             question.set_constraints(self.constraints.clone());

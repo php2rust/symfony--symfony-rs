@@ -111,3 +111,16 @@ impl From<Thrown> for Exception {
         Self::Thrown(thrown)
     }
 }
+
+impl From<Exception> for Thrown {
+    fn from(exception: Exception) -> Self {
+        if let Exception::Thrown(thrown) = exception {
+            return thrown;
+        }
+        let mut thrown = Self::new(exception.class(), exception.message(), 0);
+        if let Exception::Unsupported(unsupported) = exception {
+            thrown.previous = unsupported.previous.map(|e| Box::new(Self::from(*e)));
+        }
+        thrown
+    }
+}

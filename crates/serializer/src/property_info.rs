@@ -4,9 +4,6 @@
 //!
 //! It lives in this crate because symfony-serializer depends on
 //! symfony-property-info (PHP has no such direction between the two).
-//! A class whose metadata the factory cannot load gives `None` (PHP
-//! would let the factory's exception through; the extractor interface
-//! here has no error).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -16,6 +13,7 @@ use std::sync::Arc;
 
 use php_value::Value;
 use symfony_property_info::{Context, PropertyListExtractor};
+use symfony_type_info::Exception;
 
 use crate::ClassOrObject;
 use crate::mapping::factory::ClassMetadataFactoryInterface;
@@ -45,56 +43,87 @@ impl SerializerExtractor {
     }
 }
 
-/// The strings of `groups` (`$context['serializer_groups']`, an array).
-fn group_strings(groups: &php_value::PhpArray) -> Vec<Value> {
-    groups.iter().map(|(_, group)| group.clone()).collect()
+/// `array_intersect($names, $groups)` is not empty: the groups compare as
+/// strings.
+fn intersects<S: AsRef<str>>(names: &[S], groups: &[Value]) -> bool {
+    names.iter().any(|name| {
+        groups.iter().any(|group| {
+            group
+                .to_php_string()
+                .is_some_and(|group| group.as_bytes() == name.as_ref().as_bytes())
+        })
+    })
 }
 
 impl PropertyListExtractor for SerializerExtractor {
-    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
+    fn get_properties(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> Result<Option<Vec<String>>, Exception> {
         // Not set, or neither null nor an array: no answer.
-        let groups = match context.serializer_groups.as_ref()? {
-            Value::Null => None,
-            Value::Array(groups) => Some(group_strings(groups)),
-            _ => return None,
+        let serializer_groups = match &context.serializer_groups {
+            Some(Value::Null) => None,
+            Some(Value::Array(groups)) => Some(groups.values().cloned().collect::<Vec<_>>()),
+            _ => return Ok(None),
         };
 
         if !self
             .class_metadata_factory
             .has_metadata_for(ClassOrObject::Class(class))
         {
-            return None;
+            return Ok(None);
         }
+
+        let enable_default_groups = context.enable_default_groups.unwrap_or(false);
+
+        let groups_has_been_defined = if enable_default_groups {
+            serializer_groups
+                .as_ref()
+                .is_some_and(|groups| !groups.is_empty())
+        } else {
+            serializer_groups.is_some()
+        };
+        let mut groups = serializer_groups.unwrap_or_default();
+        let default_groups = [
+            "Default",
+            class
+                .rsplit_once('\\')
+                .map_or(class, |(_, short_name)| short_name),
+        ];
+
+        if enable_default_groups && intersects(&default_groups, &groups) {
+            groups.extend(default_groups.map(Value::from));
+        }
+        // in_array('*', $groups, true)
+        let any_group = !groups_has_been_defined
+            || groups
+                .iter()
+                .any(|g| matches!(g, Value::String(s) if s.as_bytes() == b"*"));
 
         let serializer_class_metadata = self
             .class_metadata_factory
             .get_metadata_for(ClassOrObject::Class(class))
-            .ok()?;
+            .map_err(|e| Exception::Thrown(e.to_thrown()))?;
 
         let mut properties = Vec::new();
         for serializer_attribute_metadata in serializer_class_metadata.get_attributes_metadata() {
             if serializer_attribute_metadata.is_ignored() {
                 continue;
             }
-            let in_groups = match &groups {
-                None => true,
-                Some(groups) => {
-                    // in_array('*', $groups, true)
-                    groups.iter().any(|g| matches!(g, Value::String(s) if s.as_bytes() == b"*"))
-                        // array_intersect($metadata->getGroups(), $groups):
-                        // compares as strings.
-                        || serializer_attribute_metadata.get_groups().iter().any(|group| {
-                            groups.iter().any(|g| {
-                                g.to_php_string().is_some_and(|g| g.as_bytes() == group.as_bytes())
-                            })
-                        })
-                }
-            };
+
+            let attribute_groups = serializer_attribute_metadata.get_groups();
+            let in_groups = any_group
+                || if attribute_groups.is_empty() && enable_default_groups {
+                    intersects(&default_groups, &groups)
+                } else {
+                    intersects(attribute_groups, &groups)
+                };
             if in_groups {
                 properties.push(serializer_attribute_metadata.get_name().to_owned());
             }
         }
 
-        Some(properties)
+        Ok(Some(properties))
     }
 }

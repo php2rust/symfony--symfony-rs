@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value};
+use rstest::rstest;
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Code, Command, FAILURE, SUCCESS};
@@ -23,7 +24,7 @@ use symfony_lock::exception::{Exception as LockException, ExceptionClass, Result
 use symfony_lock::lock::Lock;
 use symfony_lock::lock_factory::{DEFAULT_TTL, LockFactory};
 use symfony_lock::lock_interface::LockInterface;
-use symfony_lock::lockable_trait::{LockFactoryInterface, LockableTrait};
+use symfony_lock::lockable_trait::{COMMAND_TTL, LockFactoryInterface, LockableTrait};
 use symfony_lock::store::flock_store::FlockStore;
 
 type R = Result<(), ConsoleError>;
@@ -162,7 +163,11 @@ struct MockLockFactory {
 }
 
 impl LockFactoryInterface for MockLockFactory {
-    fn create_lock(&self, _resource: &str) -> Result<Box<dyn LockInterface>, ConsoleError> {
+    fn create_lock(
+        &self,
+        _resource: &str,
+        _ttl: Option<f64>,
+    ) -> Result<Box<dyn LockInterface>, ConsoleError> {
         self.create_lock_calls.fetch_add(1, Ordering::Relaxed);
         Ok(Box::new(NotAcquired))
     }
@@ -273,6 +278,8 @@ impl LockInterface for LockStub {
 #[derive(Default)]
 struct RecordingLockFactory {
     names: Mutex<Vec<String>>,
+    /// `$ttl` of each call.
+    ttls: Mutex<Vec<Option<f64>>>,
     locks: Mutex<Vec<Option<LockStub>>>,
 }
 
@@ -280,6 +287,7 @@ impl RecordingLockFactory {
     fn giving(locks: &[Option<LockStub>]) -> Arc<Self> {
         Arc::new(Self {
             names: Mutex::default(),
+            ttls: Mutex::default(),
             locks: Mutex::new(locks.iter().rev().copied().collect()),
         })
     }
@@ -291,13 +299,28 @@ impl RecordingLockFactory {
             .clone()
     }
 
+    fn ttls(&self) -> Vec<Option<f64>> {
+        self.ttls
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
     fn lockable(self: &Arc<Self>) -> LockableTrait {
         LockableTrait::with_lock_factory(Arc::clone(self) as Arc<dyn LockFactoryInterface>)
     }
 }
 
 impl LockFactoryInterface for RecordingLockFactory {
-    fn create_lock(&self, resource: &str) -> Result<Box<dyn LockInterface>, ConsoleError> {
+    fn create_lock(
+        &self,
+        resource: &str,
+        ttl: Option<f64>,
+    ) -> Result<Box<dyn LockInterface>, ConsoleError> {
+        self.ttls
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(ttl);
         self.names
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -346,7 +369,7 @@ impl Invokable {
     fn invoke(&self) -> Result<i64, ConsoleError> {
         let mut lockable = self.lockable.lock().unwrap_or_else(PoisonError::into_inner);
         let attribute_name = self.class_attribute.as_ref().map(|a| a.name.as_str());
-        if !lockable.lock_invokable(None, false, &self.this, attribute_name)? {
+        if !lockable.lock_invokable(None, false, COMMAND_TTL, &self.this, attribute_name)? {
             return Ok(FAILURE);
         }
 
@@ -370,6 +393,97 @@ impl Invokable {
     fn invokable_code(&self) -> Code {
         self.code("FooLockAliasedInvokableCommand", "__invoke", None)
     }
+}
+
+#[test]
+fn testTheLockExpiresAfterFiveMinutesByDefault() -> R {
+    let lock_factory = Arc::new(RecordingLockFactory::default());
+    let command = lockable_command("foo:lock3", lock_factory.lockable(), lock_then_release)?;
+
+    assert_eq!(2, execute(command)()?);
+    assert_eq!(["foo:lock3"], *lock_factory.names());
+    assert_eq!([Some(300.0)], *lock_factory.ttls());
+    Ok(())
+}
+
+#[rstest]
+#[case(None)]
+#[case(Some(3600.0))]
+fn testTheLockIsCreatedWithTheGivenTtl(#[case] ttl: Option<f64>) -> R {
+    let lock_factory = Arc::new(RecordingLockFactory::default());
+    // new \FooLock5InvokableCommand($lockFactory, $ttl): #[AsCommand(name: 'foo:lock5')]
+    let lockable = Mutex::new(lock_factory.lockable());
+    let mut function = Function::method(
+        "FooLock5InvokableCommand",
+        "__invoke",
+        Vec::new(),
+        move |_| {
+            let mut lockable = lockable.lock().unwrap_or_else(PoisonError::into_inner);
+            if !lockable.lock_for(None, false, ttl, Some("foo:lock5"))? {
+                return Ok(Value::Int(1));
+            }
+
+            lockable.release()?;
+
+            Ok(Value::Int(2))
+        },
+    );
+    function.class_attribute = Some(AsCommand::new("foo:lock5"));
+    let command = Command::new(None, Some(Code::Function(Arc::new(function))))?;
+
+    assert_eq!(2, execute(command)()?);
+    assert_eq!(["foo:lock5"], *lock_factory.names());
+    assert_eq!([ttl], *lock_factory.ttls());
+    Ok(())
+}
+
+#[test]
+fn testLockFactoryIsInjectedBySetter() -> R {
+    let _serial = serial();
+    let lock_factory = Arc::new(MockLockFactory::default());
+    let mut lockable = LockableTrait::new();
+    lockable.set_lock_factory(Some(
+        Arc::clone(&lock_factory) as Arc<dyn LockFactoryInterface>
+    ));
+    let command = lockable_command("foo:lock", lockable, lock_then_release)?;
+
+    assert_eq!(1, execute(command)()?);
+    assert_eq!(1, lock_factory.create_lock_calls.load(Ordering::Relaxed));
+    Ok(())
+}
+
+#[test]
+fn testInjectedLockFactoryDoesNotOverrideTheCommandOne() -> R {
+    let _serial = serial();
+    let command_factory = Arc::new(MockLockFactory::default());
+    let injected_factory = Arc::new(MockLockFactory::default());
+
+    let mut lockable = LockableTrait::with_lock_factory(
+        Arc::clone(&command_factory) as Arc<dyn LockFactoryInterface>
+    );
+    lockable.set_lock_factory(Some(
+        Arc::clone(&injected_factory) as Arc<dyn LockFactoryInterface>
+    ));
+    let command = lockable_command("foo:lock3", lockable, lock_then_release)?;
+
+    assert_eq!(1, execute(command)()?);
+    assert_eq!(1, command_factory.create_lock_calls.load(Ordering::Relaxed));
+    assert_eq!(
+        0,
+        injected_factory.create_lock_calls.load(Ordering::Relaxed)
+    );
+    Ok(())
+}
+
+#[test]
+fn testNoLockFactoryToInjectKeepsTheDefaultOne() -> R {
+    let _serial = serial();
+    let mut lockable = LockableTrait::new();
+    lockable.set_lock_factory(None);
+    let command = lockable_command("foo:lock", lockable, lock_then_release)?;
+
+    assert_eq!(2, execute(command)()?);
+    Ok(())
 }
 
 #[test]

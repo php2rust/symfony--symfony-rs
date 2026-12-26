@@ -11,7 +11,8 @@ use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
 use php2rs_rustfony_console::input::input_definition::InputDefinition;
 use php2rs_rustfony_console::input::input_option::{
-    InputOption, Shortcut, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED,
+    DEPRECATED, HIDDEN, InputOption, Shortcut, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
+    VALUE_REQUIRED,
 };
 
 type R = Result<(), ConsoleError>;
@@ -158,6 +159,49 @@ fn provideBindData() -> Vec<BindCase> {
             o,
             "",
         ),
+        // deprecated & hidden options
+        (
+            "optval-short-deprecated",
+            from_tokens(&["bin/console", "-y"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "",
+        ),
+        (
+            "optval-short-hidden",
+            from_tokens(&["bin/console", "-z"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "",
+        ),
+        (
+            "optval-long-deprecated-partial",
+            from_tokens(&["bin/console", "--deprecated"], 1),
+            TYPE_OPTION_NAME,
+            None,
+            "--deprecated",
+        ),
+        (
+            "optval-long-deprecated",
+            from_tokens(&["bin/console", "--deprecated-option"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "",
+        ),
+        (
+            "optval-long-hidden-partial",
+            from_tokens(&["bin/console", "--hidden"], 1),
+            TYPE_OPTION_NAME,
+            None,
+            "--hidden",
+        ),
+        (
+            "optval-long-hidden",
+            from_tokens(&["bin/console", "--hidden-option"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "",
+        ),
         // arguments
         (
             "arg-minimal-input",
@@ -240,6 +284,8 @@ fn testBind() -> R {
             opt("with-required-value", "r", VALUE_REQUIRED)?.into(),
             opt("with-optional-value", "o", VALUE_OPTIONAL)?.into(),
             opt("without-value", "n", VALUE_NONE)?.into(),
+            opt("deprecated-option", "y", DEPRECATED | VALUE_NONE)?.into(),
+            opt("hidden-option", "z", HIDDEN | VALUE_NONE)?.into(),
             InputOption::simple("negatable", None, Some(VALUE_NEGATABLE), "")?.into(),
             arg("required-arg", REQUIRED, Value::Null)?.into(),
             arg("optional-arg", OPTIONAL, Value::Null)?.into(),

@@ -10,12 +10,12 @@ use php2rs_compatibility_tools::value::object::GenericObject;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::completion::completion_input::CompletionInput;
-use php2rs_rustfony_console::completion::suggestion::CompletionSuggestions;
+use php2rs_rustfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
 use php2rs_rustfony_console::input::input_option::{
-    InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
-    VALUE_REQUIRED,
+    DEPRECATED, HIDDEN, InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE,
+    VALUE_OPTIONAL, VALUE_REQUIRED,
 };
 use symfony_deprecation_contracts::collect;
 
@@ -66,7 +66,17 @@ fn suggested_values(suggestions: &CompletionSuggestions) -> Vec<&str> {
 }
 
 fn closure(value: Value) -> SuggestedValues {
-    SuggestedValues::Closure(Arc::new(move |_| value.clone()))
+    SuggestedValues::Closure(Arc::new(move |_, _| value.clone()))
+}
+
+/// `static function (CompletionInput $input, CompletionSuggestions
+/// $suggestions): array { $suggestions->suggestPaths(); return ['-']; }`.
+fn paths_closure() -> SuggestedValues {
+    SuggestedValues::Closure(Arc::new(|_, suggestions| {
+        suggestions.suggest_paths();
+
+        Value::Array(PhpArray::list([Value::string("-")]))
+    }))
 }
 
 fn expect(
@@ -266,6 +276,20 @@ fn testCompleteClosure() -> R {
 }
 
 #[test]
+fn testCompleteClosureGetsTheSuggestions() -> R {
+    let a = argument("foo", None, Value::Null, paths_closure())?;
+    let mut suggestions = CompletionSuggestions::default();
+    a.complete(&CompletionInput::from_tokens(vec![], 0), &mut suggestions)?;
+
+    assert_eq!(
+        Some(PathSuggestion::Paths),
+        suggestions.get_path_suggestion()
+    );
+    assert_eq!(vec!["-"], suggested_values(&suggestions));
+    Ok(())
+}
+
+#[test]
 fn testCompleteClosureReturnIncorrectType() -> R {
     let a = argument(
         "foo",
@@ -356,53 +380,50 @@ fn testShortcut() -> R {
 
 #[test]
 fn testModes_InputOption() -> R {
-    let flags = |o: InputOption| {
-        (
-            o.accept_value(),
-            o.is_value_required(),
-            o.is_value_optional(),
-        )
-    };
-    assert_eq!(
-        (false, false, false),
-        flags(InputOption::simple("foo", Some("f"), None, "")?)
-    );
-    assert_eq!(
-        (false, false, false),
-        flags(InputOption::simple("foo", Some("f"), None, "")?)
-    );
-    assert_eq!(
-        (false, false, false),
-        flags(InputOption::simple("foo", Some("f"), Some(VALUE_NONE), "")?)
-    );
-    assert_eq!(
-        (true, true, false),
-        flags(InputOption::simple(
-            "foo",
-            Some("f"),
-            Some(VALUE_REQUIRED),
-            ""
-        )?)
-    );
-    assert_eq!(
-        (true, false, true),
-        flags(InputOption::simple(
-            "foo",
-            Some("f"),
-            Some(VALUE_OPTIONAL),
-            ""
-        )?)
-    );
+    // acceptValue(), isValueRequired(), isValueOptional(), isDeprecated(), isHidden()
+    for (mode, expected) in [
+        (None, [false, false, false, false, false]),
+        (Some(VALUE_NONE), [false, false, false, false, false]),
+        (Some(VALUE_REQUIRED), [true, true, false, false, false]),
+        (Some(VALUE_OPTIONAL), [true, false, true, false, false]),
+        (Some(DEPRECATED), [false, false, false, true, false]),
+        (Some(HIDDEN), [false, false, false, false, true]),
+    ] {
+        let option = InputOption::simple("foo", Some("f"), mode, "")?;
+        assert_eq!(
+            expected,
+            [
+                option.accept_value(),
+                option.is_value_required(),
+                option.is_value_optional(),
+                option.is_deprecated(),
+                option.is_hidden(),
+            ],
+            "{mode:?}"
+        );
+    }
     Ok(())
 }
 
 #[test]
 fn testInvalidModes_InputOption() {
-    expect(
-        InputOption::simple("foo", Some("f"), Some(-1), ""),
-        invalid,
-        "Option mode \"-1\" is not valid.",
-    );
+    let out_of_range = HIDDEN << 1;
+    for (mode, message) in [
+        (-1, "Option mode \"-1\" is not valid.".to_owned()),
+        (
+            out_of_range,
+            format!(
+                "Option mode \"{}\" is not valid.",
+                VALUE_NONE | out_of_range
+            ),
+        ),
+    ] {
+        expect(
+            InputOption::simple("foo", Some("f"), Some(mode), ""),
+            invalid,
+            &message,
+        );
+    }
 }
 
 #[test]
@@ -671,6 +692,27 @@ fn testCompleteClosure_InputOption() -> R {
     let mut suggestions = CompletionSuggestions::default();
     o.complete(&CompletionInput::from_tokens(vec![], 0), &mut suggestions)?;
     assert_eq!(vec!["foo", "bar"], suggested_values(&suggestions));
+    Ok(())
+}
+
+#[test]
+fn testCompleteClosureGetsTheSuggestions_InputOption() -> R {
+    let o = InputOption::new(
+        "foo",
+        Shortcut::None,
+        Some(VALUE_OPTIONAL),
+        "",
+        Value::Null,
+        paths_closure(),
+    )?;
+    let mut suggestions = CompletionSuggestions::default();
+    o.complete(&CompletionInput::from_tokens(vec![], 0), &mut suggestions)?;
+
+    assert_eq!(
+        Some(PathSuggestion::Paths),
+        suggestions.get_path_suggestion()
+    );
+    assert_eq!(vec!["-"], suggested_values(&suggestions));
     Ok(())
 }
 

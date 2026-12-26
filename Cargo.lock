@@ -4580,7 +4580,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-console"
-version = "0.1.0+8.1.15"
+version = "0.1.0+8.2.2"
 dependencies = [
  "fancy-regex 0.20.2",
  "getrandom 0.4.4",

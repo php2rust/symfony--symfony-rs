@@ -9,17 +9,19 @@ pub mod extractor_service;
 mod property_info_constructor_pass;
 mod property_info_pass;
 pub mod reflection_extractor_object;
+mod remove_property_info_cache_pass;
 
 pub use property_info_constructor_pass::PropertyInfoConstructorPass;
 pub use property_info_pass::PropertyInfoPass;
+pub use remove_property_info_cache_pass::RemovePropertyInfoCachePass;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::Pass;
 
 const COMPILER_PASS_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
 
-/// Gives `registry` the constructors of [`PropertyInfoPass`] and
-/// [`PropertyInfoConstructorPass`], which `FrameworkBundle::build()`
+/// Gives `registry` the constructors of [`PropertyInfoPass`],
+/// [`PropertyInfoConstructorPass`] and [`RemovePropertyInfoCachePass`], which `FrameworkBundle::build()`
 /// creates by class name (`new $class()`), and of the
 /// `ReflectionExtractor`, `PhpStanExtractor`, `PhpDocExtractor`,
 /// `PropertyInfoExtractor` and `ConstructorExtractor` services. A class the registry already has keeps
@@ -41,6 +43,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 "vendor://symfony/property-info/DependencyInjection/PropertyInfoConstructorPass.php",
             )
             .with_constructor(|_| Ok(Pass::new(PropertyInfoConstructorPass::new()).to_value())),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(RemovePropertyInfoCachePass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_file(
+                "vendor://symfony/property-info/DependencyInjection/RemovePropertyInfoCachePass.php",
+            )
+            .with_constructor(|_| Ok(Pass::new(RemovePropertyInfoCachePass::new()).to_value())),
     );
     let extractor = registry
         .class(reflection_extractor_object::CLASS)

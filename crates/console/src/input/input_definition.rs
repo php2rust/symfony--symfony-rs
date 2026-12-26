@@ -43,6 +43,7 @@ pub struct InputDefinition {
     negations: Vec<(String, String)>,
     /// shortcut → option name.
     shortcuts: Vec<(String, String)>,
+    ignore_extra_arguments: bool,
 }
 
 impl InputDefinition {
@@ -288,13 +289,31 @@ impl InputDefinition {
             })
     }
 
+    /// `setIgnoreExtraArguments($ignore)`: the parser stops on the first
+    /// extra argument instead of failing, and leaves it and the next tokens
+    /// to [`Input::get_unparsed_tokens`].
+    ///
+    /// On a command, set the flag when the command is configured: the
+    /// definition merged with the application's one is built from the
+    /// command's own definition on every run.
+    ///
+    /// [`Input::get_unparsed_tokens`]: super::input::Input::get_unparsed_tokens
+    pub fn set_ignore_extra_arguments(&mut self, ignore: bool) {
+        self.ignore_extra_arguments = ignore;
+    }
+
+    /// `ignoresExtraArguments()`.
+    pub fn ignores_extra_arguments(&self) -> bool {
+        self.ignore_extra_arguments
+    }
+
     /// `getSynopsis($short)`.
     pub fn get_synopsis(&self, short: bool) -> String {
         let mut elements: Vec<String> = Vec::new();
         if short && !self.options.is_empty() {
             elements.push("[options]".to_owned());
         } else if !short {
-            for option in &self.options {
+            for option in self.options.iter().filter(|o| !o.is_hidden()) {
                 let value = if option.accept_value() {
                     let (open, close) = if option.is_value_optional() {
                         ("[", "]")

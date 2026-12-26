@@ -12,6 +12,7 @@ pub mod attribute;
 pub mod ci;
 pub mod color;
 pub mod command;
+pub mod command_chain;
 pub mod command_loader;
 pub mod completion;
 pub mod console_events;

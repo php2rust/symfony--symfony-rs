@@ -38,6 +38,8 @@ use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::as_targeted_value_resolver::AsTargetedValueResolver;
+use symfony_console::completion::suggestion::Suggestion;
+use symfony_console::input::input_option::InputOption;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry,
 };
@@ -84,8 +86,26 @@ fn new_command(arguments: &PhpArray) -> Result<Value> {
     Ok(symfony_console::application::SharedCommand::new(command).to_value())
 }
 
+/// `new Suggestion($value, $description = '')`, as a container creates a
+/// suggested value of an option.
+#[expect(clippy::unnecessary_wraps, reason = "a constructor of the registry")]
+fn new_suggestion(arguments: &PhpArray) -> Result<Value> {
+    let text = |position: i64, name: &str| {
+        arguments
+            .get(&Key::Int(position))
+            .or_else(|| arguments.get(&Key::from(name)))
+            .and_then(Value::to_php_string)
+            .map_or_default(|s| s.to_string_lossy().into_owned())
+    };
+    Ok(Value::new_object(Suggestion::new(
+        text(0, "value"),
+        text(1, "description"),
+    )))
+}
+
 pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_class(ClassMetadata::class(COMMAND).with_constructor(new_command));
+    registry.add_class(ClassMetadata::class(Suggestion::CLASS).with_constructor(new_suggestion));
     services::register_classes(registry);
     command_loader::register_classes(registry);
     application_object::register_classes(registry);
@@ -144,6 +164,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 attribute.usages.iter().map(|u| Value::from(u.as_str())),
             )),
         );
+        vars.insert(
+            "options",
+            Value::Array(PhpArray::list(
+                attribute.options.into_iter().map(Value::new_object),
+            )),
+        );
         Ok(Value::new_object(GenericObject::new(AS_COMMAND, vars)))
     });
     attribute.attributes = vec![AttributeMetadata {
@@ -184,20 +210,21 @@ fn type_error(message: String) -> Error {
 
 /// The constructor's parameters: name, position, and whether `null` is
 /// accepted.
-const PARAMETERS: [(&str, &str); 6] = [
+const PARAMETERS: [(&str, &str); 7] = [
     ("name", "string"),
     ("description", "?string"),
     ("aliases", "array"),
     ("hidden", "bool"),
     ("help", "?string"),
     ("usages", "array"),
+    ("options", "array"),
 ];
 
 /// `$reflectionAttribute->newInstance()` of `#[AsCommand(...)]`: the
 /// arguments positional or named, `string` and `bool` parameters coerced
 /// as PHP's coercive mode does for scalars, anything else a `TypeError`.
 pub fn as_command_from_attribute(attribute: &AttributeMetadata) -> Result<AsCommand> {
-    let mut values: [Option<Value>; 6] = Default::default();
+    let mut values: [Option<Value>; 7] = Default::default();
     for (key, value) in attribute.arguments.iter() {
         let position = match key {
             Key::Int(i) => usize::try_from(*i).ok().filter(|i| *i < PARAMETERS.len()),
@@ -266,6 +293,14 @@ pub fn as_command_from_attribute(attribute: &AttributeMetadata) -> Result<AsComm
     };
     let help = string(4)?;
     let usages = list(5)?;
+    let options = match &values[6] {
+        None => Vec::new(),
+        Some(Value::Array(options)) => options
+            .values()
+            .filter_map(|option| option.as_object()?.downcast_ref::<InputOption>().cloned())
+            .collect(),
+        Some(v) => return Err(argument_error(6, v)),
+    };
     let aliases: Vec<&str> = aliases.iter().map(String::as_str).collect();
     let usages: Vec<&str> = usages.iter().map(String::as_str).collect();
     Ok(AsCommand::with(
@@ -275,7 +310,8 @@ pub fn as_command_from_attribute(attribute: &AttributeMetadata) -> Result<AsComm
         hidden,
         help.as_deref(),
         &usages,
-    ))
+    )
+    .with_options(options))
 }
 
 /// `$value ?? null` read from an array: `None` for a missing or null

@@ -9,8 +9,8 @@ use php2rs_compatibility_tools::value as php_value;
 
 use super::application_description::{ApplicationDescription, GLOBAL_NAMESPACE};
 use super::descriptor::{
-    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, replace_line_breaks,
-    truthy, with_command, write,
+    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, describes_something,
+    remove_hidden_options, replace_line_breaks, truthy, with_command, write,
 };
 use crate::application::Application;
 use crate::command::command::Command;
@@ -118,12 +118,14 @@ impl Descriptor for MarkdownDescriptor {
         write_md(
             output,
             &format!(
-                "#### `{name}`\n\n{}* Accept value: {}\n* Is value required: {}\n* Is multiple: {}\n* Is negatable: {}\n* Default: `{}`",
+                "#### `{name}`\n\n{}* Accept value: {}\n* Is value required: {}\n* Is multiple: {}\n* Is negatable: {}\n* Is deprecated: {}\n* Is hidden: {}\n* Default: `{}`",
                 description_block(option.get_description()),
                 yes_no(option.accept_value()),
                 yes_no(option.is_value_required()),
                 yes_no(option.is_array()),
                 yes_no(option.is_negatable()),
+                yes_no(option.is_deprecated()),
+                yes_no(option.is_hidden()),
                 exported_default(option.get_default())
             ),
         )
@@ -133,27 +135,27 @@ impl Descriptor for MarkdownDescriptor {
         &mut self,
         output: &mut dyn OutputInterface,
         definition: &InputDefinition,
-        _: &DescribeOptions,
+        options: &DescribeOptions,
     ) -> Result<()> {
-        let none = DescribeOptions::default();
         let show_arguments = !definition.get_arguments().is_empty();
         if show_arguments {
             write_md(output, "### Arguments")?;
             for argument in definition.get_arguments() {
                 write_md(output, "\n\n")?;
-                self.describe_input_argument(output, argument, &none)?;
+                self.describe_input_argument(output, argument, options)?;
             }
         }
 
-        if !definition.get_options().is_empty() {
+        let input_options = remove_hidden_options(definition.get_options(), options);
+        if !input_options.is_empty() {
             if show_arguments {
                 write_md(output, "\n\n")?;
             }
 
             write_md(output, "### Options")?;
-            for option in definition.get_options() {
+            for option in input_options {
                 write_md(output, "\n\n")?;
-                self.describe_input_option(output, option, &none)?;
+                self.describe_input_option(output, option, options)?;
             }
         }
         Ok(())
@@ -205,7 +207,7 @@ impl Descriptor for MarkdownDescriptor {
         }
 
         let definition = command.get_definition().clone();
-        if !definition.get_options().is_empty() || !definition.get_arguments().is_empty() {
+        if describes_something(&definition, options) {
             write_md(output, "\n\n")?;
             self.describe_input_definition(output, &definition, options)?;
         }

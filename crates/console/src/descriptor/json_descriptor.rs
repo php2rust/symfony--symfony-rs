@@ -12,8 +12,8 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::application_description::ApplicationDescription;
 use super::descriptor::{
-    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, replace_line_breaks,
-    truthy_opt, with_command, write,
+    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, remove_hidden_options,
+    replace_line_breaks, truthy_opt, with_command, write,
 };
 use super::text_descriptor::is_inf;
 use crate::application::Application;
@@ -106,6 +106,8 @@ fn input_option_data(option: &InputOption, negated: bool) -> PhpArray {
             ("accept_value", false.into()),
             ("is_value_required", false.into()),
             ("is_multiple", false.into()),
+            ("is_deprecated", option.is_deprecated().into()),
+            ("is_hidden", option.is_hidden().into()),
             (
                 "description",
                 format!("Negate the \"--{}\" option", option.get_name()).into(),
@@ -129,6 +131,8 @@ fn input_option_data(option: &InputOption, negated: bool) -> PhpArray {
         ("accept_value", option.accept_value().into()),
         ("is_value_required", option.is_value_required().into()),
         ("is_multiple", option.is_array().into()),
+        ("is_deprecated", option.is_deprecated().into()),
+        ("is_hidden", option.is_hidden().into()),
         (
             "description",
             replace_line_breaks(option.get_description(), " ").into(),
@@ -137,15 +141,15 @@ fn input_option_data(option: &InputOption, negated: bool) -> PhpArray {
     ])
 }
 
-/// `getInputDefinitionData($definition)`.
-fn input_definition_data(definition: &InputDefinition) -> PhpArray {
+/// `getInputDefinitionData($definition, $options)`.
+fn input_definition_data(definition: &InputDefinition, options: &DescribeOptions) -> PhpArray {
     let mut input_arguments = PhpArray::new();
     for argument in definition.get_arguments() {
         input_arguments.insert(argument.get_name(), input_argument_data(argument).into());
     }
 
     let mut input_options = PhpArray::new();
-    for option in definition.get_options() {
+    for option in remove_hidden_options(definition.get_options(), options) {
         input_options.insert(option.get_name(), input_option_data(option, false).into());
         if option.is_negatable() {
             input_options.insert(
@@ -170,14 +174,14 @@ fn strings(list: impl IntoIterator<Item = String>) -> Value {
     PhpArray::list(list.into_iter().map(Value::from)).into()
 }
 
-/// `getCommandData($command, $short)`.
-fn command_data(command: &mut Command, short: bool) -> Result<PhpArray> {
+/// `getCommandData($command, $options)`.
+fn command_data(command: &mut Command, options: &DescribeOptions) -> Result<PhpArray> {
     let mut data = array([
         ("name", command.get_name().map_or(Value::Null, Value::from)),
         ("description", command.get_description().into()),
     ]);
 
-    if short {
+    if options.short {
         data.insert("usage", strings(command.get_aliases().to_vec()));
     } else {
         command.merge_application_definition(false)?;
@@ -189,7 +193,7 @@ fn command_data(command: &mut Command, short: bool) -> Result<PhpArray> {
         data.insert("help", command.get_processed_help().into());
         data.insert(
             "definition",
-            input_definition_data(command.get_definition()).into(),
+            input_definition_data(command.get_definition(), options).into(),
         );
     }
 
@@ -227,7 +231,7 @@ impl Descriptor for JsonDescriptor {
         definition: &InputDefinition,
         options: &DescribeOptions,
     ) -> Result<()> {
-        write_data(output, input_definition_data(definition), options)
+        write_data(output, input_definition_data(definition, options), options)
     }
 
     fn describe_command(
@@ -236,7 +240,7 @@ impl Descriptor for JsonDescriptor {
         command: &mut Command,
         options: &DescribeOptions,
     ) -> Result<()> {
-        let data = command_data(command, options.short)?;
+        let data = command_data(command, options)?;
         write_data(output, data, options)
     }
 
@@ -253,7 +257,7 @@ impl Descriptor for JsonDescriptor {
 
         for (_, command) in description.get_commands(application)?.to_vec() {
             let data = with_command(&command, current, |command, _| {
-                command_data(command, options.short)
+                command_data(command, options)
             })?;
             commands.push(Value::from(data));
         }

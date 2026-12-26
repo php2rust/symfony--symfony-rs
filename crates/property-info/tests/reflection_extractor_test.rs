@@ -2,14 +2,20 @@
 //!
 //! Upstream: symfony/property-info Tests/Extractor/ReflectionExtractorTest.php
 
+#![expect(clippy::unwrap_used, reason = "test helpers; a failure fails the test")]
+
 use php_value::reflection::{ClassInfo, Visibility};
 use rstest::rstest;
+use symfony_property_info::exception::MAPPING_EXCEPTION;
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_property_info::extractor::reflection_extractor::{
     ALLOW_MAGIC_GET, ALLOW_MAGIC_SET, ALLOW_PRIVATE, ALLOW_PROTECTED, ALLOW_PUBLIC,
     DISALLOW_MAGIC_METHODS, camelize,
 };
-use symfony_property_info::{Context, PropertyReadInfo, PropertyWriteInfo, ReadType, WriteType};
+use symfony_property_info::{
+    Context, PropertyNameExtractor, PropertyReadInfo, PropertyWriteInfo, ReadType, WriteType,
+};
+use symfony_string::inflector::Inflector;
 use symfony_type_info::{Exception, Type};
 
 use crate::common::{declare_fixtures, fixture};
@@ -70,7 +76,9 @@ fn read_info(
     property: &str,
     context: &Context,
 ) -> Option<PropertyReadInfo> {
-    extractor.read_info(&class(class_name), property, context)
+    extractor
+        .read_info(&class(class_name), property, context)
+        .unwrap()
 }
 
 fn write_info(
@@ -79,7 +87,9 @@ fn write_info(
     property: &str,
     context: &Context,
 ) -> PropertyWriteInfo {
-    extractor.write_info(&class(class_name), property, context)
+    extractor
+        .write_info(&class(class_name), property, context)
+        .unwrap()
 }
 
 fn getter_setter() -> Context {
@@ -172,12 +182,16 @@ fn testGetProperties() {
     ]);
     assert_eq!(
         Some(properties(&expected)),
-        extractor.properties(&fixture("Dummy"), &Context::default())
+        extractor
+            .properties(&fixture("Dummy"), &Context::default())
+            .unwrap()
     );
 
     assert_eq!(
         None,
-        extractor.properties(&fixture("NoProperties"), &Context::default())
+        extractor
+            .properties(&fixture("NoProperties"), &Context::default())
+            .unwrap()
     );
 }
 
@@ -193,7 +207,9 @@ fn testGetPropertiesWithCustomPrefixes() {
     expected.extend(["date", "c", "ct", "cf", "d", "dt", "df", "e", "f"]);
     assert_eq!(
         Some(properties(&expected)),
-        custom_extractor.properties(&fixture("Dummy"), &Context::default())
+        custom_extractor
+            .properties(&fixture("Dummy"), &Context::default())
+            .unwrap()
     );
 }
 
@@ -201,7 +217,9 @@ fn testGetPropertiesWithCustomPrefixes() {
 fn testGetPropertiesIgnoresMethodsThatOnlyLookLikeAccessors() {
     assert_eq!(
         Some(properties(&["real"])),
-        extractor().properties(&fixture("NotAnAccessorDummy"), &Context::default())
+        extractor()
+            .properties(&fixture("NotAnAccessorDummy"), &Context::default())
+            .unwrap()
     );
 }
 
@@ -210,7 +228,9 @@ fn testGetPropertiesWithNoPrefixes() {
     let no_prefix_extractor = extractor_with(Some(&[]), Some(&[]), Some(&[]), ALLOW_PUBLIC);
     assert_eq!(
         Some(properties(&DUMMY_COMMON)),
-        no_prefix_extractor.properties(&fixture("Dummy"), &Context::default())
+        no_prefix_extractor
+            .properties(&fixture("Dummy"), &Context::default())
+            .unwrap()
     );
 }
 
@@ -227,11 +247,13 @@ fn testExtractTypeFromPropertyDeclarationWhenAdderRequiresSeveralParameters() ->
 fn testIsNotWritableWhenAdderRequiresSeveralParameters() {
     assert_eq!(
         Some(false),
-        extractor().is_writable(
-            &fixture("MultiParameterAdderParentDummy"),
-            "link",
-            &Context::default()
-        )
+        extractor()
+            .is_writable(
+                &fixture("MultiParameterAdderParentDummy"),
+                "link",
+                &Context::default()
+            )
+            .unwrap()
     );
 }
 
@@ -239,7 +261,9 @@ fn testIsNotWritableWhenAdderRequiresSeveralParameters() {
 fn testReadonlyPropertiesAreNotWriteable() {
     assert_eq!(
         Some(false),
-        extractor().is_writable(&fixture("Php81Dummy"), "foo", &Context::default())
+        extractor()
+            .is_writable(&fixture("Php81Dummy"), "foo", &Context::default())
+            .unwrap()
     );
 }
 
@@ -267,7 +291,9 @@ fn testIsReadable() {
     ] {
         assert_eq!(
             expected,
-            extractor.is_readable(&fixture(class_name), property, &Context::default()),
+            extractor
+                .is_readable(&fixture(class_name), property, &Context::default())
+                .unwrap(),
             "{class_name}::{property}"
         );
     }
@@ -294,7 +320,9 @@ fn testIsWritable() {
     ] {
         assert_eq!(
             Some(expected),
-            extractor.is_writable(&fixture("Dummy"), property, &Context::default()),
+            extractor
+                .is_writable(&fixture("Dummy"), property, &Context::default())
+                .unwrap(),
             "{property}"
         );
     }
@@ -304,8 +332,16 @@ fn testIsWritable() {
 fn testIsReadableSnakeCase() {
     let extractor = extractor();
     let class_name = fixture("SnakeCaseDummy");
-    assert!(extractor.is_readable(&class_name, "snake_property", &Context::default()));
-    assert!(extractor.is_readable(&class_name, "snake_readonly", &Context::default()));
+    assert!(
+        extractor
+            .is_readable(&class_name, "snake_property", &Context::default())
+            .unwrap()
+    );
+    assert!(
+        extractor
+            .is_readable(&class_name, "snake_readonly", &Context::default())
+            .unwrap()
+    );
 }
 
 #[test]
@@ -314,16 +350,22 @@ fn testIsWriteableSnakeCase() {
     let class_name = fixture("SnakeCaseDummy");
     assert_eq!(
         Some(true),
-        extractor.is_writable(&class_name, "snake_property", &Context::default())
+        extractor
+            .is_writable(&class_name, "snake_property", &Context::default())
+            .unwrap()
     );
     assert_eq!(
         Some(false),
-        extractor.is_writable(&class_name, "snake_readonly", &Context::default())
+        extractor
+            .is_writable(&class_name, "snake_readonly", &Context::default())
+            .unwrap()
     );
     // Ensure that it's still possible to write to the property using the (old) snake name
     assert_eq!(
         Some(true),
-        extractor.is_writable(&class_name, "snake_method", &Context::default())
+        extractor
+            .is_writable(&class_name, "snake_method", &Context::default())
+            .unwrap()
     );
 }
 
@@ -333,15 +375,21 @@ fn testSingularize() {
     let class_name = fixture("AdderRemoverDummy");
     assert_eq!(
         Some(true),
-        extractor.is_writable(&class_name, "analyses", &Context::default())
+        extractor
+            .is_writable(&class_name, "analyses", &Context::default())
+            .unwrap()
     );
     assert_eq!(
         Some(true),
-        extractor.is_writable(&class_name, "feet", &Context::default())
+        extractor
+            .is_writable(&class_name, "feet", &Context::default())
+            .unwrap()
     );
     assert_eq!(
         Some(properties(&["analyses", "feet"])),
-        extractor.properties(&class_name, &Context::default())
+        extractor
+            .properties(&class_name, &Context::default())
+            .unwrap()
     );
 }
 
@@ -351,24 +399,42 @@ fn testPrivatePropertyExtractor() {
     let private_extractor = all_access();
     let properties = private_extractor
         .properties(&dummy, &Context::default())
+        .unwrap()
         .unwrap_or_default();
 
     assert!(properties.iter().any(|p| p == "bar"));
     assert!(properties.iter().any(|p| p == "baz"));
 
-    assert!(private_extractor.is_readable(&dummy, "bar", &Context::default()));
-    assert!(private_extractor.is_readable(&dummy, "baz", &Context::default()));
+    assert!(
+        private_extractor
+            .is_readable(&dummy, "bar", &Context::default())
+            .unwrap()
+    );
+    assert!(
+        private_extractor
+            .is_readable(&dummy, "baz", &Context::default())
+            .unwrap()
+    );
 
     let protected_extractor = extractor_with(None, None, None, ALLOW_PUBLIC | ALLOW_PROTECTED);
     let properties = protected_extractor
         .properties(&dummy, &Context::default())
+        .unwrap()
         .unwrap_or_default();
 
     assert!(!properties.iter().any(|p| p == "bar"));
     assert!(properties.iter().any(|p| p == "baz"));
 
-    assert!(!protected_extractor.is_readable(&dummy, "bar", &Context::default()));
-    assert!(protected_extractor.is_readable(&dummy, "baz", &Context::default()));
+    assert!(
+        !protected_extractor
+            .is_readable(&dummy, "bar", &Context::default())
+            .unwrap()
+    );
+    assert!(
+        protected_extractor
+            .is_readable(&dummy, "baz", &Context::default())
+            .unwrap()
+    );
 }
 
 #[test]
@@ -416,7 +482,7 @@ fn testGetReadAccessor() {
     use Visibility::{Private, Protected, Public};
 
     let extractor = all_access();
-    let cases: [(&str, &str, Option<ReadAccessor<'_>>); 12] = [
+    let cases: [(&str, &str, Option<ReadAccessor<'_>>); 14] = [
         ("Dummy", "bar", Some((Property, "bar", Private, false))),
         ("Dummy", "baz", Some((Property, "baz", Protected, false))),
         ("Dummy", "bal", Some((Property, "bal", Public, false))),
@@ -437,6 +503,17 @@ fn testGetReadAccessor() {
         ),
         ("UnderscoreDummy", "foo_bar", None),
         ("UnderscoreDummy", "_foo_", None),
+        // PHP calls __get() for these
+        (
+            "DummyWithMagicGet",
+            "protected",
+            Some((Property, "protected", Public, false)),
+        ),
+        (
+            "DummyWithMagicGet",
+            "private",
+            Some((Property, "private", Public, false)),
+        ),
     ];
     for (class_name, property, expected) in cases {
         let read_accessor = read_info(&extractor, class_name, property, &Context::default());
@@ -874,9 +951,9 @@ fn asymmetric(extractor: &ReflectionExtractor) -> [bool; 6] {
     let class_name = fixture("AsymmetricVisibility");
     let context = Context::default();
     let properties = ["publicPrivate", "publicProtected", "protectedPrivate"];
-    let readable = properties.map(|p| extractor.is_readable(&class_name, p, &context));
+    let readable = properties.map(|p| extractor.is_readable(&class_name, p, &context).unwrap());
     let writable =
-        properties.map(|p| extractor.is_writable(&class_name, p, &context) == Some(true));
+        properties.map(|p| extractor.is_writable(&class_name, p, &context).unwrap() == Some(true));
     [
         readable[0],
         readable[1],
@@ -927,32 +1004,77 @@ fn testVirtualProperties() {
     let extractor = extractor();
     let class_name = fixture("VirtualProperties");
     let context = Context::default();
-    assert!(extractor.is_readable(&class_name, "virtualNoSetHook", &context));
-    assert!(extractor.is_readable(&class_name, "virtualSetHookOnly", &context));
-    assert!(extractor.is_readable(&class_name, "virtualHook", &context));
+    assert!(
+        extractor
+            .is_readable(&class_name, "virtualNoSetHook", &context)
+            .unwrap()
+    );
+    assert!(
+        extractor
+            .is_readable(&class_name, "virtualSetHookOnly", &context)
+            .unwrap()
+    );
+    assert!(
+        extractor
+            .is_readable(&class_name, "virtualHook", &context)
+            .unwrap()
+    );
     assert_eq!(
         Some(false),
-        extractor.is_writable(&class_name, "virtualNoSetHook", &context)
+        extractor
+            .is_writable(&class_name, "virtualNoSetHook", &context)
+            .unwrap()
     );
     assert_eq!(
         Some(true),
-        extractor.is_writable(&class_name, "virtualSetHookOnly", &context)
+        extractor
+            .is_writable(&class_name, "virtualSetHookOnly", &context)
+            .unwrap()
     );
     assert_eq!(
         Some(true),
-        extractor.is_writable(&class_name, "virtualHook", &context)
+        extractor
+            .is_writable(&class_name, "virtualHook", &context)
+            .unwrap()
     );
-    assert!(!extractor.is_readable(&class_name, "virtualSetOnly", &context));
+    assert!(
+        !extractor
+            .is_readable(&class_name, "virtualSetOnly", &context)
+            .unwrap()
+    );
     assert_eq!(
         Some(true),
-        extractor.is_writable(&class_name, "virtualSetOnly", &context)
+        extractor
+            .is_writable(&class_name, "virtualSetOnly", &context)
+            .unwrap()
     );
 
+    // has a hook, is virtual
+    for (property, expected) in [
+        ("virtualNoSetHook", (true, true)),
+        ("virtualSetHookOnly", (false, false)),
+        ("virtualSetOnly", (false, true)),
+        ("virtualHook", (true, false)),
+    ] {
+        let info = read_info(&extractor, "VirtualProperties", property, &context);
+        assert_eq!(
+            Some(expected),
+            info.map(|i| (i.has_hook() == Some(true), i.is_virtual() == Some(true))),
+            "{property}"
+        );
+    }
+
     let extractor = all_access();
-    assert!(!extractor.is_readable(&class_name, "virtualSetOnly", &context));
+    assert!(
+        !extractor
+            .is_readable(&class_name, "virtualSetOnly", &context)
+            .unwrap()
+    );
     assert_eq!(
         Some(false),
-        extractor.is_writable(&class_name, "virtualNoSetHook", &context)
+        extractor
+            .is_writable(&class_name, "virtualNoSetHook", &context)
+            .unwrap()
     );
 }
 
@@ -1339,9 +1461,21 @@ fn testSkipVoidNeverReturnTypeAccessors() {
     let extractor = extractor();
     let class_name = fixture("VoidNeverReturnTypeDummy");
     let context = Context::default();
-    assert!(!extractor.is_readable(&class_name, "voidProperty", &context));
-    assert!(!extractor.is_readable(&class_name, "neverProperty", &context));
-    assert!(extractor.is_readable(&class_name, "normalProperty", &context));
+    assert!(
+        !extractor
+            .is_readable(&class_name, "voidProperty", &context)
+            .unwrap()
+    );
+    assert!(
+        !extractor
+            .is_readable(&class_name, "neverProperty", &context)
+            .unwrap()
+    );
+    assert!(
+        extractor
+            .is_readable(&class_name, "normalProperty", &context)
+            .unwrap()
+    );
     assert!(
         read_info(
             &extractor,
@@ -1507,7 +1641,9 @@ fn testVirtualPropertiesWithMagicGet(
     assert_eq!(read_visibility, info.get_visibility());
     assert_eq!(
         expected_readable,
-        extractor.is_readable(&fixture(class_name), property, &context)
+        extractor
+            .is_readable(&fixture(class_name), property, &context)
+            .unwrap()
     );
     Ok(())
 }
@@ -1580,4 +1716,457 @@ fn testGetWriteInfoKeepsTheAdderAndRemoverWhenNoDistinctPluralPropertyExists() -
         "staff",
         &Mutator::AdderAndRemover("addStaff", "removeStaff"),
     )
+}
+
+#[test]
+fn testGetPropertiesWithAttribute() {
+    assert_eq!(
+        Some(properties(&[
+            "priority", "tags", "mailbox", "active", "name"
+        ])),
+        extractor()
+            .properties(&fixture("WithAccessors\\Bar"), &Context::default())
+            .unwrap()
+    );
+}
+
+#[test]
+fn testGetPropertyName() {
+    let extractor = extractor();
+    for (class_name, method, expected) in [
+        (fixture("Dummy"), "getA", Some("a")),
+        (fixture("Dummy"), "getDOB", Some("DOB")),
+        (fixture("Dummy"), "getId", Some("Id")),
+        (fixture("Dummy"), "get123", Some("123")),
+        (fixture("Dummy"), "getXTotals", Some("xTotals")),
+        (fixture("Dummy"), "setB", Some("B")),
+        (fixture("Dummy"), "setSelf", Some("self")),
+        (fixture("Dummy"), "setRealParent", Some("realParent")),
+        (fixture("Dummy"), "setDate", Some("date")),
+        (fixture("Dummy"), "isC", Some("c")),
+        (fixture("Dummy"), "canD", Some("d")),
+        (fixture("Dummy"), "hasElement", Some("element")),
+        (fixture("DummyWithHasser"), "hasUrl", Some("url")),
+        (fixture("DummyWithHasser"), "isEnabled", Some("enabled")),
+        (
+            fixture("DummyWithAccessorWithoutProperty"),
+            "canView",
+            Some("view"),
+        ),
+        (
+            fixture("DummyWithAccessorWithoutProperty"),
+            "isActive",
+            Some("active"),
+        ),
+        (
+            fixture("DummyWithAccessorWithoutProperty"),
+            "hasFromConstructor",
+            Some("fromConstructor"),
+        ),
+        (fixture("AdderRemoverDummy"), "addAnalyse", Some("analyses")),
+        (fixture("AdderRemoverDummy"), "removeFoot", Some("feet")),
+        (fixture("Dummy"), "addDate", Some("date")),
+        (fixture("FalseAccessorDummy"), "hash", None),
+        (fixture("FalseAccessorDummy"), "cancel", None),
+        (fixture("FalseAccessorDummy"), "gettings", None),
+        (fixture("FalseAccessorDummy"), "settings", None),
+        (fixture("FalseAccessorDummy"), "isolate", None),
+        (fixture("FalseAccessorDummy"), "getValid", Some("valid")),
+        (fixture("FalseAccessorDummy"), "getFoo", Some("Foo")),
+        (fixture("FalseAccessorDummy"), "get_foo", Some("_foo")),
+        (fixture("Dummy"), "getStatic", None),
+        (fixture("Dummy"), "staticGetter", None),
+        (fixture("Dummy"), "staticSetter", None),
+        (fixture("Dummy"), "nonExistentMethod", None),
+        ("NonExistent\\ClassName".to_owned(), "someMethod", None),
+        (
+            fixture("WithAccessors\\Bar"),
+            "currentPriority",
+            Some("priority"),
+        ),
+        (
+            fixture("WithAccessors\\Bar"),
+            "changePriority",
+            Some("priority"),
+        ),
+        (fixture("WithAccessors\\Bar"), "allTags", Some("tags")),
+        (fixture("WithAccessors\\Bar"), "replaceTags", Some("tags")),
+        (fixture("WithAccessors\\Bar"), "attachTag", Some("tags")),
+        (fixture("WithAccessors\\Bar"), "detachTag", Some("tags")),
+        (fixture("WithAccessors\\Bar"), "isEnabled", Some("active")),
+        (fixture("WithAccessors\\Bar"), "retrieveName", Some("name")),
+        (fixture("WithAccessors\\Bar"), "renameTo", Some("name")),
+        (
+            fixture("WithAccessors\\JustGetterOrSetter"),
+            "checkVisibility",
+            Some("visible"),
+        ),
+        (
+            fixture("WithAccessors\\JustGetterOrSetter"),
+            "updateStatus",
+            Some("status"),
+        ),
+        (
+            fixture("WithAccessors\\JustAdderAndRemover"),
+            "enqueue",
+            Some("items"),
+        ),
+        (
+            fixture("WithAccessors\\JustAdderAndRemover"),
+            "dequeue",
+            Some("items"),
+        ),
+    ] {
+        assert_eq!(
+            expected.map(str::to_owned),
+            extractor
+                .get_property_name(&class_name, method, &Context::default())
+                .unwrap(),
+            "{class_name}::{method}"
+        );
+    }
+}
+
+#[test]
+fn testIsReadableWithAttribute() {
+    let extractor = extractor();
+    for (class_name, property, expected) in [
+        ("WithAccessors\\Bar", "name", true),
+        ("WithAccessors\\Bar", "priority", true),
+        ("WithAccessors\\JustGetterOrSetter", "visible", true),
+        ("WithAccessors\\JustGetterOrSetter", "status", false),
+        ("WithAccessors\\JustAdderAndRemover", "items", false),
+    ] {
+        assert_eq!(
+            expected,
+            extractor
+                .is_readable(&fixture(class_name), property, &Context::default())
+                .unwrap(),
+            "{class_name}::{property}"
+        );
+    }
+}
+
+#[test]
+fn testIsWritableWithAttribute() {
+    let extractor = extractor();
+    for (class_name, property, expected) in [
+        ("WithAccessors\\Bar", "name", true),
+        ("WithAccessors\\Bar", "priority", true),
+        ("WithAccessors\\JustGetterOrSetter", "visible", false),
+        ("WithAccessors\\JustGetterOrSetter", "status", true),
+        ("WithAccessors\\JustAdderAndRemover", "items", true),
+    ] {
+        assert_eq!(
+            Some(expected),
+            extractor
+                .is_writable(&fixture(class_name), property, &Context::default())
+                .unwrap(),
+            "{class_name}::{property}"
+        );
+    }
+}
+
+/// Upstream's extractors share one read info object through a static
+/// cache; here they compute equal ones.
+#[test]
+fn testExtractorsWithTheSameConfigurationShareTheirReadInfo() {
+    let info = read_info(&extractor(), "Dummy", "foo", &Context::default());
+    assert!(info.is_some());
+    assert_eq!(
+        info,
+        read_info(&extractor(), "Dummy", "foo", &Context::default())
+    );
+}
+
+#[test]
+fn testReadInfoDependsOnTheConfigurationOfTheExtractor() {
+    let context = Context::default();
+    assert_eq!(None, read_info(&extractor(), "Dummy", "bar", &context));
+    let private = extractor_with(None, None, None, ALLOW_PRIVATE);
+    assert_eq!(
+        Some("bar"),
+        read_info(&private, "Dummy", "bar", &context)
+            .as_ref()
+            .map(PropertyReadInfo::get_name)
+    );
+    assert_eq!(None, read_info(&extractor(), "Dummy", "bar", &context));
+}
+
+#[test]
+fn testGetReadAccessorPrefersPublicPropertiesOverMagicGet() {
+    let read_accessor = read_info(
+        &all_access(),
+        "DummyWithMagicGet",
+        "public",
+        &Context::default(),
+    );
+    assert_eq!(
+        Some((ReadType::Property, true)),
+        read_accessor.map(|r| (r.get_type(), r.can_be_reference()))
+    );
+}
+
+#[test]
+fn testGetReadAccessorPrefersMagicGetOverPublicStaticProperties() {
+    let read_accessor = read_info(
+        &extractor(),
+        "DummyWithMagicGet",
+        "static",
+        &Context::default(),
+    );
+    assert_eq!(
+        Some((ReadType::Property, false, false)),
+        read_accessor.map(|r| (r.get_type(), r.is_static(), r.can_be_reference()))
+    );
+}
+
+#[test]
+fn testGetReadAccessorKeepsTheNonPublicPropertyWhenMagicGetIsDisabled() {
+    let context = Context {
+        enable_magic_methods_extraction: Some(DISALLOW_MAGIC_METHODS),
+        ..Context::default()
+    };
+    let read_accessor = read_info(&all_access(), "DummyWithMagicGet", "private", &context);
+    assert_eq!(
+        Some((ReadType::Property, Visibility::Private)),
+        read_accessor.map(|r| (r.get_type(), r.get_visibility()))
+    );
+}
+
+#[rstest]
+#[case("name", "retrieveName")]
+#[case("priority", "currentPriority")]
+#[case("tags", "allTags")]
+#[case("mailbox", "readMailbox")]
+#[case("active", "isEnabled")]
+fn testGetReadAccessorWithAttribute(#[case] property: &str, #[case] expected: &str) {
+    let read_accessor = read_info(
+        &extractor(),
+        "WithAccessors\\Bar",
+        property,
+        &Context::default(),
+    );
+    assert_eq!(
+        Some((ReadType::Method, expected, Visibility::Public, false)),
+        read_accessor.as_ref().map(|r| (
+            r.get_type(),
+            r.get_name(),
+            r.get_visibility(),
+            r.is_static()
+        ))
+    );
+}
+
+#[test]
+fn testGetWriteInfoWithCustomInflector() -> TestResult {
+    struct BazInflector;
+
+    impl Inflector for BazInflector {
+        fn singularize(&self, _: &[u8]) -> Result<Vec<Vec<u8>>, symfony_string::Error> {
+            Ok(vec![b"Baz".to_vec()])
+        }
+
+        fn pluralize(&self, singular: &[u8]) -> Result<Vec<Vec<u8>>, symfony_string::Error> {
+            Ok(vec![singular.to_vec()])
+        }
+    }
+
+    let extractor = ReflectionExtractor::new(
+        None,
+        None,
+        None,
+        true,
+        ALLOW_PUBLIC,
+        Some(Box::new(BazInflector)),
+        ALLOW_MAGIC_GET | ALLOW_MAGIC_SET,
+    );
+    let info = write_info(&extractor, "Php71Dummy", "qux", &Context::default());
+    assert_eq!(
+        Mutator::AdderAndRemover("addBaz", "removeBaz"),
+        mutator(&info)?
+    );
+    Ok(())
+}
+
+/// `['enable_adder_remover_extraction' => false]`.
+fn no_adder_remover() -> Context {
+    Context {
+        enable_adder_remover_extraction: Some(false),
+        ..Context::default()
+    }
+}
+
+#[test]
+fn testDisabledAdderAndRemoverReportsAPartialAdderAndRemover() {
+    let write_mutator = write_info(
+        &extractor(),
+        "AdderRemoverDummy",
+        "analyses",
+        &no_adder_remover(),
+    );
+    assert_eq!(WriteType::None, write_mutator.get_type());
+    assert_eq!(
+        [format!(
+            "The add method \"addAnalyse\" in class \"{}\" was found, but the corresponding remove method \"removeAnalyse\" was not found",
+            fixture("AdderRemoverDummy")
+        )],
+        write_mutator.get_errors()
+    );
+}
+
+#[test]
+fn testGetWriteMutatorWithAttribute() -> TestResult {
+    let extractor = extractor();
+    for (class_name, property, expected) in [
+        (
+            "WithAccessors\\Bar",
+            "name",
+            Mutator::Method("renameTo", Visibility::Public, false),
+        ),
+        (
+            "WithAccessors\\Bar",
+            "priority",
+            Mutator::Method("changePriority", Visibility::Public, false),
+        ),
+        (
+            "WithAccessors\\Bar",
+            "tags",
+            Mutator::AdderAndRemover("attachTag", "detachTag"),
+        ),
+        (
+            "WithAccessors\\Bar",
+            "mailbox",
+            Mutator::AdderAndRemover("attachLetter", "detachLetter"),
+        ),
+        (
+            "WithAccessors\\JustGetterOrSetter",
+            "status",
+            Mutator::Method("updateStatus", Visibility::Public, false),
+        ),
+    ] {
+        let info = write_info(&extractor, class_name, property, &Context::default());
+        assert_eq!(expected, mutator(&info)?, "{class_name}::{property}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testDisabledAdderAndRemoverWithAttributeReturnsError() {
+    let class_name = "WithAccessors\\JustAdderAndRemover";
+    let write_mutator = write_info(&extractor(), class_name, "items", &no_adder_remover());
+    assert_eq!(WriteType::None, write_mutator.get_type());
+    assert_eq!(
+        [format!(
+            "The property \"items\" in class \"{}\" can be defined with the methods \"enqueue()\", \"dequeue()\" but the new value must be an array or an instance of \\Traversable",
+            fixture(class_name)
+        )],
+        write_mutator.get_errors()
+    );
+}
+
+#[rstest]
+#[case::defaults(None)]
+#[case::is_before_get(Some(&["is", "get", "has", "can"][..]))]
+#[case::no_get_at_all(Some(&["is"][..]))]
+fn testAttributeAccessorWinsWhateverThePrefixesAre(
+    #[case] accessor_prefixes: Option<&[&str]>,
+) -> TestResult {
+    let extractor = extractor_with(None, accessor_prefixes, None, ALLOW_PUBLIC);
+    assert_eq!(
+        Some(Type::bool()),
+        get_type(&extractor, "WithAccessors\\DivergingTypes", "enabled")?
+    );
+    Ok(())
+}
+
+#[rstest]
+#[case::defaults(None)]
+#[case::set_before_add(Some(&["set", "add", "remove"][..]))]
+#[case::no_add_at_all(Some(&["set"][..]))]
+fn testAttributeAdderWinsWhateverThePrefixesAre(
+    #[case] mutator_prefixes: Option<&[&str]>,
+) -> TestResult {
+    let extractor = extractor_with(mutator_prefixes, None, None, ALLOW_PUBLIC);
+    assert_eq!(
+        Some(Type::list(Some(Type::string()))?),
+        get_type(&extractor, "WithAccessors\\DivergingTypes", "items")?
+    );
+    Ok(())
+}
+
+#[test]
+fn testMappingExceptionOnInvalidAccessorMethod() {
+    let result = extractor().is_readable(
+        &fixture("WithAccessors\\InvalidMapping"),
+        "prop",
+        &Context::default(),
+    );
+    let Err(Exception::Thrown(thrown)) = result else {
+        panic!("{result:?}");
+    };
+    assert_eq!(MAPPING_EXCEPTION, thrown.class);
+    assert!(
+        String::from_utf8_lossy(&thrown.message)
+            .contains("Invalid #[WithAccessors] mapping on property \"prop\" of class"),
+        "{}",
+        thrown.message
+    );
+}
+
+#[test]
+fn testHookedProperties() -> TestResult {
+    let extractor = extractor();
+    // the read info has a hook, is virtual; the write info has a hook
+    for (property, expected) in [
+        ("hookGetOnly", (true, false, false)),
+        ("hookSetOnly", (false, false, true)),
+        ("hookBoth", (true, false, true)),
+    ] {
+        let context = Context::default();
+        let read =
+            read_info(&extractor, "HookedProperties", property, &context).ok_or("no read info")?;
+        let write = write_info(&extractor, "HookedProperties", property, &context);
+        assert_eq!(
+            expected,
+            (
+                read.has_hook() == Some(true),
+                read.is_virtual() == Some(true),
+                write.has_hook() == Some(true)
+            ),
+            "{property}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testExtractTypeWithAttribute() -> TestResult {
+    let extractor = extractor();
+    let ints = || Type::list(Some(Type::int()));
+    for (class_name, property, expected) in [
+        ("Bar", "name", Type::string()),
+        ("Bar", "priority", Type::int()),
+        ("Bar", "tags", ints()?),
+        ("Bar", "mailbox", ints()?),
+        ("Bar", "active", Type::bool()),
+        ("JustGetterOrSetter", "visible", Type::bool()),
+        (
+            "JustGetterOrSetter",
+            "status",
+            Type::nullable(Type::string())?,
+        ),
+        ("JustAdderAndRemover", "items", ints()?),
+    ] {
+        assert_eq!(
+            Some(expected),
+            get_type(
+                &extractor,
+                &format!("WithAccessors\\{class_name}"),
+                property
+            )?,
+            "{class_name}::{property}"
+        );
+    }
+    Ok(())
 }

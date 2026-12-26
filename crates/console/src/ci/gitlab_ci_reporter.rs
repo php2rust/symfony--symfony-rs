@@ -4,7 +4,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: none
+//! Upstream: symfony/console CI/GitlabCiReporter.php
 
 use std::path::MAIN_SEPARATOR;
 

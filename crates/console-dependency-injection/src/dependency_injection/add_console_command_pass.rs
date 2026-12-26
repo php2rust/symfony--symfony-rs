@@ -15,12 +15,19 @@ use std::sync::Arc;
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::{CompletionSuggestions, Suggestion};
+use symfony_console::input::input_option::{
+    DEPRECATED, HIDDEN, InputOption, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
+    VALUE_REQUIRED,
+};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, MethodMetadata, Visibility};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference, Result};
 
+use crate::lazy_command::container_error;
 use crate::{AS_COMMAND, COMMAND, as_command_from_attribute, offset};
 
 const LAZY_COMMAND: &str = "Symfony\\Component\\Console\\Command\\LazyCommand";
@@ -46,6 +53,82 @@ struct Registered {
     service_ids: Vec<String>,
     lazy_command_map: PhpArray,
     lazy_command_refs: PhpArray,
+}
+
+/// A class-level command without code, which groups the commands of the
+/// class's methods.
+struct Group {
+    name: String,
+    reflection: Arc<ClassMetadata>,
+    id: String,
+    class: String,
+    tags: Vec<PhpArray>,
+    definition: Definition,
+}
+
+/// `getOptionCall($option)`: the arguments of `addOption()`.
+fn option_call(option: &InputOption) -> Result<PhpArray> {
+    let flag = |set: bool, flag: i64| if set { flag } else { 0 };
+    let kind = if !option.accept_value() {
+        VALUE_NONE
+    } else if option.is_value_required() {
+        VALUE_REQUIRED
+    } else {
+        VALUE_OPTIONAL
+    };
+    let mode = kind
+        | flag(option.is_array(), VALUE_IS_ARRAY)
+        | flag(option.is_negatable(), VALUE_NEGATABLE)
+        | flag(option.is_deprecated(), DEPRECATED)
+        | flag(option.is_hidden(), HIDDEN);
+    let default = if option.accept_value() || option.is_negatable() {
+        option.get_default().clone()
+    } else {
+        Value::Null
+    };
+
+    Ok(PhpArray::list([
+        Value::from(option.get_name()),
+        option.get_shortcut().map_or(Value::Null, Value::from),
+        Value::Int(mode),
+        Value::from(option.get_description()),
+        default,
+        Value::Array(suggested_values(option)?),
+    ]))
+}
+
+/// `getSuggestedValues($option)`: turns the suggested values of an option
+/// into what the container can dump.
+fn suggested_values(option: &InputOption) -> Result<PhpArray> {
+    if !option.has_completion() {
+        return Ok(PhpArray::new());
+    }
+
+    let mut suggestions = CompletionSuggestions::default();
+    option
+        .complete(
+            &CompletionInput::from_tokens(Vec::new(), 0),
+            &mut suggestions,
+        )
+        .map_err(|e| container_error(&e))?;
+
+    Ok(PhpArray::list(
+        suggestions
+            .get_value_suggestions()
+            .iter()
+            .map(|suggestion| {
+                let value = Value::from(suggestion.get_value());
+                if suggestion.get_description().is_empty() {
+                    return value;
+                }
+                let description = Value::from(suggestion.get_description());
+                Definition::new(
+                    Some(Suggestion::CLASS),
+                    PhpArray::list([value, description]),
+                )
+                .to_value()
+            }),
+    ))
 }
 
 /// `AddConsoleCommandPass`.
@@ -145,6 +228,7 @@ impl AddConsoleCommandPass {
         definition: &Definition,
         registered: &mut Registered,
         prefix: Option<&str>,
+        group: bool,
     ) -> Result<()> {
         let mut id = id.to_string();
         let mut class = class.to_string();
@@ -152,7 +236,11 @@ impl AddConsoleCommandPass {
         let mut reflection = Reflection::Class(class_reflection.clone());
         let first_tag = tags.first().cloned().unwrap_or_default();
 
-        if !is_command_subclass(container, class_reflection) {
+        if group {
+            id.push_str(".command");
+            class = COMMAND.to_string();
+            definition = container.register(&id, Some(&class))?;
+        } else if !is_command_subclass(container, class_reflection) {
             let method =
                 offset(&first_tag, "method").map_or_else(|| "__invoke".to_string(), |m| text(&m));
 
@@ -322,6 +410,12 @@ impl AddConsoleCommandPass {
 
         definition.add_method_call("setName", PhpArray::list([command_name.clone()]), false)?;
 
+        if group {
+            for option in attribute.iter().flat_map(|a| &a.options) {
+                definition.add_method_call("addOption", option_call(option)?, false)?;
+            }
+        }
+
         if !aliases.is_empty() {
             definition.add_method_call(
                 "setAliases",
@@ -418,6 +512,7 @@ impl CompilerPassInterface for AddConsoleCommandPass {
         Self::CLASS
     }
 
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
         // $commandServices[$id][$tag['method'] ?? '__invoke'][] = $tag
         let mut command_services: Vec<(String, Commands)> = Vec::new();
@@ -439,6 +534,7 @@ impl CompilerPassInterface for AddConsoleCommandPass {
         }
 
         let mut registered = Registered::default();
+        let mut groups: Vec<Group> = Vec::new();
         for (id, commands) in command_services {
             let definition = container.get_definition(&id)?;
             let class = container
@@ -482,12 +578,25 @@ impl CompilerPassInterface for AddConsoleCommandPass {
                 .is_some();
             let count = commands.len();
             for (method, tags) in commands {
+                // a class-level attribute without __invoke() registers the command grouping the method-level ones
                 if method == "__invoke"
                     && count > 1
                     && !has_invoke
                     && !is_command_subclass(container, &r)
                 {
-                    // the class-level attribute only names the prefix of the method-level commands
+                    groups.push(Group {
+                        name: prefix
+                            .as_deref()
+                            .unwrap_or_default()
+                            .trim_start_matches('|')
+                            .to_owned(),
+                        reflection: Arc::clone(&r),
+                        id: id.clone(),
+                        class: class.clone(),
+                        tags,
+                        definition: definition.clone(),
+                    });
+
                     continue;
                 }
 
@@ -505,8 +614,29 @@ impl CompilerPassInterface for AddConsoleCommandPass {
                     &definition,
                     &mut registered,
                     method_prefix,
+                    false,
                 )?;
             }
+        }
+
+        // groups are registered last, so that a command registered under the same name keeps it
+        for group in groups {
+            let name = Key::from_value(&Value::from(group.name.as_str()));
+            if name.is_some_and(|name| registered.lazy_command_map.contains_key(&name)) {
+                continue;
+            }
+
+            Self::register_command(
+                container,
+                &group.reflection,
+                &group.id,
+                &group.class,
+                group.tags,
+                &group.definition,
+                &mut registered,
+                None,
+                true,
+            )?;
         }
 
         let loader =

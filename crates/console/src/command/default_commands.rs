@@ -25,14 +25,16 @@ use symfony_filesystem::php::sys_get_temp_dir;
 use symfony_process::Process;
 
 use super::command::{Command, CommandHandler};
-use crate::application::{Application, ApplicationHandle, SharedCommand};
+use crate::application::{
+    Application, ApplicationHandle, SharedCommand, argv_of, has_own_arguments, tree_definition,
+};
 use crate::attribute::as_command::AsCommand;
 use crate::completion::completion_input::{CompletionInput, TYPE_OPTION_NAME};
 use crate::completion::output::bash_completion_output::BashCompletionOutput;
 use crate::completion::output::completion_output_interface::CompletionOutputInterface;
 use crate::completion::output::fish_completion_output::FishCompletionOutput;
 use crate::completion::output::zsh_completion_output::ZshCompletionOutput;
-use crate::completion::suggestion::{CompletionSuggestions, Suggestion};
+use crate::completion::suggestion::{CompletionSuggestions, PathSuggestion, Suggestion};
 use crate::descriptor::application_description::ApplicationDescription;
 use crate::descriptor::descriptor::{Describable, DescribeOptions, with_command};
 use crate::env::server;
@@ -121,7 +123,7 @@ fn description_suggestions(shared: &SharedApplication, namespaces: bool) -> Valu
 
 /// `static fn () => (new DescriptorHelper())->getFormats()`.
 fn format_suggestions() -> SuggestedValues {
-    SuggestedValues::Closure(Arc::new(|_| {
+    SuggestedValues::Closure(Arc::new(|_, _| {
         Value::Array(php_value::PhpArray::list(
             DescriptorHelper::new()
                 .get_formats()
@@ -163,7 +165,7 @@ impl CommandHandler for HelpCommand {
                 "help".into(),
                 SuggestedValues::Closure({
                     let application = self.application.clone();
-                    Arc::new(move |_| description_suggestions(&application, false))
+                    Arc::new(move |_, _| description_suggestions(&application, false))
                 }),
             )?
             .into(),
@@ -182,19 +184,27 @@ impl CommandHandler for HelpCommand {
                 Value::Null,
             )?
             .into(),
+            option(
+                "show-hidden-options",
+                input_option::VALUE_NONE | input_option::HIDDEN,
+                "Show hidden options",
+                Value::Null,
+            )?
+            .into(),
         ])?;
         command.set_description("Display help for a command");
         command.set_help(concat!(
             "The <info>%command.name%</info> command displays help for a given command:\n",
             "\n",
-            "  <info>%command.full_name% list</info>\n",
+            "  <info>%command.invocation% list</info>\n",
             "\n",
             "You can also output the help in other formats by using the <info>--format</info> option:\n",
             "\n",
-            "  <info>%command.full_name% --format=xml list</info>\n",
+            "  <info>%command.invocation% --format=xml list</info>\n",
             "\n",
             "To display the list of available commands, please use the <info>list</info> command.",
         ));
+        command.set_ignore_extra_arguments(true);
         Ok(())
     }
 
@@ -208,8 +218,9 @@ impl CommandHandler for HelpCommand {
             target
         } else {
             let name = string_value(&input.get_argument("command_name")?);
-            application_of(command, "Error", "Call to a member function find() on null")?
-                .find(&name)?
+            let mut application =
+                application_of(command, "Error", "Call to a member function has() on null")?;
+            find_described(&mut application, name, &input.get_unparsed_tokens())?
         };
         self.command = Some(target.clone());
 
@@ -217,6 +228,7 @@ impl CommandHandler for HelpCommand {
         let options = DescribeOptions {
             format: Some(string_value(&input.get_option("format")?)),
             raw_text: input.get_option("raw")?.is_truthy(),
+            show_hidden_options: input.get_option("show-hidden-options")?.is_truthy(),
             ..DescribeOptions::default()
         };
         with_command(&target, &mut Some(command), |target, current| {
@@ -226,6 +238,41 @@ impl CommandHandler for HelpCommand {
         self.command = None;
 
         Ok(0)
+    }
+}
+
+/// The command `help` describes: `$name`, or the one a spaced path names
+/// in a tree (`help docker compose`).
+fn find_described(
+    application: &mut Application,
+    mut name: String,
+    unparsed: &[String],
+) -> Result<SharedCommand> {
+    // only the commands below the path are resolved, unlike getNamespaces() which resolves them all
+    let is_namespace = |application: &mut Application, path: &str| -> Result<bool> {
+        Ok(application
+            .all(Some(path))?
+            .iter()
+            .any(|(_, command)| !command.is_hidden()))
+    };
+
+    for token in unparsed {
+        let parent = if application.has(&name)? {
+            application.get(&name)?.name().unwrap_or_default()
+        } else {
+            name.clone()
+        };
+        let child_path = format!("{parent}:{token}");
+        if !application.has(&child_path)? && !is_namespace(application, &child_path)? {
+            break;
+        }
+        name = child_path;
+    }
+
+    if !application.has(&name)? && is_namespace(application, &name)? {
+        application.implicit_command(&name)
+    } else {
+        application.find(&name)
     }
 }
 
@@ -270,7 +317,7 @@ impl CommandHandler for ListCommand {
                 Value::Null,
                 SuggestedValues::Closure({
                     let application = self.application.clone();
-                    Arc::new(move |_| description_suggestions(&application, true))
+                    Arc::new(move |_, _| description_suggestions(&application, true))
                 }),
             )?
             .into(),
@@ -301,19 +348,19 @@ impl CommandHandler for ListCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command lists all commands:\n",
             "\n",
-            "  <info>%command.full_name%</info>\n",
+            "  <info>%command.invocation%</info>\n",
             "\n",
             "You can also display the commands for a specific namespace:\n",
             "\n",
-            "  <info>%command.full_name% test</info>\n",
+            "  <info>%command.invocation% test</info>\n",
             "\n",
             "You can also output the information in other formats by using the <info>--format</info> option:\n",
             "\n",
-            "  <info>%command.full_name% --format=xml</info>\n",
+            "  <info>%command.invocation% --format=xml</info>\n",
             "\n",
             "It's also possible to get raw list of commands (useful for embedding command runner):\n",
             "\n",
-            "  <info>%command.full_name% --raw</info>",
+            "  <info>%command.invocation% --raw</info>",
         ));
         Ok(())
     }
@@ -349,7 +396,10 @@ impl CommandHandler for ListCommand {
 }
 
 /// `CompleteCommand::COMPLETION_API_VERSION`.
-pub const COMPLETION_API_VERSION: &str = "1";
+pub const COMPLETION_API_VERSION: &str = "2";
+
+/// `CompleteCommand::MINIMUM_COMPLETION_API_VERSION`.
+const MINIMUM_COMPLETION_API_VERSION: &str = "1";
 
 /// A completion output's class: `new $completionOutput()`.
 pub type CompletionOutputFactory = fn() -> Box<dyn CompletionOutputInterface>;
@@ -410,9 +460,13 @@ impl CompleteCommand {
         };
         if version.is_truthy() {
             let version = string_of(&version);
-            if version_compare(version.as_bytes(), COMPLETION_API_VERSION.as_bytes()) < 0 {
+            if version_compare(
+                version.as_bytes(),
+                MINIMUM_COMPLETION_API_VERSION.as_bytes(),
+            ) < 0
+            {
                 let message = format!(
-                    "Completion script version is not supported (\"{version}\" given, \">={COMPLETION_API_VERSION}\" required)."
+                    "Completion script version is not supported (\"{version}\" given, \">={MINIMUM_COMPLETION_API_VERSION}\" required)."
                 );
                 self.log(&[message.as_str()]);
 
@@ -464,11 +518,49 @@ impl CompleteCommand {
             ]);
         }
 
-        self.suggest(&mut completion_input, &mut application, &mut suggestions)?;
+        self.suggest(
+            &mut completion_input,
+            input,
+            &mut application,
+            &mut suggestions,
+        )?;
+
+        // the scripts complete paths since version 2 of the API
+        let paths = suggestions.get_path_suggestion().filter(|paths| {
+            let supported =
+                version.is_truthy() && version_compare(string_of(&version).as_bytes(), b"2") >= 0;
+            if !supported {
+                self.log(&[&format!(
+                    "  The completion script cannot complete {}, install it again to fix this.",
+                    paths.as_str()
+                )]);
+            }
+            supported
+        });
 
         let completion_output = completion_output();
 
         self.log(&["<info>Suggestions:</>"]);
+        if let Some(paths) = paths {
+            self.log(&[&format!(
+                "  <comment>{}</> are completed by the shell",
+                match paths {
+                    PathSuggestion::Paths => "Paths",
+                    PathSuggestion::Directories => "Directories",
+                }
+            )]);
+        }
+        self.log_suggestions(&suggestions, paths.is_some());
+
+        if let Some(paths) = paths {
+            output.writeln(&format!(":{}", paths.as_str()))?;
+        }
+        completion_output.write(&suggestions, output)?;
+        Ok(0)
+    }
+
+    /// Logs the options or the values that are suggested.
+    fn log_suggestions(&self, suggestions: &CompletionSuggestions, has_paths: bool) {
         let options = suggestions.get_option_suggestions();
         let values = suggestions.get_value_suggestions();
         if !options.is_empty() {
@@ -477,22 +569,45 @@ impl CompleteCommand {
         } else if !values.is_empty() {
             let values: Vec<&str> = values.iter().map(Suggestion::get_value).collect();
             self.log(&[&format!("  {}", values.join(" "))]);
-        } else {
+        } else if !has_paths {
             self.log(&["  <comment>No suggestions were provided</>"]);
         }
-
-        completion_output.write(&suggestions, output)?;
-        Ok(0)
     }
 
     /// The suggestions of the command found, or of the application.
     fn suggest(
         &self,
         completion_input: &mut CompletionInput,
+        input: &Input,
         application: &mut Application,
         suggestions: &mut CompletionSuggestions,
     ) -> Result<()> {
-        let found = find_command(completion_input, application)?;
+        let mut found = find_command(completion_input, application)?;
+        let path = match &found {
+            Some(found) => found.name(),
+            // the first argument may be no valid command name: nothing to walk then
+            None => completion_input
+                .input()
+                .get_first_argument()?
+                .filter(Value::is_truthy)
+                .map(|first| string_of(&first))
+                .filter(|first| Command::new(Some(first), None).is_ok()),
+        };
+        if let Some(path) = path {
+            match complete_command_tree(found.clone(), path, input, application, suggestions)? {
+                TreeCompletion::None => {}
+                TreeCompletion::Suggested => {
+                    self.log(&[
+                        "  Suggesting the sub-commands and options of a command tree level.",
+                    ]);
+                    return Ok(());
+                }
+                TreeCompletion::Rebased(command, rebased) => {
+                    found = Some(command);
+                    *completion_input = *rebased;
+                }
+            }
+        }
         if let Some(found) = &found {
             let mut found = found.lock();
             found.merge_application_definition(true)?;
@@ -642,6 +757,183 @@ fn create_completion_input(input: &Input, application: &Application) -> Result<C
     }
 
     Ok(completion_input)
+}
+
+/// What `completeCommandTree()` gives.
+enum TreeCompletion {
+    /// `null`: the regular completion flow applies.
+    None,
+    /// `true`: the suggestions of a branch level were added.
+    Suggested,
+    /// The command and the input the leaf level is completed with.
+    Rebased(SharedCommand, Box<CompletionInput>),
+}
+
+/// `completeCommandTree($command, $input, $suggestions)`: completes an
+/// input that walks into the tree below the found command, or below the
+/// namespace `path`.
+fn complete_command_tree(
+    command: Option<SharedCommand>,
+    mut path: String,
+    input: &Input,
+    application: &mut Application,
+    suggestions: &mut CompletionSuggestions,
+) -> Result<TreeCompletion> {
+    let get_descendants = |application: &mut Application, path: &str| -> Result<Vec<String>> {
+        Ok(application
+            .all(Some(path))?
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect())
+    };
+
+    if path.is_empty() || path == "0" || get_descendants(application, &path)?.is_empty() {
+        return Ok(TreeCompletion::None);
+    }
+
+    let words: Vec<String> = match input.get_option("input")? {
+        Value::Array(words) => words.values().map(string_of).collect(),
+        _ => Vec::new(),
+    };
+    let current: usize = string_of(&input.get_option("current")?)
+        .parse()
+        .unwrap_or_default();
+    let mut tokens: Vec<String> = words
+        .iter()
+        .skip(1)
+        .take(current.saturating_sub(1))
+        .cloned()
+        .collect();
+    let cursor_word = words.get(current).map_or("", String::as_str);
+
+    if tokens.is_empty() {
+        return Ok(TreeCompletion::None);
+    }
+
+    let mut node = command;
+    let mut is_root = true;
+
+    loop {
+        let definition = tree_definition(node.as_ref(), &application.get_definition()?, is_root)?;
+
+        let mut level_input = argv_of(&tokens)?;
+        match level_input.bind(definition.clone()) {
+            Err(e) if e.is_console_exception() => return Ok(TreeCompletion::None),
+            bound => bound?,
+        }
+        let mut unparsed = level_input.get_unparsed_tokens();
+        let consumed = &tokens[..tokens.len().saturating_sub(unparsed.len())];
+
+        if consumed.last().is_some_and(|token| token == "--") {
+            // the remaining tokens are the current node's own arguments
+            return match node {
+                _ if is_root => Ok(TreeCompletion::None),
+                Some(node) => rebase_completion(&node, path, tokens, &words, current),
+                None => Ok(TreeCompletion::Suggested),
+            };
+        }
+
+        let own_arguments = node.clone().filter(|node| has_own_arguments(Some(node)));
+
+        if unparsed.is_empty() {
+            if cursor_word.starts_with('-') {
+                suggestions.suggest_options(definition.get_options().to_vec());
+
+                return Ok(TreeCompletion::Suggested);
+            }
+
+            suggest_segments(application, &path, suggestions)?;
+
+            return match own_arguments {
+                None => Ok(TreeCompletion::Suggested),
+                // the node's own argument values complete next to its sub-commands
+                Some(_) if is_root => Ok(TreeCompletion::None),
+                Some(node) => rebase_completion(&node, path, tokens, &words, current),
+            };
+        }
+
+        let segment = unparsed.remove(0);
+        let mut child_path = format!("{path}:{segment}");
+        // an alias of the current node is not a sub-command
+        let child = if application.has(&child_path)? {
+            Some(application.get(&child_path)?).filter(|c| c.name().as_deref() != Some(&path))
+        } else {
+            None
+        };
+        if let Some(child) = &child {
+            child_path = child.name().unwrap_or_default();
+        }
+        let has_descendants = !get_descendants(application, &child_path)?.is_empty();
+
+        if !has_descendants {
+            return match (child, own_arguments) {
+                (Some(child), _) => {
+                    rebase_completion(&child, child_path, unparsed, &words, current)
+                }
+                // the segment names no sub-command: it starts the node's own arguments, if it has any
+                (None, None) => Ok(TreeCompletion::Suggested),
+                (None, Some(_)) if is_root => Ok(TreeCompletion::None),
+                (None, Some(node)) => rebase_completion(&node, path, tokens, &words, current),
+            };
+        }
+
+        node = child;
+        path = child_path;
+        tokens = unparsed;
+        is_root = false;
+    }
+}
+
+/// The names below `$path`, up to the next colon, with the description of
+/// the command registered there.
+fn suggest_segments(
+    application: &mut Application,
+    path: &str,
+    suggestions: &mut CompletionSuggestions,
+) -> Result<()> {
+    let mut segments: Vec<String> = Vec::new();
+    for (name, _) in application.all(Some(path))? {
+        let segment = name
+            .get(path.len() + 1..)
+            .and_then(|rest| rest.split(':').next())
+            .unwrap_or_default();
+        if !segments.iter().any(|s| s == segment) {
+            segments.push(segment.to_owned());
+        }
+    }
+    for segment in segments {
+        let child_path = format!("{path}:{segment}");
+        let description = if application.has(&child_path)? {
+            application.get(&child_path)?.description()
+        } else {
+            String::new()
+        };
+        suggestions.suggest_value(&Value::Object(Arc::new(Suggestion::new(
+            segment,
+            description,
+        ))));
+    }
+    Ok(())
+}
+
+/// `rebaseCompletion($node, $path, $tokens, $words, $current)`: rebases
+/// the completion input on a tree node, so that its own definition
+/// completes the remaining words.
+fn rebase_completion(
+    node: &SharedCommand,
+    path: String,
+    tokens: Vec<String>,
+    words: &[String],
+    current: usize,
+) -> Result<TreeCompletion> {
+    let index = 2 + tokens.len();
+    let mut rebased = vec![words.first().cloned().unwrap_or_default(), path];
+    rebased.extend(tokens);
+    rebased.extend(words.iter().skip(current).cloned());
+    Ok(TreeCompletion::Rebased(
+        node.get_command()?,
+        Box::new(CompletionInput::from_tokens(rebased, index)),
+    ))
 }
 
 /// `findCommand($completionInput)`.
@@ -855,11 +1147,11 @@ impl CommandHandler for DumpCompletionCommand {
              \n\
              Dump the script to a global completion file and restart your shell:\n\
              \n\
-             \x20   <info>%command.full_name% {shell} | sudo tee {completion_file}</>\n\
+             \x20   <info>%command.invocation% {shell} | sudo tee {completion_file}</>\n\
              \n\
              Or dump the script to a local file and source it:\n\
              \n\
-             \x20   <info>%command.full_name% {shell} > completion.sh</>\n\
+             \x20   <info>%command.invocation% {shell} > completion.sh</>\n\
              \n\
              \x20   <comment># source the file whenever you use the project</>\n\
              \x20   <info>source completion.sh</>\n\

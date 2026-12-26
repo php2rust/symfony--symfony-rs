@@ -16,6 +16,7 @@ use symfony_property_info::{
     Context, PropertyReadInfo, PropertyReadInfoExtractor, PropertyWriteInfo,
     PropertyWriteInfoExtractor,
 };
+use symfony_type_info::Exception;
 
 /// `createStub(PropertyReadInfoExtractorInterface::class)` and the write
 /// one: every method returns null.
@@ -23,14 +24,24 @@ use symfony_property_info::{
 struct Stub;
 
 impl PropertyReadInfoExtractor for Stub {
-    fn get_read_info(&self, _: &ClassInfo, _: &str, _: &Context) -> Option<PropertyReadInfo> {
-        None
+    fn get_read_info(
+        &self,
+        _: &ClassInfo,
+        _: &str,
+        _: &Context,
+    ) -> Result<Option<PropertyReadInfo>, Exception> {
+        Ok(None)
     }
 }
 
 impl PropertyWriteInfoExtractor for Stub {
-    fn get_write_info(&self, _: &ClassInfo, _: &str, _: &Context) -> Option<PropertyWriteInfo> {
-        None
+    fn get_write_info(
+        &self,
+        _: &ClassInfo,
+        _: &str,
+        _: &Context,
+    ) -> Result<Option<PropertyWriteInfo>, Exception> {
+        Ok(None)
     }
 }
 

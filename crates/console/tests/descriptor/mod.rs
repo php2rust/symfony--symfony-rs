@@ -5,7 +5,7 @@
 //!
 //! The fixture files are upstream's, copied to `tests/Fixtures/descriptor`.
 //!
-//! Upstream: symfony/console Tests/Descriptor/AbstractDescriptorTestCase.php Tests/Descriptor/ObjectsProvider.php Tests/Fixtures/DescriptorApplication1.php Tests/Fixtures/DescriptorApplication2.php Tests/Fixtures/DescriptorApplicationMbString.php Tests/Fixtures/DescriptorCommand1.php Tests/Fixtures/DescriptorCommand2.php Tests/Fixtures/DescriptorCommand3.php Tests/Fixtures/DescriptorCommand4.php Tests/Fixtures/DescriptorCommandMbString.php
+//! Upstream: symfony/console Tests/Descriptor/AbstractDescriptorTestCase.php Tests/Descriptor/ObjectsProvider.php Tests/Fixtures/DescriptorApplication1.php Tests/Fixtures/DescriptorApplication2.php Tests/Fixtures/DescriptorApplicationMbString.php Tests/Fixtures/DescriptorCommand1.php Tests/Fixtures/DescriptorCommand2.php Tests/Fixtures/DescriptorCommand3.php Tests/Fixtures/DescriptorCommand4.php Tests/Fixtures/DescriptorCommand5.php Tests/Fixtures/DescriptorCommandMbString.php
 
 #![allow(
     clippy::unwrap_used,
@@ -27,6 +27,7 @@ use php2rs_rustfony_console::descriptor::descriptor::{
     Describable, DescribeOptions, DescriptorInterface,
 };
 use php2rs_rustfony_console::env::{server, set_server};
+use php2rs_rustfony_console::helper::command_invocation::{Invoked, format as invocation};
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input_argument::{self, InputArgument};
 use php2rs_rustfony_console::input::input_definition::{InputDefinition, Item};
@@ -145,8 +146,11 @@ pub fn input_arguments() -> Vec<(&'static str, InputArgument)> {
 }
 
 /// `ObjectsProvider::getInputOptions()`.
+#[expect(clippy::too_many_lines, reason = "upstream's list")]
 pub fn input_options() -> Vec<(&'static str, InputOption)> {
-    use input_option::{VALUE_IS_ARRAY, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED};
+    use input_option::{
+        DEPRECATED, HIDDEN, VALUE_IS_ARRAY, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED,
+    };
     vec![
         (
             "input_option_1",
@@ -205,6 +209,26 @@ pub fn input_options() -> Vec<(&'static str, InputOption)> {
                 Shortcut::Many(&["o", "O"]),
                 VALUE_REQUIRED,
                 "option with multiple shortcuts",
+                Value::Null,
+            ),
+        ),
+        (
+            "input_option_deprecated",
+            option(
+                "option_name",
+                Shortcut::One("o"),
+                DEPRECATED,
+                "deprecated option description",
+                Value::Null,
+            ),
+        ),
+        (
+            "input_option_hidden",
+            option(
+                "option_name",
+                Shortcut::One("o"),
+                HIDDEN,
+                "hidden option description",
                 Value::Null,
             ),
         ),
@@ -329,6 +353,30 @@ pub fn descriptor_command4() -> Command {
     command
 }
 
+/// `DescriptorCommand5`.
+pub fn descriptor_command5() -> Command {
+    let mut command = command("descriptor:command5");
+    command
+        .set_description("command 5 description")
+        .set_help("command 5 help");
+    for (name, shortcut, mode) in [
+        ("deprecated_option", "y", input_option::DEPRECATED),
+        ("hidden_option", "z", input_option::HIDDEN),
+    ] {
+        command
+            .add_option(
+                name,
+                Shortcut::One(shortcut),
+                Some(mode),
+                "",
+                Value::Null,
+                SuggestedValues::None,
+            )
+            .unwrap();
+    }
+    command
+}
+
 /// `DescriptorCommandMbString`.
 pub fn descriptor_command_mb_string() -> Command {
     let mut command = command("descriptor:åèä");
@@ -362,6 +410,7 @@ pub fn commands() -> Vec<(&'static str, Command)> {
     vec![
         ("command_1", descriptor_command1()),
         ("command_2", descriptor_command2()),
+        ("command_5", descriptor_command5()),
     ]
 }
 
@@ -378,6 +427,7 @@ pub fn descriptor_application2() -> Application {
         descriptor_command2(),
         descriptor_command3(),
         descriptor_command4(),
+        descriptor_command5(),
     ] {
         application
             .add_command(SharedCommand::new(command))
@@ -471,6 +521,7 @@ pub fn normalize_output(output: &str) -> String {
     let php_self = server("PHP_SELF").unwrap_or_default();
     let command_name = php_self.rsplit('/').next().unwrap_or_default().to_owned();
     output
+        .replace(&invocation(Invoked::Launcher, None), "%%PHP_SELF%%")
         .replace("%%PHP_SELF%%", &php_self)
         .replace("%%PHP_SELF_FULL%%", &php_self)
         .replace("%%COMMAND_NAME%%", &command_name)
@@ -490,6 +541,7 @@ pub fn describe(
     let mut output = BufferedOutput::new(Some(VERBOSITY_NORMAL), true, None);
     let options = DescribeOptions {
         raw_output: Some(options.raw_output.unwrap_or(true)),
+        terminal_width: Some(options.terminal_width.unwrap_or(usize::MAX)),
         ..options
     };
     descriptor
@@ -504,9 +556,10 @@ pub fn assert_description(
     format: &str,
     name: &str,
     object: &mut Object,
+    options: DescribeOptions,
 ) {
     let expected = fixture(&format!("{name}.{format}"));
-    let actual = describe(descriptor, object, DescribeOptions::default());
+    let actual = describe(descriptor, object, options);
     assert_eq!(
         normalize_output(&expected),
         normalize_output(&actual),
@@ -521,8 +574,28 @@ pub fn assert_descriptions<D: DescriptorInterface + Default>(
     objects: Vec<(&'static str, Object)>,
 ) {
     for (name, mut object) in objects {
-        assert_description(&mut D::default(), format, name, &mut object);
+        assert_description(
+            &mut D::default(),
+            format,
+            name,
+            &mut object,
+            DescribeOptions::default(),
+        );
     }
+}
+
+/// `testDescribeCommandWithHiddenOptions()`.
+pub fn assert_hidden_options<D: DescriptorInterface + Default>(format: &str) {
+    assert_description(
+        &mut D::default(),
+        format,
+        "command_5_with_hidden_options",
+        &mut Object::Command(descriptor_command5()),
+        DescribeOptions {
+            show_hidden_options: true,
+            ..DescribeOptions::default()
+        },
+    );
 }
 
 /// `testDescribeApplication()` for each application of the provider.
@@ -535,7 +608,13 @@ pub fn assert_application_descriptions<D: DescriptorInterface + Default>(
             // the "completion" command has dynamic help information depending on the shell
             application.find("completion").unwrap().lock().set_help("");
         }
-        assert_description(&mut D::default(), format, name, &mut object);
+        assert_description(
+            &mut D::default(),
+            format,
+            name,
+            &mut object,
+            DescribeOptions::default(),
+        );
     }
 }
 

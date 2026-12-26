@@ -44,6 +44,7 @@ pub struct PropertyWriteInfo {
     name: Option<String>,
     visibility: Option<Visibility>,
     binding: Option<Binding>,
+    has_hook: Option<bool>,
     adder_info: Option<Box<Self>>,
     remover_info: Option<Box<Self>>,
     errors: Vec<String>,
@@ -75,6 +76,14 @@ impl PropertyWriteInfo {
             binding,
             ..Self::default()
         }
+    }
+
+    /// The constructor's `$hasHook` argument: whether the property has a
+    /// `set` hook.
+    #[must_use]
+    pub const fn with_hook(mut self, has_hook: Option<bool>) -> Self {
+        self.has_hook = has_hook;
+        self
     }
 
     /// A `TYPE_METHOD` or `TYPE_PROPERTY` info.
@@ -144,5 +153,11 @@ impl PropertyWriteInfo {
     /// `hasErrors()`.
     pub fn has_errors(&self) -> bool {
         !self.errors.is_empty()
+    }
+
+    /// `hasHook()`: whether the property has a `set` hook, `None` when it
+    /// is not known.
+    pub const fn has_hook(&self) -> Option<bool> {
+        self.has_hook
     }
 }

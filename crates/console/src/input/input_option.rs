@@ -5,7 +5,7 @@
 //! Upstream: symfony/console Input/InputOption.php
 
 use php2rs_compatibility_tools::value as php_value;
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::SuggestedValues;
@@ -18,6 +18,11 @@ pub const VALUE_REQUIRED: i64 = 2;
 pub const VALUE_OPTIONAL: i64 = 4;
 pub const VALUE_IS_ARRAY: i64 = 8;
 pub const VALUE_NEGATABLE: i64 = 16;
+/// Marks the option as deprecated in the help output. The command prints a
+/// message when the option is used.
+pub const DEPRECATED: i64 = 32;
+/// Hides the option from the command descriptors.
+pub const HIDDEN: i64 = 64;
 
 /// The shortcut argument: none, a string, or an array of strings.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,7 +42,21 @@ pub struct InputOption {
     suggested_values: SuggestedValues,
 }
 
+/// An option as a PHP value, as an `#[AsCommand]` lists it.
+impl PhpObject for InputOption {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
 impl InputOption {
+    /// `InputOption::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Console\\Input\\InputOption";
+
     /// `new InputOption($name, $shortcut, $mode, $description, $default, $suggestedValues)`.
     #[expect(clippy::needless_pass_by_value, reason = "upstream's signature")]
     pub fn new(
@@ -88,7 +107,7 @@ impl InputOption {
             } else {
                 VALUE_NONE | mode
             };
-        if !(1..VALUE_NEGATABLE << 1).contains(&mode) {
+        if !(1..HIDDEN << 1).contains(&mode) {
             return Err(ConsoleError::InvalidArgument(format!(
                 "Option mode \"{mode}\" is not valid."
             )));
@@ -171,6 +190,14 @@ impl InputOption {
         VALUE_IS_ARRAY == VALUE_IS_ARRAY & self.mode
     }
 
+    pub fn is_deprecated(&self) -> bool {
+        DEPRECATED == DEPRECATED & self.mode
+    }
+
+    pub fn is_hidden(&self) -> bool {
+        HIDDEN == HIDDEN & self.mode
+    }
+
     pub fn is_negatable(&self) -> bool {
         VALUE_NEGATABLE == VALUE_NEGATABLE & self.mode
     }
@@ -226,7 +253,7 @@ impl InputOption {
     ) -> Result<()> {
         let values = self
             .suggested_values
-            .resolve(input, || format!("option \"{}\"", self.name))?;
+            .resolve(input, suggestions, || format!("option \"{}\"", self.name))?;
         if !values.is_empty() {
             suggestions.suggest_values(&values);
         }

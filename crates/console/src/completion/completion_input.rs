@@ -180,13 +180,15 @@ impl CompletionInput {
             return None;
         }
         let definition = self.input.definition();
-        if option_token.as_bytes().get(1) == Some(&b'-') {
+        let option = if option_token.as_bytes().get(1) == Some(&b'-') {
             // long option name
-            return definition.get_option(name).ok().cloned();
-        }
-        // short option name
-        let first = std::str::from_utf8(&name.as_bytes()[..1]).ok()?;
-        definition.get_option_for_shortcut(first).ok().cloned()
+            definition.get_option(name)
+        } else {
+            // short option name
+            let first = std::str::from_utf8(&name.as_bytes()[..1]).ok()?;
+            definition.get_option_for_shortcut(first)
+        };
+        option.ok().filter(|option| !option.is_hidden()).cloned()
     }
 
     fn relevant_token(&self) -> Result<&str> {

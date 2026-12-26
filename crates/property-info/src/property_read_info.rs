@@ -33,9 +33,12 @@ pub struct PropertyReadInfo {
     visibility: Visibility,
     binding: Binding,
     by_ref: bool,
+    has_hook: Option<bool>,
+    is_virtual: Option<bool>,
 }
 
 impl PropertyReadInfo {
+    /// `new PropertyReadInfo($type, $name, $visibility, $static, $byRef)`.
     pub fn new(
         ty: ReadType,
         name: impl Into<String>,
@@ -49,7 +52,18 @@ impl PropertyReadInfo {
             visibility,
             binding,
             by_ref,
+            has_hook: None,
+            is_virtual: None,
         }
+    }
+
+    /// The constructor's `$hasHook` and `$isVirtual` arguments: whether the
+    /// property has a `get` hook, and whether it has no value of its own.
+    #[must_use]
+    pub const fn with_hook(mut self, has_hook: Option<bool>, is_virtual: Option<bool>) -> Self {
+        self.has_hook = has_hook;
+        self.is_virtual = is_virtual;
+        self
     }
 
     /// `getType()`: the type of access.
@@ -75,5 +89,17 @@ impl PropertyReadInfo {
     /// `canBeReference()`: whether the accessor can be read by reference.
     pub const fn can_be_reference(&self) -> bool {
         self.by_ref
+    }
+
+    /// `hasHook()`: whether the property has a `get` hook, `None` when it
+    /// is not known.
+    pub const fn has_hook(&self) -> Option<bool> {
+        self.has_hook
+    }
+
+    /// `isVirtual()`: whether the property is virtual, `None` when it is
+    /// not known.
+    pub const fn is_virtual(&self) -> Option<bool> {
+        self.is_virtual
     }
 }

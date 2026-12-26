@@ -46,6 +46,10 @@ pub struct DescribeOptions {
     pub namespace: Option<String>,
     /// `short`: commands without their definitions.
     pub short: bool,
+    /// `show-hidden-options`: hidden options are described too.
+    pub show_hidden_options: bool,
+    /// `terminal_width`: the width `TextDescriptor` wraps to.
+    pub terminal_width: Option<usize>,
     /// `total_width`: the column width `TextDescriptor` computes.
     pub total_width: Option<usize>,
     /// `json_encoding`: `json_encode()` flags.
@@ -82,6 +86,24 @@ pub fn with_command<R>(
             "The command to describe is running and was not given to the descriptor.".to_owned(),
         )),
     }
+}
+
+/// `removeHiddenOptions($inputOptions, $options)`.
+pub fn remove_hidden_options<'a>(
+    input_options: impl IntoIterator<Item = &'a InputOption>,
+    options: &DescribeOptions,
+) -> Vec<&'a InputOption> {
+    input_options
+        .into_iter()
+        .filter(|option| options.show_hidden_options || !option.is_hidden())
+        .collect()
+}
+
+/// Whether the definition has something to describe: an argument, or an
+/// option that is not left out.
+pub(crate) fn describes_something(definition: &InputDefinition, options: &DescribeOptions) -> bool {
+    !definition.get_arguments().is_empty()
+        || !remove_hidden_options(definition.get_options(), options).is_empty()
 }
 
 /// `$value` as a PHP condition: `""` and `"0"` are false.

@@ -13,7 +13,7 @@ use symfony_type_info::{Exception, Type};
 
 use crate::{
     Context, PropertyAccessExtractor, PropertyDescriptionExtractor, PropertyInitializableExtractor,
-    PropertyListExtractor, PropertyTypeExtractor,
+    PropertyListExtractor, PropertyNameExtractor, PropertyTypeExtractor,
 };
 
 /// `PropertyInfoExtractorInterface`: the property list, type,
@@ -47,6 +47,7 @@ pub struct PropertyInfoExtractor {
     description_extractors: Vec<Arc<dyn PropertyDescriptionExtractor>>,
     access_extractors: Vec<Arc<dyn PropertyAccessExtractor>>,
     initializable_extractors: Vec<Arc<dyn PropertyInitializableExtractor>>,
+    property_name_extractors: Vec<Arc<dyn PropertyNameExtractor>>,
 }
 
 impl fmt::Debug for PropertyInfoExtractor {
@@ -59,6 +60,10 @@ impl fmt::Debug for PropertyInfoExtractor {
             .field(
                 "initializable_extractors",
                 &self.initializable_extractors.len(),
+            )
+            .field(
+                "property_name_extractors",
+                &self.property_name_extractors.len(),
             )
             .finish()
     }
@@ -81,15 +86,55 @@ impl PropertyInfoExtractor {
             description_extractors,
             access_extractors,
             initializable_extractors,
+            property_name_extractors: Vec::new(),
         }
+    }
+
+    /// The constructor's `$propertyNameExtractors` argument.
+    #[must_use]
+    pub fn with_property_name_extractors(
+        mut self,
+        property_name_extractors: Vec<Arc<dyn PropertyNameExtractor>>,
+    ) -> Self {
+        self.property_name_extractors = property_name_extractors;
+        self
+    }
+}
+
+/// `extract()`: the first answer of the extractors.
+pub(crate) fn first<E: ?Sized, T>(
+    extractors: &[Arc<E>],
+    ask: impl Fn(&E) -> Result<Option<T>, Exception>,
+) -> Result<Option<T>, Exception> {
+    for extractor in extractors {
+        if let Some(value) = ask(extractor)? {
+            return Ok(Some(value));
+        }
+    }
+
+    Ok(None)
+}
+
+impl PropertyNameExtractor for PropertyInfoExtractor {
+    fn get_property_name(
+        &self,
+        class: &str,
+        method: &str,
+        context: &Context,
+    ) -> Result<Option<String>, Exception> {
+        first(&self.property_name_extractors, |e| {
+            e.get_property_name(class, method, context)
+        })
     }
 }
 
 impl PropertyListExtractor for PropertyInfoExtractor {
-    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
-        self.list_extractors
-            .iter()
-            .find_map(|e| e.get_properties(class, context))
+    fn get_properties(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> Result<Option<Vec<String>>, Exception> {
+        first(&self.list_extractors, |e| e.get_properties(class, context))
     }
 }
 
@@ -124,27 +169,33 @@ impl PropertyTypeExtractor for PropertyInfoExtractor {
         property: &str,
         context: &Context,
     ) -> Result<Option<Type>, Exception> {
-        for extractor in &self.type_extractors {
-            if let Some(value) = extractor.get_type(class, property, context)? {
-                return Ok(Some(value));
-            }
-        }
-
-        Ok(None)
+        first(&self.type_extractors, |e| {
+            e.get_type(class, property, context)
+        })
     }
 }
 
 impl PropertyAccessExtractor for PropertyInfoExtractor {
-    fn is_readable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
-        self.access_extractors
-            .iter()
-            .find_map(|e| e.is_readable(class, property, context))
+    fn is_readable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<bool>, Exception> {
+        first(&self.access_extractors, |e| {
+            e.is_readable(class, property, context)
+        })
     }
 
-    fn is_writable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
-        self.access_extractors
-            .iter()
-            .find_map(|e| e.is_writable(class, property, context))
+    fn is_writable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<bool>, Exception> {
+        first(&self.access_extractors, |e| {
+            e.is_writable(class, property, context)
+        })
     }
 }
 

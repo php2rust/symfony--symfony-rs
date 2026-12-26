@@ -12,19 +12,115 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::application_description::{ApplicationDescription, GLOBAL_NAMESPACE};
 use super::descriptor::{
-    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, replace_line_breaks,
-    truthy, truthy_opt, write,
+    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, describes_something,
+    remove_hidden_options, replace_line_breaks, truthy, truthy_opt, write,
 };
-use crate::application::{Application, SharedCommand};
+use crate::application::{Application, ApplicationHandle, SharedCommand};
 use crate::command::command::Command;
 use crate::exception::Result;
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::helper::helper::Helper;
+use crate::helper::output_wrapper::OutputWrapper;
 use crate::input::input_argument::InputArgument;
 use crate::input::input_definition::{InputDefinition, Item};
 use crate::input::input_option::InputOption;
 use crate::output::output::OutputInterface;
 use crate::php::strip_tags;
+use crate::terminal::Terminal;
+
+const MIN_DESCRIPTION_WIDTH: i64 = 20;
+const FALLBACK_DESCRIPTION_INDENT: usize = 6;
+
+/// `getTerminalWidth($options)`.
+fn terminal_width(output: &dyn OutputInterface, options: &DescribeOptions) -> i64 {
+    if let Some(width) = options.terminal_width {
+        i64::try_from(width).unwrap_or(i64::MAX)
+    } else if output.is_terminal() {
+        Terminal.get_width()
+    } else {
+        i64::MAX
+    }
+}
+
+/// `wrapText($text, $width, $indent)`.
+fn wrap_text(text: &str, width: i64, indent: usize) -> Result<String> {
+    // 65535 is the PCRE quantifier limit OutputWrapper builds its pattern from; wider means no wrapping anyway
+    let text = if (1..=65535).contains(&width) {
+        // measures the visible width: formatter tags and multibyte characters do not count
+        OutputWrapper::default().wrap(text, width, "\n")?
+    } else {
+        text.to_owned()
+    };
+
+    Ok(text
+        .replace("\r\n", "\n")
+        .replace('\n', &format!("\n{}", " ".repeat(indent))))
+}
+
+/// `synopsis` and its wrapped description: beside it, or below it when the
+/// terminal is too narrow. `spacing_width` fills the column of the
+/// synopses, of `total_width` columns.
+fn with_description(
+    synopsis: &str,
+    description: &str,
+    spacing_width: usize,
+    total_width: usize,
+    terminal_width: i64,
+) -> Result<String> {
+    // + 4 = 2 spaces before the synopsis, 2 spaces after it
+    let description_indent = total_width + 4;
+    let columns = |n: usize| i64::try_from(n).unwrap_or(i64::MAX);
+    let available_width = terminal_width - columns(description_indent);
+
+    Ok(if available_width >= MIN_DESCRIPTION_WIDTH {
+        format!(
+            "  {synopsis}  {}{}",
+            " ".repeat(spacing_width),
+            wrap_text(description, available_width, description_indent)?
+        )
+    } else {
+        format!(
+            "  {synopsis}\n{}{}",
+            " ".repeat(FALLBACK_DESCRIPTION_INDENT),
+            wrap_text(
+                description,
+                (terminal_width - columns(FALLBACK_DESCRIPTION_INDENT)).max(1),
+                FALLBACK_DESCRIPTION_INDENT
+            )?
+        )
+    })
+}
+
+/// `getSubCommands($application, $path)`: the sub-command segments below
+/// the given path, with their description.
+fn sub_commands(application: &mut Application, path: &str) -> Result<Vec<(String, String)>> {
+    let mut children: Vec<(String, String)> = Vec::new();
+    for (name, child) in application.all(Some(path))? {
+        if child.name().as_deref() != Some(name.as_str()) || child.is_hidden() {
+            continue;
+        }
+        let rest = name.get(path.len() + 1..).unwrap_or_default();
+        let segment = rest.split(':').next().unwrap_or_default();
+        let position = children
+            .iter()
+            .position(|(s, _)| s == segment)
+            .unwrap_or_else(|| {
+                children.push((segment.to_owned(), String::new()));
+                children.len() - 1
+            });
+        if segment == rest {
+            children[position].1 = child.description();
+        }
+    }
+    Ok(children)
+}
+
+/// Whether a registered command collapses the tree below its name, which
+/// `name` is in.
+fn is_collapsed(commands: &[(String, SharedCommand)], name: &str) -> bool {
+    name.match_indices(':')
+        .any(|(at, _)| at > 0 && commands.iter().any(|(n, _)| *n == name[..at]))
+}
 
 /// `TextDescriptor`.
 #[derive(Debug, Default)]
@@ -174,21 +270,15 @@ impl Descriptor for TextDescriptor {
         let total_width = options.total_width.unwrap_or(name_width);
         let spacing_width = total_width.saturating_sub(name_width);
 
-        write_text(
-            output,
-            &format!(
-                "  <info>{}</info>  {}{}{}",
-                argument.get_name(),
-                " ".repeat(spacing_width),
-                // + 4 = 2 spaces before <info>, 2 spaces after </info>
-                replace_line_breaks(
-                    argument.get_description(),
-                    &format!("\n{}", " ".repeat(total_width + 4))
-                ),
-                default
-            ),
-            Some(options),
-        )
+        let description = replace_line_breaks(argument.get_description(), "\n");
+        let text = with_description(
+            &format!("<info>{}</info>", argument.get_name()),
+            &format!("{description}{default}"),
+            spacing_width,
+            total_width,
+            terminal_width(output, options),
+        )?;
+        write_text(output, &text, Some(options))
     }
 
     fn describe_input_option(
@@ -230,26 +320,36 @@ impl Descriptor for TextDescriptor {
 
         let spacing_width = total_width.saturating_sub(Helper::width(&synopsis));
 
-        write_text(
-            output,
-            &format!(
-                "  <info>{}</info>  {}{}{}{}",
-                synopsis,
-                " ".repeat(spacing_width),
-                // + 4 = 2 spaces before <info>, 2 spaces after </info>
-                replace_line_breaks(
-                    option.get_description(),
-                    &format!("\n{}", " ".repeat(total_width + 4))
-                ),
-                default,
-                if option.is_array() {
-                    "<comment> (multiple values allowed)</comment>"
-                } else {
-                    ""
-                }
-            ),
-            Some(options),
-        )
+        let style = if option.is_deprecated() {
+            "fg=gray"
+        } else {
+            "info"
+        };
+        let mut description = String::new();
+        if option.is_deprecated() {
+            description.push_str("[deprecated] ");
+        }
+        if option.is_hidden() {
+            description.push_str("[hidden] ");
+        }
+        description.push_str(option.get_description());
+        let mut description = replace_line_breaks(
+            description.trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B']),
+            "\n",
+        );
+        description.push_str(&default);
+        if option.is_array() {
+            description.push_str("<comment> (multiple values allowed)</comment>");
+        }
+
+        let text = with_description(
+            &format!("<{style}>{synopsis}</{style}>"),
+            &description,
+            spacing_width,
+            total_width,
+            terminal_width(output, options),
+        )?;
+        write_text(output, &text, Some(options))
     }
 
     fn describe_input_definition(
@@ -258,7 +358,8 @@ impl Descriptor for TextDescriptor {
         definition: &InputDefinition,
         options: &DescribeOptions,
     ) -> Result<()> {
-        let mut total_width = calculate_total_width_for_options(definition.get_options().iter());
+        let input_options = remove_hidden_options(definition.get_options(), options);
+        let mut total_width = calculate_total_width_for_options(input_options.iter().copied());
         for argument in definition.get_arguments() {
             total_width = total_width.max(Helper::width(argument.get_name()));
         }
@@ -276,15 +377,14 @@ impl Descriptor for TextDescriptor {
             }
         }
 
-        if !definition.get_arguments().is_empty() && !definition.get_options().is_empty() {
-            write_text(output, "\n", None)?;
-        }
-
-        if !definition.get_options().is_empty() {
+        if !input_options.is_empty() {
+            if !definition.get_arguments().is_empty() {
+                write_text(output, "\n", None)?;
+            }
             let mut later_options = Vec::new();
 
             write_text(output, "<comment>Options:</comment>", Some(options))?;
-            for option in definition.get_options() {
+            for option in input_options {
                 if option.get_shortcut().unwrap_or("").len() > 1 {
                     later_options.push(option);
                     continue;
@@ -307,12 +407,14 @@ impl Descriptor for TextDescriptor {
         options: &DescribeOptions,
     ) -> Result<()> {
         command.merge_application_definition(false)?;
+        let terminal_width = terminal_width(output, options);
 
         let description = command.get_description().to_owned();
         if truthy(&description) {
             write_text(output, "<comment>Description:</comment>", Some(options))?;
             write_text(output, "\n", None)?;
-            write_text(output, &format!("  {description}"), None)?;
+            let wrapped = wrap_text(&description, terminal_width - 2, 2)?;
+            write_text(output, &format!("  {wrapped}"), None)?;
             write_text(output, "\n\n", None)?;
         }
 
@@ -332,7 +434,7 @@ impl Descriptor for TextDescriptor {
         write_text(output, "\n", None)?;
 
         let definition = command.get_definition().clone();
-        if !definition.get_options().is_empty() || !definition.get_arguments().is_empty() {
+        if describes_something(&definition, options) {
             write_text(output, "\n", None)?;
             self.describe_input_definition(output, &definition, options)?;
             write_text(output, "\n", None)?;
@@ -345,9 +447,41 @@ impl Descriptor for TextDescriptor {
             write_text(output, "\n", None)?;
             write_text(
                 output,
-                &format!("  {}", help.replace('\n', "\n  ")),
+                &format!("  {}", wrap_text(&help, terminal_width - 2, 2)?),
                 Some(options),
             )?;
+            write_text(output, "\n", None)?;
+        }
+
+        let path = command.get_name().unwrap_or_default().to_owned();
+        let application = command
+            .get_application()
+            .filter(|_| truthy(&path))
+            .map(ApplicationHandle::application);
+        let children = match application {
+            Some(mut application) => sub_commands(&mut application, &path)?,
+            None => Vec::new(),
+        };
+        if !children.is_empty() {
+            let width = children.iter().map(|(segment, _)| Helper::width(segment));
+            let width = width.max().unwrap_or_default();
+
+            write_text(
+                output,
+                "\n<comment>Available sub-commands:</comment>",
+                Some(options),
+            )?;
+            for (segment, child_description) in &children {
+                write_text(output, "\n", None)?;
+                write_text(
+                    output,
+                    &format!(
+                        "  <info>{segment}</info>{}{child_description}",
+                        " ".repeat(width - Helper::width(segment) + 2)
+                    ),
+                    Some(options),
+                )?;
+            }
             write_text(output, "\n", None)?;
         }
         Ok(())
@@ -383,6 +517,8 @@ impl Descriptor for TextDescriptor {
             return Ok(());
         }
 
+        let terminal_width = terminal_width(output, options);
+
         let help = application.get_help();
         if !help.is_empty() {
             write_text(output, &format!("{help}\n\n"), Some(options))?;
@@ -405,6 +541,11 @@ impl Descriptor for TextDescriptor {
 
         let mut commands = description.get_commands(application)?.to_vec();
         let namespaces = description.get_namespaces(application)?.to_vec();
+        if !truthy_opt(described_namespace) {
+            // a registered command collapses the tree below its name
+            let all = commands.clone();
+            commands.retain(|(name, _)| !is_collapsed(&all, name));
+        }
         if truthy_opt(described_namespace)
             && let Some(described_namespace_info) = namespaces.first()
         {
@@ -475,12 +616,20 @@ impl Descriptor for TextDescriptor {
                 } else {
                     String::new()
                 };
+                let mut description = format!("{command_aliases}{}", command.description());
+                let description_indent = width + 2;
+                let available_width =
+                    terminal_width - i64::try_from(description_indent).unwrap_or(i64::MAX);
+
+                if available_width > 0 {
+                    description = wrap_text(&description, available_width, description_indent)?;
+                }
+
                 write_text(
                     output,
                     &format!(
-                        "  <info>{name}</info>{}{command_aliases}{}",
-                        " ".repeat(spacing_width),
-                        command.description()
+                        "  <info>{name}</info>{}{description}",
+                        " ".repeat(spacing_width)
                     ),
                     Some(options),
                 )?;

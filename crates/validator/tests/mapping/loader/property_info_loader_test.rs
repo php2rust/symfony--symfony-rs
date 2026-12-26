@@ -40,8 +40,12 @@ use crate::class_def::{ClassDef, declare_fixtures, fixture};
 struct Properties(Vec<&'static str>);
 
 impl PropertyListExtractor for Properties {
-    fn get_properties(&self, _class: &str, _context: &Context) -> Option<Vec<String>> {
-        Some(self.0.iter().map(|p| (*p).to_owned()).collect())
+    fn get_properties(
+        &self,
+        _class: &str,
+        _context: &Context,
+    ) -> Result<Option<Vec<String>>, Exception> {
+        Ok(Some(self.0.iter().map(|p| (*p).to_owned()).collect()))
     }
 }
 
@@ -113,16 +117,27 @@ impl Writable {
 }
 
 impl PropertyAccessExtractor for Writable {
-    fn is_readable(&self, _class: &str, _property: &str, _context: &Context) -> Option<bool> {
-        None
+    fn is_readable(
+        &self,
+        _class: &str,
+        _property: &str,
+        _context: &Context,
+    ) -> Result<Option<bool>, Exception> {
+        Ok(None)
     }
 
-    fn is_writable(&self, _class: &str, _property: &str, _context: &Context) -> Option<bool> {
-        self.0
+    fn is_writable(
+        &self,
+        _class: &str,
+        _property: &str,
+        _context: &Context,
+    ) -> Result<Option<bool>, Exception> {
+        Ok(self
+            .0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .pop_front()
-            .flatten()
+            .flatten())
     }
 }
 

@@ -1,5 +1,5 @@
 //! The part of `ReflectionExtractor` that takes a class name: the
-//! property list, the types, `isReadable()`, `isWritable()` and
+//! property list, the property of a method, the types, `isReadable()`, `isWritable()` and
 //! `isInitializable()`. PHP's `new \ReflectionClass($class)` is a lookup
 //! in [`class_table`]; a class that is not declared there is one PHP
 //! cannot load (`ReflectionException`).
@@ -11,7 +11,7 @@
 use std::sync::Arc;
 
 use php_value::Value;
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
+use php_value::reflection::{ClassInfo, MethodInfo, Visibility};
 use symfony_type_info::class_table::{self, ClassEntry, ClassKind};
 use symfony_type_info::reflection::{Function, Subject};
 use symfony_type_info::type_context_factory::TypeContextFactory;
@@ -22,10 +22,15 @@ use symfony_type_info::type_resolver::{
 };
 use symfony_type_info::{Exception, IsList, Type, TypeIdentifier};
 
-use super::{IS_PRIVATE, IS_PROTECTED, ReflectionExtractor, camelize, lcfirst, modifier, ucfirst};
+use super::{
+    IS_PRIVATE, IS_PROTECTED, ReflectionExtractor, accessors_attribute, camelize, lcfirst,
+    modifier, ucfirst,
+};
+use crate::attribute::WithAccessors;
 use crate::{
     ConstructorArgumentTypeExtractor, Context, PropertyAccessExtractor,
-    PropertyInitializableExtractor, PropertyListExtractor, PropertyTypeExtractor,
+    PropertyInitializableExtractor, PropertyListExtractor, PropertyNameExtractor,
+    PropertyTypeExtractor,
 };
 
 /// The type resolver the constructor builds: the four reflection
@@ -131,13 +136,22 @@ impl ReflectionExtractor {
     /// `getProperties()`: the properties of `class`, from its properties
     /// and accessor and mutator methods; `None` when there are none or the
     /// class does not exist.
-    pub fn properties(&self, class: &str, _context: &Context) -> Option<Vec<String>> {
-        let entry = reflection_class(class)?;
+    ///
+    /// # Errors
+    ///
+    /// An invalid `#[WithAccessors]` attribute.
+    pub fn properties(
+        &self,
+        class: &str,
+        _context: &Context,
+    ) -> Result<Option<Vec<String>>, Exception> {
+        let Some(entry) = reflection_class(class) else {
+            return Ok(None);
+        };
         let reflection_class = &entry.info;
-        let reflection_properties = &reflection_class.properties;
 
         let mut properties: Vec<String> = Vec::new();
-        for reflection_property in reflection_properties {
+        for reflection_property in &reflection_class.properties {
             if modifier(reflection_property.visibility) & self.property_reflection_flags != 0
                 && !properties.contains(&reflection_property.name)
             {
@@ -145,6 +159,7 @@ impl ReflectionExtractor {
             }
         }
 
+        let accessor_methods = accessor_method_map(reflection_class, 0)?;
         for reflection_method in &reflection_class.methods {
             if modifier(reflection_method.visibility) & self.method_reflection_flags == 0
                 || reflection_method.is_static()
@@ -152,31 +167,49 @@ impl ReflectionExtractor {
                 continue;
             }
 
-            let Some(mut property_name) =
-                self.property_name(&reflection_method.name, reflection_properties)
-            else {
+            let Some(property_name) = self.extract_property_name_from_method(
+                reflection_class,
+                &reflection_method.name,
+                &accessor_methods,
+            ) else {
                 continue;
             };
-            if property_name.is_empty() || properties.contains(&property_name) {
-                continue;
-            }
-            let lower_cased_property_name = lcfirst(&property_name);
-            if reflection_class.has_property(&lower_cased_property_name)
-                || (!reflection_class.has_property(&property_name)
-                    && !starts_with_two_capitals(&property_name))
-            {
-                property_name = lower_cased_property_name;
-            }
-            if !properties.contains(&property_name) {
+            if truthy(&property_name) && !properties.contains(&property_name) {
                 properties.push(property_name);
             }
         }
 
-        if properties.is_empty() {
-            None
-        } else {
-            Some(properties)
+        Ok((!properties.is_empty()).then_some(properties))
+    }
+
+    /// `getPropertyName()`: the property that `method` of `class` reads or
+    /// writes; `None` for a static method and for one that is not an
+    /// accessor or a mutator.
+    ///
+    /// # Errors
+    ///
+    /// An invalid `#[WithAccessors]` attribute.
+    pub fn property_name(&self, class: &str, method: &str) -> Result<Option<String>, Exception> {
+        let Some(entry) = reflection_class(class) else {
+            return Ok(None);
+        };
+        let Some(reflection_method) = entry.info.get_method(method) else {
+            return Ok(None);
+        };
+        if reflection_method.is_static() {
+            return Ok(None);
         }
+
+        let declaring_class =
+            class_table::get(&reflection_method.class).unwrap_or_else(|| entry.clone());
+        let accessor_methods = accessor_method_map(&declaring_class.info, 0)?;
+        Ok(
+            self.extract_property_name_from_method(
+                &declaring_class.info,
+                method,
+                &accessor_methods,
+            ),
+        )
     }
 
     /// `getType()`: the type of `property`, from its mutator, accessor,
@@ -197,6 +230,10 @@ impl ReflectionExtractor {
             return Ok(None);
         };
         let ref_class = &entry.info;
+
+        if let Some(accessors) = accessors_attribute(ref_class, property, 0)? {
+            return self.extract_type_from_accessors(ref_class, property, &accessors);
+        }
 
         if let Some((mutator_reflection, prefix)) = self.mutator_method(ref_class, property)
             && let Some(subject) = first_parameter(mutator_reflection)
@@ -322,38 +359,117 @@ impl ReflectionExtractor {
         )
     }
 
-    /// `isReadable()` (PHP's `?bool` is never `null` here).
-    pub fn is_readable(&self, class: &str, property: &str, context: &Context) -> bool {
-        if self.is_allowed_property(class, property, false) {
-            return true;
+    /// `extractTypeFromAccessors()`: the type from the methods that the
+    /// attribute names.
+    ///
+    /// A named method is used as is: the prefix gating and the
+    /// singular/plural guessing that drive discovery must not second-guess
+    /// a choice the application made explicit.
+    fn extract_type_from_accessors(
+        &self,
+        ref_class: &ClassInfo,
+        property: &str,
+        accessors: &WithAccessors,
+    ) -> Result<Option<Type>, Exception> {
+        let method = |name: &Option<String>| ref_class.get_method(name.as_deref()?);
+
+        if let Some(subject) = method(&accessors.adder).and_then(first_parameter)
+            && let Some(ty) = try_resolve(&self.type_resolver, &subject)?
+        {
+            if ty.as_collection().is_some() {
+                return Ok(Some(ty));
+            }
+            let list = Type::list(Some(ty))?;
+            return if is_nullable_property(ref_class, property) {
+                Type::nullable(list).map(Some)
+            } else {
+                Ok(Some(list))
+            };
         }
 
-        reflection_class(class)
-            .and_then(|entry| self.read_info(&entry.info, property, context))
-            .is_some_and(|read_info| {
-                read_info.get_type() != crate::ReadType::Property
-                    || read_info.get_visibility() == Visibility::Public
+        if let Some(subject) = method(&accessors.setter).and_then(first_parameter)
+            && let Some(ty) = try_resolve(&self.type_resolver, &subject)?
+        {
+            return Ok(Some(ty));
+        }
+
+        if let Some(getter) = method(&accessors.getter)
+            && let Some(ty) = try_resolve(
+                &self.type_resolver,
+                &Subject::Function(Function::Method(getter)),
+            )?
+        {
+            return Ok(Some(ty));
+        }
+
+        ref_class
+            .get_property(property)
+            .map_or(Ok(None), |reflection_property| {
+                try_resolve(&self.type_resolver, &Subject::Property(reflection_property))
             })
     }
 
-    /// `isWritable()`.
-    pub fn is_writable(&self, class: &str, property: &str, _context: &Context) -> Option<bool> {
-        if self.is_allowed_property(class, property, true) {
-            return Some(true);
+    /// `isReadable()` (PHP's `?bool` is never `null` here).
+    ///
+    /// # Errors
+    ///
+    /// An invalid `#[WithAccessors]` attribute on the property.
+    pub fn is_readable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<bool, Exception> {
+        if self.is_allowed_property(class, property, false) {
+            return Ok(true);
         }
 
-        let entry = reflection_class(class)?;
+        let Some(entry) = reflection_class(class) else {
+            return Ok(false);
+        };
+        Ok(self
+            .read_info(&entry.info, property, context)?
+            .is_some_and(|read_info| {
+                read_info.get_type() != crate::ReadType::Property
+                    || read_info.get_visibility() == Visibility::Public
+            }))
+    }
+
+    /// `isWritable()`.
+    ///
+    /// # Errors
+    ///
+    /// An invalid `#[WithAccessors]` attribute on the property.
+    pub fn is_writable(
+        &self,
+        class: &str,
+        property: &str,
+        _context: &Context,
+    ) -> Result<Option<bool>, Exception> {
+        if self.is_allowed_property(class, property, true) {
+            return Ok(Some(true));
+        }
+
+        let Some(entry) = reflection_class(class) else {
+            return Ok(None);
+        };
+
+        if let Some(accessors) = accessors_attribute(&entry.info, property, 0)? {
+            return Ok(Some(
+                accessors.setter.is_some() || accessors.adder.is_some(),
+            ));
+        }
 
         // First test with the camelized property name
         if self
             .mutator_method(&entry.info, &camelize(property))
             .is_some()
         {
-            return Some(true);
+            return Ok(Some(true));
         }
 
         // Otherwise check for the old way
-        Some(self.mutator_method(&entry.info, property).is_some())
+        Ok(Some(self.mutator_method(&entry.info, property).is_some()))
     }
 
     /// `extractTypeFromConstructor()`: the parent classes' constructors
@@ -506,13 +622,22 @@ impl ReflectionExtractor {
         None
     }
 
-    /// `getPropertyName()`: the property an accessor or a mutator method
-    /// stands for.
-    fn property_name(
+    /// `extractPropertyNameFromMethod()`: the property an accessor or a
+    /// mutator method stands for. `accessor_methods` are the methods that
+    /// attributes name, see [`accessor_method_map`].
+    fn extract_property_name_from_method(
         &self,
+        ref_class: &ClassInfo,
         method_name: &str,
-        reflection_properties: &[PropertyInfo],
+        accessor_methods: &[(String, String)],
     ) -> Option<String> {
+        if let Some((_, property_name)) = accessor_methods
+            .iter()
+            .find(|(name, _)| name == method_name)
+        {
+            return Some(property_name.clone());
+        }
+
         // `preg_match('/^(get|is|...)(.+)$/i')`: the first prefix, in
         // order, that starts the name and leaves at least one character.
         let (prefix, rest) = self
@@ -531,25 +656,82 @@ impl ReflectionExtractor {
             return None;
         }
 
-        if !self.array_mutator_prefixes.iter().any(|p| p == prefix) {
+        if self.array_mutator_prefixes.iter().any(|p| p == prefix) {
+            for reflection_property in &ref_class.properties {
+                for name in self.singularize(&reflection_property.name) {
+                    if name.eq_ignore_ascii_case(rest) {
+                        return Some(reflection_property.name.clone());
+                    }
+                }
+            }
+        }
+
+        if !truthy(rest) {
+            return None;
+        }
+
+        if ref_class.has_property(rest) {
             return Some(rest.to_owned());
         }
 
-        for reflection_property in reflection_properties {
-            for name in self.singularize(&reflection_property.name) {
-                if name.eq_ignore_ascii_case(rest) {
-                    return Some(reflection_property.name.clone());
-                }
-            }
+        let lower_cased_property_name = lcfirst(rest);
+        if ref_class.has_property(&lower_cased_property_name) || !starts_with_two_capitals(rest) {
+            return Some(lower_cased_property_name);
         }
 
         Some(rest.to_owned())
     }
 }
 
+/// PHP's truthiness of a string: not `""` and not `"0"`.
+fn truthy(string: &str) -> bool {
+    !string.is_empty() && string != "0"
+}
+
+/// `getAccessorMethodFromAttribute()`: the methods that the attributes of
+/// the class and of its parents name, with their property. The methods of
+/// the class come first; a method that two properties name is the last
+/// one's.
+fn accessor_method_map(
+    ref_class: &ClassInfo,
+    depth: usize,
+) -> Result<Vec<(String, String)>, Exception> {
+    let mut map: Vec<(String, String)> = Vec::new();
+    for ref_property in ref_class.properties.iter().rev() {
+        if let Some(accessors) = accessors_attribute(ref_class, &ref_property.name, 0)? {
+            for accessor in accessors.names() {
+                map.push((accessor.to_owned(), ref_property.name.clone()));
+            }
+        }
+    }
+    // A class cannot extend itself; the depth guards against a broken
+    // class table.
+    if depth < 64
+        && let Some(parent_class) = ref_class.parent().and_then(class_table::get)
+    {
+        map.extend(accessor_method_map(&parent_class.info, depth + 1)?);
+    }
+    Ok(map)
+}
+
 impl PropertyListExtractor for ReflectionExtractor {
-    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
+    fn get_properties(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> Result<Option<Vec<String>>, Exception> {
         self.properties(class, context)
+    }
+}
+
+impl PropertyNameExtractor for ReflectionExtractor {
+    fn get_property_name(
+        &self,
+        class: &str,
+        method: &str,
+        _context: &Context,
+    ) -> Result<Option<String>, Exception> {
+        self.property_name(class, method)
     }
 }
 
@@ -565,11 +747,21 @@ impl PropertyTypeExtractor for ReflectionExtractor {
 }
 
 impl PropertyAccessExtractor for ReflectionExtractor {
-    fn is_readable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
-        Some(Self::is_readable(self, class, property, context))
+    fn is_readable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<bool>, Exception> {
+        Self::is_readable(self, class, property, context).map(Some)
     }
 
-    fn is_writable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+    fn is_writable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<bool>, Exception> {
         Self::is_writable(self, class, property, context)
     }
 }

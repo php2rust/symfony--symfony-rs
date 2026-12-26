@@ -38,9 +38,11 @@ use php2rs_rustfony_console::command::signalable_command_interface::{
 use php2rs_rustfony_console::event::console_alarm_event::ConsoleAlarmEvent;
 use php2rs_rustfony_console::event::console_signal_event::ConsoleSignalEvent;
 use php2rs_rustfony_console::input::input::Input;
-use php2rs_rustfony_console::output::output::{BufferedOutput, OutputInterface};
+use php2rs_rustfony_console::output::console_output::ConsoleOutput;
+use php2rs_rustfony_console::output::output::{BufferedOutput, OutputInterface, VERBOSITY_NORMAL};
 use php2rs_rustfony_console::pcntl::{
-    self, SIGALRM, SIGINT, SIGTERM, SIGUSR1, SIGUSR2, SignalDisposition, posix_getpid, posix_kill,
+    self, SIGALRM, SIGINT, SIGQUIT, SIGTERM, SIGUSR1, SIGUSR2, SignalDisposition, posix_getpid,
+    posix_kill,
 };
 use php2rs_rustfony_console::signal_registry::signal_registry::{SignalHandler, SignalRegistry};
 use php2rs_rustfony_console::tester::application_tester::{ApplicationTester, RunOptions};
@@ -65,7 +67,7 @@ impl Drop for TearDown {
         pcntl::pcntl_alarm(0);
 
         // We reset all signals to their default value to avoid side effects
-        for signal in [SIGINT, SIGTERM, SIGUSR1, SIGUSR2, SIGALRM] {
+        for signal in [SIGINT, SIGQUIT, SIGTERM, SIGUSR1, SIGUSR2, SIGALRM] {
             pcntl::pcntl_signal(signal, SignalDisposition::Default).unwrap();
         }
     }
@@ -732,10 +734,173 @@ fn testSignalableWithEventCommandDoesNotInterruptedOnTermSignals() -> R {
     application.add_command(command)?;
     let mut tester = ApplicationTester::new(application);
     assert_eq!(51, tester.run(php_array!["signal"], RunOptions::default())?);
-    let expected = "Still processing...\n[\"handling event\",2,0]\n[\"exit code\",2,125]\nWrapping up, wait a sec...\n";
+    let expected = "Still processing...\n[\"handling event\",2,130]\n[\"exit code\",2,125]\nWrapping up, wait a sec...\n";
     assert_eq!(expected, tester.get_display(true)?);
     assert!(is_set(&terminate_event_dispatched));
     Ok(())
+}
+
+/// `SignalExitCodeCommand($subscribedSignal)`: it keeps the exit code
+/// that `handleSignal()` gets.
+struct SignalExitCodeCommand {
+    signal: i64,
+    signaled: Arc<AtomicBool>,
+    previous_exit_code: Arc<Mutex<Option<i64>>>,
+}
+
+/// Its `getSubscribedSignals()` and `handleSignal()`.
+struct SignalExitCodeSignals {
+    signal: i64,
+    signaled: Arc<AtomicBool>,
+    previous_exit_code: Arc<Mutex<Option<i64>>>,
+}
+
+impl SignalableCommandInterface for SignalExitCodeSignals {
+    fn get_subscribed_signals(&self) -> Result<Vec<i64>, ConsoleError> {
+        Ok(vec![self.signal])
+    }
+
+    fn handle_signal(
+        &self,
+        _signal: i64,
+        previous_exit_code: Option<i64>,
+    ) -> Result<Option<i64>, ConsoleError> {
+        self.signaled.store(true, Ordering::SeqCst);
+        *self.previous_exit_code.lock().unwrap() = previous_exit_code;
+
+        Ok(None)
+    }
+}
+
+impl CommandHandler for SignalExitCodeCommand {
+    #[expect(clippy::unnecessary_literal_bound, reason = "the trait's signature")]
+    fn class(&self) -> &str {
+        "Symfony\\Component\\Console\\Tests\\SignalExitCodeCommand"
+    }
+
+    fn attribute(&self) -> Option<AsCommand> {
+        Some(AsCommand::new("signal"))
+    }
+
+    fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        Some(Arc::new(SignalExitCodeSignals {
+            signal: self.signal,
+            signaled: Arc::clone(&self.signaled),
+            previous_exit_code: Arc::clone(&self.previous_exit_code),
+        }))
+    }
+
+    fn execute(
+        &mut self,
+        _command: &mut Command,
+        _input: &mut Input,
+        _output: &mut dyn OutputInterface,
+    ) -> Result<i64, ConsoleError> {
+        posix_kill(posix_getpid(), self.signal)?;
+        for _ in 0..1000 {
+            pcntl::usleep(100)?;
+            if self.signaled.load(Ordering::SeqCst) {
+                return Ok(1);
+            }
+        }
+
+        Ok(0)
+    }
+}
+
+#[rstest]
+#[case::sigint(SIGINT)]
+#[case::sigquit(SIGQUIT)]
+#[case::sigterm(SIGTERM)]
+#[case::sigusr1(SIGUSR1)]
+#[case::sigusr2(SIGUSR2)]
+#[case::sigalrm(SIGALRM)]
+fn testSignalableCommandReceivesTheExitCodeOfTheSignal(#[case] signal: i64) -> R {
+    let _tear_down = TearDown;
+    for dispatcher in [Some(EventDispatcher::new()), None] {
+        let previous_exit_code = Arc::new(Mutex::new(None));
+        let command = Command::with_handler(
+            SignalExitCodeCommand {
+                signal,
+                signaled: Arc::default(),
+                previous_exit_code: Arc::clone(&previous_exit_code),
+            },
+            None,
+        )?;
+
+        let mut application = Application::default();
+        application.set_auto_exit(false);
+        if let Some(dispatcher) = dispatcher {
+            application.set_dispatcher(Arc::new(dispatcher));
+        }
+        application.add_command(command)?;
+        run(&mut application, "signal");
+
+        assert_eq!(Some(128 + signal), *previous_exit_code.lock().unwrap());
+    }
+    Ok(())
+}
+
+/// The variable that makes [`application_signal_exit_code`] a script.
+const SIGNAL_VARIABLE: &str = "CONSOLE_TEST_SIGNAL_EXIT_CODE";
+
+/// `Tests/Fixtures/application_signal_exit_code.php`, which
+/// [`testSignalExitsWithTheExitCodeOfTheSignal`] starts as a process: this
+/// test program with the signal in the environment. It exits before the
+/// test ends. Without the variable there is nothing to do.
+#[test]
+fn application_signal_exit_code() -> R {
+    let Some(signal) = std::env::var(SIGNAL_VARIABLE)
+        .ok()
+        .and_then(|signal| signal.parse::<i64>().ok())
+    else {
+        return Ok(());
+    };
+
+    let mut application = Application::default();
+    application.set_dispatcher(Arc::new(EventDispatcher::new()));
+    let mut command = Command::new(Some("signal"), None)?;
+    command.set_code(Code::closure(move |_, output| {
+        posix_kill(posix_getpid(), signal)?;
+
+        output.writeln("should not be displayed")?;
+
+        Ok(0)
+    }));
+    application.add_command(command)?;
+    application.set_default_command("signal", true)?;
+    let mut input = Input::array(PhpArray::new(), None)?;
+    let mut output = ConsoleOutput::new(VERBOSITY_NORMAL, None, None);
+    application.run(&mut input, &mut output)?;
+    Ok(())
+}
+
+#[rstest]
+#[case::sigint(SIGINT)]
+#[case::sigquit(SIGQUIT)]
+#[case::sigterm(SIGTERM)]
+#[case::sigusr1(SIGUSR1)]
+#[case::sigusr2(SIGUSR2)]
+#[case::sigalrm(SIGALRM)]
+fn testSignalExitsWithTheExitCodeOfTheSignal(#[case] signal: i64) {
+    let process = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "application_signals::application_signal_exit_code",
+            "--nocapture",
+        ])
+        .env(SIGNAL_VARIABLE, signal.to_string())
+        .output()
+        .unwrap();
+
+    assert_eq!(
+        Some(128 + signal),
+        process.status.code().map(i64::from),
+        "{}",
+        String::from_utf8_lossy(&process.stderr)
+    );
+    let output = String::from_utf8_lossy(&process.stdout);
+    assert!(!output.contains("should not be displayed"), "{output}");
 }
 
 #[test]

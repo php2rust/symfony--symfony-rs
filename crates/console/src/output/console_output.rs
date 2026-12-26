@@ -174,6 +174,10 @@ impl OutputInterface for ConsoleOutput {
         Some(&mut *self.stderr)
     }
 
+    fn is_terminal(&self) -> bool {
+        self.stdout.is_tty()
+    }
+
     fn has_error_output(&self) -> bool {
         true
     }

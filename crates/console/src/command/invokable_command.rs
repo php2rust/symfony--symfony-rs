@@ -30,7 +30,7 @@ use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::reflection::types::{Scope, coerce};
 
-use crate::application::ApplicationHandle;
+use crate::application::{ApplicationHandle, SharedCommand};
 use crate::argument_resolver::argument_resolver::{ArgumentResolver, ArgumentResolverInterface};
 use crate::attribute::argument::Argument;
 use crate::attribute::interact::{ClassMethod, Interact, InteractiveAttribute};
@@ -39,10 +39,11 @@ use crate::attribute::option::Option as OptionAttribute;
 use crate::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
-use crate::command::command::{COMMAND_CLASS, Command};
+use crate::command::command::{COMMAND_CLASS, Command, attribute_options};
 use crate::command::signalable_command_interface::{
     SIGNALABLE_COMMAND_INTERFACE, SignalableCommandInterface,
 };
+use crate::command_chain::CommandChain;
 use crate::exception::{ConsoleError, Result};
 use crate::input::input::Input;
 use crate::input::input_definition::InputDefinition;
@@ -67,13 +68,14 @@ pub const COMMAND: &str = "Symfony\\Component\\Console\\Command\\Command";
 pub const CLASS: &str = "Symfony\\Component\\Console\\Command\\InvokableCommand";
 
 /// `ArgumentResolver::CORE_UTILITY_TYPES`.
-pub const CORE_UTILITY_TYPES: [&str; 7] = [
+pub const CORE_UTILITY_TYPES: [&str; 8] = [
     INPUT_INTERFACE,
     RAW_INPUT_INTERFACE,
     OUTPUT_INTERFACE,
     SYMFONY_STYLE,
     CURSOR,
     APPLICATION,
+    CommandChain::CLASS,
     COMMAND,
 ];
 
@@ -95,6 +97,9 @@ pub enum Arg {
     Application,
     /// `Command` or `InvokableCommand`: [`Invocation::command`].
     Command,
+    /// `CommandChain`: the commands resolved for the invocation, from the
+    /// root to this one, with their inputs.
+    CommandChain(Arc<CommandChain>),
 }
 
 impl Arg {
@@ -409,7 +414,13 @@ impl InvokableCommand {
                 }
             }
         }
-        Ok(())
+
+        // the options listed in the attribute come after the ones the parameters declare
+        definition.add_options(attribute_options(
+            &function.source.name,
+            function.class_attribute.as_ref(),
+            function.method_attribute.as_ref(),
+        ))
     }
 
     /// `getCode()`: the callable as given.
@@ -511,9 +522,13 @@ impl InvokableCommand {
 
         for parameter in &function.parameters {
             let member = ReflectionMember::new(parameter, &function.source);
-            let utility = member
-                .get_type_name()
-                .and_then(|type_name| match type_name {
+            let type_name = member.get_type_name();
+            let utility = if type_name == Some(CommandChain::CLASS) {
+                Some(Arg::CommandChain(Arc::new(get_command_chain(
+                    command, input,
+                )?)))
+            } else {
+                type_name.and_then(|type_name| match type_name {
                     INPUT_INTERFACE | RAW_INPUT_INTERFACE => Some(Arg::Input),
                     OUTPUT_INTERFACE => Some(Arg::Output),
                     SYMFONY_STYLE => Some(Arg::Style),
@@ -521,7 +536,8 @@ impl InvokableCommand {
                     APPLICATION => Some(Arg::Application),
                     COMMAND | CLASS => Some(Arg::Command),
                     _ => None,
-                });
+                })
+            };
             if utility.is_none() {
                 needs_argument_resolver = true;
             }
@@ -566,6 +582,25 @@ impl InvokableCommand {
 
         Ok(parameters)
     }
+}
+
+/// `getCommandChain($input)`: the application's chain is stale when the
+/// command runs from another one, itself included.
+fn get_command_chain(command: &Command, input: &Input) -> Result<CommandChain> {
+    let shared = command.shared();
+    if let (Some(application), Some(shared)) = (command.get_application(), &shared)
+        && let Some(chain) = application.get_command_chain()
+        && chain.ends_on(shared)
+        && chain.get_inputs().last() == Some(&input)
+    {
+        return Ok(chain);
+    }
+
+    let shared = match shared {
+        Some(shared) => shared,
+        None => SharedCommand::stand_in(command)?,
+    };
+    Ok(CommandChain::of_running(shared, command, input.clone()))
 }
 
 /// The object a running callable is bound to, and its command's name.

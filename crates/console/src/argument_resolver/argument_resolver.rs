@@ -14,6 +14,7 @@ use std::collections::HashSet;
 use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::Type;
 
 use super::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use super::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
@@ -299,7 +300,10 @@ impl ArgumentResolverInterface for ArgumentResolver {
             if reasons.is_empty() {
                 reasons.push(format!(
                     "The parameter has no #[Argument], #[Option], or #[MapInput] attribute, and its type \"{}\" cannot be auto-resolved.",
-                    type_name.unwrap_or("unknown")
+                    match type_name {
+                        Some(name) => name.to_owned(),
+                        None => format_type(member.get_type()),
+                    }
                 ));
                 reasons.push("Add an attribute to map this parameter to command input.".to_owned());
             }
@@ -317,4 +321,25 @@ impl ArgumentResolverInterface for ArgumentResolver {
 
         Ok(arguments)
     }
+}
+
+/// `formatType($type)`.
+fn format_type(ty: Option<&Type>) -> String {
+    match ty {
+        None => "unknown".to_owned(),
+        Some(Type::Named(name)) => name.clone(),
+        Some(Type::Union(types)) => join_types(types, "|"),
+        Some(Type::Intersection(types)) => join_types(types, "&"),
+    }
+}
+
+fn join_types(types: &[Type], separator: &str) -> String {
+    let types: Vec<String> = types
+        .iter()
+        .map(|ty| match ty {
+            Type::Intersection(_) => format!("({})", format_type(Some(ty))),
+            ty => format_type(Some(ty)),
+        })
+        .collect();
+    types.join(separator)
 }

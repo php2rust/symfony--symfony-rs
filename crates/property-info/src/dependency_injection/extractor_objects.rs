@@ -21,10 +21,11 @@ use super::extractor_service::ExtractorService;
 use super::reflection_extractor_object::ReflectionExtractorObject;
 use crate::extractor::constructor_extractor::ConstructorExtractor;
 use crate::extractor::reflection_extractor::ReflectionExtractor;
+use crate::property_info_extractor::first;
 use crate::{
     ConstructorArgumentTypeExtractor, Context, PropertyAccessExtractor,
     PropertyDescriptionExtractor, PropertyInfoExtractorInterface, PropertyInitializableExtractor,
-    PropertyListExtractor, PropertyTypeExtractor,
+    PropertyListExtractor, PropertyNameExtractor, PropertyTypeExtractor,
 };
 
 /// `Symfony\Component\PropertyInfo\PropertyInfoExtractor`.
@@ -43,6 +44,7 @@ const PROPERTY_INFO_TYPES: &[&str] = &[
     "Symfony\\Component\\PropertyInfo\\PropertyDescriptionExtractorInterface",
     "Symfony\\Component\\PropertyInfo\\PropertyAccessExtractorInterface",
     "Symfony\\Component\\PropertyInfo\\PropertyInitializableExtractorInterface",
+    "Symfony\\Component\\PropertyInfo\\PropertyNameExtractorInterface",
 ];
 
 /// The classes and interfaces a `ConstructorExtractor` is an instance of.
@@ -112,6 +114,7 @@ pub struct LazyPropertyInfoExtractor {
     descriptions: Lazy<dyn PropertyDescriptionExtractor>,
     access: Lazy<dyn PropertyAccessExtractor>,
     initializable: Lazy<dyn PropertyInitializableExtractor>,
+    names: Lazy<dyn PropertyNameExtractor>,
 }
 
 impl std::fmt::Debug for LazyPropertyInfoExtractor {
@@ -122,11 +125,25 @@ impl std::fmt::Debug for LazyPropertyInfoExtractor {
 }
 
 impl PropertyListExtractor for LazyPropertyInfoExtractor {
-    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
-        self.list
-            .list()
-            .iter()
-            .find_map(|e| e.get_properties(class, context))
+    fn get_properties(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<Vec<String>>, Exception> {
+        first(self.list.list(), |e| e.get_properties(class, context))
+    }
+}
+
+impl PropertyNameExtractor for LazyPropertyInfoExtractor {
+    fn get_property_name(
+        &self,
+        class: &str,
+        method: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<String>, Exception> {
+        first(self.names.list(), |e| {
+            e.get_property_name(class, method, context)
+        })
     }
 }
 
@@ -177,18 +194,26 @@ impl PropertyTypeExtractor for LazyPropertyInfoExtractor {
 }
 
 impl PropertyAccessExtractor for LazyPropertyInfoExtractor {
-    fn is_readable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
-        self.access
-            .list()
-            .iter()
-            .find_map(|e| e.is_readable(class, property, context))
+    fn is_readable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<bool>, Exception> {
+        first(self.access.list(), |e| {
+            e.is_readable(class, property, context)
+        })
     }
 
-    fn is_writable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
-        self.access
-            .list()
-            .iter()
-            .find_map(|e| e.is_writable(class, property, context))
+    fn is_writable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<bool>, Exception> {
+        first(self.access.list(), |e| {
+            e.is_writable(class, property, context)
+        })
     }
 }
 
@@ -202,16 +227,23 @@ impl PropertyInitializableExtractor for LazyPropertyInfoExtractor {
 }
 
 /// A `PropertyInfoExtractorInterface` that is also a
-/// `PropertyInitializableExtractorInterface`, as the `property_info`
+/// `PropertyInitializableExtractorInterface` and a
+/// `PropertyNameExtractorInterface`, as the `property_info`
 /// service is (`PropertyInfoExtractor`, or the `PropertyInfoCacheExtractor`
 /// that decorates it).
 pub trait PropertyInfoService:
-    PropertyInfoExtractorInterface + PropertyInitializableExtractor + std::fmt::Debug
+    PropertyInfoExtractorInterface
+    + PropertyInitializableExtractor
+    + PropertyNameExtractor
+    + std::fmt::Debug
 {
 }
 
 impl<T> PropertyInfoService for T where
-    T: PropertyInfoExtractorInterface + PropertyInitializableExtractor + std::fmt::Debug
+    T: PropertyInfoExtractorInterface
+        + PropertyInitializableExtractor
+        + PropertyNameExtractor
+        + std::fmt::Debug
 {
 }
 
@@ -263,8 +295,23 @@ impl PhpObject for PropertyInfoExtractorObject {
 pub struct SharedPropertyInfo(pub Arc<dyn PropertyInfoService>);
 
 impl PropertyListExtractor for SharedPropertyInfo {
-    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
+    fn get_properties(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<Vec<String>>, Exception> {
         self.0.get_properties(class, context)
+    }
+}
+
+impl PropertyNameExtractor for SharedPropertyInfo {
+    fn get_property_name(
+        &self,
+        class: &str,
+        method: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<String>, Exception> {
+        self.0.get_property_name(class, method, context)
     }
 }
 
@@ -300,11 +347,21 @@ impl PropertyTypeExtractor for SharedPropertyInfo {
 }
 
 impl PropertyAccessExtractor for SharedPropertyInfo {
-    fn is_readable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+    fn is_readable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<bool>, Exception> {
         self.0.is_readable(class, property, context)
     }
 
-    fn is_writable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+    fn is_writable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<bool>, Exception> {
         self.0.is_writable(class, property, context)
     }
 }
@@ -445,7 +502,8 @@ fn reflection<T: ?Sized>(
 }
 
 /// `new PropertyInfoExtractor($listExtractors, $typeExtractors,
-/// $descriptionExtractors, $accessExtractors, $initializableExtractors)`.
+/// $descriptionExtractors, $accessExtractors, $initializableExtractors,
+/// $propertyNameExtractors)`.
 pub fn construct_property_info_extractor(arguments: &PhpArray) -> Value {
     let extractor = LazyPropertyInfoExtractor {
         list: Lazy::new(arguments, (0, "listExtractors", "list extractor"), |v| {
@@ -482,6 +540,14 @@ pub fn construct_property_info_extractor(arguments: &PhpArray) -> Value {
             |v| {
                 reflection(v, |e| e as Arc<dyn PropertyInitializableExtractor>)
                     .or_else(|| ExtractorService::of(v)?.initializable.clone())
+            },
+        ),
+        names: Lazy::new(
+            arguments,
+            (5, "propertyNameExtractors", "property name extractor"),
+            |v| {
+                reflection(v, |e| e as Arc<dyn PropertyNameExtractor>)
+                    .or_else(|| ExtractorService::of(v)?.names.clone())
             },
         ),
     };

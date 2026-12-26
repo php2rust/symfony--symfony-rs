@@ -34,6 +34,9 @@ use super::cache::Cache;
 use super::reflection_extractor::{
     DEFAULT_ACCESSOR_PREFIXES, DEFAULT_ARRAY_MUTATOR_PREFIXES, DEFAULT_MUTATOR_PREFIXES, ucfirst,
 };
+use crate::util::php_doc_inheritance::{
+    Member, constructor_parameter_of, has_same_native_type, is_promoted, overridden_members,
+};
 use crate::{
     ConstructorArgumentTypeExtractor, Context, PropertyDescriptionExtractor, PropertyTypeExtractor,
 };
@@ -87,6 +90,18 @@ struct ConstructorDocBlock {
     self_class: String,
 }
 
+/// What `getInheritedDocBlock()` returns.
+struct InheritedDocBlock {
+    doc_node: Arc<PhpDocNode>,
+    source: Source,
+    declaring_class: String,
+    self_class: String,
+}
+
+/// The doc node of a constructor, the class or trait where it is written
+/// and the class that declares it.
+type ConstructorDocNode = (Arc<PhpDocNode>, String, String);
+
 /// Extracts data using the `PHPStan` parser.
 pub struct PhpStanExtractor {
     php_doc_parser: PhpDocParser,
@@ -94,6 +109,7 @@ pub struct PhpStanExtractor {
     string_type_resolver: Arc<StringTypeResolver>,
     type_context_factory: Arc<TypeContextFactory>,
     doc_blocks: Cache<DocBlock>,
+    constructor_doc_blocks: Cache<Option<ConstructorDocNode>>,
     mutator_prefixes: Vec<String>,
     accessor_prefixes: Vec<String>,
     array_mutator_prefixes: Vec<String>,
@@ -255,6 +271,34 @@ fn filter_doc_block_params<'a>(
         })
 }
 
+/// `$docNode->getReturnTagValues()` is not empty.
+fn has_return_tag(doc_node: &PhpDocNode) -> bool {
+    doc_node
+        .get_tags_by_name("@return")
+        .iter()
+        .any(|tag| matches!(tag.value, PhpDocTagValueNode::Return(_)))
+}
+
+/// `$docNode->getParamTagValues()` is not empty.
+fn has_param_tag(doc_node: &PhpDocNode) -> bool {
+    doc_node
+        .get_tags_by_name("@param")
+        .iter()
+        .any(|tag| matches!(tag.value, PhpDocTagValueNode::Param(_)))
+}
+
+impl From<InheritedDocBlock> for DocBlock {
+    fn from(inherited: InheritedDocBlock) -> Self {
+        Self {
+            doc_node: Some(inherited.doc_node),
+            source: Some(inherited.source),
+            prefix: None,
+            declaring_class: Some(inherited.declaring_class),
+            self_class: Some(inherited.self_class),
+        }
+    }
+}
+
 /// `getDeclaringTrait($method)?->name ?? $method->class`: where the method
 /// is written.
 pub(super) fn declaring_trait_or_class(method: &MethodInfo) -> String {
@@ -358,6 +402,7 @@ impl PhpStanExtractor {
             type_context_factory,
             string_type_resolver,
             doc_blocks: Cache::default(),
+            constructor_doc_blocks: Cache::default(),
             mutator_prefixes: strings(mutator_prefixes, &DEFAULT_MUTATOR_PREFIXES),
             accessor_prefixes: strings(accessor_prefixes, &DEFAULT_ACCESSOR_PREFIXES),
             array_mutator_prefixes: strings(
@@ -446,18 +491,9 @@ impl PhpStanExtractor {
             .map(|doc| self.php_doc_node(&doc))
             .transpose()?;
 
-        let is_promoted = reflector
-            .source
-            .promoted_properties
-            .iter()
-            .any(|p| p == property);
-        let constructor_php_doc_node = if is_promoted {
-            reflector
-                .info
-                .get_method("__construct")
-                .and_then(|constructor| method_doc_comment(&reflector.info.name, constructor))
-                .map(|doc| self.php_doc_node(&doc))
-                .transpose()?
+        let constructor_php_doc_node = if is_promoted(reflection_property) {
+            self.constructor_doc_block(&reflection_property.class)?
+                .map(|(doc_node, ..)| doc_node)
         } else {
             None
         };
@@ -530,12 +566,39 @@ impl PhpStanExtractor {
         let Some((prefix, method)) = found else {
             return Ok(None);
         };
-        let Some(raw_doc_node) = method_doc_comment(class, method) else {
+        let php_doc_node = method_doc_comment(class, method)
+            .map(|raw_doc_node| self.php_doc_node(&raw_doc_node))
+            .transpose()?;
+
+        let has_type = php_doc_node.as_ref().is_some_and(|node| {
+            if source == Source::Accessor {
+                has_return_tag(node)
+            } else {
+                has_param_tag(node)
+            }
+        });
+        if !has_type {
+            let member = if source == Source::Accessor {
+                Member::Method(method.clone())
+            } else {
+                Member::parameter(method.clone(), 0)
+            };
+            if let Some(inherited) = self.inherited_doc_block(&member)? {
+                return Ok(Some(MethodDocBlock {
+                    doc_node: inherited.doc_node,
+                    prefix: prefix.clone(),
+                    declaring_class: inherited.declaring_class,
+                    self_class: inherited.self_class,
+                }));
+            }
+        }
+
+        let Some(doc_node) = php_doc_node else {
             return Ok(None);
         };
 
         Ok(Some(MethodDocBlock {
-            doc_node: self.php_doc_node(&raw_doc_node)?,
+            doc_node,
             prefix: prefix.clone(),
             declaring_class: declaring_trait_or_class(method),
             self_class: method.class.clone(),
@@ -560,13 +623,30 @@ impl PhpStanExtractor {
                 Some(constructor_doc_node) if !has_var => Some(constructor_doc_node),
                 _ => found.doc_node,
             };
-            DocBlock {
-                doc_node,
-                source: Some(found.source),
-                prefix: None,
-                declaring_class: Some(found.declaring_class),
-                self_class: Some(found.self_class),
+            let has_type = doc_node.as_ref().is_some_and(|node| {
+                if found.source == Source::Property {
+                    !node.get_var_tag_values("@var").is_empty()
+                } else {
+                    filter_doc_block_params(node, property).is_some()
+                }
+            });
+            let inherited = if has_type {
+                None
+            } else {
+                self.inherited_doc_block_from_property(class, property)?
+            };
+            match inherited {
+                Some(inherited) => inherited.into(),
+                None => DocBlock {
+                    doc_node,
+                    source: Some(found.source),
+                    prefix: None,
+                    declaring_class: Some(found.declaring_class),
+                    self_class: Some(found.self_class),
+                },
             }
+        } else if let Some(inherited) = self.inherited_doc_block_from_property(class, property)? {
+            inherited.into()
         } else if let Some(found) =
             self.doc_block_from_method(class, &uc_first_property, Source::Accessor)?
         {
@@ -601,39 +681,124 @@ impl PhpStanExtractor {
         class: &str,
         property: &str,
     ) -> Result<Option<ConstructorDocBlock>, Exception> {
-        let Some(entry) = class_table::get(class) else {
-            return Ok(None);
-        };
-        let Some(constructor) = entry.info.constructor() else {
-            return Ok(None);
-        };
-        let Some(raw_doc_node) = method_doc_comment(class, constructor) else {
-            return Ok(None);
-        };
-        let php_doc_node = self.php_doc_node(&raw_doc_node)?;
-
-        Ok(
-            filter_doc_block_params(&php_doc_node, property).map(|tag| ConstructorDocBlock {
+        if let Some((php_doc_node, declaring_class, self_class)) =
+            self.constructor_doc_block(class)?
+            && let Some(tag) = filter_doc_block_params(&php_doc_node, property)
+        {
+            return Ok(Some(ConstructorDocBlock {
                 tag: tag.clone(),
-                declaring_class: declaring_trait_or_class(constructor),
-                self_class: constructor.class.clone(),
+                declaring_class,
+                self_class,
+            }));
+        }
+
+        let Some(parameter) = constructor_parameter_of(class, property) else {
+            return Ok(None);
+        };
+        let Some(inherited) = self.inherited_doc_block(&parameter)? else {
+            return Ok(None);
+        };
+        Ok(
+            filter_doc_block_params(&inherited.doc_node, property).map(|tag| ConstructorDocBlock {
+                tag: tag.clone(),
+                declaring_class: inherited.declaring_class.clone(),
+                self_class: inherited.self_class.clone(),
             }),
         )
     }
 
+    /// `getConstructorDocBlock()`, cached per class.
+    fn constructor_doc_block(&self, class: &str) -> Result<Option<ConstructorDocNode>, Exception> {
+        if let Some(cached) = self.constructor_doc_blocks.get(class) {
+            return Ok(cached);
+        }
+
+        let Some(entry) = class_table::get(class) else {
+            return Ok(None);
+        };
+        let data = match entry.info.constructor() {
+            Some(constructor) => method_doc_comment(class, constructor)
+                .map(|raw_doc_node| self.php_doc_node(&raw_doc_node))
+                .transpose()?
+                .map(|doc_node| {
+                    (
+                        doc_node,
+                        declaring_trait_or_class(constructor),
+                        constructor.class.clone(),
+                    )
+                }),
+            None => None,
+        };
+
+        self.constructor_doc_blocks
+            .insert(class.to_owned(), data.clone());
+        Ok(data)
+    }
+
+    /// `getInheritedDocBlockFromProperty()`.
+    fn inherited_doc_block_from_property(
+        &self,
+        class: &str,
+        property: &str,
+    ) -> Result<Option<InheritedDocBlock>, Exception> {
+        let Some(reflection_property) =
+            class_table::get(class).and_then(|entry| entry.info.get_property(property).cloned())
+        else {
+            return Ok(None);
+        };
+        if !self.can_access(reflection_property.visibility) {
+            return Ok(None);
+        }
+        self.inherited_doc_block(&Member::Property(reflection_property))
+    }
+
+    /// `getInheritedDocBlock()`: the doc block that a member without a type
+    /// tag of its own inherits, with the tag to read, the class where the
+    /// doc block is written and the class that `self` refers to in it.
+    fn inherited_doc_block(&self, member: &Member) -> Result<Option<InheritedDocBlock>, Exception> {
+        for overridden in overridden_members(member, None) {
+            let Some(raw_doc_node) = overridden.member.doc_comment() else {
+                continue;
+            };
+            let doc_node = self.php_doc_node(&raw_doc_node)?;
+
+            let (has_type, source) = match &overridden.member {
+                Member::Method(_) => (has_return_tag(&doc_node), Source::Accessor),
+                Member::Parameter { .. } => (
+                    overridden
+                        .member
+                        .as_parameter()
+                        .is_some_and(|p| filter_doc_block_params(&doc_node, &p.name).is_some()),
+                    Source::Mutator,
+                ),
+                Member::Property(_) => (
+                    !doc_node.get_var_tag_values("@var").is_empty(),
+                    Source::Property,
+                ),
+            };
+
+            if has_type {
+                return Ok(has_same_native_type(
+                    member,
+                    &overridden.member,
+                    &overridden.self_class,
+                )
+                .then_some(InheritedDocBlock {
+                    doc_node,
+                    source,
+                    declaring_class: overridden.doc_class,
+                    self_class: overridden.self_class,
+                }));
+            }
+        }
+
+        Ok(None)
+    }
+
     /// `isPromotedProperty()`.
     fn is_promoted_property(class: &str, property: &str) -> bool {
-        class_table::get(class).is_some_and(|entry| {
-            entry.info.get_property(property).is_some_and(|p| {
-                class_table::get(&p.class).is_some_and(|declaring| {
-                    declaring
-                        .source
-                        .promoted_properties
-                        .iter()
-                        .any(|name| name == property)
-                })
-            })
-        })
+        class_table::get(class)
+            .is_some_and(|entry| entry.info.get_property(property).is_some_and(is_promoted))
     }
 
     /// The doc nodes `getShortDescription()` and `getLongDescription()`

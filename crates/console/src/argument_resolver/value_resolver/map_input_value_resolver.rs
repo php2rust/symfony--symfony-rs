@@ -19,10 +19,11 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use super::value_resolver_interface::ValueResolverInterface;
+use crate::attribute::argument::backed_enum_class;
 use crate::attribute::map_input::{InputClass, MapInput, Spec};
 use crate::attribute::reflection::reflection_member::ReflectionMember;
 use crate::exception::{ConsoleError, Result};
-use crate::input::file::input_file::INPUT_FILE_CLASS;
+use crate::input::file::input_file_type::{is_input_file, is_input_file_collection};
 use crate::input::input::Input;
 
 /// `InputValidationFailedException::class`.
@@ -74,13 +75,6 @@ fn is_date_time(type_name: &str) -> bool {
     ["DateTimeInterface", "DateTime", "DateTimeImmutable"]
         .iter()
         .any(|class| class.eq_ignore_ascii_case(type_name.trim_start_matches('\\')))
-}
-
-/// `InputFile::class === $typeName`.
-fn is_input_file(type_name: &str) -> bool {
-    type_name
-        .trim_start_matches('\\')
-        .eq_ignore_ascii_case(INPUT_FILE_CLASS)
 }
 
 impl MapInputValueResolver {
@@ -186,11 +180,13 @@ impl MapInputValueResolver {
             return Ok(value);
         }
 
+        let is_file = is_input_file(&member) || is_input_file_collection(&member);
+        let is_enum = || backed_enum_class(type_name, &member).is_some();
         let resolver = if let Some(input_file_resolver) = &self.input_file_resolver
-            && is_input_file(type_name)
+            && is_file
         {
             input_file_resolver
-        } else if crate::php::is_backed_enum(type_name) {
+        } else if is_enum() {
             &self.backed_enum_resolver
         } else if is_date_time(type_name) {
             &self.date_time_resolver

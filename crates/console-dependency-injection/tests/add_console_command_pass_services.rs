@@ -21,16 +21,23 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value, php_array};
-use symfony_console::application::SharedCommand;
+use symfony_console::application::{Application, SharedCommand};
 use symfony_console::attribute::argument::Argument;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::reflection::reflection_member::Parameter;
 use symfony_console::command::command::{
     Code, Command, CommandHandler, SUCCESS, register_code_resolver,
 };
-use symfony_console::command::invokable_command::{Function, OUTPUT_INTERFACE};
+use symfony_console::command::invokable_command::{Arg, Function, OUTPUT_INTERFACE};
+use symfony_console::command_chain::CommandChain;
 use symfony_console::command_loader::command_loader_interface::CommandLoaderInterface;
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::{CompletionSuggestions, Suggestion};
 use symfony_console::exception::ConsoleError;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::Input;
+use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
+use symfony_console::output::output::BufferedOutput;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_console_dependency_injection::AddConsoleCommandPass;
 use symfony_console_dependency_injection::command_loader::command_loader_of;
@@ -269,12 +276,33 @@ fn invokable_classes(r: &mut ClassRegistry) {
     ));
 }
 
+/// `new InputOption('context', 'c', InputOption::VALUE_REQUIRED, ...)`.
+fn context_option(description: &str, default: Value, suggested: Vec<Value>) -> InputOption {
+    InputOption::new(
+        "context",
+        Shortcut::One("c"),
+        Some(VALUE_REQUIRED),
+        description,
+        default,
+        SuggestedValues::list(suggested),
+    )
+    .unwrap()
+}
+
 /// The fixture classes of method commands.
 fn method_command_classes(r: &mut ClassRegistry) {
     r.add_class(service_class(
         with_attribute(
             ClassMetadata::class(&ns("GroupedCommands")),
-            php_array!["name" => "group", "description" => "A group without code of its own"],
+            php_array![
+                "name" => "group",
+                "description" => "A group without code of its own",
+                "options" => Value::Array(PhpArray::list([Value::new_object(context_option(
+                    "The context",
+                    Value::from("default"),
+                    vec![Value::from("a"), Value::new_object(Suggestion::new("b", "B"))],
+                ))])),
+            ],
         )
         .with_method(method(
             "one",
@@ -286,6 +314,28 @@ fn method_command_classes(r: &mut ClassRegistry) {
         ))
         .with_method(method("three", None)),
         &[],
+    ));
+    r.add_class(service_class(
+        with_attribute(
+            ClassMetadata::class(&ns("DockerCommands")),
+            php_array![
+                "name" => "docker",
+                "description" => "Manage containers",
+                "options" => Value::Array(PhpArray::list([Value::new_object(context_option(
+                    "",
+                    Value::Null,
+                    Vec::new(),
+                ))])),
+            ],
+        )
+        .with_method(method("up", Some(php_array!["name" => "compose:up"]))),
+        &[],
+    ));
+    r.add_class(command_class(
+        &ns("ExplicitGroupCommand"),
+        php_array!["name" => "group", "description" => "An explicit command"],
+        || AsCommand::with("group", Some("An explicit command"), &[], false, None, &[]),
+        || {},
     ));
     r.add_class(service_class(
         with_attribute(
@@ -342,8 +392,16 @@ fn fixture_code(callable: &Value) -> Option<Code> {
     };
     // The invokable fixtures return void; the method commands an int.
     let writes = short == "MethodBasedTestCommand";
-    let returns_int = writes || short == "GroupedCommands" || short == "HiddenGroupCommands";
+    let returns_int = writes || short.ends_with("Commands");
     let mut function = Function::method(&class, &method_name, parameters, move |invocation| {
+        if let Some(Arg::CommandChain(chain)) = invocation.arguments.first() {
+            let context = chain
+                .get_input("docker")
+                .expect("the input of docker")
+                .get_option("context")?;
+            let context = context.to_php_string().expect("a string");
+            invocation.output.write(&context.to_string_lossy())?;
+        }
         if writes {
             invocation.output.write(&written)?;
         }
@@ -427,6 +485,21 @@ fn reflection(short: &str, method_name: &str) -> Option<Reflection> {
                 )),
                 _ => None,
             },
+        ),
+        ("DockerCommands", "up") => (
+            vec![
+                Parameter::new("chain").typed(CommandChain::CLASS),
+                Parameter::new("output").typed(OUTPUT_INTERFACE),
+            ],
+            Some(AsCommand::with(
+                "docker",
+                Some("Manage containers"),
+                &[],
+                false,
+                None,
+                &[],
+            )),
+            Some(AsCommand::new("compose:up")),
         ),
         ("HiddenGroupCommands", "one" | "two") => (
             Vec::new(),
@@ -786,13 +859,14 @@ fn testProcessPrefixesMethodCommandsWithTheClassLevelName() -> R {
             "group:1".to_owned(),
             "group:sub:two".to_owned(),
             "group:tagged".to_owned(),
-            "group:t".to_owned()
+            "group:t".to_owned(),
+            "group".to_owned()
         ],
         loader.get_names()?
     );
     assert!(
-        !container.lock().unwrap().has(&format!("{class}.command")),
-        "A class-level attribute without __invoke() only names the prefix."
+        container.lock().unwrap().has(&format!("{class}.command")),
+        "A class-level attribute without __invoke() registers the group command."
     );
     assert!(loader.get("group:one")?.is_hidden());
     assert_eq!(
@@ -800,6 +874,86 @@ fn testProcessPrefixesMethodCommandsWithTheClassLevelName() -> R {
         loader.get("group:one")?.aliases()
     );
     assert_eq!("Sub two", loader.get("group:sub:two")?.description());
+
+    // PhpDumper's part of the test has no counterpart: the pass gives the
+    // container scalars and definitions, never the InputOption
+    let group = loader.get("group")?;
+    assert_eq!("A group without code of its own", group.description());
+    let definition = group.lock().get_definition().clone();
+    let option = definition.get_option("context")?;
+    assert_eq!(Some("c"), option.get_shortcut());
+    assert!(option.is_value_required());
+    assert_eq!(&Value::from("default"), option.get_default());
+    let mut suggestions = CompletionSuggestions::default();
+    option.complete(&CompletionInput::from_tokens(vec![], 0), &mut suggestions)?;
+    let suggestions = suggestions.get_value_suggestions();
+    let values: Vec<&str> = suggestions.iter().map(Suggestion::get_value).collect();
+    assert_eq!(vec!["a", "b"], values);
+    assert_eq!("B", suggestions[1].get_description());
+    Ok(())
+}
+
+#[test]
+fn testProcessedGroupRunsAsACommandTree() -> R {
+    let mut container = container();
+
+    let class = ns("DockerCommands");
+    container
+        .set_definition(
+            &class,
+            method_commands(&class, &[php_array!["method" => "up"]]),
+        )
+        .unwrap();
+
+    AddConsoleCommandPass::new()
+        .process(&mut container)
+        .unwrap();
+    let container = compiled(container);
+
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.set_command_loader(loader(&container));
+
+    let mut output = BufferedOutput::new(None, false, None);
+    let mut input = Input::argv(&["cli.php", "docker", "-c", "prod", "compose", "up"], None)?;
+    assert_eq!(0, application.run(&mut input, &mut output)?);
+    assert_eq!("prod", output.fetch());
+
+    let mut input = Input::argv(&["cli.php", "docker"], None)?;
+    assert_eq!(1, application.run(&mut input, &mut output)?);
+    let display = output.fetch();
+    assert!(display.contains("docker:compose:up"), "{display}");
+    Ok(())
+}
+
+/// `groupRegistrationOrderProvider`: the group first, then the explicit
+/// command first.
+#[test]
+fn testACommandRegisteredUnderTheGroupNameKeepsIt() -> R {
+    for group_first in [true, false] {
+        let mut container = container();
+
+        let group = method_commands(&ns("GroupedCommands"), &[php_array!["method" => "one"]]);
+        let explicit = method_commands(&ns("ExplicitGroupCommand"), &[]);
+
+        let mut services = [("group_service", group), ("explicit_service", explicit)];
+        if !group_first {
+            services.reverse();
+        }
+        for (id, definition) in services {
+            container.set_definition(id, definition).unwrap();
+        }
+
+        AddConsoleCommandPass::new()
+            .process(&mut container)
+            .unwrap();
+        let container = compiled(container);
+
+        let loader = loader(&container);
+
+        assert_eq!("An explicit command", loader.get("group")?.description());
+        assert!(loader.has("group:one")?);
+    }
     Ok(())
 }
 
@@ -822,9 +976,14 @@ fn testProcessHidesTheMethodCommandsOfAHiddenClassLevelName() -> R {
     let loader = loader(&container);
 
     assert_eq!(
-        vec!["hidden-group:one".to_owned(), "hidden-group:two".to_owned()],
+        vec![
+            "hidden-group:one".to_owned(),
+            "hidden-group:two".to_owned(),
+            "hidden-group".to_owned()
+        ],
         loader.get_names()?
     );
+    assert!(loader.get("hidden-group")?.is_hidden());
     assert!(loader.get("hidden-group:one")?.is_hidden());
     assert!(loader.get("hidden-group:two")?.is_hidden());
     Ok(())
