@@ -35,12 +35,16 @@ pub const URL_PATTERN_ENTRYPOINT: &str =
 
 pub const IMPORT_REGEX: &str = r#"#(?:import\s*(?:[\w$]+,)?(?:(?:\{[^}]*\}|[\w$]+|\*\s*as\s+[\w$]+)\s*\bfrom\s*)?|export\s*(?:\{[^}]*\}|\*)\s*from\s*|await\simport\()("/npm/((?:@[^/]+/)?[^@]+?)(?:@([^/]+))?((?:/[^/]+)*?)/\+esm")(?:\)*)#"#;
 
+const RELATIVE_IMPORT_REGEX: &str = r#"#(?:import\s*(?:[\w$]+,)?(?:(?:\{[^}]*\}|[\w$]+|\*\s*as\s+[\w$]+)\s*\bfrom\s*)?|export\s*(?:\{[^}]*\}|\*)\s*from\s*|await\simport\()(['"](\.{1,2}/[^'"]+)['"])(?:\)*)#"#;
+
 /// The files requested so far, with their package.
 type RequestedFiles = HashSet<(Vec<u8>, Vec<u8>)>;
 
 const ES_MODULE_SHIMS: &[u8] = b"es-module-shims";
 
 static IMPORT_PATTERN: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(IMPORT_REGEX.as_bytes()));
+static RELATIVE_IMPORT_PATTERN: LazyLock<Result<Pcre>> =
+    LazyLock::new(|| compile(RELATIVE_IMPORT_REGEX.as_bytes()));
 static CSS_URL_PATTERN: LazyLock<Result<Pcre>> =
     LazyLock::new(|| compile(ASSET_URL_PATTERN.as_bytes()));
 static JS_SOURCE_MAP: LazyLock<Result<Pcre>> =
@@ -158,31 +162,41 @@ impl JsDelivrEsmResolver {
     }
 
     /// `makeImportsBare($content, $dependencies, $extraFiles, $type,
-    /// $sourceFilePath)`.
+    /// $sourceFilePath, $useEsm)`: in a raw file (`use_esm` false) the
+    /// relative imports are extra files.
     fn make_imports_bare(
         content: &[u8],
         dependencies: &mut Vec<Vec<u8>>,
         extra_files: &mut Vec<Vec<u8>>,
         r#type: ImportMapType,
         source_file_path: &[u8],
+        use_esm: bool,
     ) -> Result<Vec<u8>> {
         if r#type == ImportMapType::Js {
-            let replaced = preg_replace_callback(
-                pattern(&IMPORT_PATTERN)?,
-                content,
-                |subject: &[u8], groups: &Groups| {
-                    let part = |n: usize| group(subject, groups, n).unwrap_or_default();
-                    // add the path if any
-                    let package_name = [part(2), part(4)].concat();
-                    check_package_path(&package_name)?;
-                    dependencies.push(package_name.clone());
+            let replaced = if use_esm {
+                preg_replace_callback(
+                    pattern(&IMPORT_PATTERN)?,
+                    content,
+                    |subject: &[u8], groups: &Groups| {
+                        let part = |n: usize| group(subject, groups, n).unwrap_or_default();
+                        // add the path if any
+                        let package_name = [part(2), part(4)].concat();
+                        check_package_path(&package_name)?;
+                        dependencies.push(package_name.clone());
 
-                    // replace the "/npm/package@version/+esm" with "package@version"
-                    let quoted = [b"\"".as_slice(), &package_name, b"\""].concat();
-                    Ok(str_replace(part(1), &quoted, part(0)))
-                },
-            )
-            .map_err(|e| Error::new(Class::PhpRuntime, e.0))??;
+                        // replace the "/npm/package@version/+esm" with "package@version"
+                        let quoted = [b"\"".as_slice(), &package_name, b"\""].concat();
+                        Ok(str_replace(part(1), &quoted, part(0)))
+                    },
+                )
+                .map_err(|e| Error::new(Class::PhpRuntime, e.0))??
+            } else {
+                for groups in preg_match_all(pattern(&RELATIVE_IMPORT_PATTERN)?, content)? {
+                    let path = group(content, &groups, 2).unwrap_or_default();
+                    extra_files.push(resolve_relative_package_path(source_file_path, path)?);
+                }
+                content.to_vec()
+            };
 
             // source maps are not also downloaded - so remove the sourceMappingURL
             // remove the final one only (in case sourceMappingURL is used in the code)
@@ -222,16 +236,18 @@ impl JsDelivrEsmResolver {
             .map_err(|e| Error::new(Class::PhpRuntime, e.0))
     }
 
-    /// `resolveUrlPattern($packageName, $path, $type)`.
+    /// `resolveUrlPattern($packageName, $path, $type, $useEsm)`.
     fn resolve_url_pattern(
         package_name: &[u8],
         path: &[u8],
         r#type: Option<ImportMapType>,
+        use_esm: bool,
     ) -> &'static str {
         // The URL for the es-module-shims polyfill package uses the CSS pattern to
         // prevent a syntax error in the browser console, so check the package name
         // as part of the condition.
-        if package_name == ES_MODULE_SHIMS
+        if !use_esm
+            || package_name == ES_MODULE_SHIMS
             || path.ends_with(b".css")
             || r#type == Some(ImportMapType::Css)
         {
@@ -262,6 +278,18 @@ impl JsDelivrEsmResolver {
             let (package_name, file_path) =
                 ImportMapEntry::split_package_name_and_file_path(package_specifier);
 
+            if !options.use_esm && file_path.is_empty() {
+                // relative imports inside the raw file are resolved against its directory, which is unknown
+                // as long as jsDelivr is the one picking the file from the package "main" entry
+                let name = s(&package_name);
+                return Err(Error::new(
+                    Class::Runtime,
+                    format!(
+                        "The package \"{name}\" must be required with the path to the file to download, e.g. \"{name}/dist/index.js\", when the jsDelivr ESM build is not used."
+                    ),
+                ));
+            }
+
             let mut version_url = url(URL_PATTERN_VERSION, &[&package_name]);
             if let Some(constraint) = &options.version_constraint {
                 version_url.extend_from_slice(b"?specifier=");
@@ -282,6 +310,7 @@ impl JsDelivrEsmResolver {
     /// One pass of `resolvePackages()`: requests, then reads, the
     /// packages to require; the packages their contents and CSS
     /// entrypoints add.
+    #[expect(clippy::too_many_lines, reason = "upstream's loop body")]
     fn resolve_pass(
         &self,
         packages_to_require: &[PackageRequireOptions],
@@ -317,8 +346,12 @@ impl JsDelivrEsmResolver {
                 Some(version) => text(version),
             };
 
-            let pattern =
-                Self::resolve_url_pattern(&required.package_name, &required.file_path, None);
+            let pattern = Self::resolve_url_pattern(
+                &required.package_name,
+                &required.file_path,
+                None,
+                required.options.use_esm,
+            );
             required.response = self.get(&url(
                 pattern,
                 &[&required.package_name, &version, &required.file_path],
@@ -475,7 +508,8 @@ impl JsDelivrEsmResolver {
     }
 
     /// One pass of the extra files of `downloadPackages()`: their
-    /// contents into `contents`; the files the CSS ones refer to.
+    /// contents into `contents`; the files the CSS and JavaScript ones
+    /// refer to.
     fn download_extra_files(
         &self,
         package_file_responses: Vec<(Vec<u8>, Vec<ExtraFileRequest>)>,
@@ -494,13 +528,24 @@ impl JsDelivrEsmResolver {
                 let mut extra_files = Vec::new();
 
                 let mut content = request.response.get_content(true)?.as_bytes().to_vec();
-                if request.extra_file.ends_with(b".css") {
+                // only rewrite what can carry imports: an extra file can also be a font, an image or a source map
+                let r#type = if request.extra_file.ends_with(b".css") {
+                    Some(ImportMapType::Css)
+                } else if request.extra_file.ends_with(b".js")
+                    || request.extra_file.ends_with(b".mjs")
+                {
+                    Some(ImportMapType::Js)
+                } else {
+                    None
+                };
+                if let Some(r#type) = r#type {
                     content = Self::make_imports_bare(
                         &content,
                         &mut Vec::new(),
                         &mut extra_files,
-                        ImportMapType::Css,
+                        r#type,
                         &request.extra_file,
+                        false,
                     )?;
                 }
                 if let Some((_, downloaded)) =
@@ -540,7 +585,19 @@ impl JsDelivrEsmResolver {
     }
 }
 
-/// `trim($specifier, '/')`.
+/// `resolveRelativePackagePath($sourceFilePath, $path)`: without the
+/// query and the fragment.
+fn resolve_relative_package_path(source_file_path: &[u8], path: &[u8]) -> Result<Vec<u8>> {
+    let end = path
+        .iter()
+        .position(|c| matches!(c, b'?' | b'#'))
+        .unwrap_or(path.len());
+    let source_file_path = [b"/".as_slice(), source_file_path].concat();
+    let directory = php_value::path::dirname(&source_file_path);
+    // Path::join() gives a canonical path
+    Ok(Path::join(&[&directory, &path[..end]])?)
+}
+
 /// `checkPackagePath($packageName)`:
 /// `{(?:^|/)\.\.?(?:/|$)}` is no package.
 fn check_package_path(package_name: &[u8]) -> Result<()> {
@@ -559,6 +616,7 @@ fn check_package_path(package_name: &[u8]) -> Result<()> {
     Ok(())
 }
 
+/// `trim($specifier, '/')`.
 fn trim_slashes(mut text: &[u8]) -> &[u8] {
     while let Some(rest) = text.strip_prefix(b"/") {
         text = rest;
@@ -629,6 +687,7 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
                 &entry.get_package_name(),
                 &entry.get_package_path_string(),
                 Some(entry.r#type),
+                entry.use_esm,
             );
             let url = url(
                 pattern,
@@ -669,6 +728,7 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
                 &mut extra_files,
                 entry.r#type,
                 &entry.get_package_path_string(),
+                entry.use_esm,
             )?;
             contents.push((
                 package.clone(),
@@ -706,7 +766,7 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
         })?;
 
         let mut extra_file_errors = Vec::new();
-        // `goto download_extra_files` while CSS files refer to more files
+        // `goto download_extra_files` while the files refer to more files
         while !extra_file_responses.is_empty() {
             extra_file_responses = self.download_extra_files(
                 extra_file_responses,

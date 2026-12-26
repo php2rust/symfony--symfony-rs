@@ -45,7 +45,8 @@ fn testItWorks() {
         Some(ed),
         Workflow::UNNAMED,
         None,
-    );
+    )
+    .unwrap();
     workflow
         .apply(&object.object(), "t1", PhpArray::new())
         .unwrap();

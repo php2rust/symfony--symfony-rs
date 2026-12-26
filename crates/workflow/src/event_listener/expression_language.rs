@@ -125,7 +125,7 @@ impl ExpressionFunctionProvider for Functions {
                 "is_valid",
                 |arguments| {
                     Ok(PhpString::from(format!(
-                        "0 === count($validator->validate({}, null, {}))",
+                        "(0 === count($validator->validate({}, null, {})))",
                         compiled(arguments, 0),
                         compiled(arguments, 1)
                     )))

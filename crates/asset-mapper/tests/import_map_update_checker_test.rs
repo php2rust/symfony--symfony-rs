@@ -4,15 +4,19 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/ImportMap/ImportMapUpdateCheckerTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
+use rstest::rstest;
 use symfony_asset_mapper::import_map::{
     ImportMapEntries, ImportMapEntry, ImportMapType, ImportMapUpdateChecker, PackageUpdateInfo,
 };
-use symfony_http_client::{JsonMockResponse, MockHttpClient, MockResponse, Returned};
+use symfony_clock::{MockClock, SharedClock};
+use symfony_http_client::{
+    JsonMockResponse, MockHttpClient, MockResponse, ResponseFactory, Returned,
+};
 
-use crate::common::{FnImportMapConfig, TestResult, bytes, provider};
+use crate::common::{FnImportMapConfig, TestResult, bytes, provider, s};
 
 /// `responseFactory()`: the npm registry metadata of some packages, else a
 /// 404.
@@ -58,10 +62,7 @@ fn response_factory(
 type BoxResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 fn update_checker(entries: ImportMapEntries) -> BoxResult<ImportMapUpdateChecker> {
-    let http_client = MockHttpClient::new(
-        symfony_http_client::ResponseFactory::callback(response_factory),
-        None,
-    );
+    let http_client = MockHttpClient::new(ResponseFactory::callback(response_factory), None);
     Ok(ImportMapUpdateChecker::new(
         Arc::new(FnImportMapConfig::default().with_entries(entries)),
         Some(Arc::new(http_client)),
@@ -224,5 +225,180 @@ fn testGetAvailableUpdatesForSinglePackage() -> TestResult {
             assert_eq!(expected, result?, "row {name}");
         }
     }
+    Ok(())
+}
+
+const SEVEN_DAYS_IN_SECONDS: i64 = 604_800;
+const NOW: &str = "2026-01-20T00:00:00Z";
+
+/// `new MockClock(self::NOW)`.
+fn mock_clock() -> BoxResult<SharedClock> {
+    Ok(Arc::new(MockClock::new(NOW, None)?))
+}
+
+/// The updates of bootstrap 5.3.1 for the registry answer `metadata`.
+fn updates_of_bootstrap(
+    metadata: &serde_json::Value,
+    clock: Option<SharedClock>,
+    logger: Option<Arc<dyn psr_log::LoggerInterface>>,
+) -> BoxResult<Vec<(Vec<u8>, PackageUpdateInfo)>> {
+    let entries = ImportMapEntries::new([create_remote_entry(
+        "bootstrap",
+        "5.3.1",
+        ImportMapType::Js,
+        "bootstrap",
+    )]);
+    let response = MockResponse::new(metadata.to_string().into_bytes(), PhpArray::new());
+    let checker = ImportMapUpdateChecker::new(
+        Arc::new(FnImportMapConfig::default().with_entries(entries)),
+        Some(Arc::new(MockHttpClient::new(
+            ResponseFactory::response(response),
+            None,
+        ))),
+    )?
+    .with_minimum_release_age(clock, SEVEN_DAYS_IN_SECONDS, logger);
+    Ok(checker.get_available_updates(&[])?)
+}
+
+/// `['bootstrap' => new PackageUpdateInfo('bootstrap', '5.3.1', $latest,
+/// $updateType, $withheld)]`.
+fn bootstrap_update(
+    latest: &str,
+    update_type: &str,
+    withheld: &str,
+) -> Vec<(Vec<u8>, PackageUpdateInfo)> {
+    vec![(
+        b"bootstrap".to_vec(),
+        info("bootstrap", "5.3.1", latest, update_type)
+            .with_withheld_version(Some(withheld.as_bytes())),
+    )]
+}
+
+#[rstest]
+#[case(true)]
+#[case(false)]
+fn testGetAvailableUpdatesHonorsMinimumReleaseAge(#[case] with_clock: bool) -> TestResult {
+    let clock = mock_clock()?;
+    let _mocked = php_value::clock::mock(clock.now().get_timestamp());
+
+    // Boundary is NOW - 7 days = 2026-01-13: 5.3.3 (1 day old) is too recent, 5.3.2 (10 days old) wins
+    // and 5.3.3 is reported as withheld.
+    let metadata = serde_json::json!({
+        "dist-tags": {"latest": "5.3.3"},
+        "versions": {"5.3.1": [], "5.3.2": [], "5.3.3": []},
+        "time": {
+            "created": "2024-01-01T00:00:00.000Z",
+            "modified": NOW,
+            "5.3.1": "2025-12-21T00:00:00Z",
+            "5.3.2": "2026-01-10T00:00:00Z",
+            "5.3.3": "2026-01-19T00:00:00Z",
+        },
+    });
+
+    assert_eq!(
+        bootstrap_update("5.3.2", "patch", "5.3.3"),
+        updates_of_bootstrap(&metadata, with_clock.then_some(clock), None)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetAvailableUpdatesSkipsPrereleasesAndUnpublishedVersions() -> TestResult {
+    // Newest eligible-by-age entries must all be rejected: 5.4.0 is inside the cooldown,
+    // 5.4.0-rc.1 is a prerelease, 5.3.9-canary.1 is a prerelease that sorts BELOW latest
+    // (which `parseStability()` alone would accept), 6.0.0-canary.1 sorts above the
+    // declared latest, and 9.9.9 is unpublished. Only the stable 5.3.2 survives.
+    let metadata = serde_json::json!({
+        "dist-tags": {"latest": "5.4.0"},
+        "versions": {
+            "5.3.1": [], "5.3.2": [], "5.3.9-canary.1": [], "5.4.0": [], "5.4.0-rc.1": [],
+            "6.0.0-canary.1": [],
+        },
+        "time": {
+            "created": "2024-01-01T00:00:00.000Z",
+            "modified": NOW,
+            "5.3.1": "2025-12-20T00:00:00Z",
+            "5.3.2": "2025-12-25T00:00:00Z",
+            "5.3.9-canary.1": "2026-01-01T00:00:00Z",
+            "5.4.0-rc.1": "2026-01-02T00:00:00Z",
+            "6.0.0-canary.1": "2026-01-03T00:00:00Z",
+            // unpublished: present in time, absent from versions
+            "9.9.9": "2026-01-04T00:00:00Z",
+            // stable but inside the cooldown window
+            "5.4.0": "2026-01-19T00:00:00Z",
+        },
+    });
+
+    assert_eq!(
+        bootstrap_update("5.3.2", "patch", "5.4.0"),
+        updates_of_bootstrap(&metadata, Some(mock_clock()?), None)?
+    );
+    Ok(())
+}
+
+/// `createMock(LoggerInterface::class)`: records the warnings.
+#[derive(Default)]
+struct Warnings(Mutex<Vec<(String, psr_log::Context)>>);
+
+impl psr_log::LoggerInterface for Warnings {
+    fn log(&self, level: psr_log::LogLevel, message: &str, context: psr_log::Context) {
+        assert_eq!(psr_log::LogLevel::Warning, level);
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((message.to_owned(), context));
+    }
+}
+
+#[test]
+fn testGetAvailableUpdatesReportsPackageWithNoEligibleVersionAsUpToDateAndWarns() -> TestResult {
+    // Every published stable version is inside the cooldown window: nothing is eligible.
+    let metadata = serde_json::json!({
+        "dist-tags": {"latest": "5.3.2"},
+        "versions": {"5.3.1": [], "5.3.2": []},
+        "time": {
+            "created": "2024-01-01T00:00:00.000Z",
+            "modified": NOW,
+            "5.3.1": "2026-01-18T00:00:00Z",
+            "5.3.2": "2026-01-19T00:00:00Z",
+        },
+    });
+    let logger = Arc::new(Warnings::default());
+
+    assert_eq!(
+        bootstrap_update("5.3.1", "up-to-date", "5.3.2"),
+        updates_of_bootstrap(
+            &metadata,
+            Some(mock_clock()?),
+            Some(Arc::clone(&logger) as _)
+        )?
+    );
+    let warnings = logger.0.lock().unwrap_or_else(PoisonError::into_inner);
+    assert_eq!(1, warnings.len());
+    let (message, context) = &warnings[0];
+    assert!(message.contains("minimum release age"), "{message}");
+    assert!(context.iter().any(|(key, _)| key == "package"));
+    drop(warnings);
+    Ok(())
+}
+
+#[test]
+fn testGetAvailableUpdatesSkipsPackageWhenLatestTagIsMissing() -> TestResult {
+    // Without a declared `dist-tags.latest` there is no safe upper bound: skip the package.
+    let metadata = serde_json::json!({
+        "versions": {"5.3.1": [], "5.3.2": []},
+        "time": {
+            "created": "2024-01-01T00:00:00.000Z",
+            "modified": NOW,
+            "5.3.1": "2025-12-20T00:00:00Z",
+            "5.3.2": "2025-12-25T00:00:00Z",
+        },
+    });
+
+    let updates = updates_of_bootstrap(&metadata, Some(mock_clock()?), None)?;
+    assert_eq!(
+        Vec::<String>::new(),
+        updates.iter().map(|(name, _)| s(name)).collect::<Vec<_>>()
+    );
     Ok(())
 }

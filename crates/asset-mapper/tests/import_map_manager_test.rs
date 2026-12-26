@@ -16,7 +16,7 @@ use symfony_asset_mapper::import_map::resolver::{
 };
 use symfony_asset_mapper::import_map::{
     ImportMapConfig, ImportMapEntries, ImportMapEntry, ImportMapManager, ImportMapType,
-    PackageDownloader, PackageRequireOptions, ParsedPackageName,
+    PackageDownloader, PackageRequireOptions, PackageUpdateInfo, ParsedPackageName, UpdateChecker,
 };
 use symfony_asset_mapper::{Class, Error, MappedAsset, MappedAssetArgs};
 use symfony_filesystem::Filesystem;
@@ -71,6 +71,7 @@ impl ImportMapConfig for MockConfigReader {
         version: &[u8],
         package_module_specifier: &[u8],
         is_entrypoint: bool,
+        use_esm: bool,
     ) -> ImportMapEntry {
         let path = [
             b"/path/to/vendor/".as_slice(),
@@ -87,6 +88,7 @@ impl ImportMapConfig for MockConfigReader {
             package_module_specifier,
             is_entrypoint,
         )
+        .with_use_esm(use_esm)
     }
 
     fn convert_path_to_filesystem_path(
@@ -843,5 +845,162 @@ fn testUpdateKeepsDownloadedFilesWhenResolvingFails() -> TestResult {
     assert_eq!(0, config_reader.written().len());
     assert!(exists(&root.path("/assets/vendor/lodash.js")));
     assert!(exists(&root.path("/assets/vendor/bootstrap.css")));
+    Ok(())
+}
+
+/// `createMock(ImportMapUpdateChecker::class)`.
+struct MockUpdateChecker {
+    minimum_release_age: i64,
+    update: PackageUpdateInfo,
+    calls: Mutex<usize>,
+}
+
+impl UpdateChecker for MockUpdateChecker {
+    fn get_minimum_release_age(&self) -> i64 {
+        self.minimum_release_age
+    }
+
+    fn get_available_updates(
+        &self,
+        _packages: &[&[u8]],
+    ) -> symfony_asset_mapper::Result<Vec<(Vec<u8>, PackageUpdateInfo)>> {
+        *self.calls.lock().unwrap_or_else(PoisonError::into_inner) += 1;
+        Ok(vec![(b"bootstrap".to_vec(), self.update.clone())])
+    }
+}
+
+const MINIMUM_RELEASE_AGE: i64 = 604_800;
+
+/// `$manager->update()` of bootstrap in the version `current`: the checker
+/// offers `offered`, the resolver gives `resolved`. Answers the version
+/// constraint that the resolver gets.
+fn update_with_checker(
+    minimum_release_age: i64,
+    current: &str,
+    (offered, update_type): (&str, &str),
+    resolved: &str,
+    expected_checks: usize,
+) -> Result<Option<Vec<u8>>, Box<dyn std::error::Error + Send + Sync>> {
+    let config_reader = Arc::new(MockConfigReader {
+        entries: ImportMapEntries::new([create_remote_entry("bootstrap", current, None, false)]),
+        ..MockConfigReader::default()
+    });
+    let package_resolver = Arc::new(MockResolver {
+        resolved: vec![resolved_package("bootstrap", resolved, false)],
+        ..MockResolver::default()
+    });
+    let downloader = Arc::new(MockDownloader::default());
+    let update_checker = Arc::new(MockUpdateChecker {
+        minimum_release_age,
+        update: PackageUpdateInfo::new(
+            "bootstrap",
+            current,
+            Some(offered.as_bytes()),
+            Some(update_type.as_bytes()),
+        ),
+        calls: Mutex::new(0),
+    });
+    let manager = create_import_map_manager(
+        FnAssetMapper::default(),
+        &config_reader,
+        &package_resolver,
+        &downloader,
+    )
+    .with_update_checker(Some(Arc::clone(&update_checker) as _));
+
+    manager.update(&[])?;
+
+    assert_eq!(
+        expected_checks,
+        *update_checker
+            .calls
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    );
+    assert_eq!(1, downloader.calls());
+    assert_eq!(1, config_reader.written().len());
+    let calls = package_resolver.calls();
+    assert_eq!(1, calls.len());
+    assert_eq!(1, calls[0].len());
+    Ok(calls[0][0].version_constraint.clone())
+}
+
+#[test]
+fn testUpdateUsesAvailableUpdateVersion() -> TestResult {
+    let constraint =
+        update_with_checker(MINIMUM_RELEASE_AGE, "5.3.1", ("5.3.2", "patch"), "5.3.2", 1)?;
+    assert_eq!(Some(b"5.3.2".to_vec()), constraint);
+    Ok(())
+}
+
+#[test]
+fn testUpdateKeepsCurrentVersionWhenMinimumReleaseAgeOnlyOffersADowngrade() -> TestResult {
+    // The eligible version is older than the current one: keep the current
+    // version instead of downgrading (or jumping to the latest via null).
+    let constraint = update_with_checker(
+        MINIMUM_RELEASE_AGE,
+        "5.3.8",
+        ("5.3.7", "downgrade"),
+        "5.3.8",
+        1,
+    )?;
+    assert_eq!(Some(b"5.3.8".to_vec()), constraint);
+    Ok(())
+}
+
+#[test]
+fn testUpdateDoesNotConsultCheckerWhenMinimumReleaseAgeDisabled() -> TestResult {
+    // Feature off: fall back to the previous behavior (let the resolver pick the latest).
+    let constraint = update_with_checker(0, "5.3.1", ("5.3.2", "patch"), "5.3.9", 0)?;
+    assert_eq!(None, constraint);
+    Ok(())
+}
+
+#[test]
+fn testUpdatePreservesUseEsm() -> TestResult {
+    let config_reader = Arc::new(MockConfigReader {
+        entries: ImportMapEntries::new([
+            create_remote_entry("esm_lib", "1.0.0", None, false),
+            create_remote_entry("raw_lib", "2.0.0", None, false).with_use_esm(false),
+        ]),
+        ..MockConfigReader::default()
+    });
+    let package_resolver = Arc::new(MockResolver {
+        resolved: vec![
+            resolved_package("esm_lib", "1.0.1", false),
+            ResolvedImportMapPackage::new(
+                PackageRequireOptions::package("raw_lib").with_use_esm(false),
+                "2.1.0",
+                ImportMapType::Js,
+            ),
+        ],
+        ..MockResolver::default()
+    });
+    let manager = create_import_map_manager(
+        FnAssetMapper::default(),
+        &config_reader,
+        &package_resolver,
+        &Arc::default(),
+    );
+
+    manager.update(&[])?;
+
+    let calls = package_resolver.calls();
+    assert_eq!(1, calls.len());
+    let use_esm: Vec<(String, bool)> = calls[0]
+        .iter()
+        .map(|package| (s(&package.import_name), package.use_esm))
+        .collect();
+    assert_eq!(
+        vec![("esm_lib".to_owned(), true), ("raw_lib".to_owned(), false)],
+        use_esm,
+        "useEsm=false lost when rebuilding options for importmap:update"
+    );
+    let entries = written_once(&config_reader);
+    assert!(entries.get(b"esm_lib")?.use_esm);
+    assert!(
+        !entries.get(b"raw_lib")?.use_esm,
+        "useEsm=false lost when re-creating the entry during importmap:update"
+    );
     Ok(())
 }

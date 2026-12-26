@@ -18,6 +18,7 @@ pub mod command;
 mod compiled_asset_mapper_config_reader;
 pub mod compiler;
 pub mod compressor;
+mod console_invocation;
 #[cfg(feature = "console")]
 pub mod event;
 pub mod exception;
@@ -36,6 +37,12 @@ pub use asset_mapper_repository::{AssetMapperRepository, RepositoryOptions};
 pub use compiled_asset_mapper_config_reader::{
     CompiledAssetMapperConfig, CompiledAssetMapperConfigReader,
 };
+/// A PSR-6 cache pool of symfony/cache: the decoded compiled files
+/// (`cache.asset_mapper`), the dev server's map.
+#[cfg(feature = "cache")]
+pub type CachePool =
+    std::sync::Arc<dyn psr_cache::CacheItemPoolInterface<Item = symfony_cache::CacheItem>>;
+
 pub use exception::{Class, Error, Result};
 pub use mapped_asset::{MappedAsset, MappedAssetArgs};
 pub use mapper_aware_asset_package::MapperAwareAssetPackage;

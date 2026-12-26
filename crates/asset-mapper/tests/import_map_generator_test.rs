@@ -11,29 +11,50 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, PhpString, Value};
+use rstest::rstest;
 use symfony_asset_mapper::import_map::{
-    ImportMapEntries, ImportMapEntry, ImportMapGenerator, ImportMapType, JavaScriptImport,
+    ENTRIES_ALL, ENTRIES_REACHABLE, ImportMapEntries, ImportMapEntry, ImportMapGenerator,
+    ImportMapType, JavaScriptImport,
 };
-use symfony_asset_mapper::{CompiledAssetMapperConfig, MappedAsset, MappedAssetArgs};
+use symfony_asset_mapper::{
+    Class, CompiledAssetMapperConfig, CompiledAssetMapperConfigReader, MappedAsset, MappedAssetArgs,
+};
 use symfony_filesystem::Path;
 
-use crate::common::{FnAssetMapper, FnImportMapConfig, TestResult, s};
+use crate::common::{
+    FnAssetMapper, FnImportMapConfig, ScratchDir, TestResult, fixture, s, set_launcher,
+};
 
 /// `createStub(CompiledAssetMapperConfigReader::class)`, or a mock whose
 /// `configExists($filename)` is true and `loadConfig()` answers `data`;
 /// it counts the calls (`expects($this->once())`).
 #[derive(Default)]
 struct CompiledConfig {
-    cached: Option<(Vec<u8>, Value)>,
+    files: Mutex<Vec<(Vec<u8>, Value)>>,
     calls: Mutex<Vec<(&'static str, Vec<u8>)>>,
 }
 
 impl CompiledConfig {
     fn cached(filename: &str, data: Value) -> Self {
-        Self {
-            cached: Some((filename.as_bytes().to_vec(), data)),
-            calls: Mutex::default(),
-        }
+        let config = Self::default();
+        config.set(filename, data);
+        config
+    }
+
+    /// `$compiled[$filename] = $data`.
+    fn set(&self, filename: &str, data: Value) {
+        let mut files = self.files.lock().unwrap_or_else(PoisonError::into_inner);
+        files.retain(|(name, _)| name != filename.as_bytes());
+        files.push((filename.as_bytes().to_vec(), data));
+    }
+
+    fn file(&self, filename: &[u8]) -> Option<Value> {
+        self.files
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .find(|(name, _)| name == filename)
+            .map(|(_, data)| data.clone())
     }
 
     fn calls(&self) -> Vec<(&'static str, Vec<u8>)> {
@@ -54,17 +75,12 @@ impl CompiledConfig {
 impl CompiledAssetMapperConfig for CompiledConfig {
     fn config_exists(&self, filename: &[u8]) -> bool {
         self.record("configExists", filename);
-        self.cached
-            .as_ref()
-            .is_some_and(|(cached, _)| cached == filename)
+        self.file(filename).is_some()
     }
 
     fn load_config(&self, filename: &[u8]) -> symfony_asset_mapper::Result<Value> {
         self.record("loadConfig", filename);
-        Ok(self
-            .cached
-            .as_ref()
-            .map_or_else(Value::default, |(_, data)| data.clone()))
+        Ok(self.file(filename).unwrap_or_default())
     }
 
     fn save_config(
@@ -87,6 +103,7 @@ struct Asset {
     public_path_without_digest: Option<&'static str>,
     public_path: Option<&'static str>,
     java_script_imports: Vec<JavaScriptImport>,
+    content: Option<&'static str>,
 }
 
 fn asset(logical_path: &str, args: Asset) -> Arc<MappedAsset> {
@@ -99,6 +116,7 @@ fn asset(logical_path: &str, args: Asset) -> Arc<MappedAsset> {
                 .map(|p| p.as_bytes().to_vec()),
             public_path: args.public_path.map(|p| p.as_bytes().to_vec()),
             java_script_imports: args.java_script_imports,
+            content: args.content.map(|c| c.as_bytes().to_vec()),
             ..MappedAssetArgs::default()
         },
     ))
@@ -209,7 +227,7 @@ fn mock_import_map(entries: Vec<ImportMapEntry>, fake_root: bool) -> FnImportMap
 /// `createImportMapGenerator()`.
 fn generator(
     asset_mapper: FnAssetMapper,
-    compiled: Arc<CompiledConfig>,
+    compiled: Arc<dyn CompiledAssetMapperConfig>,
     config: FnImportMapConfig,
 ) -> ImportMapGenerator {
     ImportMapGenerator::new(Arc::new(asset_mapper), compiled, Arc::new(config))
@@ -283,7 +301,11 @@ fn testGetEntrypointNames() -> TestResult {
         ],
         false,
     );
-    let manager = generator(FnAssetMapper::default(), Arc::default(), config);
+    let manager = generator(
+        FnAssetMapper::default(),
+        Arc::<CompiledConfig>::default(),
+        config,
+    );
 
     assert_eq!(
         manager.get_entrypoint_names()?,
@@ -440,9 +462,9 @@ fn testGetImportMapData() -> TestResult {
         ],
         &Resolved::default(),
     );
-    let manager = generator(asset_mapper, Arc::default(), config);
+    let manager = generator(asset_mapper, Arc::<CompiledConfig>::default(), config);
 
-    let actual_import_map_data = manager.get_import_map_data(&[b"entry2", b"entry1"])?;
+    let actual_import_map_data = manager.get_import_map_data(&[b"entry2", b"entry1"], None)?;
 
     let expected = map(vec![
         // Rendered entry points are preloaded
@@ -533,6 +555,7 @@ fn eager_imports_simple_asset() -> Arc<MappedAsset> {
             public_path_without_digest: Some("/assets/imports_simple.js"),
             public_path: Some("/assets/imports_simple-d1g3st.js"),
             java_script_imports: vec![import("/assets/simple.js", &simple, false, true)],
+            ..Asset::default()
         },
     )
 }
@@ -776,7 +799,7 @@ fn testGetRawImportMapData() -> TestResult {
     for (name, case) in cases {
         let manager = generator(
             mock_asset_mapper(case.assets, &Resolved::default()),
-            Arc::default(),
+            Arc::<CompiledConfig>::default(),
             mock_import_map(case.entries, true),
         );
         let expected = map(case
@@ -851,7 +874,7 @@ fn testGetRawImportMapDataExpandsBareImportedEntriesOnce() -> TestResult {
     let resolved_assets = Resolved::default();
     let manager = generator(
         mock_asset_mapper(mapped_assets, &resolved_assets),
-        Arc::default(),
+        Arc::<CompiledConfig>::default(),
         config,
     );
 
@@ -870,7 +893,7 @@ fn testGetRawImportMapDataExpandsBareImportedEntriesOnce() -> TestResult {
         .unwrap_or_else(PoisonError::into_inner)
         .get(b"shared.js".as_slice())
         .copied();
-    assert_eq!(resolved, Some(2));
+    assert_eq!(resolved, Some(1));
     Ok(())
 }
 
@@ -904,7 +927,7 @@ fn testGetRawImportMapDataDoesNotExpandInterRootBareImportsTwice() -> TestResult
     let resolved_assets = Resolved::default();
     let manager = generator(
         mock_asset_mapper(mapped_assets, &resolved_assets),
-        Arc::default(),
+        Arc::<CompiledConfig>::default(),
         config,
     );
 
@@ -921,7 +944,7 @@ fn testGetRawImportMapDataDoesNotExpandInterRootBareImportsTwice() -> TestResult
         .unwrap_or_else(PoisonError::into_inner)
         .get(b"admin.js".as_slice())
         .copied();
-    assert_eq!(resolved, Some(2));
+    assert_eq!(resolved, Some(1));
     Ok(())
 }
 
@@ -945,7 +968,7 @@ fn testGetRawImportDataUsesCacheFile() -> TestResult {
     ));
     let manager = generator(
         FnAssetMapper::default(),
-        Arc::clone(&compiled),
+        Arc::clone(&compiled) as _,
         FnImportMapConfig::default(),
     );
 
@@ -1102,7 +1125,7 @@ fn testFindEagerEntrypointImports() -> TestResult {
         assets.extend(mapped_assets);
         let manager = generator(
             mock_asset_mapper(assets, &Resolved::default()),
-            Arc::default(),
+            Arc::<CompiledConfig>::default(),
             config,
         );
 
@@ -1124,7 +1147,7 @@ fn testFindEagerEntrypointImportsUsesCacheFile() -> TestResult {
     ));
     let manager = generator(
         FnAssetMapper::default(),
-        Arc::clone(&compiled),
+        Arc::clone(&compiled) as _,
         FnImportMapConfig::default(),
     );
 
@@ -1138,6 +1161,683 @@ fn testFindEagerEntrypointImportsUsesCacheFile() -> TestResult {
             ("configExists", b"entrypoint.foo.json".to_vec()),
             ("loadConfig", b"entrypoint.foo.json".to_vec()),
         ]
+    );
+    Ok(())
+}
+
+/// A mapped asset with a source path and a public path.
+fn mapped(
+    logical_path: &str,
+    source_path: &'static str,
+    public_path: &'static str,
+    java_script_imports: Vec<JavaScriptImport>,
+) -> Arc<MappedAsset> {
+    asset(
+        logical_path,
+        Asset {
+            source_path: Some(source_path),
+            public_path: Some(public_path),
+            java_script_imports,
+            ..Asset::default()
+        },
+    )
+}
+
+/// `new JavaScriptImport($name, assetLogicalPath: $logicalPath,
+/// assetSourcePath: $sourcePath, isLazy: $lazy)`.
+fn js_import(name: &str, logical_path: &str, source_path: &str, lazy: bool) -> JavaScriptImport {
+    JavaScriptImport::new(name, logical_path, source_path).lazy(lazy)
+}
+
+fn local_js(import_name: &str, entrypoint: bool) -> ImportMapEntry {
+    local(
+        import_name,
+        &format!("{import_name}.js"),
+        ImportMapType::Js,
+        entrypoint,
+    )
+}
+
+#[test]
+fn testGetImportMapDataLimitedToTheReachableEntries() -> TestResult {
+    let config = mock_import_map(
+        vec![
+            local_js("login", true),
+            local_js("admin", true),
+            local_js("lazy_controller", false),
+            local_js("lazy_dependency", false),
+            local_js("admin_dependency", false),
+            local_js("never_imported", false),
+            remote("es-module-shims", "1.8.2", "/path/to/es-module-shims.js"),
+        ],
+        true,
+    );
+    let assets = vec![
+        mapped(
+            "login.js",
+            "/path/to/login.js",
+            "/assets/login-d1g35t.js",
+            // the lazy import must stay resolvable through the import map, its own dependencies included
+            vec![js_import(
+                "lazy_controller",
+                "lazy_controller.js",
+                "/path/to/lazy_controller.js",
+                true,
+            )],
+        ),
+        mapped(
+            "admin.js",
+            "/path/to/admin.js",
+            "/assets/admin-d1g35t.js",
+            vec![js_import(
+                "admin_dependency",
+                "admin_dependency.js",
+                "/path/to/admin_dependency.js",
+                false,
+            )],
+        ),
+        mapped(
+            "lazy_controller.js",
+            "/path/to/lazy_controller.js",
+            "/assets/lazy_controller-d1g35t.js",
+            vec![js_import(
+                "lazy_dependency",
+                "lazy_dependency.js",
+                "/path/to/lazy_dependency.js",
+                false,
+            )],
+        ),
+        mapped(
+            "lazy_dependency.js",
+            "/path/to/lazy_dependency.js",
+            "/assets/lazy_dependency-d1g35t.js",
+            Vec::new(),
+        ),
+        mapped(
+            "admin_dependency.js",
+            "/path/to/admin_dependency.js",
+            "/assets/admin_dependency-d1g35t.js",
+            Vec::new(),
+        ),
+        mapped(
+            "never_imported.js",
+            "/path/to/never_imported.js",
+            "/assets/never_imported-d1g35t.js",
+            Vec::new(),
+        ),
+        mapped(
+            "es-module-shims.js",
+            "/path/to/es-module-shims.js",
+            "/assets/es-module-shims-d1g35t.js",
+            Vec::new(),
+        ),
+    ];
+    let manager = generator(
+        mock_asset_mapper(assets, &Resolved::default()),
+        Arc::<CompiledConfig>::default(),
+        config,
+    )
+    .with_options(Vec::new(), ENTRIES_REACHABLE, None)?;
+
+    let actual = manager.get_import_map_data(&[b"login"], Some(b"es-module-shims"))?;
+
+    let expected = map(vec![
+        // the entrypoint and its eager imports are preloaded
+        ("login", row("/assets/login-d1g35t.js", "js", true)),
+        // the lazy import and its own dependencies stay in the map, unpreloaded
+        (
+            "lazy_controller",
+            row("/assets/lazy_controller-d1g35t.js", "js", false),
+        ),
+        (
+            "lazy_dependency",
+            row("/assets/lazy_dependency-d1g35t.js", "js", false),
+        ),
+        // the polyfill is always kept
+        (
+            "es-module-shims",
+            row("/assets/es-module-shims-d1g35t.js", "js", false),
+        ),
+        // the other entrypoint, its dependencies and the entries imported by nothing are left out
+    ]);
+    assert_eq!(loose(&actual), loose(&expected));
+    Ok(())
+}
+
+#[test]
+fn testGetImportMapDataLimitedToTheReachableEntriesUsesTheCompiledMetadata() -> TestResult {
+    let compiled = Arc::new(CompiledConfig::cached(
+        "entrypoint.reachable.app.json",
+        Value::Array(PhpArray::list([string("dependency")])),
+    ));
+    let config = mock_import_map(
+        vec![
+            local_js("app", true),
+            local_js("dependency", false),
+            local_js("never_imported", false),
+        ],
+        false,
+    );
+    let assets = vec![
+        mapped(
+            "app.js",
+            "/path/to/app.js",
+            "/assets/app-d1g35t.js",
+            Vec::new(),
+        ),
+        mapped(
+            "dependency.js",
+            "/path/to/dependency.js",
+            "/assets/dependency-d1g35t.js",
+            Vec::new(),
+        ),
+        mapped(
+            "never_imported.js",
+            "/path/to/never_imported.js",
+            "/assets/never_imported-d1g35t.js",
+            Vec::new(),
+        ),
+    ];
+    let manager = generator(
+        mock_asset_mapper(assets, &Resolved::default()),
+        Arc::clone(&compiled) as _,
+        config,
+    )
+    .with_options(Vec::new(), ENTRIES_REACHABLE, None)?;
+
+    assert_eq!(
+        loose(&manager.get_import_map_data(&[b"app"], None)?),
+        loose(&map(vec![
+            ("app", row("/assets/app-d1g35t.js", "js", true)),
+            (
+                "dependency",
+                row("/assets/dependency-d1g35t.js", "js", false)
+            ),
+        ]))
+    );
+    let loaded: Vec<String> = compiled
+        .calls()
+        .iter()
+        .filter(|(method, _)| *method == "loadConfig")
+        .map(|(_, file)| s(file))
+        .collect();
+    assert_eq!(vec!["entrypoint.reachable.app.json"], loaded);
+    Ok(())
+}
+
+/// `assertSame($expected, $manager->getImportMapData($entrypoints,
+/// $polyfill))`.
+fn assert_data(
+    manager: &ImportMapGenerator,
+    entrypoint: &str,
+    polyfill: Option<&str>,
+    expected: &[(&str, &str, bool)],
+) -> TestResult {
+    let expected = map(expected
+        .iter()
+        .map(|(name, path, preload)| (*name, row(path, "js", *preload)))
+        .collect());
+    let actual =
+        manager.get_import_map_data(&[entrypoint.as_bytes()], polyfill.map(str::as_bytes))?;
+    assert_eq!(ordered(&expected), ordered(&actual));
+    Ok(())
+}
+
+#[test]
+fn testGetImportMapDataFollowsTheChangesOfTheCompiledFiles() -> TestResult {
+    const APP: &str = "/assets/app-d1g35t.js";
+    let import_map = |dependency: &str| {
+        Value::Array(map(vec![
+            ("app", row(APP, "js", false)),
+            ("dependency", row(dependency, "js", false)),
+        ]))
+    };
+    let old = "/assets/dependency-d1g35t.js";
+    let new = "/assets/dependency-n3wh4sh.js";
+    let compiled = Arc::new(CompiledConfig::cached("importmap.json", import_map(old)));
+    compiled.set(
+        "entrypoint.app.json",
+        Value::Array(PhpArray::list([string("dependency")])),
+    );
+    compiled.set("entrypoint.other.json", Value::Array(PhpArray::new()));
+    let manager = generator(
+        FnAssetMapper::default(),
+        Arc::clone(&compiled) as _,
+        FnImportMapConfig::default(),
+    );
+
+    let both = [("app", APP, true), ("dependency", old, true)];
+    assert_data(&manager, "app", None, &both)?;
+    assert_data(&manager, "app", None, &both)?;
+
+    compiled.set("entrypoint.app.json", Value::Array(PhpArray::new()));
+    assert_data(
+        &manager,
+        "app",
+        None,
+        &[("app", APP, true), ("dependency", old, false)],
+    )?;
+
+    compiled.set("importmap.json", import_map(new));
+    assert_data(
+        &manager,
+        "app",
+        None,
+        &[("app", APP, true), ("dependency", new, false)],
+    )?;
+    assert_data(
+        &manager,
+        "other",
+        None,
+        &[("app", APP, false), ("dependency", new, false)],
+    )
+}
+
+#[test]
+fn testGetImportMapDataFollowsTheChangesOfTheReachableEntries() -> TestResult {
+    const APP: &str = "/assets/app-d1g35t.js";
+    const LAZY: &str = "/assets/lazy-d1g35t.js";
+    let compiled = Arc::new(CompiledConfig::cached(
+        "importmap.json",
+        Value::Array(map(vec![
+            ("app", row(APP, "js", false)),
+            ("lazy", row(LAZY, "js", false)),
+        ])),
+    ));
+    compiled.set("entrypoint.app.json", Value::Array(PhpArray::new()));
+    compiled.set(
+        "entrypoint.reachable.app.json",
+        Value::Array(PhpArray::list([string("lazy")])),
+    );
+    let manager = generator(
+        FnAssetMapper::default(),
+        Arc::clone(&compiled) as _,
+        FnImportMapConfig::default(),
+    )
+    .with_options(Vec::new(), ENTRIES_REACHABLE, None)?;
+
+    let both = [("app", APP, true), ("lazy", LAZY, false)];
+    assert_data(&manager, "app", None, &both)?;
+
+    compiled.set(
+        "entrypoint.reachable.app.json",
+        Value::Array(PhpArray::new()),
+    );
+    assert_data(&manager, "app", None, &[("app", APP, true)])?;
+    assert_data(&manager, "app", Some("lazy"), &both)
+}
+
+/// The `LogicException` of `createImportMapGenerator($algorithms,
+/// $entries)`.
+fn options_error(algorithms: &[&str], entries: &str) -> String {
+    let error = generator(
+        FnAssetMapper::default(),
+        Arc::<CompiledConfig>::default(),
+        FnImportMapConfig::default(),
+    )
+    .with_options(
+        algorithms.iter().map(|a| (*a).to_owned()).collect(),
+        entries,
+        None,
+    )
+    .err()
+    .unwrap_or_else(|| panic!("the options are accepted"));
+    assert_eq!(Class::Logic, error.class());
+    error.message_lossy()
+}
+
+#[test]
+fn testInvalidEntries() {
+    let message = options_error(&[], "everything");
+    assert!(
+        message.contains("Unsupported import map entries \"everything\"."),
+        "{message}"
+    );
+}
+
+#[test]
+fn testUnsupportedIntegrityAlgorithmThrows() {
+    assert_eq!(
+        "Unsupported integrity hash algorithm \"sha1\". Supported ones are \"sha256\", \"sha384\", \"sha512\".",
+        options_error(&["sha1"], ENTRIES_ALL)
+    );
+}
+
+#[rstest]
+#[case(
+    true,
+    "The \"missing-package\" vendor asset is missing. Try running the \"symfony console importmap:install\" command."
+)]
+#[case(false, " bin/console importmap:install\" command.")]
+fn testMissingRemoteAssetSuggestsCurrentLauncher(
+    #[case] symfony_cli: bool,
+    #[case] expected: &str,
+) {
+    set_launcher(symfony_cli);
+    let config = mock_import_map(
+        vec![remote("missing-package", "1.0.0", "/not/there/missing.js")],
+        true,
+    );
+    let manager = generator(
+        FnAssetMapper::default(),
+        Arc::<CompiledConfig>::default(),
+        config,
+    );
+
+    let error = manager
+        .get_raw_import_map_data()
+        .expect_err("the asset is missing");
+    assert_eq!(Class::Logic, error.class());
+    let message = error.message_lossy();
+    assert!(message.contains(expected), "{message}");
+}
+
+/// A generator with the entry `app` whose asset is `app.js` with this
+/// public path, and a real reader of the compiled files.
+fn app_generator(
+    compiled: CompiledAssetMapperConfigReader,
+    public_path: &'static str,
+    entrypoint: bool,
+) -> ImportMapGenerator {
+    let assets = vec![mapped("app.js", "/path/to/app.js", public_path, Vec::new())];
+    generator(
+        mock_asset_mapper(assets, &Resolved::default()),
+        Arc::new(compiled),
+        mock_import_map(vec![local_js("app", entrypoint)], true),
+    )
+}
+
+/// The raw importmap data when the compiled `importmap.json` has another
+/// path than the live configuration.
+fn raw_data_with_compiled_file(debug: bool) -> TestResult<PhpArray> {
+    let root = ScratchDir::new("generator-compiled");
+    let compiled = CompiledAssetMapperConfigReader::new(root.0.clone()).with_debug(debug);
+    compiled.save_config(
+        b"importmap.json",
+        &Value::Array(map(vec![(
+            "app",
+            row("/assets/app-compiled.js", "js", false),
+        )])),
+    )?;
+
+    Ok(app_generator(compiled, "/assets/app-live.js", false).get_raw_import_map_data()?)
+}
+
+#[test]
+fn testGetRawImportMapDataUsesCompiledFileWhenNotDebug() -> TestResult {
+    // the live configuration resolves to a different path; the compiled file must win
+    assert_eq!(
+        ordered(&map(vec![(
+            "app",
+            row("/assets/app-compiled.js", "js", false)
+        )])),
+        ordered(&raw_data_with_compiled_file(false)?)
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetRawImportMapDataIgnoresCompiledFileInDebug() -> TestResult {
+    // debug ignores the compiled importmap.json and recomputes from source
+    assert_eq!(
+        ordered(&map(vec![("app", row("/assets/app-live.js", "js", false))])),
+        ordered(&raw_data_with_compiled_file(true)?)
+    );
+    Ok(())
+}
+
+/// `createMock(LoggerInterface::class)`: records the warnings.
+#[derive(Default)]
+struct Warnings(Mutex<Vec<(String, psr_log::Context)>>);
+
+impl psr_log::LoggerInterface for Warnings {
+    fn log(&self, level: psr_log::LogLevel, message: &str, context: psr_log::Context) {
+        assert_eq!(psr_log::LogLevel::Warning, level);
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((message.to_owned(), context));
+    }
+}
+
+#[rstest]
+#[case(false)]
+#[case(true)]
+fn testGetImportMapDataWarnsWhenTheImportMapIsNotCompiled(#[case] compiled: bool) -> TestResult {
+    let root = ScratchDir::new("generator-warns");
+    let reader = CompiledAssetMapperConfigReader::new(root.0.clone()).with_debug(false);
+    if compiled {
+        reader.save_config(
+            b"importmap.json",
+            &Value::Array(map(vec![(
+                "app",
+                row("/assets/app-d1g35t.js", "js", false),
+            )])),
+        )?;
+        reader.save_config(b"entrypoint.app.json", &Value::Array(PhpArray::new()))?;
+    }
+
+    let logger = Arc::new(Warnings::default());
+    let manager = app_generator(reader, "/assets/app-d1g35t.js", true).with_options(
+        Vec::new(),
+        ENTRIES_ALL,
+        Some(Arc::clone(&logger) as _),
+    )?;
+
+    assert_data(
+        &manager,
+        "app",
+        None,
+        &[("app", "/assets/app-d1g35t.js", true)],
+    )?;
+    let expected = if compiled {
+        Vec::new()
+    } else {
+        vec![(
+            "The import map is computed on each request because \"{file}\" was not found. Run \"asset-map:compile\" when deploying, and deploy the files it generates with the application.".to_owned(),
+            psr_log::context([("file", "importmap.json")]),
+        )]
+    };
+    let warnings = logger.0.lock().unwrap_or_else(PoisonError::into_inner);
+    assert_eq!(format!("{expected:?}"), format!("{:?}", *warnings));
+    drop(warnings);
+    Ok(())
+}
+
+/// The `app` row of `getRawImportMapData()` for these algorithms; the
+/// asset is `Fixtures/dir1/file2.js`, or has this content.
+fn raw_app_row(
+    algorithms: &[&str],
+    content: Option<&'static str>,
+) -> Result<Vec<(String, String)>, Box<dyn std::error::Error + Send + Sync>> {
+    let app = Arc::new(MappedAsset::with(
+        "app.js",
+        MappedAssetArgs {
+            source_path: Some(fixture("/dir1/file2.js")),
+            public_path: Some(b"/assets/app-d13g35t.js".to_vec()),
+            content: content.map(|c| c.as_bytes().to_vec()),
+            ..MappedAssetArgs::default()
+        },
+    ));
+    let manager = generator(
+        mock_asset_mapper(vec![app], &Resolved::default()),
+        Arc::<CompiledConfig>::default(),
+        mock_import_map(vec![local_js("app", false)], false),
+    )
+    .with_options(
+        algorithms.iter().map(|a| (*a).to_owned()).collect(),
+        ENTRIES_ALL,
+        None,
+    )?;
+
+    let data = manager.get_raw_import_map_data()?;
+    assert_eq!(vec!["app"], keys(&data));
+    let Some(Value::Array(app)) = data.get(&Key::from_bytes(b"app")) else {
+        return Err("no app entry".into());
+    };
+    Ok(keys(app).into_iter().zip(strings(app)).collect())
+}
+
+fn pairs(rows: &[(&str, &str)]) -> Vec<(String, String)> {
+    rows.iter()
+        .map(|(key, value)| ((*key).to_owned(), (*value).to_owned()))
+        .collect()
+}
+
+/// `hash_file('sha256', self::FIXTURE_JS)` and with `sha384`, in base 64,
+/// from the `openssl` command.
+const FIXTURE_SHA256: &str = "sha256-b8bze+0OP5qLVVEG0aUh25UkvNjZXLeugH9Jg7MvSz8=";
+const FIXTURE_SHA384: &str =
+    "sha384-2cpbxkWC8I4PKAhlQ+LaFmVek6qd8w35xUZ+QRGMzcSvX9SP2EgjLvKSawSmS9J7";
+
+#[test]
+fn testGetRawImportMapDataOmitsIntegrityByDefault() -> TestResult {
+    assert_eq!(
+        pairs(&[("path", "/assets/app-d13g35t.js"), ("type", "js")]),
+        raw_app_row(&[], None)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetRawImportMapDataIncludesAssetIntegrity() -> TestResult {
+    assert_eq!(
+        pairs(&[
+            ("path", "/assets/app-d13g35t.js"),
+            ("type", "js"),
+            ("integrity", FIXTURE_SHA384),
+        ]),
+        raw_app_row(&["sha384"], None)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetRawImportMapDataIncludesEveryConfiguredAlgorithm() -> TestResult {
+    assert_eq!(
+        Some((
+            "integrity".to_owned(),
+            format!("{FIXTURE_SHA256} {FIXTURE_SHA384}")
+        )),
+        raw_app_row(&["sha256", "sha384"], None)?.pop()
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetRawImportMapDataHashesTheCompiledContent() -> TestResult {
+    assert_eq!(
+        Some((
+            "integrity".to_owned(),
+            "sha384-vZZZzf7OBhuE+NEeP+QMK9+zzq5dvNDdEAEAUoe/kzfRSnd7ZvP2QZZZkeOAAQNw".to_owned()
+        )),
+        raw_app_row(&["sha384"], Some("compiled();"))?.pop()
+    );
+    Ok(())
+}
+
+#[test]
+fn testFindReachableEntrypointImports() -> TestResult {
+    let asset_of =
+        |name: &str, source: &'static str, public: &'static str, imports: Vec<JavaScriptImport>| {
+            asset(
+                name,
+                Asset {
+                    source_path: Some(source),
+                    public_path_without_digest: Some(public),
+                    java_script_imports: imports,
+                    ..Asset::default()
+                },
+            )
+        };
+    let deep = |lazy| js_import("/assets/deep.js", "deep.js", "/path/to/deep.js", lazy);
+    let assets = vec![
+        mapped(
+            "app.js",
+            "/path/to/app.js",
+            "/assets/app.js",
+            vec![
+                js_import("/assets/eager.js", "eager.js", "/path/to/eager.js", false),
+                js_import("/assets/lazy.js", "lazy.js", "/path/to/lazy.js", true),
+            ],
+        ),
+        asset_of(
+            "eager.js",
+            "/path/to/eager.js",
+            "/assets/eager.js",
+            vec![deep(true)],
+        ),
+        asset_of(
+            "lazy.js",
+            "/path/to/lazy.js",
+            "/assets/lazy.js",
+            vec![deep(false)],
+        ),
+        asset_of("deep.js", "/path/to/deep.js", "/assets/deep.js", Vec::new()),
+    ];
+    let config = mock_import_map(
+        vec![local(
+            "the_entrypoint_name",
+            "app.js",
+            ImportMapType::Js,
+            true,
+        )],
+        false,
+    );
+    let manager = generator(
+        mock_asset_mapper(assets, &Resolved::default()),
+        Arc::<CompiledConfig>::default(),
+        config,
+    );
+
+    assert_eq!(
+        vec!["/assets/eager.js"],
+        strings(&manager.find_eager_entrypoint_imports(b"the_entrypoint_name")?)
+    );
+    assert_eq!(
+        vec!["/assets/eager.js", "/assets/lazy.js", "/assets/deep.js"],
+        strings(&manager.find_reachable_entrypoint_imports(b"the_entrypoint_name")?)
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetRawImportMapDataResolvesEachEntryOnce() -> TestResult {
+    let config = mock_import_map(
+        vec![local_js("app", false), local_js("admin", false)],
+        false,
+    );
+    let assets = vec![
+        app("/assets/app-d1g3st.js", Vec::new()),
+        asset(
+            "admin.js",
+            Asset {
+                public_path: Some("/assets/admin-d1g3st.js"),
+                ..Asset::default()
+            },
+        ),
+    ];
+    let resolved_assets = Resolved::default();
+    let manager = generator(
+        mock_asset_mapper(assets, &resolved_assets),
+        Arc::<CompiledConfig>::default(),
+        config,
+    );
+
+    assert_eq!(
+        ordered(&map(vec![
+            ("app", row("/assets/app-d1g3st.js", "js", false)),
+            ("admin", row("/assets/admin-d1g3st.js", "js", false)),
+        ])),
+        ordered(&manager.get_raw_import_map_data()?)
+    );
+    let resolved = resolved_assets
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    assert_eq!(
+        HashMap::from([(b"app.js".to_vec(), 1), (b"admin.js".to_vec(), 1)]),
+        resolved
     );
     Ok(())
 }

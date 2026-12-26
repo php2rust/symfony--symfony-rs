@@ -22,7 +22,7 @@ use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{IS_ARRAY, REQUIRED};
 use symfony_console::input::input_option::{Shortcut, VALUE_NONE, VALUE_REQUIRED};
 use symfony_console::output::output::OutputInterface;
-use symfony_event_dispatcher::EventDispatcherInterface;
+use symfony_event_dispatcher::ListenerIntrospectionInterface;
 
 use crate::debug::{ListenerExtractor, TraceableWorkflow};
 use crate::dumper::{
@@ -60,7 +60,7 @@ impl WorkflowDumpCommand {
     /// What `Command::__construct()` throws.
     pub fn command(
         workflows: Workflows,
-        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        dispatcher: Option<Arc<dyn ListenerIntrospectionInterface>>,
     ) -> Result<Command> {
         Command::with_handler(
             Self {
@@ -159,9 +159,9 @@ impl CommandHandler for WorkflowDumpCommand {
                 "The <info>%command.name%</info> command dumps the graphical representation of a\n",
                 "workflow in different formats\n",
                 "\n",
-                "<info>DOT</info>:  %command.full_name% <workflow name> | dot -Tpng > workflow.png\n",
-                "<info>PUML</info>: %command.full_name% <workflow name> --dump-format=puml | java -jar plantuml.jar -p > workflow.png\n",
-                "<info>MERMAID</info>: %command.full_name% <workflow name> --dump-format=mermaid | mmdc -o workflow.svg",
+                "<info>DOT</info>:  %command.invocation% <workflow name> | dot -Tpng > workflow.png\n",
+                "<info>PUML</info>: %command.invocation% <workflow name> --dump-format=puml | java -jar plantuml.jar -p > workflow.png\n",
+                "<info>MERMAID</info>: %command.invocation% <workflow name> --dump-format=mermaid | mmdc -o workflow.svg",
             ));
         Ok(())
     }

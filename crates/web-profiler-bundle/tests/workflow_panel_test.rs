@@ -110,7 +110,7 @@ fn testPanelEscapesTheDiagramSource() {
     .unwrap();
 
     let panel = render_panel(
-        Workflow::new(Arc::new(definition), None, None, "blog", None),
+        Workflow::new(Arc::new(definition), None, None, "blog", None).unwrap(),
         Arc::new(EventDispatcher::new()),
     );
 
@@ -157,7 +157,8 @@ fn testPanelEscapesTagsInTheListenerMap() {
             Some(dispatcher.clone()),
             "blog",
             None,
-        ),
+        )
+        .unwrap(),
         dispatcher,
     );
 

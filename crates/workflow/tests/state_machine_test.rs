@@ -21,6 +21,7 @@ fn state_machine(dispatcher: Option<Arc<EventDispatcher>>) -> Arc<Workflow> {
         Workflow::UNNAMED,
         None,
     )
+    .unwrap()
 }
 
 /// `$subject->setMarking($place)`.

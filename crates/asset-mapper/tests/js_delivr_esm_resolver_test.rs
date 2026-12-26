@@ -75,6 +75,7 @@ fn require_options(object: &Value) -> PackageRequireOptions {
         opt_bytes(&prop(object, "path")).as_deref(),
         prop(object, "entrypoint").is_truthy(),
     )
+    .with_use_esm(prop(object, "useEsm").is_truthy())
 }
 
 /// A recorded `ImportMapEntry`.
@@ -89,6 +90,7 @@ fn entry(object: &Value) -> ImportMapEntry {
         bytes(&prop(object, "packageModuleSpecifier")),
         prop(object, "isEntrypoint").is_truthy(),
     )
+    .with_use_esm(prop(object, "useEsm").is_truthy())
 }
 
 /// A `MockHttpClient` whose responses are callbacks that record the
@@ -194,6 +196,22 @@ fn testResolvePackages() -> TestResult {
             "{name}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn testResolveRawPackageWithoutFilePath() -> TestResult {
+    let http_client = MockHttpClient::new(ResponseFactory::None, None);
+    let resolver = JsDelivrEsmResolver::new(Some(Arc::new(http_client)))?;
+
+    let error = resolver
+        .resolve_packages(&[PackageRequireOptions::package("fullcalendar").with_use_esm(false)])
+        .expect_err("no path");
+    assert!(error.class().is_runtime());
+    assert_eq!(
+        "The package \"fullcalendar\" must be required with the path to the file to download, e.g. \"fullcalendar/dist/index.js\", when the jsDelivr ESM build is not used.",
+        error.message_lossy()
+    );
     Ok(())
 }
 

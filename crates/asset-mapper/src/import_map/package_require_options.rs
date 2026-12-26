@@ -6,6 +6,10 @@
 //! Upstream: symfony/asset-mapper ImportMap/PackageRequireOptions.php
 
 /// `final class PackageRequireOptions`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's public properties"
+)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PackageRequireOptions {
     /// The `package-name/path` of the remote package.
@@ -14,6 +18,8 @@ pub struct PackageRequireOptions {
     pub import_name: Vec<u8>,
     pub path: Option<Vec<u8>>,
     pub entrypoint: bool,
+    /// Whether jsDelivr's ESM build is used (true by default).
+    pub use_esm: bool,
 }
 
 impl PackageRequireOptions {
@@ -38,7 +44,15 @@ impl PackageRequireOptions {
             import_name,
             path: path.map(<[u8]>::to_vec),
             entrypoint,
+            use_esm: true,
         }
+    }
+
+    /// The constructor's `$useEsm`.
+    #[must_use]
+    pub fn with_use_esm(mut self, use_esm: bool) -> Self {
+        self.use_esm = use_esm;
+        self
     }
 
     /// `new PackageRequireOptions($packageModuleSpecifier)`.

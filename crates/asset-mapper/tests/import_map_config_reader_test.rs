@@ -10,9 +10,12 @@
 
 use std::sync::Arc;
 
+use php_value::Value;
+use rstest::rstest;
 use symfony_asset_mapper::import_map::php_file::{self, Returned};
 use symfony_asset_mapper::import_map::{
-    ImportMapConfig, ImportMapConfigReader, ImportMapEntry, RemotePackageStorage,
+    ImportMapConfig, ImportMapConfigReader, ImportMapEntries, ImportMapEntry, ImportMapType,
+    RemotePackageStorage,
 };
 use symfony_filesystem::Filesystem;
 
@@ -40,16 +43,29 @@ fn entries(
 #[test]
 fn testGetEntriesAndWriteEntries() -> TestResult {
     let dir = ScratchDir::new("imcr-entries");
-    let import_map = "<?php\nreturn [\n    'remote_package' => [\n        'version' => '3.2.1',\n    ],\n    'local_package' => [\n        'path' => 'app.js',\n    ],\n    'type_css' => [\n        'path' => 'styles/app.css',\n        'type' => 'css',\n    ],\n    'entry_point' => [\n        'path' => 'entry.js',\n        'entrypoint' => true,\n    ],\n    'package/with_file.js' => [\n        'version' => '1.0.0',\n    ],\n];";
+    let import_map = "<?php\nreturn [\n    'entry_point' => [\n        'path' => 'entry.js',\n        'entrypoint' => true,\n    ],\n    'local_package' => [\n        'path' => 'app.js',\n    ],\n    'package/with_file.js' => [\n        'version' => '1.0.0',\n    ],\n    'raw_esm_package' => [\n        'version' => '2.0.0',\n        'esm' => false,\n    ],\n    'remote_package' => [\n        'version' => '3.2.1',\n    ],\n    'type_css' => [\n        'path' => 'styles/app.css',\n        'type' => 'css',\n    ],\n];";
     let path = dir.path("/importmap.php");
     Filesystem::new().dump_file(&path, import_map.as_bytes())?;
 
     let reader = ImportMapConfigReader::new(path.clone(), Arc::new(StubPackageStorage));
     let entries_object = reader.get_entries()?;
     let all_entries = entries(&reader)?;
-    assert_eq!(all_entries.len(), 5);
+    assert_eq!(all_entries.len(), 6);
 
-    let remote_package_entry = &all_entries[0];
+    let local_package_entry = &all_entries[1];
+    assert!(!local_package_entry.is_remote_package());
+    assert_eq!(local_package_entry.path, b"app.js");
+
+    let package_with_file_entry = &all_entries[2];
+    assert_eq!(
+        package_with_file_entry.package_module_specifier.as_deref(),
+        Some(b"package/with_file.js".as_slice())
+    );
+
+    let raw_esm_entry = &all_entries[3];
+    assert!(!raw_esm_entry.use_esm);
+
+    let remote_package_entry = &all_entries[4];
     assert_eq!(remote_package_entry.import_name, b"remote_package");
     assert_eq!(
         remote_package_entry.path,
@@ -66,18 +82,8 @@ fn testGetEntriesAndWriteEntries() -> TestResult {
         Some(b"remote_package".as_slice())
     );
 
-    let local_package_entry = &all_entries[1];
-    assert!(!local_package_entry.is_remote_package());
-    assert_eq!(local_package_entry.path, b"app.js");
-
-    let type_css_entry = &all_entries[2];
+    let type_css_entry = &all_entries[5];
     assert_eq!(type_css_entry.r#type.value(), "css");
-
-    let package_with_file_entry = &all_entries[4];
-    assert_eq!(
-        package_with_file_entry.package_module_specifier.as_deref(),
-        Some(b"package/with_file.js".as_slice())
-    );
 
     // now save the original raw data from importmap.php and delete the file
     let original_import_map_data = returned_data(&path)?;
@@ -87,6 +93,33 @@ fn testGetEntriesAndWriteEntries() -> TestResult {
     let new_import_map_data = returned_data(&path)?;
 
     assert_eq!(original_import_map_data, new_import_map_data);
+    Ok(())
+}
+
+/// `getAlphabeticalEntriesTests()`.
+#[rstest]
+#[case::ascending(["alpha", "beta", "delta", "gamma"])]
+#[case::descending(["gamma", "delta", "beta", "alpha"])]
+#[case::random(["delta", "beta", "alpha", "gamma"])]
+fn testWriteEntriesEstablishesAlphabeticalEntryOrder(#[case] names: [&str; 4]) -> TestResult {
+    let dir = ScratchDir::new("imcr-order");
+    let import_map_path = dir.path("/importmap.php");
+    let config_reader = ImportMapConfigReader::new(
+        import_map_path.clone(),
+        Arc::new(RemotePackageStorage::new(temp_dir())),
+    );
+
+    config_reader.write_entries(ImportMapEntries::new(names.map(|name| {
+        ImportMapEntry::create_local(name, ImportMapType::Js, format!("{name}.js"), false)
+    })))?;
+
+    let keys = match php_file::evaluate(&Filesystem::new().read_file(&import_map_path)?) {
+        Ok(Returned::Value(Value::Array(data))) => {
+            data.keys().map(|key| s(&key.bytes())).collect::<Vec<_>>()
+        }
+        _ => Vec::new(),
+    };
+    assert_eq!(vec!["alpha", "beta", "delta", "gamma"], keys);
     Ok(())
 }
 
@@ -197,6 +230,31 @@ fn testGetEntriesThrowsOnUnknownTypeValue() -> TestResult {
         "The importmap entry \"app\" has an invalid \"type\" value \"wat\". Valid values are: \"js\", \"css\", \"json\"."
     ));
     Ok(())
+}
+
+/// Upstream also counts the declared parameters of `createRemoteEntry()`:
+/// the sixth is not declared there, for child classes. Here it is an
+/// argument of the trait.
+#[test]
+fn testCreateRemoteEntryUsesEsmByDefault() {
+    let reader = ImportMapConfigReader::new(
+        fixture("/importmap.php"),
+        Arc::new(RemotePackageStorage::new(temp_dir())),
+    );
+    let entry = |use_esm| {
+        reader.create_remote_entry(
+            b"lodash",
+            ImportMapType::Js,
+            b"1.2.3",
+            b"lodash",
+            false,
+            use_esm,
+        )
+    };
+
+    assert!(ImportMapEntry::create_remote("a", ImportMapType::Js, "a", "1", "a", false).use_esm);
+    assert!(entry(true).use_esm);
+    assert!(!entry(false).use_esm);
 }
 
 /// Not in upstream: PHP code beyond a returned array (upstream's

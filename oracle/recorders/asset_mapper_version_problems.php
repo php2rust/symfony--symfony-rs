@@ -9,6 +9,10 @@
 
 require '/demo/vendor/autoload.php';
 
+// the messages name the console program: the one of an application
+$_SERVER['PHP_SELF'] = $_SERVER['SCRIPT_FILENAME'] = 'bin/console';
+unset($_SERVER['SYMFONY_CLI_CONSOLE_COMMAND'], $_SERVER['SYMFONY_CLI_CONSOLE_SCRIPT']);
+
 use Symfony\Component\AssetMapper\Command\ImportMapRequireCommand;
 use Symfony\Component\AssetMapper\Command\ImportMapUpdateCommand;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;

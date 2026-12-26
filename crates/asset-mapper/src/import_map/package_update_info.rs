@@ -12,6 +12,9 @@ pub struct PackageUpdateInfo {
     pub current_version: Vec<u8>,
     pub latest_version: Option<Vec<u8>>,
     pub update_type: Option<Vec<u8>>,
+    /// The version published by the registry that the minimum release
+    /// age keeps out of reach.
+    pub withheld_version: Option<Vec<u8>>,
 }
 
 impl PackageUpdateInfo {
@@ -34,7 +37,15 @@ impl PackageUpdateInfo {
             current_version: current_version.into(),
             latest_version: latest_version.map(<[u8]>::to_vec),
             update_type: update_type.map(<[u8]>::to_vec),
+            withheld_version: None,
         }
+    }
+
+    /// The constructor's `$withheldVersion`.
+    #[must_use]
+    pub fn with_withheld_version(mut self, withheld_version: Option<&[u8]>) -> Self {
+        self.withheld_version = withheld_version.map(<[u8]>::to_vec);
+        self
     }
 
     /// `hasUpdate()`: neither a downgrade nor up to date (an unknown

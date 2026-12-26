@@ -2,17 +2,9 @@
 //!
 //! Upstream: symfony/workflow Tests/Attribute/AsListenerTest.php
 
+use php_value::{Value, php_array};
 use rstest::rstest;
-use symfony_workflow::attribute::{AsListener, Kind};
-
-/// `new $class($workflow, $node)`.
-fn attribute(
-    kind: Kind,
-    workflow: Option<&str>,
-    node: Option<&str>,
-) -> symfony_workflow::Result<AsListener> {
-    AsListener::new(kind, workflow, node, None, 0, None)
-}
+use symfony_workflow::attribute::{AsListener, AsWorkflow, Kind};
 
 /// `provideOkTests()`.
 #[rstest]
@@ -43,43 +35,46 @@ fn testOk(
     #[case] workflow: Option<&str>,
     #[case] node: Option<&str>,
 ) {
+    assert_eq!(AsListener::new(kind, workflow, node).event, expected_event);
+}
+
+#[test]
+fn testBeforeAndAfterReachTheParentAttribute() {
+    let attribute = AsListener {
+        before: Value::from("app.first"),
+        after: Value::Array(php_array!["stdClass"]),
+        ..AsListener::new(Kind::Enter, Some("w"), Some("n"))
+    };
+
+    assert_eq!("workflow.w.enter.n", attribute.event);
+    assert_eq!(None, attribute.priority);
+    assert_eq!(Value::from("app.first"), attribute.before);
+    assert_eq!(Value::Array(php_array!["stdClass"]), attribute.after);
+}
+
+/// The event of `new $class(<transition or place>: 'some')`.
+fn assert_placeholder(kind: Kind, keyword: &str) {
     assert_eq!(
-        attribute(kind, workflow, node).unwrap().event,
-        expected_event
+        format!("workflow.{}.{keyword}.some", AsWorkflow::NAME_PLACEHOLDER),
+        AsListener::new(kind, None, Some("some")).event
     );
 }
 
-/// The `LogicException` of `new $class(<argument>: 'some')`.
-fn error_of(kind: Kind) -> (String, String) {
-    let error = attribute(kind, None, Some("some")).err().unwrap();
-    (error.class_name().to_owned(), error.message().to_owned())
-}
-
-fn expected(argument: &str, kind: Kind) -> (String, String) {
-    (
-        "Symfony\\Component\\Workflow\\Exception\\LogicException".to_owned(),
-        format!(
-            "The \"{argument}\" argument of \"{}\" cannot be used without a \"workflow\" argument.",
-            kind.class()
-        ),
-    )
-}
-
-/// `provideTransitionThrowException()`.
+/// `provideTransitionWithoutWorkflow()`.
 #[rstest]
-#[case(Kind::Announce)]
-#[case(Kind::Completed)]
-#[case(Kind::Guard)]
-#[case(Kind::Transition)]
-fn testTransitionThrowException(#[case] kind: Kind) {
-    assert_eq!(error_of(kind), expected("transition", kind));
+#[case(Kind::Announce, "announce")]
+#[case(Kind::Completed, "completed")]
+#[case(Kind::Guard, "guard")]
+#[case(Kind::Transition, "transition")]
+fn testTransitionWithoutWorkflowUsesAPlaceholder(#[case] kind: Kind, #[case] keyword: &str) {
+    assert_placeholder(kind, keyword);
 }
 
-/// `providePlaceThrowException()`.
+/// `providePlaceWithoutWorkflow()`.
 #[rstest]
-#[case(Kind::Entered)]
-#[case(Kind::Enter)]
-#[case(Kind::Leave)]
-fn testPlaceThrowException(#[case] kind: Kind) {
-    assert_eq!(error_of(kind), expected("place", kind));
+#[case(Kind::Entered, "entered")]
+#[case(Kind::Enter, "enter")]
+#[case(Kind::Leave, "leave")]
+fn testPlaceWithoutWorkflowUsesAPlaceholder(#[case] kind: Kind, #[case] keyword: &str) {
+    assert_placeholder(kind, keyword);
 }

@@ -312,6 +312,19 @@ pub struct ClassMetadata {
     /// The constants it declares, in order (`getReflectionConstants()`
     /// of the class itself), with their values.
     pub constants: Vec<(String, Value)>,
+    /// The attributes of its constants (of its cases, for an enum), in
+    /// order: the constant's name and the attribute.
+    pub constant_attributes: Vec<(String, AttributeMetadata)>,
+}
+
+/// A class constant (`\ReflectionClassConstant`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConstantMetadata {
+    /// The class that declares it.
+    pub class: String,
+    pub name: String,
+    pub value: Value,
+    pub attributes: Vec<AttributeMetadata>,
 }
 
 impl ClassMetadata {
@@ -386,6 +399,13 @@ impl ClassMetadata {
     #[must_use]
     pub fn with_constant(mut self, name: &str, value: Value) -> Self {
         self.constants.push((name.to_string(), value));
+        self
+    }
+
+    /// The same class, with `attribute` on its constant (or case) `name`.
+    #[must_use]
+    pub fn with_constant_attribute(mut self, name: &str, attribute: AttributeMetadata) -> Self {
+        self.constant_attributes.push((name.to_string(), attribute));
         self
     }
 
@@ -818,11 +838,30 @@ impl ClassRegistry {
     /// its parents, then those of its interfaces, each name once (the
     /// first declaration wins, as a redeclaration overrides).
     pub fn constants(&self, class: &ClassMetadata) -> Vec<(String, Value)> {
-        let mut constants: Vec<(String, Value)> = Vec::new();
+        self.reflection_constants(class)
+            .into_iter()
+            .map(|constant| (constant.name, constant.value))
+            .collect()
+    }
+
+    /// `getReflectionConstants()`: the constants of [`Self::constants`],
+    /// each with its declaring class and its attributes.
+    pub fn reflection_constants(&self, class: &ClassMetadata) -> Vec<ConstantMetadata> {
+        let mut constants: Vec<ConstantMetadata> = Vec::new();
         let mut add = |c: &ClassMetadata| {
             for (name, value) in &c.constants {
-                if !constants.iter().any(|(n, _)| n == name) {
-                    constants.push((name.clone(), value.clone()));
+                if !constants.iter().any(|constant| constant.name == *name) {
+                    constants.push(ConstantMetadata {
+                        class: c.name.clone(),
+                        name: name.clone(),
+                        value: value.clone(),
+                        attributes: c
+                            .constant_attributes
+                            .iter()
+                            .filter(|(n, _)| n == name)
+                            .map(|(_, attribute)| attribute.clone())
+                            .collect(),
+                    });
                 }
             }
         };

@@ -50,16 +50,41 @@ impl Workflow {
     pub const DISABLE_COMPLETED_EVENT: &'static str = "workflow_disable_completed_event";
     pub const DISABLE_ANNOUNCE_EVENT: &'static str = "workflow_disable_announce_event";
 
+    /// The events that [`Self::new`]'s `events_to_dispatch` can stop.
+    const DISPATCHABLE_EVENTS: [&'static str; 6] = [
+        WorkflowEvents::LEAVE,
+        WorkflowEvents::TRANSITION,
+        WorkflowEvents::ENTER,
+        WorkflowEvents::ENTERED,
+        WorkflowEvents::COMPLETED,
+        WorkflowEvents::ANNOUNCE,
+    ];
+
     /// `new Workflow($definition, $markingStore, $dispatcher, $name,
     /// $eventsToDispatch)`. Without a marking store, a
     /// `MethodMarkingStore()`.
+    ///
+    /// `events_to_dispatch` controls which [`WorkflowEvents`] are
+    /// dispatched (the `GuardEvent` always is):
+    ///
+    /// - `None`: every event;
+    /// - an empty list: no event;
+    /// - an allow-list, such as `workflow.transition`: only the listed
+    ///   events;
+    /// - a block-list, such as `!workflow.announce`: every event except
+    ///   the listed ones.
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` for a list that mixes both forms, and
+    /// for one that blocks the `GuardEvent`.
     pub fn new(
         definition: Arc<Definition>,
         marking_store: Option<Arc<dyn MarkingStoreInterface>>,
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         name: impl Into<String>,
         events_to_dispatch: Option<Vec<String>>,
-    ) -> Arc<Self> {
+    ) -> Result<Arc<Self>> {
         let store = marking_store.unwrap_or_else(|| Arc::new(MethodMarkingStore::default()));
         Self::make(
             Self::CLASS,
@@ -73,13 +98,17 @@ impl Workflow {
 
     /// `new StateMachine(...)`: without a marking store, a
     /// `MethodMarkingStore(true)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::new`].
     pub fn state_machine(
         definition: Arc<Definition>,
         marking_store: Option<Arc<dyn MarkingStoreInterface>>,
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         name: impl Into<String>,
         events_to_dispatch: Option<Vec<String>>,
-    ) -> Arc<Self> {
+    ) -> Result<Arc<Self>> {
         let store =
             marking_store.unwrap_or_else(|| Arc::new(MethodMarkingStore::new(true, "marking")));
         Self::make(
@@ -102,8 +131,11 @@ impl Workflow {
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         name: String,
         events_to_dispatch: Option<Vec<String>>,
-    ) -> Arc<Self> {
-        Arc::new_cyclic(|me| Self {
+    ) -> Result<Arc<Self>> {
+        let events_to_dispatch = events_to_dispatch
+            .map(|events| Self::allowed_events(events, &name))
+            .transpose()?;
+        Ok(Arc::new_cyclic(|me| Self {
             me: me.clone(),
             class,
             definition,
@@ -111,7 +143,31 @@ impl Workflow {
             dispatcher,
             name,
             events_to_dispatch,
-        })
+        }))
+    }
+
+    /// `$eventsToDispatch` as an allow-list.
+    fn allowed_events(events: Vec<String>, name: &str) -> Result<Vec<String>> {
+        let blocked: Vec<&str> = events.iter().filter_map(|e| e.strip_prefix('!')).collect();
+        if blocked.is_empty() {
+            return Ok(events);
+        }
+        if blocked.len() != events.len() {
+            return Err(Error::invalid_argument(format!(
+                "Cannot mix allow-list and block-list entries in $eventsToDispatch for workflow \"{name}\": every entry must start with \"!\" (block-list mode) or none of them must (allow-list mode)."
+            )));
+        }
+        if blocked.contains(&WorkflowEvents::GUARD) {
+            return Err(Error::invalid_argument(format!(
+                "The \"{}\" event cannot be disabled in $eventsToDispatch for workflow \"{name}\": it is always dispatched.",
+                WorkflowEvents::GUARD
+            )));
+        }
+        Ok(Self::DISPATCHABLE_EVENTS
+            .into_iter()
+            .filter(|event| !blocked.contains(event))
+            .map(str::to_owned)
+            .collect())
     }
 
     /// `Workflow::DEFAULT_INITIAL_CONTEXT`.

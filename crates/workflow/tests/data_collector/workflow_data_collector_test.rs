@@ -7,11 +7,14 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
+use symfony_event_dispatcher::EventDispatcher;
 use symfony_http_kernel::data_collector::LateDataCollectorInterface;
-use symfony_workflow::WorkflowInterface;
 use symfony_workflow::data_collector::WorkflowDataCollector;
+use symfony_workflow::metadata::InMemoryMetadataStore;
+use symfony_workflow::{Definition, InitialPlaces, Workflow, WorkflowInterface};
 
 use crate::debug::listener_extractor_test::{at, set_up, title};
+use crate::workflow_builder::transition;
 
 #[test]
 fn test() {
@@ -50,6 +53,7 @@ fn test() {
         (
             dump("workflow1").starts_with("graph LR\n"),
             at(&at(&data, "workflow1"), "listeners"),
+            at(&at(&data, "workflow1"), "description"),
             dump("workflow2").starts_with("graph LR\n"),
             title(&descriptions, 0).contains("Closure"),
             (1..=4).map(|i| title(&descriptions, i)).collect::<Vec<_>>(),
@@ -60,6 +64,7 @@ fn test() {
         (
             true,
             Value::Array(PhpArray::new()),
+            Value::Null,
             true,
             true,
             vec![noop.clone(), noop.clone(), noop, "var_dump()".to_owned()],
@@ -69,5 +74,49 @@ fn test() {
             ),
             Value::Array(php_array!["my_expression"]),
         )
+    );
+}
+
+#[test]
+fn testDescriptions() {
+    let submit = transition("submit", ["draft"], ["review"]);
+    let publish = transition("publish", ["review"], ["published"]);
+    let metadata_store = InMemoryMetadataStore::new(
+        php_array!["description" => "The blog workflow"],
+        php_array![
+            "review" => php_array!["description" => "Waiting for a \"go\""],
+            "published" => php_array!["description" => ""],
+        ],
+        vec![
+            (
+                submit.clone(),
+                php_array!["description" => "Ask for a review"],
+            ),
+            (publish.clone(), php_array!["description" => ""]),
+        ],
+    );
+    let definition = Definition::new(
+        ["draft", "review", "published"].map(str::to_owned).to_vec(),
+        vec![submit, publish],
+        InitialPlaces::None,
+        Some(Arc::new(metadata_store)),
+    )
+    .unwrap();
+    let workflow = Workflow::new(Arc::new(definition), None, None, "blog", None).unwrap();
+
+    let mut collector = WorkflowDataCollector::new(
+        vec![workflow as Arc<dyn WorkflowInterface>],
+        Arc::new(EventDispatcher::new()),
+    );
+    collector.late_collect();
+
+    let blog = at(&Value::Array(collector.get_workflows()), "blog");
+    assert_eq!(Value::from("The blog workflow"), at(&blog, "description"));
+    assert_eq!(
+        Value::Array(php_array![
+            "place1" => "Waiting for a \"go\"",
+            "transition0" => "Ask for a review",
+        ]),
+        at(&blog, "descriptions")
     );
 }

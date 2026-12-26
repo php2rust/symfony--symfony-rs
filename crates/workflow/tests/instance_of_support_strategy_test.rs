@@ -15,7 +15,7 @@ use crate::fixtures::strategy_subject1;
 /// use the workflow.
 fn workflow() -> Arc<dyn WorkflowInterface> {
     let definition = Definition::new(Vec::<&str>::new(), [], InitialPlaces::None, None).unwrap();
-    Workflow::new(Arc::new(definition), None, None, Workflow::UNNAMED, None)
+    Workflow::new(Arc::new(definition), None, None, Workflow::UNNAMED, None).unwrap()
 }
 
 #[test]

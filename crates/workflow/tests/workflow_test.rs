@@ -40,6 +40,7 @@ fn workflow(definition: Definition) -> Arc<Workflow> {
         Workflow::UNNAMED,
         None,
     )
+    .unwrap()
 }
 
 fn workflow_with(
@@ -54,6 +55,7 @@ fn workflow_with(
         name,
         None,
     )
+    .unwrap()
 }
 
 fn none() -> PhpArray {
@@ -614,7 +616,8 @@ fn testApplyDispatchesNoEventsWhenSpecifiedByDefinition() {
         Some(dispatcher.clone()),
         "workflow_name",
         Some(vec![]),
-    );
+    )
+    .unwrap();
     let expected = [
         "workflow.guard",
         "workflow.workflow_name.guard",
@@ -622,6 +625,75 @@ fn testApplyDispatchesNoEventsWhenSpecifiedByDefinition() {
     ];
     workflow.apply(&subject.object(), "a-b", none()).unwrap();
     assert_eq!(expected.to_vec(), dispatcher.events());
+}
+
+/// `new Workflow(<complex definition>, ..., $name, $eventsToDispatch)`.
+fn with_events_to_dispatch(
+    dispatcher: &Arc<EventDispatcherMock>,
+    name: &str,
+    events_to_dispatch: &[&str],
+) -> symfony_workflow::Result<Arc<Workflow>> {
+    Workflow::new(
+        Arc::new(create_complex_workflow_definition()),
+        Some(store()),
+        Some(dispatcher.clone()),
+        name,
+        Some(events_to_dispatch.iter().map(|&e| e.to_owned()).collect()),
+    )
+}
+
+#[test]
+fn testApplyDoesNotDispatchEventsBlockListedInEventsToDispatch() {
+    let subject = Subject::new();
+    let dispatcher = Arc::new(EventDispatcherMock::default());
+    // `!workflow.announce` = fire every event except `workflow.announce`.
+    let workflow =
+        with_events_to_dispatch(&dispatcher, "workflow_name", &["!workflow.announce"]).unwrap();
+    workflow.apply(&subject.object(), "t1", none()).unwrap();
+    workflow.apply(&subject.object(), "t2", none()).unwrap();
+
+    let events = dispatcher.events();
+    assert!(
+        events
+            .iter()
+            .any(|event| event == "workflow.workflow_name.transition"),
+        "{events:?}"
+    );
+    assert!(
+        !events.iter().any(|event| event.contains("announce")),
+        "{events:?}"
+    );
+}
+
+/// The class and message of the exception of the constructor.
+fn events_to_dispatch_error(name: &str, events_to_dispatch: &[&str]) -> (String, String) {
+    let dispatcher = Arc::new(EventDispatcherMock::default());
+    let error = with_events_to_dispatch(&dispatcher, name, events_to_dispatch)
+        .err()
+        .unwrap();
+    (error.class_name().to_owned(), error.message().to_owned())
+}
+
+#[test]
+fn testBlockListingGuardEventThrows() {
+    assert_eq!(
+        (
+            "Symfony\\Component\\Workflow\\Exception\\InvalidArgumentException".to_owned(),
+            "The \"workflow.guard\" event cannot be disabled in $eventsToDispatch for workflow \"workflow_name\": it is always dispatched.".to_owned()
+        ),
+        events_to_dispatch_error("workflow_name", &["!workflow.guard"])
+    );
+}
+
+#[test]
+fn testMixingAllowListAndBlockListInEventsToDispatchThrows() {
+    assert_eq!(
+        (
+            "Symfony\\Component\\Workflow\\Exception\\InvalidArgumentException".to_owned(),
+            "Cannot mix allow-list and block-list entries in $eventsToDispatch for workflow \"mixed\": every entry must start with \"!\" (block-list mode) or none of them must (allow-list mode).".to_owned()
+        ),
+        events_to_dispatch_error("mixed", &["workflow.completed", "!workflow.announce"])
+    );
 }
 
 #[test]
@@ -634,7 +706,8 @@ fn testApplyOnlyDispatchesEventsThatHaveBeenSpecifiedByDefinition() {
         Some(dispatcher.clone()),
         "workflow_name",
         Some(vec![WorkflowEvents::COMPLETED.to_owned()]),
-    );
+    )
+    .unwrap();
     let expected = [
         "workflow.guard",
         "workflow.workflow_name.guard",
@@ -1034,7 +1107,8 @@ fn testWithArcAndWeight() {
     )
     .unwrap();
     let subject = Subject::new();
-    let workflow = Workflow::new(Arc::new(definition), None, None, Workflow::UNNAMED, None);
+    let workflow =
+        Workflow::new(Arc::new(definition), None, None, Workflow::UNNAMED, None).unwrap();
     let object: Object = subject.object();
     let can = |name: &str| workflow.can(&object, name).unwrap();
     let apply = |name: &str| {

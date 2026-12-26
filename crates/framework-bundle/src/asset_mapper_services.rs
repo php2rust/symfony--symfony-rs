@@ -34,9 +34,10 @@ use symfony_asset_mapper::factory::{
 };
 use symfony_asset_mapper::import_map::resolver::{JsDelivrEsmResolver, PackageResolverInterface};
 use symfony_asset_mapper::import_map::{
-    ImportMapAuditor, ImportMapConfig, ImportMapConfigReader, ImportMapGenerator, ImportMapManager,
-    ImportMapRenderer, ImportMapUpdateChecker, ImportMapVersionChecker, PackageDownloader,
-    RemotePackageDownloader, RemotePackageStorage, RemotePackageStore, VersionChecker,
+    ENTRIES_ALL, ImportMapAuditor, ImportMapConfig, ImportMapConfigReader, ImportMapGenerator,
+    ImportMapManager, ImportMapRenderer, ImportMapUpdateChecker, ImportMapVersionChecker,
+    PackageDownloader, RemotePackageDownloader, RemotePackageStorage, RemotePackageStore,
+    UpdateChecker, VersionChecker,
 };
 use symfony_asset_mapper::path::{
     LocalPublicAssetsFilesystem, PublicAssetsFilesystemInterface, PublicAssetsPathResolver,
@@ -49,6 +50,7 @@ use symfony_asset_mapper::{
     MapperAwareAssetPackage, RepositoryOptions,
 };
 use symfony_cache::dependency_injection::pool_of;
+use symfony_clock::object::clock_of;
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::Command;
 use symfony_console::exception::Result as ConsoleResult;
@@ -418,7 +420,13 @@ fn register_paths(registry: &mut ClassRegistry) {
     );
     add(registry, COMPILED_CONFIG_READER, |arguments| {
         let reader: Arc<dyn CompiledAssetMapperConfig> = Arc::new(
-            CompiledAssetMapperConfigReader::new(arguments.bytes(0, "directory")),
+            CompiledAssetMapperConfigReader::new(arguments.bytes(0, "directory"))
+                .with_debug(arguments.get(1, "debug").is_truthy())
+                .with_cache(
+                    arguments
+                        .read_optional(2, "cache", "Psr\\Cache\\CacheItemPoolInterface", pool_of)?
+                        .map(|pool| -> CacheMapCache { pool }),
+                ),
         );
         Ok(ServiceObject::value(arguments.class, None, reader))
     });
@@ -614,40 +622,8 @@ fn register_compressors(registry: &mut ClassRegistry) {
     );
 }
 
-/// The importmap services.
-fn register_import_map(registry: &mut ClassRegistry) {
-    add(registry, IMPORT_MAP_CONFIG_READER, |arguments| {
-        let reader: Arc<dyn ImportMapConfig> = Arc::new(ImportMapConfigReader::new(
-            arguments.bytes(0, "importMapConfigPath"),
-            arguments.service(1, "remotePackageStorage", REMOTE_PACKAGE_STORAGE)?,
-        ));
-        Ok(ServiceObject::value(arguments.class, None, reader))
-    });
-    add(registry, IMPORT_MAP_MANAGER, |arguments| {
-        let manager = ImportMapManager::new(
-            arguments.asset_mapper(0)?,
-            arguments.import_map_config(1)?,
-            arguments.service(2, "packageDownloader", REMOTE_PACKAGE_DOWNLOADER)?,
-            arguments.service(3, "resolver", PACKAGE_RESOLVER_INTERFACE)?,
-        );
-        Ok(ServiceObject::value(
-            arguments.class,
-            None,
-            Arc::new(manager),
-        ))
-    });
-    add(registry, IMPORT_MAP_GENERATOR, |arguments| {
-        let generator = ImportMapGenerator::new(
-            arguments.asset_mapper(0)?,
-            arguments.service(1, "compiledConfigReader", COMPILED_CONFIG_READER)?,
-            arguments.import_map_config(2)?,
-        );
-        Ok(ServiceObject::value(
-            arguments.class,
-            None,
-            Arc::new(generator),
-        ))
-    });
+/// The services of the remote packages.
+fn register_remote_packages(registry: &mut ClassRegistry) {
     add(registry, REMOTE_PACKAGE_STORAGE, |arguments| {
         let storage: Arc<dyn RemotePackageStore> =
             Arc::new(RemotePackageStorage::new(arguments.bytes(0, "vendorDir")));
@@ -687,6 +663,64 @@ fn register_import_map(registry: &mut ClassRegistry) {
             ))
         },
     );
+}
+
+/// The importmap services.
+fn register_import_map(registry: &mut ClassRegistry) {
+    add(registry, IMPORT_MAP_CONFIG_READER, |arguments| {
+        let reader: Arc<dyn ImportMapConfig> = Arc::new(ImportMapConfigReader::new(
+            arguments.bytes(0, "importMapConfigPath"),
+            arguments.service(1, "remotePackageStorage", REMOTE_PACKAGE_STORAGE)?,
+        ));
+        Ok(ServiceObject::value(arguments.class, None, reader))
+    });
+    add(registry, IMPORT_MAP_MANAGER, |arguments| {
+        let manager = ImportMapManager::new(
+            arguments.asset_mapper(0)?,
+            arguments.import_map_config(1)?,
+            arguments.service(2, "packageDownloader", REMOTE_PACKAGE_DOWNLOADER)?,
+            arguments.service(3, "resolver", PACKAGE_RESOLVER_INTERFACE)?,
+        )
+        .with_update_checker(
+            arguments
+                .read_optional(
+                    4,
+                    "updateChecker",
+                    IMPORT_MAP_UPDATE_CHECKER,
+                    ServiceObject::<ImportMapUpdateChecker>::of,
+                )?
+                .map(|checker| checker as Arc<dyn UpdateChecker>),
+        );
+        Ok(ServiceObject::value(
+            arguments.class,
+            None,
+            Arc::new(manager),
+        ))
+    });
+    add(registry, IMPORT_MAP_GENERATOR, |arguments| {
+        let generator = ImportMapGenerator::new(
+            arguments.asset_mapper(0)?,
+            arguments.service(1, "compiledConfigReader", COMPILED_CONFIG_READER)?,
+            arguments.import_map_config(2)?,
+        )
+        .with_options(
+            list(&arguments.get(3, "integrityHashAlgorithms"))
+                .iter()
+                .map(|algorithm| String::from_utf8_lossy(algorithm).into_owned())
+                .collect(),
+            &match arguments.get(4, "entries") {
+                Value::Null => ENTRIES_ALL.to_owned(),
+                entries => String::from_utf8_lossy(&bytes(&entries)).into_owned(),
+            },
+            arguments.logger(5)?,
+        )
+        .map_err(|e| container_error(&e))?;
+        Ok(ServiceObject::value(
+            arguments.class,
+            None,
+            Arc::new(generator),
+        ))
+    });
     add(registry, IMPORT_MAP_RENDERER, renderer);
     add(registry, IMPORT_MAP_AUDITOR, |arguments| {
         let auditor =
@@ -701,7 +735,12 @@ fn register_import_map(registry: &mut ClassRegistry) {
     add(registry, IMPORT_MAP_UPDATE_CHECKER, |arguments| {
         let checker =
             ImportMapUpdateChecker::new(arguments.import_map_config(0)?, arguments.http_client(1)?)
-                .map_err(|e| container_error(&e))?;
+                .map_err(|e| container_error(&e))?
+                .with_minimum_release_age(
+                    arguments.read_optional(2, "clock", "Psr\\Clock\\ClockInterface", clock_of)?,
+                    php_value::ops::to_int(&arguments.get(3, "minimumReleaseAge")),
+                    arguments.logger(4)?,
+                );
         Ok(ServiceObject::value(
             arguments.class,
             None,
@@ -866,11 +905,9 @@ fn register_import_map_commands(registry: &mut ClassRegistry) {
         registry,
         asset_mapper!("Command\\ImportMapOutdatedCommand"),
         |arguments| {
-            Ok(ImportMapOutdatedCommand::command(arguments.service(
-                0,
-                "updateChecker",
-                IMPORT_MAP_UPDATE_CHECKER,
-            )?))
+            let checker: Arc<ImportMapUpdateChecker> =
+                arguments.service(0, "updateChecker", IMPORT_MAP_UPDATE_CHECKER)?;
+            Ok(ImportMapOutdatedCommand::command(checker))
         },
     );
     command(
@@ -893,6 +930,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     register_http(registry);
     register_compilers(registry);
     register_compressors(registry);
+    register_remote_packages(registry);
     register_import_map(registry);
     register_commands(registry);
     register_import_map_commands(registry);

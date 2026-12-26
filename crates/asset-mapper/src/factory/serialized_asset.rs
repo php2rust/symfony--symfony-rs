@@ -1,5 +1,6 @@
 //! `serialize()` and `unserialize()` of a [`MappedAsset`], the content of
-//! `CachedMappedAssetFactory`'s cache files.
+//! `CachedMappedAssetFactory`'s cache files: `serialize([$resources,
+//! $mappedAsset])`.
 //!
 //! The text is PHP's: the class's declared properties in declaration
 //! order (`sourcePath`, `publicPath`, `publicPathWithoutDigest`,
@@ -20,6 +21,10 @@ use php_value::constants::Registry;
 use php_value::object::GenericObject;
 use php_value::serialize::{Classes, serialize, unserialize};
 use php_value::{Key, Object, PhpArray, PhpString, Value};
+use symfony_config::resource::{
+    DirectoryResource, FileExistenceResource, FileResource, ResourceInterface, directory_resource,
+    file_existence_resource, file_resource,
+};
 
 use crate::exception::{Class, Error, Result};
 use crate::import_map::JavaScriptImport;
@@ -43,6 +48,25 @@ pub fn serialize_asset(asset: &Arc<MappedAsset>) -> Vec<u8> {
     serialize(&asset_value(asset, &mut objects))
         .as_bytes()
         .to_vec()
+}
+
+/// `serialize([$resources, $mappedAsset])`.
+pub fn serialize_cache(
+    resources: &[Arc<dyn ResourceInterface>],
+    asset: &Arc<MappedAsset>,
+) -> Result<Vec<u8>> {
+    let resources = resources
+        .iter()
+        .map(|resource| {
+            Ok(Value::new_object(GenericObject::new(
+                resource.class(),
+                resource.serialize()?,
+            )))
+        })
+        .collect::<Result<Vec<Value>>>()?;
+    let asset = asset_value(asset, &mut HashMap::new());
+    let data = PhpArray::list([Value::Array(PhpArray::list(resources)), asset]);
+    Ok(serialize(&Value::Array(data)).as_bytes().to_vec())
 }
 
 /// The asset as a PHP object; an asset met before is the same object, so
@@ -141,6 +165,52 @@ pub fn unserialize_asset(data: &[u8], cache_path: &[u8]) -> Result<Arc<MappedAss
         Some(Value::Object(object)) => restore_asset(&object, &mut assets, cache_path),
         _ => Err(refused(cache_path)),
     }
+}
+
+/// `[$resources, $mappedAsset]`: what a cache file holds.
+pub type CachedAsset = (Vec<Arc<dyn ResourceInterface>>, Arc<MappedAsset>);
+
+/// `[$resources, $mappedAsset] = unserialize($data, ['allowed_classes' =>
+/// true])`, for data that must be a cache file's; other data is refused.
+pub fn unserialize_cache(data: &[u8], cache_path: &[u8]) -> Result<CachedAsset> {
+    let mut classes = Classes::new();
+    classes
+        .allow(MAPPED_ASSET)
+        .allow(JAVA_SCRIPT_IMPORT)
+        .allow(file_resource::CLASS)
+        .allow(directory_resource::CLASS)
+        .allow(file_existence_resource::CLASS);
+    let Some(Value::Array(data)) = unserialize(data, &classes, &Registry::default()) else {
+        return Err(refused(cache_path));
+    };
+    let (Some(Value::Array(resources)), Some(Value::Object(asset))) =
+        (data.get(&Key::Int(0)), data.get(&Key::Int(1)))
+    else {
+        return Err(refused(cache_path));
+    };
+    let resources = resources
+        .values()
+        .map(|resource| match resource {
+            Value::Object(resource) => restore_resource(resource, cache_path),
+            _ => Err(refused(cache_path)),
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let asset = restore_asset(asset, &mut HashMap::new(), cache_path)?;
+    Ok((resources, asset))
+}
+
+fn restore_resource(object: &Object, cache_path: &[u8]) -> Result<Arc<dyn ResourceInterface>> {
+    let class = object.class();
+    let data = object.properties();
+    Ok(if class.eq_ignore_ascii_case(file_resource::CLASS) {
+        Arc::new(FileResource::from_serialized(&data)?)
+    } else if class.eq_ignore_ascii_case(directory_resource::CLASS) {
+        Arc::new(DirectoryResource::from_serialized(&data)?)
+    } else if class.eq_ignore_ascii_case(file_existence_resource::CLASS) {
+        Arc::new(FileExistenceResource::from_serialized(&data)?)
+    } else {
+        return Err(refused(cache_path));
+    })
 }
 
 fn refused(cache_path: &[u8]) -> Error {

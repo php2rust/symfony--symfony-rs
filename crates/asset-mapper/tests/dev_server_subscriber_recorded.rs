@@ -355,18 +355,21 @@ fn subscribed_events() {
     let events: Map<String, Json> = AssetMapperDevServerSubscriber::get_subscribed_events()
         .into_iter()
         .map(|(name, subscription)| {
-            let Subscription::Methods(methods) = subscription else {
-                panic!("{name}: not a list of methods");
-            };
-            (
-                name.to_owned(),
-                json!(
+            let methods = match subscription {
+                Subscription::Methods(methods) => json!(
                     methods
                         .iter()
                         .map(|(m, p)| json!([m, p]))
                         .collect::<Vec<_>>()
                 ),
-            )
+                Subscription::Keyed(method) => json!({
+                    "method": method.method,
+                    "priority": method.priority,
+                    "before": method.before[0],
+                }),
+                _ => panic!("{name}: another form"),
+            };
+            (name.to_owned(), methods)
         })
         .collect();
     assert_eq!(DATA["subscribed_events"], Json::Object(events));

@@ -38,3 +38,4 @@ mod transition_test;
 mod validator;
 mod workflow_builder;
 mod workflow_test;
+mod workflow_trait_test;

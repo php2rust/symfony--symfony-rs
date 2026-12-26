@@ -356,8 +356,9 @@ impl PackageDownloader for RemotePackageDownloader {
             return Err(Error::new(
                 Class::InvalidArgument,
                 format!(
-                    "The \"{}\" vendor asset is missing. Run \"php bin/console importmap:install\".",
-                    s(import_name)
+                    "The \"{}\" vendor asset is missing. Run \"{}\".",
+                    s(import_name),
+                    crate::console_invocation::console_command("importmap:install")
                 ),
             ));
         };

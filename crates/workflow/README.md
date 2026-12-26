@@ -1,6 +1,6 @@
 # Symfony Workflow
 
-Private workspace crate: a port of `symfony/workflow` v8.1.14 (`de689143`).
+Private workspace crate: a port of `symfony/workflow` v8.2.2 (`265efe2e`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.
@@ -17,7 +17,7 @@ let definition = Definition::new(
     None,
 )
 .unwrap();
-let workflow = Workflow::new(Arc::new(definition), None, None, "post", None);
+let workflow = Workflow::new(Arc::new(definition), None, None, "post", None).unwrap();
 assert_eq!("post", workflow.get_name());
 ```
 
@@ -27,7 +27,8 @@ public property; typed properties and backed enums). A workflow is an
 `Arc` (`Workflow::new` and `Workflow::state_machine`), so its events and
 exceptions give back the same workflow. Transitions are `Arc`s too:
 metadata is kept by transition identity, as upstream's
-`SplObjectStorage`.
+`SplObjectStorage`. Both constructors give a `Result`: a workflow type
+with a name of its own refuses another one.
 
 | Contract | Source | Evidence |
 |---|---|---|
@@ -44,10 +45,21 @@ metadata is kept by transition identity, as upstream's
 | `GraphvizDumper`, `StateMachineGraphvizDumper` (node ids by `hash('sha1')`, `addslashes()`, `htmlspecialchars()` with `ENT_XML1`, metadata as `json_encode()`, the listeners as metadata), `MermaidDumper`, `PlantUmlDumper` | `Dumper/*.php` | GraphvizDumperTest, StateMachineGraphvizDumperTest, MermaidDumperTest, PlantUmlDumperTest (assertions recorded from the upstream tests: `scripts/record.sh workflow-dumpers`) |
 | `GuardListener` with `GuardExpression` and the workflow `ExpressionLanguage` (`is_granted()`, `is_valid()`) on security-core's expression language, the token, the user and the reachable role names (feature `security`). The `validator` variable is a `GuardValidatorObject`: what `is_valid()` needs of a validator (`count($validator->validate(...))`) | `EventListener/GuardListener.php`, `EventListener/ExpressionLanguage.php`, `EventListener/GuardExpression.php` | GuardListenerTest |
 | The listener attributes (`#[AsGuardListener]` and the others) as `AsListener` with a `Kind` | `Attribute/*.php` | AsListenerTest |
-
+| `#[AsWorkflow]`, `#[Place]` and `#[Transition]` with their metadata, read from a class's constants by `AttributeReader` (feature `dependency-injection`) into the configuration of a workflow: places of constants and of a backed enum, transitions, listeners, the initial marking; upstream's messages | `Attribute/AsWorkflow.php`, `Attribute/Place.php`, `Attribute/Transition.php`, `Attribute/BuildMetadataTrait.php`, `DependencyInjection/AttributeReader.php` | AsWorkflowTest, PlaceTest, AttributeReaderTest |
+| `WorkflowTrait` (a class of the application that is a workflow: it passes each call to the workflow that the container sets) and `WorkflowType` | `WorkflowTrait.php`, `WorkflowType.php` | WorkflowTraitTest |
 | `TraceableWorkflow` (each call timed with a `Stopwatch`; a call records its arguments, the marking before `apply()`, and what was returned or the class and message of what was thrown), `ListenerExtractor` (the listener titles; `file` is always `null`, as listeners are Rust code) | `Debug/*.php` | TraceableWorkflowTest, ListenerExtractorTest |
 | `WorkflowDataCollector` (the Mermaid dump, the calls cloned with the collector's casters, the listeners; feature `data-collector`) | `DataCollector/WorkflowDataCollector.php` | WorkflowDataCollectorTest |
 | `workflow:dump` (`WorkflowDumpCommand`; the workflows are a list of names and factories; feature `console`) | `Command/WorkflowDumpCommand.php` | WorkflowDumpCommandTest |
 | `WorkflowGuardListenerPass`, `WorkflowValidatorPass` (`new $validatorClass()` is the class registry's constructor), `WorkflowDebugPass`, and the run-time constructors of `Arc`, `Transition`, `Definition`, `InMemoryMetadataStore` (over an `SplObjectStorage`) and the validators (feature `dependency-injection`) | `DependencyInjection/*.php` | WorkflowGuardListenerPassTest, WorkflowValidatorPassTest, FrameworkBundle's `testWorkflows` and `testWorkflowAreValidated` |
 
-All 163 upstream tests are ported.
+194 of the 255 upstream tests are ported. The other 61 test
+`WorkflowBundle`, its configuration, `WorkflowAttributePass` and
+`WorkflowServiceRegistrar`, which are not ported yet.
+
+## Differences from PHP
+
+- A type with `WorkflowTrait` is always a `WorkflowInterface`. A call
+  before its workflow is set stops the program (a panic), where PHP
+  throws an `\Error`.
+- An application's own attribute class that extends `Place` or
+  `Transition` is read through its registered constructor.

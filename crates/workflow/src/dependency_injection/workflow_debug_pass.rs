@@ -12,7 +12,8 @@ use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference,
 const TRACEABLE_WORKFLOW: &str = "Symfony\\Component\\Workflow\\Debug\\TraceableWorkflow";
 
 /// `class WorkflowDebugPass implements CompilerPassInterface`: decorates
-/// each workflow with a `TraceableWorkflow`.
+/// each workflow with a `TraceableWorkflow`, when the `Stopwatch` is
+/// available.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct WorkflowDebugPass;
 
@@ -33,6 +34,10 @@ impl CompilerPassInterface for WorkflowDebugPass {
     }
 
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        if !container.has("debug.stopwatch") {
+            return Ok(());
+        }
+
         let tagged = container.find_tagged_service_ids("workflow", false)?;
         for (id, _) in tagged.iter() {
             let definition =

@@ -37,6 +37,8 @@ pub mod validator;
 pub mod workflow;
 pub mod workflow_events;
 pub mod workflow_interface;
+pub mod workflow_trait;
+pub mod workflow_type;
 
 pub use arc::Arc;
 pub use definition::{Definition, InitialPlaces};
@@ -50,3 +52,5 @@ pub use transition_blocker_list::TransitionBlockerList;
 pub use workflow::Workflow;
 pub use workflow_events::WorkflowEvents;
 pub use workflow_interface::WorkflowInterface;
+pub use workflow_trait::{InjectedWorkflow, WorkflowTrait};
+pub use workflow_type::WorkflowType;

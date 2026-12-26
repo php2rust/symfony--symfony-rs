@@ -23,7 +23,7 @@ use symfony_console::output::output::{OUTPUT_NORMAL, OUTPUT_RAW, OutputInterface
 use symfony_console::style::symfony_style::SymfonyStyle;
 
 use super::{Result, console_error, json_encode, strings, text};
-use crate::import_map::{ImportMapUpdateChecker, PackageUpdateInfo};
+use crate::import_map::{PackageUpdateInfo, UpdateChecker};
 
 /// `COLOR_MAPPING`.
 fn color(latest_status: &str) -> &'static str {
@@ -36,12 +36,12 @@ fn color(latest_status: &str) -> &'static str {
 
 /// `final class ImportMapOutdatedCommand`.
 pub struct ImportMapOutdatedCommand {
-    update_checker: Arc<ImportMapUpdateChecker>,
+    update_checker: Arc<dyn UpdateChecker>,
 }
 
 impl ImportMapOutdatedCommand {
     /// `new ImportMapOutdatedCommand($updateChecker)`.
-    pub fn command(update_checker: Arc<ImportMapUpdateChecker>) -> Result<Command> {
+    pub fn command(update_checker: Arc<dyn UpdateChecker>) -> Result<Command> {
         Command::with_handler(Self { update_checker }, None)
     }
 
@@ -56,6 +56,7 @@ struct Datum {
     name: Vec<u8>,
     current: Vec<u8>,
     latest: Option<Vec<u8>>,
+    withheld: Option<Vec<u8>>,
     latest_status: &'static str,
 }
 
@@ -104,15 +105,15 @@ impl CommandHandler for ImportMapOutdatedCommand {
                 "Versions showing in <fg=red>red</> are semver compatible versions and you should upgrading.\n",
                 "Versions showing in <fg=yellow>yellow</> are major updates that include backward compatibility breaks according to semver.\n",
                 "\n",
-                "   <info>php %command.full_name%</info>\n",
+                "   <info>%command.invocation%</info>\n",
                 "\n",
                 "Or specific packages only:\n",
                 "\n",
-                "   <info>php %command.full_name% <packages></info>\n",
+                "   <info>%command.invocation% <packages></info>\n",
                 "\n",
                 "The <info>--format</info> option specifies the format of the command output:\n",
                 "\n",
-                "  <info>php %command.full_name% --format=json</info>\n",
+                "  <info>%command.invocation% --format=json</info>\n",
             ));
         Ok(())
     }
@@ -127,13 +128,17 @@ impl CommandHandler for ImportMapOutdatedCommand {
         let json = input.get_option("format")? == Value::from("json");
         let mut io = SymfonyStyle::new(input, output)?;
         let packages: Vec<&[u8]> = packages.iter().map(Vec::as_slice).collect();
+        let withheld_column = self.update_checker.get_minimum_release_age() > 0;
         let packages_update_infos: Vec<(Vec<u8>, PackageUpdateInfo)> = self
             .update_checker
             .get_available_updates(&packages)
             .map_err(console_error)?
             .into_iter()
-            .filter(|(_, info)| info.has_update())
+            .filter(|(_, info)| info.has_update() || info.withheld_version.is_some())
             .collect();
+        let has_available_updates = packages_update_infos
+            .iter()
+            .any(|(_, info)| info.has_update());
         if packages_update_infos.is_empty() {
             io.writeln_all(
                 &[if json { "[]" } else { "No updates found." }],
@@ -146,7 +151,9 @@ impl CommandHandler for ImportMapOutdatedCommand {
             .into_iter()
             .map(|(import_name, info)| Datum {
                 name: import_name,
-                latest_status: if info.update_type.as_deref()
+                latest_status: if !info.has_update() {
+                    "withheld"
+                } else if info.update_type.as_deref()
                     == Some(PackageUpdateInfo::UPDATE_TYPE_MAJOR.as_bytes())
                 {
                     "update-possible"
@@ -155,6 +162,7 @@ impl CommandHandler for ImportMapOutdatedCommand {
                 },
                 current: info.current_version,
                 latest: info.latest_version,
+                withheld: info.withheld_version,
             })
             .collect();
 
@@ -167,6 +175,12 @@ impl CommandHandler for ImportMapOutdatedCommand {
                     "latest",
                     datum.latest.as_deref().map_or(Value::Null, bytes_value),
                 );
+                if withheld_column {
+                    row.insert(
+                        "withheld",
+                        datum.withheld.as_deref().map_or(Value::Null, bytes_value),
+                    );
+                }
                 row.insert("latest-status", Value::from(datum.latest_status));
                 Value::Array(row)
             }));
@@ -179,10 +193,14 @@ impl CommandHandler for ImportMapOutdatedCommand {
             )?;
         } else {
             let mut table = io.create_table()?;
-            table.set_headers(["Package", "Current", "Latest"]);
+            let mut headers = vec!["Package", "Current", "Latest"];
+            if withheld_column {
+                headers.push("Withheld");
+            }
+            table.set_headers(headers);
             for datum in &display_data {
                 let color = color(datum.latest_status);
-                table.add_row(Row::cells([
+                let mut row = vec![
                     format!(
                         "<fg={color}>{}</>",
                         OutputFormatter::escape(&text(&datum.name))
@@ -192,12 +210,24 @@ impl CommandHandler for ImportMapOutdatedCommand {
                         "<fg={color}>{}</>",
                         OutputFormatter::escape(&text(datum.latest.as_deref().unwrap_or_default()))
                     ),
-                ]));
+                ];
+                if withheld_column {
+                    row.push(datum.withheld.as_deref().map_or_default(text));
+                }
+                table.add_row(Row::cells(row));
             }
             table.render()?;
+
+            if withheld_column {
+                io.comment(&["Versions in the \"Withheld\" column are published but too recent for \"asset_mapper.minimum_release_age\"."])?;
+            }
         }
 
-        Ok(FAILURE)
+        Ok(if has_available_updates {
+            FAILURE
+        } else {
+            SUCCESS
+        })
     }
 
     fn complete(

@@ -21,6 +21,7 @@ use symfony_asset_mapper::import_map::{
 };
 use symfony_console::ConsoleError;
 use symfony_console::command::command::Command;
+use symfony_console::env::set_server;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_http_client::{
     JsonMockResponse, MockHttpClient, MockResponse, ResponseFactory, Returned,
@@ -168,6 +169,9 @@ fn run(
         verbosity,
         ..ExecuteOptions::default()
     };
+    // the messages name the console program
+    set_server("PHP_SELF", Some("bin/console"));
+    set_server("SCRIPT_FILENAME", Some("bin/console"));
     match tester.execute(array, options) {
         Ok(status) => {
             assert_eq!(expected["status"].as_i64(), Some(status), "{case}");
