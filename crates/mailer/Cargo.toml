@@ -27,16 +27,10 @@ php-value = { workspace = true }
 php-pcre = { workspace = true }
 getrandom = "0.4"
 # The SMTP transports (PLAN.md row "Mailer SMTP sockets"): TLS (`ssl://`,
-# STARTTLS) on rustls with ring and the system's roots, as
-# symfony-http-client's native wrapper; encrypted `local_pk` keys (pkcs8);
-# CRAM-MD5's MD5 and the `peer_fingerprint` digests; the source IP
-# (`bindto`) with socket2.
-rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
-rustls-native-certs = "0.8.5"
-pkcs8 = { version = "0.11.0", features = ["encryption", "pem"] }
+# STARTTLS) with PHP's `ssl` context options (compatibility-tools' module
+# `http_stream`); CRAM-MD5's MD5; the source IP (`bindto`) with socket2.
+php2rs-compatibility-tools = { workspace = true, features = ["http-stream"] }
 md-5 = "0.11.0"
-sha1 = "0.11.0"
-sha2 = "0.11.2"
 socket2 = "0.6.5"
 # The message bus path (feature `messenger`): SendEmailMessage,
 # MessageHandler, the stamps of MessageEvent (symfony/messenger is in
@@ -69,6 +63,10 @@ twig = { workspace = true }
 
 [dev-dependencies]
 rstest = "0.26.1"
+# The TLS server of tls_trust_test and its certificates.
+rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+serde_json = "1"
 # AbstractTransportTest's TemplatedEmail and BodyRenderer.
 symfony-twig-bridge = { path = "../twig-bridge" }
 twig = { workspace = true }
