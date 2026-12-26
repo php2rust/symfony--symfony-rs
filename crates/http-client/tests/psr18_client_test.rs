@@ -63,7 +63,7 @@ fn testSendRequest() {
         response.get_header_line(b"content-type").as_bytes()
     );
 
-    let body = json(&response.get_body().to_php_string());
+    let body = json(&response.get_body().to_php_string().unwrap());
 
     assert_eq!("HTTP/1.1", body["SERVER_PROTOCOL"]);
 }
@@ -81,7 +81,7 @@ fn testPostRequest() {
         .unwrap();
 
     let response = client.send_request(&request).unwrap();
-    let body = json(&response.get_body().to_php_string());
+    let body = json(&response.get_body().to_php_string().unwrap());
 
     assert_eq!(
         serde_json::json!({"foo": "0123456789", "REQUEST_METHOD": "POST"}),
@@ -341,7 +341,8 @@ fn testAutoUpgradeHttpVersion() {
             .unwrap();
 
         let response_without_option = client_without_option.send_request(&request).unwrap();
-        let body_without_option = json(&response_without_option.get_body().to_php_string());
+        let body_without_option =
+            json(&response_without_option.get_body().to_php_string().unwrap());
         if http_version == "1.0" {
             assert_eq!("HTTP/1.0", body_without_option["SERVER_PROTOCOL"]);
         } else {
@@ -349,7 +350,12 @@ fn testAutoUpgradeHttpVersion() {
         }
 
         let response_with_option_false = client_with_option_false.send_request(&request).unwrap();
-        let body_with_option_false = json(&response_with_option_false.get_body().to_php_string());
+        let body_with_option_false = json(
+            &response_with_option_false
+                .get_body()
+                .to_php_string()
+                .unwrap(),
+        );
         assert_eq!(
             format!("HTTP/{http_version}"),
             body_with_option_false["SERVER_PROTOCOL"]

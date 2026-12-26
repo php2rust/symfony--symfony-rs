@@ -357,6 +357,8 @@ impl ServerRequestInterface for ServerRequest {
 pub struct Stream {
     string_content: PhpString,
     eof: AtomicBool,
+    /// What `__toString()` and `rewind()` throw, if they do.
+    error: Option<Thrown>,
 }
 
 impl Stream {
@@ -364,6 +366,15 @@ impl Stream {
         Self {
             string_content: string_content.into(),
             eof: AtomicBool::new(true),
+            error: None,
+        }
+    }
+
+    /// A stream whose `__toString()` and `rewind()` throw `error`.
+    pub fn failing(error: Thrown) -> Self {
+        Self {
+            error: Some(error),
+            ..Self::default()
         }
     }
 }
@@ -375,8 +386,10 @@ impl Default for Stream {
 }
 
 impl StreamInterface for Stream {
-    fn to_php_string(&self) -> PhpString {
-        self.string_content.clone()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        self.error
+            .clone()
+            .map_or_else(|| Ok(self.string_content.clone()), Err)
     }
 
     fn close(&self) -> Result<(), Thrown> {
@@ -409,6 +422,9 @@ impl StreamInterface for Stream {
     }
 
     fn rewind(&self) -> Result<(), Thrown> {
+        if let Some(error) = &self.error {
+            return Err(error.clone());
+        }
         self.eof.store(false, Ordering::Relaxed);
         Ok(())
     }

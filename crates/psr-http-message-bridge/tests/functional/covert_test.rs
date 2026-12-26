@@ -179,7 +179,7 @@ fn uploaded_files(files: UploadedFiles) -> Vec<(Key, String)> {
             let entry = match entry {
                 UploadedFileEntry::File(file) => format!(
                     "{:?} {} {:?} {:?} {:?}",
-                    file.get_stream().map(|s| s.to_php_string()).ok(),
+                    file.get_stream().map(|s| s.to_php_string().unwrap()).ok(),
                     file.get_error(),
                     file.get_size(),
                     file.get_client_filename(),
@@ -227,7 +227,10 @@ fn psr_request_getters(request: &dyn ServerRequestInterface) -> Vec<(&'static st
             format!("{:?}", request.get_request_target()),
         ),
         ("getUri", request.get_uri().to_php_string().to_string()),
-        ("getBody", request.get_body().to_php_string().to_string()),
+        (
+            "getBody",
+            request.get_body().to_php_string().unwrap().to_string(),
+        ),
         (
             "getProtocolVersion",
             format!("{:?}", request.get_protocol_version()),
@@ -348,7 +351,10 @@ fn psr_response_getters(response: &dyn ResponseInterface) -> Vec<(&'static str, 
             "getReasonPhrase",
             format!("{:?}", response.get_reason_phrase()),
         ),
-        ("getBody", response.get_body().to_php_string().to_string()),
+        (
+            "getBody",
+            response.get_body().to_php_string().unwrap().to_string(),
+        ),
         (
             "getProtocolVersion",
             format!("{:?}", response.get_protocol_version()),

@@ -54,7 +54,7 @@ impl UnknownSizeStream {
 }
 
 impl StreamInterface for UnknownSizeStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         self.inner.to_php_string()
     }
 

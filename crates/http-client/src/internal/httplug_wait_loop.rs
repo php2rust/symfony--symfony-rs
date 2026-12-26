@@ -491,18 +491,6 @@ impl BodyStream {
     fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
-
-    /// `__toString()`, with what it throws.
-    ///
-    /// # Errors
-    ///
-    /// What `seek()` or `getContents()` throws.
-    pub fn try_to_string(&self) -> std::result::Result<PhpString, Thrown> {
-        if self.is_seekable() {
-            self.seek(0, Whence::Set)?;
-        }
-        self.get_contents()
-    }
 }
 
 fn detached() -> Thrown {
@@ -510,8 +498,11 @@ fn detached() -> Thrown {
 }
 
 impl StreamInterface for BodyStream {
-    fn to_php_string(&self) -> PhpString {
-        self.try_to_string().unwrap_or_default()
+    fn to_php_string(&self) -> std::result::Result<PhpString, Thrown> {
+        if self.is_seekable() {
+            self.seek(0, Whence::Set)?;
+        }
+        self.get_contents()
     }
 
     fn close(&self) -> std::result::Result<(), Thrown> {
