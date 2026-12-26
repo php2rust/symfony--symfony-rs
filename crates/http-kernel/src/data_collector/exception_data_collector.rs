@@ -18,6 +18,8 @@ use symfony_http_foundation::response::Response;
 use super::{DataCollector, DataCollectorInterface};
 use crate::exception::Throwable;
 use crate::profiler::ProfiledCollector;
+use crate::profiler::collector::optional_string;
+use crate::template_getters;
 use crate::throwable_object::ErrorView;
 
 /// The collector's class.
@@ -115,6 +117,19 @@ impl DataCollectorInterface for ExceptionDataCollector {
 impl ProfiledCollector for ExceptionDataCollector {
     fn class(&self) -> &str {
         CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "hasException" => Value::Bool(self.has_exception()),
+        "getException" => self
+            .get_exception()
+            .map_or(Value::Null, |e| Value::new_object(e.clone())),
+        "getMessage" => optional_string(self.get_message()),
+        "getCode" => self.get_code().unwrap_or_default(),
+        "getStatusCode" => self.get_status_code().map_or(Value::Null, Value::Int),
+        "getTrace" => self.get_trace().map_or(Value::Null, |trace| {
+            Value::Array(PhpArray::list(trace.into_iter().map(Value::Array)))
+        }),
     }
 
     fn serialize(&self) -> PhpArray {

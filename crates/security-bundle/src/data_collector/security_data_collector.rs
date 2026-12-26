@@ -4,8 +4,11 @@
 //!
 //! The data is PHP's array (`$this->data`): the getters give the values
 //! of that array, which `lateCollect()` turns into a `Data` (as
-//! `cloneVar()` does). The listeners and the authenticators info are kept
-//! as their Rust types, beside the array.
+//! `cloneVar()` does). [`SecurityDataCollector::get_listeners`] and
+//! [`SecurityDataCollector::get_authenticators`] give the Rust types, which
+//! a collector read back from a storage does not have; the templates read
+//! the array. There, a passport's badge has only its class and whether it
+//! is resolved.
 //!
 //! The access decision manager is a [`TraceableAccessDecisions`] (the
 //! `instanceof TraceableAccessDecisionManager` branch): pass `None` for a
@@ -21,17 +24,21 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php_value::object::GenericObject;
+use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::header_bag::ClearCookie;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::data_collector::{
     DataCollector, DataCollectorInterface, LateDataCollectorInterface,
 };
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_http_kernel::template_getters;
+use symfony_http_kernel::throwable_object::throwable_value;
 use symfony_security_core::authentication::token::storage::token_storage::TokenStorageInterface;
 use symfony_security_core::authentication::token::switch_user_token::SwitchUserToken;
 use symfony_security_core::authentication::token::token_interface::token_value;
@@ -39,7 +46,9 @@ use symfony_security_core::authorization::TraceableAccessDecisionManager;
 use symfony_security_core::authorization::traceable_access_decision_manager::DecisionLog;
 use symfony_security_core::authorization::voter::voter_interface::VoterInterface;
 use symfony_security_core::role::RoleHierarchyInterface;
+use symfony_security_core::user::user_interface::user_value;
 use symfony_security_http::authenticator::debug::traceable_authenticator::TraceableAuthenticatorInfo;
+use symfony_security_http::authenticator::passport::Passport;
 use symfony_security_http::firewall::switch_user_listener::SwitchUserListener;
 use symfony_security_http::impersonate::impersonate_url_generator::same_host_uri;
 use symfony_security_http::logout::LogoutUrlGenerator;
@@ -50,6 +59,14 @@ use crate::debug::TraceableFirewallListener;
 use crate::debug::wrapped_lazy_listener::ListenerInfo;
 use crate::event_listener::firewall_listener::Map;
 use crate::security::FirewallConfig;
+
+/// `ResponseHeaderBag::class`.
+const RESPONSE_HEADER_BAG: &str = "Symfony\\Component\\HttpFoundation\\ResponseHeaderBag";
+/// `Passport::class`.
+const PASSPORT: &str = "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport";
+/// `SelfValidatingPassport::class`.
+const SELF_VALIDATING_PASSPORT: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport";
 
 /// What the collector reads of a `TraceableAccessDecisionManager`.
 pub trait TraceableAccessDecisions: Send + Sync {
@@ -80,6 +97,116 @@ impl TraceableAccessDecisions for TraceableAccessDecisionManager {
 /// `new ClassStub($class)`.
 fn class_stub(class: &str) -> Value {
     class_stub::new(class).to_value()
+}
+
+/// `?float`.
+fn seconds(value: Option<f64>) -> Value {
+    value.map_or(Value::Null, Value::Float)
+}
+
+/// A `Response` as PHP's object.
+fn response_object(response: &ResponseHandle) -> Value {
+    response.with(|response| {
+        let protected = |name: &str| Key::from_bytes(format!("\0*\0{name}").as_bytes());
+        let string =
+            |value: Option<&PhpString>| value.map_or(Value::Null, |v| Value::String(v.clone()));
+        let headers = response
+            .headers()
+            .all()
+            .iter()
+            .map(|(name, values)| {
+                let values = values
+                    .iter()
+                    .map(|value| value.clone().map_or(Value::Null, Value::String));
+                (name.clone(), Value::Array(PhpArray::list(values)))
+            })
+            .collect::<PhpArray>();
+        let mut bag = PhpArray::new();
+        bag.insert(protected("headers"), Value::Array(headers));
+        let mut properties = PhpArray::new();
+        properties.insert(
+            "headers",
+            Value::new_object(GenericObject::new(RESPONSE_HEADER_BAG, bag)),
+        );
+        properties.insert(protected("content"), string(response.get_content()));
+        properties.insert(
+            protected("version"),
+            string(Some(response.get_protocol_version())),
+        );
+        properties.insert(
+            protected("statusCode"),
+            Value::Int(response.get_status_code()),
+        );
+        properties.insert(
+            protected("statusText"),
+            string(Some(response.status_text())),
+        );
+        properties.insert(protected("charset"), string(response.get_charset()));
+        Value::new_object(GenericObject::new(response.class(), properties))
+    })
+}
+
+/// A `Passport` as PHP's object. A badge has its class and whether it is
+/// resolved, never the credentials it checks.
+fn passport_object(passport: &Passport) -> Value {
+    let class = if passport.is_self_validating() {
+        SELF_VALIDATING_PASSPORT
+    } else {
+        PASSPORT
+    };
+    let badges = passport
+        .get_badges()
+        .iter()
+        .map(|(name, badge)| {
+            let badge =
+                GenericObject::new(badge.class(), php_array!["resolved" => badge.is_resolved()]);
+            (Key::from(name.as_str()), Value::new_object(badge))
+        })
+        .collect::<PhpArray>();
+    let mut properties = PhpArray::new();
+    if let Some(user) = passport.loaded_user() {
+        properties.insert(Key::from_bytes(b"\0*\0user"), user_value(user));
+    }
+    for (name, value) in [
+        ("badges", badges),
+        ("attributes", passport.get_attributes().clone()),
+    ] {
+        properties.insert(
+            Key::from_bytes(format!("\0{PASSPORT}\0{name}").as_bytes()),
+            Value::Array(value),
+        );
+    }
+    Value::new_object(GenericObject::new(class, properties))
+}
+
+/// `WrappedLazyListener::getInfo()`.
+fn listener_value(info: &ListenerInfo) -> Value {
+    Value::Array(php_array![
+        "response" => info.response.as_ref().map_or(Value::Null, response_object),
+        "time" => seconds(info.time),
+        "stub" => class_stub(&info.stub),
+    ])
+}
+
+/// `TraceableAuthenticator::getInfo()`.
+fn authenticator_value(info: &TraceableAuthenticatorInfo) -> Value {
+    let badges = info.badges.iter().map(|(class, resolved)| {
+        Value::Array(php_array![
+            "stub" => class_stub(class),
+            "resolved" => *resolved,
+        ])
+    });
+    Value::Array(php_array![
+        "supports" => info.supports.map_or(Value::Null, Value::Bool),
+        "passport" => info.passport.as_ref().map_or(Value::Null, passport_object),
+        "duration" => seconds(info.duration),
+        "stub" => class_stub(&info.stub),
+        "authenticated" => info.authenticated.map_or(Value::Null, Value::Bool),
+        "badges" => PhpArray::list(badges),
+        "exception" => info.exception.as_ref().map_or(Value::Null, |exception| {
+            throwable_value(&(Arc::new(exception.clone()) as Throwable))
+        }),
+    ])
 }
 
 fn string_list(values: &[String]) -> Value {
@@ -456,6 +583,17 @@ impl SecurityDataCollector {
             .as_ref()
             .map_or_default(|firewall| firewall.get_authenticators_info());
 
+        data.insert(
+            "listeners",
+            Value::Array(PhpArray::list(self.listeners.iter().map(listener_value))),
+        );
+        data.insert(
+            "authenticators",
+            Value::Array(PhpArray::list(
+                self.authenticators.iter().map(authenticator_value),
+            )),
+        );
+
         if !self.listeners.is_empty() && !lazy_firewall_pending {
             Self::collect_profile_tokens(&mut data, request, response);
         }
@@ -641,6 +779,29 @@ impl LateDataCollectorInterface for SecurityDataCollector {
 impl ProfiledCollector for SecurityDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "isEnabled" => Value::Bool(self.is_enabled()),
+        "getUser" => Value::from(self.get_user()),
+        "getRoles" => self.get_roles(),
+        "getInheritedRoles" => self.get_inherited_roles(),
+        "supportsRoleHierarchy" => Value::Bool(self.supports_role_hierarchy()),
+        "isAuthenticated" => Value::Bool(self.is_authenticated()),
+        "isImpersonated" => Value::Bool(self.is_impersonated()),
+        "getImpersonatorUser" => optional(self.get_impersonator_user().as_deref()),
+        "getImpersonationExitPath" => optional(self.get_impersonation_exit_path().as_deref()),
+        "getTokenClass" => self.get_token_class(),
+        "getToken" => self.get_token(),
+        "getLogoutUrl" => optional(self.get_logout_url().as_deref()),
+        "getVoters" => self.get_voters(),
+        "getVoterStrategy" => Value::from(self.get_voter_strategy()),
+        "getAccessDecisionLog" => self.get_access_decision_log(),
+        "getFirewall" => self.get_firewall(),
+        "getListeners" => self.field("listeners"),
+        "getAuthenticators" => self.field("authenticators"),
+        "getAuthProfileToken" => self.get_auth_profile_token(),
+        "getDeauthProfileToken" => self.get_deauth_profile_token(),
     }
 
     fn serialize(&self) -> PhpArray {

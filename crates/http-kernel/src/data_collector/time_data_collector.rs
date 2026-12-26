@@ -1,9 +1,9 @@
 //! Port of Symfony\Component\HttpKernel\DataCollector\TimeDataCollector.php.
 //!
 //! The kernel is what gives the start time ([`StartTime`]); the events are
-//! [`TimelineEvent`]s (`StopwatchEvent` is one), kept beside `$data`.
-//! `serialize()` writes the data without the events: a stored profile's
-//! time collector has none.
+//! [`TimelineEvent`]s (`StopwatchEvent` is one), kept beside `$data`;
+//! `serialize()` writes the `StopwatchEvent`s in the data, and a stored
+//! profile's collector has them again.
 //!
 //! Upstream: symfony/http-kernel DataCollector/TimeDataCollector.php
 
@@ -15,9 +15,11 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_stopwatch::{Stopwatch, StopwatchEvent};
 
+use super::stopwatch_event_object::StopwatchEventObject;
 use super::{DataCollector, DataCollectorInterface, LateDataCollectorInterface};
 use crate::exception::Throwable;
 use crate::profiler::ProfiledCollector;
+use crate::template_getters;
 
 /// The collector's class.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\DataCollector\\TimeDataCollector";
@@ -34,6 +36,12 @@ pub trait TimelineEvent: Send + Sync {
     fn get_origin(&self) -> f64;
     /// The duration in milliseconds.
     fn get_duration(&self) -> f64;
+
+    /// The event as a `StopwatchEvent`, for the templates and a stored
+    /// profile.
+    fn as_stopwatch_event(&self) -> Option<&StopwatchEvent> {
+        None
+    }
 }
 
 impl TimelineEvent for StopwatchEvent {
@@ -47,6 +55,10 @@ impl TimelineEvent for StopwatchEvent {
 
     fn get_duration(&self) -> f64 {
         Self::get_duration(self).as_f64()
+    }
+
+    fn as_stopwatch_event(&self) -> Option<&StopwatchEvent> {
+        Some(self)
     }
 }
 
@@ -96,7 +108,27 @@ impl TimeDataCollector {
     pub fn from_serialized(data: &PhpArray) -> Self {
         let mut collector = Self::new(None, None);
         collector.base.unserialize(data);
+        if let Some(Value::Array(events)) = collector.data("events") {
+            collector.events = events
+                .iter()
+                .filter_map(|(name, event)| {
+                    let event = StopwatchEventObject::restore(event)?;
+                    Some((name.clone(), Arc::new(event) as Event))
+                })
+                .collect();
+        }
         collector
+    }
+
+    /// The events as PHP objects, by name.
+    fn event_objects(&self) -> PhpArray {
+        self.events
+            .iter()
+            .filter_map(|(name, event)| {
+                let event = event.as_stopwatch_event()?.clone();
+                Some((name.clone(), Value::new_object(StopwatchEventObject(event))))
+            })
+            .collect()
     }
 
     fn data(&self, key: &str) -> Option<Value> {
@@ -219,8 +251,20 @@ impl ProfiledCollector for TimeDataCollector {
         CLASS
     }
 
+    template_getters! { self, _arguments;
+        "getEvents" => Value::Array(self.event_objects()),
+        "getDuration" => Value::Float(self.get_duration()),
+        "getInitTime" => Value::Float(self.get_init_time()),
+        "getStartTime" => Value::Float(self.get_start_time()),
+        "isStopwatchInstalled" => Value::Bool(self.is_stopwatch_installed()),
+    }
+
     fn serialize(&self) -> PhpArray {
-        self.base.serialize()
+        let mut base = self.base.clone();
+        if let Value::Array(data) = &mut base.data {
+            data.insert("events", Value::Array(self.event_objects()));
+        }
+        base.serialize()
     }
 
     fn clone_collector(&self) -> Box<dyn ProfiledCollector> {

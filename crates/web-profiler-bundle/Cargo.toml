@@ -71,6 +71,16 @@ symfony-messenger = { path = "../messenger", features = ["data-collector"] }
 symfony-form = { path = "../form", features = ["data-collector"] }
 symfony-translation = { path = "../translation", features = ["data-collector"] }
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
+# collector_panels_test: the other data collectors whose panels the bundle
+# has.
+psr-cache = { workspace = true }
+symfony-cache = { path = "../cache", features = ["data-collector"] }
+symfony-http-client = { path = "../http-client", features = ["data-collector"] }
+symfony-notifier = { path = "../notifier", features = ["data-collector"] }
+symfony-security-bundle = { path = "../security-bundle" }
+symfony-serializer = { path = "../serializer", features = ["data-collector"] }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
+symfony-validator = { path = "../validator", features = ["data-collector"] }
 # The functional kernel (WebProfilerBundleKernel): FrameworkBundle's
 # micro kernel and KernelBrowser, the recorded classes, the console
 # bundle, and the crawler of the responses.

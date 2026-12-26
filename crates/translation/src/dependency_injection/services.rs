@@ -332,6 +332,8 @@ fn construct_locale_switcher(arguments: &PhpArray) -> Value {
 /// metadata the registry already has (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_data_collector_translator(registry);
+    #[cfg(feature = "data-collector")]
+    crate::data_collector::services::register_classes(registry);
     let mut add = |class: &str, constructor: Arc<dyn Fn(&PhpArray) -> Value + Send + Sync>| {
         let metadata = registry
             .class(class)

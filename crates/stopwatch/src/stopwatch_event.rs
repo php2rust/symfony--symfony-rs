@@ -13,7 +13,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::LogicException;
-use crate::php::{Decimal, Fixed2, Host, Number, round};
+use crate::php::{Decimal, Fixed2, Host, Number, SystemHost, round};
 use crate::stopwatch_period::StopwatchPeriod;
 
 #[derive(Clone, PartialEq)]
@@ -54,6 +54,40 @@ impl StopwatchEvent {
             })),
             host,
         }
+    }
+
+    /// The event that `unserialize()` makes from its properties, in their
+    /// declared order.
+    pub fn restored(
+        periods: Vec<StopwatchPeriod>,
+        origin: f64,
+        category: &str,
+        started: Vec<f64>,
+        name: &str,
+        more_precision: bool,
+    ) -> Self {
+        Self {
+            state: Arc::new(Mutex::new(State {
+                periods,
+                origin,
+                category: category.to_owned(),
+                started,
+                more_precision,
+                name: name.to_owned(),
+            })),
+            host: Arc::new(SystemHost),
+        }
+    }
+
+    /// `$started`: the relative start times of the periods still running,
+    /// which `serialize()` writes.
+    pub fn started(&self) -> Vec<f64> {
+        self.lock().started.clone()
+    }
+
+    /// `$morePrecision`, which `serialize()` writes.
+    pub fn has_more_precision(&self) -> bool {
+        self.lock().more_precision
     }
 
     fn lock(&self) -> MutexGuard<'_, State> {

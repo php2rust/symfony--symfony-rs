@@ -10,6 +10,7 @@
 )]
 
 mod code_extension_test;
+mod collector_panels_test;
 mod configuration_test;
 mod content_security_policy_handler_test;
 mod icon_test;

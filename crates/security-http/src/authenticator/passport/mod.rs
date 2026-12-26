@@ -85,6 +85,11 @@ impl Passport {
         Ok(user)
     }
 
+    /// `$user`: the user, when [`Self::get_user`] has loaded it.
+    pub const fn loaded_user(&self) -> Option<&UserRef> {
+        self.user.as_ref()
+    }
+
     /// `addBadge($badge, $badgeFqcn)`: replaces a badge of the same class
     /// (or of `badge_fqcn`).
     pub fn add_badge(&mut self, badge: BadgeRef, badge_fqcn: Option<&str>) -> &mut Self {

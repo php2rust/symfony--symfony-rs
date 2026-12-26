@@ -236,7 +236,7 @@ pub(crate) fn to_container(error: &Error) -> DiError {
 
 /// The constructor argument at `position` (or named `name`), `null`
 /// when it is not given.
-fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
+pub(crate) fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
     arguments
         .get(&Key::Int(position))
         .or_else(|| arguments.get(&Key::from(name)))
@@ -246,7 +246,13 @@ fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
 }
 
 /// PHP's `TypeError` for argument `position` (from 0) of `method`.
-fn type_error(method: &str, position: i64, name: &str, expected: &str, given: &Value) -> DiError {
+pub(crate) fn type_error(
+    method: &str,
+    position: i64,
+    name: &str,
+    expected: &str,
+    given: &Value,
+) -> DiError {
     DiError::new(
         ErrorKind::Other("TypeError".to_owned()),
         format!(
@@ -279,7 +285,7 @@ fn array_argument(
 
 /// Gives `class` the constructor `constructor`, keeping the metadata the
 /// registry already has for it.
-fn add(
+pub(crate) fn add(
     registry: &mut ClassRegistry,
     class: &str,
     interfaces: &[&str],
@@ -440,6 +446,8 @@ fn new_metadata_store(arguments: &PhpArray) -> DiResult<Value> {
 /// of a workflow definition and the definition validators. The classes
 /// keep the metadata the registry already has for them.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    #[cfg(feature = "data-collector")]
+    crate::data_collector::services::register_classes(registry);
     for interface in [
         COMPILER_PASS_INTERFACE,
         METADATA_STORE_INTERFACE,

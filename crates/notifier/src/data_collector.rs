@@ -5,7 +5,8 @@
 //! PHP keeps the listener's `NotificationEvents` object; here the
 //! collector keeps the listener and reads its events when it collects. In
 //! the profile's stored form each event is an object of its class with its
-//! message's class and transport, and its `queued` flag.
+//! `queued` flag and its message: the message's class, properties,
+//! transport, subject, options and notification.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -14,15 +15,20 @@
 use std::sync::Arc;
 
 use php_value::object::GenericObject;
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{DataCollector, DataCollectorInterface};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::collector::ProfiledCollector;
+use symfony_http_kernel::template_getters;
 
 use crate::event::{MessageEvent, NotificationEvents};
 use crate::event_listener::NotificationLoggerListener;
+use crate::message::SharedOptions;
+use crate::notification::Notification;
+
+mod template_objects;
 
 /// `NotificationEvents::class`.
 const NOTIFICATION_EVENTS: &str = "Symfony\\Component\\Notifier\\Event\\NotificationEvents";
@@ -43,6 +49,35 @@ impl std::fmt::Debug for NotificationDataCollector {
     }
 }
 
+/// A message's options as the profile stores them: their `toArray()`.
+fn options_object(options: &SharedOptions) -> Value {
+    Value::new_object(GenericObject::new(
+        options.class(),
+        php_array!["options" => options.to_array()],
+    ))
+}
+
+/// A message's notification as the profile stores it. The throwable it was
+/// made from is stored as its class and message.
+fn notification_object(notification: &Notification) -> Value {
+    let exception = notification
+        .get_exception()
+        .map_or(Value::Null, |exception| {
+            Value::from(format!("{}: {}", exception.class, exception.message))
+        });
+    Value::new_object(GenericObject::new(
+        notification.class(),
+        php_array![
+            "subject" => notification.get_subject(),
+            "content" => notification.get_content(),
+            "emoji" => notification.get_emoji(),
+            "exception" => exception,
+            "exceptionAsString" => notification.get_exception_as_string(),
+            "importance" => notification.get_importance(),
+        ],
+    ))
+}
+
 /// A `MessageEvent` as the profile stores it.
 fn event_object(event: &MessageEvent) -> Value {
     let message = event.get_message();
@@ -51,6 +86,23 @@ fn event_object(event: &MessageEvent) -> Value {
         "transport",
         message.transport().map_or(Value::Null, Value::from),
     );
+    message_properties.insert("subject", Value::from(message.subject()));
+    message_properties.insert(
+        "options",
+        message
+            .options()
+            .as_ref()
+            .map_or(Value::Null, options_object),
+    );
+    // only a FromNotificationInterface has getNotification()
+    if let Some(notification) = message.notification() {
+        message_properties.insert(
+            "notification",
+            notification
+                .as_deref()
+                .map_or(Value::Null, notification_object),
+        );
+    }
     let mut properties = PhpArray::new();
     properties.insert(
         "message",
@@ -92,7 +144,8 @@ impl NotificationDataCollector {
     }
 
     /// A collector made again from its `__serialize()` data (a profile
-    /// read back from a storage): its events are not read back.
+    /// read back from a storage). The templates read its events;
+    /// [`Self::get_events`], which gives the Rust objects, is empty.
     pub fn from_serialized(data: &PhpArray) -> Self {
         let mut collector = Self::default();
         collector.base.unserialize(data);
@@ -135,6 +188,13 @@ impl DataCollectorInterface for NotificationDataCollector {
 impl ProfiledCollector for NotificationDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getEvents" => template_objects::events_value(&match &self.base.data {
+            Value::Array(data) => data.get(&Key::from("events")).cloned().unwrap_or_default(),
+            _ => Value::Null,
+        }),
     }
 
     fn serialize(&self) -> PhpArray {

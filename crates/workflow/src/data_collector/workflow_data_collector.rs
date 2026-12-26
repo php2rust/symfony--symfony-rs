@@ -40,12 +40,16 @@ use crate::transition_blocker::{Parameter, TransitionBlocker};
 use crate::transition_blocker_list::TransitionBlockerList;
 use crate::workflow_interface::WorkflowInterface;
 
+/// What gives the collector its `iterable $workflows`.
+pub type Workflows = Arc<dyn Fn() -> Vec<Arc<dyn WorkflowInterface>> + Send + Sync>;
+
 /// `final class WorkflowDataCollector extends DataCollector implements
 /// LateDataCollectorInterface`.
 #[derive(Clone, Default)]
 pub struct WorkflowDataCollector {
     base: DataCollector,
-    workflows: Vec<Arc<dyn WorkflowInterface>>,
+    /// `None` for a collector read back from a storage.
+    workflows: Option<Workflows>,
     listener_extractor: ListenerExtractor,
 }
 
@@ -219,7 +223,20 @@ impl WorkflowDataCollector {
     ) -> Self {
         Self {
             base: DataCollector::new(),
-            workflows,
+            workflows: Some(Arc::new(move || workflows.clone())),
+            listener_extractor: ListenerExtractor::new(Some(event_dispatcher)),
+        }
+    }
+
+    /// `new WorkflowDataCollector($workflows, $eventDispatcher)` with an
+    /// iterator of `$workflows` walked when the collector collects.
+    pub fn with_lazy_workflows(
+        workflows: Workflows,
+        event_dispatcher: Arc<dyn EventDispatcherInterface>,
+    ) -> Self {
+        Self {
+            base: DataCollector::new(),
+            workflows: Some(workflows),
             listener_extractor: ListenerExtractor::new(Some(event_dispatcher)),
         }
     }
@@ -243,7 +260,11 @@ impl WorkflowDataCollector {
             Some(Value::Array(workflows)) => workflows.clone(),
             _ => PhpArray::new(),
         };
-        for workflow in self.workflows.clone() {
+        for workflow in self
+            .workflows
+            .as_ref()
+            .map_or_default(|workflows| workflows())
+        {
             let calls = match workflow.as_ref().downcast_ref::<TraceableWorkflow>() {
                 Some(traceable) => {
                     let calls =

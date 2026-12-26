@@ -26,6 +26,7 @@ use symfony_http_kernel::data_collector::{
 };
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_http_kernel::template_getters;
 use symfony_var_dumper::Data;
 
 use crate::cache_item::microtime;
@@ -389,6 +390,13 @@ impl LateDataCollectorInterface for CacheDataCollector {
 impl ProfiledCollector for CacheDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getStatistics" => Value::Array(self.get_statistics()),
+        "getTotals" => Value::Array(self.get_totals()),
+        "getCalls" => self.section("instances", "calls"),
+        "getAdapters" => Value::Array(self.get_adapters()),
     }
 
     fn serialize(&self) -> PhpArray {

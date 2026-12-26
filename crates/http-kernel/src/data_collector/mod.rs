@@ -19,6 +19,7 @@ pub mod memory_data_collector;
 pub mod parameter_bag_object;
 pub mod request_data_collector;
 pub mod router_data_collector;
+mod stopwatch_event_object;
 pub mod time_data_collector;
 
 pub use ajax_data_collector::AjaxDataCollector;

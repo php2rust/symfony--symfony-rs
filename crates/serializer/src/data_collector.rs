@@ -23,6 +23,8 @@ use symfony_http_kernel::data_collector::{
 };
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_http_kernel::profiler::collector::string_argument;
+use symfony_http_kernel::template_getters;
 
 use crate::Context;
 use crate::debug::DEBUG_TRACE_ID;
@@ -714,6 +716,18 @@ impl DataCollectorInterface for ProfiledSerializerDataCollector {
 impl ProfiledCollector for ProfiledSerializerDataCollector {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Serializer\\DataCollector\\SerializerDataCollector"
+    }
+
+    template_getters! { self, arguments;
+        "getHandledCount" => {
+            let count = self.0.get_handled_count(string_argument(arguments, 0).as_deref());
+            Value::Int(i64::try_from(count).unwrap_or(i64::MAX))
+        },
+        "getTotalTime" => Value::Float(self.0.get_total_time()),
+        "getSerializerNames" => Value::Array(PhpArray::list(
+            self.0.get_serializer_names().into_iter().map(Value::from),
+        )),
+        "getData" => Value::Array(self.0.get_data(string_argument(arguments, 0).as_deref())),
     }
 
     fn serialize(&self) -> PhpArray {
