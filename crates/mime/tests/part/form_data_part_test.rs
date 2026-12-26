@@ -12,7 +12,7 @@
 use php_pcre::Pcre;
 use php_value::{PhpArray, Value, base64};
 use symfony_mime::part::multipart::{FormKey, FormValue};
-use symfony_mime::part::{DataPart, File, MultipartPart, Part, TextPart};
+use symfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
 use symfony_mime::serialization::{
     serialize_part, serialize_part_data, serialize_payload, unserialize_part,
 };
@@ -42,18 +42,8 @@ fn testConstructor() {
         TextPart::new(content, Some("utf-8"), "plain", Some("8bit")).unwrap(),
         "foo",
     );
-    // `$r->setValue($b, '8bit')`: the same part made with `8bit`.
-    let b = configured(
-        TextPart::new("content", Some("utf-8"), "plain", Some("8bit")).unwrap(),
-        "bar",
-    );
-    let mut c = DataPart::new(
-        File::new(fixture("mimetypes/test.gif"), None),
-        None,
-        None,
-        Some("8bit"),
-    )
-    .unwrap();
+    let b = configured(TextPart::plain("content").unwrap(), "bar");
+    let mut c = DataPart::from_path(fixture("mimetypes/test.gif"), None, None).unwrap();
     c.set_disposition("form-data");
     c.set_name("baz");
     c.get_headers_mut().set_max_line_length(i64::MAX);

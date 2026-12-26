@@ -142,6 +142,9 @@ fn testAssetCacheFreshnessIsNotMemoizedInDebugMode() -> TestResult {
     let new_source_timestamp = cache_timestamp + Duration::from_secs(1);
     touch_at(&source_path, source_timestamp)?;
     touch_at(&cache_path, cache_timestamp)?;
+    // symfony/config 8.2 compares the resources with the time of the meta
+    // file, which upstream's 8.1 test leaves at the time it was written.
+    touch_at(&[cache_path.as_slice(), b".meta"].concat(), cache_timestamp)?;
 
     let mut config_cache = ConfigCache::new(&cache_path, true, None, None);
     assert!(config_cache.is_fresh()?);
