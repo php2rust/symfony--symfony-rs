@@ -27,15 +27,18 @@ use php_value::array::Key;
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::closure::Closure;
+use symfony_dependency_injection::service_object;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface as ContractsEventDispatcherInterface;
 
 use super::{
     CONTRACTS_EVENT_DISPATCHER_INTERFACE, EVENT_DISPATCHER, EVENT_DISPATCHER_INTERFACE,
-    PSR_EVENT_DISPATCHER_INTERFACE,
+    LISTENER_INTROSPECTION_INTERFACE, PSR_EVENT_DISPATCHER_INTERFACE,
 };
 use crate::interface::{EventDispatcherInterface, EventSubscriber};
 use crate::listener::{Callable, Listener, Object};
-use crate::{EventDispatcher, EventObject, Throwable};
+use crate::{
+    CompiledEventDispatcher, EventDispatcher, EventObject, ListenerMap, ServiceListeners, Throwable,
+};
 
 /// `EventSubscriberInterface::class`.
 const EVENT_SUBSCRIBER_INTERFACE: &str =
@@ -55,6 +58,9 @@ pub struct EventDispatcherObject {
     /// The object's `reset()`, when it has one (a services resetter
     /// calls it).
     reset: Option<Arc<dyn Fn() + Send + Sync>>,
+    /// The object's `shutdown()`, when it has one (a services resetter
+    /// calls it when the container shuts down).
+    shutdown: Option<Arc<dyn Fn() + Send + Sync>>,
     /// The Rust dispatcher the object was made from, for the classes that
     /// take its own type ([`Self::with_source`]).
     source: Option<Arc<dyn std::any::Any + Send + Sync>>,
@@ -64,6 +70,23 @@ impl EventDispatcherObject {
     /// `new EventDispatcher()`.
     pub fn event_dispatcher() -> Self {
         Self::full(EVENT_DISPATCHER, Arc::new(EventDispatcher::new()))
+    }
+
+    /// `new CompiledEventDispatcher($listeners, $locator)`.
+    pub fn compiled(listeners: &Value, locator: Value) -> Self {
+        let map = ListenerMap::from_services(service_listeners(listeners), move |id| {
+            listener_service(service_object::call_method(
+                &locator,
+                "get",
+                &[Value::from(id)],
+            ))
+        });
+        let dispatcher = Arc::new(CompiledEventDispatcher::new(map));
+        let released = Arc::clone(&dispatcher);
+        Self {
+            shutdown: Some(Arc::new(move || released.shutdown())),
+            ..Self::full(CompiledEventDispatcher::CLASS, dispatcher)
+        }
     }
 
     /// `dispatcher` as an `EventDispatcher` object that only dispatches.
@@ -81,6 +104,7 @@ impl EventDispatcherObject {
             full: None,
             parents: &[],
             reset: None,
+            shutdown: None,
             source: None,
         }
     }
@@ -94,6 +118,7 @@ impl EventDispatcherObject {
             full: Some(dispatcher),
             parents: &[],
             reset: None,
+            shutdown: None,
             source: None,
         }
     }
@@ -137,6 +162,8 @@ impl EventDispatcherObject {
     ) -> Result<Value, Thrown> {
         let event_name = match arguments.first() {
             Some(Value::String(name)) => name.to_string_lossy().into_owned(),
+            // the event name of a subscriber can be an integer key
+            Some(Value::Int(name)) => name.to_string(),
             other => {
                 return Err(self.type_error(
                     "addListener",
@@ -165,7 +192,7 @@ impl EventDispatcherObject {
         };
         dispatcher
             .add_listener(&event_name, listener, priority)
-            .map_err(|e| Thrown::new("BadMethodCallException", e.to_string(), 0))?;
+            .map_err(|e| Thrown::new(e.class, e.to_string(), 0))?;
         Ok(Value::Null)
     }
 
@@ -187,7 +214,7 @@ impl EventDispatcherObject {
         };
         dispatcher
             .add_subscriber(subscriber)
-            .map_err(|e| Thrown::new("BadMethodCallException", e.to_string(), 0))?;
+            .map_err(|e| Thrown::new(e.class, e.to_string(), 0))?;
         Ok(Value::Null)
     }
 
@@ -233,6 +260,7 @@ impl PhpObject for EventDispatcherObject {
             self.class.as_str(),
             EVENT_DISPATCHER_INTERFACE,
             CONTRACTS_EVENT_DISPATCHER_INTERFACE,
+            LISTENER_INTROSPECTION_INTERFACE,
             PSR_EVENT_DISPATCHER_INTERFACE,
         ]
         .iter()
@@ -248,6 +276,9 @@ impl PhpObject for EventDispatcherObject {
         if self.reset.is_some() {
             methods.push("reset".to_owned());
         }
+        if self.shutdown.is_some() {
+            methods.push("shutdown".to_owned());
+        }
         methods
     }
 
@@ -255,6 +286,11 @@ impl PhpObject for EventDispatcherObject {
         if name.eq_ignore_ascii_case("reset") {
             let reset = self.reset.as_deref()?;
             reset();
+            return Some(Ok(Value::Null));
+        }
+        if name.eq_ignore_ascii_case("shutdown") {
+            let shutdown = self.shutdown.as_deref()?;
+            shutdown();
             return Some(Ok(Value::Null));
         }
         let full = self.full.as_deref()?;
@@ -437,16 +473,60 @@ fn listener_of(value: &Value) -> Option<Listener> {
     if let Some(closure) = Closure::from_value(&target) {
         let closure = closure.clone();
         return Some(Listener::lazy(
-            move || match closure.invoke(&[]) {
-                Ok(service) => object_of(&service),
-                Err(e) => Arc::new(Failed(Thrown::new(e.class(), e.message(), e.code()))),
-            },
+            move || listener_service(closure.invoke(&[])),
             method,
         ));
     }
     target
         .as_object()
         .map(|_| Listener::Method(object_of(&target), method))
+}
+
+/// The listener object of a fetched service; one that throws the error of a
+/// service that cannot be fetched.
+fn listener_service(service: symfony_dependency_injection::Result<Value>) -> Object {
+    match service {
+        Ok(service) => object_of(&service),
+        Err(e) => Arc::new(Failed(Thrown::new(e.class(), e.message(), e.code()))),
+    }
+}
+
+/// `array<string, array<int, list<array{0: string, 1: string}>>>`, the map
+/// `CompileListenersPass` writes; an entry of another form is left out.
+fn service_listeners(listeners: &Value) -> ServiceListeners {
+    let entries = |value: &Value| value.as_array().cloned().unwrap_or_default();
+    let string = |value: Option<&Value>| {
+        value
+            .and_then(Value::to_php_string)
+            .map(|s| s.to_string_lossy().into_owned())
+    };
+    entries(listeners)
+        .iter()
+        .map(|(event, by_priority)| {
+            let by_priority = entries(by_priority)
+                .iter()
+                .filter_map(|(priority, services)| {
+                    let Key::Int(priority) = priority else {
+                        return None;
+                    };
+                    let services = entries(services)
+                        .values()
+                        .filter_map(|service| {
+                            let service = service.as_array()?;
+                            let id = string(service.get(&Key::Int(0)))?;
+                            let method = string(service.get(&Key::Int(1)))?;
+                            Some((id, intern(&method)))
+                        })
+                        .collect();
+                    Some((*priority, services))
+                })
+                .collect();
+            (
+                string(Some(&Value::from(event.clone()))).unwrap_or_default(),
+                by_priority,
+            )
+        })
+        .collect()
 }
 
 /// What gives the listener object of a service that is not a

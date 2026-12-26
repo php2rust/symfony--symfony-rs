@@ -207,7 +207,7 @@ fn configuration_processes_as_in_php() {
 
 /// `createContainer()` with the case's parameters, then the extension's
 /// load.
-fn load(overrides: &PhpArray, configs: &[PhpArray]) -> Result<ContainerBuilder, (String, String)> {
+fn load(overrides: &PhpArray, configs: &[Value]) -> Result<ContainerBuilder, (String, String)> {
     set_version();
     let Value::Array(defaults) = relocate(&decode(&DATA["parameters"]).expect("parameters")) else {
         panic!("parameters");
@@ -379,10 +379,7 @@ fn extension_loads_as_in_php() {
         let Value::Array(configs) = relocate(&decode(&case[2]).expect("configs")) else {
             panic!("{name}: configs");
         };
-        let configs: Vec<PhpArray> = configs
-            .values()
-            .map(|c| c.as_array().cloned().expect("config"))
-            .collect();
+        let configs: Vec<Value> = configs.values().cloned().collect();
         let expected_deprecations: Vec<String> = case[4]
             .as_array()
             .expect("deprecations")

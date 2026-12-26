@@ -1,5 +1,5 @@
 //! GenericEventTest.php at symfony/event-dispatcher
-//! 7458da64220376b2e0dc2d8451bf43382c1ad297. Names and assertions are
+//! 9ccf0f4703ad971e669055ef23312cce6800f830. Names and assertions are
 //! PHPUnit's; `\stdClass` is a unit struct compared by address.
 //!
 //! Upstream: symfony/event-dispatcher Tests/GenericEventTest.php

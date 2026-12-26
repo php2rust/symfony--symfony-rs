@@ -77,6 +77,8 @@ pub use reverse_container::ReverseContainer;
 pub use service_creator::ServiceCreator;
 pub use service_locator::{Caller, LocatorEntry, ServiceLocator};
 pub use service_object::ServiceObject;
-pub use services_resetter::{ResetMap, ServicesResetter, ServicesResetterInterface};
+pub use services_resetter::{
+    OnShutdown, ResetMap, ResetMethod, ServicesResetter, ServicesResetterInterface,
+};
 pub use static_env_var_loader::StaticEnvVarLoader;
 pub use tagged_container_interface::TaggedContainerInterface;

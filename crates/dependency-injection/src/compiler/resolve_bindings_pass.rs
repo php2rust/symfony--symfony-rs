@@ -20,7 +20,7 @@ use super::compiler_pass_interface::CompilerPassInterface;
 use super::export_type::{DeclaringClass, export_type};
 use crate::argument::{
     AbstractArgument, BoundArgument, DEFAULTS_BINDING, INSTANCEOF_BINDING, IteratorArgument,
-    ServiceLocatorArgument,
+    ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use crate::class_metadata::{ClassKind, FunctionReflector, ParameterMetadata};
 use crate::container_builder::ContainerBuilder;
@@ -563,14 +563,16 @@ impl AbstractRecursivePass for ResolveBindingsPass {
                 && Definition::from_value(&binding_value).is_none()
                 && !IteratorArgument::from_value(&binding_value).is_some_and(|a| a.is_tagged())
                 && ServiceLocatorArgument::from_value(&binding_value).is_none()
+                && TaggedClassMapArgument::from_value(&binding_value).is_none()
             {
                 return Err(Error::invalid_argument(format!(
-                    "Invalid value for binding key \"{key_name}\" for service \"{}\": expected \"{}\", \"{}\", \"{}\", \"{}\" or null, \"{}\" given.",
+                    "Invalid value for binding key \"{key_name}\" for service \"{}\": expected \"{}\", \"{}\", \"{}\", \"{}\", \"{}\" or null, \"{}\" given.",
                     self.current_id(),
                     Reference::CLASS,
                     Definition::CLASS,
                     IteratorArgument::TAGGED_CLASS,
                     ServiceLocatorArgument::CLASS,
+                    TaggedClassMapArgument::CLASS,
                     binding_value.debug_type()
                 )));
             }

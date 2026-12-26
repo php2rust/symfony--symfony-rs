@@ -1,5 +1,5 @@
 //! Tests/Compiler/ServiceLocatorTagPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's.
 //!
 //! The fixture classes and the classes the test file declares are class

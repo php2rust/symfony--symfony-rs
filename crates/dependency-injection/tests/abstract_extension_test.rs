@@ -265,9 +265,9 @@ fn testPrependExtensionConfig() {
 
     let mut container = process_prepend_extension(&tests, &extension);
 
-    let expected: Vec<PhpArray> = ["a", "c1", "c2", "b", "ping", "zaa", "pong", "bar"]
+    let expected: Vec<Value> = ["a", "c1", "c2", "b", "ping", "zaa", "pong", "bar"]
         .into_iter()
-        .map(|foo| php_array!["foo" => foo])
+        .map(|foo| php_array!["foo" => foo].into())
         .collect();
 
     assert_eq!(expected, container.get_extension_config("third"));
@@ -303,7 +303,7 @@ fn testLoadExtension() {
     )
     .with_alias("micro");
 
-    let container = process_load_extension(&extension, &[php_array!["foo" => "bar"]]);
+    let container = process_load_extension(&extension, &[php_array!["foo" => "bar"].into()]);
 
     assert_eq!(
         Value::Array(php_array!["foo" => "bar"]),
@@ -349,7 +349,7 @@ fn process_prepend_extension(
 
 fn process_load_extension(
     extension: &dyn ExtensionInterface,
-    configs: &[PhpArray],
+    configs: &[Value],
 ) -> ContainerBuilder {
     let mut container = create_container_builder();
 

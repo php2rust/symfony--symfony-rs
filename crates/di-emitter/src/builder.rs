@@ -24,8 +24,8 @@ use std::collections::HashSet;
 use php_value::object::EnumCase;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::argument::{
-    AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    AbstractArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument,
+    ServiceClosureArgument, ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use symfony_dependency_injection::dumper::{XmlDumper, expression_text};
 use symfony_dependency_injection::object::downcast;
@@ -309,7 +309,11 @@ impl Reader<'_> {
                             Error::new(at.clone(), "unsupported parameter type \"constant\"")
                         });
                     }
-                    let type_ = if IteratorArgument::from_value(value).is_some() {
+                    let type_ = if LazyProxyArgument::from_value(value).is_some() {
+                        "lazy_proxy"
+                    } else if TaggedClassMapArgument::from_value(value).is_some() {
+                        "tagged_class_map"
+                    } else if IteratorArgument::from_value(value).is_some() {
                         "iterator"
                     } else if ServiceClosureArgument::from_value(value).is_some() {
                         "service_closure"
@@ -348,11 +352,31 @@ impl Reader<'_> {
         Error::new(Location::Service(owner.to_owned()), message)
     }
 
+    /// The proxy service of a lazy proxy argument of service `owner`.
+    fn lazy_proxy_reference(proxy: &LazyProxyArgument, owner: &str) -> Result<Reference, Error> {
+        proxy.resolved_reference().ok_or_else(|| {
+            Self::refuse(
+                owner,
+                format!(
+                    "Cannot dump an unresolved lazy proxy argument for service \"{}\"; run the \"ResolveLazyProxyPass\" compiler pass first.",
+                    proxy.service()
+                ),
+            )
+        })
+    }
+
     /// One argument, property or collection item of service `owner`.
     fn argument(&mut self, value: &Value, owner: &str) -> Result<ArgDef, Error> {
         if let Some(iterator) = IteratorArgument::from_value(value) {
             // A tagged iterator holds the services it resolved to.
             return Ok(ArgDef::Iterator(self.keyed(&iterator.values(), owner)?));
+        }
+        if let Some(proxy) = LazyProxyArgument::from_value(value) {
+            let resolved = Self::lazy_proxy_reference(&proxy, owner)?;
+            return self.argument(&Value::from(resolved), owner);
+        }
+        if let Some(class_map) = TaggedClassMapArgument::from_value(value) {
+            return self.argument(&Value::Array(class_map.values()), owner);
         }
         // dumpValue(): an abstract argument is refused with its text.
         if let Some(abstract_) = AbstractArgument::from_value(value) {
@@ -390,7 +414,12 @@ impl Reader<'_> {
             return Ok(ArgDef::Collection(self.keyed(array, owner)?));
         }
         if let Some(closure) = ServiceClosureArgument::from_value(value) {
-            let Some(reference) = Reference::from_value(&closure.value()).cloned() else {
+            let target = closure.value();
+            let reference = match LazyProxyArgument::from_value(&target) {
+                Some(proxy) => Some(Self::lazy_proxy_reference(&proxy, owner)?),
+                None => Reference::from_value(&target).cloned(),
+            };
+            let Some(reference) = reference else {
                 return Err(Self::refuse(
                     owner,
                     "unsupported argument type=\"service_closure\" of a value that is not a reference",

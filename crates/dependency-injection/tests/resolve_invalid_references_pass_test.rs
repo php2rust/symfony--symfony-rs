@@ -1,14 +1,16 @@
 //! Tests/Compiler/ResolveInvalidReferencesPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveInvalidReferencesPassTest.php
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::ServiceClosureArgument;
+use symfony_dependency_injection::argument::{
+    IteratorArgument, LazyProxyArgument, ServiceClosureArgument,
+};
 use symfony_dependency_injection::compiler::{
-    CompilerPassInterface, DecoratorServicePass, ResolveInvalidReferencesPass,
+    CompilerPassInterface, DecoratorServicePass, ResolveInvalidReferencesPass, ResolveLazyProxyPass,
 };
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 
@@ -201,4 +203,57 @@ fn testProcessExcludedServiceAndNullOnInvalid() {
         php_array![Value::Null],
         container.get_definition("bar").unwrap().arguments()
     );
+}
+
+/// The arguments of the service `bar`, given `arguments`, whose lazy
+/// proxies are of the excluded service `foo`.
+fn processed_with_excluded_foo(arguments: PhpArray) -> PhpArray {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .add_tag("container.excluded", PhpArray::new());
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_arguments(arguments);
+
+    ResolveLazyProxyPass::new().process(&mut container).unwrap();
+    process(&mut container);
+
+    container.get_definition("bar").unwrap().arguments()
+}
+
+fn lazy_foo(behavior: InvalidBehavior) -> Value {
+    LazyProxyArgument::new(
+        Reference::with_behavior("foo", behavior),
+        &Value::Array(PhpArray::new()),
+    )
+    .unwrap()
+    .to_value()
+}
+
+#[test]
+fn testProcessExcludedServiceBehindLazyProxyAndNullOnInvalid() {
+    assert_eq!(
+        php_array![Value::Null, "tail"],
+        processed_with_excluded_foo(php_array![lazy_foo(InvalidBehavior::Null), "tail"])
+    );
+}
+
+#[test]
+fn testProcessExcludedServiceBehindLazyProxyAndIgnoreOnInvalid() {
+    assert_eq!(
+        php_array![Value::Null, "tail"],
+        processed_with_excluded_foo(php_array![lazy_foo(InvalidBehavior::Ignore), "tail"])
+    );
+}
+
+#[test]
+fn testProcessExcludedServiceBehindLazyProxyInCollectionArgument() {
+    let arguments = processed_with_excluded_foo(php_array![
+        IteratorArgument::new(php_array![lazy_foo(InvalidBehavior::Ignore)]).to_value()
+    ]);
+    let iterator = IteratorArgument::from_value(arguments.get(&Key::Int(0)).unwrap()).unwrap();
+    assert_eq!(PhpArray::new(), iterator.values());
 }

@@ -1,15 +1,18 @@
 //! Tests/Compiler/AddBehaviorDescribingTagsPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AddBehaviorDescribingTagsPassTest.php
 
+use php_value::array::Key;
 use php_value::compare::loose_equals;
 use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{
     AddBehaviorDescribingTagsPass, CompilerPassInterface, DecoratorServicePass,
+    ResolveInstanceofConditionalsPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior};
+use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior};
 
 fn list(items: &[&str]) -> Value {
     Value::Array(PhpArray::list(items.iter().map(|t| Value::from(*t))))
@@ -34,6 +37,7 @@ fn testProcessSetsParameter() {
             "container.service_locator",
             "container.service_subscriber",
             "container.service_subscriber.locator",
+            "container.decoration_order",
             "kernel.event_subscriber",
             "kernel.reset",
         ])
@@ -63,6 +67,7 @@ fn testMultiplePassesMerge() {
             "container.service_locator",
             "container.service_subscriber",
             "container.service_subscriber.locator",
+            "container.decoration_order",
             "kernel.event_subscriber",
             "kernel.reset",
             "kernel.locale_aware",
@@ -96,6 +101,42 @@ fn testProcessWithExistingParameter() {
                 .unwrap()
         )
     );
+}
+
+#[test]
+fn testDefaultTagsLetInstanceofConditionalsOrderDecorators() {
+    let mut classes = ClassRegistry::new();
+    classes.add_class(ClassMetadata::class("stdClass"));
+    classes.add_class(ClassMetadata::interface("Countable"));
+    classes.add_class(ClassMetadata::class("ArrayObject").with_interfaces(&["Countable"]));
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(std::sync::Arc::new(classes));
+    container.register("foo", Some("stdClass")).unwrap();
+    let order = php_array!["within" => php_array!["other_decorator"]];
+    let conditional = Definition::child("");
+    conditional.add_tag("container.decoration_order", order.clone());
+    container
+        .register("decorator", Some("ArrayObject"))
+        .unwrap()
+        .set_decorated_service(Some("foo"), None, 0, InvalidBehavior::Exception)
+        .unwrap()
+        .set_instanceof_conditionals(php_array!["Countable" => conditional.to_value()]);
+
+    AddBehaviorDescribingTagsPass::new(Vec::new())
+        .process(&mut container)
+        .unwrap();
+    ResolveInstanceofConditionalsPass
+        .process(&mut container)
+        .unwrap();
+
+    let tags = container
+        .get_definition("decorator")
+        .unwrap()
+        .tags()
+        .get(&Key::from("container.decoration_order"))
+        .cloned()
+        .unwrap();
+    assert!(Value::from(php_array![order]).identical(&tags), "{tags:?}");
 }
 
 #[test]

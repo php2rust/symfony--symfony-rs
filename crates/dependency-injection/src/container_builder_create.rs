@@ -499,7 +499,9 @@ impl ContainerBuilder {
             let methods = reset_tags
                 .values()
                 .filter_map(|tag| match tag {
-                    Value::Array(tag) => tag.get(&Key::from("method")).map(text),
+                    Value::Array(tag) => tag
+                        .get(&Key::from("method"))
+                        .map(crate::services_resetter::ResetMethod::from_value),
                     _ => None,
                 })
                 .collect();
@@ -601,12 +603,13 @@ impl ContainerBuilder {
                 })
                 .transpose()?;
             let reflected = self.get_reflection_class(target_class.as_deref(), false)?;
-            let registry = self.class_registry();
-            if reflected.is_none_or(|r| registry.find_method(&r, &callable.method).is_none()) {
-                return Err(Error::runtime(format!(
-                    "Cannot create lazy closure{for_id} because its corresponding callable is invalid."
-                )));
-            }
+            crate::argument::lazy_closure::check_callable(
+                &self.class_registry(),
+                reflected.as_deref(),
+                target_class.as_deref(),
+                &callable.method,
+                &for_id,
+            )?;
             return Ok(lazy::lazy_closure(
                 self.shared_for_lazy_closure()?,
                 callable,

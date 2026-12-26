@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveReferencesToAliasesPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's; `expectUserDeprecationMessage()` collects the deprecations
 //! the pass triggers.
 //!

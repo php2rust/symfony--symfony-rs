@@ -1,4 +1,4 @@
-//! Tests/EnvVarProcessorTest.php at symfony/dependency-injection 351e4d1b.
+//! Tests/EnvVarProcessorTest.php at symfony/dependency-injection v8.2.2.
 //! Names and assertions are PHPUnit's; a data provider's rows run in a
 //! loop. `Container` and a compiled `ContainerBuilder` are a small test
 //! container (`Container.php` is ported elsewhere): its parameters are
@@ -26,9 +26,11 @@ use std::sync::{Arc, Mutex, RwLock};
 use php_value::constants::Registry;
 use php_value::object::{EnumCase, StringableObject};
 use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::container::{EnvProcessor, EnvProcessorObject};
 use symfony_dependency_injection::exception::ParameterNotFound;
+use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_dependency_injection::{
-    ContainerInterface, EnvVarLoaderInterface, EnvVarLoaders, EnvVarProcessor,
+    Container, ContainerInterface, EnvVarLoaderInterface, EnvVarLoaders, EnvVarProcessor,
     EnvVarProcessorInterface, Error, ErrorKind, InvalidBehavior, Result,
 };
 use symfony_dotenv::{Dotenv, Globals};
@@ -650,6 +652,108 @@ fn testGetEnvNullable() {
     ] {
         let result = processor().get_env("default", ":foo", &returns("foo", s(value)));
         assert_eq!(processed, result.unwrap());
+    }
+}
+
+/// `$container->set('container.env_var_processors_locator', ...)`, with
+/// `string` and `default` processors.
+fn set_locator(
+    container: &Container,
+    string: &Arc<EnvVarProcessor>,
+    default: &Arc<EnvVarProcessor>,
+) {
+    let entry = |processor: &Arc<EnvVarProcessor>| {
+        let processor: Arc<dyn EnvProcessor> = processor.clone();
+        LocatorEntry::new(move |_| {
+            Ok(Value::Object(Arc::new(EnvProcessorObject::new(
+                "Symfony\\Component\\DependencyInjection\\EnvVarProcessor",
+                processor.clone(),
+            ))))
+        })
+    };
+    let locator = ServiceLocator::new(vec![
+        ("string".to_owned(), entry(string)),
+        ("default".to_owned(), entry(default)),
+    ]);
+    container
+        .set(
+            "container.env_var_processors_locator",
+            Some(Value::Object(Arc::new(locator))),
+        )
+        .unwrap();
+}
+
+#[test]
+fn testGetEnvDefaultSkipsUndefinedEnvVars() {
+    let container = Container::new(None);
+    container.set_parameter("fallback", s("bar")).unwrap();
+    let processor = Arc::new(EnvVarProcessor::new(container.clone(), None).with_globals(globals()));
+    set_locator(&container, &processor, &processor);
+
+    let result = EnvVarProcessorInterface::get_env(
+        &*processor,
+        "default",
+        "fallback:DEFAULT_UNDEFINED",
+        &|_| panic!("Should not be called"),
+    )
+    .unwrap();
+
+    assert!(s("bar").identical(&result));
+}
+
+#[test]
+fn testGetEnvDefaultResolvesEnvVarsDefinedElsewhere() {
+    // provideGetEnvDefaultResolvesEnvVarsDefinedElsewhere
+    for (name, has_parameter, has_loader, loaded, other_processor) in [
+        ("env() parameter", true, false, false, false),
+        ("loader", false, true, false, false),
+        ("loaded var", false, true, true, false),
+        ("other processor", false, false, false, true),
+    ] {
+        let container = Container::new(None);
+        if has_parameter {
+            container
+                .set_parameter("env(DEFAULT_UNDEFINED)", s("foo"))
+                .unwrap();
+        }
+        let loaders: Vec<Arc<dyn EnvVarLoaderInterface>> = if has_loader {
+            vec![Arc::new(ArrayLoader(
+                php_array!["DEFAULT_UNDEFINED" => "foo"],
+            ))]
+        } else {
+            Vec::new()
+        };
+        let processor = Arc::new(
+            EnvVarProcessor::new(container.clone(), Some(Arc::new(loaders)))
+                .with_globals(globals()),
+        );
+        let string_processor = if other_processor {
+            Arc::new(EnvVarProcessor::new(container.clone(), None).with_globals(globals()))
+        } else {
+            processor.clone()
+        };
+        set_locator(&container, &string_processor, &processor);
+        if loaded {
+            let value =
+                EnvVarProcessorInterface::get_env(&*processor, "", "DEFAULT_UNDEFINED", &|_| {
+                    Ok(Value::Null)
+                })
+                .unwrap();
+            assert!(s("foo").identical(&value), "{name}");
+        }
+
+        let result = EnvVarProcessorInterface::get_env(
+            &*processor,
+            "default",
+            ":DEFAULT_UNDEFINED",
+            &|env| {
+                assert_eq!("DEFAULT_UNDEFINED", env);
+                Ok(s("foo"))
+            },
+        )
+        .unwrap();
+
+        assert!(s("foo").identical(&result), "{name}: {result:?}");
     }
 }
 

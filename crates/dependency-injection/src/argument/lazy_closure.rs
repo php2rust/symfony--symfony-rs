@@ -20,7 +20,8 @@ use php_value::value::PhpObject;
 use php_value::{PhpArray, Value};
 
 use crate::class_metadata::{
-    ClassKind, ClassMetadata, ClassRegistry, current_class_registry, with_class_registry,
+    ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, current_class_registry,
+    with_class_registry,
 };
 use crate::exception::{Error, Result};
 use crate::object::{downcast, object_value};
@@ -117,6 +118,35 @@ impl PhpObject for LazyClosure {
     }
 }
 
+/// The checks of `getCode()` for a `Closure`: the method of the target's
+/// class, or why there is none. `for_id` is ` for service "id"`.
+pub(crate) fn check_callable(
+    classes: &ClassRegistry,
+    reflected: Option<&ClassMetadata>,
+    class: Option<&str>,
+    method: &str,
+    for_id: &str,
+) -> Result<MethodMetadata> {
+    let Some(reflected) = reflected else {
+        return Err(Error::runtime(format!(
+            "Cannot create lazy closure{for_id} because class \"{}\" cannot be found.",
+            class.unwrap_or_default()
+        )));
+    };
+    if let Some((_, found)) = classes.find_method(reflected, method) {
+        return Ok(found);
+    }
+    let hint = if classes.find_method(reflected, "__call").is_some() {
+        " A lazy closure cannot forward calls to \"__call()\": if it comes from \"#[AutowireCallable]\" or \"#[AutowireMethodOf]\", pass \"lazy: false\" to create it eagerly."
+    } else {
+        ""
+    };
+    Err(Error::runtime(format!(
+        "Cannot create lazy closure{for_id} because method \"{}::{method}()\" does not exist.{hint}",
+        reflected.name
+    )))
+}
+
 /// `eval(LazyClosure::getCode($initializer, [$target, $method], $class,
 /// $container, $id))` for a compiled container: a closure (`$class` is
 /// `Closure`; `target_class` is the target's class) with the method's
@@ -142,14 +172,13 @@ pub fn evaluate_code(
         }
     };
     if class == "Closure" {
-        let found = target_class
-            .and_then(|c| classes.class(c))
-            .and_then(|r| classes.find_method(&r, method));
-        let Some((_, reflected)) = found else {
-            return Err(Error::runtime(format!(
-                "Cannot create lazy closure{for_id} because its corresponding callable is invalid."
-            )));
-        };
+        let reflected = check_callable(
+            classes,
+            target_class.and_then(|c| classes.class(c)).as_deref(),
+            target_class,
+            method,
+            &for_id,
+        )?;
         return Ok(Value::new_object(
             crate::closure::Closure::new(call).with_parameters(reflected.parameters),
         ));

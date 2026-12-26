@@ -358,6 +358,10 @@ fn to_json(value: &Value) -> Json {
         Value::Int(i) => json!(i),
         Value::Float(f) => json!(f),
         Value::String(s) => json!(s.to_string_lossy()),
+        Value::Array(a) => {
+            assert!(a.is_list());
+            Json::Array(a.values().map(to_json).collect())
+        }
         other => panic!("unexpected {other:?}"),
     }
 }

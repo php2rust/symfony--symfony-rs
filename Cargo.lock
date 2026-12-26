@@ -6724,6 +6724,7 @@ dependencies = [
  "php2rs-rustfony-finder",
  "php2rs-rustfony-service-contracts",
  "php2rust-date",
+ "php2rust-regex",
  "php2rust-value",
  "rstest",
  "serde_json",

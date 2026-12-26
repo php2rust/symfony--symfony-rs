@@ -11,12 +11,12 @@ use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface as ContractsEventDispatcherInterface, EventObject, Throwable,
 };
 
-use crate::interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber};
+use crate::interface::{EventDispatcherInterface, EventSubscriber, LogicException};
 use crate::listener::Listener;
+use crate::listener_introspection_interface::ListenerIntrospectionInterface;
 
-const UNMODIFIABLE: BadMethodCallException = BadMethodCallException {
-    message: "Unmodifiable event dispatchers must not be modified.",
-};
+const UNMODIFIABLE: LogicException =
+    LogicException::bad_method_call("Unmodifiable event dispatchers must not be modified.");
 
 pub struct ImmutableEventDispatcher<D> {
     dispatcher: D,
@@ -41,25 +41,24 @@ impl<D: EventDispatcherInterface> ContractsEventDispatcherInterface
 }
 
 impl<D: EventDispatcherInterface> EventDispatcherInterface for ImmutableEventDispatcher<D> {
-    fn add_listener(&self, _: &str, _: Listener, _: i64) -> Result<(), BadMethodCallException> {
+    fn add_listener(&self, _: &str, _: Listener, _: i64) -> Result<(), LogicException> {
         Err(UNMODIFIABLE)
     }
 
-    fn add_subscriber(&self, _: Arc<dyn EventSubscriber>) -> Result<(), BadMethodCallException> {
+    fn add_subscriber(&self, _: Arc<dyn EventSubscriber>) -> Result<(), LogicException> {
         Err(UNMODIFIABLE)
     }
 
-    fn remove_listener(&self, _: &str, _: &Listener) -> Result<(), BadMethodCallException> {
+    fn remove_listener(&self, _: &str, _: &Listener) -> Result<(), LogicException> {
         Err(UNMODIFIABLE)
     }
 
-    fn remove_subscriber(
-        &self,
-        _: &Arc<dyn EventSubscriber>,
-    ) -> Result<(), BadMethodCallException> {
+    fn remove_subscriber(&self, _: &Arc<dyn EventSubscriber>) -> Result<(), LogicException> {
         Err(UNMODIFIABLE)
     }
+}
 
+impl<D: EventDispatcherInterface> ListenerIntrospectionInterface for ImmutableEventDispatcher<D> {
     fn get_listeners(&self, event_name: &str) -> Vec<Listener> {
         self.dispatcher.get_listeners(event_name)
     }

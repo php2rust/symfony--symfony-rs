@@ -391,7 +391,9 @@ impl AuthenticatorFactoryInterface for RememberMeFactory {
         }
 
         for config in container.get_extension_config("framework") {
-            if let Value::Array(session) = get(&config, "session") {
+            if let Value::Array(config) = &config
+                && let Value::Array(session) = get(config, "session")
+            {
                 let mut options = self.options();
                 let secure = match get(session, "cookie_secure") {
                     Value::Null => get(&options, "secure").clone(),

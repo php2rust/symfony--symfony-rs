@@ -187,8 +187,26 @@ pub fn copy_dir(from: &Path, to: &Path) {
         if entry.file_type().expect("file type").is_dir() {
             copy_dir(&entry.path(), &target);
         } else {
-            std::fs::copy(entry.path(), target).expect("copy");
+            std::fs::copy(entry.path(), &target).expect("copy");
+            installed_earlier(&target);
         }
+    }
+    installed_earlier(to);
+}
+
+/// Dates a file or a directory one minute back, as an installed one is
+/// older than the containers built from it: a resource changed in the
+/// second a cache is built in is not fresh (symfony/config 8.2). Windows
+/// opens no directory this way.
+fn installed_earlier(path: &Path) {
+    let earlier = std::time::SystemTime::now() - std::time::Duration::from_secs(60);
+    let file = if path.is_dir() {
+        std::fs::File::open(path)
+    } else {
+        std::fs::File::options().write(true).open(path)
+    };
+    if let Ok(file) = file {
+        let _ = file.set_modified(earlier);
     }
 }
 
@@ -202,9 +220,18 @@ pub fn project_dir() -> Option<String> {
 /// `None` when `upstream/` is not fetched.
 pub fn vendor_root(data: &Json) -> Option<&'static str> {
     let root = ROOT.as_deref()?;
+    install_files(root, data);
+    Some(root)
+}
+
+/// [`validator_files`] and [`resource_dirs`]. One test installs at a
+/// time, and each file is written one time only: a kernel of another test
+/// must not see, or watch, a directory that is only half there.
+fn install_files(root: &str, data: &Json) {
+    static INSTALLING: Mutex<()> = Mutex::new(());
+    let _installing = INSTALLING.lock().unwrap_or_else(PoisonError::into_inner);
     validator_files(root, data);
     resource_dirs(root);
-    Some(root)
 }
 
 /// The files of symfony/validator's constraint validators, empty:
@@ -212,13 +239,20 @@ pub fn vendor_root(data: &Json) -> Option<&'static str> {
 /// which globs the directory.
 fn validator_files(root: &str, data: &Json) {
     const DIR: &str = "ROOT/vendor/symfony/validator/Constraints/";
-    std::fs::create_dir_all(DIR.replace("ROOT", root)).expect("validator dir");
+    let dir = DIR.replace("ROOT", root);
+    std::fs::create_dir_all(&dir).expect("validator dir");
     let classes = data["classes"].as_array().expect("classes");
     for file in classes.iter().filter_map(|c| c["file"].as_str()) {
         if file.starts_with(DIR) && !file[DIR.len()..].contains('/') {
-            std::fs::write(file.replace("ROOT", root), b"").expect("validator file");
+            let file = file.replace("ROOT", root);
+            if Path::new(&file).exists() {
+                continue;
+            }
+            std::fs::write(&file, b"").expect("validator file");
+            installed_earlier(Path::new(&file));
         }
     }
+    installed_earlier(Path::new(&dir));
 }
 
 /// The resource directories of the installed packages that a kernel
@@ -283,8 +317,7 @@ fn platform(data: &Json) -> Platform {
 /// classes and of the test bundles' services.
 fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
-    validator_files(root, data);
-    resource_dirs(root);
+    install_files(root, data);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     let mut twig_bundle = ClassRegistry::new();

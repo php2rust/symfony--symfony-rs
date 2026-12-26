@@ -11,10 +11,13 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod compile_listeners_pass;
 mod compiled_event_dispatcher;
+mod compiled_event_dispatcher_test;
 mod event_dispatcher;
 mod generic_event;
 mod immutable_event_dispatcher;
+mod kernel_test;
 mod register_listeners_pass;
 mod register_listeners_pass_vectors;
 mod traceable_event_dispatcher;

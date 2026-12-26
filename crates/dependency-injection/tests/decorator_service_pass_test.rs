@@ -1,5 +1,5 @@
 //! Tests/Compiler/DecoratorServicePassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's; a data provider's cases run in one test, in order.
 //! `assertEquals()` on an alias compares its id, on arrays it is PHP's
 //! `==` (`loose_equals`).
@@ -17,7 +17,7 @@
 )]
 
 use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, DecoratorServicePass};
 use symfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
@@ -527,4 +527,377 @@ fn testGenericInnerReference() {
         &arr(vec![("prop", Reference::new("bar.inner").into())]),
         &Value::Array(container.get_definition("bar").unwrap().properties())
     ));
+}
+
+/// `getDecorationChain($container, $id)`.
+fn decoration_chain(container: &ContainerBuilder, id: &str) -> Vec<String> {
+    let mut id = id.to_owned();
+    let mut chain = Vec::new();
+    while container.has_alias(&id) {
+        let decorator = alias_id(container, &id);
+        id = format!("{decorator}.inner");
+        chain.push(decorator);
+    }
+    chain
+}
+
+#[test]
+fn testWithinReordersDecoratorsSharingAPriority() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["a"], "priority" => 0_i64],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_eq!(vec!["a", "b"], decoration_chain(&container, "foo"));
+}
+
+#[test]
+fn testAroundReordersDecoratorsSharingAPriority() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["around" => "c", "priority" => 0_i64],
+    );
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    let definition = container.register("c", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(vec!["b", "a", "c"], decoration_chain(&container, "foo"));
+}
+
+#[test]
+fn testADecoratorWithoutPriorityIsPlacedByItsConstraints() {
+    let mut container = ContainerBuilder::new();
+    container.register("http_client", None).unwrap();
+    let definition = container.register("retryable", None).unwrap();
+    decorate(&definition, "http_client", None, 10);
+    let definition = container.register("traceable", None).unwrap();
+    decorate(&definition, "http_client", None, 5);
+    let definition = container.register("uri_template", None).unwrap();
+    decorate(&definition, "http_client", None, 0);
+    definition.add_tag("container.decoration_order", php_array!["around" => php_array!["retryable"], "within" => php_array!["traceable"], "priority" => Value::Null]);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        vec!["traceable", "uri_template", "retryable"],
+        decoration_chain(&container, "http_client")
+    );
+    assert_eq!(
+        Some(5),
+        container
+            .get_definition("uri_template")
+            .unwrap()
+            .decoration_priority()
+    );
+}
+
+#[test]
+fn testAPriorityDeclaredInTheTagIsAClaim() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 10);
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 5);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["a"], "priority" => 5_i64],
+    );
+
+    let e = process(&mut container).unwrap_err();
+    assert!(e.is(&ErrorKind::InvalidArgument));
+    assert_eq!(
+        "Cannot order the decorators of \"foo\": the priority of \"b\" (5) contradicts its \"within\" constraint on \"a\" (10): raise it to 10 or more, remove it, or drop the constraint.",
+        e.message()
+    );
+}
+
+#[test]
+fn testTheDecorationPriorityIsAClaimWhenTheTagDeclaresNone() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 10);
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 7);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["a"]],
+    );
+
+    let e = process(&mut container).unwrap_err();
+    assert!(e.is(&ErrorKind::InvalidArgument));
+    assert_eq!(
+        "Cannot order the decorators of \"foo\": the priority of \"b\" (7) contradicts its \"within\" constraint on \"a\" (10): raise it to 10 or more, remove it, or drop the constraint.",
+        e.message()
+    );
+}
+
+#[test]
+fn testTheDecorationPriorityOfADecoratorWithoutConstraintsIsAClaim() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 10);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["around" => php_array!["a"], "priority" => 10_i64],
+    );
+
+    let e = process(&mut container).unwrap_err();
+    assert!(e.is(&ErrorKind::InvalidArgument));
+    assert_eq!(
+        "Cannot order the decorators of \"foo\": the priority of \"b\" (10) contradicts its \"around\" constraint on \"a\" (0): lower it to 0 or less, remove it, or drop the constraint.",
+        e.message()
+    );
+}
+
+#[test]
+fn testCyclesAreReported() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["b"]],
+    );
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["a"]],
+    );
+
+    let e = process(&mut container).unwrap_err();
+    assert!(e.is(&ErrorKind::InvalidArgument));
+    assert_eq!(
+        "Cannot order the decorators of \"foo\": cycle detected in the \"within\"/\"around\" constraints: \"a\" -> \"b\" -> \"a\".",
+        e.message()
+    );
+}
+
+#[test]
+fn testTargetsThatDoNotDecorateTheSameServiceAreIgnored() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    container.register("bar", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["c", "missing"]],
+    );
+    let definition = container.register("c", None).unwrap();
+    decorate(&definition, "bar", None, 0);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(vec!["b", "a"], decoration_chain(&container, "foo"));
+    assert_eq!(vec!["c"], decoration_chain(&container, "bar"));
+}
+
+#[test]
+fn testDecoratorsCanBeTargetedByClass() {
+    let mut container = ContainerBuilder::new();
+    container.set_parameter("a.class", s("App\\A")).unwrap();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", Some("%a.class%")).unwrap();
+    decorate(&definition, "foo", None, 0);
+    let definition = container.register("b", Some("App\\B")).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["App\\A"]],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_eq!(vec!["a", "b"], decoration_chain(&container, "foo"));
+}
+
+#[test]
+fn testDecoratorsCanBeTargetedByTheirAlias() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("generated_logging", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["around" => php_array!["caching"]],
+    );
+    let definition = container.register("generated_caching", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["alias" => "caching"],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        vec!["generated_logging", "generated_caching"],
+        decoration_chain(&container, "foo")
+    );
+}
+
+#[test]
+fn testDecoratorsCanBeTargetedByAContainerAlias() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    container.set_alias("app.a", "a").unwrap();
+    container.set_alias("app.decorator", "app.a").unwrap();
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["app.decorator"]],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_eq!(vec!["a", "b"], decoration_chain(&container, "foo"));
+}
+
+#[test]
+fn testTargetingADeprecatedAliasTriggersItsDeprecation() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    container
+        .set_alias("old", "a")
+        .unwrap()
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["old"]],
+    );
+
+    let (result, deprecations) = symfony_deprecation_contracts::collect(|| process(&mut container));
+    result.unwrap();
+    let messages: Vec<String> = deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(d.message.as_ref()).into_owned())
+        .collect();
+    assert_eq!(
+        vec![
+            "Since vendor/pkg 1.0: The \"old\" alias is deprecated. It is being referenced by the \"within\" constraint of the \"b\" service."
+        ],
+        messages
+    );
+    assert_eq!(vec!["a", "b"], decoration_chain(&container, "foo"));
+}
+
+#[test]
+fn testADeprecatedDecoratorTargetingADeprecatedAliasTriggersNoDeprecation() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    container
+        .set_alias("old", "a")
+        .unwrap()
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["old"]],
+    );
+    definition
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%service_id%\" service is deprecated.",
+        )
+        .unwrap();
+
+    let (result, deprecations) = symfony_deprecation_contracts::collect(|| process(&mut container));
+    result.unwrap();
+    assert_eq!(deprecations, []);
+    assert_eq!(vec!["a", "b"], decoration_chain(&container, "foo"));
+}
+
+#[test]
+fn testADecoratedDecoratorCanBeReordered() {
+    let mut container = ContainerBuilder::new();
+    let foo = container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    let definition = container.register("c", None).unwrap();
+    decorate(&definition, "a", None, 0);
+    let definition = container.register("b", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["a"]],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_eq!("a", alias_id(&container, "foo"));
+    assert_eq!("c", alias_id(&container, "a"));
+    assert_eq!("b", alias_id(&container, "a.inner"));
+    assert!(foo.ptr_eq(&container.get_definition("b.inner").unwrap()));
+}
+
+#[test]
+fn testTheOrderTagIsRemoved() {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", None).unwrap();
+    let definition = container.register("a", None).unwrap();
+    decorate(&definition, "foo", None, 0);
+    definition.add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["b"]],
+    );
+    container.register("b", None).unwrap().add_tag(
+        "container.decoration_order",
+        php_array!["within" => php_array!["a"]],
+    );
+
+    process(&mut container).unwrap();
+
+    for id in ["a", "b"] {
+        assert!(
+            !container
+                .get_definition(id)
+                .unwrap()
+                .has_tag("container.decoration_order")
+        );
+    }
 }

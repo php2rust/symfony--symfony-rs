@@ -1,5 +1,5 @@
 //! Tests/Compiler/AutoAliasServicePassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's; the fixture classes are only names here.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AutoAliasServicePassTest.php

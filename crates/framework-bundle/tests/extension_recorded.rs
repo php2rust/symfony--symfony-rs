@@ -167,7 +167,7 @@ fn platform() -> Platform {
 }
 
 /// `createContainer()` with `kernel.debug`, then the extension's load.
-fn load(debug: bool, configs: &[PhpArray]) -> Result<ContainerBuilder, (String, String)> {
+fn load(debug: bool, configs: &[Value]) -> Result<ContainerBuilder, (String, String)> {
     // The tree's docUrl() asks Composer for the bundle's version.
     symfony_config::composer::set_installed_versions([(
         "symfony/framework-bundle",
@@ -287,7 +287,6 @@ fn json_key(key: &Json) -> String {
 }
 
 #[test]
-#[expect(clippy::too_many_lines, reason = "one replay loop over the outcomes")]
 fn extension_loads_as_in_php() {
     let base = base();
     let mut failures = Vec::new();
@@ -298,10 +297,7 @@ fn extension_loads_as_in_php() {
         let Value::Array(configs) = relocate(&decode(&case[2]).expect("configs")) else {
             panic!("{name}: configs");
         };
-        let configs: Vec<PhpArray> = configs
-            .values()
-            .map(|c| c.as_array().cloned().expect("config"))
-            .collect();
+        let configs: Vec<Value> = configs.values().cloned().collect();
         let expected_deprecations: Vec<String> = case[4]
             .as_array()
             .expect("deprecations")

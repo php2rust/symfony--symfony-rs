@@ -22,14 +22,23 @@ mod compiler_pass_interface;
 pub(crate) mod deep_clone;
 mod export_type;
 mod extension_compiler_pass;
+mod extension_config_trees;
+mod json_schema_config_dump_pass;
+pub(crate) mod lazy_tag_attributes_trait;
 mod merge_extension_configuration_pass;
 mod pass_config;
+mod php_config_reference_dump_pass;
 mod priority_tagged_service_trait;
+mod register_as_callable_attributes_pass;
 mod register_autoconfigure_attributes_pass;
+mod register_callable_services_pass;
 mod register_env_var_processors_pass;
 mod register_reverse_container_pass;
 mod register_service_subscribers_pass;
+mod remove_missing_dependencies_pass;
 mod resettable_service_pass;
+mod resolve_lazy_proxy_pass;
+mod resolve_tagged_class_map_argument_pass;
 mod resolve_tagged_iterator_argument_pass;
 mod service_locator_tag_pass;
 mod service_reference_graph;
@@ -47,17 +56,25 @@ pub use compiler::Compiler;
 pub use compiler_pass_interface::{CompilerPassInterface, Pass};
 pub use export_type::{DeclaringClass, export_type};
 pub use extension_compiler_pass::ExtensionCompilerPass;
+pub use extension_config_trees::{ExtensionConfigTree, ExtensionConfigTrees};
+pub use json_schema_config_dump_pass::JsonSchemaConfigDumpPass;
 pub use merge_extension_configuration_pass::MergeExtensionConfigurationPass;
 pub use pass_config::{PassConfig, PassType, PendingPass};
+pub use php_config_reference_dump_pass::PhpConfigReferenceDumpPass;
 pub use priority_tagged_service_trait::{
     AS_TAGGED_ITEM, TagName, attribute_argument, class_attributes, find_and_sort_tagged_services,
     get_default,
 };
+pub use register_as_callable_attributes_pass::RegisterAsCallableAttributesPass;
 pub use register_autoconfigure_attributes_pass::RegisterAutoconfigureAttributesPass;
+pub use register_callable_services_pass::RegisterCallableServicesPass;
 pub use register_env_var_processors_pass::RegisterEnvVarProcessorsPass;
 pub use register_reverse_container_pass::RegisterReverseContainerPass;
 pub use register_service_subscribers_pass::{RegisterServiceSubscribersPass, SUBSCRIBED_SERVICE};
+pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 pub use resettable_service_pass::ResettableServicePass;
+pub use resolve_lazy_proxy_pass::ResolveLazyProxyPass;
+pub use resolve_tagged_class_map_argument_pass::ResolveTaggedClassMapArgumentPass;
 pub use resolve_tagged_iterator_argument_pass::ResolveTaggedIteratorArgumentPass;
 pub use service_locator_tag_pass::ServiceLocatorTagPass;
 pub use service_reference_graph::{
@@ -75,6 +92,9 @@ pub use alias_deprecated_public_services_pass::AliasDeprecatedPublicServicesPass
 
 mod analyze_service_references_pass;
 pub use analyze_service_references_pass::AnalyzeServiceReferencesPass;
+
+pub mod before_after_sorter;
+pub use before_after_sorter::BeforeAfterSorter;
 
 mod check_alias_validity_pass;
 pub use check_alias_validity_pass::CheckAliasValidityPass;

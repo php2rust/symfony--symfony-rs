@@ -1,5 +1,5 @@
 //! Tests/Compiler/PassConfigTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's; the stubbed
+//! 7e8d8611. Names and assertions are PHPUnit's; the stubbed
 //! `CompilerPassInterface`s are a pass that does nothing.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/PassConfigTest.php
@@ -72,10 +72,13 @@ fn default_passes_in_upstream_order() {
             "MergeExtensionConfigurationPass",
             "ResolveClassPass",
             "RegisterAutoconfigureAttributesPass",
+            "RegisterAsCallableAttributesPass",
             "AutowireAsDecoratorPass",
             "AttributeAutoconfigurationPass",
             "ResolveInstanceofConditionalsPass",
+            "RegisterCallableServicesPass",
             "RegisterEnvVarProcessorsPass",
+            "RemoveMissingDependenciesPass",
             "ExtensionCompilerPass",
             "AutoAliasServicePass",
             "ValidateEnvPlaceholdersPass",
@@ -95,7 +98,9 @@ fn default_passes_in_upstream_order() {
             "CheckDefinitionValidityPass",
             "AutowirePass",
             "ServiceLocatorTagPass",
+            "ResolveLazyProxyPass",
             "ResolveTaggedIteratorArgumentPass",
+            "ResolveTaggedClassMapArgumentPass",
             "ResolveServiceSubscribersPass",
             "ResolveReferencesToAliasesPass",
             "ResolveInvalidReferencesPass",

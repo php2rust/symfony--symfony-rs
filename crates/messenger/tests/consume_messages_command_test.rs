@@ -11,7 +11,9 @@ use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::ServicesResetter;
 use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
+use symfony_event_dispatcher::{
+    EventDispatcher, EventDispatcherInterface, Listener, ListenerIntrospectionInterface,
+};
 use symfony_messenger::command::{ConsumeMessagesCommand, ConsumeOptions, SIGALRM, SIGTERM};
 use symfony_messenger::container::{ContainerInterface, ServiceMap};
 use symfony_messenger::event::WorkerRunningEvent;
@@ -250,7 +252,7 @@ fn testRunWithResetServicesOption() {
                 Value::Int(0),
                 Value::Object(Arc::clone(&receiver) as Object),
             )]),
-            vec![("0".to_owned(), vec!["reset".to_owned()])],
+            vec![("0".to_owned(), vec!["reset".into()])],
             None,
         ));
 

@@ -24,7 +24,8 @@ use symfony_config::definition::{ConfigurationInterface, Processor};
 
 use crate::container::Container;
 use crate::container_builder::ContainerBuilder;
-use crate::exception::{Error, ErrorKind, Result};
+use crate::exception::{Error, Result};
+use crate::loader::from_config_error;
 
 /// `ConfigurationInterface::class`.
 pub const CONFIGURATION_INTERFACE: &str =
@@ -116,17 +117,12 @@ impl Extension {
     pub fn process_configuration(
         &self,
         configuration: &dyn ConfigurationInterface,
-        configs: &[PhpArray],
+        configs: &[Value],
     ) -> Result<PhpArray> {
-        let configs = PhpArray::list(configs.iter().cloned().map(Value::Array));
+        let configs = PhpArray::list(configs.iter().cloned());
         let processed = Processor::new()
             .process_configuration(configuration, &configs)
-            .map_err(|e| {
-                Error::new(
-                    ErrorKind::Other(e.class().name().to_string()),
-                    String::from_utf8_lossy(e.get_message()).into_owned(),
-                )
-            })?;
+            .map_err(|e| from_config_error(&e))?;
         self.processed_configs
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

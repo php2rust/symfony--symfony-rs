@@ -64,6 +64,10 @@ impl InlineServiceDefinitionsPass {
         }
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
     fn run(&mut self, container: &mut ContainerBuilder) -> Result<()> {
         let mut analyzed = if self.analyzing_pass.is_some() {
             let mut analyzed = ContainerBuilder::new();
@@ -151,6 +155,14 @@ impl InlineServiceDefinitionsPass {
             if self.inlined_ids.is_empty() || self.analyzing_pass.is_none() {
                 break;
             }
+        }
+        if self.analyzing_pass.is_some()
+            && let Some(analyzed) = analyzed.as_mut()
+        {
+            analyzed
+                .get_compiler()
+                .get_service_reference_graph_mut()
+                .clear();
         }
 
         for id in remaining_inlined_ids.keys() {

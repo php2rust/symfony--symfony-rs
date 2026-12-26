@@ -1,7 +1,7 @@
 //! Debug/TraceableEventDispatcherTest.php at symfony/event-dispatcher
-//! 7458da64220376b2e0dc2d8451bf43382c1ad297. Names and assertions are
+//! v8.2.2. Names and assertions are
 //! PHPUnit's. `assertArrayHasKey('stub', ...)` holds by construction (the
-//! info is a struct). The four tests that read private properties by
+//! info is a struct). The two tests that read private properties by
 //! reflection are unit tests in `src/debug/traceable_event_dispatcher.rs`.
 //!
 //! Upstream: symfony/event-dispatcher Tests/Debug/TraceableEventDispatcherTest.php
@@ -14,7 +14,8 @@ use psr_log::{ContextValue, LogLevel, LoggerInterface, context};
 use symfony_event_dispatcher::debug::{ListenerInfo, Options, TraceableEventDispatcher};
 use symfony_event_dispatcher::{
     Callable, ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface,
-    EventObject, EventSubscriber, Listener, Subscription, Throwable, UndefinedMethod,
+    EventObject, EventSubscriber, Listener, ListenerIntrospectionInterface, ScopedEventDispatcher,
+    Subscription, Throwable, UndefinedMethod,
 };
 use symfony_stopwatch::Stopwatch;
 
@@ -59,6 +60,7 @@ fn without_stub(listeners: &[ListenerInfo]) -> Vec<(String, String, Option<i64>)
         .iter()
         .map(|l| {
             assert_ne!(l.stub, "");
+            assert_eq!(l.callable.is_none(), l.pretty == "closure");
             (l.event.clone(), l.pretty.clone(), l.priority)
         })
         .collect()
@@ -246,6 +248,34 @@ fn testGetNotCalledClosureListeners() -> TestResult {
 }
 
 #[test]
+fn testGetNotCalledListenersOfAScopedDispatcher() -> TestResult {
+    let parent = Arc::new(EventDispatcher::new());
+    parent.add_listener("foo", noop(), 5)?;
+    parent.add_listener("bar", noop(), 10)?;
+    let tdispatcher = TraceableEventDispatcher::new(
+        ScopedEventDispatcher::new(parent),
+        Arc::new(Stopwatch::new(false)),
+    );
+    tdispatcher.add_listener("foo", noop(), 3)?;
+
+    let listeners: Vec<_> = tdispatcher
+        .get_not_called_listeners(None)
+        .into_iter()
+        .map(|listener| (listener.event, listener.priority))
+        .collect();
+
+    assert_eq!(
+        vec![
+            ("bar".to_owned(), Some(10)),
+            ("foo".to_owned(), Some(5)),
+            ("foo".to_owned(), Some(3)),
+        ],
+        listeners
+    );
+    Ok(())
+}
+
+#[test]
 fn testClearCalledListeners() -> TestResult {
     let (_, tdispatcher) = new();
     tdispatcher.add_listener("foo", noop(), 5)?;
@@ -275,6 +305,32 @@ fn testDispatchAfterReset() -> TestResult {
 
     let listeners = tdispatcher.get_called_listeners(None);
     assert_ne!(listeners[0].stub, "");
+    Ok(())
+}
+
+#[test]
+fn testAMidDispatchResetDoesNotLeakWrappedListeners() -> TestResult {
+    let (_, tdispatcher) = new();
+    tdispatcher.add_listener("foo", noop(), 0)?;
+    let reset = {
+        let t = Arc::downgrade(&tdispatcher);
+        Listener::closure(move |_, _, _| {
+            if let Some(t) = t.upgrade() {
+                t.reset();
+            }
+            Ok(())
+        })
+    };
+    tdispatcher.add_listener("foo", reset.clone(), 0)?;
+
+    for _ in 0..5 {
+        tdispatcher.dispatch(&mut Event::new(), Some("foo"))?;
+    }
+
+    tdispatcher.remove_listener("foo", &reset)?;
+    tdispatcher.dispatch(&mut Event::new(), Some("foo"))?;
+
+    assert_eq!(1, tdispatcher.get_called_listeners(None).len());
     Ok(())
 }
 

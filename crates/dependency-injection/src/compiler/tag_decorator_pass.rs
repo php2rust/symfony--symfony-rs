@@ -156,6 +156,9 @@ impl CompilerPassInterface for TagDecoratorPass {
                         priority,
                         invalid_behavior.unwrap_or_default(),
                     )?;
+                    let mut order = PhpArray::new();
+                    order.insert("alias", Value::from(id));
+                    decorator.add_tag("container.decoration_order", order);
                 }
             }
 

@@ -83,6 +83,13 @@ pub trait ContainerInterface: Send + Sync {
     /// `setParameter($name, $value)`.
     fn set_parameter(&self, name: &str, value: Value) -> Result<()>;
 
+    /// What the kernel calls when it shuts down: `reset(true)` of a
+    /// `Container` or a `ShutdownInterface`, or `reset()` of another
+    /// `ResetInterface`. A container that is none of them does nothing.
+    fn shutdown(&self) -> Result<()> {
+        Ok(())
+    }
+
     /// The container as a `Container` (a dumped container, or a compiled
     /// `ContainerBuilder`): what a subclass of `Container` reaches in it.
     /// `None` for any other implementation.

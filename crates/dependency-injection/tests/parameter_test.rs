@@ -1,4 +1,4 @@
-//! Tests/ParameterTest.php at symfony/dependency-injection 351e4d1b.
+//! Tests/ParameterTest.php at symfony/dependency-injection 7e8d8611.
 //! Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterTest.php

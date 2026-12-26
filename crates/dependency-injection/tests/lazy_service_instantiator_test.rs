@@ -1,7 +1,7 @@
 //! Tests/LazyProxy/Instantiator/LazyServiceInstantiatorTest.php,
 //! RealServiceInstantiatorTest.php and
 //! Tests/LazyProxy/PhpDumper/NullDumperTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's.
 //!
 //! testNullDumper leaves out the two `getProxyFactoryCode()` and

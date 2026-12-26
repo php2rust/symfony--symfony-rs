@@ -1,5 +1,5 @@
 //! Tests/Compiler/AutowireRequiredMethodsPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's.
 //!
 //! The fixture classes of `autowiring_classes.php` and
@@ -82,6 +82,26 @@ fn fixtures() -> Arc<ClassRegistry> {
             )))
             .with_method(method("setWithCallsConfigured", &[("a", "A")]))
             .with_method(method("notASetter", &[("a", "A")])),
+    );
+    let prioritized = |priority: i64, mut method: MethodMetadata| {
+        let mut arguments = PhpArray::new();
+        arguments.insert("priority", Value::Int(priority));
+        method.attributes.push(AttributeMetadata {
+            class: REQUIRED.to_string(),
+            arguments,
+        });
+        method
+    };
+    let setter = |name: &str| method(name, &[("foo", "Foo")]).with_return_type("void");
+    let wither = |name: &str| method(name, &[("foo", "Foo")]).with_return_type("static");
+    r.add_class(
+        ClassMetadata::class(&c("AutowirePrioritizedSetters"))
+            .with_method(prioritized(-10, setter("setLow")))
+            .with_method(required(setter("setFoo")))
+            .with_method(required(setter("setBar")))
+            .with_method(prioritized(10, setter("setHigh")))
+            .with_method(required(wither("withFoo")))
+            .with_method(prioritized(10, wither("withBar"))),
     );
     let mut set_foo = required(method("setFoo", &[("foo", "Foo")]).with_return_type("static"));
     set_foo.doc_comment = Some("/**\n     * @return $this\n     */".to_string());
@@ -193,6 +213,40 @@ fn testExplicitMethodInjectionAttribute() {
             first.get(&Key::Int(1)).unwrap()
         ),
         "{first:?}"
+    );
+}
+
+#[test]
+fn testSetterInjectionWithPriority() {
+    let mut container = container();
+    container.register(&c("Foo"), None).unwrap();
+
+    container
+        .register(
+            "prioritized_setters",
+            Some(&c("AutowirePrioritizedSetters")),
+        )
+        .unwrap()
+        .set_autowired(true);
+
+    ResolveClassPass::new().process(&mut container).unwrap();
+    AutowireRequiredMethodsPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_same(
+        vec![
+            call("withBar", true),
+            call("withFoo", true),
+            call("setHigh", false),
+            call("setFoo", false),
+            call("setBar", false),
+            call("setLow", false),
+        ],
+        &container
+            .get_definition("prioritized_setters")
+            .unwrap()
+            .method_calls(),
     );
 }
 

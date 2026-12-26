@@ -1,5 +1,5 @@
 //! Tests/Attribute/AutowireCallableTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's. `new
+//! v8.2.2. Names and assertions are PHPUnit's. `new
 //! \ReflectionParameter([Foo::class, 'myMethod'], 'myParameter')` is the
 //! parameter's type, `callable`.
 //!
@@ -69,7 +69,7 @@ fn check(arguments: &Arguments, expected: &Value, same: bool) {
     } else {
         assert!(phpunit_equals(expected, &value), "{value:?}");
     }
-    assert!(property(&attribute, "lazy").identical(&Value::Bool(false)));
+    assert!(property(&attribute, "lazy").identical(&Value::Bool(true)));
 }
 
 #[test]

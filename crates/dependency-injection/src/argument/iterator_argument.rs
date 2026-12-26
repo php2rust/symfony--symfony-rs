@@ -107,7 +107,7 @@ fn default_method(attribute: &str, suffix: &str) -> String {
 }
 
 /// `preg_match('/[^.]++$/', $tag, $m) ? $m[0] : $tag`.
-fn last_segment(tag: &str) -> String {
+pub(crate) fn last_segment(tag: &str) -> String {
     let segment = tag.rsplit('.').next().unwrap_or(tag);
     if segment.is_empty() {
         tag.to_string()

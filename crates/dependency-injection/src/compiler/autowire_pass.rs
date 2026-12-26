@@ -31,7 +31,7 @@ use super::autowire_required_properties_pass::named_type;
 use super::compiler_pass_interface::CompilerPassInterface;
 use super::export_type::{DeclaringClass, export_type};
 use super::resolve_bindings_pass::{parse_target_name, parsed_name};
-use crate::argument::{EnvClosureArgument, ServiceClosureArgument};
+use crate::argument::{EnvClosureArgument, LazyProxyArgument, ServiceClosureArgument};
 use crate::attribute::{
     AUTOWIRE, AUTOWIRE_CALLABLE, AUTOWIRE_DECORATED, AUTOWIRE_INLINE, AUTOWIRE_METHOD_OF, LAZY,
     TARGET, attribute_is_a, autowire, autowire_callable, autowire_inline, autowire_method_of, key,
@@ -409,7 +409,7 @@ fn get_autowired_reference(
         return Ok(Some(reference.clone()));
     }
     if filter_type && type_.contains(['&', '|']) {
-        // a top-level "|" always outranks "&" (symfony/dependency-injection 8.2)
+        // a top-level "|" always outranks "&"
         let m = if type_.contains('|') { '|' } else { '&' };
         let builtins = [
             "int", "string", "array", "bool", "float", "iterable", "object", "callable", "null",
@@ -1490,72 +1490,25 @@ impl AutowirePass {
                             arguments.insert(idx, value);
                             continue 'params;
                         };
-                        if reference.invalid_behavior() != InvalidBehavior::Exception
-                            && !container.has(reference.id())
-                        {
-                            arguments.insert(idx, value);
-                            continue 'params;
-                        }
-                        let lazy_list: Vec<String> = match &lazy {
-                            Value::Array(list) => list
-                                .values()
-                                .filter_map(Value::to_php_string)
-                                .map(|s| s.to_string_lossy().into_owned())
-                                .collect(),
-                            _ if type_.contains('&') && !type_.contains('|') => type_
-                                .trim_matches(['(', ')'])
-                                .split('&')
-                                .map(String::from)
-                                .collect(),
-                            Value::String(s) => vec![s.to_string_lossy().into_owned()],
-                            _ => Vec::new(),
-                        };
-                        if lazy_list.is_empty()
-                            && container.has(reference.id())
-                            && container.find_definition(reference.id())?.is_lazy()
-                        {
-                            arguments.insert(idx, value);
-                            continue 'params;
-                        }
-                        let proxy_type = if lazy_list.is_empty() {
-                            Self::resolve_proxy_type(container, &type_, reference.id())?
+                        let reference = if type_.is_empty() {
+                            reference
                         } else {
-                            type_.clone()
+                            Reference::typed(
+                                reference.id(),
+                                type_.as_str(),
+                                reference.invalid_behavior(),
+                                None,
+                                PhpArray::new(),
+                            )
                         };
-                        let definition = Definition::new(
-                            Some(&proxy_type),
-                            PhpArray::list([Value::Array(PhpArray::list([value.clone()]))]),
-                        );
-                        definition
-                            .set_factory(Value::from("current"))
-                            .set_lazy(true);
-                        if !lazy_list.is_empty() {
-                            if container
-                                .get_reflection_class(Some(&proxy_type), false)?
-                                .is_none()
-                            {
-                                definition.set_class(Some("object"));
+                        let interfaces = match &lazy {
+                            Value::Bool(true) => Value::Array(PhpArray::new()),
+                            Value::String(_) if type_.contains('&') && !type_.contains('|') => {
+                                Value::Array(PhpArray::new())
                             }
-                            for v in &lazy_list {
-                                let mut tag = PhpArray::new();
-                                tag.insert("interface", Value::from(v.as_str()));
-                                definition.add_tag("proxy", tag);
-                            }
-                        }
-                        let mut id = reference.id().to_string();
-                        let proxy_tag = definition.tag("proxy");
-                        if definition.class().as_deref() != Some(id.as_str())
-                            || !proxy_tag.is_empty()
-                        {
-                            let hashed = ContainerBuilder::hash(&Value::Array(PhpArray::list([
-                                definition.class().map_or(Value::Null, Value::from),
-                                Value::Array(proxy_tag),
-                            ])));
-                            id = format!("{id}.{hashed}");
-                        }
-                        let id = format!(".lazy.{id}");
-                        container.set_definition(&id, definition)?;
-                        value = Value::from(Reference::new(id));
+                            lazy => lazy.clone(),
+                        };
+                        value = LazyProxyArgument::new(reference, &interfaces)?.to_value();
                     }
                     arguments.insert(idx, value);
                     continue 'params;
@@ -1671,31 +1624,6 @@ impl AutowirePass {
         // it's possible index 1 was set, then index 0, then 2, etc
         // make sure that we re-order so they're injected as expected
         Ok(ksort_natural(&arguments))
-    }
-
-    /// `resolveProxyType($originalType, $serviceId)`.
-    fn resolve_proxy_type(
-        container: &mut ContainerBuilder,
-        original_type: &str,
-        service_id: &str,
-    ) -> Result<String> {
-        if !container.has(service_id) {
-            return Ok(original_type.to_string());
-        }
-        let class = container.find_definition(service_id)?.class();
-        let resolved = container
-            .get_parameter_bag()
-            .resolve_value(&class.map_or(Value::Null, Value::from), &[])?;
-        let Some(resolved) = string_of(&resolved).filter(|r| truthy(Some(r))) else {
-            return Ok(original_type.to_string());
-        };
-        if container
-            .get_reflection_class(Some(&resolved), false)?
-            .is_none()
-        {
-            return Ok(original_type.to_string());
-        }
-        Ok(resolved)
     }
 }
 

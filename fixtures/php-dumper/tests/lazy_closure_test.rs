@@ -1,5 +1,5 @@
 //! The tests of Tests/Argument/LazyClosureTest.php at
-//! symfony/dependency-injection 351e4d1b that also run on the dumped
+//! symfony/dependency-injection 7e8d8611 that also run on the dumped
 //! container: each runs on the shared `ContainerBuilder` and on the
 //! container the emitter compiled from it (`new
 //! \Symfony_DI_LazyClosure_...()`). The other tests of the class are in

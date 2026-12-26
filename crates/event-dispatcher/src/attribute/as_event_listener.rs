@@ -17,21 +17,33 @@ use symfony_dependency_injection::class_metadata::AttributeMetadata;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 
 /// `#[AsEventListener]`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct AsEventListener {
     /// The event name to listen to.
     pub event: Option<String>,
     /// The method to run when the listened event is triggered.
     pub method: Option<String>,
-    /// The priority of this listener if several are declared for the
-    /// same event.
-    pub priority: i64,
+    /// The priority of this listener; `None` lets `before` and `after`
+    /// decide it, else they only reorder within that priority.
+    pub priority: Option<i64>,
     /// The service id of the event dispatcher to listen to.
     pub dispatcher: Option<String>,
+    /// Listeners this one runs before, as service ids, classes or
+    /// `service::method`: a string, an array or null.
+    pub before: Value,
+    /// Listeners this one runs after, in the same forms.
+    pub after: Value,
 }
 
 /// The constructor's parameters, in order.
-const PARAMETERS: [&str; 4] = ["event", "method", "priority", "dispatcher"];
+const PARAMETERS: [&str; 6] = [
+    "event",
+    "method",
+    "priority",
+    "dispatcher",
+    "before",
+    "after",
+];
 
 impl AsEventListener {
     /// `AsEventListener::class`.
@@ -41,7 +53,7 @@ impl AsEventListener {
     /// `new AsEventListener(...$arguments)`, as
     /// `\ReflectionAttribute::newInstance()` runs it.
     pub fn from_attribute(attribute: &AttributeMetadata) -> Result<Self> {
-        let mut given: [Option<&Value>; 4] = [None; 4];
+        let mut given: [Option<&Value>; PARAMETERS.len()] = [None; PARAMETERS.len()];
         let mut named = false;
         for (key, value) in attribute.arguments.iter() {
             let position = match key {
@@ -58,7 +70,7 @@ impl AsEventListener {
                             return Err(Error::new(
                                 ErrorKind::Other("ArgumentCountError".to_string()),
                                 format!(
-                                    "{}::__construct() expects at most 4 arguments, {} given",
+                                    "{}::__construct() expects at most 6 arguments, {} given",
                                     Self::CLASS,
                                     attribute.arguments.len()
                                 ),
@@ -90,20 +102,24 @@ impl AsEventListener {
         Ok(Self {
             event: nullable_string(given[0], 1)?,
             method: nullable_string(given[1], 2)?,
-            priority: given[2].map_or(Ok(0), |v| int(v, 3))?,
+            priority: nullable_int(given[2], 3)?,
             dispatcher: nullable_string(given[3], 4)?,
+            before: names(given[4], 5)?,
+            after: names(given[5], 6)?,
         })
     }
 
-    /// `get_object_vars($attribute)`: the four properties, in declaration
+    /// `get_object_vars($attribute)`: the six properties, in declaration
     /// order.
     pub fn to_vars(&self) -> PhpArray {
         let string = |s: &Option<String>| s.as_deref().map_or(Value::Null, Value::from);
         let mut vars = PhpArray::new();
         vars.insert("event", string(&self.event));
         vars.insert("method", string(&self.method));
-        vars.insert("priority", Value::Int(self.priority));
+        vars.insert("priority", self.priority.map_or(Value::Null, Value::Int));
         vars.insert("dispatcher", string(&self.dispatcher));
+        vars.insert("before", self.before.clone());
+        vars.insert("after", self.after.clone());
         vars
     }
 }
@@ -131,22 +147,37 @@ fn nullable_string(value: Option<&Value>, position: usize) -> Result<Option<Stri
     }
 }
 
-/// An `int` parameter: bools, integral floats and integer strings are
-/// coerced, as in PHP's coercive mode.
-fn int(value: &Value, position: usize) -> Result<i64> {
+/// A `string|array|null` parameter.
+fn names(value: Option<&Value>, position: usize) -> Result<Value> {
     match value {
-        Value::Int(i) => Ok(*i),
-        Value::Bool(b) => Ok(i64::from(*b)),
+        Some(array @ Value::Array(_)) => Ok(array.clone()),
+        Some(v) if !matches!(v, Value::Null) => nullable_string(Some(v), position)
+            .map_err(|_| type_error(position, "array|string|null", v))
+            .map(|name| name.map_or(Value::Null, Value::from)),
+        _ => Ok(Value::Null),
+    }
+}
+
+/// A `?int` parameter: bools, integral floats and integer strings are
+/// coerced, as in PHP's coercive mode.
+fn nullable_int(value: Option<&Value>, position: usize) -> Result<Option<i64>> {
+    let Some(value) = value.filter(|v| !matches!(v, Value::Null)) else {
+        return Ok(None);
+    };
+    match value {
+        Value::Int(i) => Ok(Some(*i)),
+        Value::Bool(b) => Ok(Some(i64::from(*b))),
         #[expect(
             clippy::cast_possible_truncation,
             reason = "the float is integral and in range"
         )]
-        Value::Float(f) if f.fract() == 0.0 && f.abs() < 9.2e18 => Ok(*f as i64),
+        Value::Float(f) if f.fract() == 0.0 && f.abs() < 9.2e18 => Ok(Some(*f as i64)),
         Value::String(s) => s
             .to_string_lossy()
             .trim()
             .parse::<i64>()
-            .map_err(|_| type_error(position, "int", value)),
-        _ => Err(type_error(position, "int", value)),
+            .map(Some)
+            .map_err(|_| type_error(position, "?int", value)),
+        _ => Err(type_error(position, "?int", value)),
     }
 }

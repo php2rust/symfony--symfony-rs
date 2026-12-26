@@ -609,7 +609,7 @@ fn testGetShareDirCustomPathFromEnv() {
 struct FrameworkExtensionMock;
 
 impl ExtensionInterface for FrameworkExtensionMock {
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 
@@ -1182,13 +1182,13 @@ fn register_container_configuration_configures_the_router_and_kernel() {
     assert!(definition.is_autoconfigured());
     assert_eq!(
         vec![
-            php_array!["secret" => "$ecret"],
-            php_array![
+            Value::Array(php_array!["secret" => "$ecret"]),
+            Value::Array(php_array![
                 "router" => php_array![
                     "resource" => "kernel::loadRoutes",
                     "type" => "service",
                 ],
-            ]
+            ])
         ],
         container.get_extension_config("framework")
     );

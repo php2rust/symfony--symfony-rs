@@ -47,6 +47,8 @@ vectors = ["php-value/vectors", "dep:serde_json"]
 # testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
 # the JSON schema of resources/schema (opis/json-schema).
 opis-json-schema = { workspace = true }
+# The same test, through symfony/yaml's `SchemaValidator`.
+symfony-yaml = { path = "../yaml", features = ["json-schema"] }
 # Tests of `recorded_classes`.
 symfony-dependency-injection = { path = ".", features = ["vectors"] }
 # Replaying the vectors recorded from PHP (tests/data/*.json).
@@ -54,6 +56,8 @@ php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 # Data-provider tests (`#[case]`).
 rstest = "0.26.1"
+# `assertFileMatchesFormatFile()` in PhpConfigReferenceDumpPassTest.
+php-pcre = { workspace = true }
 # `date_create_immutable()` as a factory in CheckTypeDeclarationsPassTest.
 php-date = { workspace = true }
 

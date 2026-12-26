@@ -1,6 +1,7 @@
 //! Port of Symfony\Component\DependencyInjection\Compiler\AutowireRequiredMethodsPass.php:
 //! looks for definitions with autowiring enabled and registers their
-//! corresponding `#[Required]` methods as setters.
+//! corresponding `#[Required]` methods as setters, in the order of the
+//! attribute's `priority`.
 //!
 //! `getMethods()` and `getPrototype()` read the class metadata: a class's
 //! methods come first, then the ones it inherits, then those of its
@@ -8,6 +9,8 @@
 //! ancestor class, else in an interface.
 //!
 //! Upstream: symfony/dependency-injection Compiler/AutowireRequiredMethodsPass.php
+
+use std::cmp::Reverse;
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
@@ -17,6 +20,7 @@ use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
 };
 use super::compiler_pass_interface::CompilerPassInterface;
+use super::priority_tagged_service_trait::attribute_argument;
 use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use crate::container_builder::ContainerBuilder;
 use crate::definition::Definition;
@@ -202,7 +206,8 @@ impl AbstractRecursivePass for AutowireRequiredMethodsPass {
         let registry = container.class_registry();
 
         let mut already_called_methods: Vec<String> = Vec::new();
-        let mut withers: Vec<Value> = Vec::new();
+        let mut withers: Vec<(String, i64)> = Vec::new();
+        let mut setters: Vec<(String, i64)> = Vec::new();
 
         for call in definition.method_calls().values() {
             if let Some(method) = call
@@ -223,19 +228,19 @@ impl AbstractRecursivePass for AutowireRequiredMethodsPass {
 
             let mut r = (declaring, method);
             loop {
-                if r.1
-                    .attributes
-                    .iter()
-                    .any(|a| same_class(&a.class, REQUIRED))
+                if let Some(attribute) =
+                    r.1.attributes
+                        .iter()
+                        .find(|a| same_class(&a.class, REQUIRED))
                 {
+                    let priority = match attribute_argument(attribute, 0, "priority") {
+                        Some(Value::Int(priority)) => priority,
+                        _ => 0,
+                    };
                     if is_wither(&r.1, r.1.doc_comment.as_deref().unwrap_or("")) {
-                        withers.push(Value::Array(PhpArray::list([
-                            Value::from(r.1.name.as_str()),
-                            Value::Array(PhpArray::new()),
-                            Value::Bool(true),
-                        ])));
+                        withers.push((r.1.name.clone(), priority));
                     } else {
-                        definition.add_method_call(&r.1.name, PhpArray::new(), false)?;
+                        setters.push((r.1.name.clone(), priority));
                     }
                     break;
                 }
@@ -246,11 +251,20 @@ impl AbstractRecursivePass for AutowireRequiredMethodsPass {
             }
         }
 
+        setters.sort_by_key(|(_, priority)| Reverse(*priority));
+        for (method, _) in setters {
+            definition.add_method_call(&method, PhpArray::new(), false)?;
+        }
+
         if !withers.is_empty() {
+            withers.sort_by_key(|(_, priority)| Reverse(*priority));
             // Prepend withers to prevent creating circular loops
-            let setters = definition.method_calls();
-            definition.set_method_calls(&PhpArray::list(withers))?;
-            for call in setters.values() {
+            let calls = definition.method_calls();
+            definition.set_method_calls(&PhpArray::new())?;
+            for (method, _) in withers {
+                definition.add_method_call(&method, PhpArray::new(), true)?;
+            }
+            for call in calls.values() {
                 let Some(call) = call.as_array() else {
                     continue;
                 };

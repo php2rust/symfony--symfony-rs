@@ -21,7 +21,7 @@
 
 use std::fmt;
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Value};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
@@ -55,7 +55,7 @@ pub trait ConfigurableExtensionSubclass: Send + Sync + 'static {
     /// `Extension::getConfiguration()`.
     fn get_configuration(
         &self,
-        _configs: &[PhpArray],
+        _configs: &[Value],
         container: &mut ContainerBuilder,
     ) -> Result<Option<Box<dyn ConfigurationInterface>>> {
         match self.configuration() {
@@ -101,7 +101,7 @@ impl<E: ConfigurableExtensionSubclass> ExtensionInterface for ConfigurableExtens
     }
 
     /// `final load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         let Some(configuration) = self.subject.get_configuration(configs, container)? else {
             return Err(Error::new(
                 ErrorKind::Other("TypeError".to_owned()),
@@ -131,7 +131,7 @@ impl<E: ConfigurableExtensionSubclass> ExtensionInterface for ConfigurableExtens
     /// class next to the extension's.
     fn get_configuration_class(
         &self,
-        config: &[PhpArray],
+        config: &[Value],
         container: &mut ContainerBuilder,
     ) -> Option<String> {
         self.subject
@@ -147,7 +147,7 @@ impl<E: ConfigurableExtensionSubclass> ExtensionInterface for ConfigurableExtens
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         self.subject.configuration()

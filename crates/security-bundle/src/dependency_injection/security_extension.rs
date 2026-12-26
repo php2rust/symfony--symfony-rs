@@ -244,8 +244,8 @@ impl SecurityExtension {
         clippy::too_many_lines,
         reason = "one upstream method, kept in its order"
     )]
-    fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
-        if !configs.iter().any(|c| !c.is_empty()) {
+    fn load_shared(&self, configs: &[Value], shared: &SharedContainer) -> Result<()> {
+        if !configs.iter().any(Value::is_truthy) {
             let hint = "Please define your settings for the \"security\" config section.";
             return Err(invalid_configuration(format!(
                 "The SecurityBundle is enabled but is not configured. {hint}"
@@ -1939,7 +1939,7 @@ impl ExtensionInterface for SecurityExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         with_shared(container, |shared| self.load_shared(configs, shared))
     }
 
@@ -1971,7 +1971,7 @@ impl ExtensionInterface for SecurityExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(main_configuration::CLASS.to_owned())
@@ -1981,7 +1981,7 @@ impl ExtensionInterface for SecurityExtension {
     /// of the factories.
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(self.configuration()))

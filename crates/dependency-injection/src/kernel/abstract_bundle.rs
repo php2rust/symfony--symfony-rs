@@ -200,6 +200,10 @@ impl<B: AbstractBundleSubclass> BundleInterface for AbstractBundle<B> {
             .clone()
     }
 
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>) {
         *self
             .container

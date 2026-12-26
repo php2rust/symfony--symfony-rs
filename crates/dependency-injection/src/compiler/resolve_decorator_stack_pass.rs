@@ -147,7 +147,8 @@ impl CompilerPassInterface for ResolveDecoratorStackPass {
                             None,
                             priority,
                             invalid_behavior,
-                        )?;
+                        )?
+                        .add_tag("container.decoration_order", alias_tag(&id));
                     let stack_clone = deep_clone(&Value::Array(stack.clone()))?;
                     stacks.insert(
                         clone_id,
@@ -182,10 +183,18 @@ impl CompilerPassInterface for ResolveDecoratorStackPass {
             let resolved = resolve_stack(&stacks, vec![id.clone()])?;
 
             if let Some(decorated_service) = definition.decorated_service() {
-                // Propagate decoration to the innermost definition in the stack,
+                // Propagate decoration and its order constraints to the innermost definition in the stack,
                 // so that DecoratorServicePass can wire it to the original service.
                 if let Some((_, last)) = resolved.iter().last() {
                     copy_decoration(&decorated_service, last)?;
+
+                    for constraints in definition.tag("container.decoration_order").values() {
+                        last.add_tag(
+                            "container.decoration_order",
+                            constraints.as_array().cloned().unwrap_or_default(),
+                        );
+                    }
+                    last.add_tag("container.decoration_order", alias_tag(&id));
                 }
             }
 
@@ -220,6 +229,13 @@ impl CompilerPassInterface for ResolveDecoratorStackPass {
                 .map(|(id, d)| (id.to_string(), d.clone())),
         )
     }
+}
+
+/// `['alias' => $id]`.
+fn alias_tag(id: &str) -> PhpArray {
+    let mut tag = PhpArray::new();
+    tag.insert("alias", Value::from(id));
+    tag
 }
 
 /// `resolveStack($stacks, $path)`.

@@ -54,10 +54,8 @@ use crate::object::downcast;
 use crate::ordered_map::{OrderedMap, ThreadStack};
 use crate::parameter_bag::ParameterBag;
 use crate::service_locator::ServiceLocator;
-use crate::service_object::{
-    call_method, is_resettable, is_uninitialized_lazy_object, undefined_method,
-};
-use crate::services_resetter::ResetMap;
+use crate::service_object::{reset_services, undefined_method};
+use crate::services_resetter::{ResetMap, ResetMethod};
 
 /// `Symfony\Component\DependencyInjection\Container`.
 pub const CONTAINER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\Container";
@@ -121,6 +119,11 @@ impl EnvProcessorObject {
 
     pub fn processor(&self) -> &Arc<dyn EnvProcessor> {
         &self.processor
+    }
+
+    /// `$this === $processor`: whether the object is of this processor.
+    pub(crate) fn is_of(&self, processor: &crate::env_var_processor::EnvVarProcessor) -> bool {
+        Arc::as_ptr(&self.processor).cast::<()>() == std::ptr::from_ref(processor).cast::<()>()
     }
 }
 
@@ -693,21 +696,39 @@ impl Container {
         state.services.contains_key(id)
     }
 
-    /// `reset()`: resets the `ResetInterface` services that are not
-    /// uninitialized lazy objects, ignoring their errors, then forgets
-    /// every service.
+    /// `reset()`: resets the services, ignoring their errors, then
+    /// forgets every service. The `services_resetter` does it when there
+    /// is one; if not, the `ResetInterface` services that are not
+    /// uninitialized lazy objects are reset.
     pub fn reset(&self) {
-        let services = {
-            let state = self.state();
-            state.services.union(&state.privates)
-        };
+        // A failing reset does not stop the others.
+        let _ = self.do_reset(false);
+    }
 
-        for service in &services {
-            if is_resettable(service) && !is_uninitialized_lazy_object(service) {
-                // A failing reset does not stop the others.
-                let _ = call_method(service, "reset", &[]);
+    /// `reset(true)`: the container is being shut down. Returns the first
+    /// error, after everything was reset.
+    pub fn shutdown(&self) -> Result<()> {
+        self.do_reset(true).map_or(Ok(()), Err)
+    }
+
+    fn do_reset(&self, shutdown: bool) -> Option<Error> {
+        let is_this = |service: &Value| {
+            crate::object::downcast::<Self>(service)
+                .is_some_and(|container| std::ptr::eq(container, self))
+        };
+        let throwable = match self.get("services_resetter", InvalidBehavior::Null) {
+            Ok(Some(resetter)) if !resetter.is_null() => {
+                reset_services(&[resetter], true, shutdown, &is_this)
             }
-        }
+            Ok(_) => {
+                let services = {
+                    let state = self.state();
+                    state.services.union(&state.privates)
+                };
+                reset_services(&services, false, shutdown, &is_this)
+            }
+            Err(e) => Some(e),
+        };
 
         let mut state = self.state();
         state.env_cache.clear();
@@ -715,14 +736,11 @@ impl Container {
         state.factories.clear();
         state.private_factories.clear();
         let private = state.privates.clear();
-        // Non-shared tracked instances are not reset here because
-        // Container::reset() tears down the entire container.
-        // ServicesResetter::reset() handles calling reset methods on
-        // tracked instances during the request lifecycle.
         state.reset_map = None;
         drop(state);
         // dropped unlocked: their destructors may call the container
-        drop((services, shared, private));
+        drop((shared, private));
+        throwable
     }
 
     /// `resetEnvCache()`.
@@ -1054,7 +1072,7 @@ impl Container {
     }
 
     /// `trackForReset($instance, $resetMethods)`, for generated code.
-    pub fn track_for_reset(&self, instance: Value, reset_methods: Vec<String>) -> Value {
+    pub fn track_for_reset(&self, instance: Value, reset_methods: Vec<ResetMethod>) -> Value {
         if let Value::Object(object) = &instance {
             self.get_reset_map().insert(object, reset_methods);
         }
@@ -1163,6 +1181,10 @@ impl ContainerInterface for Container {
         Self::set_parameter(self, name, value)
     }
 
+    fn shutdown(&self) -> Result<()> {
+        Self::shutdown(self)
+    }
+
     fn as_container(&self) -> Option<&dyn ContainerProtected> {
         Some(self)
     }
@@ -1246,7 +1268,7 @@ pub(crate) fn call_factory(
     ];
     match crate::closure::Closure::from_value(factory) {
         Some(closure) => closure.invoke(&arguments),
-        None => call_method(factory, "__invoke", &arguments),
+        None => crate::service_object::call_method(factory, "__invoke", &arguments),
     }
 }
 
@@ -1268,8 +1290,27 @@ impl psr_container::ContainerInterface for Container {
 /// gets services from). A parameter bag argument is not supported: it
 /// must be `null`.
 pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
+    for (interface, parents) in [
+        ("Psr\\Container\\ContainerInterface", &[][..]),
+        (
+            crate::container_interface::CONTAINER_INTERFACE,
+            &["Psr\\Container\\ContainerInterface"][..],
+        ),
+        (crate::service_object::RESET_INTERFACE, &[][..]),
+    ] {
+        if registry.class(interface).is_none() {
+            registry.add_class(
+                crate::class_metadata::ClassMetadata::interface(interface).with_interfaces(parents),
+            );
+        }
+    }
     let class = registry.class(CONTAINER_CLASS).map_or_else(
-        || crate::class_metadata::ClassMetadata::class(CONTAINER_CLASS),
+        || {
+            crate::class_metadata::ClassMetadata::class(CONTAINER_CLASS).with_interfaces(&[
+                crate::container_interface::CONTAINER_INTERFACE,
+                crate::service_object::RESET_INTERFACE,
+            ])
+        },
         |c| (*c).clone(),
     );
     registry.add_class(class.with_constructor(|arguments| {

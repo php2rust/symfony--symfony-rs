@@ -169,7 +169,79 @@ fn registry() -> Arc<ClassRegistry> {
     union.attributes = vec![as_event_listener(&[])];
     r.add_class(ClassMetadata::class(&fixture("TaggedUnionTypeListener")).with_method(union));
 
+    r.add_class(ClassMetadata::class(&ns("ListenerService")).with_method(method("onEvent")));
+    let mut ordered = ClassMetadata::class(&ns("OrderedListener")).with_method(method("onEvent"));
+    ordered.attributes = vec![as_event_listener(&[
+        ("event", s("foo")),
+        ("method", s("onEvent")),
+        ("before", s("a")),
+    ])];
+    r.add_class(ordered);
+    add_ordered_subscribers(&mut r);
+
     Arc::new(r)
+}
+
+/// The subscribers of the `before`/`after` tests.
+fn add_ordered_subscribers(r: &mut ClassRegistry) {
+    let keyed = |entries: &[(&str, Value)]| Value::Array(map(entries));
+    let pair =
+        |name: &str, priority: i64| Value::from(PhpArray::list([s(name), Value::Int(priority)]));
+    let both = |r: &mut ClassRegistry, class: &str, listeners: Value| {
+        r.add_class(
+            subscriber(&ns(class), map(&[("event", listeners)]))
+                .with_method(method("onEarly"))
+                .with_method(method("onLate")),
+        );
+    };
+    both(
+        r,
+        "MultiPrioritySubscriber",
+        Value::from(PhpArray::list([pair("onEarly", 100), pair("onLate", -100)])),
+    );
+    both(
+        r,
+        "NamedKeysSubscriber",
+        Value::from(PhpArray::list([
+            keyed(&[("method", s("onEarly")), ("priority", Value::Int(100))]),
+            keyed(&[("method", s("onLate")), ("priority", Value::Int(-100))]),
+        ])),
+    );
+    both(
+        r,
+        "DeclaringListSubscriber",
+        Value::from(PhpArray::list([
+            pair("onEarly", 100),
+            keyed(&[
+                ("method", s("onLate")),
+                ("after", Value::Array(list(&["a", "b::onEvent"]))),
+            ]),
+        ])),
+    );
+    r.add_class(
+        subscriber(
+            &ns("DeclaringSubscriber"),
+            map(&[(
+                "event",
+                keyed(&[("method", s("onEvent")), ("before", s("a"))]),
+            )]),
+        )
+        .with_method(method("onEvent")),
+    );
+    r.add_class(
+        subscriber(
+            &ns("PinnedDeclaringSubscriber"),
+            map(&[(
+                "event",
+                keyed(&[
+                    ("method", s("onEvent")),
+                    ("priority", Value::Int(0)),
+                    ("before", s("a")),
+                ]),
+            )]),
+        )
+        .with_method(method("onEvent")),
+    );
 }
 
 fn new_container() -> ContainerBuilder {
@@ -1006,6 +1078,753 @@ fn testDecoratorThatIsAlsoAnEventSubscriberStaysRegistered() {
     assert_eq!(vec!["decorator".to_string()], listener_ids(&container));
 }
 
+/// `$container->register($id, $class)->addTag('kernel.event_listener',
+/// ['event' => $event, 'method' => 'onEvent'] + $attributes)`.
+fn listener(
+    container: &mut ContainerBuilder,
+    id: &str,
+    event: &str,
+    attributes: &[(&str, Value)],
+) -> Definition {
+    let mut tagged = tag(&[("event", s(event)), ("method", s("onEvent"))]);
+    for (name, value) in attributes {
+        tagged.insert(*name, value.clone());
+    }
+    let definition = container
+        .register(id, Some(&ns("InvokableListenerService")))
+        .unwrap();
+    definition.add_tag("kernel.event_listener", tagged);
+    definition
+}
+
+fn event_subscriber(container: &mut ContainerBuilder, id: &str, class: &str) {
+    container
+        .register(id, Some(&ns(class)))
+        .unwrap()
+        .add_tag("kernel.event_subscriber", PhpArray::new());
+}
+
+/// A container with the `event_dispatcher` service.
+fn with_dispatcher() -> ContainerBuilder {
+    let mut container = new_container();
+    container
+        .register("event_dispatcher", Some("stdClass"))
+        .unwrap();
+    container
+}
+
+/// `getListenerCalls()`: event, service id and priority.
+fn listener_calls(container: &ContainerBuilder, dispatcher: &str) -> Vec<(String, String, i64)> {
+    let mut found = Vec::new();
+    for call in calls(container, dispatcher).values() {
+        let call = call.as_array().unwrap();
+        if call.get(&Key::Int(0)) != Some(&s("addListener")) {
+            continue;
+        }
+        let arguments = call.get(&Key::Int(1)).and_then(Value::as_array).unwrap();
+        let callable = arguments
+            .get(&Key::Int(1))
+            .and_then(Value::as_array)
+            .unwrap();
+        let closure =
+            ServiceClosureArgument::from_value(callable.get(&Key::Int(0)).unwrap()).unwrap();
+        let Some(Value::Int(priority)) = arguments.get(&Key::Int(2)) else {
+            panic!("no priority: {arguments:?}");
+        };
+        found.push((
+            arguments
+                .get(&Key::Int(0))
+                .and_then(Value::to_php_string)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned(),
+            Reference::from_value(&closure.value()).unwrap().to_string(),
+            *priority,
+        ));
+    }
+    found
+}
+
+fn assert_listener_calls(container: &ContainerBuilder, expected: &[(&str, &str, i64)]) {
+    let expected: Vec<_> = expected
+        .iter()
+        .map(|&(event, id, priority)| (event.to_owned(), id.to_owned(), priority))
+        .collect();
+    assert_eq!(expected, listener_calls(container, "event_dispatcher"));
+}
+
+fn assert_refused(container: &mut ContainerBuilder, message: &str) {
+    let error = process(container).unwrap_err();
+    assert_eq!(&ErrorKind::InvalidArgument, error.kind());
+    assert!(error.message().contains(message), "{}", error.message());
+}
+
+#[test]
+fn testListenersWithoutConstraintsAreRegisteredInTagOrder() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "foo", &[]);
+    listener(&mut container, "b", "foo", &[("priority", Value::Int(10))]);
+    listener(&mut container, "c", "foo", &[]);
+
+    process(&mut container).unwrap();
+
+    assert_calls(
+        vec![
+            add_listener("foo", "a", "onEvent", 0),
+            add_listener("foo", "b", "onEvent", 10),
+            add_listener("foo", "c", "onEvent", 0),
+        ],
+        &calls(&container, "event_dispatcher"),
+    );
+}
+
+#[test]
+fn testABeforeConstraintReordersListenersOfTheSamePriority() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "foo", &[]);
+    listener(&mut container, "b", "foo", &[]);
+    listener(&mut container, "c", "foo", &[("before", s("a"))]);
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[("foo", "c", 0), ("foo", "a", 0), ("foo", "b", 0)],
+    );
+}
+
+#[test]
+fn testAListenerCanBeInsertedBetweenTwoOthers() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "b", "foo", &[]);
+    listener(&mut container, "x", "bar", &[]);
+    listener(&mut container, "c", "foo", &[]);
+    listener(
+        &mut container,
+        "e",
+        "foo",
+        &[("after", s("b")), ("before", s("c"))],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("foo", "b", 0),
+            ("bar", "x", 0),
+            ("foo", "e", 0),
+            ("foo", "c", 0),
+        ],
+    );
+}
+
+#[test]
+fn testAConstraintRaisesThePriorityOfTheConstrainedListener() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "foo", &[("priority", Value::Int(10))]);
+    listener(&mut container, "b", "foo", &[("before", s("a"))]);
+    listener(&mut container, "d", "foo", &[("priority", Value::Int(5))]);
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[("foo", "b", 10), ("foo", "a", 10), ("foo", "d", 5)],
+    );
+}
+
+#[test]
+fn testAServiceIdOutranksTheClassOfAnotherListener() {
+    let mut container = with_dispatcher();
+    let invokable = ns("InvokableListenerService");
+    listener(&mut container, "impl", "event", &[]);
+    let on_event = tag(&[("event", s("event")), ("method", s("onEvent"))]);
+    container
+        .register(&invokable, Some(&ns("ListenerService")))
+        .unwrap()
+        .add_tag("kernel.event_listener", on_event.clone());
+    let mut before = on_event;
+    before.insert("before", s(&invokable));
+    container
+        .register("a", Some(&ns("ListenerService")))
+        .unwrap()
+        .add_tag("kernel.event_listener", before);
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("event", "impl", 0),
+            ("event", "a", 0),
+            ("event", &invokable, 0),
+        ],
+    );
+}
+
+#[test]
+fn testConstraintsTargetingAnUnknownListenerAreIgnored() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "foo", &[]);
+    listener(
+        &mut container,
+        "b",
+        "foo",
+        &[("after", s("from_a_bundle_that_is_not_installed"))],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("foo", "a", 0), ("foo", "b", 0)]);
+}
+
+#[test]
+fn testAListenerCanBeOrderedAfterASubscriber() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "event", &[("after", s("subscriber"))]);
+    event_subscriber(&mut container, "subscriber", "SubscriberService");
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("event", "subscriber", 0), ("event", "a", 0)]);
+}
+
+#[test]
+fn testAConstraintCanTargetAClass() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("after", s(&ns("SubscriberService")))],
+    );
+    event_subscriber(&mut container, "subscriber", "SubscriberService");
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("event", "subscriber", 0), ("event", "a", 0)]);
+}
+
+#[test]
+fn testAConstraintCanTargetAnAliasOfAListener() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "debug.firewall",
+        "event",
+        &[("priority", Value::Int(8))],
+    );
+    container.set_alias("firewall", "debug.firewall").unwrap();
+    container.set_alias("app.firewall", "firewall").unwrap();
+    listener(&mut container, "a", "event", &[("before", s("firewall"))]);
+    listener(
+        &mut container,
+        "b",
+        "event",
+        &[("before", s("app.firewall"))],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("event", "a", 8),
+            ("event", "b", 8),
+            ("event", "debug.firewall", 8),
+        ],
+    );
+}
+
+#[test]
+fn testAMethodTargetCanUseAnAliasOfAListener() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "debug.firewall",
+        "event",
+        &[("priority", Value::Int(8))],
+    );
+    container.set_alias("firewall", "debug.firewall").unwrap();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("before", s("firewall::onEvent"))],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[("event", "a", 8), ("event", "debug.firewall", 8)],
+    );
+}
+
+#[test]
+fn testAMethodTargetOnAnAliasOfAKnownListenerMustExist() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "debug.firewall", "event", &[]);
+    container.set_alias("firewall", "debug.firewall").unwrap();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("before", s("firewall::onRequest"))],
+    );
+
+    assert_refused(
+        &mut container,
+        "Invalid \"before\" constraint on listener \"a\": \"firewall\" does not listen to event \"event\" with method \"onRequest\".",
+    );
+}
+
+#[test]
+fn testAConstraintOnADeprecatedAliasTriggersItsDeprecation() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "firewall",
+        "event",
+        &[("priority", Value::Int(8))],
+    );
+    container
+        .set_alias("old", "firewall")
+        .unwrap()
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("before", s("old::onEvent"))],
+    );
+
+    let triggered = deprecations(|| process(&mut container).unwrap());
+
+    assert_eq!(
+        vec![
+            "Since vendor/pkg 1.0: The \"old\" alias is deprecated. It is being referenced by the \"before\" constraint of the \"a\" service."
+        ],
+        triggered
+    );
+    assert_listener_calls(&container, &[("event", "a", 8), ("event", "firewall", 8)]);
+}
+
+#[test]
+fn testAConstraintOfADeprecatedListenerOnADeprecatedAliasTriggersNoDeprecation() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "firewall",
+        "event",
+        &[("priority", Value::Int(8))],
+    );
+    container
+        .set_alias("old", "firewall")
+        .unwrap()
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    listener(&mut container, "a", "event", &[("after", s("old"))])
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%service_id%\" service is deprecated.",
+        )
+        .unwrap();
+
+    let triggered = deprecations(|| process(&mut container).unwrap());
+
+    assert!(triggered.is_empty(), "{triggered:?}");
+    assert_listener_calls(&container, &[("event", "firewall", 8), ("event", "a", 0)]);
+}
+
+#[test]
+fn testAConstraintCanTargetADecoratedListener() {
+    let mut container = services_bundle_container();
+    container
+        .register("event_dispatcher", Some(EVENT_DISPATCHER))
+        .unwrap()
+        .set_public(true);
+    listener(
+        &mut container,
+        "listener",
+        "event",
+        &[("priority", Value::Int(8))],
+    );
+    container
+        .register("decorator", Some(&ns("InvokableListenerService")))
+        .unwrap()
+        .set_public(true)
+        .set_decorated_service(Some("listener"), None, 0, InvalidBehavior::Exception)
+        .unwrap();
+    listener(&mut container, "a", "event", &[("before", s("listener"))]).set_public(true);
+
+    container.compile(false).unwrap();
+
+    assert_listener_calls(&container, &[("event", "a", 8), ("event", "decorator", 8)]);
+}
+
+#[test]
+fn testSeveralRegistrationsOfTheSameServiceKeepTheirOwnPlace() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("priority", Value::Int(-200)), ("before", s("b"))],
+    );
+    listener(&mut container, "b", "event", &[]);
+    event_subscriber(&mut container, "subscriber", "MultiPrioritySubscriber");
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("event", "subscriber", 100),
+            ("event", "subscriber", -100),
+            ("event", "a", -200),
+            ("event", "b", -200),
+        ],
+    );
+}
+
+#[test]
+fn testConstraintsAreScopedToTheirDispatcher() {
+    let mut container = with_dispatcher();
+    container
+        .register("other_dispatcher", Some("stdClass"))
+        .unwrap();
+    listener(
+        &mut container,
+        "a",
+        "foo",
+        &[("dispatcher", s("other_dispatcher"))],
+    );
+    listener(&mut container, "b", "foo", &[("before", s("a"))]);
+    listener(&mut container, "c", "foo", &[]);
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("foo", "b", 0), ("foo", "c", 0)]);
+    assert_eq!(
+        vec![("foo".to_owned(), "a".to_owned(), 0)],
+        listener_calls(&container, "other_dispatcher")
+    );
+}
+
+#[test]
+fn testCyclicConstraintsAreReported() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "foo", &[("before", s("b"))]);
+    listener(&mut container, "b", "foo", &[("before", s("a"))]);
+
+    assert_refused(
+        &mut container,
+        "Cannot order the listeners of event \"foo\": cycle detected in the \"before\"/\"after\" constraints: \"a\" -> \"b\" -> \"a\".",
+    );
+}
+
+#[test]
+fn testBeforeAndAfterAreReadFromTheAttribute() {
+    let mut container = create_container_builder();
+    container
+        .register("event_dispatcher", Some("stdClass"))
+        .unwrap();
+    listener(&mut container, "a", "foo", &[]);
+    container
+        .register("b", Some(&ns("OrderedListener")))
+        .unwrap()
+        .set_autoconfigured(true);
+
+    AttributeAutoconfigurationPass::default()
+        .process(&mut container)
+        .unwrap();
+    ResolveInstanceofConditionalsPass
+        .process(&mut container)
+        .unwrap();
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("foo", "b", 0), ("foo", "a", 0)]);
+}
+
+#[test]
+fn testAConstraintCanTargetASingleMethodOfAListener() {
+    let mut container = with_dispatcher();
+    event_subscriber(&mut container, "sub", "MultiPrioritySubscriber");
+    listener(&mut container, "a", "event", &[("after", s("sub::onLate"))]);
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("event", "sub", 100),
+            ("event", "sub", -100),
+            ("event", "a", -100),
+        ],
+    );
+}
+
+#[test]
+fn testTargetingTheWholeServiceOutranksAllOfItsMethods() {
+    let mut container = with_dispatcher();
+    event_subscriber(&mut container, "sub", "MultiPrioritySubscriber");
+    listener(&mut container, "a", "event", &[("before", s("sub"))]);
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("event", "a", 100),
+            ("event", "sub", 100),
+            ("event", "sub", -100),
+        ],
+    );
+}
+
+#[test]
+fn testAMethodTargetCanUseTheClassName() {
+    let mut container = with_dispatcher();
+    event_subscriber(&mut container, "sub", "MultiPrioritySubscriber");
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[(
+            "after",
+            s(&format!("{}::onLate", ns("MultiPrioritySubscriber"))),
+        )],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("event", "sub", 100),
+            ("event", "sub", -100),
+            ("event", "a", -100),
+        ],
+    );
+}
+
+#[test]
+fn testAMethodTargetOnAKnownListenerMustExist() {
+    let mut container = with_dispatcher();
+    event_subscriber(&mut container, "sub", "MultiPrioritySubscriber");
+    listener(&mut container, "a", "event", &[("before", s("sub::onLat"))]);
+
+    assert_refused(
+        &mut container,
+        "Invalid \"before\" constraint on listener \"a\": \"sub\" does not listen to event \"event\" with method \"onLat\".",
+    );
+}
+
+#[test]
+fn testAMethodTargetOnAnAbsentServiceIsIgnored() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("before", s("from_an_absent_bundle::onWhatever"))],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("event", "a", 0)]);
+}
+
+#[test]
+fn testAMethodTargetResolvesAgainstASubscriberUsingNamedKeys() {
+    let mut container = with_dispatcher();
+    event_subscriber(&mut container, "sub", "NamedKeysSubscriber");
+    listener(&mut container, "a", "event", &[("after", s("sub::onLate"))]);
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("event", "sub", 100),
+            ("event", "sub", -100),
+            ("event", "a", -100),
+        ],
+    );
+}
+
+#[test]
+fn testAnExplicitPriorityIsNeverRewritten() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "foo", &[("priority", Value::Int(10))]);
+    listener(
+        &mut container,
+        "b",
+        "foo",
+        &[("priority", Value::Int(10)), ("before", s("a"))],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("foo", "b", 10), ("foo", "a", 10)]);
+}
+
+#[test]
+fn testAConstraintContradictingAnExplicitPriorityIsReported() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "foo", &[("priority", Value::Int(10))]);
+    listener(
+        &mut container,
+        "b",
+        "foo",
+        &[("priority", Value::Int(0)), ("before", s("a"))],
+    );
+
+    assert_refused(
+        &mut container,
+        "Cannot order the listeners of event \"foo\": the priority of \"b\" (0) contradicts its \"before\" constraint on \"a\" (10): raise it to 10 or more, remove it, or drop the constraint.",
+    );
+}
+
+#[test]
+fn testASubscriberWithoutPriorityIsPlacedByTheConstraintsOfOthers() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("priority", Value::Int(10)), ("after", s("subscriber"))],
+    );
+    event_subscriber(&mut container, "subscriber", "SubscriberService");
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[("event", "subscriber", 10), ("event", "a", 10)],
+    );
+}
+
+#[test]
+fn testTheAttributeWithoutPriorityLeavesTheListenerFree() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "foo", &[("priority", Value::Int(10))]);
+    listener(
+        &mut container,
+        "b",
+        "foo",
+        &[("priority", Value::Null), ("before", s("a"))],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("foo", "b", 10), ("foo", "a", 10)]);
+}
+
+#[test]
+fn testAContradictionNamesTheTargetedListener() {
+    let mut container = with_dispatcher();
+    event_subscriber(&mut container, "sub", "MultiPrioritySubscriber");
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("priority", Value::Int(0)), ("before", s("sub::onEarly"))],
+    );
+
+    assert_refused(
+        &mut container,
+        "the priority of \"a\" (0) contradicts its \"before\" constraint on \"sub\" (100)",
+    );
+}
+
+#[test]
+fn testAContradictionNamesTheTargetedMethodWhenItIsNotTheFirstOne() {
+    let mut container = with_dispatcher();
+    event_subscriber(&mut container, "sub", "MultiPrioritySubscriber");
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("priority", Value::Int(10)), ("after", s("sub::onLate"))],
+    );
+
+    assert_refused(
+        &mut container,
+        "the priority of \"a\" (10) contradicts its \"after\" constraint on \"sub::onLate\" (-100): lower it to -100 or less",
+    );
+}
+
+#[test]
+fn testASubscriberCanDeclareConstraintsWithNamedKeys() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("priority", Value::Int(10))],
+    );
+    event_subscriber(&mut container, "sub", "DeclaringSubscriber");
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(&container, &[("event", "sub", 10), ("event", "a", 10)]);
+}
+
+#[test]
+fn testASubscriberCanDeclareConstraintsInTheListForm() {
+    let mut container = with_dispatcher();
+    listener(&mut container, "a", "event", &[("priority", Value::Int(0))]);
+    listener(
+        &mut container,
+        "b",
+        "event",
+        &[("priority", Value::Int(-5))],
+    );
+    event_subscriber(&mut container, "sub", "DeclaringListSubscriber");
+
+    process(&mut container).unwrap();
+
+    assert_listener_calls(
+        &container,
+        &[
+            ("event", "sub", 100),
+            ("event", "a", 0),
+            ("event", "b", -5),
+            ("event", "sub", -5),
+        ],
+    );
+}
+
+#[test]
+fn testASubscriberConstraintContradictingItsPriorityIsReported() {
+    let mut container = with_dispatcher();
+    listener(
+        &mut container,
+        "a",
+        "event",
+        &[("priority", Value::Int(10))],
+    );
+    event_subscriber(&mut container, "sub", "PinnedDeclaringSubscriber");
+
+    assert_refused(
+        &mut container,
+        "the priority of \"sub\" (0) contradicts its \"before\" constraint on \"a\" (10)",
+    );
+}
+
 // ----- beyond the upstream tests -----
 
 /// The expected calls do not match another service's listener.
@@ -1132,8 +1951,10 @@ fn asEventListenerArguments() {
         AsEventListener {
             event: Some("e".to_string()),
             method: None,
-            priority: 3,
+            priority: Some(3),
             dispatcher: None,
+            before: Value::Null,
+            after: Value::Null,
         },
         positional
     );

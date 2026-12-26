@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\DependencyInjection\Tests\ServiceLocatorTest
 //! from Tests/ServiceLocatorTest.php at symfony/dependency-injection
-//! 351e4d1b, with the tests it inherits from symfony/service-contracts'
+//! 7e8d8611, with the tests it inherits from symfony/service-contracts'
 //! `ServiceLocatorTestCase` (`testHas`, `testGet`,
 //! `testGetDoesNotMemoize`, `testThrowsOnUndefinedInternalService`).
 //! Names and assertions are PHPUnit's; `expectExceptionMessage()` checks

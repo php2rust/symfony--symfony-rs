@@ -95,7 +95,7 @@ fn boot(services: &[&str]) -> symfony_dependency_injection::Result<ContainerBuil
     ];
     let mut container = ContainerBuilder::with_parameter_bag(ParameterBag::new(&parameters)?);
     container.set_class_registry(classes());
-    TwigExtension::new().load(&[PhpArray::new()], &mut container)?;
+    TwigExtension::new().load(&[PhpArray::new().into()], &mut container)?;
     for &service in services {
         container
             .register(service, Some(service))?

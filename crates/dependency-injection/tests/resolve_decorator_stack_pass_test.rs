@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveDecoratorStackPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveDecoratorStackPassTest.php
@@ -129,6 +129,107 @@ fn testStackDecoratesWithPriority() {
     assert!(
         innermost_found,
         "The innermost stack definition should decorate \"original_service\""
+    );
+}
+
+/// `[$id, null, 0]`.
+#[track_caller]
+fn assert_decorates(container: &ContainerBuilder, id: &str, decorated: &str) {
+    let actual = container
+        .get_definition(id)
+        .unwrap()
+        .decorated_service()
+        .unwrap()
+        .to_array();
+    assert!(
+        Value::Array(php_array![decorated, Value::Null, 0_i64])
+            .identical(&Value::Array(actual.clone())),
+        "{actual:?}"
+    );
+}
+
+#[test]
+fn testStackDecoratesWithOrderConstraints() {
+    let mut container = ContainerBuilder::new();
+
+    container
+        .register("original_service", Some("stdClass"))
+        .unwrap();
+
+    let stack = Definition::child("");
+    stack
+        .add_tag("container.stack", PhpArray::new())
+        .add_tag(
+            "container.decoration_order",
+            php_array!["around" => php_array!["other_decorator"]],
+        )
+        .set_arguments(php_array![std_class(), std_class()])
+        .set_decorated_service(
+            Some("original_service"),
+            None,
+            0,
+            InvalidBehavior::Exception,
+        )
+        .unwrap();
+    container.set_definition("my_stack", stack).unwrap();
+
+    ResolveDecoratorStackPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_decorates(&container, ".my_stack.1", "original_service");
+    let tags = container
+        .get_definition(".my_stack.1")
+        .unwrap()
+        .tag("container.decoration_order");
+    assert!(
+        Value::Array(php_array![
+            php_array!["around" => php_array!["other_decorator"]],
+            php_array!["alias" => "my_stack"],
+        ])
+        .identical(&Value::Array(tags.clone())),
+        "{tags:?}"
+    );
+    assert!(
+        !container
+            .get_definition(".my_stack.0")
+            .unwrap()
+            .has_tag("container.decoration_order")
+    );
+}
+
+#[test]
+fn testStackDecoratingATagCanBeTargetedByItsId() {
+    let mut container = ContainerBuilder::new();
+
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .add_tag("my_tag", PhpArray::new());
+
+    let stack = Definition::child("");
+    stack
+        .add_tag("container.stack", PhpArray::new())
+        .add_resource_tag(
+            "container.tag_decorator",
+            php_array!["decorates_tag" => "my_tag"],
+        )
+        .set_arguments(php_array![std_class(), std_class()]);
+    container.set_definition("my_stack", stack).unwrap();
+
+    ResolveDecoratorStackPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_decorates(&container, "..stack.foo.my_stack.1", "foo");
+    let alias = Value::Array(php_array!["alias" => "my_stack"]);
+    assert!(
+        container
+            .get_definition("..stack.foo.my_stack.1")
+            .unwrap()
+            .tag("container.decoration_order")
+            .values()
+            .any(|tag| tag.identical(&alias))
     );
 }
 

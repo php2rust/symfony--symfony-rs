@@ -143,7 +143,7 @@ impl ExtensionInterface for EventExtension {
 
     /// `load()`: registers `test_subscriber`, public, as an event
     /// subscriber.
-    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         container
             .register("test_subscriber", Some(TEST_SUBSCRIBER))?
             .set_public(true)
@@ -181,7 +181,7 @@ impl ExtensionInterface for FirewallEntryPointExtension {
     }
 
     /// `load()`: `services.yml` of the bundle's `Resources/config`.
-    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         with_shared(container, |shared| {
             let loader = YamlFileLoader::new(
                 shared.clone(),

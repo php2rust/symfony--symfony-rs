@@ -15,7 +15,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Value};
 use symfony_config::definition::configurator::DefinitionConfigurator;
 use symfony_config::definition::{ConfigurableInterface, Error as ConfigError};
 use symfony_config::loader::LoaderInterface;
@@ -47,7 +47,7 @@ impl ExtensionInterface for ExtensionPresentExtension {
         self.0.class()
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 

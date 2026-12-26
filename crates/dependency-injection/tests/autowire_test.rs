@@ -1,5 +1,5 @@
 //! Tests/Attribute/AutowireTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's; `new Autowire(...)` is
+//! 7e8d8611. Names and assertions are PHPUnit's; `new Autowire(...)` is
 //! `attribute::autowire::new()` with the named arguments as the fields of
 //! its `Arguments`.
 //!

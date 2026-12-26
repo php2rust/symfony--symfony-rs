@@ -1,5 +1,5 @@
 //! Tests/Argument/TaggedIteratorArgumentTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's. The data-provider rows with a default method use the
 //! deprecated constructor shape ([`IteratorArgument::tagged_legacy`]), as
 //! upstream's do through their argument types.

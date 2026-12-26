@@ -8,8 +8,8 @@
 //! its recorded return value; a subscriber class with neither is refused.
 //! Upstream's `ExtractingEventDispatcher` is [`extract_listeners`]: the
 //! listeners `EventDispatcher::addSubscriber()` would add, with the
-//! event aliases applied. A priority that is not an `int` is a
-//! `TypeError` without PHP's "called in" suffix.
+//! event aliases applied. The `TypeError` of an entry that is not an array
+//! has no "called in" suffix.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -18,10 +18,15 @@
 use std::sync::Arc;
 
 use php_value::array::Key;
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
+use symfony_dependency_injection::compiler::before_after_sorter::{
+    BeforeAfterSorter, Constraint, Names, constraint_of, follow_aliases, prefixed_error,
+    trigger_alias_deprecation,
+};
+use symfony_dependency_injection::id_map::IdMap;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference, Result};
 use symfony_deprecation_contracts::trigger_deprecation;
 
@@ -179,6 +184,7 @@ impl CompilerPassInterface for RegisterListenersPass {
         }
 
         let global_dispatcher_definition = container.find_definition("event_dispatcher")?;
+        let mut calls: Vec<Call> = Vec::new();
 
         let listeners = container.find_tagged_service_ids("kernel.event_listener", true)?;
         for (id, events) in listeners.iter() {
@@ -234,9 +240,7 @@ impl CompilerPassInterface for RegisterListenersPass {
             }
 
             for mut event in resolved_events {
-                let priority = offset_get(&event, &Value::from("priority"))?
-                    .cloned()
-                    .unwrap_or(Value::Int(0));
+                let priority = offset_get(&event, &Value::from("priority"))?.cloned();
                 let event_name = event
                     .get(&Key::from("event"))
                     .cloned()
@@ -278,11 +282,15 @@ impl CompilerPassInterface for RegisterListenersPass {
                     .get(&Key::from("method"))
                     .cloned()
                     .unwrap_or(Value::Null);
-                dispatcher_definition.add_method_call(
-                    "addListener",
-                    PhpArray::list([event_name.clone(), listener(id, method), priority]),
-                    false,
-                )?;
+                calls.push(Call {
+                    dispatcher: dispatcher_definition,
+                    id: id.to_owned(),
+                    event: event_name.clone(),
+                    method,
+                    emitted: priority.clone().unwrap_or(Value::Int(0)),
+                    constraint: constraint_of(&event, Names::default()),
+                    declared: priority,
+                });
 
                 if offset_get(&hot_path_events, &event_name)?.is_some() {
                     container
@@ -347,18 +355,18 @@ impl CompilerPassInterface for RegisterListenersPass {
 
             let mut no_preload = 0usize;
             let listeners = extract_listeners(&registry, &r, &aliases)?;
-            for (event_name, method, priority) in &listeners {
-                let event_name = Value::from(event_name.clone());
+            for subscribed in &listeners {
+                let event_name = subscribed.event.clone();
                 for (_, dispatcher_definition) in &dispatcher_definitions {
-                    dispatcher_definition.add_method_call(
-                        "addListener",
-                        PhpArray::list([
-                            event_name.clone(),
-                            listener(id, method.clone()),
-                            Value::Int(*priority),
-                        ]),
-                        false,
-                    )?;
+                    calls.push(Call {
+                        dispatcher: dispatcher_definition.clone(),
+                        id: id.to_owned(),
+                        event: event_name.clone(),
+                        method: subscribed.method.clone(),
+                        emitted: subscribed.priority.clone().unwrap_or(Value::Int(0)),
+                        constraint: subscribed.constraint.clone(),
+                        declared: subscribed.priority.clone(),
+                    });
                 }
 
                 if offset_get(&hot_path_events, &event_name)?.is_some() {
@@ -376,16 +384,268 @@ impl CompilerPassInterface for RegisterListenersPass {
             }
         }
 
-        Ok(())
+        add_listener_calls(container, calls)
     }
 }
 
-/// `[new ServiceClosureArgument(new Reference($id)), $method]`.
-fn listener(id: &str, method: Value) -> Value {
-    Value::Array(PhpArray::list([
-        ServiceClosureArgument::new(Value::from(Reference::new(id))).to_value(),
-        method,
-    ]))
+/// An `addListener()` call to write on a dispatcher's definition.
+#[derive(Clone)]
+struct Call {
+    dispatcher: Definition,
+    /// The listener's service id.
+    id: String,
+    event: Value,
+    method: Value,
+    /// The priority the call gives.
+    emitted: Value,
+    constraint: Constraint,
+    /// The priority the listener declares.
+    declared: Option<Value>,
+}
+
+impl Call {
+    fn method(&self) -> String {
+        text(&self.method)
+    }
+}
+
+fn text(value: &Value) -> String {
+    value
+        .to_php_string()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
+}
+
+/// `addListenerCalls($container, $calls)`.
+fn add_listener_calls(container: &mut ContainerBuilder, mut calls: Vec<Call>) -> Result<()> {
+    // the calls of each dispatcher and event
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (i, call) in calls.iter().enumerate() {
+        let group = groups.iter_mut().find(|group| {
+            let first = &calls[group[0]];
+            first.dispatcher.ptr_eq(&call.dispatcher) && text(&first.event) == text(&call.event)
+        });
+        match group {
+            Some(group) => group.push(i),
+            None => groups.push(vec![i]),
+        }
+    }
+
+    for group in groups {
+        for (i, call) in sort_by_constraints(container, &calls, &group)?
+            .into_iter()
+            .enumerate()
+        {
+            calls[group[i]] = call;
+        }
+    }
+
+    for call in calls {
+        call.dispatcher.add_method_call(
+            "addListener",
+            PhpArray::list([
+                call.event,
+                Value::Array(PhpArray::list([
+                    ServiceClosureArgument::new(Value::from(Reference::new(&call.id))).to_value(),
+                    call.method,
+                ])),
+                call.emitted,
+            ]),
+            false,
+        )?;
+    }
+    Ok(())
+}
+
+/// Rejects a `service::method` target naming a method the service does not
+/// listen to (`checkTargetMethods()`).
+///
+/// A target whose service part is absent stays ignored: the package
+/// declaring it may not be installed. One that is present has to name a
+/// real listener, otherwise the constraint would silently do nothing.
+fn check_target_methods(
+    constraints: &IdMap<Constraint>,
+    aliases: &IdMap<Vec<String>>,
+    event: &str,
+) -> Result<()> {
+    for (key, constraint) in constraints.iter() {
+        for (direction, targets) in directions(constraint) {
+            for target in targets {
+                if !aliases.contains_key(target)
+                    && let Some((service, method)) = target.rsplit_once("::")
+                    && aliases.contains_key(service)
+                {
+                    return Err(Error::invalid_argument(format!(
+                        "Invalid \"{direction}\" constraint on listener \"{key}\": \"{service}\" does not listen to event \"{event}\" with method \"{method}\"."
+                    )));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn directions(constraint: &Constraint) -> [(&'static str, &Vec<String>); 2] {
+    [("before", &constraint.before), ("after", &constraint.after)]
+}
+
+/// Reorders the calls listening to one event on one dispatcher so that
+/// their `before` and `after` constraints are met (`sortByConstraints()`);
+/// none when the group has no constraint to apply.
+///
+/// The run-time order is (priority DESC, insertion ASC), so the constraints
+/// are turned into an insertion order. A declared priority is never
+/// changed; a listener without one takes the priority its place needs.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one upstream method, kept in its order"
+)]
+fn sort_by_constraints(
+    container: &mut ContainerBuilder,
+    calls: &[Call],
+    group: &[usize],
+) -> Result<Vec<Call>> {
+    if group.iter().all(|&i| calls[i].constraint.is_empty()) {
+        return Ok(Vec::new());
+    }
+
+    let event = text(&calls[group[0]].event);
+    let mut seed = group.to_vec();
+    seed.sort_by_key(|&i| std::cmp::Reverse(int(&calls[i].emitted)));
+
+    let mut indexes: IdMap<usize> = IdMap::new();
+    let mut priorities: IdMap<Option<i64>> = IdMap::new();
+    let mut keys_by_id: IdMap<Vec<String>> = IdMap::new();
+    let mut keys_by_class: IdMap<Vec<String>> = IdMap::new();
+    let mut constraints: IdMap<Constraint> = IdMap::new();
+
+    for &i in &seed {
+        let call = &calls[i];
+        let (id, method) = (&call.id, call.method());
+
+        // keys show up in error messages: the service id, then
+        // "id::method", then a counter for a repeated method
+        let mut key = id.clone();
+        let mut n = 0;
+        while indexes.contains_key(&key) {
+            key = match n {
+                0 => format!("{id}::{method}"),
+                n => format!("{id}::{method}#{n}"),
+            };
+            n += 1;
+        }
+
+        keys_by_id
+            .get_or_insert_with(id, Vec::new)
+            .push(key.clone());
+        keys_by_id
+            .get_or_insert_with(&format!("{id}::{method}"), Vec::new)
+            .push(key.clone());
+        indexes.insert(key.as_str(), i);
+        priorities.insert(key.as_str(), call.declared.as_ref().map(int));
+
+        if !call.constraint.is_empty() {
+            constraints.insert(key.as_str(), call.constraint.clone());
+        }
+
+        let class = container.get_definition(id)?.class();
+        let class = container
+            .get_parameter_bag()
+            .resolve_value(&class.map_or(Value::Null, Value::from), &[])?;
+        let class = text(&class);
+        if !class.is_empty() && class != "0" {
+            keys_by_class
+                .get_or_insert_with(&class, Vec::new)
+                .push(key.clone());
+            keys_by_class
+                .get_or_insert_with(&format!("{class}::{method}"), Vec::new)
+                .push(key);
+        }
+    }
+
+    // a service id always designates its own registrations, whatever class
+    // it shares a name with
+    let mut aliases = keys_by_id.clone();
+    aliases.union(&keys_by_class);
+
+    // a container alias designates the registrations of the service it
+    // points to
+    for (key, constraint) in constraints.iter() {
+        for (direction, targets) in directions(constraint) {
+            for target in targets {
+                let service = target
+                    .rsplit_once("::")
+                    .map_or(target.as_str(), |(service, _)| service);
+                if !container.has_alias(service) {
+                    continue;
+                }
+                if let Some(&i) = indexes.get(key) {
+                    trigger_alias_deprecation(container, service, direction, &calls[i].id)?;
+                }
+
+                let id = follow_aliases(container, service)?;
+                if id == service {
+                    continue;
+                }
+                let Some(keys) = keys_by_id.get(&id) else {
+                    continue;
+                };
+                aliases.insert(service, keys.clone());
+                if let Some(method) = target.strip_prefix(service).filter(|m| !m.is_empty())
+                    && let Some(keys) = keys_by_id.get(&format!("{id}{method}"))
+                {
+                    aliases.insert(target.as_str(), keys.clone());
+                }
+            }
+        }
+    }
+
+    check_target_methods(&constraints, &aliases, &event)?;
+
+    let resolved = BeforeAfterSorter::sort_with_priorities(
+        &priorities,
+        &constraints,
+        &aliases,
+        Names::default(),
+    )
+    .map_err(|e| {
+        prefixed_error(
+            &format!("Cannot order the listeners of event \"{event}\": "),
+            e,
+        )
+    })?;
+
+    let mut sorted = Vec::with_capacity(resolved.len());
+    let mut untouched = true;
+    for ((key, priority), seed_key) in resolved.iter().zip(priorities.keys()) {
+        let Some(&i) = indexes.get(key) else {
+            continue;
+        };
+        let call = &calls[i];
+        let priority = Value::Int(*priority);
+        untouched = untouched && key == seed_key && priority == call.emitted;
+        sorted.push(Call {
+            emitted: priority,
+            ..call.clone()
+        });
+    }
+
+    // when nothing moved and no priority changed, leave the calls exactly
+    // as they were emitted
+    Ok(if untouched { Vec::new() } else { sorted })
+}
+
+/// A priority as an integer, to compare it.
+fn int(value: &Value) -> i64 {
+    match value {
+        Value::Int(i) => *i,
+        Value::Bool(b) => i64::from(*b),
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "PHP truncates a float, as `as` does"
+        )]
+        Value::Float(f) => *f as i64,
+        value => text(value).trim().parse().unwrap_or(0),
+    }
 }
 
 /// A service id as `findDefinition(string $id)` coerces it.
@@ -503,14 +763,23 @@ fn is_builtin(name: &str) -> bool {
     BUILTIN.iter().any(|b| b.eq_ignore_ascii_case(name))
 }
 
-/// `ExtractingEventDispatcher`: the `[$eventName, $method, $priority]`
-/// listeners `addSubscriber()` adds for the subscriber class, after its
-/// `getSubscribedEvents()` keys went through the event aliases.
+/// A listener `ExtractingEventDispatcher` records for a subscriber.
+struct Subscribed {
+    /// The array key: an integer for an integer-like name.
+    event: Value,
+    method: Value,
+    /// `None` when not declared.
+    priority: Option<Value>,
+    constraint: Constraint,
+}
+
+/// `ExtractingEventDispatcher`: the listeners of the subscriber class, after
+/// its `getSubscribedEvents()` keys went through the event aliases.
 fn extract_listeners(
     registry: &Arc<ClassRegistry>,
     class: &ClassMetadata,
     aliases: &PhpArray,
-) -> Result<Vec<(PhpString, Value, i64)>> {
+) -> Result<Vec<Subscribed>> {
     let subscribed = registry
         .find_method(class, "getSubscribedEvents")
         .and_then(|(_, m)| match m.implementation {
@@ -551,40 +820,32 @@ fn extract_listeners(
         events.insert(key, params.clone());
     }
 
-    // EventDispatcher::addSubscriber()
+    // ExtractingEventDispatcher::addSubscriber()
     let mut listeners = Vec::new();
     for (event_name, params) in events.iter() {
-        let event_name = Value::from(event_name.clone())
-            .to_php_string()
-            .unwrap_or_default();
+        let event = Value::from(event_name.clone());
         match params {
-            Value::String(_) => listeners.push((event_name, params.clone(), 0)),
+            Value::String(_) => listeners.push(Subscribed {
+                event,
+                method: params.clone(),
+                priority: None,
+                constraint: Constraint::default(),
+            }),
+            Value::Array(params)
+                if offset_get(params, &Value::from("method"))?.is_some()
+                    || matches!(params.get(&Key::Int(0)), Some(Value::String(_))) =>
+            {
+                listeners.push(subscribed_listener(event, params)?);
+            }
             Value::Array(params) => {
-                if let Some(method @ Value::String(_)) = params.get(&Key::Int(0)) {
-                    let priority = priority(offset_get(params, &Value::Int(1))?)?;
-                    listeners.push((event_name, method.clone(), priority));
-                } else {
-                    for listener in params.values() {
-                        let (method, priority) = match listener {
-                            Value::Array(listener) => (
-                                listener.get(&Key::Int(0)).cloned().unwrap_or(Value::Null),
-                                priority(offset_get(listener, &Value::Int(1))?)?,
-                            ),
-                            // `$listener[0]` and `$listener[1]` of a string are
-                            // its first two characters.
-                            Value::String(s) => {
-                                let bytes = s.as_bytes();
-                                let method = Value::from(PhpString::from(
-                                    bytes.first().map_or_else(Vec::new, |b| vec![*b]),
-                                ));
-                                let given =
-                                    bytes.get(1).map(|b| Value::from(PhpString::from(vec![*b])));
-                                (method, priority(given.as_ref())?)
-                            }
-                            _ => (Value::Null, 0),
-                        };
-                        listeners.push((event_name.clone(), method, priority));
-                    }
+                for listener in params.values() {
+                    let Value::Array(listener) = listener else {
+                        return Err(type_error(format!(
+                            "{EXTRACTING_EVENT_DISPATCHER}::getConstraints(): Argument #1 ($params) must be of type array, {} given",
+                            listener.value_name()
+                        )));
+                    };
+                    listeners.push(subscribed_listener(event.clone(), listener)?);
                 }
             }
             // `foreach` over a scalar adds nothing.
@@ -594,39 +855,19 @@ fn extract_listeners(
     Ok(listeners)
 }
 
-/// The `int $priority` of `ExtractingEventDispatcher::addListener()`,
-/// coerced as PHP's coercive mode does; `0` when not given.
-fn priority(value: Option<&Value>) -> Result<i64> {
-    let error = |v: &Value| {
-        type_error(format!(
-            "{EXTRACTING_EVENT_DISPATCHER}::addListener(): Argument #3 ($priority) must be of type int, {} given",
-            v.value_name()
-        ))
+/// One listener: `['method' => ..., 'priority' => ..., 'before' => ...,
+/// 'after' => ...]` or `[$method, $priority]`.
+fn subscribed_listener(event: Value, params: &PhpArray) -> Result<Subscribed> {
+    let of = |key: &str, position: i64| -> Result<Option<Value>> {
+        Ok(match offset_get(params, &Value::from(key))? {
+            Some(value) => Some(value.clone()),
+            None => offset_get(params, &Value::Int(position))?.cloned(),
+        })
     };
-    match value {
-        None => Ok(0),
-        Some(Value::Int(i)) => Ok(*i),
-        Some(Value::Bool(b)) => Ok(i64::from(*b)),
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "PHP truncates a float with a fractional part (deprecated)"
-        )]
-        Some(Value::Float(f)) if f.is_finite() && f.abs() < 9.2e18 => Ok(f.trunc() as i64),
-        Some(v @ Value::String(s)) => {
-            let text = s.to_string_lossy();
-            let text = text.trim();
-            if let Ok(i) = text.parse::<i64>() {
-                return Ok(i);
-            }
-            match text.parse::<f64>() {
-                #[expect(
-                    clippy::cast_possible_truncation,
-                    reason = "an integral numeric string in range"
-                )]
-                Ok(f) if f.is_finite() && f.fract() == 0.0 && f.abs() < 9.2e18 => Ok(f as i64),
-                _ => Err(error(v)),
-            }
-        }
-        Some(v) => Err(error(v)),
-    }
+    Ok(Subscribed {
+        event,
+        method: of("method", 0)?.unwrap_or(Value::Null),
+        priority: of("priority", 1)?,
+        constraint: constraint_of(params, Names::default()),
+    })
 }

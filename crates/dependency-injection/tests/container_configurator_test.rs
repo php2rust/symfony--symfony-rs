@@ -1,5 +1,5 @@
 //! Tests/Loader/Configurator/ContainerConfiguratorTest.php at
-//! symfony/dependency-injection 351e4d1b. The functions' positional
+//! symfony/dependency-injection v8.2.2. The functions' positional
 //! arguments after `$indexAttribute` are what
 //! [`tagged_iterator_with`] takes.
 //!
@@ -11,11 +11,13 @@
 
 use std::sync::{Arc, Mutex};
 
+use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
 use symfony_config::FileLocator;
 use symfony_dependency_injection::ContainerBuilder;
+use symfony_dependency_injection::argument::TaggedClassMapArgument;
 use symfony_dependency_injection::loader::configurator::{
-    ContainerConfigurator, tagged_iterator, tagged_iterator_with, tagged_locator,
+    ContainerConfigurator, tagged_class_map, tagged_iterator, tagged_iterator_with, tagged_locator,
     tagged_locator_with,
 };
 use symfony_dependency_injection::loader::{
@@ -101,6 +103,36 @@ fn testTaggedLocatorAcceptsGetPrefixedExclude() {
     assert_eq!(
         vec!["get_something".to_string()],
         argument.tagged_iterator_argument().unwrap().exclude()
+    );
+}
+
+#[test]
+fn testTaggedClassMap() {
+    let assert_equals = |tag: &str, index: Option<&str>, exclude: &[&str], actual: Value| {
+        let exclude = exclude.iter().map(|e| (*e).to_owned()).collect();
+        let expected = Value::from(TaggedClassMapArgument::new(tag, index, exclude));
+        assert!(
+            phpunit_equals(&expected, &actual),
+            "expected {expected:?}, got {actual:?}"
+        );
+    };
+    assert_equals(
+        "foo",
+        None,
+        &[],
+        tagged_class_map("foo", None, PhpArray::new()).into(),
+    );
+    assert_equals(
+        "foo",
+        Some("key"),
+        &["Baz"],
+        tagged_class_map("foo", Some("key"), "Baz").into(),
+    );
+    assert_equals(
+        "foo",
+        None,
+        &["Baz", "Qux"],
+        tagged_class_map("foo", None, php_array!["Baz", "Qux"]).into(),
     );
 }
 

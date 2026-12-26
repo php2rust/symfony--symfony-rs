@@ -28,7 +28,8 @@ use super::abstract_recursive_pass::{
 };
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::argument::{
-    EnvClosureArgument, IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+    EnvClosureArgument, IteratorArgument, LazyProxyArgument, ServiceClosureArgument,
+    ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use crate::class_metadata::{ClassKind, ClassRegistry, FunctionReflector, ParameterMetadata};
 use crate::container_builder::{ContainerBuilder, EnvFormat};
@@ -520,6 +521,13 @@ impl CheckTypeDeclarationsPass {
         let mut type_ = type_name.clone();
         let mut value = value.clone();
 
+        if let Some(argument) = LazyProxyArgument::from_value(&value) {
+            let Some(resolved) = argument.resolved_reference() else {
+                return Ok(());
+            };
+            value = Value::from(resolved);
+        }
+
         if let Some(reference) = Reference::from_value(&value) {
             let id = reference.id().to_string();
             if !container.has(&id) {
@@ -602,6 +610,8 @@ impl CheckTypeDeclarationsPass {
                     }
                 } else if ServiceLocatorArgument::from_value(&value).is_some() {
                     SERVICE_LOCATOR.to_string()
+                } else if TaggedClassMapArgument::from_value(&value).is_some() {
+                    "array".to_string()
                 } else if let Value::Object(object) = &value {
                     object.class().to_string()
                 } else {
@@ -794,7 +804,7 @@ impl AbstractRecursivePass for CheckTypeDeclarationsPass {
 }
 
 /// Whether `e` is a PHP `\Error` (not an `\Exception`).
-fn is_php_error(e: &Error) -> bool {
+pub(crate) fn is_php_error(e: &Error) -> bool {
     const ERRORS: [&str; 6] = [
         "Error",
         "TypeError",

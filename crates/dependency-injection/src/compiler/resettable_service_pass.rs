@@ -60,17 +60,38 @@ impl CompilerPassInterface for ResettableServicePass {
                         "Tag \"kernel.reset\" requires the \"method\" attribute to be set on service \"{id}\"."
                     )));
                 };
-                let mut method = method.clone();
+                let method = method
+                    .to_php_string()
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
+                let ignored = attributes
+                    .get(&Key::from("on_invalid"))
+                    .is_some_and(|v| matches!(v, Value::String(s) if s.as_bytes() == b"ignore"));
 
-                let on_invalid = attributes.get(&Key::from("on_invalid"));
-                if on_invalid
-                    .is_some_and(|v| matches!(v, Value::String(s) if s.as_bytes() == b"ignore"))
-                {
-                    let name = method
-                        .to_php_string()
-                        .map(|s| s.to_string_lossy().into_owned());
-                    method = Value::from(format!("?{}", name.unwrap_or_default()));
+                let (method, optional) = match method.strip_prefix('?') {
+                    Some(name) => (name.to_owned(), true),
+                    None => (method, ignored),
+                };
+
+                let on_shutdown = attributes
+                    .get(&Key::from("on_shutdown"))
+                    .cloned()
+                    .unwrap_or_default();
+                let known = match &on_shutdown {
+                    Value::Null => true,
+                    Value::String(s) => matches!(s.as_bytes(), b"flag" | b"only"),
+                    _ => false,
+                };
+                if !known {
+                    return Err(Error::runtime(format!(
+                        "The \"on_shutdown\" attribute of tag \"kernel.reset\" on service \"{id}\" must be \"flag\" or \"only\"."
+                    )));
                 }
+
+                let method = Value::Array(PhpArray::list([
+                    Value::from(method),
+                    Value::Bool(optional),
+                    on_shutdown,
+                ]));
 
                 if is_shared {
                     let list = match methods.get(&Key::from(id)) {

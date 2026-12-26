@@ -13,6 +13,7 @@ use php_value::{Handle, Value};
 use symfony_event_dispatcher::debug::Options as TraceableOptions;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface, Listener,
+    ListenerIntrospectionInterface,
 };
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};

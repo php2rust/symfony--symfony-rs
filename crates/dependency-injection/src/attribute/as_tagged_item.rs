@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\DependencyInjection\Attribute\AsTaggedItem.php:
-//! gives the index and priority of a service in tagged iterators and
-//! locators (`#[AsTaggedItem]`).
+//! gives the index, the priority and the neighbours of a service in
+//! tagged iterators and locators (`#[AsTaggedItem]`).
 //!
 //! Upstream: symfony/dependency-injection Attribute/AsTaggedItem.php
 
@@ -17,6 +17,12 @@ pub struct Arguments {
     pub index: Value,
     /// `?int $priority = null`.
     pub priority: Value,
+    /// `string|array|null $before = null`: the service ids or classes this
+    /// service must be placed before.
+    pub before: Value,
+    /// `string|array|null $after = null`: the service ids or classes this
+    /// service must be placed after.
+    pub after: Value,
 }
 
 impl Arguments {
@@ -25,6 +31,8 @@ impl Arguments {
         Self {
             index: arg(attribute, 0, "index").unwrap_or_default(),
             priority: arg(attribute, 1, "priority").unwrap_or_default(),
+            before: arg(attribute, 2, "before").unwrap_or_default(),
+            after: arg(attribute, 3, "after").unwrap_or_default(),
         }
     }
 }
@@ -34,5 +42,7 @@ pub fn new(arguments: &Arguments) -> Value {
     let mut properties = PhpArray::new();
     properties.insert("index", arguments.index.clone());
     properties.insert("priority", arguments.priority.clone());
+    properties.insert("before", arguments.before.clone());
+    properties.insert("after", arguments.after.clone());
     object(AS_TAGGED_ITEM, properties)
 }

@@ -1,7 +1,8 @@
 //! Port of Symfony\Component\DependencyInjection\Compiler\ResolveHotPathPass.php.
 //!
 //! Propagates the `container.hot_path` tag to the services that hot
-//! services reference (not through argument objects, which are lazy).
+//! services reference (not through argument objects, which are lazy; the
+//! proxy service of a lazy proxy argument gets the tag).
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveHotPathPass.php
 
@@ -75,7 +76,13 @@ impl AbstractRecursivePass for ResolveHotPathPass {
         value: Value,
         is_root: bool,
     ) -> Result<Value> {
-        if Argument::from_value(&value).is_some() {
+        if let Some(argument) = Argument::from_value(&value) {
+            if let Argument::LazyProxy(argument) = argument
+                && let Some(resolved) = argument.resolved_reference()
+            {
+                self.process_value(container, Value::from(resolved), false)?;
+            }
+
             return Ok(value);
         }
 

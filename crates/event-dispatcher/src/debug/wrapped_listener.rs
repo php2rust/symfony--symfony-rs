@@ -15,7 +15,7 @@ use symfony_event_dispatcher_contracts::{EventObject, Throwable};
 use symfony_stopwatch::Stopwatch;
 
 use crate::interface::EventDispatcherInterface;
-use crate::listener::{Callable, Closure, Listener, Object, UndefinedMethod};
+use crate::listener::{Callable, Closure, Listener, UndefinedMethod};
 
 /// `getInfo()`: what the profiler shows for one listener.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +24,9 @@ pub struct ListenerInfo {
     pub priority: Option<i64>,
     pub pretty: String,
     pub stub: String,
+    /// `callableRef`: `Class::method` or a function's name; `None` for a
+    /// closure.
+    pub callable: Option<String>,
 }
 
 #[derive(Default)]
@@ -44,6 +47,7 @@ pub struct WrappedListener {
     listener: Listener,
     name: String,
     pretty: String,
+    callable_ref: Option<String>,
     stopwatch: Arc<Stopwatch>,
     dispatcher: Option<Weak<dyn EventDispatcherInterface>>,
     state: Mutex<State>,
@@ -63,10 +67,12 @@ impl WrappedListener {
         priority: Option<i64>,
     ) -> Self {
         let (described, pretty) = describe(&listener);
+        let callable_ref = (!matches!(listener, Listener::Closure(_))).then(|| pretty.clone());
         Self {
             listener,
             name: name.map_or(described, str::to_owned),
             pretty,
+            callable_ref,
             stopwatch,
             dispatcher,
             state: Mutex::new(State {
@@ -113,6 +119,7 @@ impl WrappedListener {
             priority,
             pretty: self.pretty.clone(),
             stub: format!("{}()", self.pretty),
+            callable: self.callable_ref.clone(),
         }
     }
 
@@ -180,12 +187,6 @@ pub fn as_wrapped(listener: &Listener) -> Option<Arc<WrappedListener>> {
         }
         _ => None,
     }
-}
-
-/// A wrapped listener as the inner dispatcher stores it.
-pub fn wrapped(listener: &Arc<WrappedListener>) -> Listener {
-    let object: Object = listener.clone();
-    Listener::Invokable(object)
 }
 
 /// The constructor's naming: `(name, pretty)`.

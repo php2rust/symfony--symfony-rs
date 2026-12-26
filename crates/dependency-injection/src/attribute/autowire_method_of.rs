@@ -16,7 +16,7 @@ use crate::reference::Reference;
 pub struct Arguments {
     /// `string $service`.
     pub service: String,
-    /// `bool|string $lazy = false`.
+    /// `bool|string $lazy = true`.
     pub lazy: Value,
 }
 
@@ -25,7 +25,7 @@ impl Arguments {
     pub fn new(service: impl Into<String>) -> Self {
         Self {
             service: service.into(),
-            lazy: Value::Bool(false),
+            lazy: Value::Bool(true),
         }
     }
 
@@ -33,7 +33,7 @@ impl Arguments {
     pub fn from_attribute(attribute: &AttributeMetadata) -> Self {
         Self {
             service: string_arg(attribute, 0, "service").unwrap_or_default(),
-            lazy: arg(attribute, 1, "lazy").unwrap_or(Value::Bool(false)),
+            lazy: arg(attribute, 1, "lazy").unwrap_or(Value::Bool(true)),
         }
     }
 }

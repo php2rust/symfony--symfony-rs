@@ -16,7 +16,7 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
-use crate::argument::Argument;
+use crate::argument::{Argument, LazyProxyArgument};
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
 use crate::definition::{Definition, DefinitionError};
@@ -89,7 +89,18 @@ impl ResolveInvalidReferencesPass {
         root_level: i64,
         level: i64,
     ) -> Result<Value> {
-        if let Some(argument) = Argument::from_value(&value) {
+        if let Some(argument) = LazyProxyArgument::from_value(&value) {
+            let values = self.process_array(container, &argument.values(), 1, 1)?;
+
+            if values
+                .get(&Key::Int(0))
+                .is_none_or(|v| Reference::from_value(v).is_none())
+            {
+                return Ok(Value::Null);
+            }
+
+            argument.set_values(&values)?;
+        } else if let Some(argument) = Argument::from_value(&value) {
             let (root_level, level) = if matches!(argument, Argument::ServiceClosure(_)) {
                 (1, 1)
             } else {

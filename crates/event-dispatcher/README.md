@@ -1,7 +1,7 @@
 # Symfony EventDispatcher
 
-Private workspace crate: a port of `symfony/event-dispatcher` v8.1.5
-(`7458da64`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/event-dispatcher` v8.2.1
+(`9ccf0f47`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.
 
@@ -24,7 +24,7 @@ assert!(event.is_propagation_stopped());
 
 | Contract | Source | Evidence |
 |---|---|---|
-| Priority order (higher first), ties in registration order; `dispatch()` stops before the next listener once propagation is stopped | `EventDispatcher.php` | EventDispatcherTest (29), run on the base class and on a subclass (ChildEventDispatcherTest, 29) |
+| Priority order (higher first), ties in registration order; `dispatch()` stops before the next listener once propagation is stopped | `EventDispatcher.php` | EventDispatcherTest (42), run on the base class and on a subclass (ChildEventDispatcherTest, 42) |
 | Listener forms: closures, `[$object, 'method']`, invokable objects, lazy `[$factory, 'method']` / `[$factory]` resolved once and in place | `EventDispatcher.php` | Lazy-listener upstream tests |
 | `===` and closure `==` when finding a listener: `$o->m(...)`, `$o(...)` and `$o->__invoke(...)` are equal, method names case-insensitive; anonymous closures equal only themselves | `EventDispatcher.php`, PHP 8.4 | `testNamedClosures`; oracle vectors |
 | `removeListener()` removes every match at every priority; `getListenerPriority()` returns the first match in bucket order, which is insertion order until a sort | `EventDispatcher.php` | Oracle vectors |
@@ -33,12 +33,15 @@ assert!(event.is_propagation_stopped());
 | The base class resolves lazy listeners on first call; a subclass resolves them when sorting | `EventDispatcher.php` (`$optimized`) | `testDispatchLazyListener` on both |
 | Default event name is the event's PHP class; non-stoppable events reach every listener; a listener's exception ends the dispatch and is returned | `EventDispatcher.php`, PSR-14 | Oracle vectors |
 | Subscribers: `'m'`, `['m', $priority]`, `[['m1', $p], ['m2']]` | `EventDispatcher.php`, `EventSubscriberInterface.php` | Subscriber upstream tests |
-| `CompiledEventDispatcher` (the listener seam, not a pinned PHP class; design after symfony/symfony#66122, 8.2): listeners compiled into a `ListenerMap` dispatch as `EventDispatcher` with the same `addListener()` calls does; anything but `dispatch()` and `hasListeners()` thaws it into a plain dispatcher in the state the pinned one would have (shared slots, buckets of dispatched events sorted); `ListenerPipeline` lets generated code run the listeners itself | `EventDispatcher.php` | `tests/compiled_event_dispatcher.rs`: 20,000 generated scripts against the plain dispatcher; http-kernel's 1,500 recorded lifecycles in both modes |
+| `CompiledEventDispatcher`: listeners a container describes at compile time (`ListenerMap::from_services()`), or compiled into a `ListenerMap` by a program without a container, dispatch as `EventDispatcher` with the same `addListener()` calls does; anything but `dispatch()` and `hasListeners()` thaws it into a plain dispatcher (shared slots, buckets of dispatched events sorted), and the four methods that change its listeners trigger the 8.2 deprecation; `ListenerPipeline` lets generated code run the listeners itself | `CompiledEventDispatcher.php` | CompiledEventDispatcherTest (11); `tests/compiled_event_dispatcher.rs`: 20,000 generated scripts against the plain dispatcher; http-kernel's 1,500 recorded lifecycles in both modes |
+| `ScopedEventDispatcher`: listeners with the lifetime of a scope next to those of a parent it does not change, merged by priority | `ScopedEventDispatcher.php` | ScopedEventDispatcherTest (53) |
+| `ListenerIntrospectionInterface` reads the listeners of a dispatcher | event-dispatcher-contracts `ListenerIntrospectionInterface.php` | the dispatcher tests |
+| Feature `dependency-injection`: `CompileListenersPass` moves the `addListener()` calls of a tagged dispatcher to a `CompiledEventDispatcher`; `before`/`after` of a listener order it | `DependencyInjection/CompileListenersPass.php` | CompileListenersPassTest (8), RegisterListenersPassTest (59) |
 | `GenericEvent` subject, ordered arguments, `ArrayAccess`, iteration, `Argument "%s" not found.` | `GenericEvent.php` | GenericEventTest (13) |
 | `ImmutableEventDispatcher` delegates reads and refuses changes with `Unmodifiable event dispatchers must not be modified.` | `ImmutableEventDispatcher.php` | ImmutableEventDispatcherTest (7) |
 | Feature `debug`: `TraceableEventDispatcher` wraps each listener during a dispatch and unwraps it after; called / not-called listeners (counted, per request), orphaned events, reset (also mid-dispatch), nested and re-entrant dispatches, priorities while dispatching, `section` / `event_listener` Stopwatch events, PSR-3 debug messages | `Debug/TraceableEventDispatcher.php` | TraceableEventDispatcherTest (34) |
-| Feature `debug`: `WrappedListener` names listeners (`Class::method`, `closure`, `Class::__invoke`, a DI-named lazy factory), records calls and stopped propagation, stops its Stopwatch event when the listener fails | `Debug/WrappedListener.php` | WrappedListenerTest (2) |
-| Feature `dependency-injection`: `RegisterListenersPass` adds an `addListener()` call to the dispatcher's definition for each `kernel.event_listener` tag and each subscribed event of a `kernel.event_subscriber` service; event from the tag or from the method's first parameter type (named or union, `Event` and built-in types left out), method from the tag, from the event name (`on` + camel case) or `__invoke`, event aliases, the `dispatcher` attribute, hot-path and no-preload tags; upstream's messages for abstract services, missing classes, non-subscribers and missing methods | `DependencyInjection/RegisterListenersPass.php` | RegisterListenersPassTest (26 of 26; the two decorator tests through DependencyInjection's `ServicesBundle`, with `register_classes()`); 19 oracle cases |
+| Feature `debug`: `WrappedListener` names listeners (`Class::method`, `closure`, `Class::__invoke`, a DI-named lazy factory), records calls and stopped propagation, stops its Stopwatch event when the listener fails | `Debug/WrappedListener.php` | WrappedListenerTest (4) |
+| Feature `dependency-injection`: `RegisterListenersPass` adds an `addListener()` call to the dispatcher's definition for each `kernel.event_listener` tag and each subscribed event of a `kernel.event_subscriber` service; event from the tag or from the method's first parameter type (named or union, `Event` and built-in types left out), method from the tag, from the event name (`on` + camel case) or `__invoke`, event aliases, the `dispatcher` attribute, hot-path and no-preload tags; upstream's messages for abstract services, missing classes, non-subscribers and missing methods | `DependencyInjection/RegisterListenersPass.php` | RegisterListenersPassTest (59 of 59; the two decorator tests through DependencyInjection's `ServicesBundle`, with `register_classes()`); 19 oracle cases |
 | Feature `dependency-injection`: subscriber arrays as `EventDispatcher::addSubscriber()` reads them (`'m'`, `['m', $priority]`, `[['m1', $p], ['m2']]`, string listeners), the `int` priority coerced as PHP's coercive mode does or a `TypeError` | `DependencyInjection/RegisterListenersPass.php` (`ExtractingEventDispatcher`) | Oracle cases |
 | Feature `dependency-injection`: `AddEventAliasesPass` merges the aliases (`array_merge`) and the hot-path / no-preload lists (`array_values(array_unique(array_merge()))`) into the container parameters | `DependencyInjection/AddEventAliasesPass.php` | RegisterListenersPassTest; oracle cases |
 | Feature `dependency-injection`: `register_classes()` declares the dispatcher interfaces, `EventDispatcher`, `EventSubscriberInterface`, the two passes (constructors giving the pass, for `new $class()`) and `#[AsEventListener]` (constructor giving the attribute object) to a container's class registry, as the autoloader finds them | (autoloader) | The decorator tests |
@@ -69,8 +72,7 @@ writes `tests/data/di_passes.json`, which
   `EventDispatcher::with_call_listeners(impl CallListeners)`.
 - `CompiledEventDispatcher<P: ListenerPipeline = ListenerMap>` is for a
   listener set known before the first request: build a `ListenerMap` with
-  `add_listener`/`add_subscriber`, then share the dispatcher. It does not
-  trigger Symfony 8.2's deprecation notices (the pinned 8.1 has none).
+  `add_listener`/`add_subscriber`, then share the dispatcher.
 - The dispatcher is `Send + Sync`. No lock is held while a listener or a
   lazy factory runs, so either may call back into it, as in PHP. Two
   threads dispatching a lazy listener for the first time may both call its
@@ -112,4 +114,5 @@ which runs no PHP: a class is its class metadata.
   trigger their 8.1 deprecations.
 
 ## Not ported yet
-- String callables (`'var_dump'`, `['Class', 'staticMethod']`).
+- `['Class', 'staticMethod']` callables (a function name is
+  `Listener::function`).

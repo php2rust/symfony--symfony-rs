@@ -6,19 +6,25 @@
 
 use php_value::{PhpArray, Value};
 
-use super::{AS_TAG_DECORATOR, decoration_arguments, object};
+use super::{AS_TAG_DECORATOR, arg, decoration_arguments, object};
 use crate::class_metadata::AttributeMetadata;
 use crate::exception::Result;
 
 /// The parameters of `AsTagDecorator::__construct()`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Arguments {
     /// `string $tag`: the tag of the decorated services.
     pub tag: String,
-    /// `int $priority = 0`.
-    pub priority: i64,
+    /// `?int $priority = null`: `null` lets `within` and `around` decide.
+    pub priority: Option<i64>,
     /// `int $onInvalid = ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE`.
     pub on_invalid: i64,
+    /// `string|array|null $within = null`: the decorators that wrap this
+    /// one, as service ids or classes.
+    pub within: Value,
+    /// `string|array|null $around = null`: the decorators that this one
+    /// wraps, as service ids or classes.
+    pub around: Value,
 }
 
 impl Arguments {
@@ -30,6 +36,8 @@ impl Arguments {
             tag,
             priority,
             on_invalid,
+            within: arg(attribute, 3, "within").unwrap_or_default(),
+            around: arg(attribute, 4, "around").unwrap_or_default(),
         })
     }
 }
@@ -38,7 +46,12 @@ impl Arguments {
 pub fn new(arguments: &Arguments) -> Value {
     let mut properties = PhpArray::new();
     properties.insert("tag", Value::from(arguments.tag.as_str()));
-    properties.insert("priority", Value::Int(arguments.priority));
+    properties.insert(
+        "priority",
+        arguments.priority.map_or(Value::Null, Value::Int),
+    );
     properties.insert("onInvalid", Value::Int(arguments.on_invalid));
+    properties.insert("within", arguments.within.clone());
+    properties.insert("around", arguments.around.clone());
     object(AS_TAG_DECORATOR, properties)
 }

@@ -8,10 +8,14 @@
 //! Upstream: none
 
 mod add_event_aliases_pass;
+mod compile_listeners_pass;
 mod event_dispatcher_object;
 mod register_listeners_pass;
 
+use std::sync::Arc;
+
 pub use add_event_aliases_pass::AddEventAliasesPass;
+pub use compile_listeners_pass::CompileListenersPass;
 pub use event_dispatcher_object::{
     CallableObject, EventDispatcherObject, ListenerResolver, callable_of, dispatcher_of,
     full_dispatcher_of, register_listener_resolver, source_of, subscriber_of,
@@ -27,6 +31,7 @@ use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 
 use crate::attribute::AsEventListener;
+use crate::{CompiledEventDispatcher, ScopedEventDispatcher, SubscribedMethod, Subscription};
 
 const EVENT_DISPATCHER: &str = "Symfony\\Component\\EventDispatcher\\EventDispatcher";
 const EVENT_DISPATCHER_INTERFACE: &str =
@@ -35,6 +40,9 @@ const EVENT_SUBSCRIBER_INTERFACE: &str =
     "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
 const CONTRACTS_EVENT_DISPATCHER_INTERFACE: &str =
     "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface";
+const LISTENER_INTROSPECTION_INTERFACE: &str =
+    "Symfony\\Contracts\\EventDispatcher\\ListenerIntrospectionInterface";
+const SCOPED_EVENT_DISPATCHER: &str = "Symfony\\Component\\EventDispatcher\\ScopedEventDispatcher";
 const PSR_EVENT_DISPATCHER_INTERFACE: &str = "Psr\\EventDispatcher\\EventDispatcherInterface";
 const COMPILER_PASS_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
@@ -44,24 +52,72 @@ const COMPILER_PASS_INTERFACE: &str =
 const AS_EVENT_LISTENER_TARGETS: i64 = 1 | 4 | 64;
 
 /// Declares to `registry` this package's classes that a container build
-/// uses, as PHP's autoloader finds them: the dispatcher interfaces and
-/// `EventDispatcher`, `EventSubscriberInterface`, the two compiler passes
+/// uses, as PHP's autoloader finds them: the dispatcher interfaces, the
+/// dispatchers, `EventSubscriberInterface`, the three compiler passes
 /// (whose constructors give the pass, for `new $class()`) and
 /// `#[AsEventListener]` (whose constructor gives the attribute object).
+#[expect(
+    clippy::too_many_lines,
+    reason = "one upstream method, kept in its order"
+)]
 pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_class(ClassMetadata::interface(PSR_EVENT_DISPATCHER_INTERFACE));
     registry.add_class(
         ClassMetadata::interface(CONTRACTS_EVENT_DISPATCHER_INTERFACE)
             .with_interfaces(&[PSR_EVENT_DISPATCHER_INTERFACE]),
     );
+    registry.add_class(ClassMetadata::interface(LISTENER_INTROSPECTION_INTERFACE));
     registry.add_class(
-        ClassMetadata::interface(EVENT_DISPATCHER_INTERFACE)
-            .with_interfaces(&[CONTRACTS_EVENT_DISPATCHER_INTERFACE]),
+        ClassMetadata::interface(EVENT_DISPATCHER_INTERFACE).with_interfaces(&[
+            CONTRACTS_EVENT_DISPATCHER_INTERFACE,
+            LISTENER_INTROSPECTION_INTERFACE,
+        ]),
     );
     registry.add_class(
         ClassMetadata::class(EVENT_DISPATCHER)
             .with_interfaces(&[EVENT_DISPATCHER_INTERFACE])
             .with_constructor(|_| Ok(EventDispatcherObject::event_dispatcher().into_value())),
+    );
+    registry.add_class(
+        ClassMetadata::class(CompiledEventDispatcher::CLASS)
+            .with_interfaces(&[EVENT_DISPATCHER_INTERFACE])
+            .with_constructor(|arguments| {
+                let argument = |i: i64, name: &str| {
+                    arguments
+                        .get(&Key::Int(i))
+                        .or_else(|| arguments.get(&Key::from(name)))
+                        .cloned()
+                        .unwrap_or_default()
+                };
+                Ok(EventDispatcherObject::compiled(
+                    &argument(0, "listeners"),
+                    argument(1, "locator"),
+                )
+                .into_value())
+            }),
+    );
+    registry.add_class(
+        ClassMetadata::class(SCOPED_EVENT_DISPATCHER)
+            .with_parent(EVENT_DISPATCHER)
+            .with_constructor(|arguments| {
+                let dispatcher = arguments
+                    .get(&Key::Int(0))
+                    .or_else(|| arguments.get(&Key::from("dispatcher")))
+                    .cloned()
+                    .unwrap_or_default();
+                let Some(inner) = full_dispatcher_of(&dispatcher) else {
+                    return Err(type_error(format!(
+                        "{SCOPED_EVENT_DISPATCHER}::__construct(): Argument #1 ($dispatcher) must be of type {CONTRACTS_EVENT_DISPATCHER_INTERFACE}&{LISTENER_INTROSPECTION_INTERFACE}, {} given",
+                        dispatcher.value_name()
+                    )));
+                };
+                Ok(EventDispatcherObject::full(
+                    SCOPED_EVENT_DISPATCHER,
+                    Arc::new(ScopedEventDispatcher::new(inner)),
+                )
+                .with_parents(&[EVENT_DISPATCHER])
+                .into_value())
+            }),
     );
     registry.add_class(ClassMetadata::interface(EVENT_SUBSCRIBER_INTERFACE));
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
@@ -71,6 +127,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ClassMetadata::class(RegisterListenersPass::CLASS)
             .with_interfaces(&[COMPILER_PASS_INTERFACE])
             .with_constructor(|_| Ok(Pass::new(RegisterListenersPass::new()).to_value())),
+    );
+    registry.add_class(
+        ClassMetadata::class(CompileListenersPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_constructor(|_| Ok(Pass::new(CompileListenersPass).to_value())),
     );
     registry.add_class(
         ClassMetadata::class(AddEventAliasesPass::CLASS)
@@ -108,6 +169,43 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         arguments: PhpArray::list([Value::Int(AS_EVENT_LISTENER_TARGETS)]),
     }];
     registry.add_class(attribute);
+}
+
+/// A subscription as PHP's `getSubscribedEvents()` gives it, for the class
+/// metadata that `RegisterListenersPass` reads.
+pub fn subscription_value(subscription: &Subscription) -> Value {
+    let pair = |method: &str, priority: i64| {
+        Value::Array(PhpArray::list([Value::from(method), Value::Int(priority)]))
+    };
+    let keyed = |subscribed: &SubscribedMethod| {
+        let mut params = PhpArray::new();
+        params.insert("method", Value::from(subscribed.method));
+        if let Some(priority) = subscribed.priority {
+            params.insert("priority", Value::Int(priority));
+        }
+        for (key, names) in [("before", &subscribed.before), ("after", &subscribed.after)] {
+            if !names.is_empty() {
+                params.insert(
+                    key,
+                    Value::Array(PhpArray::list(names.iter().map(|&name| Value::from(name)))),
+                );
+            }
+        }
+        Value::Array(params)
+    };
+    match subscription {
+        Subscription::Method(method) => Value::from(*method),
+        Subscription::Prioritized(method, priority) => pair(method, *priority),
+        Subscription::Methods(methods) => Value::Array(PhpArray::list(
+            methods
+                .iter()
+                .map(|(method, priority)| pair(method, *priority)),
+        )),
+        Subscription::Keyed(method) => keyed(method),
+        Subscription::KeyedMethods(methods) => {
+            Value::Array(PhpArray::list(methods.iter().map(keyed)))
+        }
+    }
 }
 
 fn type_error(message: String) -> Error {

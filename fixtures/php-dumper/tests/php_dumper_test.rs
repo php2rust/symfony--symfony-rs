@@ -1,5 +1,5 @@
 //! Tests/Dumper/PhpDumperTest.php at symfony/dependency-injection
-//! 351e4d1b: the tests of what a dumped container does. Names and
+//! v8.2.2: the tests of what a dumped container does. Names and
 //! assertions are PHPUnit's.
 //!
 //! The owner's decision (December 16): the Rust emitter
@@ -1019,6 +1019,19 @@ fn testWitherAttribute() {
     assert_eq!(Some(COMPILER_FOO), foo.as_object().map(|o| o.class()));
 }
 
+#[test]
+fn testTaggedClassMapArgument() {
+    let container = tagged_class_map::container(registry()).unwrap();
+
+    let class_map = property(&get(&container, "tagged_class_map").unwrap(), "classMap");
+
+    let expected = Value::Array(php_array![
+        "bar" => classes::BAR_TAG_CLASS,
+        "foo" => classes::FOO_TAG_CLASS,
+    ]);
+    assert!(expected.identical(&class_map), "{class_map:?}");
+}
+
 /// `$dumper->setProxyDumper(new NullDumper()); $dumper->dump()`.
 fn dump_without_proxies(container: &ContainerBuilder) -> std::result::Result<Output, String> {
     let config = RuntimeConfig {
@@ -1519,6 +1532,94 @@ fn testLazyAutowireAttribute() {
             .unwrap()
             .identical(&initialize_lazy_object(&foo).unwrap())
     );
+}
+
+/// `$bar->foo` is an uninitialized lazy object, whose service is "foo".
+#[expect(clippy::unwrap_used, reason = "a failure is a failed test")]
+#[track_caller]
+fn assert_lazy_foo(container: &Container, lazy: &Value) {
+    use symfony_dependency_injection::service_object::{
+        initialize_lazy_object, is_uninitialized_lazy_object,
+    };
+    assert!(is_uninitialized_lazy_object(lazy));
+    assert!(
+        get(container, "foo")
+            .unwrap()
+            .identical(&initialize_lazy_object(lazy).unwrap())
+    );
+}
+
+#[test]
+fn testLazyProxyArgument() {
+    let container = lazy_proxy_argument::container(registry()).unwrap();
+
+    let foo = property(&get(&container, "bar").unwrap(), "foo");
+
+    assert!(object_is(&foo, classes::COMPILER_FOO));
+    assert_lazy_foo(&container, &foo);
+}
+
+#[test]
+fn testLazyProxyArgumentWithInterface() {
+    let container = lazy_proxy_argument_with_interface::container(registry()).unwrap();
+
+    let foo = property(&get(&container, "bar").unwrap(), "foo");
+
+    assert!(object_is(&foo, classes::LAZY_PROXY_TEST_INTERFACE));
+    assert!(!object_is(&foo, classes::FINAL_LAZY_PROXY_IMPLEMENTATION));
+    assert!(symfony_dependency_injection::service_object::is_lazy_object(&foo));
+    assert_lazy_foo(&container, &foo);
+}
+
+#[test]
+fn testLazyProxyArgumentInServiceLocator() {
+    // The locator's entry in the PHP text of the dump is not compared.
+    let container = lazy_proxy_argument_in_service_locator::container(registry()).unwrap();
+    let locator = property(&get(&container, "bar").unwrap(), "locator");
+
+    let foo = call_method(&locator, "get", &[Value::from("foo")]).unwrap();
+
+    assert_lazy_foo(&container, &foo);
+}
+
+#[test]
+fn testUnresolvedLazyProxyArgumentCannotBeDumped() {
+    let mut container = scenarios::lazy_proxy_argument_builder().unwrap();
+    let passes = container.get_compiler_pass_config();
+    passes.set_optimization_passes(Vec::new());
+    passes.set_removing_passes(Vec::new());
+    passes.set_after_removing_passes(Vec::new());
+    container.compile(false).unwrap();
+
+    assert_eq!(
+        "Cannot dump an unresolved lazy proxy argument for service \"foo\"; run the \"ResolveLazyProxyPass\" compiler pass first.",
+        dump(&container).unwrap_err()
+    );
+}
+
+/// The compiled container of `testAutowireCallablesAreLazyByDefault`
+/// (`Tests/Compiler/IntegrationTest.php`); the test itself is in
+/// symfony/dependency-injection's tests.
+#[test]
+fn autowire_callables_are_lazy_in_the_compiled_container() {
+    let container = autowire_callables::container(registry()).unwrap();
+
+    let consumer = get(&container, classes::AUTOWIRE_CALLABLE_CONSUMER).unwrap();
+
+    assert!(!container.initialized("callable"));
+    assert!(!container.initialized("method"));
+    assert!(container.initialized("eager_callable"));
+    for (name, expected) in [
+        ("callable", "callable"),
+        ("format", "formatted"),
+        ("eagerCallable", "callable"),
+    ] {
+        let closure = property(&consumer, name);
+        let result = Closure::from_value(&closure).unwrap().invoke(&[]).unwrap();
+        assert_eq!(Value::from(expected), result);
+    }
+    assert!(container.initialized("callable"));
+    assert!(container.initialized("method"));
 }
 
 #[test]

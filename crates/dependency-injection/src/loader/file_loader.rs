@@ -98,7 +98,7 @@ pub(crate) struct State {
     singly_implemented: Vec<(String, Option<String>)>,
     aliases: Vec<(String, Alias)>,
     aliased_targets: Vec<(String, String)>,
-    extension_configs: Vec<(String, Vec<PhpArray>)>,
+    extension_configs: Vec<(String, Vec<Value>)>,
     pub(crate) importing: i64,
 }
 
@@ -507,11 +507,13 @@ impl FileLoader {
     }
 
     /// `loadExtensionConfig($namespace, $config, $file)`.
-    pub fn load_extension_config(&self, namespace: &str, config: PhpArray) -> Result<()> {
+    pub fn load_extension_config(&self, namespace: &str, config: Value) -> Result<()> {
+        let config = match config {
+            Value::Null => Value::Array(PhpArray::new()),
+            config => config,
+        };
         if !self.prepend {
-            lock(&self.container).load_from_extension(namespace, Some(config))?;
-
-            return Ok(());
+            return lock(&self.container).append_extension_value(namespace, config);
         }
 
         let mut state = self.state();
@@ -531,7 +533,7 @@ impl FileLoader {
         }
         drop(state);
 
-        lock(&self.container).prepend_extension_config(namespace, config);
+        lock(&self.container).prepend_extension_value(namespace, config);
         Ok(())
     }
 
@@ -552,7 +554,7 @@ impl FileLoader {
         let mut container = lock(&self.container);
         for (namespace, configs) in configs {
             for config in configs {
-                container.prepend_extension_config(&namespace, config);
+                container.prepend_extension_value(&namespace, config);
             }
         }
         Ok(())

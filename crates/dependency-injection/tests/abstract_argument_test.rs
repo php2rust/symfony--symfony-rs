@@ -1,5 +1,5 @@
 //! Tests/Argument/AbstractArgumentTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's.
+//! 7e8d8611. Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/AbstractArgumentTest.php
 

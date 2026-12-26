@@ -56,11 +56,13 @@ use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::alias::Alias;
 use crate::argument::{
-    AbstractArgument, BoundArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    AbstractArgument, BoundArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument,
+    ServiceClosureArgument, ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use crate::class_metadata::{AttributeMetadata, ClassMetadata, ClassRegistry, Reflector};
-use crate::compiler::{Compiler, Pass, PassConfig, PassType, ResolveEnvPlaceholdersPass};
+use crate::compiler::{
+    Compiler, Pass, PassConfig, PassType, ResolveEnvPlaceholdersPass, ResolveLazyProxyPass,
+};
 use crate::container_interface::{CONTAINER_INTERFACE, InvalidBehavior};
 use crate::container_link::{ContainerHandle, Services, Shared};
 use crate::definition::Definition;
@@ -109,6 +111,21 @@ pub enum EnvFormat {
     Sprintf(String),
     /// `true`: the env vars' values.
     Resolve,
+}
+
+/// The path of a file, directory or glob resource.
+fn resource_path(resource: &dyn ResourceInterface) -> Option<String> {
+    let resource = resource.as_any()?;
+    let path = if let Some(glob) = resource.downcast_ref::<GlobResource>() {
+        glob.get_prefix()
+    } else if let Some(existence) = resource.downcast_ref::<FileExistenceResource>() {
+        existence.get_resource()
+    } else if let Some(file) = resource.downcast_ref::<FileResource>() {
+        file.get_resource()
+    } else {
+        resource.downcast_ref::<DirectoryResource>()?.get_resource()
+    };
+    Some(String::from_utf8_lossy(path).into_owned())
 }
 
 /// The `$trackContents` of `fileExists()`.
@@ -279,10 +296,7 @@ impl Drop for CapturedInlineServices {
 }
 
 fn config_error(e: &symfony_config::Error) -> Error {
-    Error::new(
-        ErrorKind::Other(e.class().name().to_string()),
-        String::from_utf8_lossy(e.get_message()).into_owned(),
-    )
+    crate::loader::from_config_error(e)
 }
 
 pub(crate) fn object_creation_error(what: &str) -> Error {
@@ -349,7 +363,10 @@ pub struct ContainerBuilder {
     definitions: IdMap<Definition>,
     alias_definitions: IdMap<Alias>,
     resources: IdMap<Resource>,
-    extension_configs: IdMap<Vec<PhpArray>>,
+    /// The configs of each extension with their rank in the load order
+    /// (`$extensionConfigRanks`), negative when prepended.
+    extension_configs: IdMap<Vec<(i64, Value)>>,
+    last_extension_config_rank: i64,
     compiler: Compiler,
     track_resources: bool,
     used_tags: Vec<String>,
@@ -361,6 +378,8 @@ pub struct ContainerBuilder {
     /// container's `$aliases` do.
     dumped: bool,
     env_counters: IdMap<i64>,
+    /// `$inlinedEnvVars`: the env vars resolved to their value.
+    inlined_env_vars: Vec<String>,
     autoconfigured_instanceof: IdMap<Definition>,
     autoconfigured_attributes: IdMap<Vec<AttributeConfigurator>>,
     removed_ids: IdMap<bool>,
@@ -457,6 +476,7 @@ impl ContainerBuilder {
             alias_definitions: IdMap::new(),
             resources: IdMap::new(),
             extension_configs: IdMap::new(),
+            last_extension_config_rank: 0,
             compiler: Compiler::new(),
             track_resources: true,
             used_tags: Vec::new(),
@@ -464,6 +484,7 @@ impl ContainerBuilder {
             run_time_envs: false,
             dumped: false,
             env_counters: IdMap::new(),
+            inlined_env_vars: Vec::new(),
             autoconfigured_instanceof: IdMap::new(),
             autoconfigured_attributes: IdMap::new(),
             removed_ids: IdMap::new(),
@@ -540,6 +561,12 @@ impl ContainerBuilder {
     /// Sets what reads env vars for `getEnv()`.
     pub fn set_env_var_resolver(&mut self, resolver: Arc<dyn EnvVarResolver>) {
         self.env_var_resolver = Some(resolver);
+    }
+
+    /// Reads env vars from where `other` does: PHP's `$_ENV` is the same
+    /// for every container.
+    pub(crate) fn share_env_vars(&mut self, other: &Self) {
+        self.env_var_resolver.clone_from(&other.env_var_resolver);
     }
 
     /// What reads env vars for `getEnv()`: the one set, else
@@ -630,36 +657,56 @@ impl ContainerBuilder {
         self.parameter_bag.set(name, value.into())
     }
 
-    /// `Container::reset()`: resets the `ResetInterface` services that
-    /// are not uninitialized lazy objects, ignoring their errors, then
-    /// forgets every service, the env cache and the factories a subclass
-    /// set.
+    /// `Container::reset()`: resets the services, ignoring their errors,
+    /// then forgets every service, the env cache and the factories a
+    /// subclass set. The `services_resetter` does it when there is one; if
+    /// not, the `ResetInterface` services that are not uninitialized lazy
+    /// objects are reset.
     pub fn reset(&mut self) {
-        let services = self.services.union(&self.privates);
+        // A failing reset does not stop the others.
+        let _ = self.do_reset(false);
+    }
+
+    /// `Container::reset(true)`: the container is being shut down. Returns
+    /// the first error, after everything was reset.
+    pub fn shutdown(&mut self) -> Result<()> {
+        self.do_reset(true).map_or(Ok(()), Err)
+    }
+
+    fn do_reset(&mut self, shutdown: bool) -> Option<Error> {
+        let this = self.this.as_ref().and_then(std::sync::Weak::upgrade);
+        let is_this = |service: &Value| match (&this, service) {
+            (Some(this), Value::Object(object)) => Arc::ptr_eq(this, object),
+            _ => false,
+        };
         // `reset()` and the destructors may call the builder back
-        self.parked(|| {
-            for service in &services {
-                if crate::service_object::is_resettable(service)
-                    && !crate::service_object::is_uninitialized_lazy_object(service)
-                {
-                    // A failing reset does not stop the others.
-                    let _ = crate::service_object::call_method(service, "reset", &[]);
-                }
+        let throwable = match self.get("services_resetter", InvalidBehavior::Null) {
+            Ok(Some(resetter)) if !resetter.is_null() => self.parked(|| {
+                crate::service_object::reset_services(&[resetter], true, shutdown, &is_this)
+            }),
+            Ok(_) => {
+                let services = self.services.union(&self.privates);
+                self.parked(|| {
+                    crate::service_object::reset_services(&services, false, shutdown, &is_this)
+                })
             }
-        });
+            Err(e) => Some(e),
+        };
         self.env_cache = IdMap::new();
         let shared = self.services.clear();
         self.factories = IdMap::new();
         let private = self.privates.clear();
-        // Non-shared tracked instances are not reset here because Container::reset()
-        // tears down the entire container. ServicesResetter::reset() handles calling
-        // reset methods on tracked instances during the request lifecycle.
         self.reset_map = None;
-        self.parked(|| drop((services, shared, private)));
+        self.parked(|| drop((shared, private)));
+        throwable
     }
 
     /// `trackForReset($instance, $resetMethods)`.
-    fn track_for_reset(&mut self, instance: &Value, reset_methods: Vec<String>) {
+    fn track_for_reset(
+        &mut self,
+        instance: &Value,
+        reset_methods: Vec<crate::services_resetter::ResetMethod>,
+    ) {
         if let Value::Object(object) = instance {
             self.get_reset_map().insert(object, reset_methods);
         }
@@ -842,6 +889,9 @@ impl ContainerBuilder {
         if !self.track_resources {
             return self;
         }
+        if resource_path(resource.as_ref()).is_some_and(|path| self.in_vendors(&path)) {
+            return self;
+        }
         let existence = resource
             .as_any()
             .and_then(|r| r.downcast_ref::<ClassExistenceResource>())
@@ -864,7 +914,7 @@ impl ContainerBuilder {
     /// to a directory outside the vendors (no autoloader of the
     /// application would load it). An autoloader that is not Composer's
     /// may load anything.
-    fn class_resource_in_vendor(&self, class: &str) -> bool {
+    fn class_resource_in_vendor(&mut self, class: &str) -> bool {
         let index: Arc<dyn ClassIndex> = self.classes.clone();
         let fresh = with_class_index(index, || {
             ClassExistenceResource::new(class, Some(false)).is_fresh(1)
@@ -878,7 +928,8 @@ impl ContainerBuilder {
                 .and_then(|c| c.file.clone());
             return file.is_some_and(|f| self.in_vendors(&f));
         }
-        let Some(psr4) = self.classes.psr4() else {
+        let classes = Arc::clone(&self.classes);
+        let Some(psr4) = classes.psr4() else {
             return false;
         };
         let mut in_vendor = true;
@@ -1051,8 +1102,9 @@ impl ContainerBuilder {
     }
 
     /// `inVendors($path)`: whether `path` (a file: its directory) is in
-    /// one of Composer's vendor directories.
-    fn in_vendors(&self, path: &str) -> bool {
+    /// one of Composer's vendor directories. The packages of such a
+    /// directory are tracked by its `composer/installed.json`.
+    fn in_vendors(&mut self, path: &str) -> bool {
         let path = path.as_bytes();
         let dir = if symfony_finder::fs::is_file(path) {
             php_value::path::dirname(path)
@@ -1060,10 +1112,21 @@ impl ContainerBuilder {
             path.to_vec()
         };
         let dir = symfony_finder::fs::realpath(&dir).unwrap_or(dir);
-        self.classes.vendors().iter().any(|vendor| {
+        let vendor = self.classes.vendors().iter().find(|vendor| {
             let vendor = vendor.as_bytes();
             dir.starts_with(vendor) && dir.get(vendor.len()) == Some(&b'/')
-        })
+        });
+        let Some(vendor) = vendor else {
+            return false;
+        };
+        let installed = format!("{vendor}/composer/installed.json");
+        if self.track_resources
+            && !self.resources.contains_key(&installed)
+            && let Ok(resource) = FileResource::new(installed.as_bytes())
+        {
+            self.resources.insert(installed, Arc::new(resource));
+        }
+        true
     }
 
     /// `ContainerBuilder::willBeAvailable($package, $class,
@@ -1076,7 +1139,7 @@ impl ContainerBuilder {
     /// `fileExists($path, $trackContents)`.
     pub fn file_exists(&mut self, path: &str, track_contents: &TrackContents) -> Result<bool> {
         let exists = path_exists(path);
-        if !self.track_resources {
+        if !self.track_resources || self.in_vendors(path) {
             return Ok(exists);
         }
         if !exists {
@@ -1113,16 +1176,31 @@ impl ContainerBuilder {
         extension: &str,
         values: Option<PhpArray>,
     ) -> Result<&mut Self> {
+        self.append_extension_value(extension, Value::Array(values.unwrap_or_default()))?;
+        Ok(self)
+    }
+
+    /// `loadFromExtension()` with a config that can be any value the
+    /// configuration tree accepts at its root: what `FileLoader` and
+    /// `ContainerConfigurator` do with `setExtensionConfig()`.
+    pub(crate) fn append_extension_value(&mut self, extension: &str, config: Value) -> Result<()> {
         if self.compiled {
             return Err(Error::bad_method_call(
                 "Cannot load from an extension on a compiled container.",
             ));
         }
         let namespace = self.get_extension(extension)?.get_alias();
+        let rank = self.next_extension_config_rank();
         self.extension_configs
             .get_or_insert_with(&namespace, Vec::new)
-            .push(values.unwrap_or_default());
-        Ok(self)
+            .push((rank, config));
+        Ok(())
+    }
+
+    /// `++$this->lastExtensionConfigRank`.
+    fn next_extension_config_rank(&mut self) -> i64 {
+        self.last_extension_config_rank += 1;
+        self.last_extension_config_rank
     }
 
     /// `addCompilerPass($pass, $type, $priority)`.
@@ -1325,6 +1403,10 @@ impl ContainerBuilder {
         self.do_resolve_services(value, &mut inline, false)
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
     fn do_resolve_services(
         &mut self,
         value: &Value,
@@ -1394,6 +1476,40 @@ impl ContainerBuilder {
                 ));
             };
             return Ok(lazy::service_locator(shared, &locator.values()));
+        }
+        if let Some(argument) = TaggedClassMapArgument::from_value(value) {
+            return Ok(Value::Array(argument.values()));
+        }
+        if let Some(argument) = LazyProxyArgument::from_value(value) {
+            let reference = argument.service();
+            if let Some(resolved) = argument.resolved_reference() {
+                return self.do_resolve_services(
+                    &Value::from(resolved),
+                    inline_services,
+                    is_constructor_argument,
+                );
+            }
+            return match ResolveLazyProxyPass::create_proxy_definition(
+                self,
+                &reference,
+                &argument.interfaces(),
+                None,
+            )? {
+                Some(definition) => {
+                    definition.set_shared(false);
+                    self.create_service(
+                        &definition,
+                        inline_services,
+                        is_constructor_argument,
+                        Some(&format!(".lazy.{}", reference.id())),
+                    )
+                }
+                None => self.do_resolve_services(
+                    &Value::from(reference),
+                    inline_services,
+                    is_constructor_argument,
+                ),
+            };
         }
         if let Some(reference) = Reference::from_value(value) {
             return Ok(self
@@ -1555,9 +1671,12 @@ impl ContainerBuilder {
                 .get(&name)
                 .cloned()
                 .unwrap_or_default();
-            self.extension_configs
-                .get_or_insert_with(&name, Vec::new)
-                .extend(other);
+            for (_, config) in other {
+                let rank = self.next_extension_config_rank();
+                self.extension_configs
+                    .get_or_insert_with(&name, Vec::new)
+                    .push((rank, config));
+            }
         }
 
         let env_placeholders =
@@ -1574,6 +1693,9 @@ impl ContainerBuilder {
                 continue;
             }
             *self.env_counters.get_or_insert_with(env, || 0) += count;
+        }
+        for env in &container.inlined_env_vars {
+            push_unique(&mut self.inlined_env_vars, env);
         }
 
         for (interface, child_definition) in container.get_autoconfigured_instanceof().iter() {
@@ -1600,17 +1722,78 @@ impl ContainerBuilder {
     }
 
     /// `getExtensionConfig($name)` (an unknown name gets an empty list).
-    pub fn get_extension_config(&mut self, name: &str) -> Vec<PhpArray> {
+    /// A config is usually an array, but it can be any value the
+    /// configuration tree of the extension accepts at its root.
+    pub fn get_extension_config(&mut self, name: &str) -> Vec<Value> {
         self.extension_configs
             .get_or_insert_with(name, Vec::new)
-            .clone()
+            .iter()
+            .map(|(_, config)| config.clone())
+            .collect()
     }
 
     /// `prependExtensionConfig($name, $config)`.
     pub fn prepend_extension_config(&mut self, name: &str, config: PhpArray) {
+        self.prepend_extension_value(name, Value::Array(config));
+    }
+
+    /// `prependExtensionConfig()` with a config that can be any value the
+    /// configuration tree accepts at its root: what `FileLoader` and
+    /// `ContainerConfigurator` do with `setExtensionConfig()`.
+    pub(crate) fn prepend_extension_value(&mut self, name: &str, config: Value) {
+        let rank = -self.next_extension_config_rank();
         self.extension_configs
             .get_or_insert_with(name, Vec::new)
-            .insert(0, config);
+            .insert(0, (rank, config));
+    }
+
+    /// `setExtensionConfig($name, $configs)`: replaces the configs of the
+    /// extension. The config at each index is considered loaded where the
+    /// previous config at that index was.
+    pub fn set_extension_config(&mut self, name: &str, configs: Vec<Value>) {
+        let ranks: Vec<i64> = self
+            .extension_configs
+            .get(name)
+            .map_or_default(|configs| configs.iter().map(|(rank, _)| *rank).collect());
+        let configs = configs
+            .into_iter()
+            .enumerate()
+            .map(|(i, config)| {
+                let rank = match ranks.get(i) {
+                    Some(rank) => *rank,
+                    None => self.next_extension_config_rank(),
+                };
+                (rank, config)
+            })
+            .collect();
+        self.extension_configs.insert(name, configs);
+    }
+
+    /// `forwardExtensionConfig($from, $index, $to, $config)`: adds a
+    /// config to the configs of an extension, at the place of a config of
+    /// another extension in the load order.
+    pub(crate) fn forward_extension_config(
+        &mut self,
+        from: &str,
+        index: usize,
+        to: &str,
+        config: Value,
+    ) {
+        let rank = self
+            .extension_configs
+            .get(from)
+            .and_then(|configs| configs.get(index))
+            .map(|(rank, _)| *rank);
+        let rank = match rank {
+            Some(rank) => rank,
+            None => self.next_extension_config_rank(),
+        };
+        let configs = self.extension_configs.get_or_insert_with(to, Vec::new);
+        let at = configs
+            .iter()
+            .rposition(|(r, _)| *r <= rank)
+            .map_or(0, |i| i + 1);
+        configs.insert(at, (rank, config));
     }
 
     /// `deprecateParameter($name, $package, $version, $message)`;
@@ -2177,6 +2360,7 @@ impl ContainerBuilder {
 
         let used_placeholders = find_placeholders(text.as_bytes());
         let mut value = value.clone();
+        let mut replacements: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
         'envs: for (env, placeholders) in env_placeholders.iter() {
             for placeholder in placeholders {
                 if !used_placeholders.contains(&placeholder.as_bytes()) {
@@ -2190,6 +2374,9 @@ impl ContainerBuilder {
                     EnvFormat::Placeholder => sprintf_env(b"%%env(%s)%%", env)?,
                     EnvFormat::Sprintf(f) => sprintf_env(f.as_bytes(), env)?,
                 };
+                if *format == EnvFormat::Resolve {
+                    push_unique(&mut self.inlined_env_vars, env);
+                }
                 let mut completed = false;
                 let current = match &value {
                     Value::String(s) => s.clone(),
@@ -2219,11 +2406,19 @@ impl ContainerBuilder {
                             )));
                         }
                     };
-                    value = Value::String(PhpString::from(replace_ignore_case(
-                        current.as_bytes(),
-                        placeholder.as_bytes(),
-                        replacement.as_bytes(),
-                    )));
+                    if *format == EnvFormat::Resolve {
+                        // an empty value can leave another placeholder alone in the string, which is then replaced by its raw value
+                        value = Value::String(PhpString::from(replace_ignore_case(
+                            current.as_bytes(),
+                            placeholder.as_bytes(),
+                            replacement.as_bytes(),
+                        )));
+                    } else {
+                        replacements.push((
+                            placeholder.to_ascii_lowercase().into_bytes(),
+                            replacement.as_bytes().to_vec(),
+                        ));
+                    }
                 }
                 if let Some(used) = used_envs.as_deref_mut() {
                     push_unique(used, env);
@@ -2234,7 +2429,46 @@ impl ContainerBuilder {
                 }
             }
         }
+        if !replacements.is_empty()
+            && let Value::String(text) = &value
+        {
+            value = Value::String(PhpString::from(replace_placeholders(
+                text.as_bytes(),
+                &replacements,
+            )));
+        }
         Ok(value)
+    }
+
+    /// `MergeExtensionConfigurationContainerBuilder::resolveStaticValue()`:
+    /// resolves the env vars of `value`, ignoring the restriction that
+    /// applies to extensions.
+    pub(crate) fn resolve_static_value(
+        &mut self,
+        value: Value,
+        used_envs: &mut Vec<String>,
+    ) -> Result<Value> {
+        let class = self.merge_extension_class.take();
+        let resolved = self.resolve_env_placeholders(value, &EnvFormat::Resolve, Some(used_envs));
+        self.merge_extension_class = class;
+        resolved
+    }
+
+    /// `getInlinedEnvVars()`: the env vars resolved to their value while
+    /// building the container.
+    pub fn get_inlined_env_vars(&self) -> &[String] {
+        &self.inlined_env_vars
+    }
+
+    /// Adds the env vars another builder resolved for this one, with
+    /// their counters.
+    pub(crate) fn add_resolved_envs(&mut self, other: &Self) {
+        for env in &other.inlined_env_vars {
+            push_unique(&mut self.inlined_env_vars, env);
+        }
+        for (env, count) in other.env_counters.iter() {
+            *self.env_counters.get_or_insert_with(env, || 0) += count;
+        }
     }
 
     /// Not upstream's: `resolveEnvPlaceholders($string)` (format `null`,
@@ -3070,6 +3304,31 @@ fn replace_ignore_case(subject: &[u8], search: &[u8], replace: &[u8]) -> Vec<u8>
     out
 }
 
+/// `preg_replace_callback()` of the env placeholders of a text, all at
+/// once: the replacements (by lowercase placeholder) are not scanned.
+fn replace_placeholders(text: &[u8], replacements: &[(Vec<u8>, Vec<u8>)]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(text.len());
+    let mut rest = text;
+    for placeholder in find_placeholders(text) {
+        // The matches are slices of the text, in order.
+        let Some(at) = rest
+            .windows(placeholder.len())
+            .position(|window| window == placeholder)
+        else {
+            break;
+        };
+        out.extend_from_slice(&rest[..at]);
+        let name = placeholder.to_ascii_lowercase();
+        match replacements.iter().find(|(from, _)| *from == name) {
+            Some((_, to)) => out.extend_from_slice(to),
+            None => out.extend_from_slice(placeholder),
+        }
+        rest = &rest[at + placeholder.len()..];
+    }
+    out.extend_from_slice(rest);
+    out
+}
+
 /// `preg_match_all('/env_[a-f0-9]{16}_\w+_[a-f0-9]{32}/Ui', $value)`:
 /// the matches, in order (`U` makes `\w+` lazy).
 fn find_placeholders(text: &[u8]) -> Vec<&[u8]> {
@@ -3150,6 +3409,10 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
 
     fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
         with_builder(self, |builder| builder.set_parameter(name, value))
+    }
+
+    fn shutdown(&self) -> Result<()> {
+        with_builder(self, ContainerBuilder::shutdown)
     }
 
     fn as_container(&self) -> Option<&dyn crate::container_interface::ContainerProtected> {

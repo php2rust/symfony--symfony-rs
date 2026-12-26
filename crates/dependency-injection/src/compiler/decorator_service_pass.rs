@@ -11,6 +11,10 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value};
 
 use super::abstract_recursive_pass::{AbstractRecursivePass, RecursivePassState};
+use super::before_after_sorter::{
+    BeforeAfterSorter, Constraint, Names, constraint_of, prefixed_error, resolve_container_aliases,
+    targets,
+};
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::alias::Alias;
 use crate::container_builder::ContainerBuilder;
@@ -118,6 +122,143 @@ fn delay_decorators_of_decorators(
     sorted
 }
 
+/// The names of the decorators' constraints.
+const WITHIN_AROUND: Names = Names {
+    before: "within",
+    after: "around",
+};
+
+/// The decorators of one service, for [`sort_by_order_constraints`]:
+/// their priorities and constraints, and the names they answer to.
+#[derive(Default)]
+struct DecoratorGroup {
+    priorities: IdMap<Option<i64>>,
+    constraints: IdMap<Constraint>,
+    keys_by_id: IdMap<Vec<String>>,
+    aliases: IdMap<Vec<String>>,
+}
+
+impl DecoratorGroup {
+    fn add(
+        &mut self,
+        container: &ContainerBuilder,
+        id: &str,
+        definition: &Definition,
+        tags: Option<&PhpArray>,
+    ) -> Result<()> {
+        let tags: Vec<&PhpArray> = tags
+            .into_iter()
+            .flat_map(PhpArray::values)
+            .filter_map(Value::as_array)
+            .collect();
+        for tag in &tags {
+            let constraint = constraint_of(tag, WITHIN_AROUND);
+            if !constraint.is_empty() {
+                let all = self.constraints.get_or_insert_with(id, Constraint::default);
+                all.before.extend(constraint.before);
+                all.after.extend(constraint.after);
+            }
+            for alias in targets(tag.get(&Key::from("alias"))) {
+                self.aliases
+                    .get_or_insert_with(&alias, Vec::new)
+                    .push(id.to_owned());
+            }
+        }
+
+        // a "priority" in the tag replaces the decoration priority, null letting the constraints decide
+        let declared = tags.iter().find_map(|tag| tag.get(&Key::from("priority")));
+        let priority = match declared {
+            Some(Value::Int(priority)) => Some(*priority),
+            Some(_) => None,
+            None => definition.decorated_service().map(|d| d.priority),
+        };
+        self.priorities.insert(id, priority);
+        self.keys_by_id.insert(id, vec![id.to_owned()]);
+
+        if let Some(class) = definition.class() {
+            let class = container
+                .get_parameter_bag()
+                .resolve_value(&Value::from(class), &[])?;
+            if class.is_truthy()
+                && let Some(class) = class.to_php_string()
+            {
+                self.aliases
+                    .get_or_insert_with(&class.to_string_lossy(), Vec::new)
+                    .push(id.to_owned());
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `sortByOrderConstraints($container, $queue, $orderTags)`: puts the
+/// decorators of each service in the order that their "within" and
+/// "around" constraints need, and gives the priorities of the reordered
+/// ones.
+fn sort_by_order_constraints(
+    container: &ContainerBuilder,
+    definitions: &mut [(String, Definition)],
+    order_tags: &IdMap<PhpArray>,
+) -> Result<IdMap<i64>> {
+    let mut groups: IdMap<Vec<usize>> = IdMap::new();
+    let mut priorities: IdMap<i64> = IdMap::new();
+
+    for (i, (_, definition)) in definitions.iter().enumerate() {
+        if let Some(decorated) = definition.decorated_service() {
+            groups.get_or_insert_with(&decorated.id, Vec::new).push(i);
+        }
+    }
+
+    for (inner, slots) in groups.iter() {
+        let mut group = DecoratorGroup::default();
+        for &i in slots {
+            let (id, definition) = &definitions[i];
+            group.add(container, id, definition, order_tags.get(id))?;
+        }
+        let DecoratorGroup {
+            priorities: declared,
+            constraints,
+            mut keys_by_id,
+            mut aliases,
+        } = group;
+        if constraints.is_empty() {
+            continue;
+        }
+
+        // a container alias designates the decorator it points to
+        resolve_container_aliases(
+            container,
+            &constraints,
+            &keys_by_id,
+            WITHIN_AROUND,
+            str::to_owned,
+            &mut aliases,
+        )?;
+        keys_by_id.union(&aliases);
+
+        let sorted = BeforeAfterSorter::sort_with_priorities(
+            &declared,
+            &constraints,
+            &keys_by_id,
+            WITHIN_AROUND,
+        )
+        .map_err(|e| prefixed_error(&format!("Cannot order the decorators of \"{inner}\": "), e))?;
+
+        // the group takes back the slots it had, so that decorators of other services keep their place
+        let entries: IdMap<Definition> = slots.iter().map(|&i| definitions[i].clone()).collect();
+        for (&slot, (id, priority)) in slots.iter().zip(sorted) {
+            if let Some(definition) = entries.get(&id) {
+                definitions[slot] = (id.clone(), definition.clone());
+            }
+            if !priorities.contains_key(&id) {
+                priorities.insert(id, priority);
+            }
+        }
+    }
+
+    Ok(priorities)
+}
+
 impl DecoratorServicePass {
     pub const CLASS: &'static str =
         "Symfony\\Component\\DependencyInjection\\Compiler\\DecoratorServicePass";
@@ -137,17 +278,27 @@ impl CompilerPassInterface for DecoratorServicePass {
         // `SplPriorityQueue` with `[$priority, --$order]`: by priority, then
         // in the order of the definitions.
         let mut definitions: Vec<(i64, String, Definition)> = Vec::new();
+        let mut order_tags: IdMap<PhpArray> = IdMap::new();
         for (id, definition) in container.get_definitions().iter() {
+            if definition.has_tag("container.decoration_order") {
+                order_tags.insert(id, definition.tag("container.decoration_order"));
+                definition.clear_tag("container.decoration_order");
+            }
             let Some(decorated) = definition.decorated_service() else {
                 continue;
             };
             definitions.push((decorated.priority, id.to_string(), definition.clone()));
         }
         definitions.sort_by_key(|d| std::cmp::Reverse(d.0));
-        let definitions = definitions
+        let mut definitions: Vec<(String, Definition)> = definitions
             .into_iter()
             .map(|(_, id, definition)| (id, definition))
             .collect();
+        let priorities = if order_tags.is_empty() {
+            IdMap::new()
+        } else {
+            sort_by_order_constraints(container, &mut definitions, &order_tags)?
+        };
 
         let mut decorating_definitions: IdMap<Definition> = IdMap::new();
         let mut decorated_ids: IdMap<String> = IdMap::new();
@@ -194,7 +345,12 @@ impl CompilerPassInterface for DecoratorServicePass {
 
             definition.set_inner_service_id(Some(&renamed_id));
             definition.set_decoration_on_invalid(Some(invalid_behavior));
-            definition.set_decoration_priority(Some(decorated_service.priority));
+            definition.set_decoration_priority(Some(
+                priorities
+                    .get(&id)
+                    .copied()
+                    .unwrap_or(decorated_service.priority),
+            ));
 
             // we create a new alias/service for the service we are replacing
             // to be able to reference it in the new one

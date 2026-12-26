@@ -1,5 +1,5 @@
 //! Tests/Argument/LazyClosureTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's. `LazyClosure::getCode()`
+//! v8.2.2. Names and assertions are PHPUnit's. `LazyClosure::getCode()`
 //! is [`ContainerBuilder::lazy_closure`], which evaluates the code
 //! upstream writes; its checks are the same. The fixture interfaces are
 //! class metadata.
@@ -39,6 +39,9 @@ fn container() -> ContainerBuilder {
         ClassMetadata::interface(&c("NonFunctionalInterface"))
             .with_method(MethodMetadata::public("foo"))
             .with_method(MethodMetadata::public("bar")),
+    );
+    registry.add_class(
+        ClassMetadata::class(&c("MagicCallable")).with_method(MethodMetadata::public("__call")),
     );
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(registry));
@@ -92,7 +95,21 @@ fn testThrowsOnUnknownMethodInInterface() {
         ]),
         "Closure",
         "bar",
-        "Cannot create lazy closure for service \"bar\" because its corresponding callable is invalid.",
+        "Cannot create lazy closure for service \"bar\" because method \"Symfony\\Component\\DependencyInjection\\Tests\\Argument\\FunctionalInterface::bar()\" does not exist.",
+    );
+}
+
+#[test]
+fn testThrowsOnMethodHandledByMagicCall() {
+    assert_runtime_exception(
+        &mut container(),
+        &PhpArray::list([
+            Definition::with_class(&c("MagicCallable")).to_value(),
+            Value::from("foo"),
+        ]),
+        "Closure",
+        "bar",
+        "Cannot create lazy closure for service \"bar\" because method \"Symfony\\Component\\DependencyInjection\\Tests\\Argument\\MagicCallable::foo()\" does not exist. A lazy closure cannot forward calls to \"__call()\": if it comes from \"#[AutowireCallable]\" or \"#[AutowireMethodOf]\", pass \"lazy: false\" to create it eagerly.",
     );
 }
 

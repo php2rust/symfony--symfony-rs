@@ -20,8 +20,8 @@ use php_value::{PhpArray, PhpString, Value};
 use super::{Dumper, DumperInterface, expression_text, to_php_string};
 use crate::alias::Alias;
 use crate::argument::{
-    AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    AbstractArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument,
+    ServiceClosureArgument, ServiceLocatorArgument, TaggedClassMapArgument, last_segment,
 };
 use crate::container_builder::{ContainerBuilder, EnvFormat};
 use crate::container_interface::InvalidBehavior;
@@ -452,6 +452,37 @@ impl<'a> XmlDumper<'a> {
                 continue;
             }
 
+            if let Some(proxy) = LazyProxyArgument::from_value(value) {
+                lines.extend(lazy_proxy_lines(&proxy, type_, &xml_attr));
+                continue;
+            }
+
+            if let Some(class_map) = TaggedClassMapArgument::from_value(value) {
+                let _ = write!(
+                    xml_attr,
+                    " type=\"tagged_class_map\" tag=\"{}\"",
+                    encode(class_map.tag().as_bytes(), true)
+                );
+                let index_attribute = class_map.index_attribute();
+                if last_segment(&class_map.tag()) != index_attribute {
+                    let _ = write!(
+                        xml_attr,
+                        " index-by=\"{}\"",
+                        encode(index_attribute.as_bytes(), true)
+                    );
+                }
+                let excludes = class_map.exclude();
+                if let [exclude] = excludes.as_slice() {
+                    let _ = write!(
+                        xml_attr,
+                        " exclude=\"{}\"",
+                        encode(exclude.as_bytes(), true)
+                    );
+                }
+                lines.extend(element_with_list(type_, &xml_attr, "exclude", &excludes));
+                continue;
+            }
+
             let iterator = IteratorArgument::from_value(value);
             let locator = ServiceLocatorArgument::from_value(value);
             let tagged = match (&iterator, &locator) {
@@ -509,18 +540,7 @@ impl<'a> XmlDumper<'a> {
                     xml_attr.push_str(" exclude-self=\"false\"");
                 }
 
-                if excludes.len() > 1 {
-                    lines.push(format!("<{type_}{xml_attr}>"));
-                    for exclude in &excludes {
-                        lines.push(format!(
-                            "  <exclude>{}</exclude>",
-                            encode(exclude.as_bytes(), false)
-                        ));
-                    }
-                    lines.push(format!("</{type_}>"));
-                } else {
-                    lines.push(format!("<{type_}{xml_attr}/>"));
-                }
+                lines.extend(element_with_list(type_, &xml_attr, "exclude", &excludes));
                 continue;
             }
 
@@ -571,12 +591,7 @@ impl<'a> XmlDumper<'a> {
                     " id=\"{}\"",
                     encode(reference.id().as_bytes(), true)
                 );
-                xml_attr.push_str(match reference.invalid_behavior() {
-                    InvalidBehavior::Null => " on-invalid=\"null\"",
-                    InvalidBehavior::Ignore => " on-invalid=\"ignore\"",
-                    InvalidBehavior::IgnoreUninitialized => " on-invalid=\"ignore_uninitialized\"",
-                    _ => "",
-                });
+                xml_attr.push_str(on_invalid_attribute(reference.invalid_behavior()));
                 lines.push(format!("<{type_}{xml_attr}/>"));
                 continue;
             }
@@ -639,6 +654,56 @@ impl DumperInterface for XmlDumper<'_> {
     fn dump(&mut self, _options: &PhpArray) -> Result<PhpString> {
         self.dump_xml()
     }
+}
+
+/// The `on-invalid` attribute of a reference.
+fn on_invalid_attribute(behavior: InvalidBehavior) -> &'static str {
+    match behavior {
+        InvalidBehavior::Null => " on-invalid=\"null\"",
+        InvalidBehavior::Ignore => " on-invalid=\"ignore\"",
+        InvalidBehavior::IgnoreUninitialized => " on-invalid=\"ignore_uninitialized\"",
+        _ => "",
+    }
+}
+
+/// An element that has the values as `<$name>` children when they are more
+/// than one (a single value is one of the attributes).
+fn element_with_list(type_: &str, xml_attr: &str, name: &str, values: &[String]) -> Vec<String> {
+    if values.len() < 2 {
+        return vec![format!("<{type_}{xml_attr}/>")];
+    }
+    let mut lines = vec![format!("<{type_}{xml_attr}>")];
+    for value in values {
+        lines.push(format!(
+            "  <{name}>{}</{name}>",
+            encode(value.as_bytes(), false)
+        ));
+    }
+    lines.push(format!("</{type_}>"));
+    lines
+}
+
+/// The element of a `LazyProxyArgument`.
+fn lazy_proxy_lines(proxy: &LazyProxyArgument, type_: &str, xml_attr: &str) -> Vec<String> {
+    let reference = proxy.service();
+    let interfaces: Vec<String> = proxy
+        .interfaces()
+        .values()
+        .map(|v| to_php_string(v).to_string_lossy().into_owned())
+        .collect();
+    let mut xml_attr = format!(
+        "{xml_attr} type=\"lazy_proxy\" id=\"{}\"{}",
+        encode(reference.id().as_bytes(), true),
+        on_invalid_attribute(reference.invalid_behavior())
+    );
+    if let [interface] = interfaces.as_slice() {
+        let _ = write!(
+            xml_attr,
+            " interface=\"{}\"",
+            encode(interface.as_bytes(), true)
+        );
+    }
+    element_with_list(type_, &xml_attr, "interface", &interfaces)
 }
 
 fn add_tag_recursive_attributes(attributes: &PhpArray) -> Result<Vec<String>> {

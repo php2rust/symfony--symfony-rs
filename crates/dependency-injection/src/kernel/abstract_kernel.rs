@@ -173,6 +173,17 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         kernel.bundle(name)
     }
 
+    /// `instantiateBundle($class)`: creates a bundle of the kernel's
+    /// bundle classes that is not one of its bundles yet
+    /// ([`AbstractKernel::set_bundle_classes`]).
+    fn instantiate_bundle(
+        &self,
+        _kernel: &AbstractKernel<Self>,
+        class: &str,
+    ) -> Result<Arc<dyn BundleInterface>> {
+        self.bundle_classes().instantiate(class)
+    }
+
     /// `getProjectDir()`.
     fn get_project_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
         kernel.parent_get_project_dir()
@@ -343,8 +354,10 @@ pub(crate) struct State {
     pub(crate) booted: bool,
     /// `$startTime`.
     pub(crate) start_time: Option<f64>,
-    /// `$bundleClasses`.
-    pub(crate) bundle_classes: Vec<String>,
+    /// `$bundleClasses`: the class of every registered bundle by name, in
+    /// registration order; those missing from `$bundles` are created on
+    /// demand.
+    pub(crate) bundle_classes: Vec<(String, String)>,
 }
 
 /// `abstract class AbstractKernel` (with `KernelTrait`), over the
@@ -495,6 +508,12 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         self.state().bundles = bundles;
     }
 
+    /// `$this->bundleClasses = $bundleClasses`: the bundle classes by
+    /// name.
+    pub fn set_bundle_classes(&self, bundle_classes: Vec<(String, String)>) {
+        self.state().bundle_classes = bundle_classes;
+    }
+
     /// `$this->container = $container`.
     pub fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>) {
         self.state().container = container;
@@ -557,31 +576,90 @@ impl<K: KernelSubclass> AbstractKernel<K> {
             bundle.set_container(None);
         }
 
+        // the container is still the kernel's while it is reset
+        let container = self.state().container.clone();
+        let result = container.map_or(Ok(()), |container| container.shutdown());
         self.state().container = None;
-        Ok(())
+        result
     }
 
-    /// `getBundles()`.
+    /// `getBundles()`. A bundle class that cannot be created (PHP's
+    /// "Class not found" error) is not in the list.
     pub fn bundles(&self) -> Vec<(String, Arc<dyn BundleInterface>)> {
-        self.state().bundles.clone()
+        let missing: Vec<String> = {
+            let state = self.state();
+            if state.bundles.len() >= state.bundle_classes.len() {
+                return state.bundles.clone();
+            }
+            state
+                .bundle_classes
+                .iter()
+                .map(|(name, _)| name)
+                .filter(|name| !state.bundles.iter().any(|(n, _)| n == *name))
+                .cloned()
+                .collect()
+        };
+        for name in missing {
+            let _ = self.load_bundle(&name);
+        }
+
+        // array_replace($this->bundleClasses, $this->bundles)
+        let mut state = self.state();
+        let State {
+            bundles,
+            bundle_classes,
+            ..
+        } = &mut *state;
+        let position = |name: &str| bundle_classes.iter().position(|(n, _)| n == name);
+        bundles.sort_by_key(|(name, _)| position(name).unwrap_or(usize::MAX));
+        bundles.clone()
+    }
+
+    /// `loadBundle($name)`; `None` for a name that has no class.
+    fn load_bundle(&self, name: &str) -> Option<Result<Arc<dyn BundleInterface>>> {
+        let class = self
+            .state()
+            .bundle_classes
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, class)| class.clone())?;
+        let bundle = match self.subclass.instantiate_bundle(self, &class) {
+            Ok(bundle) => bundle,
+            Err(e) => return Some(Err(e)),
+        };
+
+        let container = self.state().container.clone();
+        if container.is_some() {
+            bundle.set_container(container);
+        }
+
+        self.state()
+            .bundles
+            .push((name.to_owned(), Arc::clone(&bundle)));
+        Some(Ok(bundle))
     }
 
     /// `getBundle($name)`.
     pub fn bundle(&self, name: &str) -> Result<Arc<dyn BundleInterface>> {
-        self.state()
+        let bundle = self
+            .state()
             .bundles
             .iter()
             .find(|(n, _)| n == name)
-            .map(|(_, bundle)| bundle.clone())
-            .ok_or_else(|| {
-                global(
-                    "InvalidArgumentException",
-                    format!(
-                        "Bundle \"{name}\" does not exist or it is not enabled. Maybe you forgot to add it in the \"registerBundles()\" method of your \"{}.php\" file?",
-                        self.subclass.class()
-                    ),
-                )
-            })
+            .map(|(_, bundle)| bundle.clone());
+        if let Some(bundle) = bundle {
+            return Ok(bundle);
+        }
+
+        self.load_bundle(name).unwrap_or_else(|| {
+            Err(global(
+                "InvalidArgumentException",
+                format!(
+                    "Bundle \"{name}\" does not exist or it is not enabled. Maybe you forgot to add it in the \"registerBundles()\" method of your \"{}.php\" file?",
+                    self.subclass.class()
+                ),
+            ))
+        })
     }
 
     /// `locateResource($name)`.

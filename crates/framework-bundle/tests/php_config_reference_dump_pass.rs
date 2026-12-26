@@ -199,7 +199,7 @@ impl ExtensionInterface for TestExtension {
         &self.class
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 
@@ -213,7 +213,7 @@ impl ExtensionInterface for TestExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some((self.configuration)(self.from_bundle))

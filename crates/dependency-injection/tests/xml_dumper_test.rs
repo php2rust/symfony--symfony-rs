@@ -1,5 +1,5 @@
 //! Tests/Dumper/XmlDumperTest.php at symfony/dependency-injection
-//! 351e4d1b. The fixture containers are built in Rust
+//! v8.2.2. The fixture containers are built in Rust
 //! (support/containers.rs). Where upstream compares XML documents
 //! (`assertXmlStringEqualsXmlFile`) or a fixture file, the dump is
 //! compared byte for byte with what PHP's XmlDumper writes for the same
@@ -18,11 +18,12 @@
 #![allow(non_snake_case, clippy::unwrap_used, clippy::doc_markdown)]
 
 use containers::*;
-use php_value::PhpArray;
-use symfony_dependency_injection::ContainerBuilder;
+use php_value::{PhpArray, PhpString, Value, php_array};
+use symfony_dependency_injection::argument::{LazyProxyArgument, TaggedClassMapArgument};
 use symfony_dependency_injection::dumper::{DumperInterface, XmlDumper};
+use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 
-use crate::containers;
+use crate::{containers, loader_support, support};
 
 fn dump(container: &mut ContainerBuilder) -> String {
     let out = XmlDumper::new(container).dump(&PhpArray::new()).unwrap();
@@ -38,6 +39,16 @@ fn assert_recorded(case: &str, mut container: ContainerBuilder) {
         String::from_utf8_lossy(&with_path_placeholder(dumped.as_bytes())),
         "{case}"
     );
+}
+
+/// `assertXmlStringEqualsGeneratedXmlFile()`, against the fixture file,
+/// which is what PHP's dumper writes.
+fn assert_fixture(file: &str, mut container: ContainerBuilder) {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let expected = std::fs::read_to_string(format!("{fixtures}/xml/{file}")).unwrap();
+    assert_eq!(expected, dump(&mut container), "{file}");
 }
 
 const HEAD: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>
@@ -118,6 +129,37 @@ fn testDumpEntities() {
 }
 
 #[test]
+fn testDumpEncodesSpecialChars() {
+    let mut container = ContainerBuilder::new();
+    let foo = container.register("foo", Some("Foo")).unwrap();
+    foo.add_tag(
+        "foo",
+        php_array![
+            "cr" => "a\rb",
+            "invalid" => Value::String(PhpString::from(b"a\xFFb".as_slice())),
+            "quotes" => "a'b\"c",
+            "whitespace" => "a\tb\nc",
+            "utf8" => "é",
+        ],
+    );
+    for argument in ["a'b\"c", "a\rb", "0x1F", "0b01", "0B01"] {
+        foo.add_argument(argument);
+    }
+
+    let expected = "    <service id=\"foo\" class=\"Foo\">
+      <tag name=\"foo\" cr=\"a&#13;b\" invalid=\"a\u{FFFD}b\" quotes=\"a'b&quot;c\" whitespace=\"a\tb
+c\" utf8=\"é\"/>
+      <argument>a'b\"c</argument>
+      <argument>a&#13;b</argument>
+      <argument type=\"string\">0x1F</argument>
+      <argument type=\"string\">0b01</argument>
+      <argument>0B01</argument>
+    </service>";
+    let dumped = dump(&mut container);
+    assert!(dumped.contains(expected), "{dumped}");
+}
+
+#[test]
 fn testDumpDecoratedServices() {
     for (expected, mut container) in [
         (
@@ -189,6 +231,24 @@ fn testTaggedArguments() {
 }
 
 #[test]
+fn testTaggedClassMapArguments() {
+    let mut container = ContainerBuilder::new();
+    for (id, index, exclude) in [
+        ("foo_tagged_class_map", None, vec![]),
+        ("foo2_tagged_class_map", Some("key"), vec!["baz"]),
+        ("foo3_tagged_class_map", None, vec!["baz", "qux"]),
+    ] {
+        let exclude = exclude.into_iter().map(str::to_owned).collect();
+        container
+            .register(id, Some("Bar"))
+            .unwrap()
+            .set_public(true)
+            .add_argument(TaggedClassMapArgument::new("foo_tag", index, exclude));
+    }
+    assert_fixture("services_with_tagged_class_map_arguments.xml", container);
+}
+
+#[test]
 fn testLegacyTaggedArguments() {
     assert_recorded("xml:legacy_tagged_arguments", tagged_arguments(true));
 }
@@ -196,6 +256,46 @@ fn testLegacyTaggedArguments() {
 #[test]
 fn testServiceClosure() {
     assert_recorded("xml:service_closure", service_closure());
+}
+
+#[test]
+fn testLazyProxyArgument() {
+    let mut container = ContainerBuilder::new();
+    let foo = container.register("foo", Some("Foo")).unwrap();
+    for (behavior, interfaces) in [
+        (InvalidBehavior::Ignore, Value::Array(PhpArray::new())),
+        (InvalidBehavior::Exception, Value::from("BarInterface")),
+        (
+            InvalidBehavior::Exception,
+            Value::Array(php_array!["BarInterface", "BazInterface"]),
+        ),
+    ] {
+        let reference = Reference::with_behavior("bar", behavior);
+        foo.add_argument(LazyProxyArgument::new(reference, &interfaces).unwrap());
+    }
+    assert_fixture("services_with_lazy_proxy_argument.xml", container);
+}
+
+#[test]
+fn testLazyProxyArgumentOnCompiledContainer() {
+    let mut container = ContainerBuilder::new();
+    container.register("bar", Some("stdClass")).unwrap();
+    let proxy =
+        LazyProxyArgument::new(Reference::new("bar"), &Value::Array(PhpArray::new())).unwrap();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .add_argument(proxy);
+    support::compile(&mut container, false).unwrap();
+
+    let dump = dump(&mut container);
+
+    assert!(
+        dump.contains("<argument type=\"lazy_proxy\" id=\"bar\"/>"),
+        "{dump}"
+    );
+    assert!(dump.contains("<service id=\".lazy.bar."), "{dump}");
 }
 
 #[test]

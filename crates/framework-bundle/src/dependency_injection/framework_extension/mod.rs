@@ -163,7 +163,7 @@ impl FrameworkExtension {
         clippy::too_many_lines,
         reason = "one upstream method, kept in its order"
     )]
-    fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
+    fn load_shared(&self, configs: &[Value], shared: &SharedContainer) -> Result<()> {
         let mut ctx = Ctx::new(shared);
         ctx.has_console = self.has_console;
         let classes = ctx.classes.clone();
@@ -935,7 +935,7 @@ impl ExtensionInterface for FrameworkExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         if container.merge_extension_class().is_none() && !container.has_definition("parameter_bag")
         {
             symfony_deprecation_contracts::trigger_deprecation(
@@ -970,7 +970,7 @@ impl ExtensionInterface for FrameworkExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some("Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Configuration".to_owned())
@@ -978,7 +978,7 @@ impl ExtensionInterface for FrameworkExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         self.configuration(container)

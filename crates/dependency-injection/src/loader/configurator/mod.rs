@@ -73,9 +73,9 @@ pub use app_reference::AppReference;
 /// `App`, the alias `PhpFileLoader` gives `AppReference`.
 pub type App = AppReference;
 pub use container_configurator::{
-    ContainerConfigurator, abstract_arg, closure, env, expr, inline_service, iterator, param,
-    service, service_closure, service_locator, tagged_iterator, tagged_iterator_with,
-    tagged_locator, tagged_locator_with,
+    ContainerConfigurator, abstract_arg, closure, env, expr, inline_service, iterator, lazy_proxy,
+    param, service, service_closure, service_locator, tagged_class_map, tagged_iterator,
+    tagged_iterator_with, tagged_locator, tagged_locator_with,
 };
 pub use defaults_configurator::DefaultsConfigurator;
 pub use env_configurator::EnvConfigurator;
@@ -85,7 +85,9 @@ pub use inline_service_configurator::InlineServiceConfigurator;
 pub use instanceof_configurator::InstanceofConfigurator;
 pub use parameters_configurator::{ParamConfigurator, ParametersConfigurator};
 pub use prototype_configurator::PrototypeConfigurator;
-pub use reference_configurator::{ClosureReferenceConfigurator, ReferenceConfigurator};
+pub use reference_configurator::{
+    ClosureReferenceConfigurator, LazyProxyReferenceConfigurator, ReferenceConfigurator,
+};
 pub use service_configurator::ServiceConfigurator;
 pub use services_configurator::ServicesConfigurator;
 pub use stack_configurator::StackConfigurator;
@@ -173,7 +175,7 @@ pub fn process_value(value: Value, allow_services: bool) -> Result<Value> {
     }
 
     if let Some(reference) = downcast::<ReferenceConfigurator>(&value) {
-        return Ok(reference.to_reference_value());
+        return reference.to_reference_value();
     }
 
     if let Some(inline) = InlineServiceConfigurator::from_value(&value) {

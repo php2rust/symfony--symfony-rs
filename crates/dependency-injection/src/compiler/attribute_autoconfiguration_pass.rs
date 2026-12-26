@@ -138,7 +138,8 @@ impl CompilerPassInterface for AttributeAutoconfigurationPass {
     }
 }
 
-/// `findConfigurators($configurators, $attributeName)`.
+/// `findConfigurators($configurators, $attributeName)`: the configurators
+/// of the class, of the class that an alias names, or of a parent class.
 fn find_configurators(
     registry: &ClassRegistry,
     configurators: &mut Configurators,
@@ -148,11 +149,13 @@ fn find_configurators(
         return found.clone();
     }
 
-    let found = match registry
-        .class(attribute_name)
-        .and_then(|c| c.parent.clone())
-    {
-        Some(parent) => find_configurators(registry, configurators, &parent),
+    let found = match registry.class(attribute_name) {
+        Some(class) if class.name != attribute_name => {
+            find_configurators(registry, configurators, &class.name)
+        }
+        Some(class) => class.parent.as_deref().map_or_else(Vec::new, |parent| {
+            find_configurators(registry, configurators, parent)
+        }),
         None => Vec::new(),
     };
     configurators.insert(attribute_name.to_string(), found.clone());

@@ -1,5 +1,5 @@
 //! Tests/Compiler/ExtensionCompilerPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's. `DummyExtension` and `CompilerPassExtension` are Rust
 //! extensions; the second is also a pass (`as_compiler_pass()`), as is
 //! the anonymous extension of
@@ -19,7 +19,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::Value;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, ExtensionCompilerPass, Pass, PassType,
 };
@@ -73,7 +73,7 @@ impl ExtensionInterface for DummyExtension {
         }
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 
@@ -137,7 +137,7 @@ impl ExtensionInterface for PassExtension {
         "Symfony\\Component\\DependencyInjection\\Extension\\Extension@anonymous"
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 

@@ -325,7 +325,7 @@ fn compiled_container(mut container: ContainerBuilder) -> Shared {
 /// `removeDefinition('web_profiler.controller.exception')`.
 fn load(container: &mut ContainerBuilder, config: PhpArray) {
     WebProfilerExtension::new()
-        .load(&[config], container)
+        .load(&[config.into()], container)
         .unwrap();
     container.remove_definition("web_profiler.controller.exception");
 }

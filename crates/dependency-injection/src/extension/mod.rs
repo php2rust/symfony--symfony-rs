@@ -23,7 +23,7 @@ pub use configurable_extension_interface::{
     CONFIGURABLE_EXTENSION_INTERFACE, ConfigurableExtensionInterface,
 };
 pub use extension_trait::ContainerTracker;
-use php_value::PhpArray;
+use php_value::{PhpArray, Value};
 pub use prepend_extension_interface::{PREPEND_EXTENSION_INTERFACE, PrependExtensionInterface};
 
 use crate::compiler::Pass;
@@ -36,7 +36,7 @@ pub trait ExtensionInterface: Send + Sync {
     fn class(&self) -> &str;
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()>;
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()>;
 
     /// `getAlias()`.
     fn get_alias(&self) -> String;
@@ -64,7 +64,7 @@ pub trait ExtensionInterface: Send + Sync {
     /// configuration object, `None` for `null` or another extension.
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         None
@@ -76,7 +76,7 @@ pub trait ExtensionInterface: Send + Sync {
     /// for `null` or another extension.
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn symfony_config::definition::ConfigurationInterface>> {
         None

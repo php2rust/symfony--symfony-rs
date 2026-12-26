@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveBindingsPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's (`expectExceptionMessage()` is a substring check); the data
 //! provider is a loop. Fixture classes, with their `#[Target]`
 //! attributes, are class metadata; `FooUnitEnum::BAR` is an enum case
@@ -19,6 +19,7 @@ use php_value::object::EnumCase;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
     AbstractArgument, BoundArgument, INSTANCEOF_BINDING, IteratorArgument, ServiceLocatorArgument,
+    TaggedClassMapArgument,
 };
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
@@ -535,6 +536,25 @@ fn testIterableBindingTypehint() {
         IteratorArgument::from_value(&argument).is_some_and(|a| a.is_tagged()),
         "assertInstanceOf(TaggedIteratorArgument::class)"
     );
+}
+
+#[test]
+fn testTaggedClassMapBinding() {
+    let mut container = container();
+    let definition = container
+        .register("bar", Some(&fixture("NamedIterableArgumentDummy")))
+        .unwrap();
+    definition.set_bindings(&php_array![
+        "$items" => TaggedClassMapArgument::new("foo", None, Vec::new()).to_value()
+    ]);
+    process(&mut container).unwrap();
+
+    let argument = container
+        .get_definition("bar")
+        .unwrap()
+        .argument(0)
+        .unwrap();
+    assert!(TaggedClassMapArgument::from_value(&argument).is_some());
 }
 
 #[test]

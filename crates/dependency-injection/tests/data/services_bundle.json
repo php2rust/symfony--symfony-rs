@@ -5,10 +5,13 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AddBehaviorDescribingTagsPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveClassPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAutoconfigureAttributesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAsCallableAttributesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireAsDecoratorPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AttributeAutoconfigurationPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInstanceofConditionalsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterCallableServicesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterEnvVarProcessorsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveMissingDependenciesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResettableServicePass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ExtensionCompilerPass"
             ],
@@ -31,7 +34,9 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\CheckDefinitionValidityPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AutowirePass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ServiceLocatorTagPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveLazyProxyPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedIteratorArgumentPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedClassMapArgumentPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveServiceSubscribersPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveReferencesToAliasesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInvalidReferencesPass",
@@ -59,6 +64,7 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveHotPathPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveNoPreloadPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AliasDeprecatedPublicServicesPass",
+                "Symfony\\Component\\EventDispatcher\\DependencyInjection\\CompileListenersPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveBuildParametersPass"
             ]
         },
@@ -154,6 +160,34 @@
                                                 [
                                                     "name",
                                                     "event_dispatcher"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "kernel.reset",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "method",
+                                                    "shutdown"
+                                                ],
+                                                [
+                                                    "on_invalid",
+                                                    "ignore"
+                                                ],
+                                                [
+                                                    "on_shutdown",
+                                                    "only"
                                                 ]
                                             ]
                                         ]
@@ -382,6 +416,26 @@
                             ]
                         ],
                         [
+                            "container.preload",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "class",
+                                                    "Symfony\\Component\\DependencyInjection\\Exception\\EnvNotFoundException"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
                             "kernel.reset",
                             [
                                 "array",
@@ -494,6 +548,11 @@
             ],
             [
                 "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                "event_dispatcher",
+                false
+            ],
+            [
+                "Symfony\\Contracts\\EventDispatcher\\ListenerIntrospectionInterface",
                 "event_dispatcher",
                 false
             ],
@@ -695,8 +754,8 @@
                                             "array",
                                             [
                                                 [
-                                                    "method",
-                                                    "reset"
+                                                    0,
+                                                    {}
                                                 ]
                                             ]
                                         ]
@@ -913,10 +972,13 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AddBehaviorDescribingTagsPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveClassPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAutoconfigureAttributesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAsCallableAttributesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireAsDecoratorPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AttributeAutoconfigurationPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInstanceofConditionalsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterCallableServicesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterEnvVarProcessorsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveMissingDependenciesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResettableServicePass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ExtensionCompilerPass"
             ],
@@ -939,7 +1001,9 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\CheckDefinitionValidityPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AutowirePass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ServiceLocatorTagPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveLazyProxyPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedIteratorArgumentPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedClassMapArgumentPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveServiceSubscribersPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveReferencesToAliasesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInvalidReferencesPass",
@@ -967,6 +1031,7 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveHotPathPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveNoPreloadPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AliasDeprecatedPublicServicesPass",
+                "Symfony\\Component\\EventDispatcher\\DependencyInjection\\CompileListenersPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveBuildParametersPass"
             ]
         },
@@ -1062,6 +1127,34 @@
                                                 [
                                                     "name",
                                                     "event_dispatcher"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "kernel.reset",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "method",
+                                                    "shutdown"
+                                                ],
+                                                [
+                                                    "on_invalid",
+                                                    "ignore"
+                                                ],
+                                                [
+                                                    "on_shutdown",
+                                                    "only"
                                                 ]
                                             ]
                                         ]
@@ -1282,6 +1375,26 @@
                             ]
                         ],
                         [
+                            "container.preload",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "class",
+                                                    "Symfony\\Component\\DependencyInjection\\Exception\\EnvNotFoundException"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
                             "kernel.reset",
                             [
                                 "array",
@@ -1394,6 +1507,11 @@
             ],
             [
                 "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                "event_dispatcher",
+                false
+            ],
+            [
+                "Symfony\\Contracts\\EventDispatcher\\ListenerIntrospectionInterface",
                 "event_dispatcher",
                 false
             ],
@@ -1595,8 +1713,8 @@
                                             "array",
                                             [
                                                 [
-                                                    "method",
-                                                    "reset"
+                                                    0,
+                                                    {}
                                                 ]
                                             ]
                                         ]
@@ -1838,6 +1956,14 @@
                                             [
                                                 "dispatcher",
                                                 null
+                                            ],
+                                            [
+                                                "before",
+                                                null
+                                            ],
+                                            [
+                                                "after",
+                                                null
                                             ]
                                         ]
                                     ]
@@ -1857,11 +1983,19 @@
                                             ],
                                             [
                                                 "priority",
-                                                0
+                                                null
                                             ],
                                             [
                                                 "dispatcher",
                                                 "other"
+                                            ],
+                                            [
+                                                "before",
+                                                null
+                                            ],
+                                            [
+                                                "after",
+                                                null
                                             ]
                                         ]
                                     ]

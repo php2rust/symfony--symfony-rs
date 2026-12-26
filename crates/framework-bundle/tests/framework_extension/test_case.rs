@@ -984,7 +984,7 @@ pub fn testRouterRequiresResourceOption(_t: &Case) {
     let loader = FrameworkExtension::new(platform());
 
     assert_throws(
-        loader.load(&[php_array!["router" => true]], &mut container),
+        loader.load(&[php_array!["router" => true].into()], &mut container),
         INVALID_CONFIGURATION,
         None,
     );
@@ -3220,7 +3220,7 @@ pub fn testRobotsTagListenerIsRegisteredInDebugMode(_t: &Case) {
     let mut container = create_container(&php_array!["kernel.debug" => true]);
     extension()
         .load(
-            &[php_array!["disallow_search_engine_index" => false]],
+            &[php_array!["disallow_search_engine_index" => false].into()],
             &mut container,
         )
         .unwrap();
@@ -5249,7 +5249,8 @@ pub fn testSessionListenerInTestMode(_t: &Case) {
             &[php_array![
                 "test" => true,
                 "session" => php_array!["storage_factory_id" => "session.storage.factory.mock_file"],
-            ]],
+            ]
+            .into()],
             &mut container,
         )
         .unwrap();

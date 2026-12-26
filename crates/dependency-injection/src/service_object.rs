@@ -26,12 +26,16 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use php_value::{PhpArray, Value};
 
 use crate::container::Container;
+use crate::container_builder::CONTAINER_CLASS;
 use crate::exception::{Error, ErrorKind, Result};
 use crate::object::downcast;
 use crate::services_resetter::ServicesResetter;
 
 /// `Symfony\Contracts\Service\ResetInterface`.
 pub const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
+
+/// `Symfony\Contracts\Service\ShutdownInterface`.
+pub const SHUTDOWN_INTERFACE: &str = "Symfony\\Contracts\\Service\\ShutdownInterface";
 
 /// A method: called with the object and the arguments.
 pub type Method = Arc<dyn Fn(&ServiceObject, &[Value]) -> Result<Value> + Send + Sync>;
@@ -359,12 +363,21 @@ pub fn call_method(value: &Value, name: &str, args: &[Value]) -> Result<Value> {
         return service.call(name, args);
     }
     if name.eq_ignore_ascii_case("reset") {
+        let shutdown = args.first().is_some_and(Value::is_truthy);
         if let Some(container) = downcast::<Container>(value) {
-            container.reset();
+            if shutdown {
+                container.shutdown()?;
+            } else {
+                container.reset();
+            }
             return Ok(Value::Null);
         }
         if let Some(resetter) = downcast::<ServicesResetter>(value) {
-            resetter.reset()?;
+            if shutdown {
+                resetter.shutdown()?;
+            } else {
+                resetter.reset()?;
+            }
             return Ok(Value::Null);
         }
     }
@@ -376,6 +389,11 @@ pub fn call_method(value: &Value, name: &str, args: &[Value]) -> Result<Value> {
         )),
         None => Err(undefined_method(object.class(), name)),
     }
+}
+
+/// A PHP `TypeError`.
+pub(crate) fn php_type_error(message: String) -> Error {
+    Error::new(ErrorKind::Other("TypeError".to_owned()), message)
 }
 
 /// `method_exists($value, $name)`.
@@ -393,10 +411,53 @@ pub fn method_exists(value: &Value, name: &str) -> bool {
         if object.methods().iter().any(|m| m.eq_ignore_ascii_case(name)))
 }
 
+/// `$value instanceof ShutdownInterface`, or a `Container`, whose
+/// `reset()` takes the shutdown flag too.
+pub fn is_shutdown_aware(value: &Value) -> bool {
+    if let Some(service) = downcast::<ServiceObject>(value) {
+        return service.instance_of(SHUTDOWN_INTERFACE) || service.instance_of(CONTAINER_CLASS);
+    }
+    downcast::<Container>(value).is_some() || downcast::<ServicesResetter>(value).is_some()
+}
+
+/// What `Container::reset($shutdown)` calls on each service: `reset()`,
+/// with `true` when a service that takes the flag is being shut down.
+/// Uninitialized lazy objects are left alone, but not the `resetter`.
+/// Returns the first error, after all services had their turn.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "the two flags of the upstream method"
+)]
+pub(crate) fn reset_services(
+    services: &[Value],
+    resetter: bool,
+    shutdown: bool,
+    is_this: &dyn Fn(&Value) -> bool,
+) -> Option<Error> {
+    let mut throwable = None;
+    for service in services {
+        if is_this(service)
+            || !is_resettable(service)
+            || (!resetter && is_uninitialized_lazy_object(service))
+        {
+            continue;
+        }
+        let arguments: &[Value] = if shutdown && is_shutdown_aware(service) {
+            &[Value::Bool(true)]
+        } else {
+            &[]
+        };
+        if let Err(e) = call_method(service, "reset", arguments) {
+            throwable.get_or_insert(e);
+        }
+    }
+    throwable
+}
+
 /// `$value instanceof ResetInterface`.
 pub fn is_resettable(value: &Value) -> bool {
     if let Some(service) = downcast::<ServiceObject>(value) {
-        return service.instance_of(RESET_INTERFACE);
+        return service.instance_of(RESET_INTERFACE) || service.instance_of(SHUTDOWN_INTERFACE);
     }
     downcast::<Container>(value).is_some() || downcast::<ServicesResetter>(value).is_some()
 }

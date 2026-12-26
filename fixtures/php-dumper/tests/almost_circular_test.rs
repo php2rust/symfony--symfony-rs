@@ -1,6 +1,6 @@
 //! `ContainerBuilderTest::testAlmostCircular` and
 //! `PhpDumperTest::testAlmostCircular` at symfony/dependency-injection
-//! 351e4d1b, on `Fixtures/containers/container_almost_circular.php`
+//! 7e8d8611, on `Fixtures/containers/container_almost_circular.php`
 //! (`scenarios::almost_circular`): compiled by the builder (shared, as
 //! the closures of its iterators reach it), and compiled by the emitter
 //! with the `NullDumper` (lazy services created as any other). The

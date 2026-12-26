@@ -1,16 +1,17 @@
 //! Port of Symfony\Component\DependencyInjection\Compiler\PriorityTaggedServiceTrait.php:
 //! finds the services with a tag and orders them by priority, keeping
-//! the order of addition for equal priorities.
+//! the order of addition for equal priorities, then by their "before"
+//! and "after" constraints.
 //!
 //! The trait's private method is the function
 //! [`find_and_sort_tagged_services`]; `PriorityTaggedServiceUtil` is
-//! [`get_default`]. `#[AsTaggedItem]` attributes come from the class
+//! `apply_constraints` and [`get_default`]. `#[AsTaggedItem]` attributes come from the class
 //! metadata. A default index or priority method is a static method that
 //! upstream calls: its result is the method's
 //! [`MethodMetadata::returns`](crate::class_metadata::MethodMetadata::returns),
 //! and a method without one is refused.
 //!
-//! Upstream: symfony/dependency-injection Compiler/PriorityTaggedServiceTrait.php
+//! Upstream: symfony/dependency-injection Compiler/PriorityTaggedServiceTrait.php Compiler/PriorityTaggedServiceUtil.php
 
 use std::cmp::Ordering;
 use std::sync::Arc;
@@ -19,6 +20,9 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
+use super::before_after_sorter::{
+    BeforeAfterSorter, Constraint, Names, prefixed_error, resolve_container_aliases, targets,
+};
 use crate::argument::IteratorArgument;
 pub use crate::attribute::AS_TAGGED_ITEM;
 use crate::attribute::as_tagged_item;
@@ -26,6 +30,7 @@ use crate::class_metadata::{AttributeMetadata, ClassMetadata, ClassRegistry};
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
 use crate::exception::{Error, Result};
+use crate::id_map::IdMap;
 use crate::reference::Reference;
 
 /// The `string|TaggedIteratorArgument $tagName` of the trait.
@@ -97,7 +102,7 @@ fn to_string(value: &Value) -> Option<String> {
 }
 
 /// `$a <=> $b` for priorities (ints, floats or numeric strings).
-fn spaceship(a: &Value, b: &Value) -> Ordering {
+pub(crate) fn spaceship(a: &Value, b: &Value) -> Ordering {
     fn number(v: &Value) -> Option<f64> {
         match v {
             #[expect(
@@ -135,12 +140,112 @@ fn isset(array: &PhpArray, key: &str) -> Option<Value> {
     array.get(&Key::from(key)).filter(|v| !v.is_null()).cloned()
 }
 
-struct Found {
-    priority: Value,
-    position: usize,
-    index: Option<Value>,
-    service_id: String,
-    class: Option<String>,
+/// A tag of a service, as the sort of the tagged services reads it.
+pub(crate) struct Found {
+    pub(crate) priority: Value,
+    pub(crate) position: usize,
+    pub(crate) index: Option<Value>,
+    pub(crate) service_id: String,
+    pub(crate) class: Option<String>,
+    pub(crate) constraint: Constraint,
+    /// Whether the service declared `priority`: one that did not is
+    /// placed by its constraints.
+    pub(crate) declared: bool,
+}
+
+/// A priority as the `int` that the constraints compare.
+fn int_priority(value: &Value) -> i64 {
+    match value {
+        Value::Int(i) => *i,
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "PHP casts the float to an int"
+        )]
+        Value::Float(f) => *f as i64,
+        Value::Bool(b) => i64::from(*b),
+        Value::String(s) => s.to_string_lossy().trim().parse().unwrap_or(0),
+        _ => 0,
+    }
+}
+
+/// `PriorityTaggedServiceUtil::applyConstraints($services, $classById,
+/// $tagName, $container)`: moves the services, already sorted by
+/// priority, where their "before" and "after" constraints need them.
+pub(crate) fn apply_constraints(
+    services: Vec<Found>,
+    class_by_id: &IdMap<Option<String>>,
+    tag_name: &str,
+    container: &ContainerBuilder,
+) -> Result<Vec<Found>> {
+    let mut entries: IdMap<Found> = IdMap::new();
+    let mut priorities: IdMap<Option<i64>> = IdMap::new();
+    let mut aliases: IdMap<Vec<String>> = IdMap::new();
+    let mut keys_by_id: IdMap<Vec<String>> = IdMap::new();
+    let mut constraints: IdMap<Constraint> = IdMap::new();
+
+    // each tag gets its own key so that the other tags of a service keep the place the priority sort gave them
+    for service in services {
+        let id = service.service_id.clone();
+        let mut key = id.clone();
+        let mut n = 0;
+        while entries.contains_key(&key) {
+            key = format!("{id}#{n}");
+            n += 1;
+        }
+
+        priorities.insert(
+            key.as_str(),
+            service.declared.then(|| int_priority(&service.priority)),
+        );
+        keys_by_id
+            .get_or_insert_with(&id, Vec::new)
+            .push(key.clone());
+        if !service.constraint.is_empty() {
+            constraints.insert(key.as_str(), service.constraint.clone());
+        }
+        if let Some(Some(class)) = class_by_id.get(&id) {
+            aliases
+                .get_or_insert_with(class, Vec::new)
+                .push(key.clone());
+        }
+        entries.insert(key, service);
+    }
+
+    // a container alias designates the tags of the service it points to
+    let mut pointed = IdMap::new();
+    resolve_container_aliases(
+        container,
+        &constraints,
+        &keys_by_id,
+        Names::default(),
+        |key| {
+            entries
+                .get(key)
+                .map_or_default(|service| service.service_id.clone())
+        },
+        &mut pointed,
+    )?;
+    // a service id always designates its own tags, whatever class it happens to share a name with
+    pointed.union(&keys_by_id);
+    pointed.union(&aliases);
+
+    let sorted = BeforeAfterSorter::sort_with_priorities(
+        &priorities,
+        &constraints,
+        &pointed,
+        Names::default(),
+    )
+    .map_err(|e| {
+        prefixed_error(
+            &format!("Cannot order the services tagged \"{tag_name}\": "),
+            e,
+        )
+    })?;
+
+    Ok(sorted
+        .into_iter()
+        .filter_map(|(key, _)| entries.remove(&key))
+        .collect())
 }
 
 /// `findAndSortTaggedServices($tagName, $container, $exclude)`: the
@@ -173,6 +278,8 @@ pub fn find_and_sort_tagged_services(
 
     let registry = container.class_registry();
     let mut services: Vec<Found> = Vec::new();
+    let mut constrained = false;
+    let mut class_by_id: IdMap<Option<String>> = IdMap::new();
     let tagged = container.find_tagged_service_ids(&tag_name, true)?;
     for (service_id, attributes) in tagged.iter() {
         if exclude.iter().any(|e| e == service_id) {
@@ -183,6 +290,9 @@ pub fn find_and_sort_tagged_services(
         let mut default_attribute_priority: Option<Value> = None;
         let mut default_index: Option<Value> = None;
         let mut default_attribute_index: Option<Value> = None;
+        let mut attribute_before: Option<Value> = None;
+        let mut attribute_after: Option<Value> = None;
+        let mut first_attribute = true;
         let mut indexes: Vec<Key> = Vec::new();
 
         let definition = container.get_definition(service_id)?;
@@ -197,6 +307,7 @@ pub fn find_and_sort_tagged_services(
         } else {
             None
         };
+        class_by_id.insert(service_id, class.clone());
         let reflector = match &class {
             Some(class) => container.get_reflection_class(Some(class), true)?,
             None => None,
@@ -208,20 +319,25 @@ pub fn find_and_sort_tagged_services(
             && let Some(r) = &reflector
         {
             for attribute in class_attributes(r, AS_TAGGED_ITEM) {
-                let as_tagged_item::Arguments { index, priority } =
-                    as_tagged_item::Arguments::from_attribute(attribute);
+                let as_tagged_item::Arguments {
+                    index,
+                    priority,
+                    before,
+                    after,
+                } = as_tagged_item::Arguments::from_attribute(attribute);
                 let mut entry = PhpArray::new();
                 entry.insert("priority", priority.clone());
+                entry.insert("before", before.clone());
+                entry.insert("after", after.clone());
                 entry.insert(index_attribute.as_deref().unwrap_or(""), index.clone());
                 php_attributes.push(Value::Array(entry));
-                if default_attribute_priority.is_none() {
-                    default_attribute_priority = Some(if priority.is_null() {
-                        Value::Int(0)
-                    } else {
-                        priority
-                    });
+                if first_attribute {
+                    first_attribute = false;
+                    default_attribute_priority = Some(priority).filter(|p| !p.is_null());
                     default_attribute_index = Some(index).filter(|i| !i.is_null());
                 }
+                attribute_before = attribute_before.or(Some(before).filter(|v| !v.is_null()));
+                attribute_after = attribute_after.or(Some(after).filter(|v| !v.is_null()));
             }
         }
         if php_attributes.len() <= 1 {
@@ -299,10 +415,24 @@ pub fn find_and_sort_tagged_services(
                     )?;
                 }
             }
-            let priority = match priority {
-                Some(p) => p,
-                None => default_priority.get_or_insert(Value::Int(0)).clone(),
+            // a service that declared no priority is placed by its "before"/"after" constraints
+            let priority = priority.or_else(|| default_priority.clone());
+            let declared = priority.is_some();
+            let priority = priority.unwrap_or(Value::Int(0));
+
+            let constraint = Constraint {
+                before: targets(
+                    attribute
+                        .get(&Key::from("before"))
+                        .or(attribute_before.as_ref()),
+                ),
+                after: targets(
+                    attribute
+                        .get(&Key::from("after"))
+                        .or(attribute_after.as_ref()),
+                ),
             };
+            constrained |= !constraint.is_empty();
 
             if index_attribute.is_none()
                 && !default_index_method
@@ -316,6 +446,8 @@ pub fn find_and_sort_tagged_services(
                     index: None,
                     service_id: service_id.to_string(),
                     class: None,
+                    constraint,
+                    declared,
                 });
                 break 'attributes;
             }
@@ -393,6 +525,8 @@ pub fn find_and_sort_tagged_services(
                 index: Some(index),
                 service_id: service_id.to_string(),
                 class: class.clone(),
+                constraint,
+                declared,
             });
             i += 1;
         }
@@ -401,6 +535,10 @@ pub fn find_and_sort_tagged_services(
     services.sort_by(|a, b| {
         spaceship(&b.priority, &a.priority).then_with(|| a.position.cmp(&b.position))
     });
+
+    if constrained {
+        services = apply_constraints(services, &class_by_id, &tag_name, container)?;
+    }
 
     let mut refs = PhpArray::new();
     for found in services {

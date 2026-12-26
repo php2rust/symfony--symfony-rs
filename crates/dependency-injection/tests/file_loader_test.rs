@@ -1,5 +1,5 @@
 //! Tests/Loader/FileLoaderTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's; a data provider's rows
+//! 7e8d8611. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. `TestFileLoader` is a Rust loader embedding
 //! `FileLoader`. Fixture classes are class metadata
 //! (`loader_support::registry()`, plus `PrototypeTaggedPriority` and

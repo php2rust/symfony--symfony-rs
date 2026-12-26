@@ -6,7 +6,10 @@
 //!   them in place, which is the order `getListenerPriority()` scans;
 //! - `$this->sorted`: per-event results whose key order (first sorted,
 //!   kept on re-sorting) is the event order of `getListeners()`;
-//! - `$this->optimized`: per-event dispatch lists of the base class.
+//! - `$this->optimized`: per-event dispatch lists of the base class;
+//! - `$this->removedListeners`: the `[$object, 'method']` listeners removed
+//!   while the event had lazy listeners. Comparing would create those
+//!   services, so the removal waits until they are created.
 //!
 //! A stored listener is shared with the lists built from it, like PHP's
 //! by-reference loops, so resolving a lazy listener anywhere updates it
@@ -21,16 +24,17 @@
 
 use std::cmp::Reverse;
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface as ContractsEventDispatcherInterface, EventObject, Throwable,
 };
 
 use crate::interface::{
-    BadMethodCallException, EventDispatcherInterface, EventSubscriber, Subscription,
+    EventDispatcherInterface, EventSubscriber, LogicException, SubscribedMethod, Subscription,
 };
-use crate::listener::{Listener, Object};
+use crate::listener::{Callable, Listener, Object, same};
+use crate::listener_introspection_interface::ListenerIntrospectionInterface;
 
 /// A stored listener, shared by reference with every list built from it.
 pub(crate) type Slot = Arc<Mutex<Listener>>;
@@ -51,6 +55,29 @@ struct State {
     sorted: HashMap<String, (u64, Vec<Listener>)>,
     next_sorted: u64,
     optimized: HashMap<String, Arc<[Slot]>>,
+    removed: HashMap<String, RemovedListeners>,
+}
+
+/// `\WeakMap<object, array<string, bool>>`: removed objects and methods.
+#[derive(Default)]
+struct RemovedListeners(Vec<(Weak<dyn Callable>, &'static str)>);
+
+impl RemovedListeners {
+    fn add(&mut self, object: &Object, method: &'static str) {
+        self.0.retain(|(removed, _)| removed.strong_count() > 0);
+        if !self.contains(object, method) {
+            self.0.push((Arc::downgrade(object), method));
+        }
+    }
+
+    fn contains(&self, object: &Object, method: &str) -> bool {
+        self.0.iter().any(|(removed, m)| {
+            *m == method
+                && removed
+                    .upgrade()
+                    .is_some_and(|removed| same(&removed, object))
+        })
+    }
 }
 
 impl State {
@@ -82,6 +109,24 @@ impl State {
             .iter()
             .flat_map(|(_, slots)| slots.iter().cloned())
             .collect()
+    }
+
+    /// Unsets the listeners `remove` chooses, and the priorities left
+    /// empty; tells whether there was one.
+    fn remove_slots(&mut self, name: &str, mut remove: impl FnMut(&Slot) -> bool) -> bool {
+        let Some(event) = self.event_mut(name) else {
+            return false;
+        };
+        let mut removed = false;
+        for (_, slots) in &mut event.buckets {
+            slots.retain(|slot| {
+                let remove = remove(slot);
+                removed |= remove;
+                !remove
+            });
+        }
+        event.buckets.retain(|(_, slots)| !slots.is_empty());
+        removed
     }
 
     /// `unset($this->sorted[$eventName], $this->optimized[$eventName])`.
@@ -188,16 +233,30 @@ impl EventDispatcher {
             .collect()
     }
 
-    /// `sortListeners()`: resolve lazy listeners in priority order, and
-    /// start again if that added or removed listeners of this event.
+    /// `sortListeners()`: resolve lazy listeners in priority order, drop
+    /// those whose removal waited for that, and start again if creating
+    /// them added or removed listeners of this event.
     fn sort_listeners(&self, name: &str) -> Vec<Listener> {
+        let removed = self.lock().removed.remove(name).unwrap_or_default();
         loop {
             let (slots, generation) = {
                 let mut state = self.lock();
                 let slots = state.krsort(name);
                 (slots, state.event(name).map(|event| event.generation))
             };
-            let sorted: Vec<Listener> = slots.iter().map(resolve).collect();
+            let mut sorted = Vec::with_capacity(slots.len());
+            for slot in &slots {
+                let lazy = matches!(*lock(slot), Listener::Lazy(..));
+                let listener = resolve(slot);
+                if lazy
+                    && let Listener::Method(object, method) = &listener
+                    && removed.contains(object, method)
+                {
+                    self.lock().remove_slots(name, |s| Arc::ptr_eq(s, slot));
+                    continue;
+                }
+                sorted.push(listener);
+            }
             let mut state = self.lock();
             if state.event(name).map(|event| event.generation) != generation {
                 continue;
@@ -214,50 +273,30 @@ impl EventDispatcher {
         }
     }
 
+    /// Applies the removals that wait for the event's lazy listeners, if
+    /// there are some.
+    fn apply_removals(&self, name: &str) {
+        if self.lock().removed.contains_key(name) {
+            self.sort_listeners(name);
+        }
+    }
+
     /// `optimizeListeners()`: the dispatch list, lazy entries unresolved.
     fn optimized(&self, name: &str) -> Arc<[Slot]> {
+        {
+            let state = self.lock();
+            if let Some(slots) = state.optimized.get(name) {
+                return slots.clone();
+            }
+            if state.is_empty(name) {
+                return Arc::new([]);
+            }
+        }
+        self.apply_removals(name);
         let mut state = self.lock();
-        if let Some(slots) = state.optimized.get(name) {
-            return slots.clone();
-        }
-        if state.is_empty(name) {
-            return Arc::new([]);
-        }
         let slots: Arc<[Slot]> = state.krsort(name).into();
         state.optimized.insert(name.to_owned(), slots.clone());
         slots
-    }
-
-    /// The scan shared by `getListenerPriority()` and `removeListener()`:
-    /// each stored listener is resolved, unless it is the one looked for,
-    /// until it matches. Yields the matching listeners and their priority.
-    fn find(&self, name: &str, listener: &Listener, first_only: bool) -> Vec<(i64, Slot)> {
-        let buckets: Vec<(i64, Vec<Slot>)> = {
-            let state = self.lock();
-            match state.event(name) {
-                Some(event) if !event.buckets.is_empty() => event.buckets.clone(),
-                _ => return Vec::new(),
-            }
-        };
-        let listener = listener.resolve().unwrap_or_else(|| listener.clone());
-        let mut found = Vec::new();
-        for (priority, slots) in buckets {
-            for slot in slots {
-                let current = lock(&slot).clone();
-                let value = if current.identical(&listener) {
-                    current
-                } else {
-                    resolve(&slot)
-                };
-                if value.matches(&listener) {
-                    found.push((priority, slot));
-                    if first_only {
-                        return found;
-                    }
-                }
-            }
-        }
-        found
     }
 
     /// `addListener()` with a slot another table shares: a compiled
@@ -285,31 +324,64 @@ impl EventDispatcher {
         state.invalidate(event_name);
     }
 
-    /// `optimizeListeners()`'s effect on the table, for a compiled
-    /// dispatcher's thaw: the event's priority buckets `krsort()`ed in place,
-    /// as a first dispatch leaves them.
-    pub(crate) fn optimize(&self, name: &str) {
-        self.optimized(name);
-    }
-
+    /// The listeners `addSubscriber()` adds. A listener without a priority
+    /// gives the error of `getDefaultPriority()` when it declares `before`
+    /// or `after`, which the dispatcher would otherwise ignore.
     pub(crate) fn subscriptions(
         subscriber: &Arc<dyn EventSubscriber>,
-    ) -> impl Iterator<Item = (&'static str, Listener, i64)> {
+    ) -> impl Iterator<Item = (&'static str, Listener, Result<i64, LogicException>)> {
         let object: Object = subscriber.clone();
         subscriber
             .subscribed_events()
             .into_iter()
             .flat_map(move |(name, subscription)| {
+                let prioritized = |(method, priority)| SubscribedMethod {
+                    method,
+                    priority: Some(priority),
+                    ..SubscribedMethod::default()
+                };
                 let methods = match subscription {
-                    Subscription::Method(method) => vec![(method, 0)],
-                    Subscription::Prioritized(method, priority) => vec![(method, priority)],
-                    Subscription::Methods(methods) => methods,
+                    Subscription::Method(method) => vec![prioritized((method, 0))],
+                    Subscription::Prioritized(method, priority) => {
+                        vec![prioritized((method, priority))]
+                    }
+                    Subscription::Methods(methods) => {
+                        methods.into_iter().map(prioritized).collect()
+                    }
+                    Subscription::Keyed(method) => vec![method],
+                    Subscription::KeyedMethods(methods) => methods,
                 };
                 let object = object.clone();
-                methods.into_iter().map(move |(method, priority)| {
-                    (name, Listener::Method(object.clone(), method), priority)
+                methods.into_iter().map(move |subscribed| {
+                    let priority = priority(&object, name, &subscribed);
+                    (
+                        name,
+                        Listener::Method(object.clone(), subscribed.method),
+                        priority,
+                    )
                 })
             })
+    }
+}
+
+/// `$params['priority'] ?? self::getDefaultPriority($subscriber,
+/// $eventName, $params)`.
+fn priority(
+    subscriber: &Object,
+    event_name: &str,
+    params: &SubscribedMethod,
+) -> Result<i64, LogicException> {
+    match params.priority {
+        Some(priority) => Ok(priority),
+        None if params.before.is_empty() && params.after.is_empty() => Ok(0),
+        None => Err(LogicException {
+            class: "LogicException",
+            message: format!(
+                "The \"before\"/\"after\" keys of \"{}::getSubscribedEvents()\" for event \"{event_name}\" need a \"priority\" when the subscriber is added with \"addSubscriber()\": they only apply to subscribers registered as services.",
+                subscriber.class()
+            )
+            .into(),
+        }),
     }
 }
 
@@ -344,51 +416,65 @@ impl EventDispatcherInterface for EventDispatcher {
         event_name: &str,
         listener: Listener,
         priority: i64,
-    ) -> Result<(), BadMethodCallException> {
+    ) -> Result<(), LogicException> {
         self.add_slot(event_name, Arc::new(Mutex::new(listener)), priority);
         Ok(())
     }
 
-    fn add_subscriber(
-        &self,
-        subscriber: Arc<dyn EventSubscriber>,
-    ) -> Result<(), BadMethodCallException> {
+    fn add_subscriber(&self, subscriber: Arc<dyn EventSubscriber>) -> Result<(), LogicException> {
         for (name, listener, priority) in Self::subscriptions(&subscriber) {
-            self.add_listener(name, listener, priority)?;
+            self.add_listener(name, listener, priority?)?;
         }
         Ok(())
     }
 
-    fn remove_listener(
-        &self,
-        event_name: &str,
-        listener: &Listener,
-    ) -> Result<(), BadMethodCallException> {
-        let found = self.find(event_name, listener, false);
-        if found.is_empty() {
+    fn remove_listener(&self, event_name: &str, listener: &Listener) -> Result<(), LogicException> {
+        if self.lock().is_empty(event_name) {
             return Ok(());
         }
+        let listener = listener.resolve().unwrap_or_else(|| listener.clone());
         let mut state = self.lock();
-        if let Some(event) = state.event_mut(event_name) {
-            for (_, slots) in &mut event.buckets {
-                slots.retain(|slot| !found.iter().any(|(_, f)| Arc::ptr_eq(f, slot)));
+        let mut lazy = false;
+        let found = state.remove_slots(event_name, |slot| {
+            let current = lock(slot);
+            if matches!(*current, Listener::Lazy(..)) {
+                // Comparing would create the listener, defer instead
+                lazy = true;
+                return false;
             }
-            event.buckets.retain(|(_, slots)| !slots.is_empty());
+            current.matches(&listener)
+        });
+        if found {
+            state.invalidate(event_name);
         }
-        state.invalidate(event_name);
+        if lazy && let Listener::Method(object, method) = &listener {
+            // The listener might be one of the services that are not created
+            // yet: remove it at the moment they are created anyway.
+            state
+                .removed
+                .entry(event_name.to_owned())
+                .or_default()
+                .add(object, method);
+        }
         Ok(())
     }
 
     fn remove_subscriber(
         &self,
         subscriber: &Arc<dyn EventSubscriber>,
-    ) -> Result<(), BadMethodCallException> {
+    ) -> Result<(), LogicException> {
         for (name, listener, _) in Self::subscriptions(subscriber) {
             self.remove_listener(name, &listener)?;
         }
         Ok(())
     }
 
+    fn as_event_dispatcher(&self) -> Option<&EventDispatcher> {
+        Some(self)
+    }
+}
+
+impl ListenerIntrospectionInterface for EventDispatcher {
     fn get_listeners(&self, event_name: &str) -> Vec<Listener> {
         {
             let state = self.lock();
@@ -431,24 +517,43 @@ impl EventDispatcherInterface for EventDispatcher {
     }
 
     fn get_listener_priority(&self, event_name: &str, listener: &Listener) -> Option<i64> {
-        self.find(event_name, listener, true)
-            .first()
-            .map(|(priority, _)| *priority)
-    }
-
-    fn as_event_dispatcher(&self) -> Option<&EventDispatcher> {
-        Some(self)
+        if self.lock().is_empty(event_name) {
+            return None;
+        }
+        self.apply_removals(event_name);
+        let listener = listener.resolve().unwrap_or_else(|| listener.clone());
+        let is_array = matches!(listener, Listener::Method(..));
+        let buckets = self.lock().event(event_name)?.buckets.clone();
+        for (priority, slots) in buckets {
+            for slot in slots {
+                // Lazy listeners are arrays, they can never match a
+                // non-array listener
+                let value = if is_array {
+                    resolve(&slot)
+                } else {
+                    lock(&slot).clone()
+                };
+                if value.matches(&listener) {
+                    return Some(priority);
+                }
+            }
+        }
+        None
     }
 
     fn has_listeners(&self, event_name: Option<&str>) -> bool {
-        let state = self.lock();
-        match event_name {
-            Some(name) => !state.is_empty(name),
-            None => state
-                .listeners
-                .iter()
-                .any(|event| !event.buckets.is_empty()),
+        if let Some(name) = event_name {
+            if self.lock().is_empty(name) {
+                return false;
+            }
+            self.apply_removals(name);
+            return !self.lock().is_empty(name);
         }
+        let names: Vec<String> = {
+            let state = self.lock();
+            state.listeners.iter().map(|e| e.name.clone()).collect()
+        };
+        names.iter().any(|name| self.has_listeners(Some(name)))
     }
 }
 

@@ -251,6 +251,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ENV_VAR_PROCESSOR_INTERFACE,
         ENV_VAR_LOADER_INTERFACE,
         RESET_INTERFACE,
+        // the id of a service that ServicesBundle defines without a class
+        symfony_config::loader::loader_object::LOADER_INTERFACE,
     ] {
         if registry.class(interface).is_none() {
             registry.add_class(ClassMetadata::interface(interface));
@@ -263,11 +265,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 /// `registry`, with the constructors [`register_classes`] gives when it
 /// has none for `EnvVarProcessor`: a booted kernel's container creates
 /// its env var processors (PHP's autoloader always finds this package's
-/// classes).
+/// classes and symfony/config).
 pub fn with_run_time_classes(registry: Arc<ClassRegistry>) -> Arc<ClassRegistry> {
     if registry
         .class(ENV_VAR_PROCESSOR)
         .is_some_and(|c| c.constructor.is_some())
+        && registry
+            .class(symfony_config::loader::loader_object::LOADER_INTERFACE)
+            .is_some()
     {
         return registry;
     }

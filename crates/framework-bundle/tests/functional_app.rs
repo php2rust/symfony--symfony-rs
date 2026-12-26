@@ -449,6 +449,7 @@ fn copy_dir(from: &Path, to: &Path) {
             installed_earlier(&target);
         }
     }
+    directory_installed_earlier(to);
 }
 
 /// Dates a file one minute back, as an installed file is older than the
@@ -463,6 +464,27 @@ fn installed_earlier(file: &Path) {
         .expect("modification time");
 }
 
+/// [`installed_earlier`] for a directory: a watched directory is dated
+/// too. Windows opens no directory this way; its caches are then built a
+/// little later than the directory, which is all the date is for.
+fn directory_installed_earlier(dir: &Path) {
+    let earlier = std::time::SystemTime::now() - std::time::Duration::from_secs(60);
+    if let Ok(dir) = std::fs::File::open(dir) {
+        let _ = dir.set_modified(earlier);
+    }
+}
+
+/// Installs the packages' files a kernel reads. One test installs at a
+/// time, and each file is written one time only: a kernel of another test
+/// must not see, or watch, a directory that is only half there.
+fn install_files(root: &str, data: &Json) {
+    static INSTALLING: Mutex<()> = Mutex::new(());
+    let _installing = INSTALLING.lock().unwrap_or_else(PoisonError::into_inner);
+    validator_files(root, data);
+    resource_dirs(root);
+    test_bundle_files(root);
+}
+
 /// `ROOT/project`, the kernel's project directory, if upstream is fetched.
 pub fn project_dir() -> Option<String> {
     ROOT.as_ref().map(|root| format!("{root}/project"))
@@ -470,14 +492,12 @@ pub fn project_dir() -> Option<String> {
 
 /// The files of symfony/validator's constraint validators, empty:
 /// `validator.php` loads `{validators_dir}/*Validator.php` as services,
-/// which globs the directory. Each file is written one time only: the
-/// containers of the tests that run at the same time watch it.
+/// which globs the directory.
 fn validator_files(root: &str, data: &Json) {
-    static WRITING: Mutex<()> = Mutex::new(());
     const DIR: &str = "ROOT/vendor/symfony/validator/Constraints/";
 
-    let _writing = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
-    std::fs::create_dir_all(DIR.replace("ROOT", root)).expect("validator dir");
+    let dir = DIR.replace("ROOT", root);
+    std::fs::create_dir_all(&dir).expect("validator dir");
     let classes = data["classes"].as_array().expect("classes");
     for file in classes.iter().filter_map(|c| c["file"].as_str()) {
         if file.starts_with(DIR) && !file[DIR.len()..].contains('/') {
@@ -489,6 +509,7 @@ fn validator_files(root: &str, data: &Json) {
             installed_earlier(Path::new(&file));
         }
     }
+    directory_installed_earlier(Path::new(&dir));
 }
 
 /// The PHP files of `TestBundle` (upstream's, as installed), which
@@ -624,9 +645,7 @@ fn public_service(arguments: &PhpArray) -> Value {
 /// classes and of the test bundle's services.
 fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
-    validator_files(root, data);
-    resource_dirs(root);
-    test_bundle_files(root);
+    install_files(root, data);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     let mut twig_bundle = ClassRegistry::new();
@@ -740,7 +759,7 @@ impl ExtensionInterface for AppKernelExtension {
         APP_KERNEL
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 
@@ -754,7 +773,7 @@ impl ExtensionInterface for AppKernelExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(AppKernelConfiguration))
@@ -787,7 +806,7 @@ impl ExtensionInterface for TestDumpExtension {
         "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Extension\\TestDumpExtension"
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 
@@ -801,7 +820,7 @@ impl ExtensionInterface for TestDumpExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(TestDumpConfiguration))

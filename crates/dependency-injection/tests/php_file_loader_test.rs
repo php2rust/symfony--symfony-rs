@@ -1,5 +1,5 @@
 //! Tests/Loader/PhpFileLoaderTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's; a data provider's rows
+//! v8.2.2. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. Each PHP file of `Fixtures/config` the tests load is
 //! ported below as a Rust function ([`fixture_files`]), registered on
 //! the loader under the file's path; the fixture classes are class
@@ -22,15 +22,15 @@ use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::argument::ServiceLocatorArgument;
+use symfony_dependency_injection::argument::{LazyProxyArgument, ServiceLocatorArgument};
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::dumper::{DumperInterface, YamlDumper};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::loader::configurator::{
-    App, ContainerConfigurator, closure, env, expr, inline_service, service, service_locator,
-    tagged_iterator, tagged_locator,
+    App, ContainerConfigurator, closure, env, expr, inline_service, lazy_proxy, service,
+    service_locator, tagged_iterator, tagged_locator,
 };
 use symfony_dependency_injection::loader::{
     ConfigCallable, IgnoreErrors, PhpFile, PhpFileLoader, Returned, SharedContainer, shared,
@@ -58,8 +58,8 @@ impl ExtensionInterface for AcmeExtension {
         "AcmeExtension"
     }
 
-    fn load(&self, configs: &[PhpArray], configuration: &mut ContainerBuilder) -> Result<()> {
-        let list = PhpArray::list(configs.iter().cloned().map(Value::Array));
+    fn load(&self, configs: &[Value], configuration: &mut ContainerBuilder) -> Result<()> {
+        let list = PhpArray::list(configs.iter().cloned());
         configuration.set_parameter("acme.configs", Value::Array(list))?;
         Ok(())
     }
@@ -95,8 +95,18 @@ fn classes() -> Arc<ClassRegistry> {
     r.add_class(ClassMetadata::class(&f("StdClassDecorator")).with_method(
         MethodMetadata::public("__construct").with_parameters(vec![param("foo", Some("stdClass"))]),
     ));
-    r.add_class(ClassMetadata::class(&f("Bar")));
-    r.add_class(ClassMetadata::class(&f("BarFactory")));
+    r.add_class(ClassMetadata::interface(&f("BarInterface")));
+    r.add_class(ClassMetadata::class(&f("Bar")).with_interfaces(&[&f("BarInterface")]));
+    r.add_class(
+        ClassMetadata::class(&f("BarFactory"))
+            .with_method(
+                MethodMetadata::public("__construct")
+                    .with_parameters(vec![param("bars", Some("iterable"))]),
+            )
+            .with_method(
+                MethodMetadata::public("getDefaultBar").with_return_type(&f("BarInterface")),
+            ),
+    );
     r.add_class(ClassMetadata::class("App\\BarService"));
     r.add_class(
         ClassMetadata::class(&f("FooClassWithEnumAttribute")).with_method(
@@ -452,6 +462,79 @@ fn fixture_files() -> Vec<(&'static str, PhpFile)> {
                     Some("foo"),
                     Some(&format!("{STATIC_CONSTRUCTOR}PrototypeStaticConstructor")),
                 )?;
+                Ok(())
+            }),
+        ),
+        (
+            "scalar_extension_config",
+            configure(|c| c.extension("acme", "from the DSL", false)),
+        ),
+        (
+            "scalar_extension_config_returned",
+            PhpFile::array(|| php_array!["acme" => "from a returned array"]),
+        ),
+        (
+            "instanceof_factory",
+            PhpFile::array(|| {
+                php_array![
+                    "services" => php_array![
+                        "_defaults" => php_array!["public" => true],
+                        "_instanceof" => php_array![
+                            f("BarInterface") => php_array![
+                                "factory" => php_array![service(&f("BarFactory")), "getDefaultBar"],
+                                "tags" => php_array!["bar"],
+                            ],
+                        ],
+                        f("Bar") => Value::Null,
+                        f("BarFactory") => php_array![
+                            "arguments" => php_array![
+                                tagged_iterator("bar", None, PhpArray::new(), true)
+                            ],
+                        ],
+                    ],
+                ]
+            }),
+        ),
+        (
+            "services_with_lazy_proxy_argument",
+            configure(|c| {
+                let services = c.services()?;
+
+                services.set(Some("foo_service"), Some("stdClass"))?;
+
+                services
+                    .set(Some("bar_service"), Some("ArrayObject"))?
+                    .args(php_array![
+                        lazy_proxy("foo_service", PhpArray::new()),
+                        lazy_proxy("foo_service", "SomeInterface"),
+                        lazy_proxy(
+                            "foo_service",
+                            php_array!["SomeInterface", "AnotherInterface"]
+                        ),
+                    ])?;
+                Ok(())
+            }),
+        ),
+        (
+            "services_with_lazy_proxy_invalid_behavior",
+            configure(|c| {
+                let services = c.services()?;
+
+                services.set(Some("foo_service"), Some("stdClass"))?;
+
+                services
+                    .set(Some("bar_service"), Some("ArrayObject"))?
+                    .args(php_array![
+                        lazy_proxy("foo_service", PhpArray::new()).ignore_on_invalid(),
+                        lazy_proxy("foo_service", PhpArray::new()).null_on_invalid(),
+                        lazy_proxy("foo_service", PhpArray::new()).ignore_on_uninitialized(),
+                        lazy_proxy("foo_service", "SomeInterface").ignore_on_invalid(),
+                        lazy_proxy(
+                            "foo_service",
+                            php_array!["SomeInterface", "AnotherInterface"]
+                        )
+                        .null_on_invalid(),
+                    ])?;
                 Ok(())
             }),
         ),
@@ -921,9 +1004,9 @@ fn testPrependExtensionConfigWithLoadMethod() {
     load(&loader, "config_builder.php").unwrap();
 
     let expected = vec![
-        php_array!["color" => "red"],
-        php_array!["color" => "blue"],
-        php_array!["foo" => "bar"],
+        Value::from(php_array!["color" => "red"]),
+        Value::from(php_array!["color" => "blue"]),
+        Value::from(php_array!["foo" => "bar"]),
     ];
     assert_eq!(
         expected,
@@ -960,12 +1043,37 @@ fn testPrependExtensionConfigWithImportMethod() {
         .unwrap();
 
     let expected = vec![
-        php_array!["color" => "red"],
-        php_array!["color" => "blue"],
-        php_array!["foo" => "bar"],
+        Value::from(php_array!["color" => "red"]),
+        Value::from(php_array!["color" => "blue"]),
+        Value::from(php_array!["foo" => "bar"]),
     ];
     assert_eq!(
         expected,
+        container.lock().unwrap().get_extension_config("acme")
+    );
+}
+
+#[test]
+fn testExtensionWithScalarConfig() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let container = acme_container();
+    let loader = loader(
+        &container,
+        &[format!("{fixtures}/config")],
+        None,
+        false,
+        &fixtures,
+    );
+    load(&loader, "scalar_extension_config.php").unwrap();
+    load(&loader, "scalar_extension_config_returned.php").unwrap();
+
+    assert_eq!(
+        vec![
+            Value::from("from the DSL"),
+            Value::from("from a returned array"),
+        ],
         container.lock().unwrap().get_extension_config("acme")
     );
 }
@@ -1028,6 +1136,7 @@ fn testConfig() {
         "static_constructor",
         "inline_static_constructor",
         "instanceof_static_constructor",
+        "instanceof_factory",
         "closure",
         "from_callable",
         "env_param",
@@ -1052,6 +1161,77 @@ fn testConfig() {
             std::fs::read_to_string(format!("{fixtures}/config/{file}.expected.yml")).unwrap();
         assert_matches_format(&expected, &dumped, file);
     }
+}
+
+#[test]
+fn testConfigLazyProxyArgument() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let container = container();
+    let loader = loader(&container, &[], None, false, &fixtures);
+    load(
+        &loader,
+        &format!("{fixtures}/config/services_with_lazy_proxy_argument.php"),
+    )
+    .unwrap();
+
+    let proxy = |interfaces: Value| {
+        LazyProxyArgument::new(Reference::new("foo_service"), &interfaces).unwrap()
+    };
+    assert_equals(
+        php_array![
+            proxy(PhpArray::new().into()),
+            proxy("SomeInterface".into()),
+            proxy(php_array!["SomeInterface", "AnotherInterface"].into()),
+        ],
+        container
+            .lock()
+            .unwrap()
+            .get_definition("bar_service")
+            .unwrap()
+            .arguments(),
+    );
+}
+
+#[test]
+fn testConfigLazyProxyArgumentWithInvalidBehavior() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let container = container();
+    let loader = loader(&container, &[], None, false, &fixtures);
+    load(
+        &loader,
+        &format!("{fixtures}/config/services_with_lazy_proxy_invalid_behavior.php"),
+    )
+    .unwrap();
+
+    let proxy = |behavior: InvalidBehavior, interfaces: Value| {
+        LazyProxyArgument::new(
+            Reference::with_behavior("foo_service", behavior),
+            &interfaces,
+        )
+        .unwrap()
+    };
+    assert_equals(
+        php_array![
+            proxy(InvalidBehavior::Ignore, PhpArray::new().into()),
+            proxy(InvalidBehavior::Null, PhpArray::new().into()),
+            proxy(InvalidBehavior::IgnoreUninitialized, PhpArray::new().into()),
+            proxy(InvalidBehavior::Ignore, "SomeInterface".into()),
+            proxy(
+                InvalidBehavior::Null,
+                php_array!["SomeInterface", "AnotherInterface"].into()
+            ),
+        ],
+        container
+            .lock()
+            .unwrap()
+            .get_definition("bar_service")
+            .unwrap()
+            .arguments(),
+    );
 }
 
 #[test]
@@ -1350,7 +1530,9 @@ fn testArrayEnvConfigurator() {
 
     let configs = container.lock().unwrap().get_extension_config("acme");
     assert!(matches!(
-        configs[0].get(&php_value::Key::from("color")),
+        configs[0]
+            .as_array()
+            .and_then(|config| config.get(&php_value::Key::from("color"))),
         Some(Value::String(_))
     ));
 }

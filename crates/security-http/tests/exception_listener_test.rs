@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{Handle, PhpString, Value};
 use rstest::rstest;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_event_dispatcher::{EventDispatcher, ListenerIntrospectionInterface};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;

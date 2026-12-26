@@ -110,7 +110,7 @@ impl ExtensionInterface for FormLoginExtension {
     }
 
     /// `load()`: `localized_form_failure_handler`, on the router.
-    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> DiResult<()> {
+    fn load(&self, _configs: &[Value], container: &mut ContainerBuilder) -> DiResult<()> {
         container.set_definition(
             "localized_form_failure_handler",
             Definition::new(
@@ -153,7 +153,7 @@ impl ExtensionInterface for RequestTrackerExtension {
 
     /// `load()`: `request_tracker_subscriber`, public, an event
     /// subscriber.
-    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> DiResult<()> {
+    fn load(&self, _configs: &[Value], container: &mut ContainerBuilder) -> DiResult<()> {
         container
             .register(
                 "request_tracker_subscriber",

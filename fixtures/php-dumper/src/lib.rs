@@ -101,4 +101,9 @@ compiled!(
     circular_integer_like_ids,
     env_export,
     lazy_argument_provide_generator,
+    tagged_class_map,
+    lazy_proxy_argument,
+    lazy_proxy_argument_with_interface,
+    lazy_proxy_argument_in_service_locator,
+    autowire_callables,
 );

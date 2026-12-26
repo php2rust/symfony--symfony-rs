@@ -15,8 +15,8 @@ use php_value::{PhpArray, Value};
 
 use crate::alias::Alias;
 use crate::argument::{
-    AbstractArgument, BoundArgument, IteratorArgument, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    AbstractArgument, BoundArgument, IteratorArgument, LazyProxyArgument, ServiceClosureArgument,
+    ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use crate::definition::Definition;
 use crate::exception::Result;
@@ -60,6 +60,10 @@ impl DeepCloner {
         clone
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
     fn value(&mut self, value: &Value) -> Result<Value> {
         match value {
             Value::Array(array) => return Ok(Value::Array(self.array(array)?)),
@@ -127,6 +131,23 @@ impl DeepCloner {
                 }
                 None => ServiceLocatorArgument::new(PhpArray::new()),
             };
+            self.remember(value, clone.to_value());
+            clone.set_values(self.array(&argument.values())?);
+            return Ok(clone.to_value());
+        }
+        if let Some(argument) = LazyProxyArgument::from_value(value) {
+            let clone =
+                LazyProxyArgument::new(argument.service(), &Value::Array(argument.interfaces()))?;
+            self.remember(value, clone.to_value());
+            clone.set_values(&self.array(&argument.values())?)?;
+            return Ok(clone.to_value());
+        }
+        if let Some(argument) = TaggedClassMapArgument::from_value(value) {
+            let clone = TaggedClassMapArgument::new(
+                &argument.tag(),
+                Some(&argument.index_attribute()),
+                argument.exclude(),
+            );
             self.remember(value, clone.to_value());
             clone.set_values(self.array(&argument.values())?);
             return Ok(clone.to_value());

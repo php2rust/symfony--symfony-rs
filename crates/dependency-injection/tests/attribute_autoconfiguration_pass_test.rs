@@ -1,5 +1,5 @@
 //! Tests/Compiler/AttributeAutoconfigurationPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's.
 //!
 //! A configurator's third parameter, which upstream reflects, is given at
@@ -31,6 +31,10 @@ const AS_TAGGED_ITEM: &str = "Symfony\\Component\\DependencyInjection\\Attribute
 const TEST_SERVICE: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\TestServiceWithAttributes";
 
+fn test_class(short: &str) -> String {
+    format!("Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\{short}")
+}
+
 fn as_tagged_item() -> AttributeMetadata {
     AttributeMetadata {
         class: AS_TAGGED_ITEM.to_string(),
@@ -44,6 +48,26 @@ fn fixtures() -> Arc<ClassRegistry> {
     let mut service = ClassMetadata::class(TEST_SERVICE);
     service.attributes = vec![as_tagged_item()];
     r.add_class(service);
+    r.add_class(ClassMetadata::class(AS_TAGGED_ITEM));
+    r.add_class_alias(AS_TAGGED_ITEM, &test_class("AliasedAsTaggedItem"));
+    r.add_class(ClassMetadata::class(&test_class("TestAttribute")));
+    for (class, attribute) in [
+        (
+            "TestServiceWithAliasedAttribute",
+            test_class("AliasedAsTaggedItem"),
+        ),
+        (
+            "TestServiceWithLowercaseAttribute",
+            test_class("testattribute"),
+        ),
+    ] {
+        let mut service = ClassMetadata::class(&test_class(class));
+        service.attributes = vec![AttributeMetadata {
+            class: attribute,
+            arguments: PhpArray::new(),
+        }];
+        r.add_class(service);
+    }
     Arc::new(r)
 }
 
@@ -263,6 +287,52 @@ fn configurators_see_the_container_classes_as_the_current_registry() {
         *seen.lock().unwrap()
     );
     assert!(current_class_registry().is_none());
+}
+
+/// The configurator of `attribute` runs for `service`, whose attribute has
+/// another spelling of that name.
+fn assert_configurator_runs(attribute: &str, service: &str) {
+    let mut container = container();
+    container.register_attribute_for_autoconfiguration(
+        attribute,
+        Arc::new(
+            |definition: &Definition, _: &AttributeMetadata, _: &Reflector| {
+                definition.add_tag("processed.tag", PhpArray::new());
+                Ok(())
+            },
+        ),
+    );
+    let definition = container.register("foo", Some(service)).unwrap();
+    definition.set_autoconfigured(true);
+
+    AttributeAutoconfigurationPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    let conditional = Definition::child("");
+    conditional.add_tag("processed.tag", PhpArray::new());
+    let mut expected = PhpArray::new();
+    expected.insert(service, conditional.to_value());
+    assert!(phpunit_equals(
+        &Value::Array(expected),
+        &Value::Array(definition.instanceof_conditionals())
+    ));
+}
+
+#[test]
+fn testConfiguratorRunsForAttributeWrittenWithAnAliasedName() {
+    assert_configurator_runs(
+        AS_TAGGED_ITEM,
+        &test_class("TestServiceWithAliasedAttribute"),
+    );
+}
+
+#[test]
+fn testConfiguratorRunsForAttributeWrittenInAnotherLetterCase() {
+    assert_configurator_runs(
+        &test_class("TestAttribute"),
+        &test_class("TestServiceWithLowercaseAttribute"),
+    );
 }
 
 /// The container owns a service object: it is gone (upstream's

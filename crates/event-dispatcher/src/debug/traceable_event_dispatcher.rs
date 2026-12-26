@@ -1,10 +1,10 @@
 //! Port of Symfony\Component\EventDispatcher\Debug\TraceableEventDispatcher.php:
 //! collects data about event listeners while delegating to a dispatcher.
 //!
-//! During a dispatch every listener of the event is swapped in the inner
-//! dispatcher for a `WrappedListener` and swapped back afterwards, as in
-//! PHP. The dispatcher is created in an `Arc` because the wrappers refer
-//! back to it (weakly) and pass it to the listeners they call.
+//! A dispatch calls the listeners of the inner dispatcher itself, each in a
+//! `WrappedListener` made for that dispatch. The dispatcher is created in an
+//! `Arc` because the wrappers refer back to it (weakly) and pass it to the
+//! listeners they call.
 //!
 //! - `RequestStack` stands in for `HttpFoundation`'s `RequestStack`, which is
 //!   not ported yet: it only needs the current request's identity (PHP's
@@ -32,9 +32,10 @@ use symfony_event_dispatcher_contracts::{
 };
 use symfony_stopwatch::Stopwatch;
 
-use super::wrapped_listener::{ListenerInfo, WrappedListener, as_wrapped, wrapped};
-use crate::interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber};
-use crate::listener::Listener;
+use super::wrapped_listener::{ListenerInfo, WrappedListener, as_wrapped};
+use crate::interface::{EventDispatcherInterface, EventSubscriber, LogicException};
+use crate::listener::{Callable, Listener};
+use crate::listener_introspection_interface::ListenerIntrospectionInterface;
 
 /// A request's identity, as PHP's `spl_object_id()` gives it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -100,7 +101,6 @@ struct Called {
 #[derive(Default)]
 struct State {
     call_stack: Option<Vec<(Arc<WrappedListener>, String, RequestKey)>>,
-    wrapped_listeners: HashMap<String, Vec<Arc<WrappedListener>>>,
     orphaned_events: Vec<(RequestKey, Vec<String>)>,
     dispatch_depth: HashMap<String, i64>,
     /// `calledListenerInfos` and `calledOriginalListeners`, kept together.
@@ -144,25 +144,6 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
 
     fn this(&self) -> Weak<dyn EventDispatcherInterface> {
         self.this.clone()
-    }
-
-    /// The wrapper standing in for `listener` during a dispatch, if any.
-    fn wrapper_of(
-        &self,
-        event_name: &str,
-        listener: &Listener,
-        remove: bool,
-    ) -> Option<Arc<WrappedListener>> {
-        let mut state = self.lock();
-        let wrappers = state.wrapped_listeners.get_mut(event_name)?;
-        let index = wrappers
-            .iter()
-            .position(|w| w.get_wrapped_listener().matches(listener))?;
-        Some(if remove {
-            wrappers.remove(index)
-        } else {
-            wrappers[index].clone()
-        })
     }
 
     /// The listeners called so far, one entry per call; for one request,
@@ -268,7 +249,8 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
         }
     }
 
-    fn pre_process(&self, event_name: &str) {
+    /// The listeners to call, wrapped.
+    fn pre_process(&self, event_name: &str) -> Vec<Arc<WrappedListener>> {
         let current = {
             let mut state = self.lock();
             *state
@@ -290,16 +272,14 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
                     .orphaned_events
                     .push((current, vec![event_name.to_owned()])),
             }
-            return;
+            return Vec::new();
         }
 
+        let mut listeners = Vec::new();
         for listener in self.dispatcher.get_listeners(event_name) {
-            let priority = self
-                .get_listener_priority(event_name, &listener)
-                .unwrap_or(0);
             let original = match as_wrapped(&listener) {
                 Some(wrapper) => wrapper.get_wrapped_listener().clone(),
-                None => listener.clone(),
+                None => listener,
             };
             let wrapper = Arc::new(WrappedListener::new(
                 original,
@@ -308,17 +288,7 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
                 Some(self.this()),
                 None,
             ));
-            self.lock()
-                .wrapped_listeners
-                .entry(event_name.to_owned())
-                .or_default()
-                .push(wrapper.clone());
-            // The inner dispatcher is this dispatcher's own; these succeed
-            // unless it refuses changes, and then nothing is traced.
-            let _ = self.dispatcher.remove_listener(event_name, &listener);
-            let _ = self
-                .dispatcher
-                .add_listener(event_name, wrapped(&wrapper), priority);
+            listeners.push(Arc::clone(&wrapper));
             let mut state = self.lock();
             let current = state.current_request_hash;
             state.call_stack.get_or_insert_with(Vec::new).push((
@@ -327,9 +297,25 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
                 current,
             ));
         }
+        listeners
     }
 
-    fn post_process(&self, event_name: &str) {
+    fn call_listeners(
+        &self,
+        listeners: &[Arc<WrappedListener>],
+        event_name: &str,
+        event: &mut dyn EventObject,
+    ) -> Result<(), Throwable> {
+        for listener in listeners {
+            if event.is_propagation_stopped() {
+                break;
+            }
+            listener.call("__invoke", event, event_name, self)?;
+        }
+        Ok(())
+    }
+
+    fn post_process(&self, event_name: &str, listeners: &[Arc<WrappedListener>]) {
         let depth = {
             let mut state = self.lock();
             if state.call_stack.is_none() {
@@ -337,27 +323,11 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
             }
             let depth = state.dispatch_depth.get(event_name).copied().unwrap_or(1) - 1;
             state.dispatch_depth.insert(event_name.to_owned(), depth);
-            state.wrapped_listeners.remove(event_name);
             depth
         };
 
         let mut skipped = false;
-        for listener in self.dispatcher.get_listeners(event_name) {
-            // #12845: a new listener was added during dispatch.
-            let Some(wrapper) = as_wrapped(&listener) else {
-                continue;
-            };
-            // Unwrap listener
-            let priority = self
-                .get_listener_priority(event_name, &listener)
-                .unwrap_or(0);
-            let _ = self.dispatcher.remove_listener(event_name, &listener);
-            let _ = self.dispatcher.add_listener(
-                event_name,
-                wrapper.get_wrapped_listener().clone(),
-                priority,
-            );
-
+        for wrapper in listeners {
             let context = || context([("event", event_name), ("listener", wrapper.get_pretty())]);
 
             if wrapper.was_called() {
@@ -365,11 +335,11 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
                     "Notified event \"{event}\" to listener \"{listener}\".",
                     context(),
                 );
-                self.collect_called_listener(&wrapper, event_name);
+                self.collect_called_listener(wrapper, event_name);
             }
 
             if let Some(stack) = &mut self.lock().call_stack {
-                stack.retain(|(w, _, _)| !Arc::ptr_eq(w, &wrapper));
+                stack.retain(|(w, _, _)| !Arc::ptr_eq(w, wrapper));
             }
 
             if skipped {
@@ -454,15 +424,9 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
     }
 
     #[cfg(test)]
-    pub(crate) fn state_sizes(&self) -> (usize, Vec<(RequestKey, String, usize)>) {
-        let state = self.lock();
-        let wrapped = state
-            .wrapped_listeners
-            .values()
-            .map(Vec::len)
-            .sum::<usize>()
-            + state.wrapped_listeners.len();
-        let called = state
+    /// The number of stored listener infos by request and event.
+    pub(crate) fn state_sizes(&self) -> Vec<(RequestKey, String, usize)> {
+        self.lock()
             .called
             .iter()
             .flat_map(|(hash, events)| {
@@ -470,8 +434,7 @@ impl<D: EventDispatcherInterface + 'static> TraceableEventDispatcher<D> {
                     .iter()
                     .map(move |(name, listeners)| (*hash, name.clone(), listeners.len()))
             })
-            .collect();
-        (wrapped, called)
+            .collect()
     }
 }
 
@@ -538,11 +501,11 @@ impl<D: EventDispatcherInterface + 'static> ContractsEventDispatcherInterface
             );
         }
 
-        self.pre_process(event_name);
+        let listeners = self.pre_process(event_name);
         let result = (|| {
             self.hooks.before_dispatch(event_name, event)?;
             let stopwatch_event = self.stopwatch.start(event_name, Some("section"));
-            let dispatched = self.dispatcher.dispatch(event, Some(event_name));
+            let dispatched = self.call_listeners(&listeners, event_name, event);
             if stopwatch_event.is_started() {
                 // Started, so stop() has a period to close.
                 let _ = stopwatch_event.stop();
@@ -551,7 +514,7 @@ impl<D: EventDispatcherInterface + 'static> ContractsEventDispatcherInterface
             dispatched
         })();
         self.lock().current_request_hash = current;
-        self.post_process(event_name);
+        self.post_process(event_name, &listeners);
         result
     }
 }
@@ -564,37 +527,29 @@ impl<D: EventDispatcherInterface + 'static> EventDispatcherInterface
         event_name: &str,
         listener: Listener,
         priority: i64,
-    ) -> Result<(), BadMethodCallException> {
+    ) -> Result<(), LogicException> {
         self.dispatcher.add_listener(event_name, listener, priority)
     }
 
-    fn add_subscriber(
-        &self,
-        subscriber: Arc<dyn EventSubscriber>,
-    ) -> Result<(), BadMethodCallException> {
+    fn add_subscriber(&self, subscriber: Arc<dyn EventSubscriber>) -> Result<(), LogicException> {
         self.dispatcher.add_subscriber(subscriber)
     }
 
-    fn remove_listener(
-        &self,
-        event_name: &str,
-        listener: &Listener,
-    ) -> Result<(), BadMethodCallException> {
-        match self.wrapper_of(event_name, listener, true) {
-            Some(wrapper) => self
-                .dispatcher
-                .remove_listener(event_name, &wrapped(&wrapper)),
-            None => self.dispatcher.remove_listener(event_name, listener),
-        }
+    fn remove_listener(&self, event_name: &str, listener: &Listener) -> Result<(), LogicException> {
+        self.dispatcher.remove_listener(event_name, listener)
     }
 
     fn remove_subscriber(
         &self,
         subscriber: &Arc<dyn EventSubscriber>,
-    ) -> Result<(), BadMethodCallException> {
+    ) -> Result<(), LogicException> {
         self.dispatcher.remove_subscriber(subscriber)
     }
+}
 
+impl<D: EventDispatcherInterface + 'static> ListenerIntrospectionInterface
+    for TraceableEventDispatcher<D>
+{
     fn get_listeners(&self, event_name: &str) -> Vec<Listener> {
         self.dispatcher.get_listeners(event_name)
     }
@@ -603,14 +558,8 @@ impl<D: EventDispatcherInterface + 'static> EventDispatcherInterface
         self.dispatcher.get_all_listeners()
     }
 
-    /// While dispatching, a listener's priority is its wrapper's.
     fn get_listener_priority(&self, event_name: &str, listener: &Listener) -> Option<i64> {
-        match self.wrapper_of(event_name, listener, false) {
-            Some(wrapper) => self
-                .dispatcher
-                .get_listener_priority(event_name, &wrapped(&wrapper)),
-            None => self.dispatcher.get_listener_priority(event_name, listener),
-        }
+        self.dispatcher.get_listener_priority(event_name, listener)
     }
 
     fn has_listeners(&self, event_name: Option<&str>) -> bool {
@@ -618,8 +567,8 @@ impl<D: EventDispatcherInterface + 'static> EventDispatcherInterface
     }
 }
 
-/// The TraceableEventDispatcherTest.php methods that read private
-/// properties by reflection (`wrappedListeners`, `calledListenerInfos`).
+/// The TraceableEventDispatcherTest.php methods that read the private
+/// `calledListenerInfos` property by reflection.
 #[cfg(test)]
 #[allow(non_snake_case)]
 mod tests {
@@ -638,34 +587,6 @@ mod tests {
         Listener::closure(|_, _, _| Ok(()))
     }
 
-    fn resetting(t: &Arc<TraceableEventDispatcher<EventDispatcher>>) -> Listener {
-        let t = Arc::downgrade(t);
-        Listener::closure(move |_, _, _| {
-            if let Some(t) = t.upgrade() {
-                t.reset();
-            }
-            Ok(())
-        })
-    }
-
-    #[test]
-    fn testResetClearsWrappedListenersOnMidDispatchReset() -> TestResult {
-        let tdispatcher = new();
-        tdispatcher.add_listener("foo", noop(), 0)?;
-        // Second listener triggers a reset mid-dispatch. postProcess() then
-        // returns early on null === $callStack and leaves wrappedListeners['foo']
-        // uncleared; subsequent dispatches keep appending WrappedListener
-        // instances unless reset() also clears wrappedListeners.
-        tdispatcher.add_listener("foo", resetting(&tdispatcher), 0)?;
-
-        for _ in 0..5 {
-            tdispatcher.dispatch(&mut Event::new(), Some("foo"))?;
-        }
-
-        assert_eq!(0, tdispatcher.state_sizes().0);
-        Ok(())
-    }
-
     #[test]
     fn testCallStackIsNotLeakingOnRepeatedDispatch() -> TestResult {
         let tdispatcher = new();
@@ -678,7 +599,7 @@ mod tests {
         assert_eq!(5, tdispatcher.get_called_listeners(None).len());
 
         // repeated invocations are aggregated as a counter, the stored state must not grow
-        assert_eq!(vec![(0, "foo".to_owned(), 1)], tdispatcher.state_sizes().1);
+        assert_eq!(vec![(0, "foo".to_owned(), 1)], tdispatcher.state_sizes());
         Ok(())
     }
 
@@ -705,22 +626,7 @@ mod tests {
         // the listener ran twice: once for the outer dispatch, once for the nested one
         assert_eq!(2, tdispatcher.get_called_listeners(None).len());
 
-        assert_eq!(vec![(0, "foo".to_owned(), 1)], tdispatcher.state_sizes().1);
-        Ok(())
-    }
-
-    #[test]
-    fn testResetDuringDispatchClearsWrappedListeners() -> TestResult {
-        let tdispatcher = new();
-        tdispatcher.add_listener("foo", noop(), 0)?;
-        // postProcess() returns early after a mid-dispatch reset, so reset() itself must clear wrappedListeners
-        tdispatcher.add_listener("foo", resetting(&tdispatcher), 0)?;
-
-        for _ in 0..5 {
-            tdispatcher.dispatch(&mut Event::new(), Some("foo"))?;
-        }
-
-        assert_eq!(0, tdispatcher.state_sizes().0);
+        assert_eq!(vec![(0, "foo".to_owned(), 1)], tdispatcher.state_sizes());
         Ok(())
     }
 }

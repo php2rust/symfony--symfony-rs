@@ -190,7 +190,7 @@ impl ExtensionInterface for TestExtension {
 
     /// `load($configs, $container)`: processes the configs, keeping
     /// nothing.
-    fn load(&self, configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         self.base
             .process_configuration(&self.configuration(), configs)?;
         Ok(())
@@ -217,7 +217,7 @@ impl ExtensionInterface for TestExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(format!("{NAMESPACE}DependencyInjection\\Configuration"))
@@ -225,7 +225,7 @@ impl ExtensionInterface for TestExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(self.configuration()))
