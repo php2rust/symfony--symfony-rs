@@ -20,7 +20,10 @@ use symfony_lock::store::mongo_db_store::{
 };
 
 use crate::support::method;
-use crate::{abstract_store_test_case as base, expiring_store_test_trait as expiring};
+use crate::{
+    abstract_store_test_case as base, expiring_store_test_trait as expiring,
+    fresh_key_test_trait as fresh,
+};
 
 const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\MongoDbStoreTest";
 
@@ -441,4 +444,43 @@ fn testUriCollectionStrip() {
 
         assert_eq!(Some(driver_uri), store.uri(), "{uri}");
     }
+}
+
+#[test]
+fn testExistsOnFreshKeyDoesNotCreateState() {
+    let Some(_guard) = setup() else { return };
+    fresh::exists_on_fresh_key_does_not_create_state(&get_store());
+}
+
+#[test]
+fn testDeleteOnFreshKeyDoesNotCreateState() {
+    let Some(_guard) = setup() else { return };
+    fresh::delete_on_fresh_key_does_not_create_state(&get_store());
+}
+
+#[test]
+fn testPutOffExpirationOnFreshKeyThrows() {
+    let Some(_guard) = setup() else { return };
+    expiring::put_off_expiration_on_fresh_key_throws(&get_store(), CLASS);
+}
+
+/// `unserialize(serialize($key))` is a key of the same data, and the other
+/// process a second store that has not connected to MongoDB yet.
+#[test]
+fn testExistsWithSharedKey() {
+    let Some(_guard) = setup() else { return };
+    let uri = "mongodb://localhost/test?collection=lock";
+    let new_store = || {
+        MongoDbStore::with_options(Mongo::Uri(uri.to_owned()), MongoDbStoreOptions::default())
+            .unwrap()
+    };
+    let key = Key::new(method("Store\\MongoDbStoreTest", "testExistsWithSharedKey"));
+
+    let store = new_store();
+    store.save(&key).unwrap();
+
+    let shared = Key::unserialize_data(&key.serialize_data().unwrap()).unwrap();
+    assert!(new_store().exists(&shared).unwrap());
+
+    store.delete(&key).unwrap();
 }

@@ -452,3 +452,52 @@ fn testSaveAfterTheSessionLostTheLock() {
     store.delete(&key2).unwrap();
     assert!(!store.exists(&key2).unwrap());
 }
+
+/// `$conn->get()` of the `WeakReference` is `is_connected()`.
+#[test]
+fn testCloseClosesTheConnection() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    let store = get_store_on(&host);
+    let key = Key::new(test_method("testCloseClosesTheConnection"));
+    assert!(!store.exists(&key).unwrap());
+    assert!(store.is_connected());
+
+    store.close().unwrap();
+    assert!(!store.is_connected());
+
+    store.save(&key).unwrap();
+    assert!(store.exists(&key).unwrap());
+    store.delete(&key).unwrap();
+}
+
+#[test]
+fn testCloseKeepsTheConnectionWhileALockIsHeld() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    let store = get_store_on(&host);
+    let key = Key::new(test_method("testCloseKeepsTheConnectionWhileALockIsHeld"));
+    store.save(&key).unwrap();
+
+    store.close().unwrap();
+    assert!(store.is_connected());
+    assert!(store.exists(&key).unwrap());
+
+    store.delete(&key).unwrap();
+    store.close().unwrap();
+    assert!(!store.is_connected());
+}
+
+#[test]
+fn testCloseKeepsAnInjectedConnection() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    let store = store_on(&pdo(&host));
+
+    store.close().unwrap();
+
+    assert!(store.is_connected());
+}

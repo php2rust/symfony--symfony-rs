@@ -73,6 +73,16 @@ fn store_on(conn: &Arc<Connection>) -> DoctrineDbalPostgreSqlStore {
     DoctrineDbalPostgreSqlStore::new(DbalConnOrUrl::Connection(Arc::clone(conn))).unwrap()
 }
 
+/// `new DoctrineDbalPostgreSqlStore('pgsql+advisory://postgres:password@'
+/// .getenv('POSTGRES_HOST'))`.
+fn store_with_dsn() -> DoctrineDbalPostgreSqlStore {
+    let host = std::env::var("POSTGRES_HOST").unwrap();
+    DoctrineDbalPostgreSqlStore::new(DbalConnOrUrl::Url(format!(
+        "pgsql+advisory://postgres:password@{host}"
+    )))
+    .unwrap()
+}
+
 /// `getStore()`.
 fn get_store() -> DoctrineDbalPostgreSqlStore {
     store_on(&create_postgre_sql_connection())
@@ -512,4 +522,60 @@ fn testSaveAfterTheSessionIsLostWithoutDelete() {
 
     store.delete(&key2).unwrap();
     assert!(!store.exists(&key2).unwrap());
+}
+
+#[test]
+fn testCloseClosesTheConnection() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let store = store_with_dsn();
+    let conn = Arc::clone(store.connection());
+    let key = Key::new(test_method("testCloseClosesTheConnection"));
+    assert!(!store.exists(&key).unwrap());
+    assert!(conn.is_connected());
+
+    store.close();
+    assert!(!conn.is_connected());
+
+    store.save(&key).unwrap();
+    assert!(store.exists(&key).unwrap());
+    store.delete(&key).unwrap();
+}
+
+#[test]
+fn testCloseKeepsTheConnectionWhileALockIsHeld() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let store = store_with_dsn();
+    let conn = Arc::clone(store.connection());
+    let key = Key::new(test_method("testCloseKeepsTheConnectionWhileALockIsHeld"));
+    store.save(&key).unwrap();
+
+    store.close();
+    assert!(conn.is_connected());
+    assert!(store.exists(&key).unwrap());
+
+    store.delete(&key).unwrap();
+    store.close();
+    assert!(!conn.is_connected());
+}
+
+#[test]
+fn testCloseKeepsAnInjectedConnection() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let conn = create_postgre_sql_connection();
+    let store = store_on(&conn);
+    assert!(
+        !store
+            .exists(&Key::new(test_method("testCloseKeepsAnInjectedConnection")))
+            .unwrap()
+    );
+
+    store.close();
+
+    assert!(conn.is_connected());
 }

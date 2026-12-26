@@ -89,3 +89,22 @@ pub fn expired_lock_cleaned(store: &dyn PersistingStoreInterface, class: &str) {
 
     store.delete(&key2).unwrap();
 }
+
+/// `testPutOffExpirationOnFreshKeyThrows`, for the test class `class`
+/// (`static::class`).
+pub fn put_off_expiration_on_fresh_key_throws(store: &dyn PersistingStoreInterface, class: &str) {
+    let key = Key::new(format!(
+        "{class}{METHOD}testPutOffExpirationOnFreshKeyThrows"
+    ));
+
+    let e = store
+        .put_off_expiration(&key, 10.0)
+        .expect_err("The store should not extend a lock that the key does not own.");
+    assert!(e.is_conflicted(), "{e:?}");
+
+    let state = key.serialize_data().unwrap();
+    assert_eq!(
+        Some(&php_value::Value::Array(php_value::PhpArray::new())),
+        state.get(&php_value::Key::from("state"))
+    );
+}

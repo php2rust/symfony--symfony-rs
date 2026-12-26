@@ -18,7 +18,10 @@ use crate::abstract_redis_store_test_case::uniqid;
 use crate::database_support::{self as db, class_guard};
 use crate::mysql_daylight_saving_time_test_trait::{self as mysql_dst, MysqlParams, MysqlStore};
 use crate::support::method;
-use crate::{abstract_store_test_case as base, expiring_store_test_trait as expiring};
+use crate::{
+    abstract_store_test_case as base, expiring_store_test_trait as expiring,
+    fresh_key_test_trait as fresh,
+};
 
 const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\PdoStoreTest";
 
@@ -453,4 +456,57 @@ fn create_mysql_store(params: &MysqlParams) -> MysqlStore {
 #[test]
 fn testMysqlLockSurvivesDaylightSavingTimeChange() {
     mysql_dst::mysql_lock_survives_daylight_saving_time_change(&create_mysql_store);
+}
+
+#[test]
+fn testExistsOnFreshKeyDoesNotCreateState() {
+    let _guard = setup();
+    fresh::exists_on_fresh_key_does_not_create_state(&get_store());
+}
+
+#[test]
+fn testDeleteOnFreshKeyDoesNotCreateState() {
+    let _guard = setup();
+    fresh::delete_on_fresh_key_does_not_create_state(&get_store());
+}
+
+#[test]
+fn testPutOffExpirationOnFreshKeyThrows() {
+    let _guard = setup();
+    expiring::put_off_expiration_on_fresh_key_throws(&get_store(), CLASS);
+}
+
+/// `$conn->get()` of the
+/// `WeakReference` is `is_connected()`.
+#[test]
+fn testCloseClosesTheConnection() {
+    let _guard = setup();
+    let store = get_store();
+    let key = Key::new(format!("{CLASS}::testCloseClosesTheConnection"));
+    store.save(&key).unwrap();
+    assert!(store.is_connected());
+
+    store.close();
+    assert!(!store.is_connected());
+
+    assert!(store.exists(&key).unwrap());
+    store.delete(&key).unwrap();
+    assert!(!store.exists(&key).unwrap());
+}
+
+#[test]
+fn testCloseKeepsAnInjectedConnection() {
+    let _guard = setup();
+    let pdo = Pdo::new(&format!("sqlite:{}", db_file()), None, None).unwrap();
+    let store = PdoStore::new(
+        PdoConnOrDsn::Pdo(Arc::new(pdo)),
+        PdoStoreOptions::default(),
+        0.01,
+        300,
+    )
+    .unwrap();
+
+    store.close();
+
+    assert!(store.is_connected());
 }

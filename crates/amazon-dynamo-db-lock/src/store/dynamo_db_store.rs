@@ -17,6 +17,7 @@ use async_aws_dynamo_db::input::{
 use async_aws_dynamo_db::value_object::{
     AttributeDefinition, AttributeValue, KeySchemaElement, ProvisionedThroughput, attribute,
 };
+use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var};
 use php_value::{Key as ArrayKey, PhpArray, PhpString, Value, ops, url, vars};
 use symfony_lock::exception::{Exception, ExceptionClass, Result};
 use symfony_lock::key::Key;
@@ -47,6 +48,7 @@ fn default_options() -> PhpArray {
     options.insert("expiration_attr", Value::from("key_expiration"));
     options.insert("read_capacity_units", Value::Int(10));
     options.insert("write_capacity_units", Value::Int(20));
+    options.insert("ssl", Value::Null);
     options.insert("sslmode", Value::Null);
     options.insert("debug", Value::Null);
     options.insert("http_client", Value::Null);
@@ -165,6 +167,26 @@ fn int_option(options: &PhpArray, name: &str, default: i64) -> i64 {
     match get(options, name) {
         Value::Null => default,
         value => ops::to_int(&value),
+    }
+}
+
+/// `isSslEnabled($options, $scheme)`: the `ssl` option, a boolean, else
+/// `sslmode=disable`, the legacy spelling of `ssl=false`.
+fn is_ssl_enabled(options: &PhpArray, scheme: &str) -> Result<bool> {
+    let ssl = get(options, "ssl");
+    if ssl.is_null() {
+        let sslmode = get(options, "sslmode");
+        return Ok(sslmode.is_null() || string_of(&sslmode) != "disable");
+    }
+    match filter_var(
+        &ssl,
+        FILTER_VALIDATE_BOOL,
+        &Value::Int(FILTER_NULL_ON_FAILURE),
+    ) {
+        Ok(Value::Bool(enabled)) => Ok(enabled),
+        _ => Err(Exception::invalid_argument(format!(
+            "Invalid value for the \"ssl\" option of the \"{scheme}\" DSN, expected a boolean."
+        ))),
     }
 }
 
@@ -341,11 +363,14 @@ impl DynamoDbStore {
             .map(|host| String::from_utf8_lossy(host).into_owned());
         match host.as_deref() {
             Some(host) if host != "default" => {
-                let sslmode = option("sslmode");
-                let scheme = if !sslmode.is_null() && string_of(&sslmode) == "disable" {
-                    "http"
-                } else {
+                let dsn_scheme = params.scheme.as_deref().map_or_else(
+                    || "dynamodb".to_owned(),
+                    |scheme| String::from_utf8_lossy(scheme).into_owned(),
+                );
+                let scheme = if is_ssl_enabled(&options, &dsn_scheme)? {
                     "https"
+                } else {
+                    "http"
                 };
                 let port = params
                     .port
@@ -516,6 +541,10 @@ impl PersistingStoreInterface for DynamoDbStore {
     }
 
     fn delete(&self, key: &Key) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Ok(());
+        }
+
         let input = DeleteItemInput {
             table_name: Some(self.table_name.clone()),
             key: Some(vec![(
@@ -543,6 +572,10 @@ impl PersistingStoreInterface for DynamoDbStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
+        if !key.has_state(CLASS) {
+            return Ok(false);
+        }
+
         let input = GetItemInput {
             table_name: Some(self.table_name.clone()),
             consistent_read: Some(true),
@@ -589,6 +622,10 @@ impl PersistingStoreInterface for DynamoDbStore {
                     php::float_to_string(ttl)
                 ),
             ));
+        }
+
+        if !key.has_state(CLASS) {
+            return Err(Exception::conflicted());
         }
 
         key.reduce_lifetime(ttl);

@@ -125,6 +125,8 @@ pub enum DbalConnOrUrl {
 pub struct DoctrineDbalStore {
     table: DatabaseTable,
     conn: Arc<Connection>,
+    /// Whether the store made the connection, from a URL.
+    owns_connection: bool,
 }
 
 fn types(types: &[ParameterType]) -> ParameterTypes {
@@ -155,6 +157,7 @@ impl DoctrineDbalStore {
         initial_ttl: i64,
     ) -> Result<Self> {
         let table = DatabaseTable::init(CLASS, options, gc_probability, initial_ttl)?;
+        let owns_connection = matches!(conn_or_url, DbalConnOrUrl::Url(_));
         let conn = match conn_or_url {
             DbalConnOrUrl::Connection(conn) => conn,
             DbalConnOrUrl::Url(url) => {
@@ -179,7 +182,11 @@ impl DoctrineDbalStore {
                 )
             }
         };
-        Ok(Self { table, conn })
+        Ok(Self {
+            table,
+            conn,
+            owns_connection,
+        })
     }
 
     /// `new DoctrineDbalStore($connOrUrl)`: the default table,
@@ -195,6 +202,13 @@ impl DoctrineDbalStore {
     /// The connection.
     pub fn connection(&self) -> &Arc<Connection> {
         &self.conn
+    }
+
+    /// `close()`: closes the connection created from a URL.
+    pub fn close(&self) {
+        if self.owns_connection {
+            self.conn.close();
+        }
     }
 
     fn platform(&self) -> Result<Platform> {
@@ -356,6 +370,10 @@ impl DoctrineDbalStore {
                 ),
             ));
         }
+        if !key.has_state(CLASS) {
+            return Err(Exception::conflicted());
+        }
+
         key.reduce_lifetime(ttl);
 
         let TableOptions {
@@ -520,6 +538,10 @@ impl PersistingStoreInterface for DoctrineDbalStore {
     }
 
     fn delete(&self, key: &Key) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Ok(());
+        }
+
         let TableOptions {
             id_col, token_col, ..
         } = &self.table.options;
@@ -539,6 +561,10 @@ impl PersistingStoreInterface for DoctrineDbalStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
+        if !key.has_state(CLASS) {
+            return Ok(false);
+        }
+
         let TableOptions {
             table,
             id_col,

@@ -209,6 +209,10 @@ impl MemcachedStore {
         let ttl = ttl.ceil() as i64;
         let expiration = Self::expiration(ttl);
 
+        if !key.has_state(CLASS) {
+            return Err(Exception::conflicted());
+        }
+
         let token = Self::unique_token(key);
 
         let (value, cas) = self.value_and_cas(key);
@@ -275,6 +279,10 @@ impl PersistingStoreInterface for MemcachedStore {
     }
 
     fn delete(&self, key: &Key) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Ok(());
+        }
+
         let token = Self::unique_token(key);
 
         let (value, cas) = self.value_and_cas(key);
@@ -299,6 +307,10 @@ impl PersistingStoreInterface for MemcachedStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
+        if !key.has_state(CLASS) {
+            return Ok(false);
+        }
+
         let token = Self::unique_token(key);
         Ok(is_token(
             self.memcached.get(&self.key_name(key)).as_ref(),

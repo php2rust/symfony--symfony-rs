@@ -137,6 +137,28 @@ impl PostgreSqlStore {
         Ok(REGISTRY.get(&self.connection()?))
     }
 
+    /// `close()`: closes the connection created from a DSN, unless a lock
+    /// is acquired on it.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: the store is connected when its locks are read.
+    pub fn close(&self) -> Result<()> {
+        if self.dsn.is_some()
+            && self.is_connected()
+            && self.internal_store()?.is_empty()
+            && let Some(conn) = self.conn_slot().take()
+        {
+            REGISTRY.release(&conn);
+        }
+        Ok(())
+    }
+
+    /// Whether the store has its connection yet.
+    pub fn is_connected(&self) -> bool {
+        self.conn_slot().is_some()
+    }
+
     /// Runs `$sql` with `:key` bound to the key's hash and gives
     /// `fetchColumn()` (or `rowCount()` when `row_count` is set, as a
     /// `Value::Int`).

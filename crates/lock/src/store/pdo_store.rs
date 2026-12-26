@@ -302,6 +302,10 @@ impl PdoStore {
                 ),
             ));
         }
+        if !key.has_state(CLASS) {
+            return Err(Exception::conflicted());
+        }
+
         key.reduce_lifetime(ttl);
 
         let TableOptions {
@@ -402,6 +406,13 @@ impl PdoStore {
         Ok(())
     }
 
+    /// `close()`: closes the connection created from a DSN.
+    pub fn close(&self) {
+        if self.dsn.is_some() {
+            *self.lock_conn() = None;
+        }
+    }
+
     /// Whether the store has its connection yet (tests).
     pub fn is_connected(&self) -> bool {
         self.lock_conn().is_some()
@@ -425,6 +436,10 @@ impl PersistingStoreInterface for PdoStore {
     }
 
     fn delete(&self, key: &Key) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Ok(());
+        }
+
         let TableOptions {
             table,
             id_col,
@@ -441,6 +456,10 @@ impl PersistingStoreInterface for PdoStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
+        if !key.has_state(CLASS) {
+            return Ok(false);
+        }
+
         let TableOptions {
             table,
             id_col,

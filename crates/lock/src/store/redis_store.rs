@@ -101,6 +101,12 @@ impl RedisStore {
         &self.redis
     }
 
+    /// `close()`: resets a lazy connection, so that it connects again when
+    /// used next.
+    pub fn close(&self) {
+        self.redis.reset_lazy_object();
+    }
+
     /// Runs a script with its time code, for `key` with `args`.
     fn run(&self, parts: (&str, &str), resource: &str, args: &[Value]) -> Result<Value> {
         let script = format!("{}{}{}", parts.0, self.now_code()?, parts.1);
@@ -404,17 +410,29 @@ impl PersistingStoreInterface for RedisStore {
     }
 
     fn delete(&self, key: &Key) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Ok(());
+        }
+
         let args = vec![Self::unique_token(key)];
         self.evaluate(script::DELETE, key.resource(), &args)?;
         Ok(())
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
+        if !key.has_state(CLASS) {
+            return Ok(false);
+        }
+
         let args = Self::timed_args(key, None);
         Ok(truthy(&self.run(script::EXISTS, key.resource(), &args)?))
     }
 
     fn put_off_expiration(&self, key: &Key, ttl: f64) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Err(Exception::conflicted());
+        }
+
         key.reduce_lifetime(ttl);
         let args = Self::timed_args(key, Some(milliseconds(ttl)));
         if !truthy(&self.run(script::PUT_OFF_EXPIRATION, key.resource(), &args)?) {

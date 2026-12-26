@@ -419,10 +419,22 @@ fn testDeleteOfALockHeldBySomeoneElseIsIgnored() {
     .unwrap()
     .json
     .unwrap();
-    let http: SharedHttpClient = Arc::new(MockHttpClient::new(
-        ResponseFactory::response(MockResponse::new(body.into_bytes(), json_info(Some(400)))),
+    let mock = Arc::new(MockHttpClient::new(
+        ResponseFactory::callback(move |_, _, options| {
+            let sent = options
+                .get(&ArrayKey::from("body"))
+                .and_then(Value::to_php_string)
+                .unwrap_or_default();
+            let sent = json::decode_assoc(sent.as_bytes(), 512, false).unwrap();
+            Ok(Returned::from(if at(&sent, &["Item"]).is_null() {
+                MockResponse::new(body.clone().into_bytes(), json_info(Some(400)))
+            } else {
+                MockResponse::new(b"{}".to_vec(), json_info(None))
+            }))
+        }),
         None,
     ));
+    let http: SharedHttpClient = Arc::clone(&mock) as SharedHttpClient;
 
     let store = DynamoDbStore::new(
         ClientOrDsn::Client(create_client(http)),
@@ -432,9 +444,103 @@ fn testDeleteOfALockHeldBySomeoneElseIsIgnored() {
     )
     .unwrap();
 
-    store
-        .delete(&Key::new(format!(
-            "{CLASS}::testDeleteOfALockHeldBySomeoneElseIsIgnored"
-        )))
-        .unwrap();
+    let key = Key::new(format!(
+        "{CLASS}::testDeleteOfALockHeldBySomeoneElseIsIgnored"
+    ));
+    store.save(&key).unwrap();
+    store.delete(&key).unwrap();
+
+    assert_eq!(2, mock.get_requests_count());
+}
+
+/// A store on `new MockHttpClient([])`, and the client.
+fn store_without_responses() -> (DynamoDbStore, Arc<MockHttpClient>) {
+    let mock = Arc::new(MockHttpClient::new(
+        ResponseFactory::sequence(Vec::new()),
+        None,
+    ));
+    let store = DynamoDbStore::new(
+        ClientOrDsn::Client(create_client(Arc::clone(&mock) as SharedHttpClient)),
+        &array(&table("table")),
+        None,
+        DynamoDbStore::DEFAULT_INITIAL_TTL,
+    )
+    .unwrap();
+    (store, mock)
+}
+
+#[test]
+fn testExistsWithoutStateDoesNotSendRequest() {
+    let (store, http) = store_without_responses();
+
+    let key = Key::new(format!("{CLASS}::testExistsWithoutStateDoesNotSendRequest"));
+    assert!(!store.exists(&key).unwrap());
+    assert_eq!(0, http.get_requests_count());
+}
+
+#[test]
+fn testDeleteWithoutStateDoesNotSendRequest() {
+    let (store, http) = store_without_responses();
+
+    let key = Key::new(format!("{CLASS}::testDeleteWithoutStateDoesNotSendRequest"));
+    store.delete(&key).unwrap();
+    assert_eq!(0, http.get_requests_count());
+}
+
+#[test]
+fn testPutOffExpirationWithoutStateThrows() {
+    let (store, http) = store_without_responses();
+
+    let key = Key::new(format!("{CLASS}::testPutOffExpirationWithoutStateThrows"));
+    let e = store
+        .put_off_expiration(&key, 10.0)
+        .expect_err("The store should not extend a lock that the key does not own.");
+    assert!(e.is_conflicted(), "{e:?}");
+
+    assert_eq!(0, http.get_requests_count());
+}
+
+#[test]
+fn testFromDsnWithSsl() {
+    let http = http_client();
+    assert_eq!(
+        from_client(
+            &configuration(None, Some("http://localhost")),
+            &http,
+            &table("table")
+        ),
+        from_dsn("dynamodb://localhost/table?ssl=false", &[], Some(&http)).unwrap()
+    );
+}
+
+#[test]
+fn testFromDsnWithSslTakingPrecedenceOverSslMode() {
+    let http = http_client();
+    assert_eq!(
+        from_client(
+            &configuration(None, Some("https://localhost")),
+            &http,
+            &table("table")
+        ),
+        from_dsn(
+            "dynamodb://localhost/table?ssl=true&sslmode=disable",
+            &[],
+            Some(&http)
+        )
+        .unwrap()
+    );
+}
+
+#[test]
+fn testFromDsnWithInvalidSsl() {
+    let http = http_client();
+    let e = from_dsn("dynamodb://localhost/table?ssl=nope", &[], Some(&http)).unwrap_err();
+    assert!(
+        e.is_a("Symfony\\Component\\Lock\\Exception\\InvalidArgumentException"),
+        "{e:?}"
+    );
+    assert_eq!(
+        "Invalid value for the \"ssl\" option of the \"dynamodb\" DSN, expected a boolean.",
+        e.message()
+    );
 }

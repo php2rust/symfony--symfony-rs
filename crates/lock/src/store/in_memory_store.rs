@@ -35,6 +35,12 @@ impl InMemoryStore {
         Self::default()
     }
 
+    /// `$store == new InMemoryStore()`: whether no key holds a lock here.
+    pub fn is_empty(&self) -> bool {
+        let locks = self.locks();
+        locks.locks.is_empty() && locks.read_locks.is_empty()
+    }
+
     fn locks(&self) -> MutexGuard<'_, Locks> {
         self.locks.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -88,6 +94,10 @@ impl PersistingStoreInterface for InMemoryStore {
     }
 
     fn delete(&self, key: &Key) -> Result<()> {
+        if !key.has_state(CLASS) {
+            return Ok(());
+        }
+
         let hash_key = key.resource();
         let token = unique_token(key);
         let mut locks = self.locks();
@@ -104,6 +114,10 @@ impl PersistingStoreInterface for InMemoryStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
+        if !key.has_state(CLASS) {
+            return Ok(false);
+        }
+
         let hash_key = key.resource();
         let token = unique_token(key);
         let locks = self.locks();

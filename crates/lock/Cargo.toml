@@ -50,16 +50,21 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 # this crate, which reaches it through symfony/cache).
 symfony-rate-limiter = { path = "../rate-limiter", optional = true }
 
+[target.'cfg(windows)'.dependencies]
+# FlockStore: whether two handles are the same file (std has no stable
+# file numbers on Windows).
+same-file = "1.0.6"
+
 [features]
 rate-limiter = ["dep:symfony-rate-limiter"]
 serializer = ["dep:symfony-serializer"]
 console = ["dep:symfony-console"]
 dependency-injection = ["dep:symfony-dependency-injection"]
-# Store/PdoStore.php and Store/PostgreSqlStore.php, on the PDO drivers of
+# Store/PdoStore.php, Store/PostgreSqlStore.php and Store/MysqlStore.php, on the PDO drivers of
 # the Doctrine DBAL port.
 pdo = ["dep:crc32fast", "dep:php2rust-doctrine-dbal", "dep:symfony-php-pdo"]
-# Store/DoctrineDbalStore.php and Store/DoctrineDbalPostgreSqlStore.php, on
-# the Doctrine DBAL port.
+# Store/DoctrineDbalStore.php, Store/DoctrineDbalPostgreSqlStore.php and
+# Store/DoctrineDbalMysqlStore.php, on the Doctrine DBAL port.
 doctrine-dbal = ["dep:crc32fast", "dep:php2rust-doctrine-dbal"]
 # Store/MemcachedStore.php, over symfony/cache's ext-memcached client.
 memcached = ["dep:psr-cache", "dep:symfony-cache", "symfony-cache/memcached"]
