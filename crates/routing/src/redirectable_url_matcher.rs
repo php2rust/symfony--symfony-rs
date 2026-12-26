@@ -177,6 +177,7 @@ impl<R: RedirectableUrlMatcherInterface> RedirectableUrlMatcher<R> {
                         .and_then(|ret| {
                             let scheme = redirected.scheme().as_bytes();
                             self.redirect(&pathinfo, &ret, Some(scheme), &redirected)
+                                .map(|redirect| scheme_redirect(&redirect))
                         });
                     return match result {
                         Ok(ret) => Ok(ret),
@@ -236,6 +237,14 @@ impl<R: RedirectableUrlMatcherInterface> RedirectableUrlMatcher<R> {
         redirect.union(ret);
         Ok(redirect)
     }
+}
+
+/// `['_scheme_redirect' => true] + $redirect`.
+pub(crate) fn scheme_redirect(redirect: &PhpArray) -> PhpArray {
+    let mut marked = PhpArray::new();
+    marked.insert("_scheme_redirect", Value::Bool(true));
+    marked.union(redirect);
+    marked
 }
 
 /// `preg_replace(['#^/[\t\n\r]*+\K/#', '#^/[\t\n\r]*+\K\\\\#'], ['%2F', '%5C'],

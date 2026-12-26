@@ -2,10 +2,10 @@
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/service-contracts (v3.8.1)
 # moved: symfony/asset-mapper symfony/doctrine-bridge symfony/runtime symfony/twig-bridge symfony/twig-bundle (v8.1.14)
-# moved: symfony/cache symfony/error-handler symfony/form symfony/framework-bundle symfony/http-client symfony/http-kernel symfony/mailer symfony/monolog-bridge symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/cache symfony/form symfony/framework-bundle symfony/http-client symfony/http-kernel symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
 # moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/stopwatch (v8.2.0)
 # moved: symfony/css-selector symfony/event-dispatcher symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-foundation symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/string symfony/yaml (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-foundation symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -46,7 +46,7 @@ symfony/dom-crawler	v8.2.2	e4fab5f834ac14322d5eb16ddbd010101a61cf9d	https://gith
 symfony/dotenv	v8.2.2	406b2e23cc9b48027f6fec1a9ffee87be4faf420	https://github.com/symfony/dotenv.git
 symfony/emoji	v8.2.0	69d4da340bbfbc399ad1e19b7af411e5455d1ea0	https://github.com/symfony/emoji.git
 symfony/engagespot-notifier	v8.1.12	b202429abe9f12985e45aabdbe22347a6ecf5419	https://github.com/symfony/engagespot-notifier.git
-symfony/error-handler	v8.1.15	364e9cf1a14921ec6fef3bda28a78a4edef28204	https://github.com/symfony/error-handler.git
+symfony/error-handler	v8.2.2	dd65a93638ad2f6f6fc722e01027eda23d1b94b8	https://github.com/symfony/error-handler.git
 symfony/esendex-notifier	v8.1.0	798e44d93c6a373c5915911594552cc7bf64b02d	https://github.com/symfony/esendex-notifier.git
 symfony/event-dispatcher	v8.2.1	9ccf0f4703ad971e669055ef23312cce6800f830	https://github.com/symfony/event-dispatcher.git
 symfony/event-dispatcher-contracts	v3.8.1	658e29751424da3ef4758c60f769e59d1b2981eb	https://github.com/symfony/event-dispatcher-contracts.git
@@ -137,7 +137,7 @@ symfony/remote-event	v8.2.0	48ec5ce6a72690906ce77e9c0867b2a71aebfc93	https://git
 symfony/resend-mailer	v8.1.15	bf71d85a69ba8653b6cb9b66c7f166d3845564a2	https://github.com/symfony/resend-mailer.git
 symfony/ring-central-notifier	v8.1.0	e1305395a56b9ebc69470e59cfb83e77a5ce0f6c	https://github.com/symfony/ring-central-notifier.git
 symfony/rocket-chat-notifier	v8.1.14	98157bf7dcb5d88ee0532118c633e6ac0fb2925b	https://github.com/symfony/rocket-chat-notifier.git
-symfony/routing	v8.1.15	dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643	https://github.com/symfony/routing.git
+symfony/routing	v8.2.2	a5496397cbc2be35e9fa19dd5bfccbf35ef73006	https://github.com/symfony/routing.git
 symfony/runtime	v8.1.14	69d33cad1a1388cb64ff06bfdd00151a932eca07	https://github.com/symfony/runtime.git
 symfony/scaleway-mailer	v8.1.0	5afb29def223dbadbff70748d7ffb0e8c3a8977d	https://github.com/symfony/scaleway-mailer.git
 symfony/scheduler	v8.1.15	79e7835b45dc8001125fffb820cc50f000366d32	https://github.com/symfony/scheduler.git

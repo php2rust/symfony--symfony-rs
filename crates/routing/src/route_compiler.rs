@@ -61,7 +61,7 @@ const REDIRECT_CONTROLLERS: [&[u8]; 2] = [
 
 /// `RESERVED_ATTRIBUTES`: the request attributes that select the
 /// controller and the firewall of the route.
-const RESERVED_ATTRIBUTES: [&[u8]; 2] = [b"_controller", b"_firewall_context"];
+const RESERVED_ATTRIBUTES: [&[u8]; 3] = [b"_controller", b"_firewall", b"_firewall_context"];
 
 /// `getRedirectTarget()`: the name of the default that holds the target of
 /// the redirection of the route, if it redirects.

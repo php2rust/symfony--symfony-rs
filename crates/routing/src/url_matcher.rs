@@ -40,12 +40,15 @@ use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 use php_pcre::{Pcre, PcreError};
 use php_value::url::rawurldecode;
 use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_expression_language::{ExpressionFunctionProvider, ExpressionLanguage};
+use symfony_expression_language::{
+    ConstantFunctionProvider, ExpressionFunctionProvider, ExpressionLanguage,
+};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::compiled_route::CompiledRoute;
+use crate::condition_constants;
 use crate::exception::{Class, Error, concat};
 use crate::php::{isset, preg_match, truthy};
 use crate::request_context::RequestContext;
@@ -182,17 +185,23 @@ impl Conditions {
         self.providers.push(provider);
     }
 
-    /// `getExpressionLanguage()`: `new ExpressionLanguage(null,
-    /// $this->expressionLanguageProviders)`, once.
+    /// `getExpressionLanguage()`: `new ExpressionLanguage(null, [new
+    /// ConstantFunctionProvider(['*', '*::*']),
+    /// ...$this->expressionLanguageProviders])`, once.
     pub(crate) fn language(&self) -> Result<Arc<ExpressionLanguage>, Error> {
         if let Some(language) = self.language.get() {
             return Ok(Arc::clone(language));
         }
-        let providers: Vec<&dyn ExpressionFunctionProvider> = self
-            .providers
-            .iter()
-            .map(|p| &**p as &dyn ExpressionFunctionProvider)
-            .collect();
+        let constants = ConstantFunctionProvider::new(
+            &["*", "*::*"],
+            Arc::new(condition_constants::current()),
+        )?;
+        let mut providers: Vec<&dyn ExpressionFunctionProvider> = vec![&constants];
+        providers.extend(
+            self.providers
+                .iter()
+                .map(|p| &**p as &dyn ExpressionFunctionProvider),
+        );
         let language = Arc::new(ExpressionLanguage::with(None, &providers)?);
         Ok(Arc::clone(self.language.get_or_init(|| language)))
     }

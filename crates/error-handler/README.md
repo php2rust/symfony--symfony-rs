@@ -1,7 +1,7 @@
 # Symfony ErrorHandler
 
-Private workspace crate: a port of `symfony/error-handler` v8.1.15
-(`364e9cf1`). MIT; Symfony source, tests and assets (CSS, JavaScript,
+Private workspace crate: a port of `symfony/error-handler` v8.2.2
+(`dd65a936`). MIT; Symfony source, tests and assets (CSS, JavaScript,
 SVG icons in `resources/`) copyright Fabien Potencier. No PHP source code
 is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -26,13 +26,13 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
 | `BufferingLogger`: records until `cleanLogs()`; the rest go to `error_log()` on drop, dated, placeholders replaced | `BufferingLogger.php` | ErrorHandlerTest (bootstrapping logger) |
 | `error`: `FatalError` (trace without arguments, `getError()` without `trace`), `OutOfMemoryError`, `MaxExecutionTimeError`, `ClassNotFoundError`, `UndefinedFunctionError`, `UndefinedMethodError`, `ThrowableUtils::getSeverity()`, `(string)` and `getTraceAsString()` | `Error/*.php`, `ThrowableUtils.php` | FatalErrorTest |
 | Error enhancers: class not found (candidates from the Composer loaders' PSR-0 and PSR-4 directories), undefined function, undefined method (`levenshtein()`) | `ErrorEnhancer/*.php` | ClassNotFoundErrorEnhancerTest, UndefinedFunctionErrorEnhancerTest, UndefinedMethodErrorEnhancerTest |
-| `CliErrorRenderer`: the exception dumped by var-dumper's `CliDumper`, without colors; also an `ErrorRendererInterface` (any `\Throwable`: the flattened exception keeps an HTTP exception's status and headers) | `ErrorRenderer/CliErrorRenderer.php` | ErrorHandlerTest (render exception in the CLI) |
-| `ErrorDumpCommand` (`error:dump`): the pages of the given status codes (all from 400 by default), `--force`, the confirmation to remove an existing directory | `Command/ErrorDumpCommand.php` | ErrorDumpCommandTest |
-| `DebugClassLoader`: `enable()` / `disable()` (wraps each autoloader, with namespace remappings), `findFile()`, `loadClass()`, `checkClass()` (case check of the file and class names), `checkAnnotations()` (`@final`, `@internal`, `@deprecated` classes, interfaces, traits and methods, `@method` declarations, `@return` types that a parent or interface declares and the child does not, tentative return types of PHP's internal methods, `@param` names, `SYMFONY_PATCH_TYPE_DECLARATIONS` `deprecations` and `php` settings), the vendor cache | `DebugClassLoader.php`, `Internal/TentativeTypes.php` | DebugClassLoaderTest (35 tests, 50 cases); the upstream fixtures are parsed with mago-syntax and declared in the class table (`tests/php_declarations.rs`) |
+| `CliErrorRenderer`: the exception dumped by var-dumper's `CliDumper`, without colors, with its own properties and the Composer hints of the Symfony CLI; also an `ErrorRendererInterface` (any `\Throwable`: the flattened exception keeps an HTTP exception's status and headers) | `ErrorRenderer/CliErrorRenderer.php` | ErrorHandlerTest (render exception in the CLI), CliErrorRendererTest |
+| `ErrorDumpCommand` (`error:dump`): the pages of the given status codes (all from 400 by default), `--force`, the confirmation to remove an existing directory, the completion of `path` | `Command/ErrorDumpCommand.php` | ErrorDumpCommandTest |
+| `DebugClassLoader`: `enable()` / `disable()` (wraps each autoloader, with namespace remappings), `findFile()`, `loadClass()`, `checkClass()` (case check of the file and class names), `checkAnnotations()` (`@final`, `@internal`, `@deprecated` classes, interfaces, traits and methods, `@method` declarations, `@return` types that a parent or interface declares and the child does not, tentative return types of PHP's internal methods, `@param` names, attributes that resolve to a missing class in or below the namespace they are used in, `SYMFONY_PATCH_TYPE_DECLARATIONS` `deprecations` and `php` settings), the vendor cache | `DebugClassLoader.php`, `Internal/TentativeTypes.php` | DebugClassLoaderTest (41 tests); the upstream fixtures are parsed with mago-syntax and declared in the class table (`tests/php_declarations.rs`) |
 | `Debug::enable()`: error level, `DebugClassLoader::enable()` and an `ErrorHandler` with a `BufferingLogger` | `Debug.php` | none upstream; symfony-runtime `SymfonyErrorHandler` does the same with debug on |
 | `error_renderer::var_dumper::install()`: symfony-var-dumper's `CliDumper` then makes a `new FileLinkFormatter()` for its source links, as upstream does when this package is installed | `Dumper/CliDumper.php` of symfony/var-dumper (its constructor) | var-dumper's CliDumperTest `testFileLinkFormat` |
-| `HtmlErrorRenderer`: `render()` (page, `Content-Type`, `X-Debug-Exception` headers), the short page with debug off and the full page with debug on (exception chain, traces as HTML and text, arguments, file paths relative to the project, links, output content), `getBody()`, `getStylesheet()`, `isDebug()` | `ErrorRenderer/HtmlErrorRenderer.php`, `ErrorRenderer/ErrorRendererInterface.php`, `Resources/views/*.html.php`, `Resources/assets/` | HtmlErrorRendererTest; pages compared byte for byte with PHP's (`tests/data/html_renderer.json`, `scripts/record.sh error-handler-html-renderer`) |
-| `HtmlErrorRenderer` logs tab (`$logger` as a debug logger, the `DebugLogger` trait here): record levels, channels, deprecation severities of `ErrorException` and `SilencedErrorContext`, `{placeholder}` messages, JSON context | `Resources/views/logs.html.php`, `ErrorRenderer/HtmlErrorRenderer.php` | tab compared byte for byte with PHP's (`tests/data/logs_view.json`, `scripts/record.sh error-handler-logs-view`) |
+| `HtmlErrorRenderer`: `render()` (page, `Content-Type`, `X-Debug-Exception` headers), the short page with debug off and the full page with debug on (exception chain, traces as HTML and text, arguments, file excerpts with the `trace-code-*` classes, the properties of the exception, file paths relative to the project, links, output content), `getBody()`, `getStylesheet()`, `getJavaScript()`, `isDebug()`, `setNonce()` (strings or closures) for a Content Security Policy, Composer hints with the Symfony CLI (`SYMFONY_CLI_BINARY_NAME`) | `ErrorRenderer/HtmlErrorRenderer.php`, `ErrorRenderer/ErrorRendererInterface.php`, `Resources/views/*.html.php`, `Resources/assets/` | HtmlErrorRendererTest; pages compared byte for byte with PHP's (`tests/data/html_renderer.json`, `scripts/record.sh error-handler-html-renderer`) |
+| `HtmlErrorRenderer` logs (`$logger` as a debug logger, the `DebugLogger` trait here): record levels, channels, deprecation severities of `ErrorException` and `SilencedErrorContext`, `{placeholder}` messages, JSON context | `Resources/views/logs.html.php`, `ErrorRenderer/HtmlErrorRenderer.php` | the logs section compared byte for byte with PHP's (`tests/data/logs_view.json`, `scripts/record.sh error-handler-logs-view`) |
 
 ## Differences
 
@@ -41,10 +41,14 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
   `php_value::Thrown` gives its `file` and `line` properties. The
   `FlattenExceptionTest::testToString*` tests compare with PHP's own
   stack traces and are not applicable.
-- Not ported: file excerpts in the full page (`highlight_file()` of PHP
-  source; the code box is empty), the exception properties box
-  (`createWithDataRepresentation()`),
-  `getAndCleanOutputBuffer()`, `setTemplate()`, anonymous class names,
+- An error says its own properties and the file of its class
+  (`Throwable::own_properties()` and `class_file()`); `Thrown` has its
+  properties and no class file. Without properties the box is absent, and
+  without a class file it is closed (PHP opens it for a class outside
+  `vendor/`).
+- `php_highlight` writes the markup of `highlight_file()` with the default
+  classes; there are no `highlight.*` settings.
+- Not ported: `getAndCleanOutputBuffer()`, `setTemplate()`, anonymous class names,
   `FileLinkFormatter` serialization and `generateUrlFormat()`.
 - The full page's documentation link uses the pinned http-kernel version
   (8.1); PHP reads it from Composer.

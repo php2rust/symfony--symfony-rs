@@ -58068,6 +58068,7 @@
         "parent": "Symfony\\Component\\Uid\\Ulid",
         "interfaces": [
             "Symfony\\Component\\Uid\\TimeBasedUidInterface",
+            "Symfony\\Component\\Uid\\TimeOrderedUidInterface",
             "Symfony\\Component\\Uid\\HashableInterface",
             "Stringable",
             "JsonSerializable"
@@ -58182,6 +58183,31 @@
                 "doc": null,
                 "attributes": [],
                 "parameters": []
+            },
+            {
+                "name": "createBoundaries",
+                "class": "Symfony\\Component\\Uid\\Ulid",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Returns the lowest and highest ULIDs sharing the timestamp, for range comparisons.\n     *\n     * Every ULID created during the given millisecond sorts between the two bounds:\n     *\n     *     [$min, $max] = Ulid::createBoundaries($time);\n     *     // WHERE ulid BETWEEN :min AND :max\n     *\n     * @return array{static, static}\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "time",
+                        "type": "?DateTimeInterface",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
             },
             {
                 "name": "generate",
@@ -58316,7 +58342,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * Returns the identifier as a RFC 9562/4122 case-insensitive string.\n     *\n     * @see https://datatracker.ietf.org/doc/html/rfc9562/#section-4\n     *\n     * @example 09748193-048a-4bfb-b825-8528cf74fdc1 (len=36)\n     *\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * Returns the identifier as a RFC 9562/4122 case-insensitive string.\n     *\n     * @see https://datatracker.ietf.org/doc/html/rfc9562/#section-4\n     *\n     * @example 09748193-048a-4bfb-b825-8528cf74fdc1 (len=36)\n     *\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58328,7 +58354,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * Returns the identifier as a prefixed hexadecimal case insensitive string.\n     *\n     * @example 0x09748193048a4bfbb8258528cf74fdc1 (len=34)\n     *\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * Returns the identifier as a prefixed hexadecimal case insensitive string.\n     *\n     * @example 0x09748193048a4bfbb8258528cf74fdc1 (len=34)\n     *\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58362,7 +58388,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58396,7 +58422,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58408,7 +58434,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58420,7 +58446,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             }
@@ -58439,7 +58465,7 @@
                 "promoted": false,
                 "type": "string",
                 "default": null,
-                "doc": "/**\n     * The identifier in its canonic representation.\n     */",
+                "doc": "/**\n     * The identifier in its canonic representation.\n     *\n     * @var non-empty-string\n     *\n     * @phpstan-var non-empty-string&non-decimal-int-string\n     */",
                 "attributes": []
             }
         ],
@@ -58512,6 +58538,7 @@
         "parent": "Symfony\\Component\\Uid\\Ulid",
         "interfaces": [
             "Symfony\\Component\\Uid\\TimeBasedUidInterface",
+            "Symfony\\Component\\Uid\\TimeOrderedUidInterface",
             "Symfony\\Component\\Uid\\HashableInterface",
             "Stringable",
             "JsonSerializable"
@@ -58626,6 +58653,31 @@
                 "doc": null,
                 "attributes": [],
                 "parameters": []
+            },
+            {
+                "name": "createBoundaries",
+                "class": "Symfony\\Component\\Uid\\Ulid",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Returns the lowest and highest ULIDs sharing the timestamp, for range comparisons.\n     *\n     * Every ULID created during the given millisecond sorts between the two bounds:\n     *\n     *     [$min, $max] = Ulid::createBoundaries($time);\n     *     // WHERE ulid BETWEEN :min AND :max\n     *\n     * @return array{static, static}\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "time",
+                        "type": "?DateTimeInterface",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
             },
             {
                 "name": "generate",
@@ -58760,7 +58812,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * Returns the identifier as a RFC 9562/4122 case-insensitive string.\n     *\n     * @see https://datatracker.ietf.org/doc/html/rfc9562/#section-4\n     *\n     * @example 09748193-048a-4bfb-b825-8528cf74fdc1 (len=36)\n     *\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * Returns the identifier as a RFC 9562/4122 case-insensitive string.\n     *\n     * @see https://datatracker.ietf.org/doc/html/rfc9562/#section-4\n     *\n     * @example 09748193-048a-4bfb-b825-8528cf74fdc1 (len=36)\n     *\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58772,7 +58824,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * Returns the identifier as a prefixed hexadecimal case insensitive string.\n     *\n     * @example 0x09748193048a4bfbb8258528cf74fdc1 (len=34)\n     *\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * Returns the identifier as a prefixed hexadecimal case insensitive string.\n     *\n     * @example 0x09748193048a4bfbb8258528cf74fdc1 (len=34)\n     *\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58806,7 +58858,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58840,7 +58892,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58852,7 +58904,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             },
@@ -58864,7 +58916,7 @@
                 "abstract": false,
                 "by_ref": false,
                 "return": "string",
-                "doc": "/**\n     * @return non-empty-string\n     */",
+                "doc": "/**\n     * @return non-empty-string\n     *\n     * @phpstan-return non-empty-string&non-decimal-int-string\n     */",
                 "attributes": [],
                 "parameters": []
             }
@@ -58883,7 +58935,7 @@
                 "promoted": false,
                 "type": "string",
                 "default": null,
-                "doc": "/**\n     * The identifier in its canonic representation.\n     */",
+                "doc": "/**\n     * The identifier in its canonic representation.\n     *\n     * @var non-empty-string\n     *\n     * @phpstan-var non-empty-string&non-decimal-int-string\n     */",
                 "attributes": []
             }
         ],

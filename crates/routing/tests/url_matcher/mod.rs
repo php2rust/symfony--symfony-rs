@@ -177,6 +177,24 @@ pub fn assert_same(expected: &[(&str, &str)], actual: &PhpArray) {
     assert_eq!(&expected, actual);
 }
 
+/// [`assert_equals`] for the parameters of a redirection to a scheme.
+pub fn assert_scheme_redirect(expected: &[(&str, &str)], actual: &PhpArray) {
+    assert_equals_array(&scheme_redirect(expected), actual);
+}
+
+/// [`assert_same`] for the parameters of a redirection to a scheme.
+pub fn assert_scheme_redirect_same(expected: &[(&str, &str)], actual: &PhpArray) {
+    assert_eq!(&scheme_redirect(expected), actual);
+}
+
+/// `['_scheme_redirect' => true] + $expected`.
+fn scheme_redirect(expected: &[(&str, &str)]) -> PhpArray {
+    let mut parameters = PhpArray::new();
+    parameters.insert("_scheme_redirect", Value::Bool(true));
+    parameters.union(&strings(expected));
+    parameters
+}
+
 /// `$actual[$key]`.
 pub fn at<'a>(actual: &'a PhpArray, key: &str) -> Option<&'a Value> {
     actual.get(&Key::from_bytes(key.as_bytes()))
@@ -898,6 +916,17 @@ pub fn testCondition(get: GetUrlMatcher) -> TestResult {
     let matcher = get(coll, None);
 
     expect_exception(matcher.match_path(b"/foo"), RESOURCE_NOT_FOUND);
+    Ok(())
+}
+
+pub fn testConstantCondition(get: GetUrlMatcher) -> TestResult {
+    let coll = coll(vec![(
+        "foo",
+        route("/foo").condition(
+            "context.getMethod() == constant(\"Symfony\\\\Component\\\\HttpFoundation\\\\Request::METHOD_GET\")",
+        ),
+    )])?;
+    assert_same(&[("_route", "foo")], &get(coll, None).match_path(b"/foo")?);
     Ok(())
 }
 

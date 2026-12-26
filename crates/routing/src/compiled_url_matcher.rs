@@ -40,7 +40,9 @@ use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::exception::{Class, Error, concat};
 use crate::php::{preg_match, string_argument};
-use crate::redirectable_url_matcher::{RedirectableUrlMatcherInterface, own_host_path};
+use crate::redirectable_url_matcher::{
+    RedirectableUrlMatcherInterface, own_host_path, scheme_redirect,
+};
 use crate::request_context::RequestContext;
 use crate::url_matcher::{Conditions, create_request, has_dot_segment, merge_defaults};
 
@@ -424,7 +426,8 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
                     &ret,
                     Some(scheme.as_bytes()),
                     &context,
-                );
+                )
+                .map(|redirect| scheme_redirect(&redirect));
             }
         }
 

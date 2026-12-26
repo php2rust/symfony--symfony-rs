@@ -938,6 +938,136 @@ fn testOverrideFinalConstant81(suite: Option<()>) {
 /// test's classes with `eval()`.
 struct ClassLoader;
 
+/// The notice for `Fixtures\\$attribute`, which does not exist, on
+/// `Fixtures\\$target`.
+fn missing_attribute(attribute: &str, target: &str) -> String {
+    format!(
+        "Attribute \"{NS}\\Fixtures\\{attribute}\" used on \"{NS}\\Fixtures\\{target}\" does not exist. Did you forget a \"use\" statement?"
+    )
+}
+
+/// The notices of `class_exists(Fixtures\\$class, true)`.
+fn fixture_deprecations(class: &str) -> Vec<String> {
+    deprecations(|| class_exists(&format!("{NS}\\Fixtures\\{class}")).map(drop))
+}
+
+#[rstest]
+fn testAttributeWithMissingUse(suite: Option<()>) {
+    if suite.is_none() {
+        return;
+    }
+    let autoloaded = Arc::new(Mutex::new(Vec::new()));
+    let sink = Arc::clone(&autoloaded);
+    let spy = Autoloader::Closure(Arc::new(move |class: &str| {
+        sink.lock().unwrap().push(class.to_owned());
+        Ok(())
+    }));
+    engine::spl_autoload_register_prepend(spy.clone());
+    let deprecations = fixture_deprecations("AttributeWithMissingUse");
+    engine::spl_autoload_unregister(&spy);
+
+    assert_eq!(
+        vec![
+            missing_attribute("MissingClassAttribute", "AttributeWithMissingUse"),
+            missing_attribute("MissingConstantAttribute", "AttributeWithMissingUse::FOO"),
+            missing_attribute("MissingPropertyAttribute", "AttributeWithMissingUse::$prop"),
+            missing_attribute(
+                "MissingParameterAttribute",
+                "AttributeWithMissingUse::method($param)"
+            ),
+        ],
+        deprecations
+    );
+    let autoloaded = autoloaded.lock().unwrap();
+    assert!(autoloaded.contains(&format!("{NS}\\Fixtures\\MissingClassAttribute")));
+    assert!(!autoloaded.contains(&"Some\\Vendor\\MissingAttribute".to_owned()));
+}
+
+#[rstest]
+fn testAttributeWithMissingAliasUse(suite: Option<()>) {
+    if suite.is_none() {
+        return;
+    }
+    assert_eq!(
+        vec![missing_attribute(
+            "Assert\\NotBlank",
+            "AttributeWithMissingAliasUse::$prop"
+        )],
+        fixture_deprecations("AttributeWithMissingAliasUse")
+    );
+}
+
+#[rstest]
+fn testAttributeWhoseFileDeclaresAnotherClassThrows(suite: Option<()>) {
+    if suite.is_none() {
+        return;
+    }
+    let thrown = class_exists(&format!("{NS}\\Fixtures\\AttributeWithMisnamedClass")).unwrap_err();
+
+    assert_eq!("RuntimeException", thrown.class);
+    assert!(message_of(&thrown).contains(&format!(
+        "The autoloader expected class \"{NS}\\Fixtures\\MisnamedAttribute\" to be defined in file"
+    )));
+}
+
+#[rstest]
+fn testAttributeWhoseClassCannotBeDeclaredIsReported(suite: Option<()>) {
+    if suite.is_none() {
+        return;
+    }
+    assert_eq!(
+        vec![format!(
+            "Attribute \"{NS}\\Fixtures\\UnloadableAttribute\" used on \"{NS}\\Fixtures\\AttributeWithUnloadableClass\" cannot be loaded: Class \"Some\\Vendor\\MissingParent\" not found"
+        )],
+        fixture_deprecations("AttributeWithUnloadableClass")
+    );
+}
+
+#[rstest]
+fn testAttributeWithMissingUseInTraitIsReportedOnTheTraitOnly(suite: Option<()>) {
+    if suite.is_none() {
+        return;
+    }
+    let on_trait = |attribute: &str, member: &str| {
+        missing_attribute(
+            attribute,
+            &format!("AttributeWithMissingUseTrait::{member}"),
+        )
+    };
+    let on_class = |attribute: &str, member: &str| {
+        missing_attribute(
+            attribute,
+            &format!("UsesAttributeWithMissingUseTrait::{member}"),
+        )
+    };
+
+    assert_eq!(
+        vec![
+            on_trait("MissingInheritedConstantAttribute", "INHERITED_CONSTANT"),
+            on_trait("MissingTraitPropertyAttribute", "$traitProperty"),
+            on_trait("MissingInheritedPropertyAttribute", "$inheritedProperty"),
+            on_trait("MissingTraitMethodAttribute", "traitMethod()"),
+            on_class("MissingOwnPropertyAttribute", "$traitProperty"),
+            on_class("MissingOwnMethodAttribute", "traitMethod()"),
+        ],
+        fixture_deprecations("UsesAttributeWithMissingUseTrait")
+    );
+}
+
+#[rstest]
+fn testAttributeWithMissingUseOnPromotedPropertyIsReportedOnce(suite: Option<()>) {
+    if suite.is_none() {
+        return;
+    }
+    assert_eq!(
+        vec![missing_attribute(
+            "MissingPromotedPropertyAttribute",
+            "AttributeWithMissingUseOnPromotedProperty::__construct($promoted)"
+        )],
+        fixture_deprecations("AttributeWithMissingUseOnPromotedProperty")
+    );
+}
+
 impl ClassFinder for ClassLoader {
     fn load_class(&self, _class: &str) -> Result<(), Thrown> {
         Ok(())

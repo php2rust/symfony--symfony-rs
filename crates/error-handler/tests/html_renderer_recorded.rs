@@ -11,7 +11,7 @@ use std::sync::Arc;
 use php_value::object::GenericObject;
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use serde_json::Value as Json;
-use symfony_error_handler::error_renderer::html_error_renderer::{Debug, OutputBuffer};
+use symfony_error_handler::error_renderer::html_error_renderer::{Debug, Nonce, OutputBuffer};
 use symfony_error_handler::{FileLinkFormatter, FlattenException, HtmlErrorRenderer};
 
 fn data() -> Json {
@@ -125,7 +125,7 @@ fn flatten(spec: &Json) -> FlattenException {
 
 fn renderer(options: &Json, debug: bool) -> HtmlErrorRenderer {
     let format = options.get("file_link_format").and_then(Json::as_str);
-    HtmlErrorRenderer::new(Debug::Bool(debug))
+    let renderer = HtmlErrorRenderer::new(Debug::Bool(debug))
         .with_charset(options.get("charset").and_then(Json::as_str))
         .with_file_link_format(FileLinkFormatter::new(Some(
             format.unwrap_or_default().as_bytes(),
@@ -138,7 +138,23 @@ fn renderer(options: &Json, debug: bool) -> HtmlErrorRenderer {
         )
         .with_output_buffer(OutputBuffer::String(string(
             options.get("output_buffer").unwrap_or(&Json::Null),
-        )))
+        )));
+    if let Some(nonces) = options.get("nonces") {
+        let nonce = |i: usize| nonces[i].as_str().map(Nonce::from);
+        renderer.set_nonce(nonce(0), nonce(1));
+    }
+    renderer
+}
+
+/// The path of the file with a case's `source`, `%SOURCE%` in its spec
+/// and its pages.
+fn source_file(source: &str) -> String {
+    let path = std::env::temp_dir().join(format!(
+        "symfony-rs-error-handler-source-{}.php",
+        std::process::id()
+    ));
+    std::fs::write(&path, source).expect("source");
+    String::from_utf8_lossy(&php_value::path::from_path(&path)).into_owned()
 }
 
 /// The page without the day's ghost shape (none on the recording day).
@@ -157,7 +173,24 @@ fn pages_match_php() {
     let data = data();
     for case in data["cases"].as_array().expect("cases") {
         let name = case["name"].as_str().unwrap_or_default();
-        let spec = &case["spec"];
+        let source = case["spec"]["source"].as_str().map(source_file);
+        let mut spec = case["spec"].clone();
+        if let Some(source) = &source {
+            spec = serde_json::from_str(
+                &spec
+                    .to_string()
+                    .replace("%SOURCE%", &source.replace('\\', "\\\\")),
+            )
+            .expect("spec");
+        }
+        let spec = &spec;
+        let page = |rendered: &PhpString| {
+            let page = page(rendered);
+            match &source {
+                Some(source) => page.replace(source.as_str(), "%SOURCE%"),
+                None => page,
+            }
+        };
         let e = flatten(spec);
         assert_eq!(
             case["status_text"].as_str(),
@@ -203,6 +236,74 @@ fn stylesheets_match_php() {
         data["stylesheet"]["debug"].as_str(),
         Some(css(true).as_str())
     );
+}
+
+#[test]
+fn javascript_matches_php() {
+    let renderer = HtmlErrorRenderer::new(Debug::Bool(true));
+    assert_eq!(
+        data()["javascript"].as_str().map(PhpString::from),
+        Some(renderer.get_java_script())
+    );
+}
+
+#[test]
+fn exception_properties_match_php() {
+    let mut details = PhpArray::new();
+    details.insert(
+        "nested",
+        Value::Array(PhpArray::list([
+            Value::from("value"),
+            Value::Int(1),
+            Value::Null,
+            Value::Float(1.5),
+            Value::Bool(true),
+        ])),
+    );
+    let mut thrown = Thrown::new("PropertiesException", "Foo", 0)
+        .with_property("details", Value::Array(details));
+    for (name, value) in [
+        ("\0*\0hidden", Value::from("two\nlines <b>")),
+        ("\0PropertiesException\0count", Value::Int(42)),
+    ] {
+        thrown
+            .properties
+            .insert(Key::from_bytes(name.as_bytes()), value);
+    }
+    let renderer = HtmlErrorRenderer::new(Debug::Bool(true));
+    renderer.set_nonce(Some("script\"".into()), Some("style&".into()));
+    let page = symfony_error_handler::ErrorRendererInterface::render(&renderer, &thrown)
+        .expect("render")
+        .get_as_string();
+    let page = String::from_utf8_lossy(page.as_bytes()).into_owned();
+    let start = page
+        .find("<details class=\"exception-properties-wrapper\"")
+        .expect("properties");
+    let end = page[start..].find("</details>").expect("end") + start;
+
+    // Upstream opens the box of a class that is not in `vendor/`; the
+    // class of a `Thrown` has no known file.
+    let expected = data()["properties"].as_str().expect("properties").replacen(
+        "exception-properties-wrapper\" open>",
+        "exception-properties-wrapper\">",
+        1,
+    );
+    assert_eq!(expected, dump_ids(&page[start..end]));
+}
+
+/// The page with the ids of its dumps as `sf-dump-N`.
+fn dump_ids(page: &str) -> String {
+    let mut parts = page.split("sf-dump-");
+    let mut out = parts.next().unwrap_or_default().to_owned();
+    for part in parts {
+        let rest = part.trim_start_matches(|c: char| c.is_ascii_digit());
+        out.push_str("sf-dump-");
+        if rest.len() < part.len() {
+            out.push('N');
+        }
+        out.push_str(rest);
+    }
+    out
 }
 
 #[test]

@@ -17,6 +17,8 @@ use php_value::{PhpArray, PhpString, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, SUCCESS};
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{IS_ARRAY, REQUIRED};
@@ -212,6 +214,18 @@ impl CommandHandler for ErrorDumpCommand {
         io.success(&[&format!("Error pages have been dumped in \"{path}\".")])?;
 
         Ok(SUCCESS)
+    }
+
+    fn complete(
+        &mut self,
+        _command: &mut Command,
+        input: &CompletionInput,
+        suggestions: &mut CompletionSuggestions,
+    ) -> Result<(), ConsoleError> {
+        if input.must_suggest_argument_values_for("path") {
+            suggestions.suggest_directories();
+        }
+        Ok(())
     }
 }
 

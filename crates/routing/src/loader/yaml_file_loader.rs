@@ -5,14 +5,14 @@
 //!
 //! Upstream: symfony/routing Loader/YamlFileLoader.php
 
-use std::sync::{Arc, Weak};
+use std::sync::{Arc, PoisonError, RwLock, Weak};
 
 use php_value::Value;
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{FileLoader, LoaderInterface, LoaderResolverInterface};
 use symfony_config::resource::FileResource;
 use symfony_config::{Error as ConfigError, Located};
-use symfony_yaml::{Flags, Parser};
+use symfony_yaml::{Flags, ParseException, Parser};
 
 use super::content_loader_trait::ContentLoader;
 use super::php_file_loader::no_type;
@@ -25,7 +25,11 @@ pub const CLASS: &str = "Symfony\\Component\\Routing\\Loader\\YamlFileLoader";
 /// `YamlFileLoader`.
 pub struct YamlFileLoader {
     file: FileLoader,
+    yaml_parser: RwLock<Option<ParseFile>>,
 }
+
+/// `Yaml\Parser::parseFile($filename, $flags)`.
+pub type ParseFile = Arc<dyn Fn(&str, Flags) -> Result<Value, ParseException> + Send + Sync>;
 
 /// `stream_is_local($file)`: no scheme, or `file://`.
 fn is_local(file: &[u8]) -> bool {
@@ -48,8 +52,18 @@ impl YamlFileLoader {
             let this: Weak<dyn LoaderInterface> = this.clone();
             Self {
                 file: FileLoader::new(locator, env.map(str::as_bytes), this),
+                yaml_parser: RwLock::new(None),
             }
         })
+    }
+
+    /// `$this->yamlParser`: what parses the files, in place of a new
+    /// `Yaml\Parser`.
+    pub fn set_yaml_parser(&self, parse_file: ParseFile) {
+        *self
+            .yaml_parser
+            .write()
+            .unwrap_or_else(PoisonError::into_inner) = Some(parse_file);
     }
 
     /// `load($file)`: the routes of the file.
@@ -81,17 +95,24 @@ impl YamlFileLoader {
             return Err(invalid_argument(format!("File \"{shown}\" not found.")));
         }
 
-        let parsed_config = Parser::new()
-            .parse_file(&shown, Flags::PARSE_CONSTANT)
-            .map_err(|e| {
-                invalid_argument(format!(
-                    "The file \"{shown}\" does not contain valid YAML: {}",
-                    e.get_message().to_string_lossy()
-                ))
-            })?;
-
         let mut collection = RouteCollection::new();
         collection.add_resource(Arc::new(FileResource::new(&path)?));
+
+        let parser = self
+            .yaml_parser
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        let parsed_config = match parser {
+            Some(parse_file) => parse_file(&shown, Flags::PARSE_CONSTANT),
+            None => Parser::new().parse_file(&shown, Flags::PARSE_CONSTANT),
+        };
+        let parsed_config = parsed_config.map_err(|e| {
+            invalid_argument(format!(
+                "The file \"{shown}\" does not contain valid YAML: {}",
+                e.get_message().to_string_lossy()
+            ))
+        })?;
 
         let parsed_config = match parsed_config {
             // empty file

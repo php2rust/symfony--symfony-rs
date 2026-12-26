@@ -223,6 +223,8 @@ impl PhpFileLoader {
                 )
             })?;
 
+        let file_resource = FileResource::new(&path)?;
+
         let this = self.this()?;
         let env = self.env();
         let result = (php.0)(&FileScope {
@@ -249,9 +251,7 @@ impl PhpFileLoader {
             }
         };
 
-        collection
-            .lock()
-            .add_resource(Arc::new(FileResource::new(&path)?));
+        collection.lock().add_resource(Arc::new(file_resource));
         Ok(collection)
     }
 

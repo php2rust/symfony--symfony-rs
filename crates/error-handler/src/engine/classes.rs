@@ -32,7 +32,8 @@ pub enum Visibility {
     Private,
 }
 
-/// The `static`, `final` and `abstract` modifiers of a declaration.
+/// The `static`, `final` and `abstract` modifiers of a declaration, and
+/// whether it is a promoted property.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Modifiers(u8);
 
@@ -43,6 +44,8 @@ impl Modifiers {
     pub const FINAL: Self = Self(2);
     /// `abstract`.
     pub const ABSTRACT: Self = Self(4);
+    /// A property that a constructor parameter declares.
+    pub const PROMOTED: Self = Self(8);
 
     /// Whether `other` is among them.
     pub const fn contains(self, other: Self) -> bool {
@@ -78,6 +81,10 @@ pub struct MethodEntry {
     pub return_type: Option<String>,
     /// The parameter names, without `$`.
     pub parameters: Vec<String>,
+    /// `getAttributes()`: the class names of its attributes.
+    pub attributes: Vec<String>,
+    /// The parameters that have attributes, with their class names.
+    pub parameter_attributes: Vec<(String, Vec<String>)>,
     /// `getFileName()`: the file of the class or trait that declares it.
     pub file: Option<String>,
     /// `getStartLine()`.
@@ -144,6 +151,8 @@ pub struct ConstantEntry {
     pub r#type: Option<String>,
     /// `getValue()`.
     pub value: Value,
+    /// `getAttributes()`: the class names of its attributes.
+    pub attributes: Vec<String>,
 }
 
 /// A declared property: what `ReflectionProperty` gives of it.
@@ -152,10 +161,19 @@ pub struct PropertyEntry {
     pub name: String,
     pub doc: Option<String>,
     pub visibility: Visibility,
-    /// `static`.
+    /// `static` or promoted.
     pub modifiers: Modifiers,
     /// `hasType()`.
     pub has_type: bool,
+    /// `getAttributes()`: the class names of its attributes.
+    pub attributes: Vec<String>,
+}
+
+impl PropertyEntry {
+    /// `isPromoted()`.
+    pub const fn is_promoted(&self) -> bool {
+        self.modifiers.contains(Modifiers::PROMOTED)
+    }
 }
 
 /// A declared class: what reflection gives of it.
@@ -176,6 +194,8 @@ pub struct ClassEntry {
     pub properties: Vec<PropertyEntry>,
     /// `getDocComment()`.
     pub doc: Option<String>,
+    /// `getAttributes()`: the class names of its attributes.
+    pub attributes: Vec<String>,
     /// `abstract` or `final`.
     pub modifiers: Modifiers,
     /// `isInternal()`.
@@ -197,6 +217,7 @@ impl ClassEntry {
             constants: Vec::new(),
             properties: Vec::new(),
             doc: None,
+            attributes: Vec::new(),
             modifiers: Modifiers::default(),
             origin: Origin::User,
             file: None,

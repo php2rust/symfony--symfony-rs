@@ -3,8 +3,8 @@
 // vectors (scripts/record.sh error-handler-logs-view) for
 // crates/error-handler/tests/data/logs_view.json: for each case, the
 // records a DebugLoggerInterface gives, its countErrors(), and the logs
-// tab of the page renderException() writes, cut from the first
-// '<div class="tab ' to the Stack Trace tab. Timestamps are shown in
+// section of the page renderException() writes, cut from its heading to
+// the ghost. Timestamps are shown in
 // UTC.
 //
 // A context value {"silenced": severity} is a SilencedErrorContext with
@@ -101,8 +101,8 @@ foreach ($cases as $name => $case) {
     $exception = FlattenException::createFromThrowable(new \RuntimeException('Foo'));
     $exception->setTrace([], '/app/src/Kernel.php', 10);
     $page = $render->invoke($renderer, $exception, 'views/exception.html.php');
-    $start = strpos($page, '<div class="tab ');
-    $end = strrpos(substr($page, 0, strpos($page, 'Stack Trace')), '<div class="tab">');
+    $start = strpos($page, '<h2>Logs');
+    $end = strpos($page, '<div aria-hidden="true" class="exc-ghost">');
     $out[$name] = ['logs' => $case['logs'], 'errors' => $case['errors'], 'tab' => substr($page, $start, $end - $start)];
 }
 

@@ -271,6 +271,14 @@ impl RouteCollection {
         }
     }
 
+    /// `addCondition()` to all routes: combined with their existing
+    /// condition using "and".
+    pub fn add_condition(&mut self, condition: &[u8]) {
+        for route in self.routes.values_mut() {
+            route.add_condition(condition);
+        }
+    }
+
     /// `addDefaults()` to all routes; an existing default value under the
     /// same name in a route is overridden.
     pub fn add_defaults(&mut self, defaults: &PhpArray) -> Result<(), Error> {

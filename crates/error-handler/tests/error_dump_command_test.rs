@@ -13,6 +13,8 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpString, Value};
 use rstest::{fixture, rstest};
 use symfony_console::application::Application;
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_error_handler::command::error_dump_command::{
     EntrypointLookupInterface, ErrorDumpCommand,
@@ -144,4 +146,19 @@ fn testForceRemovalPages(tmp_dir: PathBuf) {
     assert!(!page(&tmp_dir, "test.html").exists());
     assert!(page(&tmp_dir, "404.html").exists());
     std::fs::remove_dir_all(&tmp_dir).unwrap();
+}
+
+#[test]
+fn testCompletePath() {
+    let mut command =
+        ErrorDumpCommand::command(Filesystem::new(), Arc::new(StubRenderer), None).unwrap();
+    let mut input = CompletionInput::from_tokens(vec!["error:dump".to_owned()], 1);
+    input.bind(command.get_definition().clone()).unwrap();
+    let mut suggestions = CompletionSuggestions::default();
+    command.complete(&input, &mut suggestions).unwrap();
+
+    assert_eq!(
+        Some(PathSuggestion::Directories),
+        suggestions.get_path_suggestion()
+    );
 }

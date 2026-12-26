@@ -1,5 +1,5 @@
 //! UrlGeneratorTest.php at symfony/routing
-//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
+//! a5496397cbc2be35e9fa19dd5bfccbf35ef73006. Names and assertions are
 //! PHPUnit's; a data provider's cases run in a loop. The test classes
 //! with `__toString()` or public properties are `PhpObject` impls here, and
 //! the logger mock counts `error()` calls.
@@ -2657,6 +2657,121 @@ fn testQueryParametersWithScalarValue() -> TestResult {
             AbsolutePath,
         ),
         INVALID_PARAMETER,
+    );
+    Ok(())
+}
+
+#[test]
+fn testEncodingWithCustomDecodedChars() -> TestResult {
+    let mut generator = generator(routes("test", Route::new("/dir/{path}")?));
+    generator.set_decoded_chars(&[(b"%40", b"@")]);
+
+    for (path, expected) in [
+        ("foo", "/app.php%2Fdir%2Ffoo"),
+        ("foo@bar", "/app.php%2Fdir%2Ffoo@bar"),
+    ] {
+        let url = generate(&generator, "test", strings(&[("path", path)]), AbsolutePath)?;
+        assert_eq!(url, expected);
+    }
+    Ok(())
+}
+
+/// A generator with the route `user`, whose `_query` default is `query`.
+fn default_query(query: Value) -> Result<UrlGenerator, Error> {
+    Ok(generator(routes(
+        "user",
+        route("/user", values(vec![("_query", query)]), none())?,
+    )))
+}
+
+/// `['page' => 1, 'sort' => 'name']`.
+fn page_and_sort() -> Value {
+    Value::Array(values(vec![
+        ("page", Value::Int(1)),
+        ("sort", Value::string("name")),
+    ]))
+}
+
+#[test]
+fn testQueryParametersDefinedAsDefaultsAreAddedToTheUrl() -> TestResult {
+    let generator = default_query(page_and_sort())?;
+    assert_eq!(
+        generate(&generator, "user", none(), AbsolutePath)?,
+        "/app.php/user?page=1&sort=name"
+    );
+    Ok(())
+}
+
+#[test]
+fn testQueryParametersCanBeDefinedAsDefaults() -> TestResult {
+    let query = values(vec![("page", Value::Int(2))]);
+    let parameters = values(vec![("_query", Value::Array(query))]);
+    assert_eq!(
+        generate(
+            &default_query(page_and_sort())?,
+            "user",
+            parameters,
+            AbsolutePath
+        )?,
+        "/app.php/user?page=2&sort=name"
+    );
+    Ok(())
+}
+
+#[test]
+fn testQueryParametersDefinedAsDefaultsAreOverriddenByParameters() -> TestResult {
+    assert_eq!(
+        generate(
+            &default_query(page_and_sort())?,
+            "user",
+            values(vec![("page", Value::Int(2))]),
+            AbsolutePath
+        )?,
+        "/app.php/user?page=2&sort=name"
+    );
+    Ok(())
+}
+
+#[test]
+fn testQueryParametersDefinedAsDefaultsCanBeRemoved() -> TestResult {
+    let generator = default_query(Value::Array(values(vec![("page", Value::Int(1))])))?;
+    let query = values(vec![("page", Value::Null)]);
+    let parameters = values(vec![("_query", Value::Array(query))]);
+    assert_eq!(
+        generate(&generator, "user", parameters, AbsolutePath)?,
+        "/app.php/user"
+    );
+    Ok(())
+}
+
+#[test]
+fn testQueryParametersDefinedAsDefaultsCanBeRemovedByParameters() -> TestResult {
+    assert_eq!(
+        generate(
+            &default_query(page_and_sort())?,
+            "user",
+            values(vec![("sort", Value::Null)]),
+            AbsolutePath
+        )?,
+        "/app.php/user?page=1"
+    );
+    Ok(())
+}
+
+#[test]
+fn testQueryParametersDefinedAsDefaultsMustBeAnArray() -> TestResult {
+    let error = throws(
+        generate(
+            &default_query(Value::string("page=1"))?,
+            "user",
+            none(),
+            AbsolutePath,
+        ),
+        "Symfony\\Component\\Routing\\Exception\\InvalidParameterException",
+    );
+    assert_eq!(
+        s("Default \"_query\" must be an array of query parameters for route \"user\"."),
+        *error.message()
     );
     Ok(())
 }

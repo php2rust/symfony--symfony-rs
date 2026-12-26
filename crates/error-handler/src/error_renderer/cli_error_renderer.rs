@@ -6,7 +6,9 @@
 //! (`symfony_var_dumper::exception_object`) with its message, code, file,
 //! line, trace property and previous exceptions. Upstream's dumper picks
 //! colors by looking at standard output; this one dumps without colors,
-//! as the dumper does for a returned dump.
+//! as the dumper does for a returned dump. In its messages,
+//! `composer require` gets the name of the Symfony CLI when that runs the
+//! application.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -19,7 +21,9 @@ use symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface as _;
 use symfony_var_dumper::dumper::cli_dumper::CliDumper;
 use symfony_var_dumper::exception_object::ExceptionObject;
 
+use crate::command::error_dump_command::HTTP_EXCEPTION;
 use crate::error_renderer::ErrorRendererInterface;
+use crate::error_renderer::html_error_renderer::composer_hint;
 use crate::exception::flatten_exception::FlattenException;
 use crate::throwable::Throwable;
 use crate::{Error, error};
@@ -87,6 +91,9 @@ fn thrown_of(exception: &dyn Throwable) -> Thrown {
     if let Value::String(_) = code {
         thrown = thrown.with_property("code", code);
     }
+    for (name, value) in exception.own_properties().iter() {
+        thrown.properties.insert(name.clone(), value.clone());
+    }
     thrown.previous = exception
         .previous()
         .map(|previous| Box::new(thrown_of(previous.as_ref())));
@@ -102,7 +109,7 @@ fn exception_value(exception: &Thrown) -> Value {
     } else {
         ExceptionObject::exception("")
     };
-    object.message = exception.message.clone();
+    object.message = PhpString::from(composer_hint(exception.message.as_bytes()).as_slice());
     object.code = exception.code;
     object.file = error::file(exception);
     object.line = error::line(exception);
@@ -133,6 +140,20 @@ struct ThrownObject {
     thrown: Thrown,
 }
 
+impl ThrownObject {
+    /// An own property's name as `(array)` writes it: the status code and
+    /// the headers of an HTTP exception are private in `HttpException`.
+    fn declared_name(&self, name: &Key) -> Key {
+        if self.thrown.http_status().is_some()
+            && matches!(&name.bytes()[..], b"statusCode" | b"headers")
+        {
+            let name = String::from_utf8_lossy(&name.bytes()).into_owned();
+            return Key::from_bytes(format!("\0{HTTP_EXCEPTION}\0{name}").as_bytes());
+        }
+        name.clone()
+    }
+}
+
 impl PhpObject for ThrownObject {
     fn class(&self) -> &str {
         &self.class
@@ -145,6 +166,12 @@ impl PhpObject for ThrownObject {
                 Key::from_bytes(format!("\0{}\0error", error::FATAL_ERROR).as_bytes()),
                 Value::Array(error.clone()),
             );
+        }
+        for (name, value) in self.thrown.own_properties().iter() {
+            // Already there: ErrorException's and FatalError's own.
+            if !matches!(&name.bytes()[..], b"severity" | b"error") {
+                properties.insert(self.declared_name(name), value.clone());
+            }
         }
         properties
     }

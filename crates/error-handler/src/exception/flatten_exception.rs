@@ -41,6 +41,20 @@ pub struct FlattenException {
     file: PhpString,
     line: i64,
     as_string: Option<PhpString>,
+    data: Option<DataRepresentation>,
+}
+
+/// `getDataRepresentation()`: the exception's own properties, as the
+/// error page shows them. PHP keeps var-dumper's `Data` and asks
+/// reflection about the class; here the exception says it.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct DataRepresentation {
+    /// The properties, without those of `\Exception` and `\Error`.
+    pub properties: PhpArray,
+    /// The file that declares the class, `""` when it is not known.
+    pub class_file: PhpString,
+    /// `instanceof HttpExceptionInterface`.
+    pub is_http_exception: bool,
 }
 
 impl Default for FlattenException {
@@ -69,6 +83,7 @@ impl FlattenException {
             file: PhpString::default(),
             line: 0,
             as_string: None,
+            data: None,
         }
     }
 
@@ -103,6 +118,7 @@ impl FlattenException {
             file: exception.file(),
             line: exception.line(),
             as_string: None,
+            data: None,
         };
         e.set_trace_from_throwable(exception);
         if let Some(previous) = exception.previous() {
@@ -113,6 +129,26 @@ impl FlattenException {
             )));
         }
         e
+    }
+
+    /// `createWithDataRepresentation($exception, $statusCode, $headers)`.
+    pub fn create_with_data_representation(
+        exception: &dyn Throwable,
+        status_code: Option<i64>,
+        headers: PhpArray,
+    ) -> Self {
+        let mut e = Self::create_from_throwable(exception, status_code, headers);
+        e.data = Some(DataRepresentation {
+            properties: exception.own_properties(),
+            class_file: exception.class_file(),
+            is_http_exception: exception.http_status().is_some(),
+        });
+        e
+    }
+
+    /// `getDataRepresentation()`: `None` when it was not created with one.
+    pub(crate) fn get_data_representation(&self) -> Option<&DataRepresentation> {
+        self.data.as_ref()
     }
 
     /// `toArray()`: this exception and its previous ones, each with its
@@ -320,8 +356,8 @@ impl FlattenException {
     }
 
     /// The private properties `serialize()` writes, in declaration order
-    /// (`dataRepresentation` is never set here, so it is left out as PHP
-    /// leaves out an uninitialized property). `previous` is given to
+    /// (without `dataRepresentation`, which PHP leaves out when it is not
+    /// set, and which only the error page sets). `previous` is given to
     /// `previous_value`, which makes the object a serializer writes.
     pub fn serialized_properties(&self, previous_value: &dyn Fn(&Arc<Self>) -> Value) -> PhpArray {
         let name = |property: &str| format!("\0{}\0{property}", Self::CLASS);
@@ -451,6 +487,7 @@ impl FlattenException {
             file: file.ok_or_else(|| uninitialized("file"))?,
             line: line.ok_or_else(|| uninitialized("line"))?,
             as_string,
+            data: None,
         })
     }
 

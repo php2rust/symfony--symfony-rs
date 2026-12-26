@@ -6882,6 +6882,7 @@ dependencies = [
  "rstest",
  "serde_json",
  "symfony-http-foundation",
+ "symfony-routing",
 ]
 
 [[package]]

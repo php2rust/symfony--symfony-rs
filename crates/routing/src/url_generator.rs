@@ -142,6 +142,7 @@ pub struct UrlGenerator {
     logger: Option<Arc<dyn LoggerInterface>>,
     default_locale: Option<PhpString>,
     strict_requirements: Option<bool>,
+    decoded_chars: &'static [(&'static [u8], &'static [u8])],
     patterns: Mutex<HashMap<Vec<u8>, Compiled>>,
 }
 
@@ -295,6 +296,7 @@ impl UrlGenerator {
             logger,
             default_locale,
             strict_requirements: Some(true),
+            decoded_chars: &DECODED_CHARS,
             patterns: Mutex::new(HashMap::new()),
         }
     }
@@ -302,6 +304,12 @@ impl UrlGenerator {
     /// `$this->defaultLocale`.
     pub fn default_locale(&self) -> Option<&PhpString> {
         self.default_locale.as_ref()
+    }
+
+    /// `$this->decodedChars` of a subclass: the encoded characters that the
+    /// path of a URL keeps, and what they become.
+    pub fn set_decoded_chars(&mut self, decoded_chars: &'static [(&'static [u8], &'static [u8])]) {
+        self.decoded_chars = decoded_chars;
     }
 
     /// The routes (upstream's protected `$routes`).
@@ -411,6 +419,21 @@ impl UrlGenerator {
         host_tokens: &PhpArray,
         required_schemes: &PhpArray,
     ) -> Result<PhpString, Error> {
+        let default_query = match get(defaults, b"_query") {
+            None => PhpArray::new(),
+            Some(Value::Array(query)) => query.clone(),
+            Some(_) => {
+                return Err(Error::new(
+                    Class::InvalidParameter,
+                    concat(&[
+                        b"Default \"_query\" must be an array of query parameters for route \"",
+                        name,
+                        b"\".",
+                    ]),
+                ));
+            }
+        };
+
         let mut query_parameters = PhpArray::new();
         if isset(&parameters, b"_query") {
             match parameters.remove(&Key::from("_query")) {
@@ -501,7 +524,7 @@ impl UrlGenerator {
         }
 
         // the contexts base URL is already encoded (see Symfony\Component\HttpFoundation\Request)
-        let mut url = strtr(&rawurlencode(&url), &DECODED_CHARS);
+        let mut url = strtr(&rawurlencode(&url), self.decoded_chars);
 
         // the path segments "." and ".." are interpreted as relative reference when resolving a URI
         // so they are encoded, as they are not used for this purpose here
@@ -603,7 +626,7 @@ impl UrlGenerator {
         };
 
         // add a query string if needed
-        let mut extra = PhpArray::new();
+        let mut extra = default_query;
         for (key, value) in parameters.iter() {
             if flipped.contains_key(key) {
                 continue;

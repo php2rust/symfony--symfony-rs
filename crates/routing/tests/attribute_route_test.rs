@@ -71,4 +71,8 @@ fn testLoadFromAttribute() {
         ],
         attribute("alias").aliases
     );
+    assert_eq!(
+        strings(&[("_firewall", "api")]),
+        attribute("firewall").defaults
+    );
 }

@@ -7,10 +7,10 @@
 // code, status code, file, line, trace frames, previous exceptions) and
 // rendered by HtmlErrorRenderer's private renderException() (the page
 // that render() sets as the exception's string) with debug on and off,
-// and (for the second case) by getBody(). The files named do not exist, so no file excerpt
-// is rendered (PLAN.md decision 23: no PHP stack traces). The spec is
-// written out with the pages, so the Rust test builds the same
-// exceptions.
+// and (for the second case) by getBody(). The files named do not exist, but
+// for "%SOURCE%": a file with the case's "source", which stands for its
+// path in the pages. The spec is written out with the pages, so the Rust
+// test builds the same exceptions. "nonces" are setNonce()'s arguments.
 //
 // A value in a frame's args can be {"object": class} (an instance of
 // that class), {"incomplete": class} (an unserialized object of an
@@ -136,6 +136,66 @@ $cases = [
         'trace' => [],
         'renderer' => [],
     ],
+    'source code' => [
+        'class' => 'App\Exception\BrokenException',
+        'message' => 'Failed in %SOURCE% line 12',
+        'code' => 0,
+        'status_code' => 500,
+        'file' => '%SOURCE%',
+        'line' => 12,
+        'trace' => [
+            ['file' => '%SOURCE%', 'line' => 1, 'function' => 'first', 'args' => []],
+            ['file' => '%SOURCE%', 'line' => 24, 'function' => 'last', 'args' => []],
+            ['file' => '%SOURCE%', 'line' => 90, 'function' => 'outside', 'args' => []],
+        ],
+        'source' => <<<'SOURCE'
+            <!DOCTYPE html>
+            <?php
+            namespace App;
+
+            /**
+             * A <b>comment</b> of & many
+             * lines.
+             */
+            #[Attribute]
+            final class Example
+            {
+                    public function run(string $name, int ...$numbers): ?string
+                    {
+                        // One line.
+            	        $text = "Hello $name, {$numbers[0]} <&>";
+                        $heredoc = <<<TEXT
+                            Dear $name,
+                              $numbers[1]
+                            TEXT;
+
+                        return 'a \'b\''.$text.$heredoc.1.5; # end
+                    }
+            }
+            ?>
+            <p>After</p>
+            SOURCE,
+        'renderer' => ['file_link_format' => 'vscode', 'nonces' => ['s"1', 't&2']],
+    ],
+    'four exceptions' => [
+        'class' => 'App\One',
+        'message' => 'One',
+        'code' => 0,
+        'status_code' => 500,
+        'file' => '/app/vendor/a/b.php',
+        'line' => 3,
+        'trace' => [],
+        'previous' => array_map(fn ($name) => [
+            'class' => 'App\\'.$name,
+            'message' => 'Four' === $name ? str_repeat('Long ', 40) : ('Three' === $name ? '' : $name),
+            'code' => 0,
+            'status_code' => 500,
+            'file' => '/app/vendor/a/b.php',
+            'line' => 3,
+            'trace' => [],
+        ], ['Two', 'Three', 'Four', 'Five']),
+        'renderer' => ['project_dir' => '/app', 'nonces' => ['both', null]],
+    ],
     'unknown status code' => [
         'class' => 'Exception',
         'message' => 'Odd',
@@ -198,23 +258,37 @@ function flatten(array $spec): FlattenException
 
 function renderer(array $options, bool $debug): HtmlErrorRenderer
 {
-    return new HtmlErrorRenderer(
+    $renderer = new HtmlErrorRenderer(
         $debug,
         $options['charset'] ?? null,
         $options['file_link_format'] ?? null,
         $options['project_dir'] ?? null,
         $options['output_buffer'] ?? '',
     );
+    if (isset($options['nonces'])) {
+        $renderer->setNonce(...$options['nonces']);
+    }
+
+    return $renderer;
 }
 
 $renderException = new ReflectionMethod(HtmlErrorRenderer::class, 'renderException');
 
 $out = ['cases' => [], 'stylesheet' => [], 'file_links' => []];
 foreach ($cases as $name => $spec) {
-    $e = flatten($spec);
+    if (isset($spec['source'])) {
+        file_put_contents($source = '/tmp/symfony-rs-source.php', $spec['source']);
+        $e = flatten(json_decode(str_replace('%SOURCE%', $source, json_encode($spec, JSON_UNESCAPED_SLASHES)), true));
+    } else {
+        $source = null;
+        $e = flatten($spec);
+    }
     $pages = [];
     foreach ([false, true] as $debug) {
         $pages[$debug ? 'debug' : 'non_debug'] = $renderException->invoke(renderer($spec['renderer'], $debug), $e);
+        if (null !== $source) {
+            $pages[$debug ? 'debug' : 'non_debug'] = str_replace($source, '%SOURCE%', $pages[$debug ? 'debug' : 'non_debug']);
+        }
     }
     $out['cases'][] = [
         'name' => $name,
@@ -230,7 +304,20 @@ $out['stylesheet'] = [
     'non_debug' => renderer([], false)->getStylesheet(),
     'debug' => renderer([], true)->getStylesheet(),
 ];
+$out['javascript'] = renderer([], true)->getJavaScript();
 
+// dumpExceptionProperties(): a table of var-dumper dumps, with the random
+// ids of the dumps as "sf-dump-N".
+class PropertiesException extends RuntimeException
+{
+    public array $details = ['nested' => ['value', 1, null, 1.5, true]];
+    protected ?string $hidden = "two\nlines <b>";
+    private int $count = 42;
+}
+$renderer = renderer(['nonces' => ['script"', 'style&']], true);
+$page = $renderer->render(new PropertiesException('Foo'))->getAsString();
+$start = strpos($page, '<details class="exception-properties-wrapper"');
+$out['properties'] = preg_replace('/sf-dump-\d+/', 'sf-dump-N', substr($page, $start, strpos($page, '</details>', $start) - $start));
 foreach ([
     ['format' => null, 'file' => '/app/src/a.php', 'line' => 3],
     ['format' => 'vscode', 'file' => '/app/src/a.php', 'line' => 3],

@@ -44,7 +44,7 @@ use crate::compiled_url_matcher::{CompiledRoutes, CompiledUrlMatcher};
 use crate::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
 use crate::exception::{Class, Error};
 use crate::redirectable_url_matcher::RedirectableUrlMatcherInterface;
-use crate::request_context::RequestContext;
+use crate::request_context::{RequestContext, RunWith};
 use crate::route_collection::{ROUTE_COLLECTION_CLASS, RouteCollection, RouteCollectionObject};
 use crate::url_generator::{
     ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
@@ -534,6 +534,22 @@ impl Router {
         if let Some(generator) = &mut self.generator {
             generator.set_context(context);
         }
+    }
+
+    /// `$context->runWith($callback, ...)` for the context of this router:
+    /// its matcher and its generator use the values while the callback
+    /// runs, and get the context back afterwards.
+    pub fn run_with<T>(
+        &mut self,
+        callback: impl FnOnce(&mut Self) -> T,
+        values: &RunWith<'_>,
+    ) -> T {
+        let original = self.context.clone();
+        let changed = self.context.run_with(|context| context.clone(), values);
+        self.set_context(changed);
+        let result = callback(self);
+        self.set_context(original);
+        result
     }
 
     /// `getContext()`.

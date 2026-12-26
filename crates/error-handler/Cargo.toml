@@ -30,6 +30,9 @@ psr-log = { workspace = true }
 # `CliDumper` takes `FileLinkFormatter` once installed.
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
 
+# The tokens of PHP source (`php_tokens`), for the code of the error page.
+symfony-routing = { path = "../routing" }
+
 [dev-dependencies]
 rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }

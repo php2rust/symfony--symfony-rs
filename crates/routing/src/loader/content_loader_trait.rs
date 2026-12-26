@@ -17,10 +17,10 @@ use super::configurator::traits::localized_route_trait::new_route;
 use super::configurator::traits::{
     add_host, add_prefix, bytes_of, create_localized_route, key_of, track_glob_resource,
 };
-use super::{cfg, collection_argument, invalid_argument, type_error};
+use super::{REDIRECT_CONTROLLER, cfg, collection_argument, invalid_argument, type_error};
 use crate::route_collection::RouteCollection;
 
-const AVAILABLE_KEYS: [&str; 19] = [
+const AVAILABLE_KEYS: [&str; 24] = [
     "resource",
     "type",
     "prefix",
@@ -32,7 +32,11 @@ const AVAILABLE_KEYS: [&str; 19] = [
     "requirements",
     "options",
     "condition",
+    "add_condition",
     "controller",
+    "template",
+    "redirect_to_route",
+    "redirect_to",
     "name_prefix",
     "trailing_slash_on_root",
     "locale",
@@ -40,7 +44,12 @@ const AVAILABLE_KEYS: [&str; 19] = [
     "utf8",
     "exclude",
     "stateless",
+    "firewall",
 ];
+
+/// `CONTROLLER_SHORTCUT_KEYS`: the route keys that replace the
+/// "controller" key.
+const CONTROLLER_SHORTCUT_KEYS: [&str; 3] = ["template", "redirect_to_route", "redirect_to"];
 
 fn lossy(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
@@ -54,6 +63,33 @@ fn isset(config: &PhpArray, key: &str) -> bool {
 /// `$config[$key] ?? null`.
 fn get<'a>(config: &'a PhpArray, key: &str) -> Option<&'a Value> {
     config.get(&Key::from(key)).filter(|v| !v.is_null())
+}
+
+/// `isset($config['defaults'][$key])`.
+fn in_defaults(config: &PhpArray, key: &str) -> bool {
+    matches!(get(config, "defaults"), Some(Value::Array(defaults)) if isset(defaults, key))
+}
+
+/// `hasPlaceholder($config, $placeholder)`: whether a path or host has
+/// the placeholder (`#\{!?NAME[}<?:]#`).
+fn has_placeholder(config: &PhpArray, placeholder: &str) -> bool {
+    let has = |pattern: &Value| {
+        let pattern = bytes_of(pattern);
+        pattern.split(|&b| b == b'{').skip(1).any(|rest| {
+            rest.strip_prefix(b"!")
+                .unwrap_or(rest)
+                .strip_prefix(placeholder.as_bytes())
+                .and_then(<[u8]>::first)
+                .is_some_and(|b| b"}<?:".contains(b))
+        })
+    };
+    ["path", "host"]
+        .into_iter()
+        .filter_map(|key| get(config, key))
+        .any(|patterns| match patterns {
+            Value::Array(patterns) => patterns.values().any(has),
+            pattern => has(pattern),
+        })
 }
 
 /// `$config[$key] ?? []` passed to an `array` parameter.
@@ -186,6 +222,7 @@ impl ContentLoader<'_> {
             }
         }
 
+        Self::controller_shortcuts(config, &mut defaults);
         Self::special_keys(config, &mut defaults, &mut options);
 
         let route_path = config.get(&Key::from("path")).cloned().unwrap_or_default();
@@ -205,6 +242,7 @@ impl ContentLoader<'_> {
         let methods = get(config, "methods").map_or_else(Vec::new, names);
         routes.set_methods(&methods.iter().map(String::as_str).collect::<Vec<_>>());
         routes.set_condition(&get(config, "condition").map_or_else(Vec::new, bytes_of));
+        routes.add_condition(&get(config, "add_condition").map_or_else(Vec::new, bytes_of));
 
         if let Some(host) = get(config, "host") {
             add_host(&mut routes, host)?;
@@ -214,8 +252,30 @@ impl ContentLoader<'_> {
         Ok(())
     }
 
-    /// The `controller`, `locale`, `format`, `utf8` and `stateless` keys,
-    /// as defaults and options.
+    /// The `controller` key of a route and the keys that replace it, as
+    /// defaults.
+    fn controller_shortcuts(config: &PhpArray, defaults: &mut PhpArray) {
+        for (key, default) in [("controller", "_controller"), ("template", "_template")] {
+            if let Some(value) = get(config, key) {
+                defaults.insert(default, value.clone());
+            }
+        }
+        for (key, action, default) in [
+            ("redirect_to_route", "redirectAction", "route"),
+            ("redirect_to", "urlRedirectAction", "path"),
+        ] {
+            if let Some(target) = get(config, key) {
+                defaults.insert(
+                    "_controller",
+                    Value::from(format!("{REDIRECT_CONTROLLER}::{action}")),
+                );
+                defaults.insert(default, target.clone());
+            }
+        }
+    }
+
+    /// The `controller`, `locale`, `format`, `utf8`, `stateless` and
+    /// `firewall` keys, as defaults and options.
     fn special_keys(config: &PhpArray, defaults: &mut PhpArray, options: &mut PhpArray) {
         for (key, default) in [
             ("controller", "_controller"),
@@ -231,6 +291,9 @@ impl ContentLoader<'_> {
         }
         if let Some(stateless) = get(config, "stateless") {
             defaults.insert("_stateless", stateless.clone());
+        }
+        if let Some(firewall) = get(config, "firewall") {
+            defaults.insert("_firewall", firewall.clone());
         }
     }
 
@@ -257,6 +320,7 @@ impl ContentLoader<'_> {
         let mut options = array_or_empty(config, "options", "addOptions", "options")?;
         let host = get(config, "host");
         let condition = get(config, "condition");
+        let add_condition = get(config, "add_condition");
         let schemes = get(config, "schemes");
         let methods = get(config, "methods");
         let trailing_slash_on_root =
@@ -305,6 +369,9 @@ impl ContentLoader<'_> {
                 }
                 if let Some(condition) = condition {
                     sub.set_condition(&bytes_of(condition));
+                }
+                if let Some(add_condition) = add_condition {
+                    sub.add_condition(&bytes_of(add_condition));
                 }
                 if let Some(schemes) = schemes {
                     let schemes = names(schemes);
@@ -370,17 +437,79 @@ impl ContentLoader<'_> {
                 "You must define a \"path\" for the route \"{name}\" in file \"{path}\"."
             )));
         }
-        let in_defaults =
-            |key: &str| matches!(get(config, "defaults"), Some(Value::Array(d)) if isset(d, key));
-        if isset(config, "controller") && in_defaults("_controller") {
-            return Err(invalid_argument(format!(
-                "The routing file \"{path}\" must not specify both the \"controller\" key and the defaults key \"_controller\" for \"{name}\"."
-            )));
+        Self::validate_defaults(config, &name, &path, &[("controller", "_controller")])?;
+        Self::validate_controller_shortcuts(config, &name, &path)?;
+        Self::validate_defaults(
+            config,
+            &name,
+            &path,
+            &[("stateless", "_stateless"), ("firewall", "_firewall")],
+        )
+    }
+
+    /// The part of `validate()` that refuses a key and the default it
+    /// sets, both given.
+    fn validate_defaults(
+        config: &PhpArray,
+        name: &str,
+        path: &str,
+        keys: &[(&str, &str)],
+    ) -> Result<(), ConfigError> {
+        for (key, default) in keys {
+            if isset(config, key) && in_defaults(config, default) {
+                return Err(invalid_argument(format!(
+                    "The routing file \"{path}\" must not specify both the \"{key}\" key and the defaults key \"{default}\" for \"{name}\"."
+                )));
+            }
         }
-        if isset(config, "stateless") && in_defaults("_stateless") {
-            return Err(invalid_argument(format!(
-                "The routing file \"{path}\" must not specify both the \"stateless\" key and the defaults key \"_stateless\" for \"{name}\"."
-            )));
+        Ok(())
+    }
+
+    /// The part of `validate()` about the keys that replace the
+    /// "controller" key.
+    fn validate_controller_shortcuts(
+        config: &PhpArray,
+        name: &str,
+        path: &str,
+    ) -> Result<(), ConfigError> {
+        let shortcut_keys: Vec<&str> = CONTROLLER_SHORTCUT_KEYS
+            .into_iter()
+            .filter(|key| isset(config, key))
+            .collect();
+        if let Some(shortcut) = shortcut_keys.first() {
+            if isset(config, "resource") {
+                return Err(invalid_argument(format!(
+                    "The \"{shortcut}\" key for the import \"{name}\" in \"{path}\" is unsupported. It is only available for route definitions."
+                )));
+            }
+            if shortcut_keys.len() > 1 {
+                return Err(invalid_argument(format!(
+                    "The routing file \"{path}\" must not specify more than one of the \"{}\" keys for \"{name}\".",
+                    shortcut_keys.join("\", \"")
+                )));
+            }
+            if isset(config, "controller") || in_defaults(config, "_controller") {
+                return Err(invalid_argument(format!(
+                    "The routing file \"{path}\" must not specify both the \"{shortcut}\" key and a controller for \"{name}\"."
+                )));
+            }
+        }
+        Self::validate_defaults(
+            config,
+            name,
+            path,
+            &[
+                ("template", "_template"),
+                ("redirect_to_route", "route"),
+                ("redirect_to", "path"),
+            ],
+        )?;
+        for (key, placeholder) in [("redirect_to_route", "route"), ("redirect_to", "path")] {
+            if isset(config, key) && has_placeholder(config, placeholder) {
+                return Err(invalid_argument(format!(
+                    "The routing file \"{path}\" must not specify both the \"{key}\" key and a \"{{{placeholder}}}\" placeholder for \"{name}\"."
+                )));
+            }
         }
         Ok(())
     }
