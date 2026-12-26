@@ -96,7 +96,13 @@ pub struct ScratchDir(pub Vec<u8>);
 
 impl ScratchDir {
     pub fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("asset-mapper-{name}-{}", std::process::id()));
+        // The cases of one test run at the same time and give the same name.
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "asset-mapper-{name}-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{name}: {e}"));
         let dir = php_value::path::from_path(&dir);
@@ -135,6 +141,7 @@ pub fn touch(path: &[u8]) {
     std::fs::File::create(os(path)).unwrap_or_else(|e| panic!("touch {}: {e}", s(path)));
 }
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use symfony_asset_mapper::factory::MappedAssetFactoryInterface;

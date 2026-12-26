@@ -26,6 +26,7 @@ use symfony_dependency_injection::loader::{SharedContainer, lock};
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_form::dependency_injection::services::form_factory_of;
 use symfony_form::extension::core::types::text_type;
+use symfony_form::extension::html_sanitizer::TextTypeHtmlSanitizerExtension;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
@@ -154,6 +155,7 @@ fn boot(
     let _ = std::fs::remove_dir_all(&project_dir);
     std::fs::create_dir_all(&project_dir).unwrap();
 
+    classes.add_implementation(ClassMetadata::interface(REPOSITORY_INTERFACE));
     classes.add_implementation(certificate_repository());
     if test_case == "Mailer" {
         for class in [
@@ -172,6 +174,36 @@ fn boot(
     } else {
         symfony_framework_bundle::asset_services::register_classes(&mut classes);
         symfony_framework_bundle::html_sanitizer_services::register_classes(&mut classes);
+        let mut form = ClassRegistry::new();
+        symfony_form::dependency_injection::register_classes(&mut form);
+        for class in [
+            TextTypeHtmlSanitizerExtension::CLASS,
+            "Symfony\\Component\\Form\\ChoiceList\\Factory\\CachingFactoryDecorator",
+            "Symfony\\Component\\Form\\ChoiceList\\Factory\\DefaultChoiceListFactory",
+            "Symfony\\Component\\Form\\ChoiceList\\Factory\\PropertyAccessDecorator",
+            "Symfony\\Component\\Form\\EnumFormTypeGuesser",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ColorType",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\FileType",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TransformationFailureExtension",
+            "Symfony\\Component\\Form\\Extension\\DependencyInjection\\DependencyInjectionExtension",
+            "Symfony\\Component\\Form\\Extension\\HttpFoundation\\HttpFoundationRequestHandler",
+            "Symfony\\Component\\Form\\Extension\\HttpFoundation\\Type\\FormTypeHttpFoundationExtension",
+            "Symfony\\Component\\Form\\Extension\\Validator\\Type\\FormTypeValidatorExtension",
+            "Symfony\\Component\\Form\\Extension\\Validator\\Type\\RepeatedTypeValidatorExtension",
+            "Symfony\\Component\\Form\\Extension\\Validator\\Type\\SubmitTypeValidatorExtension",
+            "Symfony\\Component\\Form\\Extension\\Validator\\Type\\UploadValidatorExtension",
+            "Symfony\\Component\\Form\\Extension\\Validator\\ValidatorTypeGuesser",
+            "Symfony\\Component\\Form\\Extension\\Validator\\ViolationMapper\\ViolationMapper",
+            "Symfony\\Component\\Form\\FormFactory",
+            "Symfony\\Component\\Form\\FormRegistry",
+            "Symfony\\Component\\Form\\ResolvedFormTypeFactory",
+            "Symfony\\Component\\Form\\Util\\ServerParams",
+        ] {
+            let class = form.class(class).unwrap();
+            classes.add_implementation((*class).clone());
+        }
     }
 
     let mut configuration = php_array![
@@ -185,7 +217,9 @@ fn boot(
     }
     let kernel = Kernel::create(
         "test",
-        true,
+        // The recording of `TransDebug` has the classes of a kernel without
+        // the debug mode only.
+        test_case != "TransDebug",
         ServicesKernel {
             project_dir,
             framework: configuration,
@@ -334,8 +368,8 @@ fn an_asset_package_reads_the_json_manifest() {
     );
 }
 
-/// The configured sanitizer and the default one, and a text field that
-/// uses them.
+/// The configured sanitizer and the default one, which removes the
+/// attributes that are not safe (`class`), and a text field that uses them.
 #[test]
 fn the_sanitizers_of_the_container_clean_the_text_of_a_form() {
     let framework = php_array![
@@ -367,7 +401,7 @@ fn the_sanitizers_of_the_container_clean_the_text_of_a_form() {
     let html = r#"<p><b class="x" onclick="y()">Hi</b><script>z()</script></p>"#;
     let sanitizer = |id: &str| HtmlSanitizerObject::of(&service(&kernel, id)).unwrap();
     assert_eq!(
-        r#"<p><b class="x">Hi</b></p>"#,
+        "<p><b>Hi</b></p>",
         sanitizer("html_sanitizer").sanitize(html)
     );
     assert_eq!(
@@ -377,7 +411,7 @@ fn the_sanitizers_of_the_container_clean_the_text_of_a_form() {
 
     let factory = form_factory_of(&service(&kernel, "form.factory")).unwrap();
     for (name, expected) in [
-        (Value::Null, r#"<p><b class="x">Hi</b></p>"#),
+        (Value::Null, "<p><b>Hi</b></p>"),
         (Value::from("titles"), r#"<b class="x" title="Bold">Hi</b>"#),
     ] {
         let form = factory

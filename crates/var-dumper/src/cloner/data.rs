@@ -19,7 +19,7 @@ use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, 
 
 use super::cursor::Cursor;
 use super::dumper_interface::DumperInterface;
-use super::stub::{Stub, StubObject};
+use super::stub::{Kind, Stub, StubObject};
 use crate::caster::caster::Caster;
 
 /// The class name.
@@ -77,8 +77,15 @@ impl Data {
         };
         let rows = rows
             .values()
-            .map(|row| row.as_array().cloned())
-            .collect::<Option<Vec<_>>>()?;
+            .map(|row| {
+                let row = row.as_array()?;
+                Some(
+                    row.iter()
+                        .map(|(k, v)| (k.clone(), restore_stub(v)))
+                        .collect(),
+                )
+            })
+            .collect::<Option<Vec<PhpArray>>>()?;
         let mut data = Self::new(rows);
         data.position = usize::try_from(int("position", 0)).unwrap_or(0);
         data.key = match get("key") {
@@ -815,6 +822,32 @@ impl PhpObject for Data {
     fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
         Some(self.get_iterator())
     }
+}
+
+/// `$item` as `unserialize()` makes it with the class `Stub` loaded: an
+/// item that was read back as another object (a `__PHP_Incomplete_Class`
+/// or a generic object) of the class `Stub` is a stub again.
+fn restore_stub(item: &Value) -> Value {
+    let Value::Object(object) = item else {
+        return item.clone();
+    };
+    if StubObject::from_object(object).is_some() {
+        return item.clone();
+    }
+    let properties = object.properties();
+    let class = properties
+        .get(&Key::from("__PHP_Incomplete_Class_Name"))
+        .and_then(Value::to_php_string)
+        .unwrap_or_else(|| PhpString::from(object.class()));
+    if !class
+        .as_bytes()
+        .eq_ignore_ascii_case(Kind::Stub.class().as_bytes())
+    {
+        return item.clone();
+    }
+    let mut stub = Stub::from_serialized(&properties);
+    stub.value = restore_stub(&stub.value);
+    StubObject::new(Kind::Stub, stub).to_value()
 }
 
 /// The key `__isset(string $key)` / `__get(string $key)` look for: the

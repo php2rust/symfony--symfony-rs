@@ -125,6 +125,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
     symfony_dependency_injection::services_resetter::register_classes(&mut registry);
     symfony_dependency_injection::container::register_classes(&mut registry);
+    symfony_dependency_injection::reverse_container::register_classes(&mut registry);
     event_listener::register_classes(&mut registry);
     routing::register_classes(&mut registry);
     html_sanitizer_services::register_classes(&mut registry);

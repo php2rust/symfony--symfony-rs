@@ -15,10 +15,10 @@
 //!
 //! Upstream: symfony/cache DataCollector/CacheDataCollector.php
 
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::reflection::{ClassInfo, PropertyInfo};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{
@@ -117,7 +117,38 @@ fn event_value(event: &TraceableAdapterEvent) -> Value {
         "namespace",
         Value::String(PhpString::from(event.namespace.clone())),
     );
-    Value::new_object(GenericObject::new(EVENT_CLASS, properties))
+    Value::new_object(EventObject(properties))
+}
+
+/// The declared properties of `TraceableAdapterEvent`.
+static EVENT_CLASS_INFO: LazyLock<ClassInfo> = LazyLock::new(|| {
+    let typed = |name: &str, ty: &str| PropertyInfo::new(name).typed(ty);
+    ClassInfo::new(EVENT_CLASS)
+        .property(typed("name", "string"))
+        .property(typed("start", "float"))
+        .property(typed("end", "float"))
+        .property(typed("result", "array|bool"))
+        .property(typed("hits", "int").default_value(Value::Int(0)))
+        .property(typed("misses", "int").default_value(Value::Int(0)))
+        .property(typed("namespace", "string"))
+});
+
+/// A `TraceableAdapterEvent` as a PHP object: its initialized properties.
+#[derive(Debug)]
+struct EventObject(PhpArray);
+
+impl PhpObject for EventObject {
+    fn class(&self) -> &'static str {
+        EVENT_CLASS
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        Some(&EVENT_CLASS_INFO)
+    }
+
+    fn properties(&self) -> PhpArray {
+        self.0.clone()
+    }
 }
 
 /// `$a + $b` on the int-or-float numbers of the statistics.

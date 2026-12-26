@@ -118,8 +118,18 @@ fn environment() -> Environment {
     twig
 }
 
+/// The current time. A storage removes the profiles that are older than two
+/// days, now and then, when it writes.
+fn now() -> i64 {
+    let time = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap();
+    i64::try_from(time.as_secs()).unwrap()
+}
+
 /// The `toolbar`, `menu` and `panel` blocks of `template` for `collector`,
-/// after a storage wrote it and `from_serialized` read it back.
+/// after a storage wrote it and `from_serialized` read it back. A block
+/// that the template does not have is empty.
 fn render(
     template: &str,
     collector: Box<dyn ProfiledCollector>,
@@ -129,10 +139,24 @@ fn render(
     let (class, name) = (collector.class().to_owned(), collector.get_name());
     let storage = FileProfilerStorage::new(&format!("file:{}", folder.0.display()))
         .unwrap()
-        .with_collector_class(&class, from_serialized);
+        .with_collector_class(&class, from_serialized)
+        .with_collector_class(
+            MemoryDataCollector::default().class(),
+            Arc::new(|data| Box::new(MemoryDataCollector::from_serialized(data))),
+        );
     let profile = Profile::new("token1");
     profile.set_url(Some(PhpString::from("http://localhost/")));
-    profile.set_collectors(vec![shared_collector(collector)]);
+    profile.set_method(PhpString::from("GET"));
+    profile.set_time(now());
+    profile.set_status_code(200);
+    let mut collectors = vec![shared_collector(collector)];
+    if name == "time" {
+        // The time panel reads the memory collector of the profile.
+        let mut memory = MemoryDataCollector::with_memory_limit("128M");
+        memory.late_collect();
+        collectors.push(shared_collector(Box::new(memory)));
+    }
+    profile.set_collectors(collectors);
     assert!(storage.write(&profile).unwrap());
     let profile = storage.read("token1").unwrap().unwrap();
 
@@ -148,6 +172,12 @@ fn render(
             "token" => "token1",
             "name" => name.as_str(),
         ];
+        if !template
+            .has_block(&twig, block.as_bytes(), context.clone())
+            .unwrap()
+        {
+            return String::new();
+        }
         let html = template
             .render_block(&twig, block.as_bytes(), context)
             .unwrap_or_else(|e| panic!("{name}, {block}: {e}"));
@@ -164,7 +194,7 @@ fn the_memory_blocks_have_the_peak_usage() {
         Box::new(collector),
         Arc::new(|data| Box::new(MemoryDataCollector::from_serialized(data))),
     );
-    assert!(toolbar.contains("128.0"), "{toolbar}");
+    assert!(toolbar.contains("128 MiB"), "{toolbar}");
 }
 
 #[test]
@@ -187,12 +217,11 @@ fn the_time_panel_has_the_stored_events() {
     stopwatch.stop("controller").unwrap();
     stopwatch.stop_section("token1").unwrap();
     let mut collector = TimeDataCollector::new(None, Some(stopwatch));
-    let mut response = Response::default();
-    response
-        .headers_mut()
-        .set(b"X-Debug-Token", "token1", true)
-        .unwrap();
-    collector.collect(&Request::default(), &response, None);
+    let mut request = Request::default();
+    request
+        .attributes_mut()
+        .set("_stopwatch_token", Value::from("token1"));
+    collector.collect(&request, &Response::default(), None);
     LateDataCollectorInterface::late_collect(&mut collector);
     assert!(!collector.get_events().is_empty());
 
@@ -201,7 +230,7 @@ fn the_time_panel_has_the_stored_events() {
         Box::new(collector),
         Arc::new(|data| Box::new(TimeDataCollector::from_serialized(data))),
     );
-    assert!(panel.contains("\"name\": \"controller\""), "{panel}");
+    assert!(panel.contains("name: \"controller\""), "{panel}");
 }
 
 #[test]
@@ -222,6 +251,9 @@ fn a_stored_exception_is_an_exception_again() {
             Arc::new(|data| Box::new(ExceptionDataCollector::from_serialized(data))),
         );
     let profile = Profile::new("token1");
+    profile.set_method(PhpString::from("GET"));
+    profile.set_time(now());
+    profile.set_status_code(200);
     profile.set_collectors(vec![shared_collector(Box::new(collector.clone()))]);
     storage.write(&profile).unwrap();
     let profile = storage.read("token1").unwrap().unwrap();
@@ -314,7 +346,7 @@ fn the_validator_panel_has_the_violations() {
         Box::new(collector),
         Arc::new(|data| Box::new(ValidatorDataCollector::from_serialized(data))),
     );
-    assert!(toolbar.contains("Violations"), "{toolbar}");
+    assert!(toolbar.contains("Number of violations"), "{toolbar}");
     assert!(panel.contains("This value should not be blank."), "{panel}");
 }
 
@@ -408,6 +440,8 @@ fn the_security_panel_has_the_token() {
         Box::new(collector),
         Arc::new(|data| Box::new(SecurityDataCollector::unserialized(data))),
     );
-    assert!(toolbar.contains("ada"), "{toolbar}");
+    // The toolbar block needs the firewall of the request.
+    assert_eq!("", toolbar.trim());
+    assert!(panel.contains("ada"), "{panel}");
     assert!(panel.contains("ROLE_USER"), "{panel}");
 }

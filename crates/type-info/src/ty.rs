@@ -677,10 +677,86 @@ impl Type {
     ///
     /// The value is nested more than 512 levels deep.
     pub fn from_value(value: &Value) -> Result<Self, Exception> {
-        Self::from_nested_value(value, 0)
+        let mut types = Vec::with_capacity(1);
+        Self::push_type_of(value, 0, &mut types)?;
+        Ok(types.pop().unwrap_or_else(Self::mixed))
     }
 
-    fn from_nested_value(value: &Value, depth: u16) -> Result<Self, Exception> {
+    /// Adds the type of `value` to `types`. This function calls itself for
+    /// each level of `value`, so it keeps no [`Type`] on the stack: 512
+    /// levels must fit in the 2 MiB of a thread.
+    fn push_type_of(value: &Value, depth: u16, types: &mut Vec<Self>) -> Result<(), Exception> {
+        types.push(Self::type_without_entries(value)?);
+        let Some(entries) = Self::entries_of(value, depth)? else {
+            return Ok(());
+        };
+        let mut key_types = Vec::new();
+        let mut value_types = Vec::new();
+        for (k, v) in &entries {
+            if matches!(k, Value::String(_)) {
+                Self::push_string(&mut key_types);
+            } else {
+                Self::push_type_of(k, depth + 1, &mut key_types)?;
+            }
+            Self::push_type_of(v, depth + 1, &mut value_types)?;
+        }
+        Self::make_collection(value, types, &key_types, &value_types)
+    }
+
+    fn push_string(types: &mut Vec<Self>) {
+        types.push(Self::string());
+    }
+
+    /// The keys and values of a value whose type has them; `None` for the
+    /// others.
+    fn entries_of(value: &Value, depth: u16) -> Result<Option<Vec<(Value, Value)>>, Exception> {
+        if !matches!(value, Value::Array(_) | Value::Object(_))
+            || php::is_callable(value)
+            || !php::is_iterable(value)
+        {
+            return Ok(None);
+        }
+        if depth >= 512 {
+            return Err(Exception::invalid_argument(
+                "Cannot create a type from a value nested more than 512 levels deep, it may contain a reference cycle.",
+            ));
+        }
+        Ok(Some(php::iterate(value)?))
+    }
+
+    /// Makes the last of `types`, the type of the iterable `value` itself,
+    /// a collection of the types of its keys and values.
+    fn make_collection(
+        value: &Value,
+        types: &mut Vec<Self>,
+        key_types: &[Self],
+        value_types: &[Self],
+    ) -> Result<(), Exception> {
+        let Some(ty) = types.pop() else {
+            return Ok(());
+        };
+        let key_type = if key_types.is_empty() {
+            Self::array_key()
+        } else {
+            CollectionType::merge_collection_value_types(key_types)?
+        };
+        let value_type = if value_types.is_empty() {
+            Self::mixed()
+        } else {
+            CollectionType::merge_collection_value_types(value_types)?
+        };
+        let is_list = matches!(value, Value::Array(a) if !a.is_empty() && a.is_list());
+        types.push(Self::collection(
+            ty,
+            Some(value_type),
+            Some(key_type),
+            is_list.into(),
+        )?);
+        Ok(())
+    }
+
+    /// The type of `value`, without the types of what an iterable value has.
+    fn type_without_entries(value: &Value) -> Result<Self, Exception> {
         match value {
             Value::Null => return Ok(Self::null()),
             Value::Bool(true) => return Ok(Self::true_type()),
@@ -703,38 +779,9 @@ impl Type {
             Value::Array(_) => Self::builtin(TypeIdentifier::Array),
             _ => return Ok(Self::mixed()),
         };
-        if php::is_iterable(value) {
-            let depth = depth + 1;
-            if depth > 512 {
-                return Err(Exception::invalid_argument(
-                    "Cannot create a type from a value nested more than 512 levels deep, it may contain a reference cycle.",
-                ));
-            }
-            let mut key_types = Vec::new();
-            let mut value_types = Vec::new();
-            for (k, v) in php::iterate(value)? {
-                key_types.push(if matches!(k, Value::String(_)) {
-                    Self::string()
-                } else {
-                    Self::from_nested_value(&k, depth)?
-                });
-                value_types.push(Self::from_nested_value(&v, depth)?);
-            }
-            let key_type = if key_types.is_empty() {
-                Self::array_key()
-            } else {
-                CollectionType::merge_collection_value_types(&key_types)?
-            };
-            let value_type = if value_types.is_empty() {
-                Self::mixed()
-            } else {
-                CollectionType::merge_collection_value_types(&value_types)?
-            };
-            let is_list = matches!(value, Value::Array(a) if !a.is_empty() && a.is_list());
-            return Self::collection(ty, Some(value_type), Some(key_type), is_list.into());
-        }
         if let Value::Object(object) = value
             && php::instance_of(&**object, "ArrayAccess")
+            && !php::is_iterable(value)
         {
             return Self::collection(ty, None, None, IsList::No);
         }
