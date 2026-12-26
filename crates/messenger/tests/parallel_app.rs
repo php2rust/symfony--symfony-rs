@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, PhpObject, Value};
+use symfony_dependency_injection::ErrorKind;
 use symfony_dependency_injection::services_resetter::ServicesResetterInterface;
 use symfony_messenger::container::ServiceMap;
 use symfony_messenger::exception::{Result, thrown};
@@ -155,7 +156,8 @@ impl ServicesResetterInterface for ResettableService {
     fn reset(&self) -> symfony_dependency_injection::Result<()> {
         self.resets.fetch_add(1, Ordering::SeqCst);
         if self.failing.load(Ordering::SeqCst) {
-            return Err(symfony_dependency_injection::Error::runtime(
+            return Err(symfony_dependency_injection::Error::new(
+                ErrorKind::Other("RuntimeException".to_owned()),
                 "Reset failed.",
             ));
         }

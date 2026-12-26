@@ -44,6 +44,7 @@ type Calls = Arc<Mutex<Vec<&'static str>>>;
 fn registry(calls: &Calls) -> ClassRegistry {
     let mut registry = ClassRegistry::new();
     register_classes(&mut registry);
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
     registry.add_class(ClassMetadata::interface(RECEIVER_INTERFACE));
     registry.add_class(ClassMetadata::class(DUMMY_MESSAGE));
     registry.add_class(ClassMetadata::class(AsMessageHandler::CLASS));

@@ -35,7 +35,7 @@ use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 
 use crate::container::ContainerInterface;
-use crate::exception::{ExceptionClass, MessengerException};
+use crate::exception::{ExceptionClass, MessengerException, Throwable};
 use crate::handler::handler_descriptor::{HandlerDescriptor, HandlerFn};
 use crate::handler::handlers_locator::{HandlersLocator, HandlersLocatorInterface};
 use crate::middleware::{
@@ -321,6 +321,20 @@ impl MiddlewareInterface for NotAMiddleware {
     }
 }
 
+/// A middleware service that the container cannot create: the bus throws
+/// the container's exception when it reaches this middleware.
+struct NotCreated(Throwable);
+
+impl MiddlewareInterface for NotCreated {
+    fn handle(
+        &self,
+        _envelope: Envelope,
+        _stack: &dyn StackInterface,
+    ) -> crate::exception::Result<Envelope> {
+        Err(Arc::clone(&self.0))
+    }
+}
+
 /// The middleware of a container value: a middleware service, or one
 /// that throws PHP's error for another value.
 fn middleware_or_error(value: &Value) -> Middleware {
@@ -351,10 +365,18 @@ fn new_message_bus(arguments: &PhpArray) -> Result<Value> {
         .is_some()
     {
         MessageBus::aggregate(Arc::new(move || {
-            iterable_values(&handlers)
-                .iter()
-                .map(middleware_or_error)
-                .collect()
+            symfony_dependency_injection::object::downcast::<RewindableGenerator>(&handlers)
+                .map_or_default(|generator| {
+                    generator
+                        .get_iterator()
+                        .map(|item| match item {
+                            Ok((_, value)) => middleware_or_error(&value),
+                            Err(e) => Arc::new(NotCreated(Arc::new(
+                                symfony_dependency_injection::exception::to_thrown(e),
+                            ))),
+                        })
+                        .collect()
+                })
         }))
     } else if handlers.is_null() {
         MessageBus::new(Vec::new())

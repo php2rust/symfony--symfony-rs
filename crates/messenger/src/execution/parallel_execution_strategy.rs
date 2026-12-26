@@ -139,12 +139,19 @@ fn channel_exception(message: &str) -> Throwable {
     crate::exception::thrown("Amp\\Sync\\ChannelException", message)
 }
 
-/// The channel to a worker thread.
-struct ThreadChannel(mpsc::Sender<Option<WorkerRequest>>);
+type Requests = Arc<Mutex<mpsc::Receiver<Option<WorkerRequest>>>>;
+
+/// The channel to a worker thread. It also holds the worker's end: a
+/// message sent while the worker ends waits in the channel, as in the
+/// buffer of a socket, until the parent reads why the worker ended.
+struct ThreadChannel {
+    sender: mpsc::Sender<Option<WorkerRequest>>,
+    _requests: Requests,
+}
 
 impl Channel for ThreadChannel {
     fn send(&self, request: Option<WorkerRequest>) -> Result<()> {
-        self.0
+        self.sender
             .send(request)
             .map_err(|_| channel_exception("Channel source closed unexpectedly"))
     }
@@ -154,7 +161,7 @@ impl Channel for ThreadChannel {
 /// the thread ends, also after a panic.
 struct WorkerChannel {
     id: ChannelId,
-    requests: Mutex<mpsc::Receiver<Option<WorkerRequest>>>,
+    requests: Requests,
     inbox: Arc<Inbox>,
 }
 
@@ -400,6 +407,11 @@ impl ParallelExecutionStrategy {
         state.next_channel_id += 1;
         let id = state.next_channel_id;
         let (sender, receiver) = mpsc::channel();
+        let requests: Requests = Arc::new(Mutex::new(receiver));
+        let channel = Arc::new(ThreadChannel {
+            sender,
+            _requests: Arc::clone(&requests),
+        });
         let task = DispatchTask::new(
             Arc::clone(&self.factory),
             self.reset_interval,
@@ -416,7 +428,7 @@ impl ParallelExecutionStrategy {
                 };
                 let channel = Arc::new(WorkerChannel {
                     id,
-                    requests: Mutex::new(receiver),
+                    requests,
                     inbox: Arc::clone(&inbox),
                 });
                 if let Err(e) = task.run(channel) {
@@ -443,7 +455,7 @@ impl ParallelExecutionStrategy {
             })
             .map_err(|e| crate::exception::thrown("RuntimeException", e.to_string()))?;
         state.workers.insert(id, worker);
-        state.channels.insert(id, Arc::new(ThreadChannel(sender)));
+        state.channels.insert(id, channel);
         Ok(id)
     }
 
@@ -769,8 +781,31 @@ impl ParallelExecutionStrategy {
             .or_default() += 1;
         match channel.send(Some(flush)) {
             Ok(()) => Ok(false),
-            Err(e) => self.remove_channel(channel_id, on_handled, Some(e)),
+            Err(e) => self.remove_closed_channel(channel_id, on_handled, Some(e)),
         }
+    }
+
+    /// Removes the channel of a worker that ended. The outcomes that the
+    /// worker sent before its end come first: a thread ends at once, so
+    /// they are often still unread, and their messages did not fail.
+    fn remove_closed_channel(
+        &self,
+        channel_id: ChannelId,
+        on_handled: &OnHandled,
+        previous: Option<Throwable>,
+    ) -> Result<bool> {
+        let mut handled = false;
+        // a worker that stopped is replaced, which removes its channel
+        while self.state().armed_channels().contains(&channel_id) {
+            let channels = BTreeSet::from([channel_id]);
+            match self.inbox.next(&channels, Patience::None) {
+                Some((_, ChannelEvent::Response(response))) => {
+                    handled |= self.handle_response(channel_id, response, on_handled)?;
+                }
+                Some((_, ChannelEvent::Closed(_))) | None => break,
+            }
+        }
+        Ok(self.remove_channel(channel_id, on_handled, previous)? || handled)
     }
 
     /// `removeFailedChannels($onHandled)`: settles the requests of the
@@ -778,32 +813,8 @@ impl ParallelExecutionStrategy {
     /// ones get the next messages.
     fn remove_failed_channels(&self, on_handled: &OnHandled) -> Result<()> {
         // replacing a worker settles the other failed ones, so the next failure is read after each worker
-        'failures: while let Some(channel_id) = self.inbox.first_task_failure() {
-            // the outcomes that the worker sent before its task failed come first
-            loop {
-                let state = self.state();
-                let is_armed = state.pending_requests.contains_key(&channel_id)
-                    && state.channels.contains_key(&channel_id);
-                drop(state);
-                if !is_armed {
-                    break;
-                }
-                let channels = BTreeSet::from([channel_id]);
-                match self.inbox.next(&channels, Patience::None) {
-                    Some((_, ChannelEvent::Response(response))) => {
-                        let is_stopped = matches!(response, WorkerResponse::Stopped);
-                        self.handle_response(channel_id, response, on_handled)?;
-
-                        if is_stopped {
-                            // the worker was replaced
-                            continue 'failures;
-                        }
-                    }
-                    Some((_, ChannelEvent::Closed(_))) | None => break,
-                }
-            }
-
-            self.remove_channel(channel_id, on_handled, None)?;
+        while let Some(channel_id) = self.inbox.first_task_failure() {
+            self.remove_closed_channel(channel_id, on_handled, None)?;
         }
         Ok(())
     }
@@ -825,7 +836,7 @@ impl ParallelExecutionStrategy {
         };
 
         // settling the requests of a dead worker failed: that is not a failure of this message
-        self.remove_channel(channel_id, on_handled, Some(e))?;
+        self.remove_closed_channel(channel_id, on_handled, Some(e))?;
 
         let (channel_id, channel) = match self.get_channel(affinity_key, key_mode) {
             Ok(channel) => channel,

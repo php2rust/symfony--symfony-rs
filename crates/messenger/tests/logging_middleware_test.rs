@@ -28,7 +28,8 @@ fn memory_resolver(memory_usage_delta: i64) -> MemoryResolver {
 
 /// `new StackMiddleware(new \ArrayIterator([null, ...$middlewares]))`.
 fn stack(middlewares: Vec<Middleware>) -> StackMiddleware {
-    StackMiddleware::from_list(middlewares)
+    // `new StackMiddleware(new \ArrayIterator([null, ...$middlewares]))`
+    StackMiddleware::new(Some(Box::new(middlewares.into_iter())))
 }
 
 fn hello() -> Envelope {

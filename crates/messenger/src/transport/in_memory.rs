@@ -91,9 +91,14 @@ impl InMemoryTransport {
     }
 
     fn now(&self) -> DateTimeImmutable {
-        self.clock
-            .as_ref()
-            .map_or_else(DateTimeImmutable::now, |clock| clock.now())
+        self.clock.as_ref().map_or_else(
+            || {
+                // only a timestamp outside of the integers is refused
+                DateTimeImmutable::create_from_timestamp(php_value::clock::microtime())
+                    .unwrap_or_else(|_| DateTimeImmutable::now())
+            },
+            |clock| clock.now(),
+        )
     }
 
     /// `reset()` (`ResetInterface`): forgets the messages; the next id and

@@ -2431,7 +2431,7 @@ fn testItThrowsExceptionOnDuplicateSerializedTypeNameAlias() {
 
     expect_runtime(
         messenger_pass(&mut container),
-        "The serialized type name \"my.duplicate.type\" is already mapped to class \"App\\Message\\MessageA\", cannot map it to \"App\\Message\\MessageB\" as well.",
+        "The serialized type name \"my.duplicate.type\" is already mapped to class \"App\\Message\\MessageA\", cannot map it to \"App\\Message\\MessageB\" as well. Each serialized type must be unique.",
     );
 }
 
@@ -2513,7 +2513,7 @@ fn testItThrowsExceptionOnDuplicateSerializedTypeName() {
     let error = messenger_pass(&mut container).expect_err("a RuntimeException");
     assert_eq!(DI_RUNTIME_EXCEPTION, error.class());
     assert!(error.message().contains(
-        "The serialized type name \"my.duplicate.type\" is already mapped to class \"App\\Message\\MessageA\", cannot map it to \"App\\Message\\MessageB\" as well."
+        "The serialized type name \"my.duplicate.type\" is already mapped to class \"App\\Message\\MessageA\", cannot map it to \"App\\Message\\MessageB\" as well. Each serialized type must be unique."
     ));
 }
 

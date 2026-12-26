@@ -1290,7 +1290,7 @@ pub(crate) fn thrown_by(tester: &mut CommandTester, options: &[(&str, Value)]) -
 pub(crate) const RUNTIME_EXCEPTION: &str =
     "Symfony\\Component\\Console\\Exception\\RuntimeException";
 pub(crate) const INVALID_ARGUMENT_EXCEPTION: &str =
-    "Symfony\\Component\\Console\\Exception\\InvalidArgumentException";
+    "Symfony\\Component\\Messenger\\Exception\\InvalidArgumentException";
 
 fn stub_command() -> CommandTester {
     command(

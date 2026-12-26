@@ -36,6 +36,7 @@ fn testAnUnserializedStampIsNotTrusted() {
 #[test]
 fn testADenormalizedStampIsNotTrusted() {
     use php_value::{PhpArray, Value};
+    use symfony_messenger::transport::serialization::stamp_models;
     use symfony_serializer::normalizer::{
         DenormalizerInterface as _, ObjectNormalizer, ObjectNormalizerArgs,
     };
@@ -46,8 +47,14 @@ fn testADenormalizedStampIsNotTrusted() {
         .denormalize(data, TrustStamp::CLASS, None, &PhpArray::new())
         .unwrap();
 
-    let stamp = stamp.as_object().unwrap();
-    assert!(!stamp.downcast_ref::<TrustStamp>().unwrap().is_trusted());
+    let stamp = stamp_models::from_object(stamp.as_object().unwrap())
+        .unwrap()
+        .unwrap();
+    assert!(
+        !symfony_messenger::stamp::stamp_as::<TrustStamp>(&stamp)
+            .unwrap()
+            .is_trusted()
+    );
 }
 
 #[test]

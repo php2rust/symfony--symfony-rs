@@ -2,20 +2,22 @@
 
 use std::sync::{Arc, Mutex};
 
+use php_value::reflection::Visibility;
 use php_value::serialize::serialize;
 use php_value::{Key, PhpArray, Value, base64};
 use rstest::rstest;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{BatchSendFailedException, Result, Throwable, downcast};
 use symfony_messenger::stamp::{
-    DelayStamp, ErrorDetailsStamp, OutboxStamp, RedeliveryStamp, SentToFailureTransportStamp,
-    Stamp, TransportMessageIdStamp, stamp,
+    DelayStamp, ErrorDetailsStamp, OutboxStamp, RedeliveryStamp, SENDER_STAMP_INTERFACE,
+    STAMP_INTERFACE, SentToFailureTransportStamp, Stamp, TransportMessageIdStamp, stamp,
 };
 use symfony_messenger::transport::outbox_sender::OutboxSender;
 use symfony_messenger::transport::receiver::ReceiverInterface as _;
 use symfony_messenger::transport::sender::{
     BatchSenderInterface as _, KeyedEnvelopes, Sender, SenderInterface,
 };
+use symfony_messenger::transport::serialization::class_model::ClassModel;
 use symfony_messenger::transport::serialization::{PhpSerializer, Serializer, SerializerInterface};
 
 use crate::harness::{
@@ -177,6 +179,12 @@ fn testItGivesTheSenderStampsStoredWithTheMessageToTheTarget(
     #[case] serializer: Arc<dyn SerializerInterface>,
 ) {
     load_fixtures();
+    ClassModel::new(DUMMY_SENDER_STAMP)
+        .implements(SENDER_STAMP_INTERFACE)
+        .implements(STAMP_INTERFACE)
+        .promoted(Visibility::Private, "string", "option")
+        .getter("getOption", "string", "option")
+        .declare();
     let target = in_memory(None, None);
     let outbox = in_memory(Some(serializer), None);
     let sender = outbox_sender(Arc::clone(&target) as Sender, Arc::clone(&outbox) as Sender);

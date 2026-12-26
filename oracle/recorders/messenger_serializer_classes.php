@@ -23,10 +23,14 @@ spl_autoload_register(static function (string $class): void {
 
 $classes = [
     'Symfony\\Component\\Messenger\\Stamp\\BusNameStamp',
+    'Symfony\\Component\\Messenger\\Stamp\\CausationStamp',
+    'Symfony\\Component\\Messenger\\Stamp\\CorrelationStamp',
     'Symfony\\Component\\Messenger\\Stamp\\DelayStamp',
     'Symfony\\Component\\Messenger\\Stamp\\ErrorDetailsStamp',
     'Symfony\\Component\\Messenger\\Stamp\\HandledStamp',
     'Symfony\\Component\\Messenger\\Stamp\\MessageDecodingFailedStamp',
+    'Symfony\\Component\\Messenger\\Stamp\\MessageIdStamp',
+    'Symfony\\Component\\Messenger\\Stamp\\OutboxStamp',
     'Symfony\\Component\\Messenger\\Stamp\\RedeliveryStamp',
     'Symfony\\Component\\Messenger\\Stamp\\RouterContextStamp',
     'Symfony\\Component\\Messenger\\Stamp\\SentToFailureTransportStamp',

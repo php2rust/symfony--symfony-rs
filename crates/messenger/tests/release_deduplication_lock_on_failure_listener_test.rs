@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use symfony_event_dispatcher::{EventSubscriber, Subscription};
+use symfony_event_dispatcher::{EventSubscriber, SubscribedMethod, Subscription};
 use symfony_lock::{LockFactory, Store};
 use symfony_messenger::Envelope;
 use symfony_messenger::container::ServiceMap;
@@ -84,7 +84,11 @@ fn failed_priority(subscriber: &dyn EventSubscriber) -> i64 {
         .into_iter()
         .find(|(event, _)| *event == WorkerMessageFailedEvent::CLASS)
         .map(|(_, subscription)| match subscription {
-            Subscription::Prioritized(_, priority) => priority,
+            Subscription::Prioritized(_, priority)
+            | Subscription::Keyed(SubscribedMethod {
+                priority: Some(priority),
+                ..
+            }) => priority,
             other => panic!("no priority: {other:?}"),
         })
         .unwrap()

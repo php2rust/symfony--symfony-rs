@@ -57,7 +57,11 @@ fn sendable() -> Vec<ClassModel> {
             .promoted(PRIVATE, "string", "busName")
             .getter("getBusName", "string", "busName"),
         id_stamp(CausationStamp::CLASS),
-        id_stamp(CorrelationStamp::CLASS).implements(PROPAGATED_STAMP_INTERFACE),
+        ClassModel::new(CorrelationStamp::CLASS)
+            .implements(PROPAGATED_STAMP_INTERFACE)
+            .implements(STAMP_INTERFACE)
+            .promoted(PRIVATE, "string", "id")
+            .getter("getId", "string", "id"),
         stamp(DelayStamp::CLASS)
             .promoted(PRIVATE, "int", "delay")
             .getter("getDelay", "int", "delay"),
@@ -279,9 +283,9 @@ pub fn declare() {
             DispatchOnFailureStamp::CLASS,
             FailedMessageStamp::CLASS,
         ] {
-            symfony_type_info::class_table::declare_class(
-                php_value::reflection::ClassInfo::new(class).implements(STAMP_INTERFACE),
-            );
+            let info = php_value::reflection::ClassInfo::new(class).implements(STAMP_INTERFACE);
+            classes::register_class_info(&info);
+            symfony_type_info::class_table::declare_class(info);
         }
         #[cfg(feature = "validator")]
         group_sequence().declare();

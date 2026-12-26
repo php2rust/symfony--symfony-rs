@@ -185,6 +185,7 @@ fn testTheOriginalExceptionIsRethrownWhenTheFailureMessageCannotBeDispatched() {
     let entry = |name: &str| {
         context.iter().find_map(|(key, value)| match value {
             ContextValue::Value(value) if key == name => Some(value.clone()),
+            ContextValue::String(value) if key == name => Some(Value::from(value.as_str())),
             _ => None,
         })
     };
