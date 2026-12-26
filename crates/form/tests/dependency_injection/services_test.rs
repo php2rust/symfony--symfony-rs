@@ -16,10 +16,12 @@ use symfony_dependency_injection::exception::Result as DiResult;
 use symfony_form::dependency_injection::services::{
     form_type_extension_of, form_type_guesser_of, form_type_of, register_classes,
 };
+use symfony_form::extension::core::core_extension::core_extension;
 use symfony_form::extension::core::types::{choice_type, color_type, file_type, form_type};
 use symfony_form::flow::types::form_flow_type;
+use symfony_form::form_factory_builder::FormFactoryBuilder;
 use symfony_form::form_factory_interface::FormFactoryInterface;
-use symfony_form::forms;
+use symfony_form::preloaded_extension::PreloadedExtension;
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_translation_contracts::translator_object::{TRANSLATOR_INTERFACE, TranslatorObject};
 
@@ -78,8 +80,16 @@ fn construct(class: &str, arguments: &PhpArray) -> DiResult<Value> {
 #[test]
 fn a_form_type_translates_its_messages_with_the_translator_service() {
     let color = construct(color_type::CLASS, &php_array![translator()]).unwrap();
-    let mut builder = forms::create_form_factory_builder();
-    builder.add_type(form_type_of(&color).unwrap());
+    // The first extension that has a type gives it, so this one is before the
+    // core extension, whose own type has no translator.
+    let mut builder = FormFactoryBuilder::new(false);
+    builder
+        .add_extension(Arc::new(PreloadedExtension::new(
+            vec![form_type_of(&color).unwrap()],
+            Vec::new(),
+            None,
+        )))
+        .add_extension(Arc::new(core_extension()));
     let form = builder
         .get_form_factory()
         .create(color_type::CLASS, Value::Null, php_array!["html5" => true])
