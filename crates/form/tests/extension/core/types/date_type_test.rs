@@ -66,7 +66,7 @@ fn view(options: PhpArray) -> Result<FormViewRef, Error> {
 
 /// `(new \DateTime($text))->format('U')`.
 fn timestamp(text: &str) -> Value {
-    Value::from(date(text).format("U"))
+    Value::Int(date(text).get_timestamp())
 }
 
 #[test]

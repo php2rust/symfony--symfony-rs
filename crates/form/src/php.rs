@@ -288,6 +288,7 @@ pub fn class_exists(class: &str) -> bool {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .iter()
             .any(|c| c.eq_ignore_ascii_case(class))
+        || symfony_php_classes::class_exists(class)
 }
 
 /// `$value instanceof $class`.
@@ -378,14 +379,19 @@ pub fn array_replace_recursive(array: &PhpArray, replacement: &PhpArray) -> PhpA
 }
 
 /// The constructor of a class for [`new_instance`]: `new $class()`.
-pub type ClassConstructor = fn() -> Value;
+pub type ClassConstructor = std::sync::Arc<dyn Fn() -> Value + Send + Sync>;
 
 /// The classes [`new_instance`] can make, by lower-case name.
 static CONSTRUCTORS: std::sync::LazyLock<std::sync::Mutex<Vec<(String, ClassConstructor)>>> =
     std::sync::LazyLock::new(std::sync::Mutex::default);
 
 /// Declares a class that `new $class()` can make (a data class).
-pub fn register_class(class: &str, constructor: ClassConstructor) {
+///
+/// For a class whose constructor takes arguments, `constructor` gives the
+/// object before `__construct()` runs ([`new_instance_args`]). A class
+/// declared with symfony-php-classes needs no call of this function.
+pub fn register_class(class: &str, constructor: impl Fn() -> Value + Send + Sync + 'static) {
+    let constructor: ClassConstructor = std::sync::Arc::new(constructor);
     let class = class.trim_start_matches('\\');
     declare_class(class);
     let key = class.to_ascii_lowercase();
@@ -399,8 +405,42 @@ pub fn register_class(class: &str, constructor: ClassConstructor) {
     }
 }
 
-/// `new $class()`: `stdClass`, `ArrayObject` or a class given to
-/// [`register_class`].
+/// `new $class(...$arguments)`: the object of a class given to
+/// [`register_class`] or declared with symfony-php-classes, its
+/// constructor run with the arguments.
+///
+/// # Errors
+///
+/// As [`new_instance`], and what the constructor throws.
+pub fn new_instance_args(class: &str, arguments: &[Value]) -> Result<Value, Error> {
+    if let Some(constructor) = class_constructor(class) {
+        let instance = constructor();
+        if let Some(object) = instance.as_object() {
+            php_value::reflection::engine::call(object, "__construct", arguments)
+                .map_err(Error::php)?;
+        }
+        return Ok(instance);
+    }
+    if symfony_php_classes::class_exists(class) {
+        return symfony_php_classes::new_instance(class, arguments)
+            .map(Value::Object)
+            .map_err(Error::php);
+    }
+    new_instance(class)
+}
+
+/// The constructor given to [`register_class`].
+fn class_constructor(class: &str) -> Option<ClassConstructor> {
+    let key = class.trim_start_matches('\\').to_ascii_lowercase();
+    CONSTRUCTORS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .find_map(|(name, constructor)| (*name == key).then(|| std::sync::Arc::clone(constructor)))
+}
+
+/// `new $class()`: `stdClass`, `ArrayObject`, a class given to
+/// [`register_class`] or one declared with symfony-php-classes.
 ///
 /// # Errors
 ///
@@ -415,19 +455,19 @@ pub fn new_instance(class: &str) -> Result<Value, Error> {
             PhpArray::new(),
         )));
     }
-    let key = class.to_ascii_lowercase();
-    let constructor = CONSTRUCTORS
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .iter()
-        .find_map(|(name, constructor)| (*name == key).then_some(*constructor));
-    constructor.map(|constructor| constructor()).ok_or_else(|| {
-        Error::php(Thrown::new(
-            "Error",
-            format!("Class \"{class}\" not found"),
-            0,
-        ))
-    })
+    if let Some(constructor) = class_constructor(class) {
+        return Ok(constructor());
+    }
+    if symfony_php_classes::class_exists(class) {
+        return symfony_php_classes::new_instance(class, &[])
+            .map(Value::Object)
+            .map_err(Error::php);
+    }
+    Err(Error::php(Thrown::new(
+        "Error",
+        format!("Class \"{class}\" not found"),
+        0,
+    )))
 }
 
 /// The cases of an enum, in declaration order: `$class::cases()`.

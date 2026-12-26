@@ -10,7 +10,7 @@ use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_options_resolver::OptionsResolver;
 
 use super::{array_option, option, resolver_error};
-use crate::exception::{Class, Error};
+use crate::exception::Error;
 use crate::form_builder_interface::FormBuilderInterface;
 use crate::form_interface::FormRef;
 use crate::form_view::{FormViewRef, own_view_object};
@@ -43,8 +43,7 @@ pub fn build_form(builder: &dyn FormBuilderInterface, options: &PhpArray) -> Res
 ///
 /// # Errors
 ///
-/// `LogicException` for a `form_attr` root form without a name; what
-/// reading the form throws.
+/// What reading the form throws.
 #[expect(
     clippy::too_many_lines,
     reason = "one upstream method, kept in one piece"
@@ -61,7 +60,7 @@ pub fn build_view(view: &FormViewRef, form: &FormRef, options: &PhpArray) -> Res
     let mut label_translation_parameters = array_option(options, "label_translation_parameters");
     let mut attr_translation_parameters = array_option(options, "attr_translation_parameters");
     let mut label_format = option(options, "label_format");
-    let mut attr = array_option(options, "attr");
+    let attr = array_option(options, "attr");
 
     let id;
     let full_name;
@@ -100,23 +99,6 @@ pub fn build_view(view: &FormViewRef, form: &FormRef, options: &PhpArray) -> Res
         if !label_format.is_truthy() {
             label_format = parent.var("label_format");
         }
-
-        let root = form.get_root();
-        let root_form_attr_option = root.get_config().get_option("form_attr", Value::Null);
-        if option(options, "form_attr").is_truthy() || root_form_attr_option.is_truthy() {
-            let form_attr = if matches!(root_form_attr_option, Value::String(_)) {
-                root_form_attr_option
-            } else {
-                Value::from(root.get_name())
-            };
-            if !form_attr.is_truthy() {
-                return Err(Error::new(
-                    Class::Logic,
-                    "\"form_attr\" option must be a string identifier on root form when it has no id.",
-                ));
-            }
-            attr.insert(Key::from("form"), form_attr);
-        }
     } else {
         let form_attr = option(options, "form_attr");
         let raw_id = match &form_attr {
@@ -152,6 +134,9 @@ pub fn build_view(view: &FormViewRef, form: &FormRef, options: &PhpArray) -> Res
     let mut set = |name: &str, value: Value| vars.insert(Key::from(name), value);
     set("form", own_view_object(view));
     set("id", Value::from(id));
+    // filled by FormType::finishView(), which is the first point where the "form_attr"
+    // option of every descendant is known
+    set("form_id", Value::Null);
     set("name", Value::from(name));
     set("full_name", Value::from(full_name));
     set("disabled", Value::Bool(form.is_disabled()));

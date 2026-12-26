@@ -284,6 +284,20 @@ fn testTransformFullTime() {
 }
 
 #[test]
+fn testTransformFollowsTheDefaultLocale() {
+    set_up();
+    let transformer = create(Some("UTC"), Some("UTC"), None, None, Some("d MMMM y"));
+
+    for (locale, expected) in [("en_US", "3 February 2010"), ("de_AT", "3 Februar 2010")] {
+        Locale::set_default(locale);
+        assert_eq!(
+            expected,
+            text(&transformer.transform(&the_date_time()).unwrap())
+        );
+    }
+}
+
+#[test]
 fn testTransformToDifferentLocale() {
     set_up();
     Locale::set_default("en_US");

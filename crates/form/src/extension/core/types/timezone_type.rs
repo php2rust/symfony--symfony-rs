@@ -8,22 +8,23 @@
 //! Upstream: symfony/form Extension/Core/Type/TimezoneType.php
 
 use std::any::Any;
-use std::sync::Arc;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, OnceLock};
 
 use php_date::DateTimeZone;
 use php_intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
-use php_value::{Key, PhpArray, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_intl::Timezones;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
-use super::intl_choices::{
-    array_flip, choice_translation_locale, closure_error, intl_error, loader,
-};
+use super::intl_choices::{choice_translation_locale, closure_error, intl_error};
 use super::{choice_type, option, resolver_error};
 use crate::callable::Callable;
-use crate::choice_list::ChoiceList;
 use crate::choice_list::factory::caching_factory_decorator::object_id;
+use crate::choice_list::loader::choice_loader_interface::{ChoiceLoaderInterface, ChoiceLoaderRef};
+use crate::choice_list::loader::{CallbackChoiceLoader, IntlCallbackChoiceLoader};
 use crate::choice_list::values::choice_loader_value;
+use crate::choice_list::{ChoiceList, ChoiceListRef};
 use crate::exception::{Class, Error};
 use crate::extension::core::data_transformer::{
     DateTimeZoneToStringTransformer, IntlTimeZoneToStringTransformer,
@@ -45,13 +46,17 @@ fn is_unknown_to_intl(timezone: &str) -> Result<bool, Error> {
     Ok(zone.get_id() == UNKNOWN_ZONE_ID)
 }
 
+/// `\DateTimeZone::listIdentifiers(\DateTimeZone::ALL)`.
+fn list_identifiers() -> Result<Vec<String>, Error> {
+    DateTimeZone::list_identifiers(DateTimeZone::ALL, None)
+        .map_err(|e| Error::php(Thrown::new("ValueError", e.to_string(), 0)))
+}
+
 /// `getPhpTimezones($input)`.
 fn get_php_timezones(input: &str) -> Result<PhpArray, Error> {
     let mut timezones = PhpArray::new();
 
-    let identifiers = DateTimeZone::list_identifiers(DateTimeZone::ALL, None)
-        .map_err(|e| Error::php(Thrown::new("ValueError", e.to_string(), 0)))?;
-    for timezone in identifiers {
+    for timezone in list_identifiers()? {
         if input == "intltimezone" && is_unknown_to_intl(&timezone)? {
             continue;
         }
@@ -63,25 +68,188 @@ fn get_php_timezones(input: &str) -> Result<PhpArray, Error> {
     Ok(timezones)
 }
 
-/// `getIntlTimezones($input, $locale)`.
-fn get_intl_timezones(input: &str, locale: &str) -> Result<PhpArray, Error> {
-    let mut timezones =
-        array_flip(&Timezones::get_names(Some(locale)).map_err(|e| intl_error(&e))?);
+/// The names of the time zones, each with its identifiers.
+type Zones = Vec<(Key, Vec<PhpString>)>;
 
-    if input == "intltimezone" {
-        for (name, timezone) in timezones.clone().iter() {
-            if is_unknown_to_intl(
-                &timezone
-                    .to_php_string()
-                    .unwrap_or_default()
-                    .to_string_lossy(),
-            )? {
-                timezones.remove(name);
-            }
+/// `getIntlZones($locale)`: the identifiers by their name.
+fn get_intl_zones(locale: &str) -> Result<Zones, Error> {
+    let mut zones = Zones::new();
+    let mut positions = HashMap::new();
+
+    let names = Timezones::get_names(Some(locale)).map_err(|e| intl_error(&e))?;
+    for (timezone, name) in names.iter() {
+        let Some(name) = Key::from_value(name) else {
+            continue;
+        };
+        let timezone = PhpString::from(timezone.bytes().into_owned());
+        let position = *positions.entry(name.clone()).or_insert_with(|| {
+            zones.push((name, Vec::new()));
+            zones.len() - 1
+        });
+        if let Some((_, identifiers)) = zones.get_mut(position) {
+            identifiers.push(timezone);
+        }
+    }
+
+    Ok(zones)
+}
+
+/// `getOfferedIntlTimezones($zones, $input)`: the offered identifier by
+/// the name of the zone.
+fn get_offered_intl_timezones(zones: &Zones, input: &str) -> Result<PhpArray, Error> {
+    let canonical: HashSet<Vec<u8>> = list_identifiers()?
+        .into_iter()
+        .map(String::into_bytes)
+        .collect();
+    let mut timezones = PhpArray::new();
+
+    for (name, identifiers) in zones {
+        let offered = identifiers
+            .iter()
+            .rfind(|identifier| canonical.contains(identifier.as_bytes()))
+            .or_else(|| identifiers.first());
+        let Some(timezone) = offered else {
+            continue;
+        };
+
+        if input != "intltimezone" || !is_unknown_to_intl(&timezone.to_string_lossy())? {
+            timezones.insert(name.clone(), Value::String(timezone.clone()));
         }
     }
 
     Ok(timezones)
+}
+
+/// `getIntlTimezones($input, $locale)`.
+fn get_intl_timezones(input: &str, locale: &str) -> Result<PhpArray, Error> {
+    get_offered_intl_timezones(&get_intl_zones(locale)?, input)
+}
+
+/// "UTC" and "Etc/UTC", the same zone.
+fn utc_group() -> Vec<PhpString> {
+    vec![PhpString::from("UTC"), PhpString::from("Etc/UTC")]
+}
+
+/// The offered identifiers of a zone's other identifiers.
+type Aliases = HashMap<PhpString, PhpString>;
+
+/// `getIntlIdentifierAliases($input, $locale)`.
+///
+/// ICU keys a zone and its legacy aliases under one display name, of which
+/// the choice list can offer only one identifier. The others are mapped to
+/// the offered one so that a value stored before it was picked keeps
+/// designating the same choice.
+///
+/// "UTC" is the only identifier of the PHP list the ICU data does not
+/// carry; it lists "Etc/UTC" for that zone instead, so the pair has to be
+/// told apart from the data.
+fn get_intl_identifier_aliases(input: &str, locale: &str) -> Result<Aliases, Error> {
+    let zones = get_intl_zones(locale)?;
+    let offered = get_offered_intl_timezones(&zones, input)?;
+
+    let mut groups: Vec<_> = zones
+        .into_iter()
+        .map(|(_, identifiers)| identifiers)
+        .collect();
+    groups.push(utc_group());
+
+    Ok(map_to_offered_identifier(&groups, &offered))
+}
+
+/// `getPhpIdentifierAliases($input)`.
+fn get_php_identifier_aliases(input: &str) -> Result<Aliases, Error> {
+    Ok(map_to_offered_identifier(
+        &[utc_group()],
+        &get_php_timezones(input)?,
+    ))
+}
+
+/// `mapToOfferedIdentifier($groups, array_flip($offered))`.
+fn map_to_offered_identifier(groups: &[Vec<PhpString>], offered: &PhpArray) -> Aliases {
+    let offered: HashSet<PhpString> = offered.values().filter_map(Value::to_php_string).collect();
+    let mut aliases = Aliases::new();
+
+    for group in groups {
+        if let Some(timezone) = group.iter().find(|timezone| offered.contains(*timezone)) {
+            for alias in group.iter().filter(|alias| *alias != timezone) {
+                aliases.insert(alias.clone(), timezone.clone());
+            }
+        }
+    }
+
+    aliases
+}
+
+/// The loader of `resolveIdentifiers($loader, $aliases)`: the aliases of an
+/// offered identifier stand for it.
+struct IdentifierResolver {
+    loader: ChoiceLoaderRef,
+    identifiers: Box<dyn Fn() -> Result<Aliases, Error> + Send + Sync>,
+    aliases: OnceLock<Aliases>,
+}
+
+impl IdentifierResolver {
+    fn create(
+        loader: ChoiceLoaderRef,
+        identifiers: impl Fn() -> Result<Aliases, Error> + Send + Sync + 'static,
+    ) -> ChoiceLoaderRef {
+        Arc::new(Self {
+            loader,
+            identifiers: Box::new(identifiers),
+            aliases: OnceLock::new(),
+        })
+    }
+
+    /// `resolve($timezones)`.
+    fn resolve(&self, timezones: &PhpArray) -> Result<PhpArray, Error> {
+        let aliases = if let Some(aliases) = self.aliases.get() {
+            aliases
+        } else {
+            let aliases = (self.identifiers)()?;
+            self.aliases.get_or_init(|| aliases)
+        };
+
+        let mut resolved = PhpArray::new();
+        for (key, timezone) in timezones.iter() {
+            let timezone = match timezone {
+                Value::String(alias) => aliases.get(alias).map_or_else(
+                    || timezone.clone(),
+                    |offered| Value::String(offered.clone()),
+                ),
+                _ => timezone.clone(),
+            };
+            resolved.insert(key.clone(), timezone);
+        }
+        Ok(resolved)
+    }
+}
+
+impl ChoiceLoaderInterface for IdentifierResolver {
+    fn load_choice_list(&self, value: Option<&Callable>) -> Result<ChoiceListRef, Error> {
+        self.loader.load_choice_list(value)
+    }
+
+    fn load_choices_for_values(
+        &self,
+        values: &PhpArray,
+        value: Option<&Callable>,
+    ) -> Result<PhpArray, Error> {
+        self.loader
+            .load_choices_for_values(&self.resolve(values)?, value)
+    }
+
+    fn load_values_for_choices(
+        &self,
+        choices: &PhpArray,
+        value: Option<&Callable>,
+    ) -> Result<PhpArray, Error> {
+        self.loader
+            .load_values_for_choices(&self.resolve(choices)?, value)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
 }
 
 impl FormTypeInterface for TimezoneType {
@@ -126,17 +294,30 @@ impl FormTypeInterface for TimezoneType {
                     Value::from(input.as_str()),
                     Value::from(choice_translation_locale.as_str()),
                 ]));
-                return Ok(loader(
+                let (alias_input, alias_locale) =
+                    (input.clone(), choice_translation_locale.clone());
+                let loader = IntlCallbackChoiceLoader::new(Callable::new(move |_| {
+                    get_intl_timezones(&input, &choice_translation_locale).map(Value::from)
+                }));
+                return Ok(choice_loader_value(ChoiceList::loader_for_id(
                     this,
-                    move || get_intl_timezones(&input, &choice_translation_locale),
+                    IdentifierResolver::create(Arc::new(loader), move || {
+                        get_intl_identifier_aliases(&alias_input, &alias_locale)
+                    }),
                     &vary,
-                ));
+                )));
             }
 
             let vary = Value::from(input.as_str());
-            Ok(choice_loader_value(ChoiceList::lazy_for_id(
+            let alias_input = input.clone();
+            let loader = CallbackChoiceLoader::new(Callable::new(move |_| {
+                get_php_timezones(&input).map(Value::from)
+            }));
+            Ok(choice_loader_value(ChoiceList::loader_for_id(
                 this,
-                Callable::new(move |_| get_php_timezones(&input).map(Value::from)),
+                IdentifierResolver::create(Arc::new(loader), move || {
+                    get_php_identifier_aliases(&alias_input)
+                }),
                 &vary,
             )))
         });
@@ -163,6 +344,13 @@ impl FormTypeInterface for TimezoneType {
                 ),
                 ("regions", DefaultValue::from(DateTimeZone::ALL)),
             ])?;
+
+            resolver.set_deprecated(
+                "regions",
+                "symfony/form",
+                "8.2",
+                "The \"%name%\" option is deprecated. It has had no effect since 5.0 and will be removed in 9.0.",
+            )?;
 
             resolver.set_allowed_types("intl", ["bool"])?;
 

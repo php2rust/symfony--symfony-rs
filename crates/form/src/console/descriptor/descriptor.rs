@@ -34,6 +34,8 @@ pub struct DescribeOptions {
     pub core_types: Vec<String>,
     /// `service_types`.
     pub service_types: Vec<String>,
+    /// `data_class_types`.
+    pub data_class_types: Vec<String>,
     /// `extensions`.
     pub extensions: Vec<String>,
     /// `guessers`.

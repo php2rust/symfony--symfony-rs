@@ -62,9 +62,10 @@ providers, run on the oracle) and `tests/data/edges.json`
 
 ## Differences
 
-- `callable`: only closures (any `Closure` object) and objects with
-  `__invoke()` count as callable. PHP also accepts function names
-  (`'strlen'`) and `[object, 'method']` arrays (PLAN.md decision 12).
+- `callable`: only closures (any `Closure` object), objects with
+  `__invoke()` and `[object, 'method']` arrays count as callable. PHP also
+  accepts function names (`'strlen'`) and `[class name, 'method']` arrays
+  (PLAN.md decision 12).
 - `instanceof` knows the parents of the built-in classes used here
   (`DateTime`, `DateTimeImmutable`, `ArrayObject`, enum cases,
   `OptionsResolver`); other classes match their own name only.

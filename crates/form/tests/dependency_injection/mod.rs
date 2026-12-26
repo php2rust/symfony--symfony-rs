@@ -2,5 +2,6 @@
 //!
 //! Upstream: none
 
+mod data_class_form_integration_test;
 mod form_pass_test;
 mod services_test;

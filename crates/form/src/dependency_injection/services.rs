@@ -36,10 +36,11 @@ use crate::choice_list::factory::{
     CachingFactoryDecorator, ChoiceListFactoryRef, DefaultChoiceListFactory,
     PropertyAccessDecorator,
 };
+use crate::data_class_type::DataClassType;
 use crate::enum_form_type_guesser::EnumFormTypeGuesser;
 use crate::exception::{Class, Error};
 use crate::extension::core::types::{
-    ChoiceType, ColorType, FileType, FormType, TransformationFailureExtension,
+    BoundsType, ChoiceType, ColorType, FileType, FormType, TransformationFailureExtension,
 };
 use crate::extension::csrf::types::{DefaultTokenId, FormTypeCsrfExtension};
 use crate::extension::dependency_injection::{
@@ -53,8 +54,8 @@ use crate::extension::http_foundation::{
     HttpFoundationRequestHandler, form_flow_type_session_data_storage_extension,
 };
 use crate::extension::validator::types::{
-    FormTypeValidatorExtension, RepeatedTypeValidatorExtension, SubmitTypeValidatorExtension,
-    UploadValidatorExtension,
+    BoundsTypeValidatorExtension, FormTypeValidatorExtension, RepeatedTypeValidatorExtension,
+    SubmitTypeValidatorExtension, UploadValidatorExtension,
 };
 use crate::extension::validator::validator_type_guesser::ValidatorTypeGuesser;
 use crate::extension::validator::violation_mapper::{ViolationMapper, ViolationMapperInterface};
@@ -646,6 +647,27 @@ fn upload_validator_extension(arguments: &PhpArray) -> DiResult<Value> {
     )))
 }
 
+/// `new DataClassType($dataClass, $parent, $blockPrefix, $fields,
+/// $options)`, as `FormPass` defines it.
+fn data_class_type(arguments: &PhpArray) -> Value {
+    let string = |position: i64, name: &str| {
+        arguments_value(arguments, position, name)
+            .and_then(|value| value.to_php_string())
+            .map_or_default(|value| value.to_string_lossy().into_owned())
+    };
+    let array = |position: i64, name: &str| match arguments_value(arguments, position, name) {
+        Some(Value::Array(array)) => array,
+        _ => PhpArray::new(),
+    };
+    form_type_value(Arc::new(DataClassType::new(
+        &string(0, "dataClass"),
+        &string(1, "parent"),
+        &string(2, "blockPrefix"),
+        DataClassType::fields_from_array(&array(3, "fields")),
+        array(4, "options"),
+    )))
+}
+
 /// The constructors of the validator extension services of `form.php`
 /// (`form.type_extension.form.validator`, `.repeated.validator`,
 /// `.submit.validator`, `form.type_guesser.validator`,
@@ -716,6 +738,11 @@ fn register_validator_classes(registry: &mut ClassRegistry) {
         UploadValidatorExtension::CLASS,
         upload_validator_extension,
     );
+    add(registry, BoundsTypeValidatorExtension::CLASS, |_| {
+        Ok(form_type_extension_value(Arc::new(
+            BoundsTypeValidatorExtension,
+        )))
+    });
     add(registry, RepeatedTypeValidatorExtension::CLASS, |_| {
         Ok(form_type_extension_value(Arc::new(
             RepeatedTypeValidatorExtension,
@@ -1033,6 +1060,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         },
     );
 
+    add(
+        registry,
+        crate::extension::core::types::bounds_type::CLASS,
+        |arguments| {
+            let translator = translator_argument(
+                crate::extension::core::types::bounds_type::CLASS,
+                arguments,
+                0,
+            )?;
+            Ok(form_type_value(Arc::new(BoundsType::new(translator))))
+        },
+    );
+    add(registry, crate::data_class_type::CLASS, |arguments| {
+        Ok(data_class_type(arguments))
+    });
+
     add(registry, TRANSFORMATION_FAILURE_EXTENSION, |arguments| {
         let translator = translator_argument(TRANSFORMATION_FAILURE_EXTENSION, arguments, 0)?;
         Ok(form_type_extension_value(Arc::new(
@@ -1142,10 +1185,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 
     register_validator_classes(registry);
 
-    let ported: [FormTypeExtensionRef; 5] = [
+    let ported: [FormTypeExtensionRef; 6] = [
         Arc::new(FormFlowTypeSessionDataStorageExtension::new(None)),
         Arc::new(TransformationFailureExtension::new(None)),
         Arc::new(FormTypeHttpFoundationExtension::new(None)),
+        Arc::new(BoundsTypeValidatorExtension),
         Arc::new(RepeatedTypeValidatorExtension),
         Arc::new(SubmitTypeValidatorExtension),
     ];

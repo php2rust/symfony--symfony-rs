@@ -6997,8 +6997,11 @@ dependencies = [
 name = "symfony-form"
 version = "0.1.0"
 dependencies = [
+ "icu_collator",
+ "icu_locale_core",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-console",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-var-dumper",
  "php2rust-date",
@@ -7010,6 +7013,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "sha2 0.11.3",
+ "symfony-cache",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-form",
@@ -7018,7 +7022,9 @@ dependencies = [
  "symfony-intl",
  "symfony-options-resolver",
  "symfony-password-hasher",
+ "symfony-php-classes",
  "symfony-property-access",
+ "symfony-property-info",
  "symfony-security-csrf",
  "symfony-translation",
  "symfony-type-info",

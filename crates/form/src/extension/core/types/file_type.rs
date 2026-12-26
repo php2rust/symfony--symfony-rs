@@ -178,10 +178,15 @@ impl FileType {
 
     /// The `PRE_SUBMIT` listener: the submitted data becomes an uploaded
     /// file, a list of them, or `null`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "the options that upstream's closure reads"
+    )]
     fn pre_submit(
         &self,
         event: &mut crate::form_event::FormEvent,
         multiple: bool,
+        allow_array_submission: bool,
     ) -> Result<(), Error> {
         let form = Arc::clone(event.get_form());
         let request_handler = form.get_config().get_request_handler()?;
@@ -224,6 +229,8 @@ impl FileType {
                     form.add_error(self.get_file_upload_error(error_code)?)?;
                 }
                 Ok(())
+            } else if allow_array_submission && matches!(data, Value::Array(_)) {
+                Ok(())
             } else {
                 event.set_data(Value::Null)
             }
@@ -243,10 +250,11 @@ impl FormTypeInterface for FileType {
     ) -> Result<(), Error> {
         // Ensure that submitted data is always an uploaded file or an array of some
         let multiple = option(options, "multiple").is_truthy();
+        let allow_array_submission = option(options, "allow_array_submission").is_truthy();
         let this = self.clone();
         builder.add_event_listener(
             form_events::PRE_SUBMIT,
-            listener(move |event| this.pre_submit(event, multiple)),
+            listener(move |event| this.pre_submit(event, multiple, allow_array_submission)),
             0,
         )
     }

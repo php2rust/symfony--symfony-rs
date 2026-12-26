@@ -10,6 +10,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, OnceLock, PoisonError};
 
+use crate::attribute::AsFormType;
+use crate::class_reflection::class_attribute;
+use crate::data_class_type::DataClassType;
 use crate::exception::{Class, Error};
 use crate::form_extension_interface::FormExtensionRef;
 use crate::form_registry_interface::FormRegistryInterface;
@@ -37,20 +40,20 @@ pub fn register_type(class: &str, constructor: TypeConstructor) {
 }
 
 /// The core types that are ported, which `new $name()` can make.
-const BUILT_IN: [(&str, TypeConstructor); 45] = {
+const BUILT_IN: [(&str, TypeConstructor); 47] = {
     use crate::extension::core::types::{
-        BirthdayType, ButtonType, CheckboxType, ChoiceType, CollectionType, ColorType, CountryType,
-        CurrencyType, DateIntervalType, DateTimeType, DateType, EmailType, EnumType, FileType,
-        FormType, HiddenType, IntegerType, LanguageType, LocaleType, MoneyType, NumberType,
-        PasswordType, PercentType, RadioType, RangeType, RepeatedType, ResetType, SearchType,
-        SubmitType, TelType, TextType, TextareaType, TimeType, TimezoneType, UlidType, UrlType,
-        UuidType, WeekType, birthday_type, button_type, checkbox_type, choice_type,
-        collection_type, color_type, country_type, currency_type, date_interval_type,
-        date_time_type, date_type, email_type, enum_type, file_type, form_type, hidden_type,
-        integer_type, language_type, locale_type, money_type, number_type, password_type,
-        percent_type, radio_type, range_type, repeated_type, reset_type, search_type, submit_type,
-        tel_type, text_type, textarea_type, time_type, timezone_type, ulid_type, url_type,
-        uuid_type, week_type,
+        BirthdayType, BoundsType, ButtonType, CheckboxType, ChoiceType, CollectionType, ColorType,
+        CountryType, CurrencyType, DateIntervalType, DateTimeType, DateType, EmailType, EnumType,
+        FileType, FormType, HiddenType, IntegerType, LanguageType, LocaleType, MoneyType,
+        NumberType, PasswordType, PercentType, PolymorphicCollectionType, RadioType, RangeType,
+        RepeatedType, ResetType, SearchType, SubmitType, TelType, TextType, TextareaType, TimeType,
+        TimezoneType, UlidType, UrlType, UuidType, WeekType, birthday_type, bounds_type,
+        button_type, checkbox_type, choice_type, collection_type, color_type, country_type,
+        currency_type, date_interval_type, date_time_type, date_type, email_type, enum_type,
+        file_type, form_type, hidden_type, integer_type, language_type, locale_type, money_type,
+        number_type, password_type, percent_type, polymorphic_collection_type, radio_type,
+        range_type, repeated_type, reset_type, search_type, submit_type, tel_type, text_type,
+        textarea_type, time_type, timezone_type, ulid_type, url_type, uuid_type, week_type,
     };
     use crate::flow::types::{
         ButtonFlowType, FinishFlowType, FormFlowType, NavigatorFlowType, NextFlowType,
@@ -95,6 +98,10 @@ const BUILT_IN: [(&str, TypeConstructor); 45] = {
         (date_time_type::CLASS, || Arc::new(DateTimeType)),
         (time_type::CLASS, || Arc::new(TimeType)),
         (birthday_type::CLASS, || Arc::new(BirthdayType)),
+        (bounds_type::CLASS, || Arc::new(BoundsType::default())),
+        (polymorphic_collection_type::CLASS, || {
+            Arc::new(PolymorphicCollectionType)
+        }),
         (week_type::CLASS, || Arc::new(WeekType)),
         (button_flow_type::CLASS, || Arc::new(ButtonFlowType)),
         (finish_flow_type::CLASS, || Arc::new(FinishFlowType)),
@@ -166,7 +173,10 @@ impl FormRegistry {
     /// `resolveType($type)`.
     fn resolve_type(&self, type_: FormTypeRef) -> Result<ResolvedFormTypeRef, Error> {
         let parent_type = type_.get_parent();
-        let fqcn = type_.class().to_owned();
+        let fqcn = match type_.as_any().downcast_ref::<DataClassType>() {
+            Some(type_) => type_.get_data_class().to_owned(),
+            None => type_.class().to_owned(),
+        };
         {
             let mut checked = self
                 .checked_types
@@ -227,6 +237,16 @@ impl FormRegistryInterface for FormRegistry {
             Some(type_) => type_,
             None => match constructor(name) {
                 Some(constructor) => constructor(),
+                None if crate::php::class_exists(name)
+                    && class_attribute(name, AsFormType::CLASS).is_some() =>
+                {
+                    return Err(Error::new(
+                        Class::InvalidArgument,
+                        format!(
+                            "Could not load type \"{name}\": the class uses the #[AsFormType] attribute but is not registered as a form type. Make sure the class is discovered by the service container."
+                        ),
+                    ));
+                }
                 None if crate::php::class_exists(name) => {
                     return Err(Error::new(
                         Class::InvalidArgument,

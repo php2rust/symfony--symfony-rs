@@ -89,6 +89,11 @@ fn describe_defaults(output: &mut SymfonyStyle<'_>, options: &DescribeOptions) -
         listing(output, &options.service_types)?;
     }
 
+    if !options.data_class_types.is_empty() {
+        output.section("Data class form types")?;
+        listing(output, &options.data_class_types)?;
+    }
+
     if !options.show_deprecated {
         if !options.extensions.is_empty() {
             output.section("Type extensions")?;

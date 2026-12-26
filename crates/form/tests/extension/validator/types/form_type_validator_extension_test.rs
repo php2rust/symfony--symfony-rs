@@ -2,18 +2,23 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Validator/Type/FormTypeValidatorExtensionTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, Value};
 use rstest::rstest;
-use symfony_form::Callable;
-use symfony_form::extension::core::types::{collection_type, form_type, integer_type, text_type};
+use symfony_form::exception::Error;
+use symfony_form::extension::core::types::{
+    collection_type, form_type, integer_type, submit_type, text_type,
+};
 use symfony_form::extension::validator::constraints::Form;
 use symfony_form::extension::validator::validator_extension::{FORM_CLASS, validator_extension};
+use symfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
 use symfony_form::form_error_iterator::FormErrorIterator;
+use symfony_form::form_event::{FormEvent, listener};
 use symfony_form::form_factory_builder::FormFactoryBuilder;
 use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_form::form_interface::{Child, FormRef};
+use symfony_form::{Callable, FormError, form_events};
 use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraint_violation::ViolationObject;
 use symfony_validator::constraint_violation_list::ViolationRef;
@@ -655,5 +660,219 @@ fn testCollectionTypeKeepAsListOptionTrue() -> Result {
 
     // Root form does NOT contain errors
     assert_eq!(0, form.get_errors(false, true)?.count());
+    Ok(())
+}
+
+/// The calls of the `POST_VALIDATE` listeners.
+type Calls<T> = Arc<Mutex<Vec<T>>>;
+
+/// Adds a `POST_VALIDATE` listener that keeps what `read` gives.
+fn on_post_validate<T: Send + 'static>(
+    builder: &FormBuilderRef,
+    calls: &Calls<T>,
+    read: impl Fn(&FormEvent) -> std::result::Result<T, Error> + Send + Sync + 'static,
+) -> Result {
+    let calls = Arc::clone(calls);
+    builder.add_event_listener(
+        form_events::POST_VALIDATE,
+        listener(move |event| {
+            let call = read(event)?;
+            calls
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(call);
+            Ok(())
+        }),
+        0,
+    )?;
+    Ok(())
+}
+
+/// `$calls`.
+fn taken<T>(calls: &Calls<T>) -> Vec<T> {
+    std::mem::take(&mut *calls.lock().unwrap_or_else(PoisonError::into_inner))
+}
+
+/// `$event->getForm()->getRoot()->isValid()`.
+fn root_is_valid(event: &FormEvent) -> std::result::Result<bool, Error> {
+    event.get_form().get_root().is_valid()
+}
+
+/// The builder of a compound form, with the validator extension.
+fn form_builder() -> Result<FormBuilderRef> {
+    Ok(factory_with(None)?.create_builder(form_type::CLASS, Value::Null, PhpArray::new())?)
+}
+
+/// `$builder->add($name, TextType::class, $options)`, and the child.
+fn add_text(builder: &FormBuilderRef, name: &str, options: PhpArray) -> Result<FormBuilderRef> {
+    builder.add(BuilderChild::from(name), Some(text_type::CLASS), options)?;
+    Ok(builder.get(name)?)
+}
+
+/// `['constraints' => new NotBlank()]`.
+fn required_text() -> PhpArray {
+    let constraint = ConstraintObject::value(not_blank(Common::default()));
+    options(vec![("constraints", constraint)])
+}
+
+#[test]
+fn testPostValidateEventIsDispatchedOnEachFormAfterValidation() -> Result {
+    let calls: Calls<(&str, String, bool)> = Calls::default();
+    let listen = |builder: &FormBuilderRef, key: &'static str| {
+        on_post_validate(builder, &calls, move |event| {
+            Ok((key, event.get_form().get_name(), root_is_valid(event)?))
+        })
+    };
+
+    let builder = form_builder()?;
+    listen(&builder, "root")?;
+    listen(&add_text(&builder, "name", required_text())?, "name")?;
+    builder.add(
+        BuilderChild::from("sub"),
+        Some(form_type::CLASS),
+        PhpArray::new(),
+    )?;
+    let sub = builder.get("sub")?;
+    let deep = add_text(&sub, "deep", PhpArray::new())?;
+    listen(&sub, "sub")?;
+    listen(&deep, "deep")?;
+    builder.add(
+        BuilderChild::from("save"),
+        Some(submit_type::CLASS),
+        PhpArray::new(),
+    )?;
+
+    let form = builder.get_form()?;
+    let deep = options(vec![("deep", Value::from("foo"))]);
+    form.submit(
+        Value::Array(options(vec![
+            ("name", Value::from("")),
+            ("sub", Value::Array(deep)),
+            ("save", Value::from("")),
+        ])),
+        true,
+    )?;
+
+    assert!(!form.is_valid()?);
+    assert_eq!(
+        vec![
+            ("name", "name".to_owned(), false),
+            ("deep", "deep".to_owned(), false),
+            ("sub", "sub".to_owned(), false),
+            ("root", "form".to_owned(), false),
+        ],
+        taken(&calls)
+    );
+    Ok(())
+}
+
+/// `['name' => 'foo']`.
+fn name_foo() -> Value {
+    Value::Array(options(vec![("name", Value::from("foo"))]))
+}
+
+#[test]
+fn testPostValidateEventListenersSeeAValidFormTree() -> Result {
+    let calls: Calls<(&str, bool, Value)> = Calls::default();
+    let listen = |builder: &FormBuilderRef, key: &'static str| {
+        on_post_validate(builder, &calls, move |event| {
+            Ok((key, root_is_valid(event)?, event.get_data().clone()))
+        })
+    };
+
+    let builder = form_builder()?;
+    listen(&builder, "root")?;
+    listen(&add_text(&builder, "name", required_text())?, "name")?;
+
+    let form = builder.get_form()?;
+    form.submit(name_foo(), true)?;
+
+    assert!(form.is_valid()?);
+    assert_eq!(
+        vec![
+            ("name", true, Value::from("foo")),
+            ("root", true, name_foo())
+        ],
+        taken(&calls)
+    );
+    Ok(())
+}
+
+#[test]
+fn testErrorsAddedByPostValidateEventListenersAreSeenByParentListeners() -> Result {
+    let root_is_valid: Calls<bool> = Calls::default();
+
+    let builder = form_builder()?;
+    on_post_validate(&builder, &root_is_valid, |event| {
+        event.get_form().is_valid()
+    })?;
+    add_text(&builder, "name", PhpArray::new())?.add_event_listener(
+        form_events::POST_VALIDATE,
+        listener(|event| event.get_form().add_error(FormError::message("invalid"))),
+        0,
+    )?;
+
+    let form = builder.get_form()?;
+    form.submit(name_foo(), true)?;
+
+    assert_eq!(vec![false], taken(&root_is_valid));
+    assert!(!form.is_valid()?);
+    assert!(!form.get("name")?.is_valid()?);
+    Ok(())
+}
+
+#[test]
+fn testPostValidateEventIsNotDispatchedOnUnsubmittedForms() -> Result {
+    let calls: Calls<&str> = Calls::default();
+    let listen = |builder: &FormBuilderRef, key: &'static str| {
+        on_post_validate(builder, &calls, move |_| Ok(key))
+    };
+
+    let builder = form_builder()?;
+    listen(&builder, "root")?;
+    listen(&add_text(&builder, "name", PhpArray::new())?, "name")?;
+    listen(&add_text(&builder, "other", PhpArray::new())?, "other")?;
+
+    let form = builder.get_form()?;
+    form.submit(name_foo(), false)?;
+
+    assert_eq!(vec!["name", "root"], taken(&calls));
+    Ok(())
+}
+
+#[test]
+fn testPostValidateEventIsDispatchedWhenOnlyAChildListens() -> Result {
+    let calls: Calls<String> = Calls::default();
+
+    let builder = form_builder()?;
+    let name = add_text(&builder, "name", PhpArray::new())?;
+    on_post_validate(&name, &calls, |event| Ok(event.get_form().get_name()))?;
+
+    let form = builder.get_form()?;
+    form.submit(name_foo(), true)?;
+
+    assert_eq!(vec!["name"], taken(&calls));
+    Ok(())
+}
+
+#[test]
+fn testPostValidateEventDataCannotBeChanged() -> Result {
+    let builder = form_builder()?;
+    builder.add_event_listener(
+        form_events::POST_VALIDATE,
+        listener(|event| event.set_data(Value::Array(PhpArray::new()))),
+        0,
+    )?;
+    let form = builder.get_form()?;
+
+    let result = form.submit(Value::Array(PhpArray::new()), true);
+
+    assert_eq!(
+        Some(
+            "Form data cannot be changed during \"form.post_validate\", you should use \"form.pre_submit\" or \"form.submit\" instead."
+        ),
+        result.as_ref().err().map(|error| error.message.as_str())
+    );
+    assert_exception("BadMethodCallException", result);
     Ok(())
 }

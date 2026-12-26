@@ -60,7 +60,7 @@ impl Filters {
         let date = match (&self.active_at, &self.not_active_at) {
             (Some(date), _) | (None, Some(date)) => date,
             (None, None) => {
-                today = DateTimeImmutable::new("now", None)?;
+                today = DateTimeImmutable::create_from_timestamp(php_value::clock::time())?;
                 &today
             }
         };
@@ -157,7 +157,11 @@ impl FormTypeInterface for CurrencyType {
             ))
         });
         let utc = DateTimeZone::new("Etc/UTC").map_err(|e| date_error(&e))?;
-        let today = DateTimeImmutable::new("today", Some(&utc)).map_err(|e| date_error(&e))?;
+        // new \DateTimeImmutable(gmdate('Y-m-d'), new \DateTimeZone('Etc/UTC'))
+        let midnight = php_value::clock::time().div_euclid(86_400) * 86_400;
+        let today = DateTimeImmutable::create_from_timestamp(midnight)
+            .map_err(|e| date_error(&e))?
+            .set_timezone(&utc);
         (|| {
             resolver.set_defaults([
                 ("choice_loader", choice_loader),

@@ -28,6 +28,7 @@ use symfony_form::{Callable, Form, FormConfigBuilder, FormErrorRef, FormViewRef}
 use symfony_property_access::{PropertyAccess, PropertyPath};
 
 use crate::common::assert_equals;
+use crate::fixtures::classes::{self, READONLY_PERSON, assert_object_equals};
 
 /// `new PropertyPath($path)`.
 fn path(path: &str) -> Result<Option<PropertyPath>, Error> {
@@ -739,5 +740,33 @@ fn testMapFormToDataWithOnlyGetterConfigured() -> Result<(), Error> {
     form.submit(Value::from(arr!["name" => "bar"]), true)?;
 
     assert!(Value::from("bar").identical(&DummyPerson::my_name(&person)));
+    Ok(())
+}
+
+/// A generator can be read only once; the port takes the forms as a
+/// slice.
+#[test]
+fn testMapFormsToDataAcceptsFormsThatCanBeIteratedOnlyOnce() -> Result<(), Error> {
+    let new_person = |name: &str| classes::new(READONLY_PERSON, list![name]);
+    let builder = FormFactoryBuilder::new(false)
+        .get_form_factory()
+        .create_builder(
+            form_type::CLASS,
+            new_person("Bernhard"),
+            arr!["data_class" => READONLY_PERSON],
+        )?;
+    builder.add(
+        BuilderChild::from("name"),
+        Some(text_type::CLASS),
+        PhpArray::new(),
+    )?;
+    let form = builder.get_form()?;
+    form.submit(Value::from(arr!["name" => "Fabien"]), true)?;
+    let mut person = new_person("Bernhard");
+
+    let forms: Vec<FormRef> = form.all().into_iter().map(|(_, child)| child).collect();
+    DataMapper::default().map_forms_to_data(&forms, &mut person)?;
+
+    assert_object_equals(&new_person("Fabien"), &person);
     Ok(())
 }

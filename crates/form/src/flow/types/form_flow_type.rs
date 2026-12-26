@@ -21,7 +21,9 @@ use crate::flow::button_flow::ButtonFlow;
 use crate::flow::data_storage::{DataStorageObject, DataStorageRef, NullDataStorage};
 use crate::flow::form_flow::FormFlow;
 use crate::flow::form_flow_builder::FormFlowBuilder;
+use crate::flow::form_flow_cursor::FormFlowCursor;
 use crate::flow::step_accessor::{PropertyPathStepAccessor, StepAccessorObject};
+use crate::flow::step_flow_builder::StepRef;
 use crate::form_builder_interface::FormBuilderInterface;
 use crate::form_config_interface::FormConfigBuilderInterface;
 use crate::form_event::{FormEvent, listener};
@@ -79,6 +81,92 @@ impl FormFlowType {
     }
 }
 
+/// `$vars[$name] ?? false` of a step.
+fn flag(step: &Value, name: &str) -> bool {
+    match step {
+        Value::Array(vars) => vars.get(&Key::from(name)).is_some_and(Value::is_truthy),
+        _ => false,
+    }
+}
+
+/// The steps that are not skipped.
+fn visible(steps: &PhpArray) -> PhpArray {
+    let mut visible = PhpArray::new();
+    for (name, step) in steps {
+        if !flag(step, "is_skipped") {
+            visible.insert(name.clone(), step.clone());
+        }
+    }
+    visible
+}
+
+/// `buildStepsVars($steps, $cursor, $viewData, $level, $parentSkipped)`.
+fn build_steps_vars(
+    steps: &[(String, StepRef)],
+    cursor: &FormFlowCursor,
+    view_data: &Value,
+    level: i64,
+    parent_skipped: bool,
+) -> Result<PhpArray, Error> {
+    let mut tree = PhpArray::new();
+    let mut position = 1;
+    let current_index = cursor.get_step_index();
+
+    for (index, (name, step)) in (0_i64..).zip(steps) {
+        // a skipped step takes its whole subtree with it
+        let is_skipped = parent_skipped || step.is_skipped(view_data)?;
+
+        let children =
+            build_steps_vars(&step.get_steps(), cursor, view_data, level + 1, is_skipped)?;
+        let has_current_step_descendant = children.iter().any(|(_, child)| {
+            flag(child, "is_current_step") || flag(child, "has_current_step_descendant")
+        });
+        let step_index = cursor.get_step_index_of(name);
+        let visible_children = visible(&children);
+
+        let mut vars = PhpArray::new();
+        for (key, value) in [
+            ("name", Value::from(name.as_str())),
+            ("level", Value::Int(level)),
+            ("index", Value::Int(index)),
+            (
+                "position",
+                Value::Int(if is_skipped { -1 } else { position }),
+            ),
+            (
+                "is_before_current_step",
+                Value::Bool(step_index < current_index),
+            ),
+            (
+                "is_current_step",
+                Value::Bool(name == cursor.get_current_step()),
+            ),
+            (
+                "has_current_step_descendant",
+                Value::Bool(has_current_step_descendant),
+            ),
+            (
+                "is_after_current_step",
+                Value::Bool(step_index > current_index),
+            ),
+            ("can_be_skipped", Value::Bool(step.get_skip().is_some())),
+            ("is_skipped", Value::Bool(is_skipped)),
+            ("is_group", Value::Bool(step.is_group())),
+            ("children", Value::Array(children)),
+            ("visible_children", Value::Array(visible_children)),
+        ] {
+            vars.insert(Key::from(key), value);
+        }
+        if !is_skipped {
+            position += 1;
+        }
+
+        tree.insert(Key::from_bytes(name.as_bytes()), Value::Array(vars));
+    }
+
+    Ok(tree)
+}
+
 impl FormTypeInterface for FormFlowType {
     fn class(&self) -> &'static str {
         CLASS
@@ -114,51 +202,16 @@ impl FormTypeInterface for FormFlowType {
         view.set_var("cursor", cursor.value());
 
         let view_data = flow.get_view_data()?;
-        let mut steps = None::<PhpArray>;
-        let mut visible_steps = None::<PhpArray>;
-        let mut position = 1;
-        for (index, (name, step)) in (0_i64..).zip(flow.flow_config().get_steps()) {
-            let is_skipped = step.is_skipped(&view_data)?;
-
-            let mut step_vars = PhpArray::new();
-            step_vars.insert(Key::from("name"), Value::from(name.as_str()));
-            step_vars.insert(Key::from("index"), Value::Int(index));
-            step_vars.insert(
-                Key::from("position"),
-                Value::Int(if is_skipped {
-                    -1
-                } else {
-                    position += 1;
-                    position - 1
-                }),
-            );
-            step_vars.insert(
-                Key::from("is_current_step"),
-                Value::Bool(name == cursor.get_current_step()),
-            );
-            step_vars.insert(
-                Key::from("can_be_skipped"),
-                Value::Bool(step.get_skip().is_some()),
-            );
-            step_vars.insert(Key::from("is_skipped"), Value::Bool(is_skipped));
-
-            let key = Key::from_bytes(name.as_bytes());
-            steps
-                .get_or_insert_default()
-                .insert(key.clone(), Value::Array(step_vars.clone()));
-
-            if !is_skipped {
-                visible_steps
-                    .get_or_insert_default()
-                    .insert(key, Value::Array(step_vars));
-            }
-        }
-        if let Some(steps) = steps {
-            view.set_var("steps", Value::Array(steps));
-        }
-        if let Some(visible_steps) = visible_steps {
-            view.set_var("visible_steps", Value::Array(visible_steps));
-        }
+        let steps = build_steps_vars(
+            &flow.flow_config().get_steps(),
+            &cursor,
+            &view_data,
+            0,
+            false,
+        )?;
+        let visible_steps = visible(&steps);
+        view.set_var("steps", Value::Array(steps));
+        view.set_var("visible_steps", Value::Array(visible_steps));
         Ok(())
     }
 

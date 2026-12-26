@@ -63,7 +63,7 @@ pub(super) fn test_form_attr_on_root(case: &Case) -> Result<(), Error> {
     let view = view_with_children(case, "parent", arr!["form_attr" => true], PhpArray::new())?;
 
     assert!(attr_form(&view).is_none());
-    let id = base::var(&view, "id");
+    let id = base::var(&view, "form_id");
     assert_identical(
         &id,
         &attr_form(&base::child(&view, "child1")).unwrap_or(Value::Null),
@@ -79,7 +79,7 @@ pub(super) fn test_form_attr_on_child(case: &Case) -> Result<(), Error> {
     let view = view_with_children(case, "parent", PhpArray::new(), arr!["form_attr" => true])?;
 
     assert!(attr_form(&view).is_none());
-    let id = base::var(&view, "id");
+    let id = base::var(&view, "form_id");
     assert_identical(
         &id,
         &attr_form(&base::child(&view, "child1")).unwrap_or(Value::Null),
@@ -106,7 +106,7 @@ pub(super) fn test_form_attr_as_string_with_no_id(case: &Case) -> Result<(), Err
 
     assert!(attr_form(&view).is_none());
     assert_identical(&Value::from(string_id), &base::var(&view, "id"));
-    let id = base::var(&view, "id");
+    let id = base::var(&view, "form_id");
     assert_identical(
         &id,
         &attr_form(&base::child(&view, "child1")).unwrap_or(Value::Null),

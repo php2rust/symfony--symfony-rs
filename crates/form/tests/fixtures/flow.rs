@@ -1,8 +1,10 @@
 //! Port of the form flow fixtures: Tests/Fixtures/Flow/Data/*.php,
 //! Step/*.php, Extension/UserSignUpTypeExtension.php, UserSignUpType.php,
-//! UserSignUpNavigatorType.php, OrderType.php and LastStepSkippedType.php.
+//! UserSignUpNavigatorType.php, OrderType.php, LastStepSkippedType.php,
+//! FirstStepSkippedType.php, GroupingStepsFlowType.php, NestedStepsFlowType.php
+//! and SkippedParentStepsFlowType.php.
 //!
-//! Upstream: symfony/form Tests/Fixtures/Flow/Data/Contact.php Tests/Fixtures/Flow/Data/Order.php Tests/Fixtures/Flow/Data/UserSignUp.php Tests/Fixtures/Flow/Step/ContactType.php Tests/Fixtures/Flow/Step/UserSignUpAccountType.php Tests/Fixtures/Flow/Step/UserSignUpPersonalType.php Tests/Fixtures/Flow/Step/UserSignUpProfessionalType.php Tests/Fixtures/Flow/Extension/UserSignUpTypeExtension.php Tests/Fixtures/Flow/UserSignUpType.php Tests/Fixtures/Flow/UserSignUpNavigatorType.php Tests/Fixtures/Flow/OrderType.php Tests/Fixtures/Flow/LastStepSkippedType.php
+//! Upstream: symfony/form Tests/Fixtures/Flow/Data/Contact.php Tests/Fixtures/Flow/Data/Order.php Tests/Fixtures/Flow/Data/UserSignUp.php Tests/Fixtures/Flow/Step/ContactType.php Tests/Fixtures/Flow/Step/UserSignUpAccountType.php Tests/Fixtures/Flow/Step/UserSignUpPersonalType.php Tests/Fixtures/Flow/Step/UserSignUpProfessionalType.php Tests/Fixtures/Flow/Extension/UserSignUpTypeExtension.php Tests/Fixtures/Flow/UserSignUpType.php Tests/Fixtures/Flow/UserSignUpNavigatorType.php Tests/Fixtures/Flow/OrderType.php Tests/Fixtures/Flow/LastStepSkippedType.php Tests/Fixtures/Flow/FirstStepSkippedType.php Tests/Fixtures/Flow/GroupingStepsFlowType.php Tests/Fixtures/Flow/NestedStepsFlowType.php Tests/Fixtures/Flow/SkippedParentStepsFlowType.php
 
 use std::any::Any;
 use std::sync::{Arc, LazyLock};
@@ -540,6 +542,151 @@ flow_type!(
     }
 );
 
+/// `static fn () => $skipped`.
+#[expect(clippy::unnecessary_wraps, reason = "the type of the `skip` argument")]
+fn skip(skipped: bool) -> Option<Callable> {
+    Some(Callable::new(move |_| Ok(Value::Bool(skipped))))
+}
+
+/// `$data[$name] ?? null` of a skip closure.
+fn data_item(arguments: &[Value], name: &str) -> Value {
+    match arguments.first() {
+        Some(Value::Array(data)) => option(data, name),
+        _ => Value::Null,
+    }
+}
+
+/// Adds the default navigator.
+fn add_navigator(builder: &FormFlowBuilder, options: PhpArray) -> Result<(), Error> {
+    builder
+        .add(
+            "navigator".into(),
+            Some(navigator_flow_type::CLASS),
+            options,
+        )
+        .map(|_| ())
+}
+
+/// The options of a flow over an array, with a memory storage.
+fn set_array_flow_defaults(
+    resolver: &OptionsResolver,
+    storage: &str,
+) -> Result<(), symfony_options_resolver::exception::Error> {
+    resolver
+        .set_defaults([
+            ("data_class", DefaultValue::from(Value::Null)),
+            (
+                "data_storage",
+                DefaultValue::from(DataStorageObject::value(Arc::new(
+                    InMemoryDataStorage::new(storage),
+                ))),
+            ),
+            ("step_property_path", DefaultValue::from("[currentStep]")),
+        ])
+        .map(|_| ())
+}
+
+flow_type!(
+    FirstStepSkippedType,
+    flow_class!("FirstStepSkippedType"),
+    |builder, _options| {
+        let text = Some(text_type::CLASS);
+        builder.add_step("step1", text, PhpArray::new(), skip(true), 0)?;
+        builder.add_step("step2", text, PhpArray::new(), None, 0)?;
+        builder.add_step("step3", text, PhpArray::new(), None, 0)?;
+        add_navigator(builder, PhpArray::new())?;
+    },
+    |resolver| {
+        resolver.set_defaults([
+            ("data_class", DefaultValue::from(Value::Null)),
+            ("step_property_path", DefaultValue::from("[currentStep]")),
+        ])?;
+        Ok(())
+    }
+);
+
+// a(group) => [a1, a2], b, c(group) => [c1].
+flow_type!(
+    GroupingStepsFlowType,
+    flow_class!("GroupingStepsFlowType"),
+    |builder, _options| {
+        let text = Some(text_type::CLASS);
+        let a = builder.create_step_group("a")?;
+        a.add_step("a1", text, PhpArray::new(), None, 0)?;
+        a.add_step("a2", text, PhpArray::new(), None, 0)?;
+        builder.add_step_builder(a);
+        builder.add_step("b", text, PhpArray::new(), None, 0)?;
+        let c = builder.create_step_group("c")?;
+        c.add_step("c1", text, PhpArray::new(), None, 0)?;
+        builder.add_step_builder(c);
+        add_navigator(builder, arr!["with_reset" => true])?;
+    },
+    |resolver| set_array_flow_defaults(resolver, "group_steps_flow")
+);
+
+flow_type!(
+    NestedStepsFlowType,
+    flow_class!("NestedStepsFlowType"),
+    |builder, _options| {
+        let text = Some(text_type::CLASS);
+        let a = builder.create_step_group("stepA")?;
+        for name in ["stepA1", "stepA2", "stepA3"] {
+            a.add_step(name, text, PhpArray::new(), None, 0)?;
+        }
+        builder.add_step_builder(a);
+
+        let b = builder.create_step(
+            "stepB",
+            Some(choice_type::CLASS),
+            arr!["choices" => arr!["SkipB1" => 1, "SkipB2" => 2]],
+        );
+        let b1 = builder.create_step("stepB1", None, PhpArray::new());
+        b1.set_skip(Some(Callable::new(|arguments| {
+            Ok(Value::Bool(php_value::compare::loose_equals(
+                &Value::Int(1),
+                &data_item(arguments, "stepB"),
+            )))
+        })))?;
+        b1.add_step("stepB11", text, PhpArray::new(), None, 0)?;
+        b1.add_step("stepB12", text, PhpArray::new(), None, 0)?;
+        b.add_step_builder(b1)?;
+        b.add_step("stepB2", text, PhpArray::new(), None, 0)?;
+        builder.add_step_builder(b);
+
+        builder.add_step("stepC", text, PhpArray::new(), None, 0)?;
+        add_navigator(builder, arr!["with_reset" => true])?;
+    },
+    |resolver| set_array_flow_defaults(resolver, "nested_steps_flow")
+);
+
+// intro, p(skipped) => [p1, p2(skip => false)], g(group, skipped) => [g1], q.
+flow_type!(
+    SkippedParentStepsFlowType,
+    flow_class!("SkippedParentStepsFlowType"),
+    |builder, _options| {
+        let text = Some(text_type::CLASS);
+        let skip_intro = Callable::new(|arguments| {
+            Ok(Value::Bool(data_item(arguments, "skipIntro").is_truthy()))
+        });
+        builder.add_step("intro", text, PhpArray::new(), Some(skip_intro), 0)?;
+
+        let p = builder.create_step("p", text, PhpArray::new());
+        p.set_skip(skip(true))?;
+        p.add_step("p1", text, PhpArray::new(), None, 0)?;
+        p.add_step("p2", text, PhpArray::new(), skip(false), 0)?;
+        builder.add_step_builder(p);
+
+        let g = builder.create_step_group("g")?;
+        g.set_skip(skip(true))?;
+        g.add_step("g1", text, PhpArray::new(), None, 0)?;
+        builder.add_step_builder(g);
+
+        builder.add_step("q", text, PhpArray::new(), None, 0)?;
+        add_navigator(builder, PhpArray::new())?;
+    },
+    |resolver| set_array_flow_defaults(resolver, "skipped_parent_steps_flow")
+);
+
 /// `UserSignUpTypeExtension`.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct UserSignUpTypeExtension;
@@ -611,4 +758,14 @@ pub fn register() {
     register_type(UserSignUpType::CLASS, || Arc::new(UserSignUpType));
     register_type(OrderType::CLASS, || Arc::new(OrderType));
     register_type(LastStepSkippedType::CLASS, || Arc::new(LastStepSkippedType));
+    register_type(FirstStepSkippedType::CLASS, || {
+        Arc::new(FirstStepSkippedType)
+    });
+    register_type(GroupingStepsFlowType::CLASS, || {
+        Arc::new(GroupingStepsFlowType)
+    });
+    register_type(NestedStepsFlowType::CLASS, || Arc::new(NestedStepsFlowType));
+    register_type(SkippedParentStepsFlowType::CLASS, || {
+        Arc::new(SkippedParentStepsFlowType)
+    });
 }

@@ -4,18 +4,21 @@
 //!
 //! Upstream: symfony/form Extension/Core/EventListener/ResizeFormListener.php
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::{
     Callable as DispatcherCallable, EventDispatcherInterface, EventObject, EventSubscriber,
     Subscription, Throwable, UndefinedMethod,
 };
-use symfony_property_access::PropertyPath;
+use symfony_property_access::{
+    PropertyAccess, PropertyAccessorInterface, PropertyPath, PropertyPathInterface,
+};
 
 use crate::callable::Callable;
-use crate::exception::Error;
+use crate::entry_type_provider_interface::EntryTypeProviderRef;
+use crate::exception::{Class, Error};
 use crate::form::Form;
 use crate::form_config_builder::FormConfigBuilder;
 use crate::form_event::FormEvent;
@@ -61,6 +64,86 @@ impl From<bool> for DeleteEmpty {
     }
 }
 
+/// `InvalidOptionsException::class`.
+pub(crate) const INVALID_OPTIONS_EXCEPTION: &str =
+    "Symfony\\Component\\OptionsResolver\\Exception\\InvalidOptionsException";
+
+/// `$type`: a type, or one type per entry name when the provider picks the
+/// name to use for an entry's data.
+enum EntryType {
+    One(String),
+    ByName(PhpArray, EntryTypeProviderRef),
+}
+
+/// The shape of the data an entry type provider is asked with.
+#[derive(Debug, Clone, Copy)]
+enum Shape {
+    /// `forModelData()`.
+    Model,
+    /// `forSubmittedData()`.
+    Submitted,
+}
+
+/// `$entryName`: names the form of each entry from the entry itself
+/// instead of its key.
+#[derive(Debug, Clone)]
+pub enum EntryName {
+    /// A property path read from the entry.
+    Path(PropertyPath),
+    /// A callable taking the entry and its key.
+    Callback(Callable),
+}
+
+impl EntryName {
+    /// The `entry_name` option: `string|PropertyPathInterface|callable|null`.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidPropertyPathException` for a string that is no property
+    /// path.
+    pub fn from_value(value: &Value) -> Result<Option<Self>, Error> {
+        if let Value::String(path) = value {
+            return PropertyPath::new(&path.to_string_lossy())
+                .map(|path| Some(Self::Path(path)))
+                .map_err(|e| Error::php(e.to_thrown()));
+        }
+        if let Some(path) = value
+            .as_object()
+            .and_then(|object| object.downcast_ref::<PropertyPath>())
+        {
+            return Ok(Some(Self::Path(path.clone())));
+        }
+        Ok(Callable::from_value(value).map(Self::Callback))
+    }
+
+    /// `nameOf($entry, $key)`.
+    fn name_of(&self, entry: &Value, key: &Key) -> Result<Key, Error> {
+        let name = match self {
+            Self::Path(path) => PropertyAccess::create_property_accessor()
+                .get_value(entry, symfony_property_access::PathArg::Path(path))
+                .map_err(|e| Error::php(e.to_thrown()))?,
+            Self::Callback(callback) => callback.call(&[entry.clone(), key.to_value()])?,
+        };
+        let stringable = match &name {
+            Value::Object(_) => name.to_php_string_or_stringable(),
+            _ => None,
+        };
+        match (&name, stringable) {
+            (_, Some(name)) => Ok(Key::from_bytes(name.as_bytes())),
+            (Value::Int(name), _) => Ok(Key::Int(*name)),
+            (Value::String(name), _) => Ok(Key::from_bytes(name.as_bytes())),
+            _ => Err(Error::new(
+                Class::Runtime,
+                format!(
+                    "The \"entry_name\" option must return an int or a string for each entry, but it returned \"{}\" for the entry at key \"{}\".",
+                    name.debug_type(),
+                    name_of(key)
+                ),
+            )),
+        }
+    }
+}
+
 /// `ResizeFormListener`: resizes a collection form element based on the
 /// data sent from the client.
 #[expect(
@@ -68,24 +151,24 @@ impl From<bool> for DeleteEmpty {
     reason = "the properties of the PHP class"
 )]
 pub struct ResizeFormListener {
-    type_: String,
+    entry_type: EntryType,
     options: PhpArray,
     allow_add: bool,
     allow_delete: bool,
     delete_empty: DeleteEmpty,
     prototype_options: PhpArray,
     keep_as_list: bool,
+    entry_name: Option<EntryName>,
     /// `$preSetDataChildrenStack`.
     pre_set_data_children_stack: Mutex<Vec<Vec<(String, FormRef)>>>,
-    /// `$initialKeys`: the keys of a form's data before it is submitted
-    /// that are not `null`.
-    initial_keys: WeakMap<dyn FormInterface, HashSet<Key>>,
+    /// `$initialKeys`: the keys of a form's data before it is submitted,
+    /// and whether their entries are not `null`.
+    initial_keys: WeakMap<dyn FormInterface, HashMap<Key, bool>>,
 }
 
 impl std::fmt::Debug for ResizeFormListener {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ResizeFormListener")
-            .field("type", &self.type_)
             .field("allow_add", &self.allow_add)
             .field("allow_delete", &self.allow_delete)
             .field("keep_as_list", &self.keep_as_list)
@@ -169,13 +252,6 @@ pub(super) fn set(data: &mut Value, key: Key, value: Value) -> Result<(), Error>
     }
 }
 
-/// `array_replace(['property_path' => '['.$name.']'], $options)`.
-fn entry_options(name: &str, options: &PhpArray) -> PhpArray {
-    let mut entry = PhpArray::new();
-    entry.insert(Key::from("property_path"), Value::from(format!("[{name}]")));
-    php::array_replace(&entry, &[options])
-}
-
 /// `new PropertyPath('['.$name.']')`.
 fn index_path(name: &str) -> Result<PropertyPath, Error> {
     PropertyPath::new(&format!("[{name}]")).map_err(|e| Error::php(e.to_thrown()))
@@ -198,16 +274,34 @@ impl ResizeFormListener {
         keep_as_list: bool,
     ) -> Self {
         Self {
-            type_: type_.to_owned(),
+            entry_type: EntryType::One(type_.to_owned()),
             prototype_options: prototype_options.unwrap_or_else(|| options.clone()),
             options,
             allow_add,
             allow_delete,
             delete_empty,
             keep_as_list,
+            entry_name: None,
             pre_set_data_children_stack: Mutex::default(),
             initial_keys: WeakMap::default(),
         }
+    }
+
+    /// `new ResizeFormListener($types, ..., $entryTypeProvider)`: one type
+    /// per entry name, which the provider picks for the data of an entry.
+    /// `$options` and `$prototypeOptions` are given per entry name too.
+    #[must_use]
+    pub fn with_entry_types(mut self, types: PhpArray, provider: EntryTypeProviderRef) -> Self {
+        self.entry_type = EntryType::ByName(types, provider);
+        self
+    }
+
+    /// `new ResizeFormListener(..., $entryName)`: names the form of each
+    /// entry from the entry itself instead of its key.
+    #[must_use]
+    pub fn with_entry_name(mut self, entry_name: Option<EntryName>) -> Self {
+        self.entry_name = entry_name;
+        self
     }
 
     fn stack(&self) -> std::sync::MutexGuard<'_, Vec<Vec<(String, FormRef)>>> {
@@ -226,14 +320,12 @@ impl ResizeFormListener {
     ///
     /// # Errors
     ///
-    /// `UnexpectedTypeException` when the data is not a collection; what
+    /// `UnexpectedTypeException` when the data is not a collection;
+    /// `RuntimeException` when `entry_name` gives a name twice; what
     /// changing the form throws.
     pub fn post_set_data(&self, event: &FormEvent) -> Result<(), Error> {
         let form = Arc::clone(event.get_form());
-        let data = match event.get_data() {
-            Value::Null => Value::Array(PhpArray::new()),
-            data => data.clone(),
-        };
+        let data = or_empty_array(form.get_view_data()?);
         let children_to_remove = self.stack().pop();
 
         if !is_collection(&data) {
@@ -259,18 +351,44 @@ impl ResizeFormListener {
         }
 
         // Then add all rows again in the correct order
-        for (key, _value) in entries(&data)? {
-            let name = name_of(&key);
+        let mut keys = HashMap::new();
+        let mut names: HashMap<Key, String> = HashMap::new();
+        for (key, value) in entries(&data)? {
+            keys.insert(key.clone(), isset(&data, &key)?);
+            let key_name = name_of(&key);
+            let mut name = key_name.clone();
+
+            if let Some(entry_name) = &self.entry_name {
+                let entry = entry_name.name_of(&value, &key)?;
+                name = name_of(&entry);
+
+                if let Some(other) = names.get(&entry) {
+                    return Err(Error::new(
+                        Class::Runtime,
+                        format!(
+                            "The \"entry_name\" option must return a distinct name for each entry, but it returned \"{name}\" for the entries at keys \"{other}\" and \"{key_name}\"."
+                        ),
+                    ));
+                }
+
+                names.insert(entry, key_name.clone());
+            }
+
             if form.has(&name) {
                 continue;
             }
 
             form.add(
-                Child::Name(name.clone()),
-                Some(&self.type_),
-                &entry_options(&name, &self.options),
+                Child::Name(name),
+                Some(&self.type_of(&value, Shape::Model)?),
+                &self.with_property_path(
+                    &self.options_of(&self.options, &value, Shape::Model)?,
+                    &key_name,
+                ),
             )?;
         }
+
+        self.initial_keys.insert(&form, keys);
         Ok(())
     }
 
@@ -281,13 +399,12 @@ impl ResizeFormListener {
     /// What changing the form throws.
     pub fn pre_submit(&self, event: &FormEvent) -> Result<(), Error> {
         let form = Arc::clone(event.get_form());
-        if self.delete_empty.is_set() {
-            let previous_data = form.get_data()?;
-            let mut keys = HashSet::new();
-            for (key, _value) in entries(&previous_data)? {
-                if isset(&previous_data, &key)? {
-                    keys.insert(key);
-                }
+        if self.initial_keys.read(&form, |_| ()).is_none() {
+            let view_data = or_empty_array(form.get_view_data()?);
+            let mut keys = HashMap::new();
+            for (key, _value) in entries(&view_data)? {
+                let is_set = isset(&view_data, &key)?;
+                keys.insert(key, is_set);
             }
             self.initial_keys.insert(&form, keys);
         }
@@ -308,18 +425,39 @@ impl ResizeFormListener {
 
         // Add all additional rows
         if self.allow_add {
-            for key in data.keys() {
-                let name = name_of(key);
-                if !form.has(&name)
-                    && !name.is_empty()
-                    && FormConfigBuilder::is_valid_name(Some(&name))
+            let mut used_keys: Option<HashSet<Key>> = None;
+            for (name_key, value) in data.iter() {
+                let name = name_of(name_key);
+                if form.has(&name)
+                    || name.is_empty()
+                    || !FormConfigBuilder::is_valid_name(Some(&name))
                 {
-                    form.add(
-                        Child::Name(name.clone()),
-                        Some(&self.type_),
-                        &entry_options(&name, &self.prototype_options),
-                    )?;
+                    continue;
                 }
+
+                let key = if self.entry_name.is_none() {
+                    name.clone()
+                } else {
+                    // the name comes from the client, the entry is appended after the existing ones
+                    let used_keys = match &mut used_keys {
+                        Some(used_keys) => used_keys,
+                        None => used_keys.insert(self.used_keys(&form)?),
+                    };
+                    let mut key = i64::try_from(used_keys.len()).unwrap_or(i64::MAX);
+                    while !used_keys.insert(Key::Int(key)) {
+                        key += 1;
+                    }
+                    key.to_string()
+                };
+
+                form.add(
+                    Child::Name(name),
+                    Some(&self.type_of(value, Shape::Submitted)?),
+                    &self.with_property_path(
+                        &self.options_of(&self.prototype_options, value, Shape::Submitted)?,
+                        &key,
+                    ),
+                )?;
             }
         }
         Ok(())
@@ -333,10 +471,15 @@ impl ResizeFormListener {
     /// reading or changing the form throws.
     pub fn on_submit(&self, event: &mut FormEvent) -> Result<(), Error> {
         let form = Arc::clone(event.get_form());
-        let mut data = match event.get_data() {
-            Value::Null => Value::Array(PhpArray::new()),
-            data => data.clone(),
-        };
+        let mut data = event.get_data().clone();
+
+        // the entry forms are named after the keys of the view data, so entries are removed from the view data
+        let view_transformers = form.get_config().get_view_transformers();
+        for transformer in &view_transformers {
+            data = transformer.transform(&data)?;
+        }
+
+        let mut data = or_empty_array(data);
 
         // At this point, $data is an array or an array-like object that already contains the
         // new entries, which were added by the data mapper. The data mapper ignores existing
@@ -352,8 +495,11 @@ impl ResizeFormListener {
                     continue;
                 }
 
-                let key = Key::from(name.as_str());
-                let was_set = self.initial_keys.read(&form, |keys| keys.contains(&key));
+                let key = self.key_of(&child)?;
+                let was_set = self
+                    .initial_keys
+                    .read(&form, |keys| keys.get(&key).copied())
+                    .flatten();
                 let is_new = was_set != Some(true);
                 let is_empty = match &self.delete_empty {
                     DeleteEmpty::Callback(callback) => {
@@ -372,10 +518,15 @@ impl ResizeFormListener {
         // The data mapper only adds, but does not remove items, so do this
         // here
         if self.allow_delete {
+            let mut kept_keys = HashSet::new();
+            for (_name, child) in form.all() {
+                kept_keys.insert(self.key_of(&child)?);
+            }
+
             let to_delete: Vec<Key> = entries(&data)?
                 .into_iter()
                 .map(|(key, _child)| key)
-                .filter(|key| !form.has(&name_of(key)))
+                .filter(|key| !kept_keys.contains(key))
                 .collect();
 
             for key in &to_delete {
@@ -384,40 +535,176 @@ impl ResizeFormListener {
         }
 
         if self.keep_as_list {
-            let data_keys: Vec<Key> = entries(&data)?.into_iter().map(|(key, _)| key).collect();
-            for key in &data_keys {
-                unset(&mut data, key)?;
-            }
-            let mut form_reindex: Vec<(i64, FormRef)> = Vec::new();
-            for (index, (_name, child)) in (0_i64..).zip(form.all()) {
-                set(&mut data, Key::Int(index), child.get_data()?)?;
-                // only the entries from the first misplaced entry are renumbered, the previous entries are left untouched
-                if !form_reindex.is_empty() || child.get_name() != index.to_string() {
-                    form_reindex.push((index, child));
-                }
-            }
-            for (_, child) in &form_reindex {
-                form.remove(&child.get_name())?;
-            }
-            for (index, child) in form_reindex {
-                let name = index.to_string();
-                // the entry is renamed rather than replaced by a new form, which would be neither submitted nor validated
-                let renamed = match Form::of(&form) {
-                    Some(form) => form.add_renamed(&child, &name, index_path(&name)?)?,
-                    None => false,
-                };
-                if renamed {
-                    continue;
-                }
+            self.reindex(&form, &mut data)?;
+        }
 
-                let mut options = entry_options(&name, &self.options);
-                options.insert(Key::from("data"), child.get_data()?);
-                form.add(Child::Name(name), Some(&self.type_), &options)?;
-            }
+        for transformer in view_transformers.iter().rev() {
+            data = transformer.reverse_transform(&data)?;
         }
 
         event.set_data(data)
     }
+
+    /// The `$keepAsList` part of `onSubmit()`: numbers the entries from 0
+    /// without gaps.
+    fn reindex(&self, form: &FormRef, data: &mut Value) -> Result<(), Error> {
+        let data_keys: Vec<Key> = entries(data)?.into_iter().map(|(key, _)| key).collect();
+        for key in &data_keys {
+            unset(data, key)?;
+        }
+        let mut form_reindex: Vec<(i64, FormRef)> = Vec::new();
+        for (index, (_name, child)) in (0_i64..).zip(form.all()) {
+            // only the entries from the first misplaced entry are renumbered, the previous entries are left untouched
+            let misplaced =
+                !form_reindex.is_empty() || name_of(&self.key_of(&child)?) != index.to_string();
+            set(data, Key::Int(index), child.get_data()?)?;
+            if misplaced {
+                form_reindex.push((index, child));
+            }
+        }
+        for (_, child) in &form_reindex {
+            form.remove(&child.get_name())?;
+        }
+        for (index, child) in form_reindex {
+            let index = index.to_string();
+            let name = if self.entry_name.is_none() {
+                index.clone()
+            } else {
+                child.get_name()
+            };
+            // the entry is renamed rather than replaced by a new form, which would be neither submitted nor validated
+            let renamed = match Form::of(form) {
+                Some(form) => form.add_renamed(&child, &name, index_path(&index)?)?,
+                None => false,
+            };
+            if renamed {
+                continue;
+            }
+
+            let child_data = child.get_data()?;
+            let mut options = self.with_property_path(
+                &self.options_of(&self.options, &child_data, Shape::Model)?,
+                &index,
+            );
+            let type_ = self.type_of(&child_data, Shape::Model)?;
+            options.insert(Key::from("data"), child_data);
+            form.add(Child::Name(name), Some(&type_), &options)?;
+        }
+        Ok(())
+    }
+
+    /// `forModelData($this->type, $data)` and `forSubmittedData($this->type,
+    /// $data)`: the form type of an entry.
+    fn type_of(&self, data: &Value, shape: Shape) -> Result<String, Error> {
+        match &self.entry_type {
+            EntryType::One(type_) => Ok(type_.clone()),
+            EntryType::ByName(types, provider) => {
+                let name = entry_name(types, provider, data, shape)?;
+                Ok(match types.get(&name) {
+                    Some(entry) => php::string_cast(entry)?.to_string_lossy().into_owned(),
+                    None => String::new(),
+                })
+            }
+        }
+    }
+
+    /// `forModelData($options, $data)` and `forSubmittedData($options,
+    /// $data)`: the options of an entry.
+    fn options_of(
+        &self,
+        options: &PhpArray,
+        data: &Value,
+        shape: Shape,
+    ) -> Result<PhpArray, Error> {
+        match &self.entry_type {
+            EntryType::One(_) => Ok(options.clone()),
+            EntryType::ByName(types, provider) => {
+                let name = entry_name(types, provider, data, shape)?;
+                Ok(match options.get(&name) {
+                    Some(Value::Array(options)) => options.clone(),
+                    _ => PhpArray::new(),
+                })
+            }
+        }
+    }
+
+    /// `withPropertyPath($options, $key)`.
+    fn with_property_path(&self, options: &PhpArray, key: &str) -> PhpArray {
+        let mut property_path = PhpArray::new();
+        property_path.insert(Key::from("property_path"), Value::from(format!("[{key}]")));
+
+        // an entry form named after its entry finds the entry through this path only
+        if self.entry_name.is_none() {
+            php::array_replace(&property_path, &[options])
+        } else {
+            php::array_replace(options, &[&property_path])
+        }
+    }
+
+    /// `keyOf($child)`: the key of the entry that a child form is mapped
+    /// to.
+    fn key_of(&self, child: &FormRef) -> Result<Key, Error> {
+        if self.entry_name.is_some()
+            && let Some(path) = child.get_property_path()
+            && let Some(last) = path.get_length().checked_sub(1)
+        {
+            return path
+                .get_element(i64::try_from(last).unwrap_or(i64::MAX))
+                .map(|element| Key::from(&*element))
+                .map_err(|e| Error::php(e.to_thrown()));
+        }
+        Ok(Key::from(child.get_name().as_str()))
+    }
+
+    /// `usedKeys($form)`.
+    fn used_keys(&self, form: &FormRef) -> Result<HashSet<Key>, Error> {
+        let mut keys: HashSet<Key> = self
+            .initial_keys
+            .read(form, |keys| keys.keys().cloned().collect())
+            .unwrap_or_default();
+
+        for (_name, child) in form.all() {
+            keys.insert(self.key_of(&child)?);
+        }
+
+        Ok(keys)
+    }
+}
+
+/// `$data ?? []`.
+fn or_empty_array(data: Value) -> Value {
+    match data {
+        Value::Null => Value::Array(PhpArray::new()),
+        data => data,
+    }
+}
+
+/// The name the provider gives an entry: a key of `$types` (the check of
+/// `entryOf()`).
+fn entry_name(
+    types: &PhpArray,
+    provider: &EntryTypeProviderRef,
+    data: &Value,
+    shape: Shape,
+) -> Result<Key, Error> {
+    let name = match shape {
+        Shape::Model => provider.for_model_data(data)?,
+        Shape::Submitted => provider.for_submitted_data(data)?,
+    };
+    if !types.contains_key(&name) {
+        let allowed: Vec<Key> = types.keys().cloned().collect();
+        return Err(Error::php(Thrown::new(
+            INVALID_OPTIONS_EXCEPTION,
+            format!(
+                "The \"{}\" instance given as \"entry_type_provider\" must return a key of the \"entry_types\" option, but it returned \"{}\". Allowed keys are \"{}\".",
+                provider.class(),
+                name_of(&name),
+                php::implode_keys(&allowed)
+            ),
+            0,
+        )));
+    }
+    Ok(name)
 }
 
 impl DispatcherCallable for ResizeFormListener {

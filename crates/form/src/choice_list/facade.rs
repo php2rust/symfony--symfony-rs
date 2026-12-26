@@ -15,7 +15,7 @@ use php_value::Value;
 
 use crate::callable::Callable;
 use crate::choice_list::factory::cache::{
-    ChoiceAttr, ChoiceFieldName, ChoiceFilter, ChoiceLabel, ChoiceLoader,
+    ChoiceAttr, ChoiceFieldName, ChoiceFilter, ChoiceHelp, ChoiceLabel, ChoiceLoader,
     ChoiceTranslationParameters, ChoiceValue, GroupBy, PreferredChoice,
 };
 use crate::choice_list::loader::{CallbackChoiceLoader, ChoiceLoaderRef};
@@ -94,6 +94,12 @@ impl ChoiceList {
     /// array.
     pub fn attr<T: ?Sized>(form_type: &T, attr: Value, vary: &Value) -> Value {
         ChoiceAttr::new(form_type, attr, vary).object()
+    }
+
+    /// `ChoiceList::help($formType, $help, $vary)`: a callable or an
+    /// array.
+    pub fn help<T: ?Sized>(form_type: &T, help: Value, vary: &Value) -> Value {
+        ChoiceHelp::new(form_type, help, vary).object()
     }
 
     /// `ChoiceList::translationParameters($formType, $translationParameters,

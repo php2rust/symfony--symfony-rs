@@ -4,12 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_form::FormError;
+use php_value::{Key, Value};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::color_type;
+use symfony_form::form_event::listener;
+use symfony_form::{FormError, FormRef, form_events};
 
-use super::base_type_test_case::{self as base, Case};
+use super::base_type_test_case::{self as base, Case, assert_identical};
+use crate::common::{assert_array_is_rejected, error_messages};
 
 const CASE: Case = Case::new(color_type::CLASS);
 
@@ -62,6 +64,28 @@ fn testValidationShouldPass() -> Result<(), Error> {
     Ok(())
 }
 
+/// The only error of the form says that `value` is not a color.
+#[track_caller]
+fn assert_not_a_color(value: &str, form: &FormRef) -> Result<(), Error> {
+    let expected_form_error = FormError::new(
+        "This value is not a valid HTML5 color.",
+        Some("This value is not a valid HTML5 color."),
+        arr!["{{ value }}" => value],
+        None,
+        Value::Null,
+    );
+    expected_form_error.set_origin(form)?;
+
+    let errors: Vec<_> = form
+        .get_errors(false, true)?
+        .iter()
+        .filter_map(|item| item.error().map(Arc::clone))
+        .collect();
+    assert_eq!(1, errors.len(), "{value:?}");
+    assert_eq!(*expected_form_error, *errors[0], "{value:?}");
+    Ok(())
+}
+
 #[test]
 fn testValidationShouldFail() -> Result<(), Error> {
     for (expected_value_parameter_value, submitted_value, trim) in VALIDATION_SHOULD_FAIL {
@@ -73,24 +97,68 @@ fn testValidationShouldFail() -> Result<(), Error> {
 
         form.submit(Value::from(submitted_value), true)?;
 
-        let expected_form_error = FormError::new(
-            "This value is not a valid HTML5 color.",
-            Some("This value is not a valid HTML5 color."),
-            arr!["{{ value }}" => expected_value_parameter_value],
-            None,
-            Value::Null,
-        );
-        expected_form_error.set_origin(&form)?;
-
-        let errors: Vec<_> = form
-            .get_errors(false, true)?
-            .iter()
-            .filter_map(|item| item.error().map(Arc::clone))
-            .collect();
-        assert_eq!(1, errors.len(), "{submitted_value:?}");
-        assert_eq!(*expected_form_error, *errors[0], "{submitted_value:?}");
+        assert_not_a_color(expected_value_parameter_value, &form)?;
     }
     Ok(())
+}
+
+#[test]
+fn testSubmitArrayWhenAllowed() -> Result<(), Error> {
+    let form = base::factory().create(
+        CASE.tested_type,
+        Value::Null,
+        arr!["html5" => true, "allow_array_submission" => true],
+    )?;
+
+    form.submit(Value::from(list!["#000000"]), true)?;
+
+    assert_array_is_rejected(&form);
+    assert_eq!(vec!["Please select a valid color."], error_messages(&form)?);
+    Ok(())
+}
+
+#[test]
+fn testPreSubmitListenersCanTurnArraysIntoColors() -> Result<(), Error> {
+    let builder = base::factory().create_builder(
+        CASE.tested_type,
+        Value::Null,
+        arr!["html5" => true, "allow_array_submission" => true],
+    )?;
+    builder.add_event_listener(
+        form_events::PRE_SUBMIT,
+        listener(|event| {
+            let hex = match event.get_data() {
+                Value::Array(data) => data.get(&Key::from("hex")).cloned(),
+                _ => None,
+            };
+            event.set_data(hex.unwrap_or_default())
+        }),
+        0,
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(Value::from(arr!["hex" => "#ff0000"]), true)?;
+
+    assert!(form.is_synchronized());
+    assert_identical(&Value::from("#ff0000"), &form.get_data()?);
+    assert_eq!(0, form.get_errors(false, true)?.count());
+    Ok(())
+}
+
+#[test]
+fn testArraySetByPreSubmitListenersIsReportedWhenNotAllowed() -> Result<(), Error> {
+    let builder =
+        base::factory().create_builder(CASE.tested_type, Value::Null, arr!["html5" => true])?;
+    builder.add_event_listener(
+        form_events::PRE_SUBMIT,
+        listener(|event| event.set_data(Value::from(list!["#000000"]))),
+        1,
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(Value::from("#000000"), true)?;
+
+    assert_not_a_color("array", &form)
 }
 
 #[test]

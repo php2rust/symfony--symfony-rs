@@ -123,3 +123,46 @@ pub fn counting(
         Ok(f(arguments.first().unwrap_or(&Value::Null)))
     })
 }
+
+/// `new \DateTimeImmutable($text)`.
+pub fn date_immutable(text: &str) -> Value {
+    let zone = php_date::date_default_timezone_get();
+    match php_date::DateTimeImmutable::new(text, Some(&zone)) {
+        Ok(date) => Value::new_object(date),
+        Err(error) => panic!("{text}: {error:?}"),
+    }
+}
+
+/// The messages of the errors of the form itself.
+pub fn error_messages(form: &symfony_form::FormRef) -> Result<Vec<String>, Error> {
+    Ok(form
+        .get_errors(false, true)?
+        .iter()
+        .filter_map(|item| item.error())
+        .map(|error| error.get_message().to_owned())
+        .collect())
+}
+
+/// The first array with the entries of the second one whose keys it does
+/// not have (`$array + $defaults`).
+pub fn with_defaults(mut array: PhpArray, defaults: &PhpArray) -> PhpArray {
+    for (key, value) in defaults.iter() {
+        if !array.contains_key(key) {
+            array.insert(key.clone(), value.clone());
+        }
+    }
+    array
+}
+
+/// The form did not accept a submitted array: `assertFalse(
+/// $form->isSynchronized())` and the message of the transformation
+/// failure.
+#[track_caller]
+pub fn assert_array_is_rejected(form: &symfony_form::FormRef) {
+    assert!(!form.is_synchronized());
+    assert_eq!(
+        Some("Submitted data was expected to be text or number, array given.".to_owned()),
+        form.get_transformation_failure()
+            .map(|failure| failure.message)
+    );
+}

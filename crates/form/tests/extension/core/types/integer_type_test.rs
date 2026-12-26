@@ -7,7 +7,7 @@
 //! Upstream: symfony/form Tests/Extension/Core/Type/IntegerTypeTest.php
 
 use php_intl::Locale;
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::integer_type;
 
@@ -41,6 +41,22 @@ fn testArabicLocaleNonHtml5() -> Result<(), Error> {
 
     assert_identical(&Value::Int(123_456), &form.get_data()?);
     assert_identical(&Value::from("١٢٣٬٤٥٦"), &form.get_view_data()?);
+    Ok(())
+}
+
+#[test]
+fn testNumericInputmodeWhenGrouping() -> Result<(), Error> {
+    set_up();
+    let view = base::factory()
+        .create(CASE.tested_type, Value::Null, arr!["grouping" => true])?
+        .create_view(None)?;
+
+    assert_identical(&Value::from("text"), &view.var("type"));
+    let attr = view.var("attr");
+    let inputmode = attr
+        .as_array()
+        .and_then(|attr| attr.get(&Key::from("inputmode")));
+    assert_eq!(Some(&Value::from("numeric")), inputmode);
     Ok(())
 }
 

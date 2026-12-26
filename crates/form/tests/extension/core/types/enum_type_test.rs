@@ -9,13 +9,13 @@ use symfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::enum_type;
 use symfony_translation::identity_translator::IdentityTranslator;
-use symfony_translation_contracts::TranslatableInterface;
+use symfony_translation_contracts::translatable_object::TranslatableObject;
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 use crate::common::{assert_equals, assert_exception};
 use crate::fixtures::enums::{
-    self, ANSWER, NUMBER, SUIT, TRANSLATABLE_TEXT_ALIGN, TranslatableTextAlign, answer_cases, case,
-    number_cases, suit_cases,
+    self, ANSWER, NUMBER, SUIT, TRANSLATABLE_TEXT_ALIGN, answer_cases, case, number_cases,
+    suit_cases,
 };
 
 /// `getTestOptions()`: `['class' => Suit::class]`.
@@ -332,9 +332,7 @@ fn testChoiceLabelTranslatable() -> Result<(), Error> {
 
     let label = child_label(&form, 0)?;
 
-    let translatable = label
-        .as_object()
-        .and_then(|object| object.downcast_ref::<TranslatableTextAlign>());
+    let translatable = TranslatableObject::of(&label);
     let Some(translatable) = translatable else {
         panic!("{label:?} is not a TranslatableInterface");
     };

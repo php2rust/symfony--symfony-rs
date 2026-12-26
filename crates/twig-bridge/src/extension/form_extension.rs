@@ -44,7 +44,7 @@ use twig::runtime::{Call, R};
 use twig::token_parser::TokenParser;
 use twig::{Environment, Node, TwigCallable};
 
-use crate::form::TwigRendererEngine;
+use crate::form::{EngineError, TwigRendererEngine};
 use crate::{php, php_strings};
 
 /// `FormRenderer::class`: the runtime the form functions use.
@@ -212,36 +212,56 @@ impl FormExtension {
     #[must_use]
     pub fn get_form_flow_next_step(&self, view: &FormViewRef) -> Option<String> {
         let _ = self;
-        Self::form_flow_cursor(view).and_then(|cursor| cursor.get_next_step().map(str::to_owned))
+        Self::form_flow_cursor(view).and_then(|cursor| cursor.get_next_step())
     }
 
     /// `getFormFlowPreviousStep($view)`.
     #[must_use]
     pub fn get_form_flow_previous_step(&self, view: &FormViewRef) -> Option<String> {
         let _ = self;
-        Self::form_flow_cursor(view)
-            .and_then(|cursor| cursor.get_previous_step().map(str::to_owned))
+        Self::form_flow_cursor(view).and_then(|cursor| cursor.get_previous_step())
     }
 
     /// `getFormFlowFirstStep($view)`.
-    #[must_use]
-    pub fn get_form_flow_first_step(&self, view: &FormViewRef) -> Option<String> {
+    ///
+    /// # Errors
+    ///
+    /// When the flow has no steps.
+    pub fn get_form_flow_first_step(&self, view: &FormViewRef) -> Result<Option<String>, Error> {
         let _ = self;
-        Self::form_flow_cursor(view).map(|cursor| cursor.get_first_step().to_owned())
+        Self::form_flow_cursor(view)
+            .map(|cursor| {
+                let step = cursor.get_first_step().map_err(EngineError::from)?;
+                Ok(step.to_owned())
+            })
+            .transpose()
     }
 
     /// `getFormFlowLastStep($view)`.
-    #[must_use]
-    pub fn get_form_flow_last_step(&self, view: &FormViewRef) -> Option<String> {
+    ///
+    /// # Errors
+    ///
+    /// When the flow has no steps.
+    pub fn get_form_flow_last_step(&self, view: &FormViewRef) -> Result<Option<String>, Error> {
         let _ = self;
-        Self::form_flow_cursor(view).map(|cursor| cursor.get_last_step().to_owned())
+        Self::form_flow_cursor(view)
+            .map(|cursor| {
+                let step = cursor.get_last_step().map_err(EngineError::from)?;
+                Ok(step.to_owned())
+            })
+            .transpose()
     }
 
     /// `isFormFlowFirstStep($view)`.
-    #[must_use]
-    pub fn is_form_flow_first_step(&self, view: &FormViewRef) -> bool {
+    ///
+    /// # Errors
+    ///
+    /// When the flow has no steps.
+    pub fn is_form_flow_first_step(&self, view: &FormViewRef) -> Result<bool, Error> {
         let _ = self;
-        Self::form_flow_cursor(view).is_some_and(|cursor| cursor.is_first_step())
+        Self::form_flow_cursor(view).map_or(Ok(false), |cursor| {
+            Ok(cursor.is_first_step().map_err(EngineError::from)?)
+        })
     }
 
     /// `isFormFlowLastStep($view)`.
@@ -252,10 +272,15 @@ impl FormExtension {
     }
 
     /// `canFormFlowMoveBack($view)`.
-    #[must_use]
-    pub fn can_form_flow_move_back(&self, view: &FormViewRef) -> bool {
+    ///
+    /// # Errors
+    ///
+    /// When the flow has no steps.
+    pub fn can_form_flow_move_back(&self, view: &FormViewRef) -> Result<bool, Error> {
         let _ = self;
-        Self::form_flow_cursor(view).is_some_and(|cursor| cursor.can_move_back())
+        Self::form_flow_cursor(view).map_or(Ok(false), |cursor| {
+            Ok(cursor.can_move_back().map_err(EngineError::from)?)
+        })
     }
 
     /// `canFormFlowMoveNext($view)`.
@@ -278,7 +303,7 @@ impl FormExtension {
             };
             if let Some(group) = object.downcast_ref::<ChoiceGroupView>() {
                 let translatable_label = self.create_field_translation(
-                    &Value::String(group.label.clone()),
+                    &group.label,
                     &PhpArray::new(),
                     translation_domain,
                 )?;
@@ -583,7 +608,7 @@ pub fn csrf_token(call: &Call<'_>, arguments: Vec<Value>) -> R {
     )?;
     let token = renderer(call.env)?
         .render_csrf_token(&token_id.to_string_lossy())
-        .map_err(crate::form::EngineError::from)?;
+        .map_err(EngineError::from)?;
     Ok(Value::from(token))
 }
 
@@ -662,17 +687,17 @@ field_function! {
     /// The `form_flow_previous_step()` function.
     form_flow_previous_step => "getFormFlowPreviousStep", |extension, view| Ok(optional_step(extension.get_form_flow_previous_step(&view)));
     /// The `form_flow_first_step()` function.
-    form_flow_first_step => "getFormFlowFirstStep", |extension, view| Ok(optional_step(extension.get_form_flow_first_step(&view)));
+    form_flow_first_step => "getFormFlowFirstStep", |extension, view| extension.get_form_flow_first_step(&view).map(optional_step);
     /// The `form_flow_last_step()` function.
-    form_flow_last_step => "getFormFlowLastStep", |extension, view| Ok(optional_step(extension.get_form_flow_last_step(&view)));
+    form_flow_last_step => "getFormFlowLastStep", |extension, view| extension.get_form_flow_last_step(&view).map(optional_step);
     /// The `form_flow_is_first_step()` function.
-    form_flow_is_first_step => "isFormFlowFirstStep", |extension, view| Ok(Value::Bool(extension.is_form_flow_first_step(&view)));
+    form_flow_is_first_step => "isFormFlowFirstStep", |extension, view| extension.is_form_flow_first_step(&view).map(Value::Bool);
     /// The `form_flow_is_last_step()` function.
     form_flow_is_last_step => "isFormFlowLastStep", |extension, view| Ok(Value::Bool(extension.is_form_flow_last_step(&view)));
     /// The `form_flow_can_move_next()` function.
     form_flow_can_move_next => "canFormFlowMoveNext", |extension, view| Ok(Value::Bool(extension.can_form_flow_move_next(&view)));
     /// The `form_flow_can_move_back()` function.
-    form_flow_can_move_back => "canFormFlowMoveBack", |extension, view| Ok(Value::Bool(extension.can_form_flow_move_back(&view)));
+    form_flow_can_move_back => "canFormFlowMoveBack", |extension, view| extension.can_form_flow_move_back(&view).map(Value::Bool);
 }
 
 /// A `?int` return value.

@@ -81,6 +81,18 @@ fn testAnActiveAndLegalTenderCurrencyIn2006() -> Result<(), Error> {
 }
 
 #[test]
+fn testActiveAtDefaultsToToday() -> Result<(), Error> {
+    set_up();
+    // 2006-01-01 12:00:00 UTC
+    let _clock = php_value::clock::mock(1_136_116_800);
+
+    let values = values(&choices(&CASE, arr![])?);
+
+    assert!(values.iter().any(|value| value == "SIT"));
+    Ok(())
+}
+
+#[test]
 fn testAnExpiredCurrencyIn2007() -> Result<(), Error> {
     set_up();
     let choices = choices(

@@ -41,6 +41,8 @@ pub struct ViewOptions {
     pub label_translation_parameters: Value,
     /// `$duplicatePreferredChoices` (default `true`).
     pub duplicate_preferred_choices: bool,
+    /// `$help`: an array, a callable or `null`.
+    pub help: Value,
 }
 
 impl Default for ViewOptions {
@@ -53,6 +55,7 @@ impl Default for ViewOptions {
             attr: Value::Null,
             label_translation_parameters: Value::from(PhpArray::new()),
             duplicate_preferred_choices: true,
+            help: Value::Null,
         }
     }
 }

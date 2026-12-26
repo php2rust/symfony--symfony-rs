@@ -4,11 +4,18 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/CollectionTypeTest.php
 
+#![allow(
+    clippy::expect_used,
+    reason = "test helpers; a panic is a test failure"
+)]
+
 use std::sync::Arc;
 
 use php_value::object::ArrayObject;
 use php_value::{Key, PhpArray, Value};
 use symfony_form::callable::Callable;
+use symfony_form::callback_transformer::CallbackTransformer;
+use symfony_form::data_transformer_interface::DataTransformerRef;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
     TextareaType, choice_type, collection_type, file_type, form_type, integer_type, text_type,
@@ -18,16 +25,18 @@ use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::{Child, FormRef, form_of};
 use symfony_form::form_view::{FormViewRef, view_of};
 use symfony_form::{Form, forms};
+use symfony_property_access::PropertyPath;
 use symfony_security_csrf::values::token_manager_value;
 use symfony_security_csrf::{CsrfTokenManager, Namespace};
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
-use crate::common::{assert_equals, assert_exception};
+use crate::common::{assert_equals, assert_exception, with_defaults};
 use crate::fixtures::array_collection::ArrayCollectionObject;
 use crate::fixtures::author::Author;
+use crate::fixtures::classes;
 use crate::fixtures::collection_types::{
     self, AuthorType, BlockPrefixedFooTextType, CollectionWithPreSetDataType,
-    CollectionWithRecursiveSetDataType,
+    CollectionWithRecursiveSetDataType, ProductType, product,
 };
 
 const CASE: Case = Case::new(collection_type::CLASS);
@@ -165,6 +174,180 @@ fn testSetDataPreservesChildrenWhenPreSetDataListenerCallsSetDataRecursively() -
 
     assert!(form.has("0"));
     assert!(form.has("foo"));
+    Ok(())
+}
+
+/// `new CallbackTransformer($transform, $reverseTransform)` of functions
+/// from an array.
+fn transformer(
+    transform: fn(&Value) -> Value,
+    reverse_transform: fn(&Value) -> Value,
+) -> DataTransformerRef {
+    Arc::new(CallbackTransformer::new(
+        move |value| Ok(transform(value)),
+        move |value| Ok(reverse_transform(value)),
+    ))
+}
+
+/// `array_combine($keys, $value)`.
+fn with_keys<const N: usize>(keys: [Key; N], value: &Value) -> Value {
+    let values = value.as_array().cloned().unwrap_or_default();
+    Value::from(
+        keys.into_iter()
+            .zip(values.values().cloned())
+            .collect::<PhpArray>(),
+    )
+}
+
+/// The array with its keys changed by `rename`.
+fn rename_keys(value: &Value, rename: fn(&str) -> String) -> Value {
+    let values = value.as_array().cloned().unwrap_or_default();
+    Value::from(
+        values
+            .iter()
+            .map(|(key, value)| {
+                let name = String::from_utf8_lossy(&key.bytes()).into_owned();
+                (Key::from(rename(&name)), value.clone())
+            })
+            .collect::<PhpArray>(),
+    )
+}
+
+/// The view transformer that puts `v` before each key.
+fn prefix_keys() -> DataTransformerRef {
+    transformer(
+        |value| rename_keys(value, |key| format!("v{key}")),
+        |value| rename_keys(value, |key| key.chars().skip(1).collect()),
+    )
+}
+
+/// `json_encode($value)`.
+fn json_encode(value: &Value) -> Value {
+    php_value::json::encode(value, 0, 512).map_or(Value::Bool(false), |encoded| {
+        encoded.json.map_or(Value::Bool(false), Value::from)
+    })
+}
+
+/// `json_decode($value, true)`.
+fn json_decode(value: &Value) -> Value {
+    let json = value.to_php_string().unwrap_or_default();
+    php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap_or_default()
+}
+
+/// A collection of texts with a model and a view transformer.
+fn transformed(
+    data: PhpArray,
+    options: &PhpArray,
+    model_transformer: Option<DataTransformerRef>,
+    view_transformer: DataTransformerRef,
+) -> Result<FormRef, Error> {
+    collection_types::register();
+    let builder = base::factory().create_builder(
+        CASE.tested_type,
+        Value::from(data),
+        text_entries(options),
+    )?;
+    if let Some(model_transformer) = model_transformer {
+        builder.add_model_transformer(model_transformer, false)?;
+    }
+    builder.add_view_transformer(view_transformer, false)?;
+    builder.get_form()
+}
+
+/// `array_map(static fn (FormView $entry) => $entry->vars['value'], $view->children)`.
+fn entry_values(form: &FormRef) -> Result<Value, Error> {
+    let children = form.create_view(None)?.children();
+    Ok(Value::from(
+        children
+            .into_iter()
+            .map(|(name, entry)| (Key::from(name), entry.var("value")))
+            .collect::<PhpArray>(),
+    ))
+}
+
+#[test]
+fn testEntriesAreCreatedFromTheKeysOfTheViewData() -> Result<(), Error> {
+    let data = || arr![5_i64 => "tea", 9_i64 => "milk"];
+    let letters = |value: &Value| with_keys(["x".into(), "y".into()], value);
+    let numbers = |value: &Value| with_keys([Key::Int(5), Key::Int(9)], value);
+    let form = transformed(
+        data(),
+        &PhpArray::new(),
+        Some(transformer(letters, numbers)),
+        transformer(numbers, letters),
+    )?;
+
+    assert_identical(&Value::from(data()), &entry_values(&form)?);
+    Ok(())
+}
+
+/// The collection whose norm data is the JSON text of its data.
+fn json_collection(data: PhpArray, options: &PhpArray) -> Result<FormRef, Error> {
+    transformed(
+        data,
+        options,
+        Some(transformer(json_encode, json_decode)),
+        transformer(json_decode, json_encode),
+    )
+}
+
+#[test]
+fn testEntriesAreCreatedFromAnArrayViewDataWhenTheNormDataIsAString() -> Result<(), Error> {
+    let form = json_collection(list!["tea", "milk"], &PhpArray::new())?;
+
+    assert_identical(&Value::from(list!["tea", "milk"]), &entry_values(&form)?);
+    Ok(())
+}
+
+#[test]
+fn testSubmittedEntriesAreMatchedWithTheKeysOfTheViewData() -> Result<(), Error> {
+    let form = transformed(
+        arr!["a" => "A", "b" => "B", "c" => "C"],
+        &arr!["allow_add" => true, "allow_delete" => true, "delete_empty" => true],
+        None,
+        prefix_keys(),
+    )?;
+
+    form.submit(
+        Value::from(arr!["va" => "A2", "vb" => "", "vd" => "D", "ve" => ""]),
+        true,
+    )?;
+
+    assert_identical(
+        &Value::from(arr!["a" => "A2", "d" => "D"]),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testDeleteEmptyKeepsExistingEntriesOfTheViewDataIfDeleteNotAllowed() -> Result<(), Error> {
+    let form = transformed(
+        arr!["a" => "A", "b" => "B", "c" => "C"],
+        &arr!["allow_add" => true, "delete_empty" => true],
+        None,
+        prefix_keys(),
+    )?;
+
+    form.submit(
+        Value::from(arr!["va" => "A", "vb" => "", "vc" => "C", "vd" => ""]),
+        true,
+    )?;
+
+    assert_identical(
+        &Value::from(arr!["a" => "A", "b" => Value::Null, "c" => "C"]),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testSubmitAnArrayViewDataWhenTheNormDataIsAString() -> Result<(), Error> {
+    let form = json_collection(arr!["a" => "A", "b" => "B"], &arr!["allow_delete" => true])?;
+
+    form.submit(Value::from(arr!["a" => "A2"]), true)?;
+
+    assert_identical(&Value::from(arr!["a" => "A2"]), &form.get_data()?);
     Ok(())
 }
 
@@ -462,6 +645,55 @@ fn testDontAddEmptyEntriesToAnObjectCollectionIfDeleteEmpty() -> Result<(), Erro
     };
     assert_equals(&author("s_first", Some("s_last")), &entry(0));
     assert_equals(&Value::Null, &entry(1));
+    Ok(())
+}
+
+#[test]
+fn testDontAddEmptyEntriesIfDeleteEmptyAndTheModelTransformerReturnsAnObject() -> Result<(), Error>
+{
+    let delete_empty = Callable::new(|arguments| {
+        let author = arguments.first().cloned().unwrap_or_default();
+        let is_empty = author.is_null() || !Author::get(&author, "firstName").is_truthy();
+        Ok(Value::Bool(is_empty))
+    });
+    collection_types::register();
+    let builder = base::factory().create_builder(
+        CASE.tested_type,
+        Value::Null,
+        arr![
+            "entry_type" => AuthorType::CLASS,
+            "allow_add" => true,
+            "delete_empty" => delete_empty.to_value(),
+        ],
+    )?;
+    builder.add_model_transformer(
+        transformer(
+            |value| ArrayCollectionObject::object(value.as_array().cloned().unwrap_or_default()),
+            |value| {
+                let elements = value
+                    .as_object()
+                    .and_then(|collection| collection.call_method("toArray", &[]));
+                elements.and_then(Result::ok).unwrap_or_default()
+            },
+        ),
+        false,
+    )?;
+    let form = builder.get_form()?;
+
+    form.set_data(Value::from(list![author("first", Some("last"))]))?;
+    form.submit(
+        Value::from(list![
+            arr!["firstName" => "s_first", "lastName" => "s_last"],
+            arr!["firstName" => "", "lastName" => ""],
+        ]),
+        true,
+    )?;
+
+    assert!(!form.has("1"));
+    assert_equals(
+        &Value::from(list![author("s_first", Some("s_last"))]),
+        &form.get_data()?,
+    );
     Ok(())
 }
 
@@ -1009,6 +1241,339 @@ fn testPrototypeBlockPrefixesWithACustomBlockPrefixNotSetOnTheEntries() -> Resul
         &ENTRY_PREFIXES,
         &CUSTOM_ENTRY_PREFIXES,
     )
+}
+
+/// A collection of products, named by their `id`.
+fn products(data: Value, options: &PhpArray) -> Result<FormRef, Error> {
+    create(
+        data,
+        with_defaults(
+            options.clone(),
+            &arr!["entry_type" => ProductType::CLASS, "entry_name" => "id"],
+        ),
+    )
+}
+
+/// `new Product($id, $name)` for each pair.
+fn product_list<const N: usize>(products: [(i64, &str); N]) -> PhpArray {
+    PhpArray::list(products.map(|(id, name)| product(Some(id), name)))
+}
+
+/// Submits `['name' => $name]` for each key.
+fn submit_names<const N: usize>(form: &FormRef, names: [(&str, &str); N]) -> Result<(), Error> {
+    let data: PhpArray = names
+        .into_iter()
+        .map(|(key, name)| (Key::from(key), Value::from(arr!["name" => name])))
+        .collect();
+    form.submit(Value::from(data), true)?;
+    Ok(())
+}
+
+/// `assertSame($expected, array_keys(iterator_to_array($form)))`.
+#[track_caller]
+fn assert_names(expected: &[&str], form: &FormRef) {
+    let names: Vec<String> = form.all().into_iter().map(|(name, _)| name).collect();
+    assert_eq!(expected, names);
+}
+
+/// `assertSame($path, (string) $form[$name]->getPropertyPath())`.
+#[track_caller]
+fn assert_path(path: &str, form: &FormRef, name: &str) -> Result<(), Error> {
+    let actual = entry(form, name)?.get_property_path();
+    assert_eq!(
+        Some(path.to_owned()),
+        actual.map(|property_path| property_path.to_string())
+    );
+    Ok(())
+}
+
+/// The data of the form, with its keys: `None` for a new product, the
+/// product itself for a product that existed, and the name.
+#[track_caller]
+fn assert_products(expected: &[(i64, Option<&Value>, &str)], form: &FormRef) -> Result<(), Error> {
+    let data = form.get_data()?;
+    let data = data.as_array().expect("an array");
+    assert_eq!(expected.len(), data.len());
+    for ((key, existing, name), (actual_key, actual)) in expected.iter().zip(data.iter()) {
+        assert_eq!(&Key::Int(*key), actual_key);
+        if let Some(existing) = existing {
+            assert_identical(existing, actual);
+        }
+        assert_identical(&Value::from(*name), &classes::get(actual, "name"));
+    }
+    Ok(())
+}
+
+/// `$data[$index]`.
+fn at(data: &PhpArray, index: i64) -> Value {
+    data.get(&Key::Int(index)).cloned().unwrap_or_default()
+}
+
+#[test]
+fn testEntryNameMapsTheSubmittedDataByNameInsteadOfIndex() -> Result<(), Error> {
+    let form = products(Value::Null, &PhpArray::new())?;
+    let data = product_list([(2, "Coffee"), (1, "Tea")]);
+    let (coffee, tea) = (at(&data, 0), at(&data, 1));
+    form.set_data(Value::from(data))?;
+
+    assert_names(&["2", "1"], &form);
+    assert_path("[0]", &form, "2")?;
+    assert_path("[1]", &form, "1")?;
+    assert_identical(&coffee, &entry_data(&form, "2")?);
+    assert_identical(&tea, &entry_data(&form, "1")?);
+
+    // submitted from a page that was rendered when the entries were in the other order
+    submit_names(&form, [("1", "Green tea"), ("2", "Coffee")])?;
+
+    assert_products(
+        &[(0, Some(&coffee), "Coffee"), (1, Some(&tea), "Green tea")],
+        &form,
+    )
+}
+
+#[test]
+fn testEntryNameAcceptsAPropertyPathObjectOrACallable() -> Result<(), Error> {
+    let path = PropertyPath::new("id").map_err(|e| Error::php(e.to_thrown()))?;
+    let form = products(
+        Value::from(product_list([(7, "Tea")])),
+        &arr!["entry_name" => Value::new_object(path)],
+    )?;
+
+    assert_names(&["7"], &form);
+
+    let entry_name = Callable::new(|arguments| match arguments {
+        [product, Value::Int(key), ..] => Ok(match classes::get(product, "id") {
+            Value::Null => Value::from(format!("new_{key}")),
+            id => id,
+        }),
+        _ => Ok(Value::Null),
+    });
+    let form = products(
+        Value::from(list![product(Some(7), "Tea"), product(None, "Coffee")]),
+        &arr!["entry_name" => entry_name.to_value()],
+    )?;
+
+    assert_names(&["7", "new_1"], &form);
+    assert_path("[1]", &form, "new_1")
+}
+
+#[test]
+fn testEntryNameRemovesTheEntriesMissingFromTheSubmissionIfAllowDelete() -> Result<(), Error> {
+    let form = products(Value::Null, &arr!["allow_delete" => true])?;
+    let data = product_list([(1, "Tea"), (2, "Coffee"), (3, "Milk")]);
+    let (tea, milk) = (at(&data, 0), at(&data, 2));
+    form.set_data(Value::from(data))?;
+    submit_names(&form, [("3", "Milk"), ("1", "Tea")])?;
+
+    assert_names(&["1", "3"], &form);
+    assert_products(&[(0, Some(&tea), "Tea"), (2, Some(&milk), "Milk")], &form)
+}
+
+#[test]
+fn testEntryNameAppendsNewEntriesAfterTheExistingOnesIfAllowAdd() -> Result<(), Error> {
+    let form = products(Value::Null, &arr!["allow_add" => true])?;
+    let data = product_list([(1, "Tea"), (2, "Coffee")]);
+    let (tea, coffee) = (at(&data, 0), at(&data, 1));
+    form.set_data(Value::from(data))?;
+
+    // "0" is what a client-side counter names a new entry; it must not overwrite the entry at
+    // index 0
+    submit_names(
+        &form,
+        [
+            ("1", "Tea"),
+            ("2", "Coffee"),
+            ("0", "Milk"),
+            ("new_1", "Sugar"),
+        ],
+    )?;
+
+    assert_names(&["1", "2", "0", "new_1"], &form);
+    assert_path("[2]", &form, "0")?;
+    assert_path("[3]", &form, "new_1")?;
+    assert_products(
+        &[
+            (0, Some(&tea), "Tea"),
+            (1, Some(&coffee), "Coffee"),
+            (2, None, "Milk"),
+            (3, None, "Sugar"),
+        ],
+        &form,
+    )
+}
+
+#[test]
+fn testEntryNameWithDeleteEmpty() -> Result<(), Error> {
+    let delete_empty = Callable::new(|arguments| {
+        let product = arguments.first().cloned().unwrap_or_default();
+        let is_empty = product.is_null() || !classes::get(&product, "name").is_truthy();
+        Ok(Value::Bool(is_empty))
+    });
+    let form = products(
+        Value::Null,
+        &arr![
+            "allow_add" => true,
+            "allow_delete" => true,
+            "delete_empty" => delete_empty.to_value(),
+        ],
+    )?;
+    let data = product_list([(1, "Tea"), (2, "Coffee")]);
+    let coffee = at(&data, 1);
+    form.set_data(Value::from(data))?;
+    submit_names(
+        &form,
+        [("1", ""), ("2", "Coffee"), ("new_1", ""), ("new_2", "Milk")],
+    )?;
+
+    assert_names(&["2", "new_2"], &form);
+    assert_path("[3]", &form, "new_2")?;
+    assert_products(&[(1, Some(&coffee), "Coffee"), (3, None, "Milk")], &form)
+}
+
+#[test]
+fn testEntryNameWithKeepAsList() -> Result<(), Error> {
+    let form = products(
+        Value::Null,
+        &arr!["allow_add" => true, "allow_delete" => true, "keep_as_list" => true],
+    )?;
+    let data = product_list([(1, "Tea"), (2, "Coffee"), (3, "Milk")]);
+    let (coffee, milk) = (at(&data, 1), at(&data, 2));
+    form.set_data(Value::from(data))?;
+    submit_names(&form, [("2", "Coffee"), ("3", "Milk"), ("new_1", "Sugar")])?;
+
+    assert_names(&["2", "3", "new_1"], &form);
+    assert_path("[0]", &form, "2")?;
+    assert_path("[1]", &form, "3")?;
+    assert_path("[2]", &form, "new_1")?;
+    assert_products(
+        &[
+            (0, Some(&coffee), "Coffee"),
+            (1, Some(&milk), "Milk"),
+            (2, None, "Sugar"),
+        ],
+        &form,
+    )
+}
+
+#[test]
+fn testEntryNameIgnoresThePropertyPathOfTheEntryOptions() -> Result<(), Error> {
+    // provideKeepAsList()
+    for keep_as_list in [false, true] {
+        let coffee = product(Some(2), "Coffee");
+        let form = products(
+            Value::from(list![coffee.clone()]),
+            &arr![
+                "entry_options" => arr!["property_path" => Value::Null],
+                "allow_add" => true,
+                "keep_as_list" => keep_as_list,
+            ],
+        )?;
+
+        assert_identical(&coffee, &entry_data(&form, "2")?);
+
+        submit_names(&form, [("2", "Espresso"), ("new_1", "Tea")])?;
+
+        assert_path("[0]", &form, "2")?;
+        assert_path("[1]", &form, "new_1")?;
+        assert_products(&[(0, Some(&coffee), "Espresso"), (1, None, "Tea")], &form)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testEntryNameWithAModelTransformer() -> Result<(), Error> {
+    let entry_name = Callable::new(|arguments| Ok(arguments.first().cloned().unwrap_or_default()));
+    let builder = base::factory().create_builder(
+        CASE.tested_type,
+        Value::Null,
+        arr!["entry_name" => entry_name.to_value(), "allow_add" => true],
+    )?;
+    builder.add_model_transformer(
+        transformer(
+            |value| {
+                let values = value.as_array().cloned().unwrap_or_default();
+                Value::from(PhpArray::list(values.values().cloned()))
+            },
+            Value::clone,
+        ),
+        false,
+    )?;
+    let form = builder.get_form()?;
+
+    form.set_data(Value::from(arr![5_i64 => "tea", 9_i64 => "milk"]))?;
+    form.submit(
+        Value::from(arr!["tea" => "tea", "milk" => "milk", "new_1" => "coffee"]),
+        true,
+    )?;
+
+    assert_identical(
+        &Value::from(list!["tea", "milk", "coffee"]),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testEntryNameDoesNotRenameThePrototype() -> Result<(), Error> {
+    let form = products(
+        Value::from(product_list([(1, "Tea")])),
+        &arr!["allow_add" => true],
+    )?;
+
+    assert_identical(
+        &Value::from("__name__"),
+        &prototype_view(&form.create_view(None)?).var("name"),
+    );
+    Ok(())
+}
+
+/// `setData($data)` throws a `RuntimeException` with the message.
+#[track_caller]
+fn assert_entry_name_fails(message: &str, data: PhpArray) -> Result<(), Error> {
+    let form = products(Value::Null, &PhpArray::new())?;
+
+    let result = form.set_data(Value::from(data));
+
+    assert_eq!(
+        Some(message),
+        result.as_ref().err().map(|e| e.message.as_str())
+    );
+    assert_exception("RuntimeException", result);
+    Ok(())
+}
+
+#[test]
+fn testEntryNameMustGiveEachEntryAName() -> Result<(), Error> {
+    assert_entry_name_fails(
+        "The \"entry_name\" option must return an int or a string for each entry, but it returned \"null\" for the entry at key \"1\".",
+        list![product(Some(1), "Tea"), product(None, "Coffee")],
+    )
+}
+
+#[test]
+fn testEntryNameMustBeUnique() -> Result<(), Error> {
+    assert_entry_name_fails(
+        "The \"entry_name\" option must return a distinct name for each entry, but it returned \"1\" for the entries at keys \"0\" and \"2\".",
+        product_list([(1, "Tea"), (2, "Coffee"), (1, "Milk")]),
+    )
+}
+
+#[test]
+fn testEntryNameKeepAsListKeepsTheRenumberedEntriesSubmitted() -> Result<(), Error> {
+    let form = products(
+        Value::Null,
+        &arr!["allow_delete" => true, "keep_as_list" => true],
+    )?;
+    let data = product_list([(1, "Tea"), (2, "Coffee")]);
+    let coffee = at(&data, 1);
+    form.set_data(Value::from(data))?;
+
+    submit_names(&form, [("2", "Espresso")])?;
+
+    assert_products(&[(0, Some(&coffee), "Espresso")], &form)?;
+    assert_path("[0]", &form, "2")?;
+    assert!(entry(&form, "2")?.is_submitted());
+    Ok(())
 }
 
 #[test]

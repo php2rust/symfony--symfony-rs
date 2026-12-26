@@ -4,6 +4,11 @@
 //!
 //! Upstream: symfony/form Tests/ChoiceList/Factory/DefaultChoiceListFactoryTest.php
 
+#![allow(
+    clippy::expect_used,
+    reason = "test helpers; a panic is a test failure"
+)]
+
 use std::sync::Arc;
 
 use php_value::object::{ArrayIterator, StringableObject};
@@ -168,6 +173,20 @@ impl Test {
                 "Symfony\\Component\\Form\\Tests\\ChoiceList\\Factory\\DefaultChoiceListFactoryTest_Castable",
                 group,
             ))
+        })
+    }
+
+    /// `getGroupAsTranslatableMessage()`.
+    fn get_group_as_translatable_message(&self) -> Callable {
+        let (obj1, obj2) = (self.obj1.clone(), self.obj2.clone());
+        callable(move |a| {
+            let object = arg(a, 0);
+            let group = if obj1.identical(&object) || obj2.identical(&object) {
+                "group.1"
+            } else {
+                "group.2"
+            };
+            TranslatableMessage::new(group, arr!["%param%" => "value"], None).value()
         })
     }
 
@@ -902,6 +921,114 @@ fn testCreateViewFlatGroupByObjectThatCanBeCastToString() -> Result<(), Error> {
         ..ViewOptions::default()
     })?;
     t.assert_grouped_view(view);
+    Ok(())
+}
+
+/// `array_values($groups)`: the label and the choices of each group.
+fn groups(groups: &PhpArray) -> Vec<(Value, PhpArray)> {
+    groups
+        .values()
+        .map(|group| {
+            let group = group
+                .as_object()
+                .and_then(|object| object.downcast_ref::<ChoiceGroupView>())
+                .expect("a ChoiceGroupView");
+            (group.label.clone(), group.choices.clone())
+        })
+        .collect()
+}
+
+/// `$label->getMessage()` of a `TranslatableMessage`.
+#[track_caller]
+fn assert_message(message: &str, label: &Value) {
+    let label = TranslatableMessage::of(label).expect("a TranslatableMessage");
+    assert_eq!(&php_value::PhpString::from(message), label.get_message());
+}
+
+#[test]
+fn testCreateViewFlatGroupByTranslatableMessageDoesntCastItToString() -> Result<(), Error> {
+    let t = set_up()?;
+    let view = t.create_preferred_view(ViewOptions {
+        group_by: t.get_group_as_translatable_message().to_value(),
+        ..ViewOptions::default()
+    })?;
+    let views = |indices: &[i64]| {
+        let all = t.flat(["0", "1", "2", "3"]);
+        indices
+            .iter()
+            .filter_map(|index| {
+                let key = php_value::Key::Int(*index);
+                all.get(&key).cloned().map(|view| (key, view))
+            })
+            .collect::<PhpArray>()
+    };
+
+    let all = groups(&view.choices);
+    let [(label1, choices1), (label2, choices2)] = all.as_slice() else {
+        panic!("{all:?} are not two groups");
+    };
+    assert_message("group.1", label1);
+    let label = TranslatableMessage::of(label1).expect("a TranslatableMessage");
+    assert_same(&arr!["%param%" => "value"], label.get_parameters());
+    assert_equals(&Value::from(views(&[0, 1])), &Value::from(choices1.clone()));
+    assert_message("group.2", label2);
+    assert_equals(&Value::from(views(&[2, 3])), &Value::from(choices2.clone()));
+
+    let preferred = groups(&view.preferred_choices);
+    let [(_, choices1), (_, choices2)] = preferred.as_slice() else {
+        panic!("{preferred:?} are not two groups");
+    };
+    assert_equals(&Value::from(views(&[1])), &Value::from(choices1.clone()));
+    assert_equals(&Value::from(views(&[2])), &Value::from(choices2.clone()));
+    Ok(())
+}
+
+#[test]
+fn testCreateViewFlatGroupByTranslatableInterfaceDoesntCastItToString() -> Result<(), Error> {
+    let t = set_up()?;
+    let group = Value::new_object(AnonymousTranslatable);
+    let returned = group.clone();
+    let view = t.create_view(&ViewOptions {
+        preferred_choices: Value::from(arr![]),
+        group_by: callable(move |_| returned.clone()).to_value(),
+        ..ViewOptions::default()
+    })?;
+
+    let all = groups(&view.choices);
+    let [(label, choices)] = all.as_slice() else {
+        panic!("{all:?} is not one group");
+    };
+    assert!(group.identical(label));
+    assert_eq!(4, choices.len());
+    Ok(())
+}
+
+#[test]
+fn testCreateViewFlatGroupByTranslatableMessageDoesNotCollideWithStringGroupKeys()
+-> Result<(), Error> {
+    let t = set_up()?;
+    let obj1 = t.obj1.clone();
+    let view = t.create_view(&ViewOptions {
+        preferred_choices: Value::from(arr![]),
+        group_by: callable(move |a| {
+            if obj1.identical(&arg(a, 0)) {
+                Value::from("\u{0}1")
+            } else {
+                TranslatableMessage::new("group.opaque", arr![], None).value()
+            }
+        })
+        .to_value(),
+        ..ViewOptions::default()
+    })?;
+
+    let all = groups(&view.choices);
+    let [(label1, choices1), (label2, choices2)] = all.as_slice() else {
+        panic!("{all:?} are not two groups");
+    };
+    assert!(is(label1, "\u{0}1"));
+    assert_eq!(1, choices1.len());
+    assert_message("group.opaque", label2);
+    assert_eq!(3, choices2.len());
     Ok(())
 }
 

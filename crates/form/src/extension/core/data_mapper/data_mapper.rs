@@ -15,6 +15,7 @@ use crate::exception::Error;
 use crate::extension::core::data_accessor::{
     CallbackAccessor, ChainAccessor, PropertyPathAccessor,
 };
+use crate::extension::core::data_mapper::constructor_mapper;
 use crate::form_interface::FormRef;
 
 /// `DataMapper`: maps the view data to the children through a data
@@ -88,7 +89,12 @@ impl DataMapperInterface for DataMapper {
         if !is_array_or_object(data) {
             return Err(Error::unexpected_type(data, "object, array or empty"));
         }
-        for form in forms {
+        let forms = if matches!(data, Value::Object(_)) {
+            constructor_mapper::map_forms_to_object(forms, data)?
+        } else {
+            forms.to_vec()
+        };
+        for form in &forms {
             let config = form.get_config();
             // Write-back is disabled if the form is not synchronized
             // (transformation failed), if the form was not submitted and if

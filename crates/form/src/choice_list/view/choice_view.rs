@@ -19,13 +19,16 @@ pub struct ChoiceView {
     pub attr: PhpArray,
     /// `$labelTranslationParameters`.
     pub label_translation_parameters: PhpArray,
+    /// `$help`: a string, a `TranslatableInterface` object or `null`.
+    pub help: Value,
 }
 
 impl ChoiceView {
     /// The class name.
     pub const CLASS: &'static str = "Symfony\\Component\\Form\\ChoiceList\\View\\ChoiceView";
 
-    /// `new ChoiceView($data, $value, $label, $attr, $labelTranslationParameters)`.
+    /// `new ChoiceView($data, $value, $label, $attr, $labelTranslationParameters)`;
+    /// [`Self::with_help`] sets `$help`.
     pub fn new(
         data: Value,
         value: impl Into<PhpString>,
@@ -39,7 +42,15 @@ impl ChoiceView {
             label,
             attr,
             label_translation_parameters,
+            help: Value::Null,
         }
+    }
+
+    /// The view with a `$help`.
+    #[must_use]
+    pub fn with_help(mut self, help: Value) -> Self {
+        self.help = help;
+        self
     }
 
     /// The view as a PHP object value.
@@ -63,6 +74,7 @@ impl PhpObject for ChoiceView {
             "labelTranslationParameters",
             Value::from(self.label_translation_parameters.clone()),
         );
+        properties.insert("help", self.help.clone());
         properties
     }
 

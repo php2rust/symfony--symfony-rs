@@ -1197,6 +1197,44 @@ fn testDoNotAddInvalidMessageIfChildFormIsAlreadyNotSynchronized() -> Result {
 }
 
 #[test]
+fn testDoNotAddInvalidMessageIfFieldOfChildInheritingDataIsAlreadyNotSynchronized() -> Result {
+    let t = set_up()?;
+    let form_builder =
+        t.form_factory
+            .create_builder(form_type::CLASS, Value::Null, PhpArray::new())?;
+    form_builder.add(BuilderChild::from("field1"), None, PhpArray::new())?;
+    form_builder.add_model_transformer(failing_transformer(), false)?;
+    let group = form_builder.create(
+        "group",
+        Some(form_type::CLASS),
+        arr! { "inherit_data" => true },
+    )?;
+    group.add(BuilderChild::from("field2"), None, PhpArray::new())?;
+    form_builder.add(BuilderChild::Builder(group), None, PhpArray::new())?;
+    form_builder
+        .get("group")?
+        .get("field2")?
+        .add_model_transformer(failing_transformer(), false)?;
+    let form = form_builder.get_form()?;
+
+    form.submit(
+        Value::Array(arr! { "field1" => "foo", "group" => arr! { "field2" => "bar" } }),
+        true,
+    )?;
+
+    assert!(form.is_submitted());
+    assert!(!form.is_valid()?);
+    assert_eq!(0, error_count(&form)?);
+    assert!(form.get("field1")?.is_valid()?);
+    let group = form.get("group")?;
+    assert_eq!(0, error_count(&group)?);
+    let field2 = group.get("field2")?;
+    assert!(!field2.is_valid()?);
+    assert_eq!(1, error_count(&field2)?);
+    Ok(())
+}
+
+#[test]
 fn testSubmitFormChoiceInvalid() -> Result {
     let t = set_up()?;
     let form = t.create(

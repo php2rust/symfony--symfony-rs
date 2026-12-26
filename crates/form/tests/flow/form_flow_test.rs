@@ -2,6 +2,11 @@
 //!
 //! Upstream: symfony/form Tests/Flow/FormFlowTest.php
 
+#![allow(
+    clippy::expect_used,
+    reason = "test helpers; a panic is a test failure"
+)]
+
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
@@ -26,7 +31,9 @@ use symfony_validator::validation;
 
 use crate::common::{assert_exception, property};
 use crate::fixtures::flow::{
-    self, Data, LastStepSkippedType, OrderType, UserSignUpType, UserSignUpTypeExtension, set,
+    self, Data, FirstStepSkippedType, GroupingStepsFlowType, LastStepSkippedType,
+    NestedStepsFlowType, OrderType, SkippedParentStepsFlowType, UserSignUpType,
+    UserSignUpTypeExtension, set,
 };
 
 type Result<T = (), E = Box<dyn std::error::Error>> = std::result::Result<T, E>;
@@ -165,69 +172,92 @@ fn testFlowCursor() -> Result {
     let cursor = flow(&form).get_cursor();
 
     assert_eq!("personal", cursor.get_current_step());
-    assert!(cursor.is_first_step());
+    assert!(cursor.is_first_step()?);
     assert!(!cursor.is_last_step());
-    assert_eq!("personal", cursor.get_first_step());
+    assert_eq!("personal", cursor.get_first_step()?);
     assert_eq!(None, cursor.get_previous_step());
-    assert_eq!(Some("professional"), cursor.get_next_step());
-    assert_eq!("account", cursor.get_last_step());
+    assert_eq!(Some("professional"), cursor.get_next_step().as_deref());
+    assert_eq!("account", cursor.get_last_step()?);
     assert_eq!(
         ["personal", "professional", "account"].as_slice(),
         cursor.get_steps()
     );
     assert_eq!(0, cursor.get_step_index());
     assert_eq!(3, cursor.get_total_steps());
-    assert!(!cursor.can_move_back());
+    assert!(!cursor.can_move_back()?);
     assert!(cursor.can_move_next());
 
     let cursor = cursor.with_current_step("professional")?;
 
     assert_eq!("professional", cursor.get_current_step());
-    assert!(!cursor.is_first_step());
+    assert!(!cursor.is_first_step()?);
     assert!(!cursor.is_last_step());
-    assert_eq!("personal", cursor.get_first_step());
-    assert_eq!(Some("personal"), cursor.get_previous_step());
-    assert_eq!(Some("account"), cursor.get_next_step());
-    assert_eq!("account", cursor.get_last_step());
+    assert_eq!("personal", cursor.get_first_step()?);
+    assert_eq!(Some("personal"), cursor.get_previous_step().as_deref());
+    assert_eq!(Some("account"), cursor.get_next_step().as_deref());
+    assert_eq!("account", cursor.get_last_step()?);
     assert_eq!(1, cursor.get_step_index());
     assert_eq!(3, cursor.get_total_steps());
-    assert!(cursor.can_move_back());
+    assert!(cursor.can_move_back()?);
     assert!(cursor.can_move_next());
 
     let cursor = cursor.with_current_step("account")?;
 
     assert_eq!("account", cursor.get_current_step());
-    assert!(!cursor.is_first_step());
+    assert!(!cursor.is_first_step()?);
     assert!(cursor.is_last_step());
-    assert_eq!("personal", cursor.get_first_step());
-    assert_eq!(Some("professional"), cursor.get_previous_step());
+    assert_eq!("personal", cursor.get_first_step()?);
+    assert_eq!(Some("professional"), cursor.get_previous_step().as_deref());
     assert_eq!(None, cursor.get_next_step());
-    assert_eq!("account", cursor.get_last_step());
+    assert_eq!("account", cursor.get_last_step()?);
     assert_eq!(2, cursor.get_step_index());
     assert_eq!(3, cursor.get_total_steps());
-    assert!(cursor.can_move_back());
+    assert!(cursor.can_move_back()?);
     assert!(!cursor.can_move_next());
     Ok(())
 }
 
 /// A step's view vars.
-#[expect(clippy::fn_params_excessive_bools, reason = "the keys of the vars")]
-fn step_vars(
-    name: &str,
+#[derive(Debug, Clone, Default)]
+#[expect(clippy::struct_excessive_bools, reason = "the keys of the vars")]
+struct StepVars {
+    name: &'static str,
+    level: i64,
     index: i64,
     position: i64,
+    before: bool,
     current: bool,
-    can_be_skipped: bool,
+    current_descendant: bool,
+    after: bool,
+    /// `can_be_skipped` and `is_skipped`.
     skipped: bool,
-) -> PhpArray {
-    arr![
-        "name" => name,
-        "index" => index,
-        "position" => position,
-        "is_current_step" => current,
-        "can_be_skipped" => can_be_skipped,
-        "is_skipped" => skipped,
-    ]
+    group: bool,
+    /// `children` and `visible_children`.
+    children: Vec<Self>,
+}
+
+impl StepVars {
+    fn array(&self) -> PhpArray {
+        let mut children = PhpArray::new();
+        for child in &self.children {
+            children.insert(child.name, Value::Array(child.array()));
+        }
+        arr![
+            "name" => self.name,
+            "level" => self.level,
+            "index" => self.index,
+            "position" => self.position,
+            "is_before_current_step" => self.before,
+            "is_current_step" => self.current,
+            "has_current_step_descendant" => self.current_descendant,
+            "is_after_current_step" => self.after,
+            "can_be_skipped" => self.skipped,
+            "is_skipped" => self.skipped,
+            "is_group" => self.group,
+            "children" => children.clone(),
+            "visible_children" => children,
+        ]
+    }
 }
 
 /// `$view->vars[$var]` as an array.
@@ -264,9 +294,30 @@ fn testFlowViewVars() -> Result {
     assert!(visible_steps.contains_key(&Key::from("personal")));
     assert!(visible_steps.contains_key(&Key::from("account")));
 
-    let personal = step_vars("personal", 0, 1, true, false, false);
-    let professional = step_vars("professional", 1, -1, false, true, true);
-    let account = step_vars("account", 2, 2, false, false, false);
+    let personal = StepVars {
+        name: "personal",
+        position: 1,
+        current: true,
+        ..StepVars::default()
+    }
+    .array();
+    let professional = StepVars {
+        name: "professional",
+        index: 1,
+        position: -1,
+        after: true,
+        skipped: true,
+        ..StepVars::default()
+    }
+    .array();
+    let account = StepVars {
+        name: "account",
+        index: 2,
+        position: 2,
+        after: true,
+        ..StepVars::default()
+    }
+    .array();
 
     let get = |array: &PhpArray, key: &str| var_array(array, key);
     crate::common::assert_same(&personal, &get(&steps, "personal"));
@@ -483,12 +534,11 @@ fn testPreviousActionWithoutPurgeSubmission() -> Result {
             "validation_groups" => false,
             "clear_submission" => false,
             "include_if" => Callable::new(|arguments| {
-                Ok(Value::Bool(
-                    arguments
-                        .first()
-                        .and_then(FormFlowCursor::of)
-                        .is_some_and(|cursor| cursor.can_move_back()),
-                ))
+                arguments
+                    .first()
+                    .and_then(FormFlowCursor::of)
+                    .map_or(Ok(false), |cursor| cursor.can_move_back())
+                    .map(Value::Bool)
             })
             .to_value(),
         ],
@@ -934,7 +984,10 @@ impl DataStorageInterface for RecordingDataStorage {
         self.saved_steps
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .push(property(data, "currentStep"));
+            .push(match data {
+                Value::Array(_) => item(data, "currentStep"),
+                _ => property(data, "currentStep"),
+            });
 
         self.storage.save(data)
     }
@@ -990,6 +1043,77 @@ fn testMovePreviousToStepSavesOnce() -> Result {
         "only the target step must be persisted"
     );
     assert_eq!("personal", current_step(&flow(&form).new_step_form()?));
+    Ok(())
+}
+
+/// A storage that holds `['currentStep' => $step]`.
+fn nested_storage(step: &str) -> Result<DataStorageRef> {
+    let storage: DataStorageRef = Arc::new(InMemoryDataStorage::new("nested_steps_flow"));
+    storage.save(&Value::from(arr!["currentStep" => step]))?;
+    Ok(storage)
+}
+
+#[test]
+fn testInvalidMovePreviousToGroupStep() -> Result {
+    let factory = set_up()?;
+    let data_storage = nested_storage("stepC")?;
+    let form = create(
+        &factory,
+        NestedStepsFlowType::CLASS,
+        Value::from(PhpArray::new()),
+        with_storage(&data_storage),
+    )?;
+
+    assert_error(
+        "RuntimeException",
+        "Cannot move back to step \"stepA\" because it is a group.",
+        flow(&form).move_previous(Some("stepA")),
+    );
+
+    assert_eq!(
+        "stepC",
+        current_step(&form),
+        "the cursor must not move when the target is a group"
+    );
+    assert_eq!(
+        Value::from("stepC"),
+        item(&data_storage.load(Value::Null)?, "currentStep"),
+        "the storage must not change when the target is a group"
+    );
+    Ok(())
+}
+
+#[test]
+fn testMovePreviousToNestedStepSavesOnce() -> Result {
+    let factory = set_up()?;
+    let recording = Arc::new(RecordingDataStorage {
+        storage: InMemoryDataStorage::new("nested_steps_flow"),
+        saved_steps: Mutex::default(),
+    });
+    recording
+        .storage
+        .save(&Value::from(arr!["currentStep" => "stepC"]))?;
+
+    let data_storage: DataStorageRef = recording.clone();
+    let form = create(
+        &factory,
+        NestedStepsFlowType::CLASS,
+        Value::from(PhpArray::new()),
+        with_storage(&data_storage),
+    )?;
+
+    flow(&form).move_previous(Some("stepA2"))?;
+
+    assert_eq!("stepA2", current_step(&form));
+    assert_eq!(
+        vec![Value::from("stepA2")],
+        *recording
+            .saved_steps
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner),
+        "only the target step must be persisted"
+    );
+    assert_eq!("stepA2", current_step(&flow(&form).new_step_form()?));
     Ok(())
 }
 
@@ -1247,17 +1371,55 @@ fn testCreateWithoutInitialDataAndWithoutDataClass() -> Result {
     let factory = set_up()?;
     let form = create(
         &factory,
-        LastStepSkippedType::CLASS,
+        FirstStepSkippedType::CLASS,
         Value::Null,
         PhpArray::new(),
     )?;
 
     assert_eq!(
-        Value::from(arr!["currentStep" => "step1"]),
+        Value::from(arr!["currentStep" => "step2"]),
         form.get_data()?
     );
-    assert_eq!("step1", current_step(&form));
-    assert!(form.has("step1"));
+    assert_eq!("step2", current_step(&form));
+    assert!(form.has("step2"));
+    Ok(())
+}
+
+#[test]
+fn testCreateWithoutInitialDataUsesEmptyDataClosureOnNestedSteps() -> Result {
+    let factory = set_up()?;
+    let cursor = Arc::new(Mutex::new(None::<FormFlowCursor>));
+    let seen = Arc::clone(&cursor);
+
+    let form = create(
+        &factory,
+        NestedStepsFlowType::CLASS,
+        Value::Null,
+        arr!["empty_data" => Callable::new(move |arguments| {
+            *seen.lock().unwrap_or_else(PoisonError::into_inner) = arguments
+                .first()
+                .and_then(form_of)
+                .and_then(|form| FormFlow::of(&form).map(FormFlow::get_cursor));
+
+            Ok(Value::from(arr!["currentStep" => "stepB2"]))
+        }).to_value()],
+    )?;
+
+    let cursor = cursor
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .take()
+        .ok_or("the closure did not get the flow")?;
+    assert_eq!(
+        "stepA1",
+        cursor.get_current_step(),
+        "the provisional flow must start on the first step that is not a group"
+    );
+    assert!(
+        cursor.get_steps().iter().any(|step| step == "stepB11"),
+        "the provisional cursor must carry the nested steps"
+    );
+    assert_eq!("stepB2", current_step(&form));
     Ok(())
 }
 
@@ -1670,6 +1832,466 @@ fn testLastStepSkippedMarkFlowAsFinished() -> Result {
     assert_eq!(
         Value::from(arr!["currentStep" => "step1", "step1" => "foo"]),
         form.get_data()?
+    );
+    Ok(())
+}
+
+/// `$this->factory->create($type, $data)`.
+fn create_flow(type_: &str, data: PhpArray) -> Result<FormRef> {
+    create(&set_up()?, type_, Value::from(data), PhpArray::new())
+}
+
+/// Submits a step with a button of the navigator, then asserts the step of
+/// `$flow->getStepForm()`.
+fn go(form: &FormRef, step: &str, data: Value, button: &str, expected: &str) -> Result<FormRef> {
+    form.submit(
+        Value::from(arr![step => data, "navigator" => arr![button => ""]]),
+        true,
+    )?;
+    let form = flow(form).get_step_form()?;
+
+    assert_eq!(expected, current_step(&form));
+    assert!(form.has(expected));
+    Ok(form)
+}
+
+/// The view vars at a path of names.
+#[track_caller]
+fn at(vars: &PhpArray, path: &[&str]) -> Value {
+    let (last, parents) = path.split_last().expect("a path");
+    let mut array = vars.clone();
+    for name in parents {
+        array = var_array(&array, name);
+    }
+    array
+        .get(&Key::from(*last))
+        .cloned()
+        .unwrap_or_else(|| panic!("no {path:?}"))
+}
+
+/// The keys of an array of the view vars.
+fn keys(vars: &PhpArray, path: &[&str]) -> Vec<String> {
+    match at(vars, path) {
+        Value::Array(array) => array
+            .iter()
+            .map(|(key, _)| String::from_utf8_lossy(&key.bytes()).into_owned())
+            .collect(),
+        other => panic!("{path:?} is {other:?}"),
+    }
+}
+
+#[test]
+fn testNestedStepsFlowConfig() -> Result {
+    let form = create_flow(NestedStepsFlowType::CLASS, PhpArray::new())?;
+    let config = flow(&form).flow_config();
+
+    for step in [
+        "stepA", "stepA1", "stepA2", "stepA3", "stepB", "stepB1", "stepB11", "stepB12", "stepB2",
+        "stepC",
+    ] {
+        assert!(config.has_step(step), "{step}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testNestedStepsFlowNavigation() -> Result {
+    let form = create_flow(NestedStepsFlowType::CLASS, PhpArray::new())?;
+
+    // stepA is group, so the initial step is its first child
+    assert_eq!("stepA1", current_step(&form));
+    assert!(form.has("stepA1"));
+
+    let form = go(&form, "stepA1", Value::from("value1"), "next", "stepA2")?;
+    let form = go(&form, "stepA2", Value::from("value2"), "next", "stepA3")?;
+    let form = go(&form, "stepA3", Value::from("value3"), "next", "stepB")?;
+
+    // With value 2 (SkipB2), stepB1 is NOT skipped: it's a FormType container
+    let form = go(&form, "stepB", Value::from("2"), "next", "stepB1")?;
+    let form = go(
+        &form,
+        "stepB1",
+        Value::from(PhpArray::new()),
+        "next",
+        "stepB11",
+    )?;
+    let form = go(&form, "stepB11", Value::from("valueB11"), "next", "stepB12")?;
+    let form = go(&form, "stepB12", Value::from("valueB12"), "next", "stepB2")?;
+    let form = go(&form, "stepB2", Value::from("valueB2"), "next", "stepC")?;
+    assert!(flow(&form).get_cursor().is_last_step());
+
+    // Finish the flow
+    form.submit(
+        Value::from(arr![
+            "stepC" => "valueC",
+            "navigator" => arr!["finish" => ""],
+        ]),
+        true,
+    )?;
+
+    assert!(form.is_submitted());
+    assert!(form.is_valid()?);
+    assert!(flow(&form).is_finished());
+
+    // Verify all data was collected
+    let data = form.get_data()?;
+    for (step, value) in [
+        ("stepA1", Value::from("value1")),
+        ("stepA2", Value::from("value2")),
+        ("stepA3", Value::from("value3")),
+        ("stepB", Value::Int(2)), // ChoiceType converts to int
+        ("stepB11", Value::from("valueB11")),
+        ("stepB12", Value::from("valueB12")),
+        ("stepB2", Value::from("valueB2")),
+        ("stepC", Value::from("valueC")),
+    ] {
+        assert_eq!(value, item(&data, step), "{step}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testNestedStepsFlowNavigationWithSkippedParent() -> Result {
+    let form = create_flow(NestedStepsFlowType::CLASS, PhpArray::new())?;
+
+    // Navigate quickly to stepB
+    let submit = |form: &FormRef, step: &str, data: Value| -> Result<FormRef> {
+        form.submit(
+            Value::from(arr![step => data, "navigator" => arr!["next" => ""]]),
+            true,
+        )?;
+        Ok(flow(form).get_step_form()?)
+    };
+    let form = submit(&form, "stepA", Value::from(PhpArray::new()))?;
+    let form = submit(&form, "stepA1", Value::from("v1"))?;
+    let form = submit(&form, "stepA2", Value::from("v2"))?;
+    let form = submit(&form, "stepA3", Value::from("v3"))?;
+
+    assert_eq!("stepB", current_step(&form));
+
+    // stepB1 is skipped via skip func, so its children (stepB11, stepB12) are also skipped
+    let form = go(&form, "stepB", Value::from("1"), "next", "stepB2")?;
+    let form = go(&form, "stepB2", Value::from("valueB2"), "next", "stepC")?;
+
+    assert!(flow(&form).get_cursor().is_last_step());
+    Ok(())
+}
+
+#[test]
+fn testNestedStepsViewVars() -> Result {
+    let form = create_flow(NestedStepsFlowType::CLASS, PhpArray::new())?;
+    let vars = form.create_view(None)?.vars();
+
+    assert_eq!(vec!["stepA", "stepB", "stepC"], keys(&vars, &["steps"]));
+
+    // index and position are level-specific
+    let a = ["steps", "stepA"].as_slice();
+    let b = ["steps", "stepB"].as_slice();
+    let c = ["steps", "stepC"].as_slice();
+    let b1 = ["steps", "stepB", "children", "stepB1"].as_slice();
+    let var = |step: &[&str], name: &str| at(&vars, &[step, &[name]].concat());
+    let child = |step: &[&str], child: &str, name: &str| {
+        at(&vars, &[step, &["children", child, name]].concat())
+    };
+
+    for (index, step, descendant) in [(0, a, true), (1, b, false), (2, c, false)] {
+        assert_eq!(Value::Int(index), var(step, "index"));
+        assert_eq!(Value::Int(index + 1), var(step, "position"));
+        assert_eq!(Value::Bool(false), var(step, "is_skipped"));
+        assert_eq!(
+            Value::Bool(descendant),
+            var(step, "has_current_step_descendant")
+        );
+    }
+
+    for (step, names) in [
+        (a, ["stepA1", "stepA2", "stepA3"].as_slice()),
+        (b, &["stepB1", "stepB2"]),
+        (b1, &["stepB11", "stepB12"]),
+    ] {
+        assert_eq!(names, keys(&vars, &[step, &["children"]].concat()));
+        for (index, name) in (0..).zip(names) {
+            assert_eq!(Value::Int(index), child(step, name, "index"));
+            assert_eq!(Value::Int(index + 1), child(step, name, "position"));
+            assert_eq!(Value::Bool(false), child(step, name, "is_skipped"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testNestedStepsViewVarsWithDeeplyNestedCurrentStep() -> Result {
+    // Set current step to a deeply nested child (stepB11)
+    let form = create_flow(NestedStepsFlowType::CLASS, arr!["currentStep" => "stepB11"])?;
+    let vars = form.create_view(None)?.vars();
+
+    let steps = ["steps"].as_slice();
+    let b = ["steps", "stepB", "children"].as_slice();
+    let b1 = ["steps", "stepB", "children", "stepB1", "children"].as_slice();
+    for (parents, step, var, expected) in [
+        // All ancestors should have has_current_step_descendant=true
+        (steps, "stepA", "has_current_step_descendant", false),
+        (steps, "stepB", "has_current_step_descendant", true),
+        (steps, "stepC", "has_current_step_descendant", false),
+        (b, "stepB1", "has_current_step_descendant", true),
+        (b, "stepB2", "has_current_step_descendant", false),
+        // stepB11 should have is_current_step=true
+        (b1, "stepB11", "is_current_step", true),
+        (b1, "stepB12", "is_current_step", false),
+    ] {
+        assert_eq!(
+            Value::Bool(expected),
+            at(&vars, &[parents, &[step, var]].concat()),
+            "{step} {var}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testGroupViewVars() -> Result {
+    let form = create_flow(GroupingStepsFlowType::CLASS, PhpArray::new())?;
+    let vars = form.create_view(None)?.vars();
+
+    // Current step is 'a1' (first visitable child of group 'a')
+    assert_eq!("a1", current_step(&form));
+
+    // Top-level: a(group), b, c(group)
+    let steps = var_array(&vars, "steps");
+    assert_eq!(vec!["a", "b", "c"], keys(&vars, &["steps"]));
+
+    // Group 'a': level 0, before current step, has_current_step_descendant (a1 is current)
+    let a = StepVars {
+        name: "a",
+        position: 1,
+        before: true,
+        current_descendant: true,
+        group: true,
+        children: vec![
+            StepVars {
+                name: "a1",
+                level: 1,
+                position: 1,
+                current: true,
+                ..StepVars::default()
+            },
+            StepVars {
+                name: "a2",
+                level: 1,
+                index: 1,
+                position: 2,
+                after: true,
+                ..StepVars::default()
+            },
+        ],
+        ..StepVars::default()
+    };
+    // Step 'b': level 0, after current step
+    let b = StepVars {
+        name: "b",
+        index: 1,
+        position: 2,
+        after: true,
+        ..StepVars::default()
+    };
+    // Group 'c': level 0, after current step
+    let c = StepVars {
+        name: "c",
+        index: 2,
+        position: 3,
+        after: true,
+        group: true,
+        children: vec![StepVars {
+            name: "c1",
+            level: 1,
+            position: 1,
+            after: true,
+            ..StepVars::default()
+        }],
+        ..StepVars::default()
+    };
+    for step in [a, b, c] {
+        crate::common::assert_same(&step.array(), &var_array(&steps, step.name));
+    }
+    Ok(())
+}
+
+#[test]
+fn testGroupFirstRootResolvesToFirstChild() -> Result {
+    let form = create_flow(GroupingStepsFlowType::CLASS, PhpArray::new())?;
+
+    // 'a' is group, initial step is 'a1' (first child)
+    assert_eq!("a1", current_step(&form));
+    assert!(form.has("a1"));
+    Ok(())
+}
+
+/// The grouped flow at step `b`.
+fn group_flow_at_b() -> Result<FormRef> {
+    let form = create_flow(GroupingStepsFlowType::CLASS, PhpArray::new())?;
+
+    // Start at a1 (skipping group 'a')
+    assert_eq!("a1", current_step(&form));
+
+    let form = go(&form, "a1", Value::from("v1"), "next", "a2")?;
+    go(&form, "a2", Value::from("v2"), "next", "b")
+}
+
+#[test]
+fn testGroupForwardNavigationSkipsToChildren() -> Result {
+    group_flow_at_b()?;
+    Ok(())
+}
+
+#[test]
+fn testGroupForwardFromLastNonGroupStepToGroupChild() -> Result {
+    let form = group_flow_at_b()?;
+
+    // Move forward from 'b': next is 'c' (group/skipped) → 'c1' (first child)
+    go(&form, "b", Value::from("v3"), "next", "c1")?;
+    Ok(())
+}
+
+#[test]
+fn testGroupBackwardNavigationSkipsParent() -> Result {
+    let form = group_flow_at_b()?;
+
+    // Move backward from 'b': previous in DFS is 'a2' (deepest last descendant of 'a')
+    // 'a' is group/skipped, so move() lands on 'a2'
+    go(&form, "b", Value::from("v3"), "previous", "a2")?;
+    Ok(())
+}
+
+#[test]
+fn testGroupBackwardFromFirstChildOfGroupRootThrows() -> Result {
+    let form = create_flow(GroupingStepsFlowType::CLASS, PhpArray::new())?;
+
+    assert_eq!("a1", current_step(&form));
+
+    // Structurally there is a previous step ('a'), but it's group
+    // and there's nothing before it, so moving backward fails
+    assert_error(
+        "RuntimeException",
+        "Cannot determine previous step.",
+        flow(&form).move_previous(None),
+    );
+    Ok(())
+}
+
+#[test]
+fn testSkippedParentSkipsItsWholeSubtree() -> Result {
+    let form = create_flow(SkippedParentStepsFlowType::CLASS, PhpArray::new())?;
+
+    assert_eq!("intro", current_step(&form));
+
+    // p, p1, p2 (skip => false), g and g1 are all skipped
+    let form = go(&form, "intro", Value::from("value"), "next", "q")?;
+    assert!(flow(&form).get_cursor().is_last_step());
+
+    // and moving back from q goes to intro
+    go(&form, "q", Value::from("value"), "previous", "intro")?;
+    Ok(())
+}
+
+#[test]
+fn testSkippedParentIsNotResolvedAsInitialStep() -> Result {
+    let form = create_flow(SkippedParentStepsFlowType::CLASS, arr!["skipIntro" => true])?;
+
+    assert_eq!("q", current_step(&form));
+    assert!(form.has("q"));
+    assert!(flow(&form).get_cursor().is_first_step()?);
+    assert!(!form.get("navigator")?.has("previous"));
+    Ok(())
+}
+
+#[test]
+fn testSkippedParentViewVars() -> Result {
+    let form = create_flow(SkippedParentStepsFlowType::CLASS, PhpArray::new())?;
+    let vars = form.create_view(None)?.vars();
+    let steps = var_array(&vars, "steps");
+
+    assert_eq!(vec!["intro", "q"], keys(&vars, &["visible_steps"]));
+
+    for (path, expected) in [
+        (["p", "is_skipped"].as_slice(), Value::Bool(true)),
+        (&["p", "position"], Value::Int(-1)),
+        (&["p", "children", "p1", "is_skipped"], Value::Bool(true)),
+        (&["p", "children", "p1", "position"], Value::Int(-1)),
+        // a child skip closure cannot cancel the skipped parent
+        (&["p", "children", "p2", "is_skipped"], Value::Bool(true)),
+        (
+            &["p", "children", "p2", "can_be_skipped"],
+            Value::Bool(true),
+        ),
+        (&["p", "visible_children"], Value::from(PhpArray::new())),
+        (&["g", "is_skipped"], Value::Bool(true)),
+        (&["g", "children", "g1", "is_skipped"], Value::Bool(true)),
+        (&["g", "visible_children"], Value::from(PhpArray::new())),
+        (&["q", "is_skipped"], Value::Bool(false)),
+        (&["q", "position"], Value::Int(2)),
+    ] {
+        assert_eq!(expected, at(&steps, path), "{path:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testNestedStepsViewVarsWithSkippedParent() -> Result {
+    let form = create_flow(
+        NestedStepsFlowType::CLASS,
+        arr!["stepB" => 1, "currentStep" => "stepB2"],
+    )?;
+    let vars = form.create_view(None)?.vars();
+    let step = var_array(&var_array(&vars, "steps"), "stepB");
+    let child = var_array(&var_array(&step, "children"), "stepB1");
+
+    for path in [
+        ["is_skipped"].as_slice(),
+        &["children", "stepB11", "is_skipped"],
+        &["children", "stepB12", "is_skipped"],
+    ] {
+        assert_eq!(Value::Bool(true), at(&child, path), "{path:?}");
+    }
+    assert_eq!(Vec::<String>::new(), keys(&child, &["visible_children"]));
+    assert_eq!(vec!["stepB2"], keys(&step, &["visible_children"]));
+    Ok(())
+}
+
+#[test]
+fn testFirstStepSkippedResolvesToSecondStep() -> Result {
+    let form = create_flow(FirstStepSkippedType::CLASS, PhpArray::new())?;
+
+    // step1 is skipped, initial step resolves to step2
+    assert_eq!("step2", current_step(&form));
+    assert!(form.has("step2"));
+    Ok(())
+}
+
+#[test]
+fn testFirstStepSkippedHidesPreviousButton() -> Result {
+    let form = create_flow(FirstStepSkippedType::CLASS, PhpArray::new())?;
+    let cursor = flow(&form).get_cursor();
+
+    assert_eq!("step2", cursor.get_current_step());
+    assert!(cursor.is_first_step()?);
+    assert!(!cursor.can_move_back()?);
+    assert_eq!("step2", cursor.get_first_step()?);
+    let navigator = form.get("navigator")?;
+    assert!(
+        !navigator.has("previous"),
+        "the previous button must not be offered when every previous step is skipped"
+    );
+    assert!(navigator.has("next"));
+
+    let vars = form.create_view(None)?.vars();
+
+    assert_eq!(
+        Value::Bool(true),
+        at(&vars, &["steps", "step1", "is_skipped"])
+    );
+    assert_eq!(
+        Value::Bool(true),
+        at(&vars, &["steps", "step2", "is_current_step"])
     );
     Ok(())
 }

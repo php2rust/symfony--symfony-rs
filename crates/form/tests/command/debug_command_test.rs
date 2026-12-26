@@ -14,10 +14,14 @@ use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_form::command::DebugCommand;
 use symfony_form::command::debug_command::get_core_types;
+use symfony_form::data_class_type::DataClassType;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::text_type;
+use symfony_form::extension::core::types::{form_type, text_type};
+use symfony_form::form_extension_interface::{FormExtensionInterface, FormExtensionRef};
 use symfony_form::form_registry::{FormRegistry, register_type};
-use symfony_form::form_type_interface::FormTypeInterface;
+use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
+use symfony_form::form_type_guesser_interface::FormTypeGuesserRef;
+use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::php::{OPTIONS, closure_declaration};
 use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
 use symfony_options_resolver::{
@@ -178,11 +182,14 @@ fn input(entries: &[(&str, Value)]) -> PhpArray {
     input
 }
 
-/// `new DebugCommand(new FormRegistry([], new ResolvedFormTypeFactory()),
-/// $namespaces, $types)` added to an application.
+/// `new DebugCommand(new FormRegistry($extensions, new
+/// ResolvedFormTypeFactory()), $namespaces, $types, [], [], null,
+/// $dataClassTypes)` added to an application.
 fn command(
     namespaces: Option<Vec<String>>,
     types: Vec<String>,
+    extensions: Vec<FormExtensionRef>,
+    data_class_types: Vec<String>,
 ) -> Result<symfony_console::application::SharedCommand, Box<dyn std::error::Error>> {
     register_type(FooType::CLASS, || Arc::new(FooType));
     register_type(InheritedOptionsType::CLASS, || {
@@ -190,10 +197,17 @@ fn command(
     });
     debug::register();
     let form_registry = Arc::new(FormRegistry::new(
-        Vec::new(),
+        extensions,
         Arc::new(ResolvedFormTypeFactory),
     ));
-    let command = DebugCommand::command(form_registry, namespaces, types, Vec::new(), Vec::new())?;
+    let command = DebugCommand::command(
+        form_registry,
+        namespaces,
+        types,
+        Vec::new(),
+        Vec::new(),
+        data_class_types,
+    )?;
     let mut application = Application::new("UNKNOWN", "UNKNOWN");
     application.add_command(command)?;
     Ok(application.find("debug:form")?)
@@ -206,7 +220,12 @@ fn create_command_tester(
 ) -> Result<CommandTester, Box<dyn std::error::Error>> {
     let namespaces = namespaces.map(|n| n.iter().map(|s| (*s).to_owned()).collect());
     let types = types.iter().map(|s| (*s).to_owned()).collect();
-    Ok(CommandTester::new(command(namespaces, types)?))
+    Ok(CommandTester::new(command(
+        namespaces,
+        types,
+        Vec::new(),
+        Vec::new(),
+    )?))
 }
 
 /// The `InvalidArgumentException` (of symfony/console) a run failed with.
@@ -241,9 +260,86 @@ fn testDebugDeprecatedDefaults() -> TestResult {
 
     assert_eq!(0, ret, "Returns 0 in case of success");
     assert_eq!(
-        "\nService form types\n------------------\n\n * Symfony\\Component\\Form\\Tests\\Command\\FooType\n\n",
+        "\nBuilt-in form types (Symfony\\Component\\Form\\Extension\\Core\\Type)\n----------------------------------------------------------------\n\n TimezoneType\n\nService form types\n------------------\n\n * Symfony\\Component\\Form\\Tests\\Command\\FooType\n\n",
         tester.get_display(true)?
     );
+    Ok(())
+}
+
+/// `UserData::class`.
+const USER_DATA: &str = "Symfony\\Component\\Form\\Tests\\Fixtures\\AsFormType\\UserData";
+
+/// `createCommandTester(extensions: $extensions, dataClassTypes: [UserData::class])`.
+fn create_user_data_tester(
+    extensions: Vec<FormExtensionRef>,
+) -> Result<CommandTester, Box<dyn std::error::Error>> {
+    Ok(CommandTester::new(command(
+        None,
+        Vec::new(),
+        extensions,
+        vec![USER_DATA.to_owned()],
+    )?))
+}
+
+#[test]
+fn testDebugDataClassTypesListing() -> TestResult {
+    let mut tester = create_user_data_tester(Vec::new())?;
+    let ret = tester.execute(PhpArray::new(), undecorated(None))?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    let display = tester.get_display(false)?;
+    assert!(display.contains("Data class form types"));
+    assert!(display.contains(USER_DATA));
+    Ok(())
+}
+
+/// The anonymous extension that provides one data class type.
+struct DataClassTypeExtension(Arc<DataClassType>);
+
+impl FormExtensionInterface for DataClassTypeExtension {
+    fn get_type(&self, _name: &str) -> Result<FormTypeRef, Error> {
+        Ok(Arc::clone(&self.0) as FormTypeRef)
+    }
+
+    fn has_type(&self, name: &str) -> bool {
+        name == self.0.get_data_class()
+    }
+
+    fn get_type_extensions(&self, _name: &str) -> Result<Vec<FormTypeExtensionRef>, Error> {
+        Ok(Vec::new())
+    }
+
+    fn has_type_extensions(&self, _name: &str) -> bool {
+        false
+    }
+
+    fn get_type_guesser(&self) -> Result<Option<FormTypeGuesserRef>, Error> {
+        Ok(None)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+#[test]
+fn testDebugDataClassTypeByFqcn() -> TestResult {
+    let type_ = DataClassType::new(
+        USER_DATA,
+        form_type::CLASS,
+        "user_data",
+        Vec::new(),
+        PhpArray::new(),
+    );
+    let mut tester =
+        create_user_data_tester(vec![Arc::new(DataClassTypeExtension(Arc::new(type_)))])?;
+    let ret = tester.execute(
+        input(&[("class", Value::from(USER_DATA))]),
+        undecorated(None),
+    )?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    assert!(tester.get_display(false)?.contains("data_class"));
     Ok(())
 }
 
@@ -494,7 +590,8 @@ fn provide_completion_suggestions() -> Result<Vec<CompletionCase>, Box<dyn std::
 #[test]
 fn testComplete() -> TestResult {
     for (name, input, expected_suggestions) in provide_completion_suggestions()? {
-        let tester = CommandCompletionTester::new(command(None, Vec::new())?);
+        let tester =
+            CommandCompletionTester::new(command(None, Vec::new(), Vec::new(), Vec::new())?);
         assert_eq!(expected_suggestions, tester.complete(&input)?, "{name}");
     }
     Ok(())

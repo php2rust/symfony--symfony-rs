@@ -146,6 +146,18 @@ impl FormView {
         self.set_var(name, view_object(child));
     }
 
+    /// `$view->vars[$name] = $children`: an array of views that this view
+    /// keeps alive (`PolymorphicCollectionType`'s `prototypes`), as
+    /// [`FormView::set_view_var`].
+    pub fn set_views_var(&self, name: &str, children: &[(Key, FormViewRef)]) {
+        let mut views = PhpArray::new();
+        for (key, child) in children {
+            self.adopt(child);
+            views.insert(key.clone(), view_object(child));
+        }
+        self.set_var(name, Value::Array(views));
+    }
+
     /// `$view->children[$name] = $child`.
     pub fn set_child(&self, name: &str, child: FormViewRef) {
         self.adopt(&child);

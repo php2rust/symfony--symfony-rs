@@ -3,10 +3,11 @@
 //!
 //! Upstream: symfony/form Tests/Fixtures/Answer.php Tests/Fixtures/Number.php Tests/Fixtures/Suit.php Tests/Fixtures/TranslatableTextAlign.php
 
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_translation_contracts::translatable_object::TranslatableObject;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 
 /// `Answer::class`.
@@ -104,7 +105,10 @@ impl PhpObject for TranslatableTextAlign {
 /// The cases (singletons): `Left`, `Center`, `Right`.
 static TEXT_ALIGNS: LazyLock<Vec<Value>> = LazyLock::new(|| {
     ["Left", "Center", "Right"]
-        .map(|name| Value::new_object(TranslatableTextAlign { name }))
+        .map(|name| {
+            let case = Arc::new(TranslatableTextAlign { name });
+            TranslatableObject::of_object(Arc::clone(&case) as Object, case).value()
+        })
         .to_vec()
 });
 

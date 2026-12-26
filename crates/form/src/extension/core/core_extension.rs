@@ -1,13 +1,5 @@
 //! Port of Symfony\Component\Form\Extension\Core\CoreExtension.php.
 //!
-//! It loads the core types that are ported: `FormType`, `TextType`,
-//! `TextareaType`, `PasswordType`, `RangeType`, `ButtonType`, `SubmitType`,
-//! `ResetType`, `CollectionType`, `FileType`, `CheckboxType`, `RadioType`,
-//! `ChoiceType`, `CountryType`, `CurrencyType`, `DateIntervalType`,
-//! `LanguageType`, `LocaleType`, `TimezoneType`, `IntegerType`,
-//! `MoneyType`, `NumberType` and `PercentType`. The other types join as
-//! they are ported.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/form Extension/Core/CoreExtension.php
@@ -118,10 +110,12 @@ impl ExtensionLoader for CoreLoader {
             Arc::new(types::MoneyType),
             Arc::new(types::NumberType),
             Arc::new(types::PercentType),
+            Arc::new(types::PolymorphicCollectionType),
             Arc::new(types::DateType),
             Arc::new(types::DateTimeType),
             Arc::new(types::TimeType),
             Arc::new(types::BirthdayType),
+            Arc::new(types::BoundsType::new(self.translator.clone())),
             Arc::new(types::WeekType),
             Arc::new(flow::ButtonFlowType),
             Arc::new(flow::FinishFlowType),

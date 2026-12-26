@@ -20,9 +20,9 @@ fn create(
     DateTimeToTimestampTransformer::new(input, output)
 }
 
-/// `$date->format('U')`.
+/// `$date->getTimestamp()`.
 fn timestamp(text: &str) -> Value {
-    Value::from(date(text).format("U"))
+    Value::Int(date(text).get_timestamp())
 }
 
 #[test]
@@ -57,10 +57,10 @@ fn testTransformWithDifferentTimezones() -> Result<(), Error> {
 fn testTransformFromDifferentTimezone() -> Result<(), Error> {
     let transformer = create(Some("Asia/Hong_Kong"), Some("UTC"))?;
     let input = date_time("2010-02-03 04:05:06 Asia/Hong_Kong");
-    let output = Value::from(
+    let output = Value::Int(
         date("2010-02-03 04:05:06 Asia/Hong_Kong")
             .set_timezone(&base::zone("UTC"))
-            .format("U"),
+            .get_timestamp(),
     );
 
     assert_equals(&output, &transformer.transform(&input)?);
@@ -71,7 +71,7 @@ fn testTransformFromDifferentTimezone() -> Result<(), Error> {
 fn testTransformDateTimeImmutable() -> Result<(), Error> {
     let transformer = create(Some("Asia/Hong_Kong"), Some("America/New_York"))?;
     let input = date("2010-02-03 04:05:06 America/New_York");
-    let output = Value::from(input.format("U"));
+    let output = Value::Int(input.get_timestamp());
     let input = Value::new_object(input.set_timezone(&base::zone("Asia/Hong_Kong")));
 
     assert_equals(&output, &transformer.transform(&input)?);

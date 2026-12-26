@@ -6,7 +6,7 @@
         },
         "symfony/form": {
             "dev_requirement": true,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/validator": {
             "dev_requirement": true,
@@ -160,6 +160,14 @@
             "dev_requirement": true,
             "version": "8.2.2.0"
         },
+        "symfony/property-info": {
+            "dev_requirement": true,
+            "version": "8.2.2.0"
+        },
+        "symfony/type-info": {
+            "dev_requirement": true,
+            "version": "8.2.1.0"
+        },
         "symfony/translation-contracts": {
             "dev_requirement": true,
             "version": "3.7.1.0"
@@ -208,10 +216,6 @@
             "dev_requirement": false,
             "version": null
         },
-        "symfony/property-info": {
-            "dev_requirement": true,
-            "version": "8.2.2.0"
-        },
         "symfony/password-hasher": {
             "dev_requirement": true,
             "version": "8.2.0.0"
@@ -219,10 +223,6 @@
         "psr/event-dispatcher": {
             "dev_requirement": false,
             "version": "1.0.0.0"
-        },
-        "symfony/type-info": {
-            "dev_requirement": true,
-            "version": "8.2.1.0"
         }
     },
     "extensions": [
@@ -94781,6 +94781,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "dataClassTypes",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -95076,6 +95088,15 @@
                     "type": "?Symfony\\Component\\ErrorHandler\\ErrorRenderer\\FileLinkFormatter",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "dataClassTypes",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
                 }
             ],
             "constants": []
@@ -95178,6 +95199,99 @@
                         }
                     ],
                     "return": "Symfony\\Component\\DependencyInjection\\Argument\\ArgumentInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createDataClassTypeDefinition",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DependencyInjection\\Definition",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getGuessedFields",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dataClassTypes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Lists the fields that have no type, for which the type guessers are called.\n     *\n     * @param array<class-string, Definition> $dataClassTypes\n     *\n     * @return array<class-string, list<string>>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateOptionValues",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "options",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
                     "doc": null,
                     "attributes": []
                 },
@@ -97340,6 +97454,13 @@
                     ]
                 ],
                 [
+                    "POST_VALIDATE",
+                    [
+                        "string",
+                        "Zm9ybS5wb3N0X3ZhbGlkYXRl"
+                    ]
+                ],
+                [
                     "ALIASES",
                     [
                         "array",
@@ -97392,6 +97513,16 @@
                                 [
                                     "string",
                                     "Zm9ybS5wb3N0X3NldF9kYXRh"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcRm9ybVxFdmVudFxQb3N0VmFsaWRhdGVFdmVudA=="
+                                ],
+                                [
+                                    "string",
+                                    "Zm9ybS5wb3N0X3ZhbGlkYXRl"
                                 ]
                             ]
                         ]
@@ -97711,7 +97842,7 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Form\\FormErrorIterator",
-                    "doc": "/**\n     * Returns the errors of this form.\n     *\n     * @param bool $deep    Whether to include errors of child forms as well\n     * @param bool $flatten Whether to flatten the list of errors in case\n     *                      $deep is set to true\n     */",
+                    "doc": "/**\n     * Returns the errors of this form.\n     *\n     * @param bool $deep    Whether to include errors of child forms as well\n     * @param bool $flatten Whether to flatten the list of errors in case\n     *                      $deep is set to true\n     *\n     * @return ($deep is true ? ($flatten is true ? FormErrorIterator<FormError> : FormErrorIterator<FormError|FormErrorIterator>) : FormErrorIterator<FormError>)\n     */",
                     "attributes": []
                 },
                 {
@@ -98036,7 +98167,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
+            "doc": "/**\n * Adds options, fields or view variables to existing form types.\n *\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {

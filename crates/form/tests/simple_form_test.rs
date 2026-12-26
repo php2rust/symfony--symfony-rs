@@ -25,7 +25,7 @@ use symfony_form::{
 };
 use symfony_property_access::PropertyPath;
 
-use crate::common::assert_exception;
+use crate::common::{assert_array_is_rejected, assert_exception};
 use crate::fixtures::fixed_data_transformer::FixedDataTransformer;
 use crate::fixtures::fixed_filter_listener::FixedFilterListener;
 use crate::fixtures::map::Map;
@@ -1113,6 +1113,141 @@ fn testSubmittingWrongDataIsIgnored() -> Result<(), Error> {
         called.load(Ordering::SeqCst),
         "PRE_SUBMIT event listeners are not called for wrong data"
     );
+    Ok(())
+}
+
+/// `getBuilder('name', null, $options)`.
+fn builder_with_options(options: PhpArray) -> Result<Arc<FormBuilder>, Error> {
+    FormBuilder::new(
+        Some("name"),
+        None,
+        Arc::new(EventDispatcher::new()),
+        factory(),
+        options,
+    )
+}
+
+/// `$event->setData($event->getData()[$key])` before the submission.
+fn submit_element(builder: &FormBuilder, key: &'static str) -> Result<(), Error> {
+    builder.add_event_listener(
+        form_events::PRE_SUBMIT,
+        listener(move |event| {
+            let element = match event.get_data() {
+                Value::Array(data) => data.get(&Key::from(key)).cloned(),
+                _ => None,
+            };
+            event.set_data(element.unwrap_or_default())
+        }),
+        0,
+    )
+}
+
+/// Counts the calls of a `PRE_SUBMIT` listener.
+fn count_pre_submit(builder: &FormBuilder) -> Result<Arc<AtomicUsize>, Error> {
+    let called = Arc::new(AtomicUsize::new(0));
+    let calls = Arc::clone(&called);
+    builder.add_event_listener(
+        form_events::PRE_SUBMIT,
+        plain(move || {
+            calls.fetch_add(1, Ordering::SeqCst);
+        }),
+        0,
+    )?;
+    Ok(called)
+}
+
+/// `['bar' => 'baz']`.
+fn bar_baz() -> Value {
+    Value::from(arr!["bar" => "baz"])
+}
+
+/// A native file upload.
+fn native_upload() -> Value {
+    Value::from(arr![
+        "name" => "foo.jpg",
+        "type" => "image/jpeg",
+        "tmp_name" => "/tmp/foo",
+        "error" => 0_i64,
+        "size" => 3_i64,
+    ])
+}
+
+#[test]
+fn testArrayDataIsRejectedBeforeListenersByDefault() -> Result<(), Error> {
+    let builder = builder()?;
+    let called = count_pre_submit(&builder)?;
+    let form = builder.get_form()?;
+
+    form.submit(bar_baz(), true)?;
+
+    assert_eq!(0, called.load(Ordering::SeqCst));
+    assert_array_is_rejected(&form);
+    Ok(())
+}
+
+#[test]
+fn testPreSubmitListenersCanTurnArrayDataIntoScalarData() -> Result<(), Error> {
+    let builder = builder_with_options(arr!["allow_array_submission" => true])?;
+    submit_element(&builder, "bar")?;
+    let form = builder.get_form()?;
+
+    form.submit(bar_baz(), true)?;
+
+    assert!(form.is_synchronized());
+    assert_string("baz", &form.get_data()?);
+    Ok(())
+}
+
+#[test]
+fn testArrayDataKeptByPreSubmitListenersIsRejected() -> Result<(), Error> {
+    let builder = builder_with_options(arr!["allow_array_submission" => true])?;
+    let called = count_pre_submit(&builder)?;
+    let form = builder.get_form()?;
+
+    form.submit(bar_baz(), true)?;
+
+    assert_eq!(1, called.load(Ordering::SeqCst));
+    assert_array_is_rejected(&form);
+    assert!(form.get_data()?.is_null());
+    assert!(form.get_view_data()?.is_null());
+    Ok(())
+}
+
+#[test]
+fn testPreSubmitListenersCanTurnArrayDataIntoFileUploads() -> Result<(), Error> {
+    let file = native_upload();
+    let builder =
+        builder_with_options(arr!["allow_array_submission" => true, "allow_file_upload" => true])?;
+    submit_element(&builder, "upload")?;
+    let form = builder.get_form()?;
+
+    form.submit(Value::from(arr!["upload" => file.clone()]), true)?;
+
+    assert!(form.is_synchronized());
+    assert!(file.identical(&form.get_data()?));
+    Ok(())
+}
+
+#[test]
+fn testFileUploadSetByPreSubmitListenersIsRejectedWhenNotAllowed() -> Result<(), Error> {
+    let builder =
+        builder_with_options(arr!["allow_array_submission" => true, "allow_file_upload" => false])?;
+    builder.add_event_listener(
+        form_events::PRE_SUBMIT,
+        listener(|event| event.set_data(native_upload())),
+        0,
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(bar_baz(), true)?;
+
+    assert!(!form.is_synchronized());
+    assert_eq!(
+        Some("Submitted data was expected to be text or number, file upload given.".to_owned()),
+        form.get_transformation_failure()
+            .map(|failure| failure.message)
+    );
+    assert!(form.get_data()?.is_null());
     Ok(())
 }
 

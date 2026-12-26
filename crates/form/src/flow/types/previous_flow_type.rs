@@ -55,12 +55,11 @@ impl FormTypeInterface for PreviousFlowType {
                     "include_if",
                     DefaultValue::from(
                         Callable::new(|arguments| {
-                            Ok(Value::Bool(
-                                arguments
-                                    .first()
-                                    .and_then(FormFlowCursor::of)
-                                    .is_some_and(|cursor| cursor.can_move_back()),
-                            ))
+                            arguments
+                                .first()
+                                .and_then(FormFlowCursor::of)
+                                .map_or(Ok(false), |cursor| cursor.can_move_back())
+                                .map(Value::Bool)
                         })
                         .to_value(),
                     ),

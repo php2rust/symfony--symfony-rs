@@ -57,7 +57,16 @@ impl FormTypeInterface for IntegerType {
     ) -> Result<(), Error> {
         let _ = form;
         if option(options, "grouping").is_truthy() {
-            view.with_vars(|vars| vars.insert(Key::from("type"), Value::from("text")));
+            view.with_vars(|vars| {
+                vars.insert(Key::from("type"), Value::from("text"));
+                let key = Key::from("attr");
+                let mut attr = match vars.get(&key) {
+                    Some(Value::Array(attr)) => attr.clone(),
+                    _ => PhpArray::new(),
+                };
+                attr.insert(Key::from("inputmode"), Value::from("numeric"));
+                vars.insert(key, Value::Array(attr));
+            });
         }
         Ok(())
     }

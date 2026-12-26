@@ -22,7 +22,7 @@ use super::date_types_common::{
     assert_thrown, choice_view, choices, date_time_with_zone, error_bubbles_up, has_var,
     immutable_with_zone, timezone_mismatch, utc_equivalent_timezones,
 };
-use crate::common::assert_equals;
+use crate::common::{assert_array_is_rejected, assert_equals};
 use crate::extension::core::data_transformer::date_time_test_case::{
     assert_date_equals, date, date_time, zone,
 };
@@ -161,7 +161,7 @@ fn testSubmitTimestamp() -> Result<(), Error> {
     form.submit(three_four(), true)?;
 
     assert_equals(
-        &Value::from(date("1970-01-01 03:04:00 UTC").format("U")),
+        &Value::Int(date("1970-01-01 03:04:00 UTC").get_timestamp()),
         &form.get_data()?,
     );
     assert_equals(&three_four(), &form.get_view_data()?);
@@ -245,6 +245,38 @@ fn testSubmitStringSingleText() -> Result<(), Error> {
 
     assert_equals(&Value::from("03:04:00"), &form.get_data()?);
     assert_equals(&Value::from("03:04"), &form.get_view_data()?);
+    Ok(())
+}
+
+/// The options of a UTC `single_text` widget that accepts arrays.
+fn single_text_with_arrays() -> PhpArray {
+    arr![
+        "model_timezone" => "UTC",
+        "view_timezone" => "UTC",
+        "widget" => "single_text",
+        "allow_array_submission" => true,
+    ]
+}
+
+#[test]
+fn testSubmitArrayToSingleTextWidgetWhenAllowed() -> Result<(), Error> {
+    let form = create(Value::Null, single_text_with_arrays())?;
+
+    form.submit(Value::from(list!["03:04"]), true)?;
+
+    assert_array_is_rejected(&form);
+    Ok(())
+}
+
+#[test]
+fn testSubmitArrayToSingleTextWidgetWithReferenceDateWhenAllowed() -> Result<(), Error> {
+    let mut options = single_text_with_arrays();
+    options.insert("reference_date", Value::new_object(date("2023-06-15 UTC")));
+    let form = create(Value::Null, options)?;
+
+    form.submit(Value::from(list!["03:04"]), true)?;
+
+    assert_array_is_rejected(&form);
     Ok(())
 }
 

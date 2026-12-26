@@ -56,8 +56,8 @@ impl FormTypeExtensionInterface for PasswordTypePasswordHasherExtension {
         {
             let password_hasher_listener = Arc::clone(&self.password_hasher_listener);
             builder.add_event_listener(
-                form_events::POST_SUBMIT,
-                listener(move |event| password_hasher_listener.register_password(event)),
+                form_events::POST_VALIDATE,
+                listener(move |event| password_hasher_listener.hash_password(event)),
                 0,
             )?;
         }

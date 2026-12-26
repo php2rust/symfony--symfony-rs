@@ -17,7 +17,7 @@ use std::sync::Arc;
 
 use php_value::numeric::{float_to_string, is_numeric, string_to_float};
 use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 
 /// A PHP resource (`fopen()`'s stream). An `Object` only because
 /// `php_value::Value` has no resource variant; [`is_object`] is false for
@@ -187,18 +187,34 @@ pub fn is_countable(value: &Value) -> bool {
     matches!(value, Value::Array(_)) || instance_of(value, "Countable")
 }
 
-/// `is_callable()`, for closures (`\Closure` objects) and objects with
-/// `__invoke()` only: function names (strings) and `[object, method]`
-/// arrays are not known here and count as not callable (crate README,
-/// "Differences").
+/// `is_callable()`, for closures (`\Closure` objects), objects with
+/// `__invoke()` and `[$object, 'method']` arrays: function names (strings)
+/// and `[class name, method]` arrays are not known here and count as not
+/// callable (crate README, "Differences").
 pub fn is_callable(value: &Value) -> bool {
-    value.as_object().is_some_and(|o| {
-        o.downcast_ref::<ClosureValue>().is_some()
-            || o.class().eq_ignore_ascii_case(ClosureValue::CLASS)
-            || o.methods()
-                .iter()
-                .any(|m| m.eq_ignore_ascii_case("__invoke"))
-    })
+    match value {
+        Value::Object(o) => {
+            o.downcast_ref::<ClosureValue>().is_some()
+                || o.class().eq_ignore_ascii_case(ClosureValue::CLASS)
+                || has_method(o, "__invoke")
+        }
+        Value::Array(pair) if pair.len() == 2 => {
+            match (pair.get(&Key::Int(0)), pair.get(&Key::Int(1))) {
+                (Some(Value::Object(o)), Some(Value::String(method))) => {
+                    has_method(o, &method.to_string_lossy())
+                }
+                _ => false,
+            }
+        }
+        _ => false,
+    }
+}
+
+fn has_method(object: &Object, method: &str) -> bool {
+    object
+        .methods()
+        .iter()
+        .any(|m| m.eq_ignore_ascii_case(method))
 }
 
 /// `(string) $key`.

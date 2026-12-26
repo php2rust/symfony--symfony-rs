@@ -3,7 +3,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form FormEvent.php Event/PreSetDataEvent.php Event/PostSetDataEvent.php Event/PreSubmitEvent.php Event/SubmitEvent.php Event/PostSubmitEvent.php
+//! Upstream: symfony/form FormEvent.php Event/PostValidateEvent.php Event/PreSetDataEvent.php Event/PostSetDataEvent.php Event/PreSubmitEvent.php Event/SubmitEvent.php Event/PostSubmitEvent.php
 
 use php_value::Value;
 use symfony_event_dispatcher::{EventObject, Listener, Throwable};
@@ -26,6 +26,8 @@ pub enum Kind {
     Submit,
     /// `PostSubmitEvent`: the data cannot change.
     PostSubmit,
+    /// `PostValidateEvent`: the data cannot change.
+    PostValidate,
 }
 
 impl Kind {
@@ -38,6 +40,7 @@ impl Kind {
             Self::PreSubmit => "Symfony\\Component\\Form\\Event\\PreSubmitEvent",
             Self::Submit => "Symfony\\Component\\Form\\Event\\SubmitEvent",
             Self::PostSubmit => "Symfony\\Component\\Form\\Event\\PostSubmitEvent",
+            Self::PostValidate => "Symfony\\Component\\Form\\Event\\PostValidateEvent",
         }
     }
 }
@@ -90,12 +93,13 @@ impl FormEvent {
     ///
     /// # Errors
     ///
-    /// `BadMethodCallException` for the post-set-data and post-submit
-    /// events.
+    /// `BadMethodCallException` for the post-set-data, post-submit and
+    /// post-validate events.
     pub fn set_data(&mut self, data: Value) -> Result<(), Error> {
         let event = match self.kind {
             Kind::PostSetData => ("form.post_set_data", "form.pre_set_data"),
             Kind::PostSubmit => ("form.post_submit", "form.pre_submit\" or \"form.submit"),
+            Kind::PostValidate => ("form.post_validate", "form.pre_submit\" or \"form.submit"),
             _ => {
                 self.data = data;
                 return Ok(());

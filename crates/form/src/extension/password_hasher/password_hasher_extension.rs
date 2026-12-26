@@ -9,9 +9,7 @@ use std::sync::Arc;
 use crate::abstract_extension::{AbstractExtension, ExtensionLoader};
 use crate::exception::Error;
 use crate::extension::password_hasher::event_listener::PasswordHasherListener;
-use crate::extension::password_hasher::types::{
-    FormTypePasswordHasherExtension, PasswordTypePasswordHasherExtension,
-};
+use crate::extension::password_hasher::types::PasswordTypePasswordHasherExtension;
 use crate::form_type_extension_interface::FormTypeExtensionRef;
 
 /// `PasswordHasherExtension`: an [`AbstractExtension`] over
@@ -27,14 +25,9 @@ pub struct PasswordHasherLoader {
 
 impl ExtensionLoader for PasswordHasherLoader {
     fn load_type_extensions(&self) -> Result<Vec<FormTypeExtensionRef>, Error> {
-        Ok(vec![
-            Arc::new(FormTypePasswordHasherExtension::new(Arc::clone(
-                &self.password_hasher_listener,
-            ))),
-            Arc::new(PasswordTypePasswordHasherExtension::new(Arc::clone(
-                &self.password_hasher_listener,
-            ))),
-        ])
+        Ok(vec![Arc::new(PasswordTypePasswordHasherExtension::new(
+            Arc::clone(&self.password_hasher_listener),
+        ))])
     }
 }
 

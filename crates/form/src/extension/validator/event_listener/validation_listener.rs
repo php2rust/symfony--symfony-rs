@@ -13,12 +13,13 @@ use symfony_event_dispatcher::{
 };
 use symfony_validator::validator::ValidatorInterface;
 
+use crate::button::Button;
 use crate::exception::Error;
 use crate::extension::validator::constraints::Form;
 use crate::extension::validator::violation_mapper::ViolationMapperInterface;
-use crate::form_event::FormEvent;
+use crate::form_event::{FormEvent, Kind, from_throwable};
 use crate::form_events;
-use crate::form_interface::form_object;
+use crate::form_interface::{FormRef, form_object};
 
 /// `ValidationListener`: validates a submitted root form and maps the
 /// violations onto its fields.
@@ -77,9 +78,35 @@ impl ValidationListener {
                 self.violation_mapper
                     .map_violation(violation, form, allow_non_synchronized)?;
             }
+
+            dispatch_post_validate_event(form)?;
         }
         Ok(())
     }
+}
+
+/// `dispatchPostValidateEvent($form)`.
+///
+/// Each form has its own event dispatcher, so listeners on nested forms
+/// can only be found by visiting every node of the tree.
+fn dispatch_post_validate_event(form: &FormRef) -> Result<(), Error> {
+    if form.as_any().is::<Button>() || !form.is_submitted() {
+        return Ok(());
+    }
+
+    for (_, child) in form.all() {
+        dispatch_post_validate_event(&child)?;
+    }
+
+    let dispatcher = form.get_config().get_event_dispatcher()?;
+
+    if dispatcher.has_listeners(Some(form_events::POST_VALIDATE)) {
+        let mut event = FormEvent::new(Kind::PostValidate, Arc::clone(form), form.get_data()?);
+        dispatcher
+            .dispatch(&mut event, Some(form_events::POST_VALIDATE))
+            .map_err(from_throwable)?;
+    }
+    Ok(())
 }
 
 impl Callable for ValidationListener {

@@ -129,6 +129,15 @@ fn has(form: &FormRef, name: impl Into<Key>) -> bool {
     form.has(&String::from_utf8_lossy(&name.into().bytes()))
 }
 
+/// `"$value"`.
+fn text(value: &Value) -> String {
+    value
+        .to_php_string()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
+}
+
 /// `new ChoiceView($data, $value, $label)` as a value.
 fn choice_view(data: impl Into<Value>, value: &str, label: impl Into<Value>) -> Value {
     ChoiceView::new(
@@ -1845,6 +1854,97 @@ fn testPassChoiceDataToView() -> Result<(), Error> {
             expected(obj4, "d", "D", 4),
         ])),
         &view.var("choices"),
+    );
+    Ok(())
+}
+
+#[test]
+fn testPassChoiceHelpToView() -> Result<(), Error> {
+    let view = create(
+        Value::Null,
+        arr![
+            "choices" => arr!["A" => "a", "B" => "b"],
+            "choice_attr" => arr!["A" => arr!["class" => "x"]],
+            "choice_help" => arr!["A" => "Help of A"],
+        ],
+    )?
+    .create_view(None)?;
+
+    let a = ChoiceView::new(
+        Value::from("a"),
+        "a",
+        Value::from("A"),
+        arr!["class" => "x"],
+        PhpArray::new(),
+    )
+    .with_help(Value::from("Help of A"))
+    .object();
+    assert_equals(
+        &Value::from(list![a, choice_view("b", "b", "B")]),
+        &view.var("choices"),
+    );
+    Ok(())
+}
+
+#[test]
+fn testChoiceHelpFromACallable() -> Result<(), Error> {
+    let help = Callable::new(|arguments| match arguments {
+        [_, key, value, ..] => Ok(Value::from(format!("{}/{}", text(key), text(value)))),
+        _ => Ok(Value::Null),
+    });
+    let view = create(
+        Value::Null,
+        arr!["choices" => arr!["A" => "a"], "choice_help" => help.to_value()],
+    )?
+    .create_view(None)?;
+
+    assert_identical(
+        &Value::from("A/a"),
+        &choice_at(&view, "choices", 0_i64).help,
+    );
+    Ok(())
+}
+
+#[test]
+fn testChoiceHelpFromAPropertyPath() -> Result<(), Error> {
+    let choice = object(arr!["value" => "a", "label" => "A", "description" => "Help of A"]);
+
+    let view = create(
+        Value::Null,
+        arr![
+            "choices" => list![choice],
+            "choice_label" => "label",
+            "choice_value" => "value",
+            "choice_help" => "description",
+        ],
+    )?
+    .create_view(None)?;
+
+    assert_identical(
+        &Value::from("Help of A"),
+        &choice_at(&view, "choices", 0_i64).help,
+    );
+    Ok(())
+}
+
+#[test]
+fn testExpandedChoiceHelpIsPassedToTheChildren() -> Result<(), Error> {
+    let view = create(
+        Value::Null,
+        arr![
+            "choices" => arr!["A" => "a", "B" => "b"],
+            "choice_help" => arr!["A" => "Help of A"],
+            "choice_translation_domain" => "choices",
+            "expanded" => true,
+        ],
+    )?
+    .create_view(None)?;
+
+    assert_identical(&Value::from("Help of A"), &child_var(&view, 0_i64, "help"));
+    assert_identical(&Value::Null, &child_var(&view, 1_i64, "help"));
+    assert_identical(
+        &Value::from("choices"),
+        &child_var(&view, 0_i64, "translation_domain"),
     );
     Ok(())
 }

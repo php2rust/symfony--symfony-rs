@@ -452,6 +452,16 @@ fn testCreateViewDifferentLabelClosure() -> Result<(), Error> {
 }
 
 #[test]
+fn testCreateViewSameHelpClosure() -> Result<(), Error> {
+    same_closure(|options, value| options.help = value)
+}
+
+#[test]
+fn testCreateViewDifferentHelpClosure() -> Result<(), Error> {
+    different_closures(|options, value| options.help = value)
+}
+
+#[test]
 fn testCreateViewSameIndexClosure() -> Result<(), Error> {
     same_closure(|options, value| options.index = value)
 }
@@ -746,6 +756,16 @@ fn testCreateViewSameLabelClosureUseCache() -> Result<(), Error> {
     same_views_use_cache(
         |o, v| o.label = v,
         ChoiceList::label,
+        closure().to_value(),
+        closure().to_value(),
+    )
+}
+
+#[test]
+fn testCreateViewSameHelpClosureUseCache() -> Result<(), Error> {
+    same_views_use_cache(
+        |o, v| o.help = v,
+        ChoiceList::help,
         closure().to_value(),
         closure().to_value(),
     )
