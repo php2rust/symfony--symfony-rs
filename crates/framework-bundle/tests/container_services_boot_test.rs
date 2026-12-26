@@ -2,7 +2,8 @@
 //! constructors: the `secrets:*`, `assets:install` and
 //! `translation:extract` commands with what they take, the JSON manifest
 //! version strategy of an asset package, and the mailer's default headers,
-//! DKIM signer, S/MIME signer and S/MIME encrypter.
+//! DKIM signer, S/MIME signer and S/MIME encrypter, and the HTML
+//! sanitizers with the form option that uses them.
 //!
 //! The kernels build their containers on the class registries of recorded
 //! functional installs (`functional_app.rs`), with the classes added that
@@ -23,9 +24,12 @@ use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{BundleClasses, BundleInterface, KernelInterface as _};
 use symfony_dependency_injection::loader::{SharedContainer, lock};
 use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_form::dependency_injection::services::form_factory_of;
+use symfony_form::extension::core::types::text_type;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
+use symfony_framework_bundle::html_sanitizer_services::HtmlSanitizerObject;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelInterface, KernelSubclass};
 use symfony_mailer::SharedMessage;
 use symfony_mailer::dependency_injection::transport_of;
@@ -165,6 +169,7 @@ fn boot(
         symfony_mime::dependency_injection::register_classes(&mut classes);
     } else {
         symfony_framework_bundle::asset_services::register_classes(&mut classes);
+        symfony_framework_bundle::html_sanitizer_services::register_classes(&mut classes);
     }
 
     let mut configuration = php_array![
@@ -325,6 +330,59 @@ fn an_asset_package_reads_the_json_manifest() {
         "/app.123abc.js",
         String::from_utf8(packages.get_url(b"app.js", None).unwrap()).unwrap()
     );
+}
+
+/// The configured sanitizer and the default one, and a text field that
+/// uses them.
+#[test]
+fn the_sanitizers_of_the_container_clean_the_text_of_a_form() {
+    let framework = php_array![
+        "form" => php_array!["enabled" => true, "csrf_protection" => false],
+        "html_sanitizer" => php_array![
+            "sanitizers" => php_array![
+                "titles" => php_array![
+                    "allow_elements" => php_array!["b" => php_array!["class"]],
+                    "block_elements" => php_array!["p"],
+                    "force_attributes" => php_array!["b" => php_array!["title" => "Bold"]],
+                    "max_input_length" => 60,
+                ],
+            ],
+        ],
+    ];
+    let public = [
+        "html_sanitizer",
+        "html_sanitizer.sanitizer.titles",
+        "form.factory",
+    ];
+    let Some(kernel) = boot("html-sanitizer", "TestServiceContainer", framework, &public) else {
+        return;
+    };
+    let html = r#"<p><b class="x" onclick="y()">Hi</b><script>z()</script></p>"#;
+    let sanitizer = |id: &str| HtmlSanitizerObject::of(&service(&kernel, id)).unwrap();
+    assert_eq!(
+        r#"<p><b class="x">Hi</b></p>"#,
+        sanitizer("html_sanitizer").sanitize(html)
+    );
+    assert_eq!(
+        r#"<b class="x" title="Bold">Hi</b>"#,
+        sanitizer("html_sanitizer.sanitizer.titles").sanitize(html)
+    );
+
+    let factory = form_factory_of(&service(&kernel, "form.factory")).unwrap();
+    for (name, expected) in [
+        (Value::Null, r#"<p><b class="x">Hi</b></p>"#),
+        (Value::from("titles"), r#"<b class="x" title="Bold">Hi</b>"#),
+    ] {
+        let form = factory
+            .create(
+                text_type::CLASS,
+                Value::Null,
+                php_array!["sanitize_html" => true, "sanitizer" => name],
+            )
+            .unwrap();
+        form.submit(Value::from(html), true).unwrap();
+        assert_eq!(Value::from(expected), form.get_data().unwrap());
+    }
 }
 
 /// The message as the `null://` transport of the kernel sent it.

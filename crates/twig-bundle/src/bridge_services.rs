@@ -5,7 +5,7 @@
 //! `twig.extension.profiler`, `twig.extension.trans`,
 //! `twig.extension.routing`, `twig.extension.httpkernel` with
 //! `twig.runtime.httpkernel` (`HttpKernelRuntime`),
-//! `twig.extension.httpfoundation`, `twig.extension.importmap` (the
+//! `twig.extension.httpfoundation`, `twig.extension.htmlsanitizer`, `twig.extension.importmap` (the
 //! `twig.runtime.importmap` runtime waits for a run-time
 //! `asset_mapper.importmap.renderer` service), the listener of the
 //! `#[Template]` attribute, and the form services
@@ -55,10 +55,10 @@ use symfony_twig_bridge::error_renderer::{TwigErrorRenderer, twig_error_renderer
 use symfony_twig_bridge::event_listener::{TemplateAttributeListener, template_attribute_listener};
 use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HttpFoundationExtension,
-    HttpKernelExtension, ImportMapExtension, ProfilerExtension, RoutingExtension,
-    SerializerExtension, SerializerRuntime, StopwatchExtension, TranslationExtension,
-    WebLinkExtension, YamlExtension,
+    AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HtmlSanitizerExtension,
+    HttpFoundationExtension, HttpKernelExtension, ImportMapExtension, ProfilerExtension,
+    RoutingExtension, SerializerExtension, SerializerRuntime, StopwatchExtension,
+    TranslationExtension, WebLinkExtension, YamlExtension,
 };
 use symfony_twig_bridge::mime::BodyRenderer;
 use symfony_twig_bridge::service::{
@@ -178,6 +178,7 @@ fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_error_renderer(registry);
     register_template_listener(registry);
+    register_html_sanitizer(registry);
     add(registry, PROFILE, |_| {
         Ok(Value::Object(Arc::new(ProfileObject::default())))
     });
@@ -379,6 +380,37 @@ fn register_serializer(registry: &mut ClassRegistry) {
                     twig::Error::logic("The serializer is not a SerializerInterface.")
                 })?);
             Ok(runtime)
+        }))
+    });
+}
+
+/// `twig.extension.htmlsanitizer`: `new HtmlSanitizerExtension($sanitizers,
+/// $defaultSanitizer)`, the sanitizers a service locator.
+fn register_html_sanitizer(registry: &mut ClassRegistry) {
+    let class = HtmlSanitizerExtension::CLASS;
+    add(registry, class, move |arguments| {
+        let given = argument(arguments, 0, "sanitizers")
+            .cloned()
+            .unwrap_or_default();
+        let sanitizers = symfony_form::dependency_injection::services::sanitizers_of(&given)
+            .ok_or_else(|| {
+                type_error(
+                    class,
+                    0,
+                    "sanitizers",
+                    "Psr\\Container\\ContainerInterface",
+                    &given,
+                )
+            })?;
+        let default = argument(arguments, 1, "defaultSanitizer")
+            .and_then(Value::to_php_string)
+            .map(|name| name.to_string_lossy().into_owned());
+        Ok(ExtensionObject::value(class, move || {
+            let extension: Rc<dyn Extension> = Rc::new(HtmlSanitizerExtension::new(
+                Arc::clone(&sanitizers),
+                default.as_deref(),
+            ));
+            Ok(extension)
         }))
     });
 }

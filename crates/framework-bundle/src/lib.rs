@@ -28,6 +28,7 @@ pub mod early_expiration_services;
 pub mod error_handler;
 pub mod event_listener;
 pub mod framework_bundle;
+pub mod html_sanitizer_services;
 pub mod http_cache;
 pub mod http_services;
 pub mod kernel;
@@ -125,6 +126,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_dependency_injection::container::register_classes(&mut registry);
     event_listener::register_classes(&mut registry);
     routing::register_classes(&mut registry);
+    html_sanitizer_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     caching_http_client_services::register_classes(&mut registry);
     asset_services::register_classes(&mut registry);

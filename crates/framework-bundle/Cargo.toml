@@ -52,6 +52,8 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-asset = { path = "../asset" }
 # The run-time rate limiter services.
 symfony-rate-limiter = { path = "../rate-limiter" }
+# The html_sanitizer services (html_sanitizer.php) as PHP objects.
+symfony-html-sanitizer = { path = "../html-sanitizer" }
 # KernelBrowser.
 symfony-browser-kit = { path = "../browser-kit" }
 # WebTestCase's DomCrawler assertions.
