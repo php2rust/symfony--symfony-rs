@@ -205,13 +205,12 @@ where
             symfony_request.server().all().clone(),
         )?;
 
+        // an invalid protocol version is ignored
         if let Some(protocol) = symfony_request.get_protocol_version()?
             && let Some(version) = http_version(protocol.as_bytes())
+            && let Ok(with) = request.with_protocol_version(version)
         {
-            if let Ok(with) = request.with_protocol_version(version) {
-                request = with;
-            }
-            // an invalid protocol version is ignored
+            request = with;
         }
 
         for (name, values) in symfony_request.headers().all().iter() {
