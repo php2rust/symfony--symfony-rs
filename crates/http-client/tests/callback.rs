@@ -21,7 +21,7 @@ fn what_a_closure_throws_is_passed_on() {
     assert_eq!(b"from the closure".as_slice(), error.message().as_bytes());
     assert_eq!(5, error.code());
     assert_eq!(
-        Some("LogicException"),
+        Some("LogicException".to_owned()),
         error.previous().map(|previous| previous.class())
     );
 }
