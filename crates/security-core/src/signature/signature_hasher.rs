@@ -6,8 +6,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpObject, Value};
+use php_value::{Key, PhpArray, PhpObject, Value};
 use sha2::{Digest, Sha256};
+use symfony_clock::PsrClockInterface;
 use symfony_property_access::PropertyAccessorInterface;
 
 use super::ExpiredSignatureStorage;
@@ -24,9 +25,10 @@ pub type PropertyAccessorRef = Arc<dyn PropertyAccessorInterface + Send + Sync>;
 pub struct SignatureHasher {
     property_accessor: PropertyAccessorRef,
     signature_properties: Vec<String>,
-    secret: Vec<u8>,
+    secrets: Vec<Vec<u8>>,
     expired_signatures_storage: Option<ExpiredSignatureStorage>,
     max_uses: Option<i64>,
+    clock: Option<Arc<dyn PsrClockInterface>>,
 }
 
 /// `#[\SensitiveParameter]`: the secret is not shown.
@@ -51,7 +53,7 @@ impl SignatureHasher {
     ///
     /// # Errors
     ///
-    /// `InvalidArgumentException` for an empty secret (or `'0'`).
+    /// `InvalidArgumentException` for an empty secret.
     pub fn new(
         property_accessor: PropertyAccessorRef,
         signature_properties: Vec<String>,
@@ -59,7 +61,29 @@ impl SignatureHasher {
         expired_signatures_storage: Option<ExpiredSignatureStorage>,
         max_uses: Option<i64>,
     ) -> Result<Self, Error> {
-        if secret.is_empty() || secret == b"0" {
+        Self::with_secrets(
+            property_accessor,
+            signature_properties,
+            &[secret],
+            expired_signatures_storage,
+            max_uses,
+        )
+    }
+
+    /// `new SignatureHasher(...)` with a list of secrets, to rotate them:
+    /// the first one signs, all of them verify.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for no secret or an empty one.
+    pub fn with_secrets(
+        property_accessor: PropertyAccessorRef,
+        signature_properties: Vec<String>,
+        secrets: &[&[u8]],
+        expired_signatures_storage: Option<ExpiredSignatureStorage>,
+        max_uses: Option<i64>,
+    ) -> Result<Self, Error> {
+        if secrets.is_empty() || secrets.iter().any(|secret| secret.is_empty()) {
             return Err(Error::new(
                 Class::InvalidArgument,
                 "A non-empty secret is required.",
@@ -69,10 +93,25 @@ impl SignatureHasher {
         Ok(Self {
             property_accessor,
             signature_properties,
-            secret: secret.to_vec(),
+            secrets: secrets.iter().map(|secret| secret.to_vec()).collect(),
             expired_signatures_storage,
             max_uses,
+            clock: None,
         })
+    }
+
+    /// `$clock`: the clock that says whether a signature has expired.
+    #[must_use]
+    pub fn with_clock(mut self, clock: Arc<dyn PsrClockInterface>) -> Self {
+        self.clock = Some(clock);
+        self
+    }
+
+    /// `$this->clock?->now()->getTimestamp() ?? time()`.
+    fn now(&self) -> i64 {
+        self.clock
+            .as_ref()
+            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp())
     }
 
     /// `$purpose`: what the hashes are used for, such as `login_link`;
@@ -81,7 +120,9 @@ impl SignatureHasher {
     #[must_use]
     pub fn for_purpose(mut self, purpose: &str) -> Self {
         if !purpose.is_empty() {
-            self.secret = hmac_sha256(purpose.as_bytes(), &self.secret);
+            for secret in &mut self.secrets {
+                *secret = hmac_sha256(purpose.as_bytes(), secret);
+            }
         }
         self
     }
@@ -100,16 +141,28 @@ impl SignatureHasher {
         expires: i64,
         hash: &str,
     ) -> Result<(), Error> {
-        if expires < php_value::clock::time() {
+        self.accept_signature_hash_with(user_identifier, expires, hash, &PhpArray::new())
+    }
+
+    /// `acceptSignatureHash($userIdentifier, $expires, $hash,
+    /// $parameters)`, with extra values that the signature covers.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`SignatureHasher::accept_signature_hash`], and
+    /// `\InvalidArgumentException` for a parameter that is no scalar and
+    /// not stringable.
+    pub fn accept_signature_hash_with(
+        &self,
+        user_identifier: &str,
+        expires: i64,
+        hash: &str,
+        parameters: &PhpArray,
+    ) -> Result<(), Error> {
+        if expires < self.now() {
             return Err(expired("Signature has expired."));
         }
-        let hash = hash.as_bytes();
-        let split = hash.len().min(44);
-        let (hmac, fields_hash) = hash.split_at(split);
-        let mut payload = fields_hash.to_vec();
-        payload.extend(format!(":{expires}:{user_identifier}").bytes());
-
-        if !hash_equals(hmac, self.generate_hash(&payload).as_bytes()) {
+        if !self.has_valid_hmac(hash, expires, user_identifier, parameters)? {
             return Err(invalid());
         }
         Ok(())
@@ -128,15 +181,33 @@ impl SignatureHasher {
         expires: i64,
         hash: &str,
     ) -> Result<(), Error> {
-        let now = php_value::clock::time();
+        self.verify_signature_hash_with(user, expires, hash, &PhpArray::new())
+    }
+
+    /// `verifySignatureHash($user, $expires, $hash, $parameters)`, with
+    /// extra values that the signature covers.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`SignatureHasher::verify_signature_hash`], and
+    /// `\InvalidArgumentException` for a parameter that is no scalar and
+    /// not stringable.
+    pub fn verify_signature_hash_with(
+        &self,
+        user: &UserRef,
+        expires: i64,
+        hash: &str,
+        parameters: &PhpArray,
+    ) -> Result<(), Error> {
+        let now = self.now();
         if expires < now {
             return Err(expired("Signature has expired."));
         }
 
-        if !hash_equals(
-            hash.as_bytes(),
-            self.compute_signature_hash(user, expires)?.as_bytes(),
-        ) {
+        let fields_hash = self.compute_fields_hash(user, parameters)?;
+        if !hash_equals(fields_hash.as_bytes(), split_hash(hash).1)
+            || !self.has_valid_hmac(hash, expires, &user.get_user_identifier(), parameters)?
+        {
             return Err(invalid());
         }
 
@@ -161,7 +232,36 @@ impl SignatureHasher {
     /// `\InvalidArgumentException` when a property is not a value that can
     /// be cast to a string, and what reading it throws.
     pub fn compute_signature_hash(&self, user: &UserRef, expires: i64) -> Result<String, Error> {
-        let user_identifier = user.get_user_identifier();
+        self.compute_signature_hash_with(user, expires, &PhpArray::new())
+    }
+
+    /// `computeSignatureHash($user, $expires, $parameters)`, with extra
+    /// values that the signature covers.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`SignatureHasher::compute_signature_hash`], and
+    /// `\InvalidArgumentException` for a parameter that is no scalar and
+    /// not stringable.
+    pub fn compute_signature_hash_with(
+        &self,
+        user: &UserRef,
+        expires: i64,
+        parameters: &PhpArray,
+    ) -> Result<String, Error> {
+        let fields_hash = self.compute_fields_hash(user, parameters)?;
+        let mut payload = fields_hash.clone().into_bytes();
+        payload.extend(format!(":{expires}:{}", user.get_user_identifier()).bytes());
+        payload.extend(squash_parameters(parameters)?);
+        let secret = self.secrets.first().map_or(&[][..], Vec::as_slice);
+
+        Ok(generate_hash(secret, &payload) + &fields_hash)
+    }
+
+    /// `computeFieldsHash($user, $parameters)`: hashes the signature
+    /// properties and the extra parameters, the part of the hash that does
+    /// not depend on the secret.
+    fn compute_fields_hash(&self, user: &UserRef, parameters: &PhpArray) -> Result<String, Error> {
         let mut fields_hash = Sha256::new();
         let user_value = user_value(user);
 
@@ -174,17 +274,81 @@ impl SignatureHasher {
             fields_hash.update(b":");
             fields_hash.update(&value);
         }
+        fields_hash.update(squash_parameters(parameters)?);
 
-        let fields_hash = url_safe_base64(&fields_hash.finalize());
+        Ok(url_safe_base64(&fields_hash.finalize()))
+    }
 
-        let mut payload = fields_hash.as_bytes().to_vec();
+    /// `hasValidHmac($hash, $expires, $userIdentifier, $parameters)`.
+    fn has_valid_hmac(
+        &self,
+        hash: &str,
+        expires: i64,
+        user_identifier: &str,
+        parameters: &PhpArray,
+    ) -> Result<bool, Error> {
+        let (hmac, fields_hash) = split_hash(hash);
+        let mut payload = fields_hash.to_vec();
         payload.extend(format!(":{expires}:{user_identifier}").bytes());
-        Ok(self.generate_hash(&payload) + &fields_hash)
-    }
+        payload.extend(squash_parameters(parameters)?);
 
-    fn generate_hash(&self, token_value: &[u8]) -> String {
-        url_safe_base64(&hmac_sha256(token_value, &self.secret))
+        Ok(self
+            .secrets
+            .iter()
+            .any(|secret| hash_equals(generate_hash(secret, &payload).as_bytes(), hmac)))
     }
+}
+
+/// `substr($hash, 0, 44)` and `substr($hash, 44)`.
+fn split_hash(hash: &str) -> (&[u8], &[u8]) {
+    let hash = hash.as_bytes();
+    hash.split_at(hash.len().min(44))
+}
+
+/// `squashParameters($parameters)`: the extra parameters as a single string
+/// that can take part in the signature.
+fn squash_parameters(parameters: &PhpArray) -> Result<Vec<u8>, Error> {
+    let mut parameters = parameters.clone();
+    parameters.ksort();
+
+    let mut result = Vec::new();
+    for (key, value) in parameters.iter() {
+        let key = match key {
+            Key::Int(index) => index.to_string().into_bytes(),
+            Key::Str(name) => name.as_bytes().to_vec(),
+        };
+        let text = match value {
+            // booleans travel in the query string as "0" and "1", sign them
+            // the same way
+            Value::Bool(value) => if *value { "1" } else { "0" }.into(),
+            Value::Int(_) | Value::Float(_) | Value::String(_) => {
+                php_value::ops::to_string(value).map_err(Error::thrown)?
+            }
+            Value::Object(object) if object.is_stringable() => {
+                php_value::ops::to_string(value).map_err(Error::thrown)?
+            }
+            _ => {
+                return Err(Error::php(
+                    "InvalidArgumentException",
+                    format!(
+                        "Login link parameter \"{}\" must be a scalar or a stringable object, \"{}\" given.",
+                        String::from_utf8_lossy(&key),
+                        value.debug_type()
+                    ),
+                ));
+            }
+        };
+        result.push(b':');
+        result.extend(php_value::base64::encode(&key).bytes());
+        result.push(b'_');
+        result.extend(php_value::base64::encode(text.as_bytes()).bytes());
+    }
+    Ok(result)
+}
+
+/// `generateHash($secret, $tokenValue)`.
+fn generate_hash(secret: &[u8], token_value: &[u8]) -> String {
+    url_safe_base64(&hmac_sha256(token_value, secret))
 }
 
 /// What one property adds to the fields hash: `serialize()` of an enum

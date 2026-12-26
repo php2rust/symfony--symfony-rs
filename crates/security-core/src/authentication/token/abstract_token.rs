@@ -21,6 +21,9 @@ use crate::user::{InMemoryUser, UserRef};
 pub const ABSTRACT_TOKEN: &str =
     "Symfony\\Component\\Security\\Core\\Authentication\\Token\\AbstractToken";
 
+/// `AbstractToken::AUTH_PROOFS_ATTRIBUTE`.
+const AUTH_PROOFS_ATTRIBUTE: &str = "auth_proofs";
+
 #[derive(Debug, Default)]
 struct State {
     user: Option<UserRef>,
@@ -162,6 +165,23 @@ impl AbstractToken {
         self.state().attributes.insert(name, value);
     }
 
+    /// `getAuthenticationProofs()`.
+    pub fn get_authentication_proofs(&self) -> PhpArray {
+        match self
+            .state()
+            .attributes
+            .get(&Key::from(AUTH_PROOFS_ATTRIBUTE))
+        {
+            Some(Value::Array(proofs)) => proofs.clone(),
+            _ => PhpArray::new(),
+        }
+    }
+
+    /// `setAuthenticationProofs($proofs)`.
+    pub fn set_authentication_proofs(&self, proofs: PhpArray) {
+        self.set_attribute(AUTH_PROOFS_ATTRIBUTE, Value::Array(proofs));
+    }
+
     /// `__toString()` for the class `$class`.
     pub fn to_string(&self, class: &str) -> String {
         let class = class.rsplit('\\').next().unwrap_or(class);
@@ -233,6 +253,15 @@ impl<T: AbstractTokenSubclass> TokenInterface for T {
         Ok(())
     }
 
+    fn get_authentication_proofs(&self) -> Option<PhpArray> {
+        Some(self.abstract_token().get_authentication_proofs())
+    }
+
+    fn set_authentication_proofs(&self, proofs: PhpArray) -> Option<Result<(), Error>> {
+        self.abstract_token().set_authentication_proofs(proofs);
+        Some(Ok(()))
+    }
+
     fn serialize_data(&self) -> PhpArray {
         AbstractTokenSubclass::serialize_data(self)
     }
@@ -274,6 +303,20 @@ pub fn call_token_method(
                 arguments.get(1).cloned().unwrap_or_default(),
             )
             .map(|()| Value::Null),
+        "getauthenticationproofs" => {
+            return token
+                .get_authentication_proofs()
+                .map(|proofs| Ok(Value::Array(proofs)));
+        }
+        "setauthenticationproofs" => {
+            let proofs = match arguments.first() {
+                Some(Value::Array(proofs)) => proofs.clone(),
+                _ => PhpArray::new(),
+            };
+            return token
+                .set_authentication_proofs(proofs)
+                .map(|result| result.map(|()| Value::Null).map_err(|e| e.to_thrown()));
+        }
         "getfirewallname" => return token.firewall_name().map(|name| Ok(Value::from(name))),
         "__serialize" => Ok(Value::Array(token.serialize_data())),
         _ => return None,
@@ -294,6 +337,8 @@ pub fn token_methods(firewall: bool) -> Vec<String> {
         "hasAttribute",
         "getAttribute",
         "setAttribute",
+        "getAuthenticationProofs",
+        "setAuthenticationProofs",
         "__serialize",
         "__unserialize",
     ];

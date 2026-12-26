@@ -684,11 +684,21 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             USAGE_TRACKING_METHODS,
         ))
     });
-    add(registry, TRUST_RESOLVER, |_| {
+    add(registry, TRUST_RESOLVER, |arguments| {
+        let lifetime = |position, name, default| match argument(arguments, position, name) {
+            Value::Null => default,
+            lifetime => php_value::ops::to_int(&lifetime),
+        };
+        let clock = clock(arguments, TRUST_RESOLVER, 2, "clock")?;
+        let resolver = AuthenticationTrustResolver::new(
+            lifetime(0, "recentAuthenticationLifetime", 2 * 3600),
+            lifetime(1, "veryRecentAuthenticationLifetime", 5 * 60),
+            clock,
+        );
         Ok(ServiceObject::value(
             TRUST_RESOLVER,
             TRUST_RESOLVER_INTERFACES,
-            Arc::new(AuthenticationTrustResolver) as Arc<dyn AuthenticationTrustResolverInterface>,
+            Arc::new(resolver) as Arc<dyn AuthenticationTrustResolverInterface>,
         ))
     });
     add(registry, IN_MEMORY_USER_PROVIDER, |arguments| {
@@ -948,6 +958,44 @@ impl AuthenticationTrustResolverInterface for SharedTrustResolver {
     ) -> bool {
         self.0.is_full_fledged(token)
     }
+
+    fn is_authenticated_recently(
+        &self,
+        token: Option<&dyn symfony_security_core::authentication::token::TokenInterface>,
+    ) -> Option<bool> {
+        self.0.is_authenticated_recently(token)
+    }
+
+    fn is_authenticated_very_recently(
+        &self,
+        token: Option<&dyn symfony_security_core::authentication::token::TokenInterface>,
+    ) -> Option<bool> {
+        self.0.is_authenticated_very_recently(token)
+    }
+
+    fn debug_type(&self) -> &str {
+        self.0.debug_type()
+    }
+}
+
+/// The clock argument, `null` when there is none.
+fn clock(
+    arguments: &PhpArray,
+    class: &str,
+    position: i64,
+    name: &str,
+) -> Result<Option<Arc<dyn symfony_clock::PsrClockInterface>>> {
+    optional(
+        arguments,
+        class,
+        position,
+        name,
+        "Psr\\Clock\\ClockInterface",
+        |value| {
+            symfony_clock::object::clock_of(value)
+                .map(|clock| clock as Arc<dyn symfony_clock::PsrClockInterface>)
+        },
+    )
 }
 
 /// The access map a value holds.

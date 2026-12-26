@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+pub mod authentication_method;
 pub mod authentication_trust_resolver;
 #[cfg(feature = "cache")]
 pub mod remember_me;

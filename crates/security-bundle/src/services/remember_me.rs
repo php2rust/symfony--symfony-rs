@@ -196,8 +196,19 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         )?;
         let max_uses = argument(arguments, 4, "maxUses");
         let max_uses = (!max_uses.is_null()).then(|| php_value::ops::to_int(&max_uses));
-        let purpose = string(arguments, 5, "purpose").unwrap_or_default();
-        let hasher = SignatureHasher::new(
+        // the purpose was the sixth argument before Symfony 8.2 added the
+        // clock before it, and the 8.1 configuration of this bundle gives it
+        // there
+        let old_purpose = argument(arguments, 5, "clock").as_string().is_some();
+        let (clock, purpose) = if old_purpose {
+            (None, string(arguments, 5, "clock"))
+        } else {
+            (
+                super::clock(arguments, SIGNATURE_HASHER, 5, "clock")?,
+                string(arguments, 6, "purpose"),
+            )
+        };
+        let mut hasher = SignatureHasher::new(
             accessor,
             properties,
             &secret,
@@ -205,7 +216,10 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             max_uses,
         )
         .map_err(|e| super::container_error(&(Arc::new(e) as Throwable)))?
-        .for_purpose(&purpose);
+        .for_purpose(&purpose.unwrap_or_default());
+        if let Some(clock) = clock {
+            hasher = hasher.with_clock(clock);
+        }
         Ok(ServiceObject::value(
             SIGNATURE_HASHER,
             &[],

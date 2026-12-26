@@ -13,6 +13,7 @@ use std::sync::{Mutex, PoisonError};
 use php_value::{Object, PhpArray};
 
 use crate::attribute::{Map, map};
+use crate::class_hierarchy::get_property_from_hierarchy;
 use crate::exception::Result;
 use crate::metadata::{Mapping, ObjectMapperMetadataFactoryInterface};
 use crate::php::{self, Attribute};
@@ -86,41 +87,4 @@ impl ObjectMapperMetadataFactoryInterface for ReflectionObjectMapperMetadataFact
             .insert(key, mappings.clone());
         Ok(mappings)
     }
-}
-
-/// `ClassHierarchyTrait::getAllProperties()`: the properties of the class
-/// and its parents (a parent's private ones included), the nearest
-/// declaration of each name first.
-pub fn get_all_properties(
-    refl: &php_value::reflection::ClassInfo,
-) -> Vec<php_value::reflection::PropertyInfo> {
-    let mut properties = Vec::new();
-    let mut seen: Vec<String> = Vec::new();
-    let mut current = Some(refl.clone());
-    while let Some(info) = current {
-        for property in php::properties(&info) {
-            if seen.contains(&property.name) {
-                continue;
-            }
-            seen.push(property.name.clone());
-            properties.push(property);
-        }
-        current = php::parent_info(&info);
-    }
-    properties
-}
-
-/// `ClassHierarchyTrait::getPropertyFromHierarchy()`.
-pub fn get_property_from_hierarchy(
-    refl: &php_value::reflection::ClassInfo,
-    name: &str,
-) -> Option<php_value::reflection::PropertyInfo> {
-    let mut current = Some(refl.clone());
-    while let Some(info) = current {
-        if let Some(property) = php::property(&info, name) {
-            return Some(property);
-        }
-        current = php::parent_info(&info);
-    }
-    None
 }

@@ -8,7 +8,8 @@
 //! `StreamedResponse` whose callback fails.
 //!
 //! Not applicable: `testEachRequestReportsItsOwnMemoryPeak`
-//! (`memory_get_peak_usage()`).
+//! (`memory_get_peak_usage()`), and the two tests of
+//! `gc_collect_cycles()`.
 //!
 //! Upstream: symfony/runtime Tests/FrankenPhpWorkerRunnerTest.php Tests/frankenphp-function-mock.php
 
@@ -49,8 +50,12 @@ struct MockApp {
     terminated: Mutex<usize>,
     on_handle: Option<OnHandle>,
     on_terminate: Option<OnTerminate>,
+    on_shutdown: Option<OnShutdown>,
     terminable: bool,
 }
+
+/// `->method('shutdown')->willReturnCallback(...)`.
+type OnShutdown = Box<dyn Fn() + Send + Sync>;
 
 /// `->method('handle')->willReturnCallback(...)`.
 type OnHandle = Box<dyn Fn(&RequestHandle) -> Result<ResponseHandle, Throwable> + Send + Sync>;
@@ -74,6 +79,7 @@ impl MockApp {
             terminated: Mutex::new(0),
             on_handle: None,
             on_terminate: None,
+            on_shutdown: None,
             terminable: true,
         }
     }
@@ -118,6 +124,13 @@ impl TerminableInterface for MockApp {
 impl RunnableKernel for MockApp {
     fn as_terminable(&self) -> Option<&dyn TerminableInterface> {
         self.terminable.then_some(self as &dyn TerminableInterface)
+    }
+
+    fn shutdown_kernel(&self) -> Result<(), Throwable> {
+        if let Some(on_shutdown) = &self.on_shutdown {
+            on_shutdown();
+        }
+        Ok(())
     }
 }
 
@@ -366,6 +379,30 @@ fn testRunWithNegativeLoopMaxLoopsAtLeastOnce() {
     assert_eq!(0, runner.run().unwrap());
 
     assert_eq!(1, application.handled());
+}
+
+#[test]
+fn testRunWithResetKernelShutsTheKernelDownAfterTerminatingIt() {
+    let calls = Arc::new(Mutex::new(Vec::new()));
+    let (terminate, shutdown) = (Arc::clone(&calls), Arc::clone(&calls));
+    let kernel = Arc::new(MockApp {
+        on_terminate: Some(Box::new(move |_, _| {
+            terminate.lock().unwrap().push("terminate");
+            Ok(())
+        })),
+        on_shutdown: Some(Box::new(move || shutdown.lock().unwrap().push("shutdown"))),
+        ..MockApp::mock()
+    });
+
+    set_server("FRANKENPHP_RESET_KERNEL", Some("1"));
+
+    let mut runner = FrankenPhpWorkerRunner::new(WorkerApplication::Kernel(kernel.clone()), 1);
+    assert_eq!(0, runner.run().unwrap());
+    set_server("FRANKENPHP_RESET_KERNEL", None);
+    set_server("APP_RUNTIME_MODE", None);
+
+    assert_eq!((1, 1), (kernel.handled(), kernel.terminated()));
+    assert_eq!(vec!["terminate", "shutdown"], *calls.lock().unwrap());
 }
 
 #[test]

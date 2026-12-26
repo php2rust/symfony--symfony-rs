@@ -314,7 +314,7 @@ impl AuthenticationEntryPointInterface for LoginEntryPoint {
 fn testExceptionListenerOfAnUnfinishedRequestIsRemovedOnReset() {
     let exception_listener = ExceptionListener::new(
         Arc::new(TokenStorage::new()),
-        Arc::new(AuthenticationTrustResolver),
+        Arc::new(AuthenticationTrustResolver::default()),
         Arc::new(HttpUtils::default()),
         "main",
         ExceptionListenerOptions {

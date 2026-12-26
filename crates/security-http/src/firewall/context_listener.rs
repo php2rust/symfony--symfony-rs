@@ -128,7 +128,8 @@ impl ContextListener {
             logger,
             dispatcher,
             registered: std::sync::atomic::AtomicBool::new(false),
-            trust_resolver: trust_resolver.unwrap_or_else(|| Arc::new(AuthenticationTrustResolver)),
+            trust_resolver: trust_resolver
+                .unwrap_or_else(|| Arc::new(AuthenticationTrustResolver::default())),
             session_tracker_enabler,
             classes: Classes::default(),
             this: this.clone(),

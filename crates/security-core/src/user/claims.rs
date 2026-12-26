@@ -16,6 +16,8 @@ pub(crate) enum Type {
     Array,
     /// `?string`.
     String,
+    /// `string|array|null`.
+    StringOrArray,
     /// `?bool`.
     Bool,
     /// `?int`.
@@ -31,6 +33,7 @@ impl Type {
         match self {
             Self::Array => "array",
             Self::String => "?string",
+            Self::StringOrArray => "array|string|null",
             Self::Bool => "?bool",
             Self::Int => "?int",
             Self::NullableArray => "?array",
@@ -135,11 +138,14 @@ fn coerce(
     let nullable = parameter.kind != Type::Array;
     let coerced = match (parameter.kind, value) {
         (_, Value::Null) if nullable => Some(value.clone()),
-        (Type::Array | Type::NullableArray, Value::Array(_))
-        | (Type::String, Value::String(_))
+        (Type::Array | Type::NullableArray | Type::StringOrArray, Value::Array(_))
+        | (Type::String | Type::StringOrArray, Value::String(_))
         | (Type::Bool, Value::Bool(_))
         | (Type::Int, Value::Int(_)) => Some(value.clone()),
-        (Type::String, Value::Int(_) | Value::Float(_) | Value::Bool(_)) => {
+        (Type::String | Type::StringOrArray, Value::Int(_) | Value::Float(_) | Value::Bool(_)) => {
+            php_value::ops::to_string(value).ok().map(Value::String)
+        }
+        (Type::String | Type::StringOrArray, Value::Object(object)) if object.is_stringable() => {
             php_value::ops::to_string(value).ok().map(Value::String)
         }
         (Type::Bool, Value::Int(_) | Value::Float(_) | Value::String(_)) => {
@@ -214,5 +220,82 @@ pub(crate) fn roles(value: &Value) -> Vec<String> {
             .map(|role| role.to_string_lossy().into_owned())
             .collect(),
         _ => Vec::new(),
+    }
+}
+
+/// The arguments of `new OidcUser(...$claims)` that `OidcUser::fromClaims()`
+/// makes of the claims of an OIDC provider.
+#[cfg(feature = "string")]
+pub(crate) fn from_oidc(given: &PhpArray) -> PhpArray {
+    use php_value::datetime::{DateTimeImmutable, TimeZone};
+    use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOLEAN, filter_var};
+    use symfony_string::AbstractString;
+
+    let mut claims = given.clone();
+    for (key, value) in given.iter() {
+        claims.remove(key);
+        if value.is_null() || matches!(value, Value::String(s) if s.is_empty()) {
+            continue;
+        }
+        let name = match key {
+            Key::Int(index) => index.to_string(),
+            Key::Str(name) => name.to_string_lossy().into_owned(),
+        };
+        let Ok(name) = symfony_string::u(&name).camel() else {
+            continue;
+        };
+        let name = name.to_string();
+        if fits(&name, value) {
+            claims.insert(name.as_str(), value.clone());
+        }
+    }
+
+    if let Some(updated_at) = claims.get(&Key::from("updatedAt")).cloned() {
+        let timestamp = php_value::ops::to_int(&updated_at);
+        let date = DateTimeImmutable::from_timestamp(timestamp, 0, TimeZone::Offset(0));
+        claims.insert("updatedAt", date.object());
+    }
+
+    // a string "false" would cast to true, so only a recognizable boolean is
+    // kept, and any other value is dropped
+    for flag in ["emailVerified", "phoneNumberVerified"] {
+        let Some(value) = claims.get(&Key::from(flag)).cloned() else {
+            continue;
+        };
+        match filter_var(
+            &value,
+            FILTER_VALIDATE_BOOLEAN,
+            &Value::Int(FILTER_NULL_ON_FAILURE),
+        ) {
+            Ok(value @ Value::Bool(_)) => claims.insert(flag, value),
+            _ => {
+                claims.remove(&Key::from(flag));
+            }
+        }
+    }
+    claims
+}
+
+/// Whether the value can be the typed constructor argument of that name.
+#[cfg(feature = "string")]
+fn fits(name: &str, value: &Value) -> bool {
+    let is_scalar = matches!(
+        value,
+        Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+    );
+    match name {
+        "roles" | "address" | "additionalClaims" => matches!(value, Value::Array(_)),
+        "emailVerified" | "phoneNumberVerified" => is_scalar,
+        "updatedAt" => match value {
+            Value::Int(_) | Value::Float(_) => true,
+            Value::String(s) => php_value::numeric::is_numeric(s.as_bytes()),
+            _ => false,
+        },
+        "userIdentifier" | "sub" | "name" | "givenName" | "familyName" | "middleName"
+        | "nickname" | "preferredUsername" | "profile" | "picture" | "website" | "email"
+        | "gender" | "birthdate" | "zoneinfo" | "locale" | "phoneNumber" => {
+            is_scalar || matches!(value, Value::Object(object) if object.is_stringable())
+        }
+        _ => true,
     }
 }

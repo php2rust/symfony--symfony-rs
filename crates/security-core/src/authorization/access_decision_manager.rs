@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
 use php_value::Value;
+use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::access_decision::{
     AccessDecision, add_nested_votes, address, is_deciding, pop_decision, push_decision,
@@ -61,7 +62,7 @@ pub trait AccessDecisionManagerInterface: Send + Sync {
 }
 
 /// The `$allowMultipleAttributes` argument of
-/// [`AccessDecisionManager::decide_with`].
+/// [`AccessDecisionManager::decide_with`], deprecated since Symfony 8.2.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MultipleAttributes {
     /// More than one attribute is an error (the default).
@@ -151,14 +152,26 @@ impl AccessDecisionManager {
         access_decision: Option<&mut AccessDecision>,
         allow_multiple_attributes: MultipleAttributes,
     ) -> Result<bool, Error> {
-        // Special case for AccessListener, do not remove the right side of the condition before 6.0
-        if attributes.len() > 1 && allow_multiple_attributes == MultipleAttributes::Refuse {
-            return Err(Error::new(
-                Class::InvalidArgument,
+        // Special case for AccessListener, which passes all attributes of
+        // the matched access_control rule at once
+        if attributes.len() > 1 {
+            if allow_multiple_attributes == MultipleAttributes::Refuse {
+                return Err(Error::new(
+                    Class::InvalidArgument,
+                    format!(
+                        "Passing more than one Security attribute to \"{ACCESS_DECISION_MANAGER}::decide()\" is not supported."
+                    ),
+                ));
+            }
+
+            trigger_deprecation(
+                b"symfony/security-core",
+                b"8.2",
                 format!(
-                    "Passing more than one Security attribute to \"{ACCESS_DECISION_MANAGER}::decide()\" is not supported."
-                ),
-            ));
+                    "Passing more than one Security attribute to \"{ACCESS_DECISION_MANAGER}::decide()\" is deprecated, pass a single attribute instead. For an \"access_control\" rule, move the roles to \"allow_if\" or to the role hierarchy. The \"$allowMultipleAttributes\" argument will be removed in 9.0."
+                )
+                .as_bytes(),
+            );
         }
 
         // `$accessDecision ??= end($this->accessDecisionStack) ?: new

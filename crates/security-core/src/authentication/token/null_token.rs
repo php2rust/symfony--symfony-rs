@@ -78,6 +78,17 @@ impl TokenInterface for NullToken {
         ))
     }
 
+    fn get_authentication_proofs(&self) -> Option<PhpArray> {
+        Some(PhpArray::new())
+    }
+
+    fn set_authentication_proofs(&self, _proofs: PhpArray) -> Option<Result<(), Error>> {
+        Some(Err(Error::php(
+            "BadMethodCallException",
+            "Cannot record authentication proofs on a NullToken.",
+        )))
+    }
+
     fn serialize_data(&self) -> PhpArray {
         PhpArray::new()
     }

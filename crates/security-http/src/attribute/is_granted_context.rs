@@ -13,7 +13,8 @@ use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::authorization::AuthorizationCheckerInterface;
 use symfony_security_core::authorization::voter::authenticated_voter::{
-    IS_AUTHENTICATED, IS_AUTHENTICATED_FULLY, IS_IMPERSONATOR,
+    IS_AUTHENTICATED, IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_RECENTLY,
+    IS_AUTHENTICATED_VERY_RECENTLY, IS_IMPERSONATOR,
 };
 use symfony_security_core::exception::Error;
 use symfony_security_core::user::UserRef;
@@ -84,6 +85,24 @@ impl IsGrantedContext {
         self.is_granted(&Value::from(IS_AUTHENTICATED_FULLY), &Value::Null)
     }
 
+    /// `isAuthenticatedRecently()`.
+    ///
+    /// # Errors
+    ///
+    /// The authorization checker's.
+    pub fn is_authenticated_recently(&self) -> Result<bool, Error> {
+        self.is_granted(&Value::from(IS_AUTHENTICATED_RECENTLY), &Value::Null)
+    }
+
+    /// `isAuthenticatedVeryRecently()`.
+    ///
+    /// # Errors
+    ///
+    /// The authorization checker's.
+    pub fn is_authenticated_very_recently(&self) -> Result<bool, Error> {
+        self.is_granted(&Value::from(IS_AUTHENTICATED_VERY_RECENTLY), &Value::Null)
+    }
+
     /// `isImpersonator()`.
     ///
     /// # Errors
@@ -137,6 +156,8 @@ impl php_value::PhpObject for IsGrantedContext {
             "isGranted",
             "isAuthenticated",
             "isAuthenticatedFully",
+            "isAuthenticatedRecently",
+            "isAuthenticatedVeryRecently",
             "isImpersonator",
         ]
         .map(str::to_owned)
@@ -152,6 +173,8 @@ impl php_value::PhpObject for IsGrantedContext {
             ),
             "isauthenticated" => self.is_authenticated(),
             "isauthenticatedfully" => self.is_authenticated_fully(),
+            "isauthenticatedrecently" => self.is_authenticated_recently(),
+            "isauthenticatedveryrecently" => self.is_authenticated_very_recently(),
             "isimpersonator" => self.is_impersonator(),
             _ => return None,
         };

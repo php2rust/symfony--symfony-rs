@@ -15,4 +15,7 @@ mod bodies;
 mod declared;
 #[cfg(feature = "dependency-injection")]
 mod dependency_injection;
+mod metadata;
 mod object_mapper_test;
+mod object_mapper_with_enum_test;
+mod object_mapper_with_property_accessor_test;

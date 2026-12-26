@@ -12,10 +12,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Object, PhpArray, Thrown, Value};
 
+use crate::class_hierarchy::get_all_properties;
 use crate::exception::Result;
-use crate::metadata::reflection_object_mapper_metadata_factory::{
-    DOCTRINE_PROXY, get_all_properties, map_attributes,
-};
+use crate::metadata::reflection_object_mapper_metadata_factory::{DOCTRINE_PROXY, map_attributes};
 use crate::metadata::{Mapping, ObjectMapperMetadataFactoryInterface};
 use crate::php;
 

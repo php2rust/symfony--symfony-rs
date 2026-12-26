@@ -241,7 +241,10 @@ impl PhpObject for UserObject {
     }
 
     fn properties(&self) -> PhpArray {
-        engine::public_properties(&self.class.info, self.store())
+        engine::public_properties(
+            &self.class.info,
+            &PropertyStore::from_array(crate::in_declared_order(self, &self.store().to_array())),
+        )
     }
 
     fn class_info(&self) -> Option<&ClassInfo> {

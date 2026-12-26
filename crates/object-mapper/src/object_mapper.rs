@@ -1,5 +1,5 @@
-//! Port of Symfony\Component\ObjectMapper\ObjectMapper.php and
-//! ClassHierarchyTrait.php: the object to object mapper.
+//! Port of Symfony\Component\ObjectMapper\ObjectMapper.php: the object to
+//! object mapper.
 //!
 //! PHP's `WeakMap`s become identity maps: the objects already mapped
 //! during one `map()` call (the recursion cache), and the lazy ghosts
@@ -8,15 +8,15 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/object-mapper ObjectMapper.php ClassHierarchyTrait.php
+//! Upstream: symfony/object-mapper ObjectMapper.php
 
-use std::collections::HashSet;
+use std::cell::OnceCell;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use php_value::args::{self, Parameter};
 use php_value::reflection::{
-    ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo, Type, Visibility,
-    engine,
+    ClassInfo, Hooks, MethodInfo, ParameterKind, PropertyInfo, Visibility, engine,
 };
 use php_value::value::same_object;
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
@@ -24,17 +24,21 @@ use psr_container::ContainerInterface;
 #[cfg(feature = "property-access")]
 use symfony_property_access::{PathArg, PropertyAccessorInterface};
 
+use crate::class_hierarchy::{get_all_properties, get_property_from_hierarchy};
 use crate::condition::class_rule_condition_callable_interface;
 use crate::exception::{Class, Error, Result};
-use crate::metadata::reflection_object_mapper_metadata_factory::{
-    get_all_properties, get_property_from_hierarchy,
-};
 use crate::metadata::{
-    Mapping, ObjectMapperMetadataFactoryInterface, ReflectionObjectMapperMetadataFactory,
+    ClassMetadata, ClassMetadataFactoryInterface, ConstructorParameterMetadata,
+    EnumMappingMetadataFactory, Mapping, ObjectMapperMetadataFactoryInterface, PropertyMetadata,
+    PropertyMetadataFactoryInterface, PropertyNameCollectionFactoryInterface, PropertyReadability,
+    PropertyTypeMappingMetadataFactory, ReflectionClassMetadataFactory,
+    ReflectionObjectMapperMetadataFactory, ReflectionPropertyMetadataFactory,
+    ReflectionPropertyNameCollectionFactory,
 };
 use crate::object_mapper_interface::{ObjectMapperInterface, Target, mapper_value};
 use crate::{
-    condition_callable_interface, object_mapper_aware_interface, php, transform_callable_interface,
+    condition_callable_interface, mapping_aware_transform_callable_interface,
+    object_mapper_aware_interface, php, transform_callable_interface,
 };
 
 /// `Symfony\Component\ObjectMapper\ObjectMapper`.
@@ -81,11 +85,27 @@ impl ObjectMap {
     }
 }
 
+/// The property of the target a value is mapped into.
+struct Destination<'a> {
+    /// The target before the transforms of its class.
+    declared_target: &'a Object,
+    property: &'a str,
+    /// The class the property is typed with.
+    property_class: Option<&'a str>,
+    ctor_arguments: &'a [(String, Value)],
+    /// Whether the mapper can write the property with an assignment.
+    writable: bool,
+    /// What an earlier mapping gave the property.
+    merge_into: Option<&'a Object>,
+}
+
 /// What a mapper is built from (`ObjectMapper::__construct()`'s
 /// arguments).
 #[derive(Default, Clone)]
 pub struct Config {
-    /// `$metadataFactory` (default: a [`ReflectionObjectMapperMetadataFactory`]).
+    /// `$metadataFactory` (default: a [`ReflectionObjectMapperMetadataFactory`]
+    /// in an [`EnumMappingMetadataFactory`] in a
+    /// [`PropertyTypeMappingMetadataFactory`]).
     pub metadata_factory: Option<Arc<dyn ObjectMapperMetadataFactoryInterface>>,
     /// `$propertyAccessor`.
     #[cfg(feature = "property-access")]
@@ -96,7 +116,23 @@ pub struct Config {
     pub condition_callable_locator: Option<Locator>,
     /// `$objectMapper`: the mapper nested objects are mapped with.
     pub object_mapper: Option<Arc<dyn ObjectMapperInterface>>,
+    /// `$classMetadataFactory`.
+    pub class_metadata_factory: Option<Arc<dyn ClassMetadataFactoryInterface>>,
+    /// `$propertyNameCollectionFactory`.
+    pub property_name_collection_factory: Option<Arc<dyn PropertyNameCollectionFactoryInterface>>,
+    /// `$propertyMetadataFactory`.
+    pub property_metadata_factory: Option<Arc<dyn PropertyMetadataFactoryInterface>>,
 }
+
+/// The values that no mapping gives, by target property: the value,
+/// whether the property is writable, and its metadata.
+type ImplicitValues = Vec<(String, (Value, bool, Arc<PropertyMetadata>))>;
+
+/// The metadata of the properties of one source and target pair by name.
+type PairMetadata = Arc<Mutex<HashMap<String, Arc<PropertyMetadata>>>>;
+
+/// The pairs by source and target class.
+type PropertyMetadataMap = Arc<Mutex<HashMap<(String, String), PairMetadata>>>;
 
 /// `final class ObjectMapper implements ObjectMapperInterface,
 /// ObjectMapperAwareInterface`.
@@ -108,6 +144,12 @@ pub struct ObjectMapper {
     condition_callable_locator: Option<Locator>,
     #[expect(clippy::struct_field_names, reason = "upstream's $objectMapper")]
     object_mapper: Option<Arc<dyn ObjectMapperInterface>>,
+    class_metadata_factory: Arc<dyn ClassMetadataFactoryInterface>,
+    property_name_collection_factory: Arc<dyn PropertyNameCollectionFactoryInterface>,
+    property_metadata_factory: Arc<dyn PropertyMetadataFactoryInterface>,
+    /// Saves a call to the property metadata factory for each property of
+    /// each mapped object.
+    property_metadata: PropertyMetadataMap,
     /// Tracks recursive references.
     object_map: Mutex<Option<ObjectMap>>,
     /// Lazy ghosts created by this mapper whose constructor has not run
@@ -124,15 +166,41 @@ impl ObjectMapper {
 
     /// `new ObjectMapper(...)` with the given arguments.
     pub fn with_config(config: Config) -> Arc<Self> {
+        let metadata_factory = config.metadata_factory.unwrap_or_else(|| {
+            Arc::new(PropertyTypeMappingMetadataFactory::new(Arc::new(
+                EnumMappingMetadataFactory::new(Arc::new(
+                    ReflectionObjectMapperMetadataFactory::new(),
+                )),
+            )))
+        });
+        let class_metadata_factory = config.class_metadata_factory.unwrap_or_else(|| {
+            Arc::new(ReflectionClassMetadataFactory::new(Arc::clone(
+                &metadata_factory,
+            )))
+        });
+        let property_metadata_factory = config.property_metadata_factory.unwrap_or_else(|| {
+            let factory = ReflectionPropertyMetadataFactory::new(
+                Arc::clone(&metadata_factory),
+                Arc::clone(&class_metadata_factory),
+            );
+            #[cfg(feature = "property-access")]
+            let factory =
+                factory.with_property_accessor(config.property_accessor.clone(), None, None);
+            Arc::new(factory)
+        });
         Arc::new_cyclic(|me| Self {
-            metadata_factory: config
-                .metadata_factory
-                .unwrap_or_else(|| Arc::new(ReflectionObjectMapperMetadataFactory::new())),
+            metadata_factory,
             #[cfg(feature = "property-access")]
             property_accessor: config.property_accessor,
             transform_callable_locator: config.transform_callable_locator,
             condition_callable_locator: config.condition_callable_locator,
             object_mapper: config.object_mapper,
+            class_metadata_factory,
+            property_name_collection_factory: config
+                .property_name_collection_factory
+                .unwrap_or_else(|| Arc::new(ReflectionPropertyNameCollectionFactory::new())),
+            property_metadata_factory,
+            property_metadata: Arc::default(),
             object_map: Mutex::new(None),
             pending_construction: Mutex::new(Vec::new()),
             me: me.clone(),
@@ -169,6 +237,10 @@ impl ObjectMapper {
             transform_callable_locator: self.transform_callable_locator.clone(),
             condition_callable_locator: self.condition_callable_locator.clone(),
             object_mapper: Some(object_mapper),
+            class_metadata_factory: self.class_metadata_factory.clone(),
+            property_name_collection_factory: self.property_name_collection_factory.clone(),
+            property_metadata_factory: self.property_metadata_factory.clone(),
+            property_metadata: self.property_metadata.clone(),
             object_map: Mutex::new(object_map),
             pending_construction: Mutex::new(Vec::new()),
             me: me.clone(),
@@ -213,9 +285,42 @@ impl ObjectMapper {
         result
     }
 
-    fn create(&self, object: &Object, property: Option<&str>) -> Result<Vec<Mapping>> {
-        self.metadata_factory
-            .create(object, property, &PhpArray::new())
+    /// The metadata of the properties of `source` for `target`, as this
+    /// mapper has read it so far.
+    fn pair_metadata(&self, source: &Object, target: &Object) -> PairMetadata {
+        let key = (source.class().to_owned(), target.class().to_owned());
+        Arc::clone(
+            self.property_metadata
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .entry(key)
+                .or_default(),
+        )
+    }
+
+    /// `$pairMetadata[$property] ??= $this->propertyMetadataFactory->create(…)`.
+    fn property_metadata(
+        &self,
+        pair: &PairMetadata,
+        source: &Object,
+        target: &Object,
+        property: &str,
+    ) -> Result<Arc<PropertyMetadata>> {
+        let known = pair
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(property)
+            .cloned();
+        if let Some(metadata) = known {
+            return Ok(metadata);
+        }
+        let metadata = self
+            .property_metadata_factory
+            .create(source, target, property)?;
+        pair.lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(property.to_owned(), Arc::clone(&metadata));
+        Ok(metadata)
     }
 
     #[expect(
@@ -229,20 +334,22 @@ impl ObjectMapper {
         object_map: &ObjectMap,
         construct_target: bool,
     ) -> Result<Object> {
-        let mut metadata = filter_metadata_by_target_class(self.create(source, None)?, &target);
-        let mut map = self.get_map_target(
-            &filter_metadata_by_target(&metadata, &target),
-            &Value::Null,
-            source,
-            None,
-            matches!(target, Target::None),
-        )?;
+        // the class metadata is keyed by the target too: resolving it from
+        // the source alone still needs the metadata factory
+        let mut metadata = None;
+        let mut map = None;
         let target = match target {
-            Target::None => map
-                .as_ref()
-                .and_then(|m| m.target.clone())
-                .filter(|t| !t.is_empty() && t != "0")
-                .map_or(Target::None, Target::Class),
+            Target::None => {
+                let mappings = self
+                    .metadata_factory
+                    .create(source, None, &PhpArray::new())?;
+                map = self.get_map_target(&mappings, &Value::Null, source, None, true)?;
+                metadata = Some(mappings);
+                map.as_ref()
+                    .and_then(|m| m.target.clone())
+                    .filter(|t| !t.is_empty() && t != "0")
+                    .map_or(Target::None, Target::Class)
+            }
             other => other,
         };
         let mapping_to_object = matches!(target, Target::Object(_));
@@ -272,28 +379,42 @@ impl ObjectMapper {
             }
             Target::Object(object) => php::object_info(object),
         };
-        let mut mapped_target = match &target {
+        let declared_target = match &target {
             Target::Object(object) => object.clone(),
             _ => php::new_instance_without_constructor(&target_refl.name)?,
         };
+        let mut mapped_target = declared_target.clone();
+        let class_metadata = self
+            .class_metadata_factory
+            .create(source, &declared_target)?;
+        let pair = self.pair_metadata(source, &declared_target);
+        let property_metadata =
+            |name: &str| self.property_metadata(&pair, source, &declared_target, name);
 
-        if metadata.is_empty() {
-            metadata = filter_metadata_by_source(
-                filter_metadata_by_target_class(
-                    self.create(&mapped_target, None)?,
-                    &Target::Class(target_refl.name.clone()),
-                ),
+        let has_metadata = if let Some(metadata) = &metadata {
+            !metadata.is_empty()
+        } else {
+            map = self.get_map_target(
+                &filter_metadata_by_target(&class_metadata.class_mappings, &target),
+                &Value::Null,
                 source,
-            );
-            if !metadata.is_empty() {
-                map = self.get_map_target(&metadata, &Value::Null, source, None, false)?;
-            }
+                None,
+                false,
+            )?;
+            !class_metadata.class_mappings.is_empty()
+        };
+        if !has_metadata && !class_metadata.class_mappings_from_target.is_empty() {
+            map = self.get_map_target(
+                &class_metadata.class_mappings_from_target,
+                &Value::Null,
+                source,
+                None,
+                false,
+            )?;
         }
 
-        let target_constructor = target_refl.constructor().cloned();
         if let Some(m) = map.as_ref().filter(|m| m.has_transform()) {
-            let before = mapped_target.clone();
-            let values_before = Value::Array(php::object_vars(&before));
+            let values_before = Value::Array(php::object_vars(&mapped_target));
             mapped_target =
                 match self.apply_transforms(m, Value::Object(mapped_target), source, None)? {
                     Value::Object(object) => object,
@@ -308,10 +429,8 @@ impl ObjectMapper {
                         ));
                     }
                 };
-            if same_object(&mapped_target, &before)
-                && target_constructor
-                    .as_ref()
-                    .is_some_and(MethodInfo::is_public)
+            if same_object(&mapped_target, &declared_target)
+                && target_refl.constructor().is_some_and(MethodInfo::is_public)
                 && Value::Array(php::object_vars(&mapped_target)).identical(&values_before)
             {
                 map = None;
@@ -327,55 +446,49 @@ impl ObjectMapper {
             )));
         }
 
+        // a child class returned by a transform can have setters that the
+        // metadata of the declared target does not know about
+        let same_class = mapped_target
+            .class()
+            .eq_ignore_ascii_case(declared_target.class());
+        let write_directly = !self.has_property_accessor() || same_class;
+
         object_map.insert(source, &mapped_target);
+        initialize_lazy_object(source)?;
+        let source_vars = OnceCell::new();
         let construct_target = construct_target || !mapping_to_object;
-        let target_parameters: &[ParameterInfo] = target_constructor
-            .as_ref()
-            .map_or(&[], |c| c.parameters.as_slice());
-        let is_promoted = |parameter: &ParameterInfo| {
-            target_constructor
-                .as_ref()
-                .is_some_and(|c| php::is_promoted(&c.class, &parameter.name))
-        };
         let mut ctor_arguments: Vec<(String, Value)> = Vec::new();
-        let mut source_arguments: HashSet<String> = HashSet::new();
+        let mut source_arguments: HashSet<&str> = HashSet::new();
         let mut merged_into_target = false;
-        let mut promoted_names: Vec<String> = Vec::new();
+        let mut promoted_names: Vec<&str> = Vec::new();
         if construct_target {
-            for parameter in target_parameters {
-                let name = parameter.name.as_str();
-                if has_transform && is_promoted(parameter) {
-                    promoted_names.push(name.to_owned());
+            for (name, parameter) in &class_metadata.constructor_parameters {
+                if has_transform && parameter.promoted {
+                    promoted_names.push(name);
                     continue;
                 }
-                if let Some(property) = target_refl.get_property(name)
-                    && property.is_readonly()
-                    && php::is_initialized(&mapped_target, name)
-                {
+                if parameter.read_only && php::is_initialized(&mapped_target, name) {
                     continue;
                 }
-                let value = if self.is_readable(source, name, None)? {
-                    source_arguments.insert(name.to_owned());
-                    self.get_raw_value(source, name)?
-                } else if parameter.kind == ParameterKind::Variadic {
+                let metadata = property_metadata(name)?;
+                let value = if self.is_readable(source, name, metadata.readability, &source_vars)? {
+                    source_arguments.insert(name);
+                    self.get_raw_value(
+                        source,
+                        name,
+                        metadata.source_declared,
+                        metadata.readability,
+                    )?
+                } else if parameter.has_default {
+                    parameter.default.clone()
+                } else if parameter.variadic {
                     Value::Array(PhpArray::new())
                 } else {
-                    default_value(parameter).unwrap_or(Value::Null)
+                    Value::Null
                 };
                 set(&mut ctor_arguments, name, value);
             }
         }
-
-        let source_refl = self.get_source_reflection_class(source, &target_refl.name)?;
-        // When the source holds no metadata, the metadata is read on the
-        // target instead.
-        let read_metadata_from_target = source_refl.is_none();
-        let refl = source_refl.unwrap_or_else(|| target_refl.clone());
-        let read_metadata_from = if read_metadata_from_target {
-            mapped_target.clone()
-        } else {
-            source.clone()
-        };
 
         // the properties of a virtual proxy are unset, their values are in
         // the proxied instance
@@ -387,53 +500,33 @@ impl ObjectMapper {
         } else {
             source.clone()
         };
-        let real_refl = if same_object(&real_source, source) {
-            refl.clone()
-        } else {
-            php::object_info(&real_source)
-        };
 
-        let mut map_to_properties: Vec<(String, Value)> = Vec::new();
-        let target_name = target_refl.name.clone();
+        let mut map_to_properties: Vec<(String, (Value, bool))> = Vec::new();
+        let target_name = target_refl.name.as_str();
         let mut explicit_targets: HashSet<String> = HashSet::new();
+        let mut merge_targets: HashMap<String, Object> = HashMap::new();
         let mut mapped_properties: HashSet<String> = HashSet::new();
-        let mut implicit_values: Vec<(String, Value)> = Vec::new();
-        let mut rejected_targets: Vec<String> = Vec::new();
-        for property in get_all_properties(&refl) {
-            if property.is_static() {
-                continue;
-            }
-            let property_name = property.name.as_str();
-            let mappings: Vec<Mapping> = self
-                .create(&read_metadata_from, Some(property_name))?
-                .into_iter()
-                .filter(|m| {
-                    target_class(m).is_none_or(|c| php::is_a(&target_name, c))
-                        && (!read_metadata_from_target
-                            || m.source.is_some()
-                            || m.target.as_deref().unwrap_or(property_name) == property_name)
-                })
-                .collect();
-            for mapping in &mappings {
-                // When metadata is read from the source, $mapping->source
-                // describes the reverse mapping and must not be resolved
-                // against $source, unless the mapping comes from a target
-                // class.
-                let from_target_class = target_class(mapping).is_some();
-                let source_property_name = if read_metadata_from_target || from_target_class {
-                    mapping.source.as_deref().unwrap_or(property_name)
-                } else {
-                    property_name
-                };
-                let target_property_name = mapping
-                    .target
-                    .as_deref()
-                    .unwrap_or(property_name)
-                    .to_owned();
-                if from_target_class {
+        let mut implicit_values: ImplicitValues = Vec::new();
+        let mut rejected_targets: Vec<&str> = Vec::new();
+        let iterated = if class_metadata.read_metadata_from_target {
+            &declared_target
+        } else {
+            source
+        };
+        let property_names = self.property_name_collection_factory.create(iterated)?;
+        let all_metadata = property_names
+            .iter()
+            .map(|name| property_metadata(name))
+            .collect::<Result<Vec<_>>>()?;
+        for (property_name, metadata) in property_names.iter().zip(&all_metadata) {
+            for property_mapping in &metadata.mappings {
+                let mapping = &property_mapping.mapping;
+                let source_property_name = property_mapping.source_property.as_str();
+                let target_property_name = property_mapping.target_property.as_str();
+                if mapping.for_target_class().is_some() {
                     // like when metadata is read from the target, a target
                     // property that has mappings isn't copied by name
-                    mapped_properties.insert(target_property_name.clone());
+                    mapped_properties.insert(target_property_name.to_owned());
                 }
                 if matches!(mapping.if_, Value::Bool(false)) {
                     rejected_targets.push(target_property_name);
@@ -454,87 +547,147 @@ impl ObjectMapper {
                         continue;
                     }
                 }
-                if !self.is_readable(source, source_property_name, None)?
-                    && get_property_from_hierarchy(&php::object_info(source), source_property_name)
-                        .is_some()
+                if property_mapping.source_declared
+                    && !self.is_readable(
+                        source,
+                        source_property_name,
+                        property_mapping.source_readability,
+                        &source_vars,
+                    )?
                 {
                     continue;
                 }
-                let value = self.get_raw_value(source, source_property_name)?;
+                let source_value = self.get_raw_value(
+                    source,
+                    source_property_name,
+                    property_mapping.source_declared,
+                    property_mapping.source_readability,
+                )?;
                 if let Some(f) = &condition
-                    && !call(f, value.clone(), source, Some(&mapped_target))?.is_truthy()
+                    && !call(f, source_value.clone(), source, Some(&mapped_target))?.is_truthy()
                 {
                     rejected_targets.push(target_property_name);
                     continue;
                 }
+                let writable = write_directly && property_mapping.target_writable;
                 let value = self.get_source_value(
-                    source,
-                    &mapped_target,
-                    value,
+                    (source, &mapped_target),
+                    source_value.clone(),
                     object_map,
                     Some(mapping),
-                    Some(&target_property_name),
+                    &Destination {
+                        declared_target: &declared_target,
+                        property: target_property_name,
+                        property_class: property_mapping.target_property_class.as_deref(),
+                        ctor_arguments: &ctor_arguments,
+                        writable,
+                        merge_into: merge_targets.get(target_property_name),
+                    },
                 )?;
-                store_value(
-                    &target_property_name,
+                // a later mapping of the same property must not write into
+                // an object copied as is from the source
+                match (&value, &source_value) {
+                    (Value::Object(o), Value::Object(from)) if same_object(o, from) => {
+                        merge_targets.remove(target_property_name);
+                    }
+                    (Value::Object(object), _) => {
+                        merge_targets.insert(target_property_name.to_owned(), object.clone());
+                    }
+                    _ => {
+                        merge_targets.remove(target_property_name);
+                    }
+                }
+                explicit_targets.insert(target_property_name.to_owned());
+                self.store_value(
+                    (target_name, target_property_name),
                     &mut map_to_properties,
                     &mut ctor_arguments,
                     value,
-                );
-                explicit_targets.insert(target_property_name);
+                    writable,
+                    property_mapping.target_setter.as_deref(),
+                )?;
             }
 
             // a mapping that a target class declares doesn't rename this
             // property
-            if mappings.iter().any(|m| target_class(m).is_none()) {
-                mapped_properties.insert(property_name.to_owned());
+            if metadata
+                .mappings
+                .iter()
+                .any(|m| m.mapping.for_target_class().is_none())
+            {
+                mapped_properties.insert(property_name.clone());
                 continue;
             }
 
-            if get_property_from_hierarchy(&target_refl, property_name).is_some() {
+            if metadata.target_has_property {
                 if mapped_properties.contains(property_name)
-                    || !self.is_readable(source, property_name, None)?
+                    || !self.is_readable(
+                        source,
+                        property_name,
+                        metadata.readability,
+                        &source_vars,
+                    )?
                 {
                     continue;
                 }
-                if get_property_from_hierarchy(&real_refl, property_name).is_some()
-                    && php::instance_of(source, &refl.name)
+                if metadata.initialized_key.is_some()
+                    && !php::is_initialized(source, property_name)
                     && !php::is_initialized(&real_source, property_name)
                 {
                     continue;
                 }
-                // When metadata is read from the source, an explicitly
-                // inbound #[Map] declared on the target property itself is
-                // never surfaced above, so its transform is honored here.
-                let same_name_mapping = if read_metadata_from_target {
-                    None
-                } else {
-                    self.get_same_name_target_mapping(&mapped_target, property_name)?
-                };
-                let raw = self.get_raw_value(source, property_name)?;
-                let value = self.get_source_value(
+                let writable = write_directly && metadata.target_writable;
+                let raw = self.get_raw_value(
                     source,
-                    &mapped_target,
+                    property_name,
+                    metadata.source_declared,
+                    metadata.readability,
+                )?;
+                let value = self.get_source_value(
+                    (source, &mapped_target),
                     raw,
                     object_map,
-                    same_name_mapping.as_ref(),
-                    Some(property_name),
+                    metadata.same_name_mapping.as_ref(),
+                    &Destination {
+                        declared_target: &declared_target,
+                        property: property_name,
+                        property_class: metadata.target_property_class.as_deref(),
+                        ctor_arguments: &ctor_arguments,
+                        writable,
+                        merge_into: None,
+                    },
                 )?;
-                set(&mut implicit_values, property_name, value);
+                set(
+                    &mut implicit_values,
+                    property_name,
+                    (value, writable, Arc::clone(metadata)),
+                );
                 continue;
             }
 
-            if !mappings.is_empty()
-                || !self.may_hold_nested_source(source, &property, &target_name)?
+            if !metadata.mappings.is_empty()
+                || !self.may_hold_nested_source(
+                    source,
+                    get_property_from_hierarchy(&php::object_info(iterated), property_name)
+                        .as_ref(),
+                    target_name,
+                )?
+                || !self.is_readable(
+                    source,
+                    property_name,
+                    metadata.merge_readability,
+                    &source_vars,
+                )?
             {
                 continue;
             }
 
-            if !self.is_readable(source, property_name, Some(&refl))? {
-                continue;
-            }
-
-            let raw_value = self.get_raw_value(source, property_name)?;
+            let raw_value = self.get_raw_value(
+                source,
+                property_name,
+                metadata.source_declared,
+                metadata.merge_readability,
+            )?;
             if let Value::Object(raw) = &raw_value
                 // a self-referencing relation maps to the same target by
                 // definition, merging it would overwrite the target with
@@ -546,7 +699,7 @@ impl ObjectMapper {
                     !same_object(&mapped, &mapped_target)
                         && php::is_uninitialized_lazy_object(&mapped)
                 })
-                && self.maps_to(raw, &target_name)?
+                && self.maps_to(raw, target_name)?
             {
                 merged_into_target = true;
                 self.mapper()
@@ -562,96 +715,154 @@ impl ObjectMapper {
         // another mapping can provide the constructor argument of a rejected
         // target, so it's removed only now
         for name in &rejected_targets {
-            if !explicit_targets.contains(name) && !is_implicit(name) {
+            if !explicit_targets.contains(*name) && !is_implicit(name) {
                 remove(&mut ctor_arguments, name);
             }
         }
 
-        for (name, value) in &implicit_values {
+        for (name, (value, writable, metadata)) in &implicit_values {
             if !explicit_targets.contains(name) {
-                store_value(
-                    name,
+                self.store_value(
+                    (target_name, name),
                     &mut map_to_properties,
                     &mut ctor_arguments,
                     value.clone(),
-                );
+                    *writable,
+                    metadata.target_setter.as_deref(),
+                )?;
             }
         }
 
-        for name in &promoted_names {
+        for name in promoted_names {
+            let metadata = property_metadata(name)?;
             if !explicit_targets.contains(name)
-                && !rejected_targets.contains(name)
+                && !rejected_targets.contains(&name)
                 && !mapped_properties.contains(name)
                 && !is_implicit(name)
-                && self.is_writable(&target_refl, &mapped_target, name)?
-                && self.is_readable(source, name, None)?
+                && self
+                    .is_writable_by_accessor(&mapped_target, name)?
+                    .unwrap_or(metadata.target_writable)
+                && self.is_readable(source, name, metadata.readability, &source_vars)?
             {
-                let value = self.get_raw_value(source, name)?;
-                store_value(name, &mut map_to_properties, &mut ctor_arguments, value);
+                let value = self.get_raw_value(
+                    source,
+                    name,
+                    metadata.source_declared,
+                    metadata.readability,
+                )?;
+                self.store_value(
+                    (target_name, name),
+                    &mut map_to_properties,
+                    &mut ctor_arguments,
+                    value,
+                    write_directly && metadata.target_writable,
+                    metadata.target_setter.as_deref(),
+                )?;
             }
         }
 
         // like for properties, a property that has mappings isn't copied by
         // name, unless the constructor requires it
-        for parameter in target_parameters {
-            if parameter.kind != ParameterKind::Required
-                && mapped_properties.contains(&parameter.name)
-                && !explicit_targets.contains(&parameter.name)
+        for (name, parameter) in &class_metadata.constructor_parameters {
+            if (parameter.has_default || parameter.variadic)
+                && mapped_properties.contains(name)
+                && !explicit_targets.contains(name)
             {
-                remove(&mut ctor_arguments, &parameter.name);
-            }
-        }
-
-        if merged_into_target
-            && construct_target
-            && !has_transform
-            && let Some(constructor) = &target_constructor
-        {
-            for parameter in &constructor.parameters {
-                let name = parameter.name.as_str();
-                let given_by_source = ctor_arguments.iter().any(|(n, _)| n == name)
-                    && (source_arguments.contains(name) || explicit_targets.contains(name));
-                if !is_promoted(parameter) || given_by_source {
-                    continue;
-                }
-                if let Some(value) = merged_value(&target_refl, constructor, &mapped_target, name) {
-                    set(&mut ctor_arguments, name, value);
-                }
+                remove(&mut ctor_arguments, name);
             }
         }
 
         if construct_target
             && !has_transform
-            && let Some(constructor) = &target_constructor
-            && (!ctor_arguments.is_empty() || constructor.number_of_required_parameters() == 0)
+            && class_metadata.has_constructor
+            && let Some(constructor) = target_refl.constructor()
         {
-            construct(&mapped_target, constructor, ctor_arguments)?;
+            if merged_into_target {
+                for (name, parameter) in &class_metadata.constructor_parameters {
+                    let given_by_source = ctor_arguments.iter().any(|(n, _)| n == name)
+                        && (source_arguments.contains(name.as_str())
+                            || explicit_targets.contains(name));
+                    if !parameter.promoted || given_by_source {
+                        continue;
+                    }
+                    if let Some(value) =
+                        merged_value(&target_refl, constructor, &mapped_target, name)
+                    {
+                        set(&mut ctor_arguments, name, value);
+                    }
+                }
+            }
+            if !ctor_arguments.is_empty() || class_metadata.required_constructor_parameters == 0 {
+                construct(
+                    &mapped_target,
+                    target_name,
+                    constructor,
+                    &class_metadata.constructor_parameters,
+                    ctor_arguments,
+                )?;
+            }
         }
 
-        for (property, value) in map_to_properties {
-            if !self.is_writable(&target_refl, &mapped_target, &property)? {
+        for (property, (value, writable)) in map_to_properties {
+            if !writable {
+                // the metadata of the declared target cannot tell for the
+                // child class a transform returned
+                let accessor_writable = if same_class {
+                    property_metadata(&property)?.target_accessor_writable
+                } else {
+                    None
+                };
+                let accessor_writable = match accessor_writable {
+                    Some(writable) => Some(writable),
+                    None => self.is_writable_by_accessor(&mapped_target, &property)?,
+                };
+                if accessor_writable == Some(true) {
+                    self.set_by_accessor(&mapped_target, &property, value)?;
+                }
                 continue;
             }
-            #[cfg(feature = "property-access")]
-            if let Some(accessor) = &self.property_accessor {
-                accessor
-                    .set_value(
-                        &mut Value::Object(mapped_target.clone()),
-                        PathArg::from(property.as_str()),
-                        value,
-                    )
-                    .map_err(|e| accessor_error(&e))?;
-                continue;
-            }
-            engine::write_property(&mapped_target, &property, value)?;
+            self.write_property(&class_metadata, &mapped_target, &property, value)?;
         }
 
         Ok(mapped_target)
     }
 
-    /// Whether the mapper can write `property` of the target: as the
-    /// property accessor says, or a property that code outside the class
-    /// can write.
+    /// `$mappedTarget->{$property} = $value`.
+    fn write_property(
+        &self,
+        metadata: &ClassMetadata,
+        target: &Object,
+        property: &str,
+        value: Value,
+    ) -> Result<()> {
+        // a public(set) readonly property can be written only once
+        if metadata.read_only_properties.iter().any(|p| p == property)
+            && php::is_initialized(target, property)
+        {
+            return Ok(());
+        }
+        match php::write_property(target, property, value.clone()) {
+            // the accessor converts a DateTime to a DateTimeImmutable and
+            // back, or throws its own exception
+            Err(thrown) if thrown.class == "TypeError" && self.has_property_accessor() => {
+                self.set_by_accessor(target, property, value)
+            }
+            result => Ok(result?),
+        }
+    }
+
+    #[cfg(feature = "property-access")]
+    const fn has_property_accessor(&self) -> bool {
+        self.property_accessor.is_some()
+    }
+
+    #[cfg(not(feature = "property-access"))]
+    #[expect(clippy::unused_self, reason = "the property accessor is a feature")]
+    const fn has_property_accessor(&self) -> bool {
+        false
+    }
+
+    /// `$this->propertyAccessor?->isWritable($target, $property)`.
     #[cfg_attr(
         not(feature = "property-access"),
         expect(
@@ -660,25 +871,78 @@ impl ObjectMapper {
             reason = "the property accessor is a feature"
         )
     )]
-    fn is_writable(
-        &self,
-        target_refl: &ClassInfo,
-        target: &Object,
-        property: &str,
-    ) -> Result<bool> {
+    fn is_writable_by_accessor(&self, target: &Object, property: &str) -> Result<Option<bool>> {
         #[cfg(feature = "property-access")]
         if let Some(accessor) = &self.property_accessor {
             return accessor
                 .is_writable(&Value::Object(target.clone()), PathArg::from(property))
+                .map(Some)
                 .map_err(|e| accessor_error(&e));
         }
-        Ok(property_is_mappable(target_refl, target, property))
+        let _ = (target, property);
+        Ok(None)
+    }
+
+    /// `$this->propertyAccessor->setValue($target, $property, $value)`.
+    #[cfg_attr(
+        not(feature = "property-access"),
+        expect(
+            clippy::unused_self,
+            clippy::unnecessary_wraps,
+            reason = "the property accessor is a feature"
+        )
+    )]
+    fn set_by_accessor(&self, target: &Object, property: &str, value: Value) -> Result<()> {
+        #[cfg(feature = "property-access")]
+        if let Some(accessor) = &self.property_accessor {
+            return accessor
+                .set_value(
+                    &mut Value::Object(target.clone()),
+                    PathArg::from(property),
+                    value,
+                )
+                .map_err(|e| accessor_error(&e));
+        }
+        let _ = (target, property, value);
+        Ok(())
+    }
+
+    /// Stores the value as a constructor argument or as a property to map.
+    ///
+    /// A property that cannot be written with an assignment is written by
+    /// the property accessor, or dropped right away when there is none.
+    /// Without a property accessor, a property that only a setter can write
+    /// is an error.
+    fn store_value(
+        &self,
+        (target_class, property_name): (&str, &str),
+        map_to_properties: &mut Vec<(String, (Value, bool))>,
+        ctor_arguments: &mut Vec<(String, Value)>,
+        value: Value,
+        writable: bool,
+        setter: Option<&str>,
+    ) -> Result<()> {
+        if ctor_arguments.iter().any(|(n, _)| n == property_name) {
+            set(ctor_arguments, property_name, value);
+        } else if writable || self.has_property_accessor() {
+            set(map_to_properties, property_name, (value, writable));
+        } else if let Some(setter) = setter {
+            return Err(requires_property_accessor(
+                (target_class, property_name),
+                setter,
+                cfg!(feature = "property-access"),
+            ));
+        }
+        Ok(())
     }
 
     /// Whether a mapping of `object`'s class leads to the class
     /// `target_name` or one of its parents.
     fn maps_to(&self, object: &Object, target_name: &str) -> Result<bool> {
-        Ok(self.create(object, None)?.iter().any(|m| {
+        let mappings = self
+            .metadata_factory
+            .create(object, None, &PhpArray::new())?;
+        Ok(mappings.iter().any(|m| {
             m.target
                 .as_deref()
                 .is_some_and(|t| php::is_a(target_name, t))
@@ -690,9 +954,12 @@ impl ObjectMapper {
     fn may_hold_nested_source(
         &self,
         source: &Object,
-        property: &PropertyInfo,
+        property: Option<&PropertyInfo>,
         target_name: &str,
     ) -> Result<bool> {
+        let Some(property) = property else {
+            return Ok(true);
+        };
         if property.hooks != Hooks::None || !php::instance_of(source, &property.class) {
             return Ok(true);
         }
@@ -702,64 +969,64 @@ impl ObjectMapper {
         }
     }
 
-    #[cfg_attr(
-        not(feature = "property-access"),
-        expect(clippy::unused_self, reason = "the property accessor is a feature")
-    )]
     fn is_readable(
         &self,
         source: &Object,
         property_name: &str,
-        refl: Option<&ClassInfo>,
+        readability: PropertyReadability,
+        source_vars: &OnceCell<PhpArray>,
     ) -> Result<bool> {
+        Ok(match readability {
+            PropertyReadability::Accessor => self.is_readable_by_accessor(source, property_name)?,
+            PropertyReadability::Always => true,
+            PropertyReadability::Never => false,
+            PropertyReadability::Initialized => {
+                source_vars
+                    .get_or_init(|| php::object_vars(source))
+                    .contains_key(&Key::from(property_name))
+                    || engine::isset_property(source, property_name)?
+            }
+            PropertyReadability::Dynamic => {
+                property_exists(source, property_name)
+                    || engine::isset_property(source, property_name)?
+            }
+        })
+    }
+
+    #[cfg_attr(
+        not(feature = "property-access"),
+        expect(
+            clippy::unused_self,
+            clippy::unnecessary_wraps,
+            reason = "the property accessor is a feature"
+        )
+    )]
+    fn is_readable_by_accessor(&self, source: &Object, property_name: &str) -> Result<bool> {
         #[cfg(feature = "property-access")]
         if let Some(accessor) = &self.property_accessor {
             return accessor
                 .is_readable(&Value::Object(source.clone()), PathArg::from(property_name))
                 .map_err(|e| accessor_error(&e));
         }
-        let source_refl;
-        let refl = if let Some(refl) = refl {
-            refl
-        } else {
-            source_refl = php::object_info(source);
-            &source_refl
-        };
-        if !property_exists(source, property_name) {
-            // only a private property declared by a parent class is
-            // invisible to property_exists(); like any other non-public
-            // property, it can only be read through magic __get()
-            if get_property_from_hierarchy(refl, property_name).is_some() {
-                return Ok(php::method_exists(source, "__get"));
-            }
-            return Ok(engine::isset_property(source, property_name)?);
-        }
-        let Some(property) = refl.get_property(property_name) else {
-            // ReflectionClass doesn't see dynamic properties:
-            // property_exists() matched one, and those are always public
-            return Ok(true);
-        };
-        if !php::is_public(property) || property.is_static() {
-            // a non-public or static property can only be read through
-            // magic __get()
-            return Ok(php::method_exists(source, "__get"));
-        }
-        if property.is_virtual() {
-            return Ok(property.hooks.has_get());
-        }
-        // an uninitialized property is not readable, unless unset()
-        // re-enabled magic methods on it
-        Ok(php::is_initialized(source, property_name)
-            || engine::isset_property(source, property_name)?)
+        let _ = (source, property_name);
+        Ok(false)
     }
 
     #[cfg_attr(
         not(feature = "property-access"),
         expect(clippy::unused_self, reason = "the property accessor is a feature")
     )]
-    fn get_raw_value(&self, source: &Object, property_name: &str) -> Result<Value> {
+    fn get_raw_value(
+        &self,
+        source: &Object,
+        property_name: &str,
+        declared: bool,
+        readability: PropertyReadability,
+    ) -> Result<Value> {
         #[cfg(feature = "property-access")]
-        if let Some(accessor) = &self.property_accessor {
+        if readability == PropertyReadability::Accessor
+            && let Some(accessor) = &self.property_accessor
+        {
             return accessor
                 .get_value(&Value::Object(source.clone()), PathArg::from(property_name))
                 .map_err(|e| {
@@ -773,9 +1040,10 @@ impl ObjectMapper {
                     }
                 });
         }
-        if !property_exists(source, property_name)
+        let _ = readability;
+        if !declared
+            && !property_exists(source, property_name)
             && !engine::isset_property(source, property_name)?
-            && get_property_from_hierarchy(&php::object_info(source), property_name).is_none()
         {
             return Err(Error::new(
                 Class::NoSuchProperty,
@@ -788,33 +1056,13 @@ impl ObjectMapper {
         Ok(engine::read_property(source, property_name)?)
     }
 
-    /// The unconditional `#[Map]` declared on the target's own property
-    /// when it explicitly describes an inbound same-name copy, so its
-    /// transform still applies when the metadata is read from the source.
-    fn get_same_name_target_mapping(
-        &self,
-        target: &Object,
-        property_name: &str,
-    ) -> Result<Option<Mapping>> {
-        Ok(self
-            .create(target, Some(property_name))?
-            .into_iter()
-            .find(|m| {
-                matches!(m.if_, Value::Null)
-                    && target_class(m).is_none()
-                    && m.source.as_deref() == Some(property_name)
-                    && m.target.as_deref().unwrap_or(property_name) == property_name
-            }))
-    }
-
     fn get_source_value(
         &self,
-        source: &Object,
-        target: &Object,
+        (source, target): (&Object, &Object),
         value: Value,
         object_map: &ObjectMap,
         mapping: Option<&Mapping>,
-        target_property_name: Option<&str>,
+        destination: &Destination<'_>,
     ) -> Result<Value> {
         let mut value = value;
         if let Some(mapping) = mapping.filter(|m| m.has_transform()) {
@@ -823,12 +1071,11 @@ impl ObjectMapper {
         let Value::Object(object) = &value else {
             return Ok(value);
         };
-        let inner_metadata = self.create(object, None)?;
-        if inner_metadata.is_empty() {
-            return Ok(value);
-        }
-        let inner_metadata =
-            filter_metadata_by_property_type(inner_metadata, target, target_property_name);
+        let context = self.get_destination_context(target, destination)?;
+        let inner_metadata = filter_metadata_by_property_type(
+            self.metadata_factory.create(object, None, &context)?,
+            destination.property_class,
+        );
         if inner_metadata.is_empty() {
             return Ok(value);
         }
@@ -858,6 +1105,21 @@ impl ObjectMapper {
             return Ok(value);
         }
         let mapper = self.mapper();
+        // readonly properties cannot be written after the constructor ran,
+        // so an object with readonly properties is replaced instead
+        if let Some(merge_into) = destination.merge_into
+            && php::instance_of(merge_into, &map_target)
+            && !get_all_properties(&php::object_info(merge_into))
+                .iter()
+                .any(PropertyInfo::is_readonly)
+        {
+            // mapping the previous source first lets a reference to the
+            // previous source resolve to the merged object
+            initialize_lazy_object(merge_into)?;
+            return mapper
+                .map(object, Target::Object(merge_into.clone()))
+                .map(Value::Object);
+        }
         let map_target_refl = php::class_info(&map_target)
             .ok_or_else(|| Error::mapping(format!("Class \"{map_target}\" does not exist")))?;
         if !php::can_be_lazy(&map_target_refl) {
@@ -865,12 +1127,31 @@ impl ObjectMapper {
                 .map(object, Target::Class(map_target))
                 .map(Value::Object);
         }
+        let ghost = self.new_ghost(&mapper, object, &map_target, object_map)?;
+        // the ghost doesn't replace the target of an object that is already
+        // mapped to another class
+        if object_map.get(object).is_none() {
+            object_map.insert(object, &ghost);
+        }
+        Ok(Value::Object(ghost))
+    }
+
+    /// A lazy object of the class `map_target` that maps `object` on first
+    /// access.
+    fn new_ghost(
+        &self,
+        mapper: &Arc<dyn ObjectMapperInterface>,
+        object: &Object,
+        map_target: &str,
+        object_map: &ObjectMap,
+    ) -> Result<Object> {
         let this = self.this();
+        let mapper = Arc::clone(mapper);
         let is_this = std::ptr::addr_eq(Arc::as_ptr(&mapper), Arc::as_ptr(&this));
         let nested = object.clone();
         let initializer_map = object_map.clone();
-        let ghost = php::new_lazy_ghost(
-            &map_target,
+        Ok(php::new_lazy_ghost(
+            map_target,
             Box::new(move |ghost: &Object| {
                 let previous = this
                     .object_map
@@ -908,13 +1189,33 @@ impl ObjectMapper {
                     .unwrap_or_else(PoisonError::into_inner) = previous;
                 result.map(drop).map_err(Error::into_thrown)
             }),
-        )?;
-        // the ghost doesn't replace the target of an object that is already
-        // mapped to another class
-        if object_map.get(object).is_none() {
-            object_map.insert(object, &ghost);
+        )?)
+    }
+
+    /// Tells the metadata factory which property the nested value is
+    /// written into, so that a factory can resolve a mapping from the type
+    /// of that property.
+    ///
+    /// The context is left empty when the mapper cannot write the property:
+    /// a value that is thrown away must not report a mapping error.
+    fn get_destination_context(
+        &self,
+        mapped_target: &Object,
+        destination: &Destination<'_>,
+    ) -> Result<PhpArray> {
+        let property = destination.property;
+        let mut context = PhpArray::new();
+        if destination.writable
+            || destination
+                .ctor_arguments
+                .iter()
+                .any(|(n, _)| n == property)
+            || self.is_writable_by_accessor(mapped_target, property)? == Some(true)
+        {
+            context.insert("target", destination.declared_target.class().into());
+            context.insert("target_property", property.into());
         }
-        Ok(Value::Object(ghost))
+        Ok(context)
     }
 
     fn get_map_target(
@@ -981,7 +1282,20 @@ impl ObjectMapper {
             {
                 f = engine::call(object, "withObjectMapper", &[mapper_value(self.mapper())])?;
             }
-            value = call(&f, value, source, target)?;
+            value = if matches!(&f, Value::Object(o) if php::instance_of(o, mapping_aware_transform_callable_interface::INTERFACE))
+            {
+                php::call(
+                    &f,
+                    &[
+                        value,
+                        Value::Object(source.clone()),
+                        target.map_or(Value::Null, |t| Value::Object(t.clone())),
+                        map.to_value(),
+                    ],
+                )?
+            } else {
+                call(&f, value, source, target)?
+            };
         }
         Ok(value)
     }
@@ -1052,31 +1366,6 @@ impl ObjectMapper {
             ),
         ))
     }
-
-    fn get_source_reflection_class(
-        &self,
-        source: &Object,
-        target: &str,
-    ) -> Result<Option<ClassInfo>> {
-        let target = Target::Class(target.to_owned());
-        let metadata = filter_metadata_by_target_class(self.create(source, None)?, &target);
-        let refl = php::object_info(source);
-        if php::instance_of(source, LAZY_OBJECT_INTERFACE) {
-            engine::call(source, "initializeLazyObject", &[])?;
-        } else if php::is_uninitialized_lazy_object(source) {
-            php::initialize_lazy_object(source)?;
-        }
-        if !metadata.is_empty() {
-            return Ok(Some(refl));
-        }
-        for property in get_all_properties(&refl) {
-            let mappings = self.create(source, Some(&property.name))?;
-            if !filter_metadata_by_target_class(mappings, &target).is_empty() {
-                return Ok(Some(refl));
-            }
-        }
-        Ok(None)
-    }
 }
 
 impl ObjectMapperInterface for ObjectMapper {
@@ -1096,13 +1385,45 @@ impl ObjectMapperInterface for ObjectMapper {
     }
 }
 
+/// `initializeLazyObject($source)`.
+fn initialize_lazy_object(object: &Object) -> Result<()> {
+    if php::instance_of(object, LAZY_OBJECT_INTERFACE) {
+        engine::call(object, "initializeLazyObject", &[])?;
+    } else if php::is_uninitialized_lazy_object(object) {
+        php::initialize_lazy_object(object)?;
+    }
+    Ok(())
+}
+
 #[cfg(feature = "property-access")]
-fn accessor_error(error: &symfony_property_access::Error) -> Error {
+pub(crate) fn accessor_error(error: &symfony_property_access::Error) -> Error {
     Error::from(error.to_thrown())
 }
 
+/// The error for a property that only `$setter` can write, when the mapper
+/// has no property accessor; `available`: whether the component of the
+/// accessor is there (`class_exists(PropertyAccessor::class)`, here a build
+/// feature).
+fn requires_property_accessor(
+    (target_class, property_name): (&str, &str),
+    setter: &str,
+    available: bool,
+) -> Error {
+    let advice = if available {
+        "Pass a property accessor to the object mapper, or enable \"property_access\" in your configuration."
+    } else {
+        "Try running \"composer require symfony/property-access\"."
+    };
+    Error::new(
+        Class::Logic,
+        format!(
+            "The \"{target_class}::${property_name}\" property can only be written with \"{setter}()\", which requires a property accessor. {advice}"
+        ),
+    )
+}
+
 /// `$array[$name] = $value` on an ordered map.
-fn set(entries: &mut Vec<(String, Value)>, name: &str, value: Value) {
+fn set<T>(entries: &mut Vec<(String, T)>, name: &str, value: T) {
     match entries.iter_mut().find(|(n, _)| n == name) {
         Some(entry) => entry.1 = value,
         None => entries.push((name.to_owned(), value)),
@@ -1112,20 +1433,6 @@ fn set(entries: &mut Vec<(String, Value)>, name: &str, value: Value) {
 /// `unset($array[$name])` on an ordered map.
 fn remove(entries: &mut Vec<(String, Value)>, name: &str) {
     entries.retain(|(n, _)| n != name);
-}
-
-/// Stores the value as a constructor argument or as a property to map.
-fn store_value(
-    property_name: &str,
-    map_to_properties: &mut Vec<(String, Value)>,
-    ctor_arguments: &mut Vec<(String, Value)>,
-    value: Value,
-) {
-    if ctor_arguments.iter().any(|(n, _)| n == property_name) {
-        set(ctor_arguments, property_name, value);
-        return;
-    }
-    set(map_to_properties, property_name, value);
 }
 
 /// `$fn($value, $source, $target)`, or `call_user_func($fn, $value)` for
@@ -1165,32 +1472,6 @@ fn property_exists(object: &Object, name: &str) -> bool {
     }
 }
 
-fn property_is_mappable(target_refl: &ClassInfo, target: &Object, property: &str) -> bool {
-    let Some(property) = target_refl.get_property(property) else {
-        return false;
-    };
-    if !php::is_public(property) || property.is_static() {
-        return false;
-    }
-    // readonly properties are also protected(set), unless declared
-    // public(set)
-    if property.is_private_set() || property.is_protected_set() {
-        return false;
-    }
-    if property.is_virtual() {
-        return property.hooks.has_set();
-    }
-    !property.is_readonly() || !php::is_initialized(target, &property.name)
-}
-
-/// `$parameter->getDefaultValue()`, when it is available.
-fn default_value(parameter: &ParameterInfo) -> Option<Value> {
-    parameter
-        .default
-        .clone()
-        .filter(|_| parameter.kind == ParameterKind::Optional)
-}
-
 /// The value that a nested source gave to the promoted property `name` of
 /// the target before its constructor runs.
 fn merged_value(
@@ -1212,38 +1493,39 @@ fn merged_value(
     php::raw_value(target, name).filter(|v| !v.is_null() || property.ty.is_some())
 }
 
-/// `$target->__construct(...$arguments)`.
+/// `$target->__construct(...$arguments)`, a variadic argument expanded
+/// (`expandVariadicArgument()`).
 fn construct(
     target: &Object,
+    class: &str,
     constructor: &MethodInfo,
+    metadata: &[(String, ConstructorParameterMetadata)],
     mut arguments: Vec<(String, Value)>,
 ) -> Result<()> {
-    if let Some((variadic, others)) = constructor.parameters.split_last()
-        && variadic.kind == ParameterKind::Variadic
-        && let Some(index) = arguments.iter().position(|(n, _)| *n == variadic.name)
+    if let Some(((variadic, last), others)) = metadata.split_last()
+        && last.variadic
+        && let Some(index) = arguments.iter().position(|(n, _)| n == variadic)
     {
         let (_, values) = arguments.remove(index);
-        let class = php_value::reflection::display_class_name(&constructor.class);
+        let class = php_value::reflection::display_class_name(class);
         let Value::Array(values) = values else {
             return Err(Error::mapping(format!(
-                "The variadic parameter \"${}\" of \"{class}::__construct()\" expects an array, \"{}\" given.",
-                variadic.name,
+                "The variadic parameter \"${variadic}\" of \"{class}::__construct()\" expects an array, \"{}\" given.",
                 values.debug_type()
             )));
         };
         if !values.is_empty() {
             let mut positional = Vec::with_capacity(others.len() + values.len());
-            for parameter in others {
-                let given = arguments
-                    .iter()
-                    .find(|(n, _)| *n == parameter.name)
-                    .map(|(_, v)| v.clone());
-                positional.push(given.or_else(|| default_value(parameter)).ok_or_else(|| {
-                    Error::mapping(format!(
-                        "Cannot pass variadic arguments to \"{class}::__construct()\" because the required parameter \"${}\" is missing.",
-                        parameter.name
-                    ))
-                })?);
+            for (name, parameter) in others {
+                if let Some((_, value)) = arguments.iter().find(|(n, _)| n == name) {
+                    positional.push(value.clone());
+                } else if parameter.has_default {
+                    positional.push(parameter.default.clone());
+                } else {
+                    return Err(Error::mapping(format!(
+                        "Cannot pass variadic arguments to \"{class}::__construct()\" because the required parameter \"${name}\" is missing."
+                    )));
+                }
             }
             let mut named = Vec::new();
             for (key, value) in values.iter() {
@@ -1290,40 +1572,6 @@ fn construct(
     Ok(())
 }
 
-/// `$m->targetClass`, when it is not empty.
-fn target_class(mapping: &Mapping) -> Option<&str> {
-    mapping.target_class.as_deref().filter(|c| !c.is_empty())
-}
-
-/// Removes the mappings that the metadata factory created for another
-/// target class.
-fn filter_metadata_by_target_class(metadata: Vec<Mapping>, target: &Target) -> Vec<Mapping> {
-    let applies = |class: &str| match target {
-        Target::None => true,
-        Target::Class(target) => php::is_a(target, class),
-        Target::Object(target) => php::instance_of(target, class),
-    };
-    metadata
-        .into_iter()
-        .filter(|m| target_class(m).is_none_or(applies))
-        .collect()
-}
-
-/// Narrows the class-level mappings of a target to the ones describing a
-/// mapping from the given source: a mapping declaring a source class
-/// applies when the source is an instance of it, one declaring only a
-/// target describes the mapping from the target class to that target, and
-/// one declaring neither applies to any source.
-fn filter_metadata_by_source(metadata: Vec<Mapping>, source: &Object) -> Vec<Mapping> {
-    metadata
-        .into_iter()
-        .filter(|m| match &m.source {
-            Some(class) => php::instance_of(source, class),
-            None => m.target.is_none(),
-        })
-        .collect()
-}
-
 /// Narrows the class-level mappings of a source to the ones related to
 /// the target the caller asked for; a mapping declaring a subclass of
 /// that target is kept, as its transform can still produce an instance
@@ -1344,54 +1592,21 @@ fn filter_metadata_by_target(metadata: &[Mapping], target: &Target) -> Vec<Mappi
         .collect()
 }
 
-/// The class of a `ReflectionNamedType` that is not built in: `Foo` or
-/// `?Foo`.
-fn named_class(ty: &Type) -> Option<&str> {
-    match ty {
-        Type::Named(name) if !ty.is_builtin() => Some(name),
-        Type::Union(members) if members.len() == 2 => {
-            let mut class = None;
-            let mut null = false;
-            for member in members {
-                match member {
-                    Type::Named(n) if n == "null" => null = true,
-                    Type::Named(n) if !member.is_builtin() => class = Some(n.as_str()),
-                    _ => return None,
-                }
-            }
-            class.filter(|_| null)
-        }
-        _ => None,
-    }
-}
-
 /// Narrows the mappings of a nested object to the one matching the
 /// declared type of the property it is mapped into.
+///
+/// A nested class declaring several `#[Map]` targets yields one mapping
+/// per target. When the destination property is typed, only one of them
+/// can be assigned to it, so the mapping is not ambiguous. When none of
+/// them can be assigned to it, no mapping applies and the value is written
+/// as it is. Mappings carrying a transform are kept: what lands in the
+/// property is the transform's return value, not the declared target.
 fn filter_metadata_by_property_type(
     metadata: Vec<Mapping>,
-    target: &Object,
-    target_property_name: Option<&str>,
+    property_class: Option<&str>,
 ) -> Vec<Mapping> {
-    let Some(target_property_name) = target_property_name else {
+    let Some(property_class) = property_class else {
         return metadata;
-    };
-    if metadata.is_empty() {
-        return metadata;
-    }
-    let Some(property) =
-        get_property_from_hierarchy(&php::object_info(target), target_property_name)
-    else {
-        return metadata;
-    };
-    let Some(named) = property.ty.as_ref().and_then(named_class) else {
-        return metadata;
-    };
-    let property_class = match named {
-        "self" => property.class.clone(),
-        "parent" => php::class_info(&property.class)
-            .and_then(|info| info.parent().map(str::to_owned))
-            .unwrap_or_else(|| named.to_owned()),
-        _ => named.to_owned(),
     };
     let filtered: Vec<Mapping> = metadata
         .iter()
@@ -1399,7 +1614,7 @@ fn filter_metadata_by_property_type(
             m.has_transform()
                 || m.target
                     .as_deref()
-                    .is_some_and(|t| php::class_exists(t) && php::is_a(t, &property_class))
+                    .is_some_and(|t| php::class_exists(t) && php::is_a(t, property_class))
         })
         .cloned()
         .collect();
@@ -1407,5 +1622,24 @@ fn filter_metadata_by_property_type(
         metadata
     } else {
         filtered
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::requires_property_accessor;
+
+    #[test]
+    #[expect(non_snake_case, reason = "the name of upstream's test")]
+    fn testPropertyWrittenBySetterSuggestsInstallingThePropertyAccessComponent() {
+        let class = "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\WriteBySetter\\Activity";
+        let error = requires_property_accessor((class, "name"), "setName", false);
+        assert!(error.is_a("Symfony\\Component\\ObjectMapper\\Exception\\LogicException"));
+        assert_eq!(
+            format!(
+                "The \"{class}::$name\" property can only be written with \"setName()\", which requires a property accessor. Try running \"composer require symfony/property-access\"."
+            ),
+            error.message()
+        );
     }
 }

@@ -5,6 +5,8 @@
 //!
 //! Upstream: symfony/security-core Role/RoleHierarchy.php Role/RoleHierarchyInterface.php
 
+use php_pcre::{Pcre, preg_quote};
+
 /// `interface RoleHierarchyInterface`.
 pub trait RoleHierarchyInterface: Send + Sync {
     /// `getReachableRoleNames($roles)`.
@@ -25,10 +27,44 @@ fn add(set: &mut Vec<String>, value: &str) {
 }
 
 /// `class RoleHierarchy`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+///
+/// A role of the hierarchy that holds a wildcard is a placeholder: it stands
+/// for the roles that match it. A wildcard is a `*` after a `_` and before a
+/// `_` or the end of the role.
+#[derive(Debug, Clone)]
 pub struct RoleHierarchy {
     hierarchy: Vec<(String, Vec<String>)>,
     map: Vec<(String, Vec<String>)>,
+    /// `$rolePlaceholdersPatterns`: the regex that matches the roles each
+    /// placeholder of the hierarchy stands for.
+    role_placeholders_patterns: Vec<(String, Pcre)>,
+}
+
+/// `getPlaceholderPattern($role)`: the regex that matches the roles the
+/// placeholder stands for, or `None` when the role has no valid wildcard.
+fn placeholder_pattern(role: &str) -> Option<Pcre> {
+    let mut pattern = b"/^".to_vec();
+    let mut found = false;
+    let mut literal_start = 0;
+    for (index, _) in role.match_indices('*') {
+        let after = role.as_bytes().get(index + 1);
+        if index == 0 || role.as_bytes()[index - 1] != b'_' || !matches!(after, None | Some(b'_')) {
+            continue;
+        }
+        pattern.extend(preg_quote(
+            &role.as_bytes()[literal_start..index],
+            Some(b'/'),
+        ));
+        pattern.extend(b".*");
+        literal_start = index + 1;
+        found = true;
+    }
+    if !found {
+        return None;
+    }
+    pattern.extend(preg_quote(&role.as_bytes()[literal_start..], Some(b'/')));
+    pattern.extend(b"$/");
+    Pcre::new(&pattern).ok()
 }
 
 impl RoleHierarchy {
@@ -38,6 +74,7 @@ impl RoleHierarchy {
         let mut role_hierarchy = Self {
             hierarchy,
             map: Vec::new(),
+            role_placeholders_patterns: Vec::new(),
         };
         role_hierarchy.build_role_map();
         role_hierarchy
@@ -64,13 +101,61 @@ impl RoleHierarchy {
             add(&mut parent_roles, role);
 
             for (parent, children) in &self.map {
-                if children.contains(role) {
+                // a placeholder is a pattern, not a role anyone can hold
+                if children.contains(role) && !self.is_placeholder(parent) {
                     add(&mut parent_roles, parent);
                 }
             }
         }
 
         parent_roles
+    }
+
+    /// `isset($this->rolePlaceholdersPatterns[$role])`.
+    fn is_placeholder(&self, role: &str) -> bool {
+        self.role_placeholders_patterns
+            .iter()
+            .any(|(placeholder, _)| placeholder == role)
+    }
+
+    /// `getMatchingPlaceholders($roles)`: the placeholders of the hierarchy
+    /// that at least one of the roles matches.
+    pub fn get_matching_placeholders(&self, roles: &[String]) -> Vec<String> {
+        self.role_placeholders_patterns
+            .iter()
+            .filter(|(_, pattern)| {
+                roles
+                    .iter()
+                    .any(|role| pattern.is_match(role.as_bytes()).unwrap_or(false))
+            })
+            .map(|(placeholder, _)| placeholder.clone())
+            .collect()
+    }
+
+    /// `addRolesMatchingPlaceholders($reachableRoles)`: adds the roles the
+    /// matched placeholders stand for, and the ones those roles reach in
+    /// turn. The placeholders themselves are never added.
+    fn add_roles_matching_placeholders(&self, reachable_roles: &mut Vec<String>) {
+        let mut visited: Vec<String> = Vec::new();
+
+        loop {
+            let placeholders: Vec<String> = self
+                .get_matching_placeholders(reachable_roles)
+                .into_iter()
+                .filter(|placeholder| !visited.contains(placeholder))
+                .collect();
+            if placeholders.is_empty() {
+                return;
+            }
+            for placeholder in placeholders {
+                if let Some((_, map)) = self.map.iter().find(|(main, _)| *main == placeholder) {
+                    for role in map {
+                        add(reachable_roles, role);
+                    }
+                }
+                visited.push(placeholder);
+            }
+        }
     }
 
     /// `buildRoleMap()`.
@@ -105,6 +190,11 @@ impl RoleHierarchy {
             built.push((main.clone(), map));
         }
         self.map = built;
+        self.role_placeholders_patterns = self
+            .hierarchy
+            .iter()
+            .filter_map(|(main, _)| Some((main.clone(), placeholder_pattern(main)?)))
+            .collect();
     }
 }
 
@@ -126,6 +216,10 @@ impl RoleHierarchyInterface for RoleHierarchy {
             for r in map {
                 add(&mut reachable_roles, r);
             }
+        }
+
+        if !self.role_placeholders_patterns.is_empty() {
+            self.add_roles_matching_placeholders(&mut reachable_roles);
         }
 
         reachable_roles

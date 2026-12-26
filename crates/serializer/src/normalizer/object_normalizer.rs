@@ -19,6 +19,7 @@ use php_value::{Object, PhpArray, Value};
 use symfony_property_access::{
     PathArg, PropertyAccess, PropertyAccessor, PropertyAccessorInterface,
 };
+#[cfg(feature = "dependency-injection")]
 use symfony_property_info::dependency_injection::extractor_objects::SharedPropertyInfo;
 use symfony_property_info::extractor::reflection_extractor::ReflectionExtractor;
 use symfony_property_info::{
@@ -69,6 +70,7 @@ impl ObjectInfoExtractor for PropertyInfoExtractor {
     }
 }
 
+#[cfg(feature = "dependency-injection")]
 impl ObjectInfoExtractor for SharedPropertyInfo {
     fn as_property_name_extractor(&self) -> Option<&dyn PropertyNameExtractor> {
         Some(self)

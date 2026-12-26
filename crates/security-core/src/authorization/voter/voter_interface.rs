@@ -30,12 +30,31 @@ pub struct Vote {
     pub reasons: Vec<String>,
     /// `$extraData`.
     pub extra_data: PhpArray,
+    /// `$nestedVotes`: the votes cast on the checks that the voted
+    /// expression or closure made.
+    pub nested_votes: Vec<Self>,
+    re_authentication_attribute: Option<String>,
 }
 
 impl Vote {
     /// `addReason($reason)`.
     pub fn add_reason(&mut self, reason: impl Into<String>) {
         self.reasons.push(reason.into());
+    }
+
+    /// `$reAuthenticationAttribute`: the denied attribute a fresh
+    /// authentication could grant, see
+    /// [`Vote::request_re_authentication`].
+    pub fn re_authentication_attribute(&self) -> Option<&str> {
+        self.re_authentication_attribute.as_deref()
+    }
+
+    /// `requestReAuthentication($attribute)`: tells the firewall that a
+    /// fresh authentication could grant the attribute this vote denies, or
+    /// one that an expression or a closure it evaluated was denied. The
+    /// firewall then starts a re-authentication instead of a 403 answer.
+    pub fn request_re_authentication(&mut self, attribute: impl Into<String>) {
+        self.re_authentication_attribute = Some(attribute.into());
     }
 }
 

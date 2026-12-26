@@ -1,6 +1,7 @@
-# symfony/object-mapper at c45400c2574230f3faa5fa14ac5f7cce1a85fc17: upstream file	classes	code lines	status	rust files
+# symfony/object-mapper at 6c6a49c3fcf000f0ea52b98306037482e8c98d84: upstream file	classes	code lines	status	rust files
 Attribute/Map.php	Map	12	ported	crates/object-mapper/src/attribute/map.rs
-ClassHierarchyTrait.php	ClassHierarchyTrait	29	ported	crates/object-mapper/src/object_mapper.rs
+CacheWarmer/ObjectMapperCacheWarmer.php	ObjectMapperCacheWarmer	83	pending	
+ClassHierarchyTrait.php	ClassHierarchyTrait	42	ported	crates/object-mapper/src/class_hierarchy.rs
 Condition/ClassRule.php	ClassRule	31	ported	crates/object-mapper/src/condition/class_rule.rs
 Condition/ClassRuleConditionCallableInterface.php	ClassRuleConditionCallableInterface	5	ported	crates/object-mapper/src/condition/class_rule_condition_callable_interface.rs
 Condition/ClassRuleList.php	ClassRuleList	15	ported	crates/object-mapper/src/condition/class_rule_list.rs
@@ -8,20 +9,41 @@ Condition/IsNotNull.php	IsNotNull	9	ported	crates/object-mapper/src/condition/is
 Condition/SourceClass.php	SourceClass	18	ported	crates/object-mapper/src/condition/source_class.rs
 Condition/TargetClass.php	TargetClass	18	ported	crates/object-mapper/src/condition/target_class.rs
 ConditionCallableInterface.php	ConditionCallableInterface	5	ported	crates/object-mapper/src/condition_callable_interface.rs
-DependencyInjection/ReverseMappingPass.php	ReverseMappingPass	25	ported	crates/object-mapper/src/dependency_injection/reverse_mapping_pass.rs
+DependencyInjection/ReverseMappingPass.php	ReverseMappingPass	28	ported	crates/object-mapper/src/dependency_injection/reverse_mapping_pass.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/object-mapper/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/object-mapper/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/object-mapper/src/exception.rs
 Exception/MappingException.php	MappingException	4	ported	crates/object-mapper/src/exception.rs
 Exception/MappingTransformException.php	MappingTransformException	4	ported	crates/object-mapper/src/exception.rs
 Exception/NoSuchCallableException.php	NoSuchCallableException	4	ported	crates/object-mapper/src/exception.rs
 Exception/NoSuchPropertyException.php	NoSuchPropertyException	4	ported	crates/object-mapper/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/object-mapper/src/exception.rs
+MappingAwareTransformCallableInterface.php	MappingAwareTransformCallableInterface	6	ported	crates/object-mapper/src/mapping_aware_transform_callable_interface.rs
+Metadata/CacheClassMetadataFactory.php	CacheClassMetadataFactory	26	ported	crates/object-mapper/src/metadata/cache_class_metadata_factory.rs
+Metadata/CacheKeyTrait.php	CacheKeyTrait	8	ported	crates/object-mapper/src/metadata/cache_key.rs
+Metadata/CachePropertyMetadataFactory.php	CachePropertyMetadataFactory	31	ported	crates/object-mapper/src/metadata/cache_property_metadata_factory.rs
+Metadata/CachePropertyNameCollectionFactory.php	CachePropertyNameCollectionFactory	26	ported	crates/object-mapper/src/metadata/cache_property_name_collection_factory.rs
+Metadata/ClassMetadataFactoryInterface.php	ClassMetadataFactoryInterface	5	ported	crates/object-mapper/src/metadata/class_metadata_factory_interface.rs
+Metadata/EnumMappingMetadataFactory.php	EnumMappingMetadataFactory	98	ported	crates/object-mapper/src/metadata/enum_mapping_metadata_factory.rs
 Metadata/Mapping.php	Mapping	14	ported	crates/object-mapper/src/metadata/mapping.rs
 Metadata/ObjectMapperMetadataFactoryInterface.php	ObjectMapperMetadataFactoryInterface	5	ported	crates/object-mapper/src/metadata/object_mapper_metadata_factory_interface.rs
+Metadata/PropertyMetadataFactoryInterface.php	PropertyMetadataFactoryInterface	5	ported	crates/object-mapper/src/metadata/property_metadata_factory_interface.rs
+Metadata/PropertyNameCollectionFactoryInterface.php	PropertyNameCollectionFactoryInterface	5	ported	crates/object-mapper/src/metadata/property_name_collection_factory_interface.rs
+Metadata/PropertyReadability.php	PropertyReadability	12	ported	crates/object-mapper/src/metadata/property_readability.rs
+Metadata/PropertyTypeMappingMetadataFactory.php	PropertyTypeMappingMetadataFactory	46	ported	crates/object-mapper/src/metadata/property_type_mapping_metadata_factory.rs
+Metadata/ReflectionClassMetadataFactory.php	ReflectionClassMetadataFactory	62	ported	crates/object-mapper/src/metadata/reflection_class_metadata_factory.rs
 Metadata/ReflectionObjectMapperMetadataFactory.php	ReflectionObjectMapperMetadataFactory	37	ported	crates/object-mapper/src/metadata/reflection_object_mapper_metadata_factory.rs
+Metadata/ReflectionPropertyMetadataFactory.php	ReflectionPropertyMetadataFactory	205	ported	crates/object-mapper/src/metadata/reflection_property_metadata_factory.rs
+Metadata/ReflectionPropertyNameCollectionFactory.php	ReflectionPropertyNameCollectionFactory	14	ported	crates/object-mapper/src/metadata/reflection_property_name_collection_factory.rs
 Metadata/ReverseClassObjectMapperMetadataFactory.php	ReverseClassObjectMapperMetadataFactory	72	ported	crates/object-mapper/src/metadata/reverse_class_object_mapper_metadata_factory.rs
-ObjectMapper.php	ObjectMapper	578	ported	crates/object-mapper/src/object_mapper.rs
+Metadata/SharedClassMetadataFactory.php	SharedClassMetadataFactory	14	ported	crates/object-mapper/src/metadata/shared_class_metadata_factory.rs
+Metadata/SharedPropertyMetadataFactory.php	SharedPropertyMetadataFactory	14	ported	crates/object-mapper/src/metadata/shared_property_metadata_factory.rs
+Metadata/SharedPropertyNameCollectionFactory.php	SharedPropertyNameCollectionFactory	14	ported	crates/object-mapper/src/metadata/shared_property_name_collection_factory.rs
+ObjectMapper.php	ObjectMapper	542	ported	crates/object-mapper/src/object_mapper.rs
 ObjectMapperAwareInterface.php	ObjectMapperAwareInterface	5	ported	crates/object-mapper/src/object_mapper_aware_interface.rs
+ObjectMapperBundle.php	ObjectMapperBundle	57	pending	
 ObjectMapperInterface.php	ObjectMapperInterface	8	ported	crates/object-mapper/src/object_mapper_interface.rs
+Resources/config/object_mapper.php	-	110	pending	
 Transform/MapCollection.php	MapCollection	32	ported	crates/object-mapper/src/transform/map_collection.rs
+Transform/MapEnum.php	MapEnum	24	ported	crates/object-mapper/src/transform/map_enum.rs
 TransformCallableInterface.php	TransformCallableInterface	5	ported	crates/object-mapper/src/transform_callable_interface.rs

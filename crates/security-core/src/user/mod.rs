@@ -12,6 +12,8 @@ pub mod in_memory_user_provider;
 pub mod missing_user_provider;
 pub mod oauth2_user;
 pub mod oidc_user;
+#[cfg(feature = "string")]
+pub mod oidc_user_provider;
 pub mod password_upgrader_interface;
 #[cfg(feature = "password-hasher")]
 pub mod password_user;
@@ -23,4 +25,6 @@ pub use chain_user_provider::ChainUserProvider;
 pub use in_memory_user::InMemoryUser;
 pub use oauth2_user::OAuth2User;
 pub use oidc_user::OidcUser;
+#[cfg(feature = "string")]
+pub use oidc_user_provider::OidcUserProvider;
 pub use user_interface::{UserInterface, UserRef};

@@ -98,6 +98,23 @@ impl OidcUser {
         })
     }
 
+    /// `OidcUser::fromClaims($claims)`: a user from the claims that an OIDC
+    /// provider returned.
+    ///
+    /// The camel-cased claim names are the constructor's arguments, and the
+    /// ones that match no argument become additional claims. Every claim is
+    /// mapped this way, so a "roles" claim does grant the roles it holds:
+    /// only pass claims you decided to trust. A claim whose value does not
+    /// match the type of its argument is ignored.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`OidcUser::new`].
+    #[cfg(feature = "string")]
+    pub fn from_claims(claims: &PhpArray) -> Result<Self, Error> {
+        Self::new(&claims::from_oidc(claims))
+    }
+
     /// The user, shared.
     pub fn into_ref(self) -> UserRef {
         std::sync::Arc::new(self)

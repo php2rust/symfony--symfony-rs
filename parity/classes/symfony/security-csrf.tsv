@@ -1,7 +1,8 @@
-# symfony/security-csrf at c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f: upstream file	classes	code lines	status	rust files
+# symfony/security-csrf at 1accd7935b9e0113141e21903ebb8e8748825e1d: upstream file	classes	code lines	status	rust files
 CsrfToken.php	CsrfToken	23	ported	crates/security-csrf/src/csrf_token.rs
 CsrfTokenManager.php	CsrfTokenManager	95	ported	crates/security-csrf/src/csrf_token_manager.rs
 CsrfTokenManagerInterface.php	CsrfTokenManagerInterface	8	ported	crates/security-csrf/src/csrf_token_manager_interface.rs
+DelegatingCsrfTokenManager.php	DelegatingCsrfTokenManager	30	ported	crates/security-csrf/src/delegating_csrf_token_manager.rs
 Exception/TokenNotFoundException.php	TokenNotFoundException	5	ported	crates/security-csrf/src/exception.rs
 SameOriginCsrfListener.php	SameOriginCsrfListener	51	ported	crates/security-csrf/src/same_origin_csrf_listener.rs
 SameOriginCsrfTokenManager.php	SameOriginCsrfTokenManager	191	ported	crates/security-csrf/src/same_origin_csrf_token_manager.rs

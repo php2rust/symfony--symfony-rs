@@ -16,6 +16,24 @@ fn testCannotCreateUserWithoutSubProperty() {
     );
 }
 
+/// RFC 7662 §2.2 makes "aud" "a service-specific string identifier or list
+/// of string identifiers", so the introspection response of a token minted
+/// for several resource servers has to build a user just as well.
+#[test]
+fn testCreateUserWithSeveralAudiences() {
+    let audiences = Value::Array(PhpArray::list([
+        Value::from("https://protected.example.net/resource"),
+        Value::from("https://other.example.net"),
+    ]));
+    let user = OAuth2User::new(&php_array! {
+        "sub" => "Z5O3upPC88QrAjx00dis",
+        "aud" => audiences.clone(),
+    })
+    .unwrap();
+
+    assert_eq!(audiences, user.claim("aud"));
+}
+
 #[test]
 fn testCreateFullUserWithAdditionalClaimsUsingPositionalParameters() {
     let named = OAuth2User::new(&php_array! {

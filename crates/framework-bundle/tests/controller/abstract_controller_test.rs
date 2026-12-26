@@ -781,11 +781,10 @@ fn testIsGranted(#[values(Kind::Abstract, Kind::Helper)] kind: Kind) {
 fn testdenyAccessUnlessGranted(#[values(Kind::Abstract, Kind::Helper)] kind: Kind) {
     let (container, calls) = checker_container(|_, _, access_decision| {
         let access_decision = access_decision.expect("an AccessDecision");
-        access_decision.votes.push(Vote {
-            result: ACCESS_DENIED,
-            reasons: vec!["Why should I.".to_owned()],
-            ..Vote::default()
-        });
+        let mut vote = Vote::default();
+        vote.result = ACCESS_DENIED;
+        vote.add_reason("Why should I.");
+        access_decision.votes.push(vote);
         false
     });
 

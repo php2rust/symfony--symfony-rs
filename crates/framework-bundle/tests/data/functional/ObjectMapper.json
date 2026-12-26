@@ -90416,6 +90416,36 @@
                     "return": "?ReflectionProperty",
                     "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -90455,6 +90485,53 @@
                     ],
                     "return": "void",
                     "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ObjectMapper\\Metadata\\ClassMetadataFactoryInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/object-mapper/Metadata/ClassMetadataFactoryInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Creates the metadata of a mapping from a source to a target: everything the mapper needs to\n * know about the pair that does not depend on the mapped instances.\n *\n * Apart from the Mapping instances it carries, the metadata is made of scalars and arrays so that it can be\n * dumped as a static PHP value.\n *\n * @phpstan-type ConstructorParameterMetadata array{hasDefault: bool, default: mixed, readOnly: bool, variadic?: bool, promoted?: bool}\n * @phpstan-type ClassMetadata array{\n *     readMetadataFromTarget: bool,\n *     classMappings: list<Mapping>,\n *     classMappingsFromTarget: list<Mapping>,\n *     hasConstructor: bool,\n *     constructorParameters: array<string, ConstructorParameterMetadata>,\n *     requiredConstructorParameters: int,\n *     readOnlyProperties: array<string, true>,\n * }\n *\n * @internal\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "create",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return ClassMetadata\n     */",
                     "attributes": []
                 }
             ],
@@ -90565,7 +90642,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Factory to create Mapper metadata.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "doc": "/**\n * Returns the mappings configured for an object or one of its properties.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -90609,11 +90686,464 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * @param array<string, mixed> $context\n     *\n     * @return list<Mapping>\n     */",
+                    "doc": "/**\n     * The context describes the mapping being computed. The object mapper fills these keys:\n     *\n     *  * \"source\" and \"target\": the classes being mapped, when $property is given\n     *  * \"target\" and \"target_property\": the class and the property a nested $object is written\n     *    into, set only when the mapper can write that property\n     *\n     * @param array<string, mixed> $context\n     *\n     * @return list<Mapping>\n     */",
                     "attributes": []
                 }
             ],
             "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ObjectMapper\\Metadata\\PropertyMetadataFactoryInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/object-mapper/Metadata/PropertyMetadataFactoryInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Creates the metadata of a property for a mapping from a source to a target: everything the mapper\n * needs to know about the property that does not depend on the mapped instances.\n *\n * Apart from the Mapping instances it carries, the metadata is made of scalars and arrays so that it can be\n * dumped as a static PHP value.\n *\n * @phpstan-type PropertyMapping array{\n *     mapping: Mapping,\n *     sourceProperty: string,\n *     targetProperty: string,\n *     sourceReadability: PropertyReadability::*,\n *     sourceDeclared: bool,\n *     targetPropertyClass: ?string,\n *     targetWritable: bool,\n *     targetSetter: ?string,\n * }\n * @phpstan-type PropertyMetadata array{\n *     name: string,\n *     sourceDeclared: bool,\n *     readability: PropertyReadability::*,\n *     mergeReadability: PropertyReadability::*,\n *     mappings: list<PropertyMapping>,\n *     targetHasProperty: bool,\n *     initializedKey: ?string,\n *     sameNameMapping: ?Mapping,\n *     targetPropertyClass: ?string,\n *     targetWritable: bool,\n *     targetAccessorWritable: ?bool,\n *     targetSetter: ?string,\n * }\n *\n * @internal\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "create",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return PropertyMetadata\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ObjectMapper\\Metadata\\PropertyNameCollectionFactoryInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/object-mapper/Metadata/PropertyNameCollectionFactoryInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Lists the non-static properties declared by a class and its parents.\n *\n * @internal\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "create",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return list<string>\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ObjectMapper\\Metadata\\PropertyReadability",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/object-mapper/Metadata/PropertyReadability.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * The part of a property's readability that only depends on its declaration.\n *\n * @internal\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": [
+                [
+                    "ALWAYS",
+                    [
+                        "int",
+                        0
+                    ]
+                ],
+                [
+                    "NEVER",
+                    [
+                        "int",
+                        1
+                    ]
+                ],
+                [
+                    "INITIALIZED",
+                    [
+                        "int",
+                        2
+                    ]
+                ],
+                [
+                    "DYNAMIC",
+                    [
+                        "int",
+                        3
+                    ]
+                ],
+                [
+                    "ACCESSOR",
+                    [
+                        "int",
+                        4
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\ObjectMapper\\Metadata\\ReflectionClassMetadataFactory",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/object-mapper/Metadata/ReflectionClassMetadataFactory.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\ObjectMapper\\Metadata\\ClassMetadataFactoryInterface"
+            ],
+            "traits": [
+                "Symfony\\Component\\ObjectMapper\\ClassHierarchyTrait"
+            ],
+            "doc": "/**\n * Metadata is cached per source and target class: the decorated factory is expected to derive its mappings from classes, not from instances.\n *\n * @phpstan-import-type ClassMetadata from ClassMetadataFactoryInterface\n *\n * @internal\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "metadataFactory",
+                            "type": "Symfony\\Component\\ObjectMapper\\Metadata\\ObjectMapperMetadataFactoryInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "create",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "doCreate",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return ClassMetadata\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "sourceCarriesPropertyMetadata",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "filterMetadataByTargetClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "metadata",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Removes the mappings that the metadata factory created for another target class.\n     *\n     * @param Mapping[] $metadata\n     *\n     * @return list<Mapping>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "filterMetadataBySource",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "metadata",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "source",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Narrows the class-level mappings of a target to the ones describing a mapping from the given source.\n     *\n     * A mapping declaring a source class applies when the given source is an instance of it.\n     * A mapping declaring only a target describes the mapping from the target class to that target, so it doesn't apply.\n     * A mapping declaring neither applies to any source.\n     *\n     * @param list<Mapping> $metadata\n     *\n     * @return list<Mapping>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getAllProperties",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns all properties from a class including private properties from parent classes.\n     *\n     * @return \\ReflectionProperty[]\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getPropertyFromHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?ReflectionProperty",
+                    "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "metadata",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "metadataFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\ObjectMapper\\Metadata\\ObjectMapperMetadataFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {
@@ -90727,6 +91257,36 @@
                     "return": "?ReflectionProperty",
                     "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -90744,6 +91304,802 @@
                 },
                 {
                     "name": "attributesCache",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ObjectMapper\\Metadata\\ReflectionPropertyMetadataFactory",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/object-mapper/Metadata/ReflectionPropertyMetadataFactory.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\ObjectMapper\\Metadata\\PropertyMetadataFactoryInterface"
+            ],
+            "traits": [
+                "Symfony\\Component\\ObjectMapper\\ClassHierarchyTrait"
+            ],
+            "doc": "/**\n * Metadata is cached per source and target class: the decorated factory is expected to derive its mappings from classes, not from instances.\n *\n * @phpstan-import-type PropertyMetadata from PropertyMetadataFactoryInterface\n *\n * @internal\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "metadataFactory",
+                            "type": "Symfony\\Component\\ObjectMapper\\Metadata\\ObjectMapperMetadataFactoryInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "classMetadataFactory",
+                            "type": "Symfony\\Component\\ObjectMapper\\Metadata\\ClassMetadataFactoryInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyAccessor",
+                            "type": "?Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "readInfoExtractor",
+                            "type": "?Symfony\\Component\\PropertyInfo\\PropertyReadInfoExtractorInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "writeInfoExtractor",
+                            "type": "?Symfony\\Component\\PropertyInfo\\PropertyWriteInfoExtractorInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param ?PropertyReadInfoExtractorInterface  $readInfoExtractor  The extractor that the property accessor uses to read\n     * @param ?PropertyWriteInfoExtractorInterface $writeInfoExtractor The extractor that the property accessor uses to write\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "create",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "doCreate",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return PropertyMetadata\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getReadability",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "sourceRefl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "lookupRefl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "declared",
+                            "type": "?ReflectionProperty",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "hasMagicGet",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Mirrors what property_exists() and ReflectionClass::hasProperty() would answer for an instance of $sourceRefl,\n     * the latter being asked on $lookupRefl as the mapper does when it iterates the target's properties.\n     *\n     * @return PropertyReadability::*\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getSameNameTargetMapping",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\ObjectMapper\\Metadata\\Mapping",
+                    "doc": "/**\n     * Returns the unconditional #[Map] declared on the target's own property when it explicitly\n     * describes an inbound same-name copy, so its transform still applies even when the iteration\n     * reads metadata from the source side. A mapping that omits \"source\" describes how the property\n     * is read when its own class is the source, and must not be applied in this direction.\n     * Conditional mappings are left to the regular same-name copy, which does not evaluate\n     * conditions. Mappings carrying a target class are synthesized for another target and must not\n     * leak their transform into this one.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getArrayCastKey",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "property",
+                            "type": "ReflectionProperty",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Uninitialized typed properties are absent from the array cast of an object, whatever their visibility.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isWritable",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "targetRefl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the mapper can write the property with an assignment instead of using the property accessor.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isWritableByAccessor",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "target",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Tells whether the property accessor can write the property of any instance of the target class.\n     *\n     * The answer of PropertyAccessor depends only on the class, except for stdClass and for property paths,\n     * which read the instance. Null means that the mapper must ask the accessor for each instance.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getSetter",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "targetRefl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the setter that a property accessor would call, so that the mapper can tell why it cannot write the property when there is no accessor.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isReadDirectly",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether reading the property directly gives the same result as the property accessor.\n     *\n     * In that case, the isReadable() method of the accessor returns true only when the property is initialized.\n     * __get() and __isset() can change this for a property that was unset.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isWrittenDirectly",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether writing the property directly does the same as the property accessor.\n     *\n     * In that case, the isWritable() method of the accessor returns true.\n     * After a TypeError, the mapper calls the accessor, which converts the value or throws its own exception.\n     * Without __set(), the failed assignment did not run any code.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isPlainPublicProperty",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getAccessorContext",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the context that the property accessor passes to its extractors.\n     *\n     * All magic methods are allowed because we don't know which ones the accessor allows.\n     * This can only make more properties use the accessor.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "withPropertyNames",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "mapping",
+                            "type": "Symfony\\Component\\ObjectMapper\\Metadata\\Mapping",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "sourceProperty",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "targetProperty",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\ObjectMapper\\Metadata\\Mapping",
+                    "doc": "/**\n     * Transformers receive the mapping, so it should name the mapped properties wherever #[Map] is declared.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getAllProperties",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns all properties from a class including private properties from parent classes.\n     *\n     * @return \\ReflectionProperty[]\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getPropertyFromHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?ReflectionProperty",
+                    "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "metadata",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "reflectionClasses",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "readInfoExtractor",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Symfony\\Component\\PropertyInfo\\PropertyReadInfoExtractorInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "writeInfoExtractor",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Symfony\\Component\\PropertyInfo\\PropertyWriteInfoExtractorInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "isPropertyAccessor",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "metadataFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\ObjectMapper\\Metadata\\ObjectMapperMetadataFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "classMetadataFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\ObjectMapper\\Metadata\\ClassMetadataFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "propertyAccessor",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ObjectMapper\\Metadata\\ReflectionPropertyNameCollectionFactory",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/object-mapper/Metadata/ReflectionPropertyNameCollectionFactory.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\ObjectMapper\\Metadata\\PropertyNameCollectionFactoryInterface"
+            ],
+            "traits": [
+                "Symfony\\Component\\ObjectMapper\\ClassHierarchyTrait"
+            ],
+            "doc": "/**\n * @internal\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "create",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getAllProperties",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns all properties from a class including private properties from parent classes.\n     *\n     * @return \\ReflectionProperty[]\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getPropertyFromHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?ReflectionProperty",
+                    "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "collections",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
@@ -90898,6 +92254,36 @@
                     "return": "?ReflectionProperty",
                     "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -90949,7 +92335,7 @@
             "traits": [
                 "Symfony\\Component\\ObjectMapper\\ClassHierarchyTrait"
             ],
-            "doc": "/**\n * Object to object mapper.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "doc": "/**\n * Object to object mapper.\n *\n * @phpstan-import-type ConstructorParameterMetadata from ClassMetadataFactoryInterface\n * @phpstan-import-type PropertyMetadata from PropertyMetadataFactoryInterface\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -90964,7 +92350,7 @@
                             "type": "Symfony\\Component\\ObjectMapper\\Metadata\\ObjectMapperMetadataFactoryInterface",
                             "default": [
                                 "object",
-                                "Symfony\\Component\\ObjectMapper\\Metadata\\ReflectionObjectMapperMetadataFactory",
+                                "Symfony\\Component\\ObjectMapper\\Metadata\\PropertyTypeMappingMetadataFactory",
                                 []
                             ],
                             "optional": true,
@@ -91008,6 +92394,39 @@
                         {
                             "name": "objectMapper",
                             "type": "?Symfony\\Component\\ObjectMapper\\ObjectMapperInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "classMetadataFactory",
+                            "type": "?Symfony\\Component\\ObjectMapper\\Metadata\\ClassMetadataFactoryInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyNameCollectionFactory",
+                            "type": "?Symfony\\Component\\ObjectMapper\\Metadata\\PropertyNameCollectionFactoryInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyMetadataFactory",
+                            "type": "?Symfony\\Component\\ObjectMapper\\Metadata\\PropertyMetadataFactoryInterface",
                             "default": [
                                 "null"
                             ],
@@ -91130,19 +92549,26 @@
                             "attributes": []
                         },
                         {
-                            "name": "refl",
-                            "type": "?ReflectionClass",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
+                            "name": "readability",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
                             "variadic": false,
                             "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "sourceVars",
+                            "type": "?array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
                             "attributes": []
                         }
                     ],
                     "return": "bool",
-                    "doc": null,
+                    "doc": "/**\n     * @param PropertyReadability::* $readability\n     * @param ?array                 $sourceVars  the properties of the source as get_mangled_object_vars() returns them, computed on first use and shared by the whole map() call\n     */",
                     "attributes": []
                 },
                 {
@@ -91163,7 +92589,7 @@
                         },
                         {
                             "name": "property",
-                            "type": "ReflectionProperty",
+                            "type": "?ReflectionProperty",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -91208,22 +92634,10 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
-                        }
-                    ],
-                    "return": "mixed",
-                    "doc": null,
-                    "attributes": []
-                },
-                {
-                    "name": "getSameNameTargetMapping",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
+                        },
                         {
-                            "name": "target",
-                            "type": "object",
+                            "name": "declared",
+                            "type": "bool",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -91231,8 +92645,8 @@
                             "attributes": []
                         },
                         {
-                            "name": "propertyName",
-                            "type": "string",
+                            "name": "readability",
+                            "type": "int",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -91240,8 +92654,8 @@
                             "attributes": []
                         }
                     ],
-                    "return": "?Symfony\\Component\\ObjectMapper\\Metadata\\Mapping",
-                    "doc": "/**\n     * Returns the unconditional #[Map] declared on the target's own property when it explicitly\n     * describes an inbound same-name copy, so its transform still applies even when the iteration\n     * reads metadata from the source side. A mapping that omits \"source\" describes how the property\n     * is read when its own class is the source, and must not be applied in this direction.\n     * Conditional mappings are left to the regular same-name copy, which does not evaluate\n     * conditions. Mappings carrying a target class are synthesized for another target and must not\n     * leak their transform into this one.\n     */",
+                    "return": "mixed",
+                    "doc": "/**\n     * @param PropertyReadability::* $readability\n     */",
                     "attributes": []
                 },
                 {
@@ -91290,17 +92704,60 @@
                         {
                             "name": "mapping",
                             "type": "?Symfony\\Component\\ObjectMapper\\Metadata\\Mapping",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "targetPropertyClass",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "declaredTarget",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
                         },
                         {
                             "name": "targetPropertyName",
-                            "type": "?string",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "ctorArguments",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "targetWritable",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "mergeInto",
+                            "type": "?object",
                             "default": [
                                 "null"
                             ],
@@ -91311,7 +92768,64 @@
                         }
                     ],
                     "return": "mixed",
-                    "doc": null,
+                    "doc": "/**\n     * @param array<string, mixed> $ctorArguments\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getDestinationContext",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "declaredTarget",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "mappedTarget",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "ctorArguments",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "writable",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Tells the metadata factory which property the nested value is written into, so that a factory\n     * can resolve a mapping from the type of that property.\n     *\n     * The context is left empty when the mapper cannot write the property: a value that is thrown\n     * away must not report a mapping error.\n     *\n     * @param array<string, mixed> $ctorArguments\n     *\n     * @return array<string, mixed>\n     */",
                     "attributes": []
                 },
                 {
@@ -91356,10 +92870,37 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "writable",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "setter",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "targetClass",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Store the value either the constructor arguments or as a property to be mapped.\n     *\n     * @param array<string, mixed> $mapToProperties\n     * @param array<string, mixed> $ctorArguments\n     */",
+                    "doc": "/**\n     * Store the value either the constructor arguments or as a property to be mapped.\n     *\n     * A property that cannot be written with an assignment is written by the PropertyAccessor, or dropped right away when there is none.\n     * Without a PropertyAccessor, a property that only a setter can write is an error.\n     *\n     * @param array<string, array{mixed, bool}> $mapToProperties\n     * @param array<string, mixed>              $ctorArguments\n     */",
                     "attributes": []
                 },
                 {
@@ -91503,66 +93044,6 @@
                     "attributes": []
                 },
                 {
-                    "name": "filterMetadataBySource",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "metadata",
-                            "type": "array",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "source",
-                            "type": "object",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "array",
-                    "doc": "/**\n     * Narrows the class-level mappings of a target to the ones describing a mapping from the given source.\n     *\n     * A mapping declaring a source class applies when the given source is an instance of it.\n     * A mapping declaring only a target describes the mapping from the target class to that target, so it doesn't apply.\n     * A mapping declaring neither applies to any source.\n     *\n     * @param Mapping[] $metadata\n     *\n     * @return Mapping[]\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "filterMetadataByTargetClass",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "metadata",
-                            "type": "array",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "target",
-                            "type": "object|string|null",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "array",
-                    "doc": "/**\n     * Removes the mappings that the metadata factory created for another target class.\n     *\n     * @param Mapping[] $metadata\n     *\n     * @return Mapping[]\n     */",
-                    "attributes": []
-                },
-                {
                     "name": "filterMetadataByPropertyType",
                     "returns": null,
                     "visibility": "private",
@@ -91579,16 +93060,7 @@
                             "attributes": []
                         },
                         {
-                            "name": "target",
-                            "type": "object",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "targetPropertyName",
+                            "name": "propertyClass",
                             "type": "?string",
                             "default": null,
                             "optional": false,
@@ -91693,7 +93165,28 @@
                     "attributes": []
                 },
                 {
-                    "name": "getSourceReflectionClass",
+                    "name": "getReflectionClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "objectOrClass",
+                            "type": "object|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "ReflectionClass",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "initializeLazyObject",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -91707,57 +93200,9 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
-                        },
-                        {
-                            "name": "target",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
                         }
                     ],
-                    "return": "?ReflectionClass",
-                    "doc": "/**\n     * @return ?\\ReflectionClass<object|T>\n     */",
-                    "attributes": []
-                },
-                {
-                    "name": "propertyIsMappable",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "targetRefl",
-                            "type": "ReflectionClass",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "target",
-                            "type": "object",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "property",
-                            "type": "string|int",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "bool",
+                    "return": "void",
                     "doc": null,
                     "attributes": []
                 },
@@ -91790,8 +93235,17 @@
                     "abstract": false,
                     "parameters": [
                         {
-                            "name": "constructor",
-                            "type": "ReflectionMethod",
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "parameters",
+                            "type": "array",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -91809,7 +93263,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": null,
+                    "doc": "/**\n     * @param array<string, ConstructorParameterMetadata> $parameters\n     */",
                     "attributes": []
                 },
                 {
@@ -91883,6 +93337,36 @@
                     "return": "?ReflectionProperty",
                     "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -91898,6 +93382,45 @@
                     ]
                 },
                 {
+                    "name": "classMetadataFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\ObjectMapper\\Metadata\\ClassMetadataFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "propertyNameCollectionFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\ObjectMapper\\Metadata\\PropertyNameCollectionFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "propertyMetadataFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\ObjectMapper\\Metadata\\PropertyMetadataFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "reflectionClasses",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
                     "name": "pendingConstruction",
                     "visibility": "private",
                     "static": false,
@@ -91906,6 +93429,30 @@
                     "attributes": [],
                     "default": [
                         "null"
+                    ]
+                },
+                {
+                    "name": "classMappingsByTarget",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "propertyMetadata",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
                     ]
                 },
                 {
@@ -92004,7 +93551,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Object to object mapper.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "doc": "/**\n * Maps an object to another object, as configured by #[Map] attributes.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -92053,7 +93600,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Service used by \"Map::transform\".\n *\n * @template T of object\n * @template T2 of object\n *\n * {@see Symfony\\Component\\ObjectMapper\\Attribute\\Map}\n */",
+            "doc": "/**\n * Transforms a value while it is mapped, when used as the \"transform\" option of #[Map].\n *\n * @template T of object\n * @template T2 of object\n *\n * {@see Symfony\\Component\\ObjectMapper\\Attribute\\Map}\n */",
             "attributes": [],
             "methods": [
                 {

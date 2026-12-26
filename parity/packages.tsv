@@ -1,11 +1,11 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts (v3.8.1)
-# moved: symfony/asset-mapper symfony/doctrine-bridge symfony/runtime symfony/twig-bridge symfony/twig-bundle (v8.1.14)
-# moved: symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
-# moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/stopwatch (v8.2.0)
-# moved: symfony/css-selector symfony/event-dispatcher symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/validator symfony/yaml (v8.2.2)
+# moved: symfony/asset-mapper symfony/doctrine-bridge symfony/twig-bridge symfony/twig-bundle (v8.1.14)
+# moved: symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-http symfony/translation symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
+# moved: symfony/css-selector symfony/event-dispatcher symfony/runtime symfony/type-info symfony/var-dumper (v8.2.1)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-core symfony/string symfony/validator symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -109,7 +109,7 @@ symfony/mobyt-notifier	v8.1.0	61be0ac8f7c2fe08d73dd904a58eafca149b6828	https://g
 symfony/monolog-bridge	v8.1.15	fcef95457becede1c0cefc17b9fbc1f2344a13fc	https://github.com/symfony/monolog-bridge.git
 symfony/novu-notifier	v8.1.0	0bc0a54e72f2483417a347d44be9b20f432e9251	https://github.com/symfony/novu-notifier.git
 symfony/ntfy-notifier	v8.1.15	cf7025c4f4945833e290ae0a9dd193f2a5f29acc	https://github.com/symfony/ntfy-notifier.git
-symfony/object-mapper	v8.1.15	c45400c2574230f3faa5fa14ac5f7cce1a85fc17	https://github.com/symfony/object-mapper.git
+symfony/object-mapper	v8.2.2	6c6a49c3fcf000f0ea52b98306037482e8c98d84	https://github.com/symfony/object-mapper.git
 symfony/octopush-notifier	v8.1.14	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4	https://github.com/symfony/octopush-notifier.git
 symfony/one-signal-notifier	v8.1.0	9b336f3cfe371394b63ec1e05c354034284b315a	https://github.com/symfony/one-signal-notifier.git
 symfony/options-resolver	v8.2.0	0a2aa769aced59924bbf5a370aa3def83c836a0f	https://github.com/symfony/options-resolver.git
@@ -138,12 +138,12 @@ symfony/resend-mailer	v8.1.15	bf71d85a69ba8653b6cb9b66c7f166d3845564a2	https://g
 symfony/ring-central-notifier	v8.1.0	e1305395a56b9ebc69470e59cfb83e77a5ce0f6c	https://github.com/symfony/ring-central-notifier.git
 symfony/rocket-chat-notifier	v8.1.14	98157bf7dcb5d88ee0532118c633e6ac0fb2925b	https://github.com/symfony/rocket-chat-notifier.git
 symfony/routing	v8.2.2	a5496397cbc2be35e9fa19dd5bfccbf35ef73006	https://github.com/symfony/routing.git
-symfony/runtime	v8.1.14	69d33cad1a1388cb64ff06bfdd00151a932eca07	https://github.com/symfony/runtime.git
+symfony/runtime	v8.2.1	f73948381537bee9c97662d36ffe17d5658c9131	https://github.com/symfony/runtime.git
 symfony/scaleway-mailer	v8.1.0	5afb29def223dbadbff70748d7ffb0e8c3a8977d	https://github.com/symfony/scaleway-mailer.git
 symfony/scheduler	v8.1.15	79e7835b45dc8001125fffb820cc50f000366d32	https://github.com/symfony/scheduler.git
 symfony/security-bundle	v8.1.15	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be	https://github.com/symfony/security-bundle.git
-symfony/security-core	v8.1.15	2b2a739e65e653117095aab89ea577c9dc373a9a	https://github.com/symfony/security-core.git
-symfony/security-csrf	v8.1.0	c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f	https://github.com/symfony/security-csrf.git
+symfony/security-core	v8.2.2	f2000fe26901772676bf4f12553b94d87a79ff13	https://github.com/symfony/security-core.git
+symfony/security-csrf	v8.2.0	1accd7935b9e0113141e21903ebb8e8748825e1d	https://github.com/symfony/security-csrf.git
 symfony/security-http	v8.1.15	6bdf337c95ed16ea24e1ba47ae7c156ba80c0cc3	https://github.com/symfony/security-http.git
 symfony/semaphore	v8.2.2	bb182dc94965a539b6f6d84e0fd312df0b6e36d0	https://github.com/symfony/semaphore.git
 symfony/sendberry-notifier	v8.1.0	432cd2588734043ceea7ba7eff10bb15a9002268	https://github.com/symfony/sendberry-notifier.git

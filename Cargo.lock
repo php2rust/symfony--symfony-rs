@@ -7948,12 +7948,17 @@ version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-container",
  "php2rust-value",
+ "psr-cache",
  "rstest",
  "serde_json",
+ "symfony-cache",
  "symfony-dependency-injection",
  "symfony-http-kernel",
  "symfony-php-classes",
  "symfony-property-access",
+ "symfony-property-info",
+ "symfony-type-info",
+ "symfony-var-exporter",
 ]
 
 [[package]]
@@ -8185,6 +8190,7 @@ dependencies = [
  "rstest",
  "symfony-cache",
  "symfony-dependency-injection",
+ "symfony-php-classes",
  "symfony-property-info",
  "symfony-type-info",
 ]
@@ -8467,9 +8473,13 @@ name = "symfony-security-core"
 version = "0.1.0"
 dependencies = [
  "hmac 0.13.0",
+ "php2rs-rustfony-clock",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rs-rustfony-string",
  "php2rust-date",
  "php2rust-dom",
+ "php2rust-regex",
  "php2rust-value",
  "psr-cache",
  "rstest",
@@ -8491,6 +8501,7 @@ name = "symfony-security-csrf"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
+ "php2rs-php-fig-container",
  "php2rs-php-fig-log",
  "php2rs-rustfony-deprecation-contracts",
  "php2rust-value",

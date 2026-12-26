@@ -3,11 +3,11 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/security-core Authorization/AuthorizationChecker.php Authorization/AuthorizationCheckerInterface.php Authorization/UserAuthorizationCheckerInterface.php
+//! Upstream: symfony/security-core Authorization/AuthorizationChecker.php Authorization/AuthorizationCheckerInterface.php Authorization/UserAuthorizationCheckerInterface.php Authorization/GuestAuthorizationCheckerInterface.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Thrown, Value};
 
 use super::access_decision::{
     AccessDecision, add_nested_votes, is_deciding, pop_decision, push_decision,
@@ -22,6 +22,7 @@ use crate::authentication::token::token_interface::OFFLINE_TOKEN_INTERFACE;
 use crate::authentication::token::{NullToken, TokenRef};
 use crate::exception::Error;
 use crate::user::UserRef;
+use crate::user::user_interface::{USER_INTERFACE, user_of};
 
 /// `interface AuthorizationCheckerInterface`.
 pub trait AuthorizationCheckerInterface: Send + Sync {
@@ -39,6 +40,12 @@ pub trait AuthorizationCheckerInterface: Send + Sync {
         None
     }
 
+    /// `$checker instanceof GuestAuthorizationCheckerInterface`: the
+    /// checker as one, when it is.
+    fn as_guest_checker(&self) -> Option<&dyn GuestAuthorizationCheckerInterface> {
+        None
+    }
+
     /// `get_debug_type($checker)`, for the error messages.
     fn debug_type(&self) -> &str {
         AUTHORIZATION_CHECKER_INTERFACE
@@ -51,6 +58,22 @@ pub trait UserAuthorizationCheckerInterface: Send + Sync {
     fn is_granted_for_user(
         &self,
         user: &UserRef,
+        attribute: &Value,
+        subject: &Value,
+        access_decision: Option<&mut AccessDecision>,
+    ) -> Result<bool, Error>;
+}
+
+/// `interface GuestAuthorizationCheckerInterface extends
+/// UserAuthorizationCheckerInterface`: `isGrantedForUser()` also takes no
+/// user.
+pub trait GuestAuthorizationCheckerInterface: UserAuthorizationCheckerInterface {
+    /// `isGrantedForUser(?UserInterface $user, $attribute, $subject,
+    /// $accessDecision)`. No user is a guest: the attribute is voted on with
+    /// no user and no roles.
+    fn is_granted_for_user_or_guest(
+        &self,
+        user: Option<&UserRef>,
         attribute: &Value,
         subject: &Value,
         access_decision: Option<&mut AccessDecision>,
@@ -134,12 +157,13 @@ impl AuthorizationCheckerInterface for AuthorizationChecker {
             .last()
             .cloned();
         let token = match stacked {
-            Some(token) => Some(token),
-            None => self.token_storage.get_token()?,
+            Some(token) => token,
+            None => self
+                .token_storage
+                .get_token()?
+                .filter(|token| token.get_user().is_some())
+                .unwrap_or_else(NullToken::new_ref),
         };
-        let token = token
-            .filter(|token| token.get_user().is_some())
-            .unwrap_or_else(NullToken::new_ref);
 
         // `$accessDecision ??= end($this->accessDecisionStack) ?: new
         // AccessDecision()`: a nested call's votes go to the outer decision
@@ -166,6 +190,10 @@ impl AuthorizationCheckerInterface for AuthorizationChecker {
         Some(self)
     }
 
+    fn as_guest_checker(&self) -> Option<&dyn GuestAuthorizationCheckerInterface> {
+        Some(self)
+    }
+
     fn debug_type(&self) -> &'static str {
         "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationChecker"
     }
@@ -179,7 +207,22 @@ impl UserAuthorizationCheckerInterface for AuthorizationChecker {
         subject: &Value,
         access_decision: Option<&mut AccessDecision>,
     ) -> Result<bool, Error> {
-        let token = OfflineToken::new_ref(user.get_roles(), Some(Arc::clone(user)));
+        self.is_granted_for_user_or_guest(Some(user), attribute, subject, access_decision)
+    }
+}
+
+impl GuestAuthorizationCheckerInterface for AuthorizationChecker {
+    fn is_granted_for_user_or_guest(
+        &self,
+        user: Option<&UserRef>,
+        attribute: &Value,
+        subject: &Value,
+        access_decision: Option<&mut AccessDecision>,
+    ) -> Result<bool, Error> {
+        let token = OfflineToken::new_ref(
+            user.map_or_else(Vec::new, |user| user.get_roles()),
+            user.cloned(),
+        );
         self.token_stack
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -197,6 +240,14 @@ impl UserAuthorizationCheckerInterface for AuthorizationChecker {
 /// `AuthorizationCheckerInterface::class`.
 pub const AUTHORIZATION_CHECKER_INTERFACE: &str =
     "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface";
+
+/// `UserAuthorizationCheckerInterface::class`.
+pub const USER_AUTHORIZATION_CHECKER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface";
+
+/// `GuestAuthorizationCheckerInterface::class`.
+pub const GUEST_AUTHORIZATION_CHECKER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\GuestAuthorizationCheckerInterface";
 
 /// Any authorization checker as a PHP object (`$checker instanceof
 /// AuthorizationCheckerInterface`), for code that keeps services as PHP
@@ -241,6 +292,58 @@ impl php_value::PhpObject for AuthorizationCheckerObject {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(AUTHORIZATION_CHECKER_INTERFACE)
             || class.eq_ignore_ascii_case(&self.class)
+            || (self.checker.as_user_checker().is_some()
+                && class.eq_ignore_ascii_case(USER_AUTHORIZATION_CHECKER_INTERFACE))
+            || (self.checker.as_guest_checker().is_some()
+                && class.eq_ignore_ascii_case(GUEST_AUTHORIZATION_CHECKER_INTERFACE))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        let mut methods = vec!["isGranted".to_owned()];
+        if self.checker.as_user_checker().is_some() {
+            methods.push("isGrantedForUser".to_owned());
+        }
+        methods
+    }
+
+    /// `isGranted($attribute, $subject)` and `isGrantedForUser($user,
+    /// $attribute, $subject)`, as an expression calls them.
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let argument = |index: usize| arguments.get(index).cloned().unwrap_or_default();
+        let result = if name.eq_ignore_ascii_case("isGranted") {
+            self.checker.is_granted(&argument(0), &argument(1), None)
+        } else if name.eq_ignore_ascii_case("isGrantedForUser") {
+            let user = user_of(&argument(0));
+            match (self.checker.as_guest_checker(), &user) {
+                (Some(checker), user) if user.is_some() || argument(0).is_null() => checker
+                    .is_granted_for_user_or_guest(user.as_ref(), &argument(1), &argument(2), None),
+                (None, Some(user)) => self.checker.as_user_checker()?.is_granted_for_user(
+                    user,
+                    &argument(1),
+                    &argument(2),
+                    None,
+                ),
+                _ => {
+                    return Some(Err(Thrown::new(
+                        "TypeError",
+                        format!(
+                            "{}::isGrantedForUser(): Argument #1 ($user) must be of type {}{USER_INTERFACE}, {} given",
+                            self.class,
+                            if self.checker.as_guest_checker().is_some() {
+                                "?"
+                            } else {
+                                ""
+                            },
+                            argument(0).debug_type()
+                        ),
+                        0,
+                    )));
+                }
+            }
+        } else {
+            return None;
+        };
+        Some(result.map(Value::Bool).map_err(|e| e.to_thrown()))
     }
 }
 

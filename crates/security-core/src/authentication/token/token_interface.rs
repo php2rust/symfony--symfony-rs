@@ -59,6 +59,23 @@ pub trait TokenInterface: PhpObject {
     /// `setAttribute($name, $value)`.
     fn set_attribute(&self, name: &str, value: Value) -> Result<(), Error>;
 
+    /// `getAuthenticationProofs()`: the authentication methods the user
+    /// proved, as
+    /// [`authentication_method`](crate::authentication::authentication_method)
+    /// values mapped to the Unix timestamp of the last proof of each.
+    /// `None` is a token whose class does not have the method; that is
+    /// deprecated since Symfony 8.2.
+    fn get_authentication_proofs(&self) -> Option<PhpArray> {
+        None
+    }
+
+    /// `setAuthenticationProofs($proofs)`. `None` is a token whose class
+    /// does not have the method.
+    fn set_authentication_proofs(&self, proofs: PhpArray) -> Option<Result<(), Error>> {
+        let _ = proofs;
+        None
+    }
+
     /// `__serialize()`.
     fn serialize_data(&self) -> PhpArray;
 

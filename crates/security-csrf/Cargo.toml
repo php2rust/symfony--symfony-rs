@@ -16,6 +16,8 @@ path = "tests/main.rs"
 getrandom = "0.4.3"
 # base64_encode()/base64_decode().
 php-value = { workspace = true }
+# The managers of DelegatingCsrfTokenManager.
+psr-container = { workspace = true }
 # The loggers of SameOriginCsrfTokenManager.
 psr-log = { workspace = true }
 # The deprecated methods of SameOriginCsrfTokenManager.

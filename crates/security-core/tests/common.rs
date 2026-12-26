@@ -38,6 +38,15 @@ pub fn user_token(username: &str, token_roles: &[&str]) -> TokenRef {
     .into_ref()
 }
 
+/// `$token->setAuthenticationProofs($proofs)`.
+pub fn proofs(token: &TokenRef, proofs: &[(&str, i64)]) {
+    let mut array = PhpArray::new();
+    for (method, time) in proofs {
+        array.insert(*method, Value::Int(*time));
+    }
+    token.set_authentication_proofs(array).unwrap().unwrap();
+}
+
 /// A list of roles.
 pub fn roles(roles: &[&str]) -> Vec<String> {
     roles.iter().map(|r| (*r).to_owned()).collect()

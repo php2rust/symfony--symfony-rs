@@ -70632,6 +70632,18 @@
                     "default": null
                 },
                 {
+                    "name": "parsedExpressions",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
                     "name": "functions",
                     "visibility": "protected",
                     "static": false,
@@ -70644,7 +70656,15 @@
                     ]
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "MAX_PARSED_EXPRESSIONS",
+                    [
+                        "int",
+                        1024
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\ExpressionLanguage\\ParsedExpression",

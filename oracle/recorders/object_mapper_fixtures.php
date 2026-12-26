@@ -58,6 +58,11 @@ foreach ($files as $file) {
     if (PHP_VERSION_ID < 80500 && str_contains($file->getPathname(), '/ClosureCallable/')) {
         continue;
     }
+    // The bundle's test declares a kernel of the DependencyInjection
+    // component, not a fixture of the mapper.
+    if ('ObjectMapperBundleTest.php' === $file->getFilename()) {
+        continue;
+    }
     if ('php' === $file->getExtension()) {
         $paths[] = $file->getPathname();
     }
