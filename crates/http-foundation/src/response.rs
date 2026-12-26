@@ -919,15 +919,15 @@ impl Response {
         self.headers.get_date("Date", None)
     }
 
-    /// `(int) $this->getDate()->format('U')`; PHP's `\Error` when there
-    /// is no date.
+    /// `$this->getDate()->getTimestamp()`; PHP's `\Error` when there is no
+    /// date.
     fn date_timestamp(&self) -> Result<i64> {
         self.get_date()?
             .map(|date| date.timestamp())
             .ok_or_else(|| {
                 Error::new(
                     Class::PhpError,
-                    "Call to a member function format() on null",
+                    "Call to a member function getTimestamp() on null",
                 )
             })
     }

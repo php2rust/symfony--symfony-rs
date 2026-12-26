@@ -1054,6 +1054,8 @@ fn testGetMaxAge() {
 #[test]
 fn testFromString() -> TestResult {
     let _clock = clock();
+    // A cookie without the attribute has a null `secure`. Upstream writes
+    // `false`, which `assertEquals()` takes as equal to null.
     let cookie = from_string(
         "foo=bar; expires=Fri, 20 May 2011 15:25:52 GMT; path=/; domain=.myfoodomain.com; secure; httponly",
     );
@@ -1080,7 +1082,7 @@ fn testFromString() -> TestResult {
             0,
             Some("/"),
             None,
-            Some(false),
+            None,
             false,
             false,
             None
@@ -1096,7 +1098,7 @@ fn testFromString() -> TestResult {
             0,
             Some("/"),
             None,
-            Some(false),
+            None,
             false,
             false,
             None
@@ -1106,17 +1108,7 @@ fn testFromString() -> TestResult {
 
     let cookie = Cookie::from_string(b"foo", true)?;
     assert_eq!(
-        create(
-            "foo",
-            None,
-            0,
-            Some("/"),
-            None,
-            Some(false),
-            false,
-            false,
-            None
-        )?,
+        create("foo", None, 0, Some("/"), None, None, false, false, None)?,
         cookie
     );
 
@@ -1129,7 +1121,7 @@ fn testFromString() -> TestResult {
             ts("Tue, 22 Sep 2020 06:27:09 GMT"),
             Some("/"),
             None,
-            Some(false),
+            None,
             false,
             true,
             None
@@ -1145,7 +1137,7 @@ fn testFromString() -> TestResult {
             ts("Tue, 22 Sep 2020 06:27:09 GMT"),
             Some("/"),
             None,
-            Some(false),
+            None,
             false,
             true,
             None

@@ -55,7 +55,9 @@ fn raw_cookie(name: &str, value: &str) -> Cookie {
         name,
         Options {
             value: s(value),
-            secure: Some(false),
+            // Null after `fromString()`. Upstream writes `false`, which
+            // `assertEquals()` takes as equal to null.
+            secure: None,
             http_only: false,
             raw: true,
             same_site: None,
