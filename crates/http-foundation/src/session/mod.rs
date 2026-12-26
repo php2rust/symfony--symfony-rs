@@ -20,9 +20,10 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
+use crate::parameter_bag::key_string;
 use crate::php::Reference;
 
 pub mod attribute;
@@ -210,6 +211,7 @@ pub struct Session {
     storage: Arc<dyn SessionStorageInterface>,
     flash_name: String,
     attribute_name: String,
+    attribute_bag: Arc<dyn AttributeBagInterface>,
     data: Arc<Mutex<Data>>,
     usage_index: Arc<AtomicI64>,
     usage_reporter: Option<UsageReporter>,
@@ -237,6 +239,7 @@ impl Session {
             storage,
             flash_name: flashes.get_name(),
             attribute_name: attributes.get_name(),
+            attribute_bag: Arc::clone(&attributes),
             data: Arc::default(),
             usage_index: Arc::new(AtomicI64::new(0)),
             usage_reporter,
@@ -259,14 +262,19 @@ impl Session {
         }
     }
 
-    /// `getIterator()`: the attributes.
-    pub fn get_iterator(&self) -> Result<PhpArray> {
-        Ok(self.get_attribute_bag()?.all())
+    /// `getIterator()`: the attributes, their names as strings.
+    pub fn get_iterator(&self) -> Result<Vec<(PhpString, Value)>> {
+        Ok(self
+            .get_attribute_bag()?
+            .all()?
+            .iter()
+            .map(|(key, value)| (key_string(key), value.clone()))
+            .collect())
     }
 
     /// `count()`.
     pub fn count(&self) -> Result<usize> {
-        Ok(self.get_attribute_bag()?.all().len())
+        Ok(self.get_attribute_bag()?.all()?.len())
     }
 
     /// `&getUsageIndex()`: the counter itself.
@@ -334,6 +342,9 @@ impl SessionInterface for Session {
     }
 
     fn save(&self) -> Result<()> {
+        if let Some(bag) = self.attribute_bag.as_any().downcast_ref::<AttributeBag>() {
+            bag.report_changes_without_set();
+        }
         self.storage.save()
     }
 
@@ -342,21 +353,19 @@ impl SessionInterface for Session {
     }
 
     fn get(&self, name: &str, default: Value) -> Result<Value> {
-        Ok(self.get_attribute_bag()?.get(name, default))
+        self.get_attribute_bag()?.get(name, default)
     }
 
     fn set(&self, name: &str, value: Value) -> Result<()> {
-        self.get_attribute_bag()?.set(name, value);
-        Ok(())
+        self.get_attribute_bag()?.set(name, value)
     }
 
     fn all(&self) -> Result<PhpArray> {
-        Ok(self.get_attribute_bag()?.all())
+        self.get_attribute_bag()?.all()
     }
 
     fn replace(&self, attributes: &PhpArray) -> Result<()> {
-        self.get_attribute_bag()?.replace(attributes);
-        Ok(())
+        self.get_attribute_bag()?.replace(attributes)
     }
 
     fn remove(&self, name: &str) -> Result<Value> {

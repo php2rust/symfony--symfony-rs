@@ -6,9 +6,14 @@
 
 use std::sync::Arc;
 
+use php_value::{PhpArray, PhpString, Value};
 use rstest::rstest;
 use symfony_cache::php_redis::{ConnectParams, Redis};
 use symfony_cache::redis_trait::RedisConnection;
+use symfony_cache::session::session_handler_factory::{Connection, Handler, create_handler};
+use symfony_http_foundation::session::storage::handler::{
+    SessionHandlerInterface as _, session_handler_factory as hf_factory,
+};
 
 use crate::abstract_redis_session_handler_test_case as base;
 use crate::redis_adapter_test::redis_host;
@@ -37,6 +42,44 @@ pub fn create_redis_client() -> RedisConnection {
 /// `setUp()`.
 fn set_up() -> Option<base::Case> {
     base::set_up(create_redis_client)
+}
+
+#[test]
+fn testShutdownClosesALazyConnection() {
+    let Some(_case) = set_up() else { return };
+    let mut options = PhpArray::new();
+    options.insert("prefix", Value::from(base::PREFIX));
+    let connection = Connection::Other(hf_factory::Connection::Dsn(format!(
+        "redis://{}",
+        redis_host()
+    )));
+    let Handler::Redis(handler) = create_handler(connection, &options, None).unwrap() else {
+        panic!("not a RedisSessionHandler");
+    };
+    let RedisConnection::Redis(redis) = handler.redis().clone() else {
+        panic!("not a Redis");
+    };
+    handler.read(b"id").unwrap();
+
+    assert!(redis.is_lazy_object_initialized());
+
+    handler.shutdown();
+
+    assert!(!redis.is_lazy_object_initialized());
+    assert!(handler.write(b"id", b"data").unwrap());
+    assert_eq!(Some(PhpString::from("data")), handler.read(b"id").unwrap());
+}
+
+#[test]
+fn testShutdownKeepsAConnectionThatIsNotLazy() {
+    let Some(case) = set_up() else { return };
+    case.storage.read(b"id").unwrap();
+    case.storage.shutdown();
+
+    let RedisConnection::Redis(redis) = &case.redis_client else {
+        panic!("not a Redis");
+    };
+    assert!(redis.is_connected());
 }
 
 // The tests of AbstractRedisSessionHandlerTestCase.php.

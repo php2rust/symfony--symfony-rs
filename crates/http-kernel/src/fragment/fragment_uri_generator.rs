@@ -190,7 +190,7 @@ impl FragmentUriGeneratorInterface for FragmentUriGenerator {
 
             let fragment_uri = signer
                 .get()?
-                .sign(fragment_uri.as_bytes(), None)
+                .sign(fragment_uri.as_bytes(), None, None)
                 .map_err(foundation)?;
 
             if absolute {

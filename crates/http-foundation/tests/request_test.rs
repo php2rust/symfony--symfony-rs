@@ -1,4 +1,4 @@
-//! RequestTest.php at symfony/http-foundation v8.1.15. Names and
+//! RequestTest.php at symfony/http-foundation v8.2.2. Names and
 //! assertions are PHPUnit's; a data provider's rows run in its test, with
 //! the row in the failure message. `tearDown()` and the tests' reflection
 //! resets are `Request::reset_statics()`, which a guard runs as the test
@@ -981,6 +981,49 @@ fn testGetFormatFromMimeTypeWithSubtypeFallback() {
                 "{mime}"
             );
         }
+    }
+}
+
+#[test]
+fn testGetStructuredSuffixFormat() {
+    for (name, expected_format, mime_type) in [
+        (
+            "registered alias resolves to its suffix format",
+            Some("json"),
+            Some("application/vnd.api+json"),
+        ),
+        (
+            "unregistered media type resolves to its suffix format",
+            Some("json"),
+            Some("application/vnd.acme.error+json"),
+        ),
+        ("xml suffix", Some("xml"), Some("application/hal+xml")),
+        (
+            "last suffix wins",
+            Some("xml"),
+            Some("application/foo+bar+xml"),
+        ),
+        (
+            "parameters are ignored",
+            Some("json"),
+            Some("application/vnd.api+json; charset=utf-8"),
+        ),
+        (
+            "mixed case",
+            Some("json"),
+            Some("Application/Vnd.Api+JSON; charset=utf-8"),
+        ),
+        ("no suffix", None, Some("application/json")),
+        ("unknown suffix", None, Some("application/foo+bar")),
+        ("non-application type", None, Some("image/svg+xml")),
+        ("empty mime type", None, Some("")),
+        ("null mime type", None, None),
+    ] {
+        assert_eq!(
+            expected_format,
+            Request::get_structured_suffix_format(mime_type.map(str::as_bytes)),
+            "{name}"
+        );
     }
 }
 
@@ -3014,6 +3057,24 @@ fn testHasPreviousSession() -> TestResult {
 }
 
 #[test]
+fn testHasPreviousSessionDoesNotCreateTheSessionWithoutCookies() -> TestResult {
+    let mut request = Request::default();
+    request.set_session_factory(Arc::new(|_| mock_session().map(Some)));
+
+    assert!(!request.has_previous_session()?);
+    assert!(!request.has_session(true));
+
+    request.cookies_mut().set("foo", Value::string("bar"))?;
+    assert!(!request.has_previous_session()?);
+
+    request
+        .cookies_mut()
+        .set("MOCKSESSID", Value::string("foo"))?;
+    assert!(request.has_previous_session()?);
+    Ok(())
+}
+
+#[test]
 fn testToString() -> TestResult {
     let _t = TearDown;
     let mut request = Request::default();
@@ -4583,6 +4644,28 @@ fn testDirectPropertyWriteIsDeprecated() {
                 .collect::<Vec<_>>()
         );
     }
+}
+
+#[test]
+fn testDirectPropertyWriteIsDeprecatedAfterFailedInitialize() {
+    let _t = TearDown;
+    let mut request = Request::default();
+    let error = request
+        .initialize(Parameters {
+            files: php_array!["file" => "not an uploaded file"],
+            ..Parameters::default()
+        })
+        .expect_err("an uploaded file is an array or an object");
+    assert!(error.is_a("InvalidArgumentException"));
+
+    let ((), deprecations) = symfony_deprecation_contracts::collect(|| {
+        request.set_query(InputBag::new(php_array!["k" => "v"]));
+    });
+    let messages: Vec<_> = deprecations.into_iter().map(|d| d.message).collect();
+    assert_eq!(
+        messages,
+        [b"Since symfony/http-foundation 8.1: Directly setting property \"query\" of \"Symfony\\Component\\HttpFoundation\\Request\" is deprecated; pass query parameters as a constructor argument or call \"initialize()\" instead."]
+    );
 }
 
 /// `setFactory()` without upstream's `NewRequest` subclass: `create()` and

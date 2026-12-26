@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/NativeFileSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! each test runs on a thread of its own (PHPUnit: a process of its own),
 //! under a directory of its own in the system's temporary one. Each data
 //! set of the provider is a case of the same test.
@@ -12,6 +12,7 @@ use native_session::{SavePath, TestResult};
 use php_value::path::from_path;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::php_session::ini_get;
+use symfony_http_foundation::session::storage::handler::ClearableSessionHandlerInterface;
 use symfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
 use symfony_http_foundation::session::storage::native_session_storage::{
     NativeSessionStorage, SaveHandler,
@@ -98,5 +99,54 @@ fn testConstructDefault() -> TestResult {
         None,
     )?;
     assert_eq!(path, ini_get("save_path"));
+    Ok(())
+}
+
+#[test]
+fn testClearDeletesSessionFiles() -> TestResult {
+    let save_path = SavePath::unique("native-file-clear");
+    std::fs::create_dir_all(&save_path)?;
+    for name in ["sess_abc123", "sess_def456", "not_a_session.txt"] {
+        std::fs::write(save_path.join(name), "")?;
+    }
+
+    let handler = NativeFileSessionHandler::new(Some(&from_path(&save_path)))?;
+    handler.clear().map_err(|x| x.to_string())?;
+
+    assert!(!save_path.join("sess_abc123").exists());
+    assert!(!save_path.join("sess_def456").exists());
+    assert!(save_path.join("not_a_session.txt").exists());
+    std::fs::remove_dir_all(&save_path)?;
+    Ok(())
+}
+
+/// On Windows, a symlink needs extra privileges: upstream skips the test.
+#[cfg(unix)]
+#[test]
+fn testClearDeletesSymlinksButNotTheirTarget() -> TestResult {
+    use std::os::unix::fs::symlink;
+
+    let dir = SavePath::unique("native-file-links");
+    let sessions = dir.join("sessions");
+    let other = dir.join("other");
+    std::fs::create_dir_all(&sessions)?;
+    std::fs::create_dir_all(other.join("subdir"))?;
+    std::fs::write(other.join("file.txt"), "")?;
+
+    let links = ["sess_file_link", "sess_dir_link", "sess_dangling_link"];
+    for (link, target) in links.iter().zip(["file.txt", "subdir", "missing"]) {
+        symlink(other.join(target), sessions.join(link))?;
+    }
+
+    NativeFileSessionHandler::new(Some(&from_path(&sessions)))?
+        .clear()
+        .map_err(|x| x.to_string())?;
+
+    assert!(other.join("file.txt").is_file());
+    assert!(other.join("subdir").is_dir());
+    for link in links {
+        assert!(sessions.join(link).symlink_metadata().is_err(), "{link}");
+    }
+    std::fs::remove_dir_all(&dir)?;
     Ok(())
 }

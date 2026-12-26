@@ -1,5 +1,5 @@
 //! Session/Storage/MockArraySessionStorageTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's.
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's.
 //! `setUp()` is [`set_up`].
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/MockArraySessionStorageTest.php
@@ -85,7 +85,7 @@ fn testRegenerate() -> TestResult {
     assert_ne!(id, storage.get_id());
     assert_eq!(
         map(vec![("foo", Value::string("bar"))]),
-        attributes(&storage)?.all()
+        attributes(&storage)?.all()?
     );
     assert_eq!(
         map(vec![("notice", Value::string("hello"))]),
@@ -97,7 +97,7 @@ fn testRegenerate() -> TestResult {
     assert_ne!(id, storage.get_id());
     assert_eq!(
         map(vec![("foo", Value::string("bar"))]),
-        attributes(&storage)?.all()
+        attributes(&storage)?.all()?
     );
     assert_eq!(
         map(vec![("notice", Value::string("hello"))]),
@@ -120,7 +120,7 @@ fn testClearClearsBags() -> TestResult {
     let storage = set_up()?;
     storage.clear()?;
 
-    assert_eq!(PhpArray::new(), attributes(&storage)?.all());
+    assert_eq!(PhpArray::new(), attributes(&storage)?.all()?);
     assert_eq!(PhpArray::new(), flashes(&storage)?.peek_all()?);
     Ok(())
 }

@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/MarshallingSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! the mocks are [`session_handlers`]'. The serialization tests and the
 //! igbinary one are `n/a` (parity manifest): a Rust handler cannot be
 //! given to `serialize()`, and igbinary is absent here as in the oracle.
@@ -13,7 +13,8 @@ use session_handlers::{MockHandler, MockMarshaller, TestResult};
 use symfony_http_foundation::exception::{Class, Error};
 use symfony_http_foundation::session::storage::handler::marshalling_session_handler::MarshallingSessionHandler;
 use symfony_http_foundation::session::storage::handler::{
-    SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
+    ClearableSessionHandlerInterface, SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface,
 };
 
 use crate::session_handlers;
@@ -211,5 +212,27 @@ fn testUpdateTimestampDoesNotMarshallEmptyData() -> TestResult {
     );
     assert_eq!(Vec::<String>::new(), marshaller.calls());
     assert_eq!(["updateTimestamp session_id "], handler.calls().as_slice());
+    Ok(())
+}
+
+#[test]
+fn testClearForwardsToInnerHandler() -> TestResult {
+    let handler = MockHandler::clearable(true);
+    marshalling(&handler, &MockMarshaller::new())?
+        .clear()
+        .map_err(|x| x.to_string())?;
+
+    assert_eq!(["clear"], handler.calls().as_slice());
+    Ok(())
+}
+
+#[test]
+fn testClearThrowsWhenInnerHandlerNotClearable() -> TestResult {
+    let error = marshalling(&set_up(), &MockMarshaller::new())?
+        .clear()
+        .err()
+        .ok_or("expected a LogicException")?;
+    let error = error.downcast_ref::<Error>().ok_or("a LogicException")?;
+    assert_eq!(error.class(), Class::PhpLogic);
     Ok(())
 }

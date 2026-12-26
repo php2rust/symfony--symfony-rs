@@ -1,5 +1,5 @@
 //! Session/Storage/Proxy/AbstractProxyTest.php at symfony/http-foundation
-//! v8.1.15. Names and assertions are PHPUnit's; the anonymous subclass is
+//! v8.2.2. Names and assertions are PHPUnit's; the anonymous subclass is
 //! an `AbstractProxy` with no handler. Each test runs on a thread of its
 //! own, as PHPUnit runs the session ones in a process of their own.
 //!

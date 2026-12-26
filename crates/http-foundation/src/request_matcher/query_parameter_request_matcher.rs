@@ -35,11 +35,8 @@ impl RequestMatcherInterface for QueryParameterRequestMatcher {
         let keys = request.query().keys();
         // (string) comparison, as array_diff() makes
         Ok(self.parameters.iter().all(|parameter| {
-            keys.iter().any(|key| {
-                key.to_value()
-                    .to_php_string()
-                    .is_some_and(|k| k.as_bytes() == parameter.as_slice())
-            })
+            keys.iter()
+                .any(|key| key.as_bytes() == parameter.as_slice())
         }))
     }
 }

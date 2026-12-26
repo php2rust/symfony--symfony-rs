@@ -1,4 +1,4 @@
-//! RedirectResponseTest.php at symfony/http-foundation v8.1.15. Names and
+//! RedirectResponseTest.php at symfony/http-foundation v8.2.2. Names and
 //! assertions are PHPUnit's; `expectException()` checks the class the
 //! error carries.
 //!
@@ -104,5 +104,19 @@ fn testCacheHeaders() {
     assert!(response.headers().has_cache_control_directive("max-age"));
 
     let response = RedirectResponse::new("foo.bar", 302, NO_HEADERS).unwrap();
+    assert!(response.headers().has_cache_control_directive("no-cache"));
+}
+
+#[test]
+fn testPermanentRedirectKeepingTheMethodHasNoDefaultCacheHeaders() {
+    let response = RedirectResponse::new("foo.bar", 308, NO_HEADERS).unwrap();
+    assert!(!response.headers().has("Cache-Control"));
+
+    let response =
+        RedirectResponse::new("foo.bar", 308, [("Cache-Control", "max-age=86400")]).unwrap();
+    assert!(response.headers().has_cache_control_directive("max-age"));
+    assert!(!response.headers().has_cache_control_directive("no-cache"));
+
+    let response = RedirectResponse::new("foo.bar", 307, NO_HEADERS).unwrap();
     assert!(response.headers().has_cache_control_directive("no-cache"));
 }

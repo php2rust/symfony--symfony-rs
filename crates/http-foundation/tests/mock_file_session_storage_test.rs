@@ -1,5 +1,5 @@
 //! Session/Storage/MockFileSessionStorageTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's.
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's.
 //! `setUp()` and `tearDown()` are [`Fixture`]; each test has a directory
 //! of its own (`sys_get_temp_dir().'/sftest'` and a suffix), as Rust runs
 //! the tests in parallel.
@@ -87,16 +87,16 @@ fn testStart() -> TestResult {
 fn testRegenerate() -> TestResult {
     let f = Fixture::new("regenerate")?;
     f.storage.start()?;
-    attributes(&f.storage)?.set("regenerate", Value::Int(1234));
+    attributes(&f.storage)?.set("regenerate", Value::Int(1234))?;
     f.storage.regenerate(false, None)?;
     assert_eq!(
         Value::Int(1234),
-        attributes(&f.storage)?.get("regenerate", Value::Null)
+        attributes(&f.storage)?.get("regenerate", Value::Null)?
     );
     f.storage.regenerate(true, None)?;
     assert_eq!(
         Value::Int(1234),
-        attributes(&f.storage)?.get("regenerate", Value::Null)
+        attributes(&f.storage)?.get("regenerate", Value::Null)?
     );
     Ok(())
 }
@@ -117,10 +117,10 @@ fn testSave() -> TestResult {
     let id = f.storage.get_id();
     assert_ne!(
         Value::string("108"),
-        attributes(&f.storage)?.get("new", Value::Null)
+        attributes(&f.storage)?.get("new", Value::Null)?
     );
     assert!(!flashes(&f.storage)?.has("newkey")?);
-    attributes(&f.storage)?.set("new", Value::string("108"));
+    attributes(&f.storage)?.set("new", Value::string("108"))?;
     flashes(&f.storage)?.set("newkey", Value::string("test"))?;
     f.storage.save()?;
 
@@ -129,7 +129,7 @@ fn testSave() -> TestResult {
     storage.start()?;
     assert_eq!(
         Value::string("108"),
-        attributes(&storage)?.get("new", Value::Null)
+        attributes(&storage)?.get("new", Value::Null)?
     );
     assert!(flashes(&storage)?.has("newkey")?);
     assert_eq!(
@@ -144,7 +144,7 @@ fn testMultipleInstances() -> TestResult {
     let f = Fixture::new("multiple")?;
     let storage1 = get_storage(&f.session_dir)?;
     storage1.start()?;
-    attributes(&storage1)?.set("foo", Value::string("bar"));
+    attributes(&storage1)?.set("foo", Value::string("bar"))?;
     storage1.save()?;
 
     let storage2 = get_storage(&f.session_dir)?;
@@ -152,7 +152,7 @@ fn testMultipleInstances() -> TestResult {
     storage2.start()?;
     assert_eq!(
         Value::string("bar"),
-        attributes(&storage2)?.get("foo", Value::Null),
+        attributes(&storage2)?.get("foo", Value::Null)?,
         "values persist between instances"
     );
     Ok(())
@@ -215,10 +215,13 @@ fn testAnIdThatIsNotUsableAsAFileNameStartsANewSession() -> TestResult {
         .to_owned();
     f.storage.set_id(&format!("../{base}/planted"))?;
     f.storage.start()?;
-    attributes(&f.storage)?.set("new", Value::string("108"));
+    attributes(&f.storage)?.set("new", Value::string("108"))?;
     f.storage.save()?;
 
-    assert_eq!(Value::Null, attributes(&f.storage)?.get("foo", Value::Null));
+    assert_eq!(
+        Value::Null,
+        attributes(&f.storage)?.get("foo", Value::Null)?
+    );
     let written = std::fs::read(&planted)?;
     let read = unserialize(&written, &Classes::new(), &Registry::default()).ok_or("unserialize")?;
     assert!(read.identical(&Value::Array(planted_data)));

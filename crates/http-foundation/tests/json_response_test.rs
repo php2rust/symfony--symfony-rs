@@ -1,4 +1,4 @@
-//! JsonResponseTest.php at symfony/http-foundation v8.1.15. Names and
+//! JsonResponseTest.php at symfony/http-foundation v8.2.2. Names and
 //! assertions are PHPUnit's. `expectException()` checks the class the
 //! error carries; the anonymous `\Stringable` class is a
 //! `StringableObject`, and `JsonSerializableObject` a Rust object whose

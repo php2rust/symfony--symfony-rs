@@ -1,5 +1,5 @@
 //! `Request` against PHP 8.4.27 running the pinned symfony/http-foundation
-//! (v8.1.15), recorded by `oracle/recorders/http_foundation_request.php`
+//! (v8.2.2), recorded by `oracle/recorders/http_foundation_request.php`
 //! (`scripts/record.sh http-foundation-request`): 2,500 generated
 //! `$_SERVER` arrays through `new Request()` and 1,500 generated URIs
 //! through `Request::create()`, each under a generated configuration and

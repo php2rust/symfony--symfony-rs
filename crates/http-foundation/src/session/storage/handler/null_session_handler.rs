@@ -9,7 +9,7 @@ use php_value::PhpString;
 
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{
-    HandlerResult, SessionHandlerInterface, SessionIdInterface,
+    ClearableSessionHandlerInterface, HandlerResult, SessionHandlerInterface, SessionIdInterface,
     SessionUpdateTimestampHandlerInterface,
 };
 
@@ -49,7 +49,17 @@ impl Backend for NullSessionHandler {
     }
 }
 
+impl ClearableSessionHandlerInterface for NullSessionHandler {
+    fn clear(&self) -> HandlerResult<()> {
+        Ok(())
+    }
+}
+
 impl SessionHandlerInterface for NullSessionHandler {
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         CLASS.to_owned()
     }

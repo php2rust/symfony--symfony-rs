@@ -39,6 +39,7 @@ use crate::php::{
 };
 use crate::request::Request;
 use crate::streamed_response::{Stream, Throwable};
+use crate::targeted_cache_control::TargetedCacheControl;
 
 /// `Response::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Response";
@@ -850,7 +851,7 @@ impl Response {
 
     /// `isCacheable()`: whether a shared cache may keep the response.
     pub fn is_cacheable(&self) -> Result<bool> {
-        if ![200, 203, 300, 301, 302, 404, 410].contains(&self.status_code) {
+        if ![200, 203, 300, 301, 302, 308, 404, 410].contains(&self.status_code) {
             return Ok(false);
         }
 
@@ -943,6 +944,16 @@ impl Response {
         self.headers
             .set(b"Date", Self::http_date(date).as_str(), true)?;
         Ok(self)
+    }
+
+    /// `cacheControl($target)`: the cache directives addressed to one cache
+    /// (RFC 9213). The cache that knows itself as `target`, for example
+    /// `CDN`, reads them and not `Cache-Control`.
+    ///
+    /// Fails with `\InvalidArgumentException` for a target that is not a
+    /// token.
+    pub fn cache_control(&mut self, target: &str) -> Result<TargetedCacheControl<'_>> {
+        TargetedCacheControl::new(&mut self.headers, target)
     }
 
     /// `getAge()`: the Age header, else the seconds since Date.

@@ -24,10 +24,14 @@ use sha2::Sha256;
 use subtle::ConstantTimeEq;
 use symfony_clock::PsrClockInterface;
 use symfony_clock::php::DateTimeImmutable;
+use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::exception::{Class, Error, Result};
 use crate::header_utils::parse_query;
 use crate::request::Request;
+
+/// `UriSigner::class`.
+pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\UriSigner";
 
 /// What `doVerify()` finds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,13 +60,58 @@ pub enum UriOrRequest<'a> {
     Request(&'a Request),
 }
 
+/// The constructor's `$secret`: one secret, or a list of secrets to rotate
+/// it. The first one signs, all of them verify.
+#[derive(Clone)]
+pub struct Secrets(Vec<Vec<u8>>);
+
+impl From<Vec<u8>> for Secrets {
+    fn from(secret: Vec<u8>) -> Self {
+        Self(vec![secret])
+    }
+}
+
+impl From<&[u8]> for Secrets {
+    fn from(secret: &[u8]) -> Self {
+        Self(vec![secret.to_vec()])
+    }
+}
+
+impl From<&str> for Secrets {
+    fn from(secret: &str) -> Self {
+        Self(vec![secret.into()])
+    }
+}
+
+impl From<Vec<Vec<u8>>> for Secrets {
+    fn from(secrets: Vec<Vec<u8>>) -> Self {
+        Self(secrets)
+    }
+}
+
+impl From<&[&str]> for Secrets {
+    fn from(secrets: &[&str]) -> Self {
+        Self(secrets.iter().map(|&secret| secret.into()).collect())
+    }
+}
+
+/// The constructor's `$defaultExpiration`.
+#[derive(Debug, Clone)]
+pub enum DefaultExpiration {
+    /// A `\DateInterval`.
+    Interval(DateInterval),
+    /// An `int`: a number of seconds.
+    Seconds(i64),
+}
+
 /// `Symfony\Component\HttpFoundation\UriSigner`.
 #[derive(Clone)]
 pub struct UriSigner {
-    secret: Vec<u8>,
+    secrets: Vec<Vec<u8>>,
     hash_parameter: String,
     expiration_parameter: String,
     clock: Option<Arc<dyn PsrClockInterface>>,
+    default_expiration: Option<DateInterval>,
 }
 
 impl fmt::Debug for UriSigner {
@@ -170,48 +219,110 @@ fn count_values(params: &PhpArray) -> usize {
 }
 
 fn interval_modifier(interval: &DateInterval) -> String {
-    let sign = if interval.invert { '-' } else { '+' };
+    let signed = |value: i64| {
+        if interval.invert {
+            value.saturating_neg()
+        } else {
+            value
+        }
+    };
     format!(
-        "{sign}{} year {sign}{} month {sign}{} day {sign}{} hour {sign}{} minute {sign}{} second {sign}{} usec",
-        interval.y,
-        interval.m,
-        interval.d,
-        interval.h,
-        interval.i,
-        interval.s,
-        interval.microsecond
+        "{:+} year {:+} month {:+} day {:+} hour {:+} minute {:+} second {:+} usec",
+        signed(interval.y),
+        signed(interval.m),
+        signed(interval.d),
+        signed(interval.h),
+        signed(interval.i),
+        signed(interval.s),
+        signed(interval.microsecond)
     )
+}
+
+/// `computeHash($secret, $uri, $version)`: the URL-safe base64 of the HMAC,
+/// unpadded.
+fn compute_hash(secret: &[u8], uri: &[u8], version: Option<&[u8]>) -> String {
+    let hash = match <Hmac<Sha256> as KeyInit>::new_from_slice(secret) {
+        Ok(mut mac) => {
+            mac.update(uri);
+            if let Some(version) = version {
+                // the NUL byte safely separates the version from the URI, which can never contain one
+                mac.update(b"\0");
+                mac.update(version);
+            }
+            mac.finalize().into_bytes().to_vec()
+        }
+        // HMAC takes keys of any length.
+        Err(_) => Vec::new(),
+    };
+    let encoded = base64::encode(&hash);
+    let mut bytes = trim_padding(encoded.as_bytes()).to_vec();
+    url_safe(&mut bytes);
+    String::from_utf8_lossy(&bytes).into_owned()
 }
 
 impl UriSigner {
     /// `new UriSigner($secret, $hashParameter, $expirationParameter,
-    /// $clock)`: an empty secret is upstream's `InvalidArgumentException`.
+    /// $clock)`: an empty secret or list is upstream's
+    /// `InvalidArgumentException`.
     pub fn new(
-        secret: impl Into<Vec<u8>>,
+        secret: impl Into<Secrets>,
         hash_parameter: Option<&str>,
         expiration_parameter: Option<&str>,
         clock: Option<Arc<dyn PsrClockInterface>>,
     ) -> Result<Self> {
-        let secret = secret.into();
-        // `!$secret`: "0" is falsy too.
-        if secret.is_empty() || secret == b"0" {
+        let Secrets(secrets) = secret.into();
+        if secrets.is_empty() || secrets.iter().any(Vec::is_empty) {
             return Err(Error::new(
                 Class::PhpInvalidArgument,
                 "A non-empty secret is required.",
             ));
         }
         Ok(Self {
-            secret,
+            secrets,
             hash_parameter: hash_parameter.unwrap_or("_hash").to_owned(),
             expiration_parameter: expiration_parameter.unwrap_or("_expiration").to_owned(),
             clock,
+            default_expiration: None,
         })
     }
 
-    /// `sign($uri, $expiration)`: the URI with its query parameters sorted
-    /// and the hash (and the expiration) added. A URI that already has
-    /// either parameter is a `LogicException`.
-    pub fn sign(&self, uri: &[u8], expiration: Option<&Expiration>) -> Result<PhpString> {
+    /// The constructor's `$defaultExpiration`: the expiration when `sign()`
+    /// gets none.
+    #[must_use]
+    pub fn with_default_expiration(mut self, expiration: Option<DefaultExpiration>) -> Self {
+        self.default_expiration = expiration.map(|expiration| match expiration {
+            DefaultExpiration::Interval(interval) => interval,
+            DefaultExpiration::Seconds(s) => DateInterval {
+                s,
+                ..DateInterval::default()
+            },
+        });
+        self
+    }
+
+    /// `sign($uri, $expiration, $version)`: the URI with its query
+    /// parameters sorted and the hash (and the expiration) added. A URI
+    /// that already has either parameter is a `LogicException`.
+    ///
+    /// `version` is a token bound to the state of the URI, for example a
+    /// user's password hash, so that a new password makes the old links
+    /// invalid. It is a part of the signature and not of the URI.
+    pub fn sign(
+        &self,
+        uri: &[u8],
+        expiration: Option<&Expiration>,
+        version: Option<&[u8]>,
+    ) -> Result<PhpString> {
+        let default = self.default_expiration.map(Expiration::Interval);
+        let expiration = expiration.or(default.as_ref());
+        if expiration.is_none() {
+            trigger_deprecation(
+                b"symfony/http-foundation",
+                b"8.2",
+                format!("Not passing an expiration to \"{CLASS}::sign()\" is deprecated and will be required in 9.0; pass one explicitly, or set a default via the \"$defaultExpiration\" argument of \"{CLASS}::__construct()\".").as_bytes(),
+            );
+        }
+
         let (url, mut params) = parse(uri);
 
         for parameter in [&self.hash_parameter, &self.expiration_parameter] {
@@ -240,30 +351,34 @@ impl UriSigner {
         let unsigned = build_url(&url, &params);
         params.insert(
             Key::from(self.hash_parameter.as_str()),
-            Value::from(self.compute_hash(&unsigned)),
+            Value::from(compute_hash(
+                self.secrets.first().map_or(&[], Vec::as_slice),
+                &unsigned,
+                version,
+            )),
         );
 
         Ok(PhpString::from(build_url(&url, &params)))
     }
 
-    /// `check($uri)`: whether the URI has the right hash and has not
-    /// expired.
-    pub fn check(&self, uri: &[u8]) -> Result<bool> {
-        Ok(self.do_verify(uri)? == Status::Valid)
+    /// `check($uri, $version)`: whether the URI has the right hash (for this
+    /// version) and has not expired.
+    pub fn check(&self, uri: &[u8], version: Option<&[u8]>) -> Result<bool> {
+        Ok(self.do_verify(uri, version)? == Status::Valid)
     }
 
-    /// `checkRequest($request)`.
-    pub fn check_request(&self, request: &Request) -> Result<bool> {
+    /// `checkRequest($request, $version)`.
+    pub fn check_request(&self, request: &Request, version: Option<&[u8]>) -> Result<bool> {
         let uri = Self::normalize(UriOrRequest::Request(request))?;
-        Ok(self.do_verify(&uri)? == Status::Valid)
+        Ok(self.do_verify(&uri, version)? == Status::Valid)
     }
 
-    /// `verify($uri)`: `UnsignedUriException`,
+    /// `verify($uri, $version)`: `UnsignedUriException`,
     /// `UnverifiedSignedUriException` or `ExpiredSignedUriException`
     /// unless the URI is valid.
-    pub fn verify(&self, uri: UriOrRequest<'_>) -> Result<()> {
+    pub fn verify(&self, uri: UriOrRequest<'_>, version: Option<&[u8]>) -> Result<()> {
         let uri = Self::normalize(uri)?;
-        match self.do_verify(&uri)? {
+        match self.do_verify(&uri, version)? {
             Status::Valid => Ok(()),
             Status::Invalid => Err(Error::new(
                 Class::UnverifiedSignedUri,
@@ -272,22 +387,6 @@ impl UriSigner {
             Status::Expired => Err(Error::new(Class::ExpiredSignedUri, "The URI has expired.")),
             Status::Missing => Err(Error::new(Class::UnsignedUri, "The URI is not signed.")),
         }
-    }
-
-    /// `computeHash($uri)`: the URL-safe base64 of the HMAC, unpadded.
-    fn compute_hash(&self, uri: &[u8]) -> String {
-        let hash = match <Hmac<Sha256> as KeyInit>::new_from_slice(&self.secret) {
-            Ok(mut mac) => {
-                mac.update(uri);
-                mac.finalize().into_bytes().to_vec()
-            }
-            // HMAC takes keys of any length.
-            Err(_) => Vec::new(),
-        };
-        let encoded = base64::encode(&hash);
-        let mut bytes = trim_padding(encoded.as_bytes()).to_vec();
-        url_safe(&mut bytes);
-        String::from_utf8_lossy(&bytes).into_owned()
     }
 
     /// `getExpirationTime($expiration)`: the timestamp, as a string.
@@ -313,8 +412,8 @@ impl UriSigner {
         }
     }
 
-    /// `doVerify($uri)`.
-    fn do_verify(&self, uri: &[u8]) -> Result<Status> {
+    /// `doVerify($uri, $version)`.
+    fn do_verify(&self, uri: &[u8], version: Option<&[u8]>) -> Result<Status> {
         let (url, mut params) = parse(uri);
 
         let hash_key = Key::from(self.hash_parameter.as_str());
@@ -345,12 +444,15 @@ impl UriSigner {
 
         params.remove(&hash_key);
 
-        let known = self.compute_hash(&build_url(&url, &params));
+        let unsigned = build_url(&url, &params);
         let mut given = trim_padding(&hash).to_vec();
         url_safe(&mut given);
-        // `hash_equals()`: in constant time for a given length.
-        let equal = known.len() == given.len() && bool::from(known.as_bytes().ct_eq(&given));
-        if !equal {
+        let verified = self.secrets.iter().any(|secret| {
+            let known = compute_hash(secret, &unsigned, version);
+            // `hash_equals()`: in constant time for a given length.
+            known.len() == given.len() && bool::from(known.as_bytes().ct_eq(&given))
+        });
+        if !verified {
             return Ok(Status::Invalid);
         }
 

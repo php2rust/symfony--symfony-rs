@@ -1,5 +1,5 @@
 //! IpUtilsTest.php at symfony/http-foundation
-//! 30fa3efe6e736b0d06f5331cc6abe813582c0a26 (v8.1.15). Names and
+//! 30fa3efe6e736b0d06f5331cc6abe813582c0a26 (v8.2.2). Names and
 //! assertions are PHPUnit's; a provider's cases run in a loop.
 //! `testAnIpv6WithOptionDisabledIpv6` is `n/a`: IPv6 support is always
 //! present here, and PHP skips it too unless built with `disable-ipv6`.
@@ -335,6 +335,16 @@ fn get_is_private_ip_data() -> Vec<(&'static str, bool)> {
         ("2001:0002::1", true),
         ("64:ff9b::7f00:1", true),
         ("64:ff9b:1::7f00:1", true),
+        ("192.0.0.1", true),
+        ("192.0.0.8", true),
+        ("192.88.99.1", true),
+        ("224.0.0.1", true),
+        ("239.255.255.250", true),
+        ("233.1.1.1", true),
+        ("100::1", true),
+        ("ff02::1", true),
+        ("ff05::1", true),
+        ("ff0e::1", true),
         // public
         ("fec0::1", true),
         // addresses embedding a private IPv4 address
@@ -351,6 +361,7 @@ fn get_is_private_ip_data() -> Vec<(&'static str, bool)> {
         ("2002:681a:e06::1", false),
         ("2001:0:4136:e378:8000:63bf:97e5:f1f9", false),
         ("64:ff9b::681a:e06", false),
+        ("100:0:0:1::1", false),
         ("104.26.14.6", false),
         ("2606:4700:20::681a:e06", false),
         // just past the boundary of the ranges above, which pins their prefix lengths

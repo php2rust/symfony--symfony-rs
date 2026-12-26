@@ -15,8 +15,8 @@
 //! other scalar inside a list of values as given; here a value is a
 //! string or null (callers cast with `(string)` first).
 //! `ResponseHeaderBag::makeDisposition()` is not ported: it calls
-//! `HeaderUtils::makeDisposition()`, which waits for the v8.1.15 version
-//! move (PLAN.md decision 16).
+//! `HeaderUtils::makeDisposition()`, which is
+//! `header_utils::make_disposition()` here.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -401,9 +401,9 @@ impl HeaderBag {
         self.headers.get(&key).cloned().unwrap_or_default()
     }
 
-    /// `keys()`.
-    pub fn keys(&self) -> Vec<Key> {
-        self.all().keys().cloned().collect()
+    /// `keys()`: strings, also for the integer keys of PHP's array.
+    pub fn keys(&self) -> Vec<PhpString> {
+        self.all().keys().map(key_text).collect()
     }
 
     /// `replace($headers)`.
@@ -600,7 +600,7 @@ impl HeaderBag {
 
     /// `hasCacheControlDirective($key)`.
     pub fn has_cache_control_directive(&self, key: &str) -> bool {
-        self.directives()
+        self.cache_control_directives()
             .contains_key(&Key::from_bytes(key.as_bytes()))
     }
 
@@ -614,13 +614,21 @@ impl HeaderBag {
 
     /// `getCacheControlDirective($key)`: `true`, a string, or null.
     pub fn get_cache_control_directive(&self, key: &str) -> Value {
-        self.directives()
+        self.cache_control_directives()
             .get(&Key::from_bytes(key.as_bytes()))
             .cloned()
             .unwrap_or(Value::Null)
     }
 
-    fn directives(&self) -> &PhpArray {
+    /// `$this->cacheControl`, which a PHP subclass can read: the directives
+    /// that were set (added or in a `Cache-Control` header).
+    pub const fn own_cache_control_directives(&self) -> &PhpArray {
+        &self.cache_control
+    }
+
+    /// The directives that [`Self::has_cache_control_directive`] reads: a
+    /// response's `$this->computedCacheControl`, else `$this->cacheControl`.
+    pub fn cache_control_directives(&self) -> &PhpArray {
         match &self.response {
             Some(response) => &response.computed_cache_control,
             None => &self.cache_control,
@@ -635,8 +643,11 @@ impl HeaderBag {
     }
 
     /// `getIterator()`: the headers, without a response's cookies.
-    pub fn iter(&self) -> impl Iterator<Item = (&Key, &Values)> {
-        self.headers.iter()
+    /// The names are strings.
+    pub fn iter(&self) -> impl Iterator<Item = (PhpString, &Values)> {
+        self.headers
+            .iter()
+            .map(|(key, values)| (key_text(key), values))
     }
 
     /// `count()`: the headers, without a response's cookies.
@@ -745,9 +756,41 @@ fn parse_cache_control(header: &[u8]) -> PhpArray {
 /// The directives of a `Cache-Control` header: the names in lower case, a
 /// directive without a value as `true`.
 fn parse_directives(header: &[u8]) -> PhpArray {
+    if is_plain(header) {
+        return parse_plain_directives(header);
+    }
     header_utils::split(header, b",=")
         .and_then(|parts| header_utils::combine(&parts))
         .unwrap_or_default()
+}
+
+/// Whether a header is made of plain tokens: no quotes, no escapes, no
+/// whitespace but spaces, at most one `=` per directive.
+fn is_plain(header: &[u8]) -> bool {
+    header
+        .iter()
+        .all(|b| matches!(b, 0x20..=0x7e) && !matches!(b, b'"' | b'\\'))
+        && header
+            .split(|&b| b == b',')
+            .all(|directive| directive.splitn(3, |&b| b == b'=').count() < 3)
+}
+
+/// The directives of a header that [`is_plain`].
+fn parse_plain_directives(header: &[u8]) -> PhpArray {
+    let mut directives = PhpArray::new();
+    for directive in header.split(|&b| b == b',') {
+        let mut parts = directive.splitn(2, |&b| b == b'=').map(<[u8]>::trim_ascii);
+        let name = parts.next().unwrap_or_default().to_ascii_lowercase();
+        if let Some(value) = parts.next() {
+            directives.insert(
+                Key::from_bytes(&name),
+                Value::String(PhpString::from(value)),
+            );
+        } else if !name.is_empty() {
+            directives.insert(Key::from_bytes(&name), Value::Bool(true));
+        }
+    }
+    directives
 }
 
 /// The cookies in domain, path, name order.

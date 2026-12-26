@@ -1,4 +1,4 @@
-//! Session/SessionTest.php at symfony/http-foundation v8.1.15. Names and
+//! Session/SessionTest.php at symfony/http-foundation v8.2.2. Names and
 //! assertions are PHPUnit's; each data set of a provider is a case of the
 //! same test. `setUp()` is [`set_up`]. `assertSame()` of objects compares
 //! the `Arc`s' addresses.
@@ -8,7 +8,9 @@
 use std::sync::atomic::AtomicI64;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php_value::object::{ArrayObject, StdClass};
+use php_value::{Key, PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
 use symfony_http_foundation::session::flash::flash_bag::FlashBag;
 use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
@@ -263,8 +265,8 @@ fn testGetIterator() -> TestResult {
     }
 
     let mut i = 0;
-    for (key, val) in session.get_iterator()?.iter() {
-        assert_eq!(attributes.get(key), Some(val));
+    for (key, val) in session.get_iterator()? {
+        assert_eq!(attributes.get(&Key::from_bytes(key.as_bytes())), Some(&val));
         i += 1;
     }
 
@@ -346,5 +348,132 @@ fn testGetBagWithBagNotImplementingGetBag() -> TestResult {
         &bag,
         &Session::new(storage, None, None, None)?.get_bag("foo")?
     ));
+    Ok(())
+}
+
+/// `new Session(new MockArraySessionStorage(), $attributes)`.
+fn session_with(attributes: AttributeBag) -> Result<Session, Box<dyn std::error::Error>> {
+    Ok(Session::new(
+        Arc::new(MockArraySessionStorage::default()),
+        Some(Arc::new(attributes)),
+        None,
+        None,
+    )?)
+}
+
+fn debug_bag(isolate: bool) -> AttributeBag {
+    AttributeBag::new("_sf2_attributes").with_options(isolate, true)
+}
+
+/// `$object->foo = $text`.
+#[expect(clippy::expect_used, reason = "the tests give a stdClass")]
+fn set_foo(object: &Value, text: &str) {
+    object
+        .as_object()
+        .and_then(|object| object.property_store())
+        .expect("a stdClass")
+        .set("foo", s(text));
+}
+
+/// `$array[$key]`.
+fn entry(array: &Value, key: impl Into<Key>) -> Value {
+    match array {
+        Value::Array(array) => array.get(&key.into()).cloned().unwrap_or_default(),
+        _ => Value::Null,
+    }
+}
+
+/// `$session->save()`: the messages of the deprecations.
+fn save(session: &Session) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let (saved, deprecations) = symfony_deprecation_contracts::collect(|| session.save());
+    saved?;
+    Ok(deprecations
+        .into_iter()
+        .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+        .collect())
+}
+
+fn changed(name: &str) -> String {
+    format!(
+        "Since symfony/http-foundation 8.2: Saving changes made to the value of session attribute \"{name}\" without calling \"set()\" afterwards is deprecated; call \"set()\" with the changed value instead."
+    )
+}
+
+#[test]
+fn testSaveReportsChangesMadeWithoutCallingSet() -> TestResult {
+    let session = session_with(debug_bag(false))?;
+
+    let object = StdClass::object(php_array!["foo" => "bar"]);
+    session.set("set_then_changed", object.clone())?;
+    set_foo(&object, "baz");
+
+    let list = PhpArray::list([StdClass::object(PhpArray::new())]);
+    session.set("nested", Value::Array(php_array!["list" => list]))?;
+    let nested = session.get("nested", Value::Null)?;
+    set_foo(&entry(&entry(&nested, "list"), 0), "bar");
+
+    session.set(
+        "array_object",
+        Value::new_object(ArrayObject::new(php_array![1])),
+    )?;
+    session
+        .get("array_object", Value::Null)?
+        .as_object()
+        .and_then(|object| object.offset_set(None, Value::Int(2)))
+        .ok_or("an ArrayObject")??;
+
+    assert_eq!(
+        vec![
+            changed("set_then_changed"),
+            changed("nested"),
+            changed("array_object")
+        ],
+        save(&session)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testSaveReportsChangesMadeToValuesReadFromStorage() -> TestResult {
+    let object = StdClass::object(php_array!["foo" => "bar"]);
+    let storage = MockArraySessionStorage::default();
+    storage.set_session_data(&php_array!["_sf2_attributes" => php_array!["obj" => object]]);
+    let session = Session::new(
+        Arc::new(storage),
+        Some(Arc::new(debug_bag(false))),
+        None,
+        None,
+    )?;
+
+    set_foo(&entry(&Value::Array(session.all()?), "obj"), "baz");
+
+    assert_eq!(vec![changed("obj")], save(&session)?);
+    Ok(())
+}
+
+/// `provideSessionsThatDoNotReportChanges()`.
+#[rstest]
+#[case::set_after_change(debug_bag(false), false)]
+#[case::not_in_debug_mode(AttributeBag::default(), true)]
+#[case::isolated_values(debug_bag(true), true)]
+fn testSaveDoesNotReportChanges(
+    #[case] attributes: AttributeBag,
+    #[case] changed: bool,
+) -> TestResult {
+    let session = session_with(attributes)?;
+
+    let object = StdClass::object(php_array!["foo" => "bar", "nan" => f64::NAN]);
+    session.set("obj", object.clone())?;
+    session.set("removed", object.clone())?;
+    session.set("untouched", StdClass::object(PhpArray::new()))?;
+    session.get("untouched", Value::Null)?;
+
+    set_foo(&object, "baz");
+    session.remove("removed")?;
+    if !changed {
+        session.set("obj", object)?;
+    }
+
+    assert_eq!(Vec::<String>::new(), save(&session)?);
     Ok(())
 }

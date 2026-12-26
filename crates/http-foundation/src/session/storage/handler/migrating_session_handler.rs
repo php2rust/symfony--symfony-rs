@@ -15,9 +15,10 @@ use std::sync::Arc;
 
 use php_value::PhpString;
 
+use super::clearable_session_handler_interface::clear_inner;
 use super::strict_session_handler::StrictSessionHandler;
 use super::{
-    HandlerResult, SessionHandlerInterface, SessionIdInterface,
+    ClearableSessionHandlerInterface, HandlerResult, SessionHandlerInterface, SessionIdInterface,
     SessionUpdateTimestampHandlerInterface,
 };
 use crate::exception::{Class, Error, Result};
@@ -66,7 +67,21 @@ impl MigratingSessionHandler {
     }
 }
 
+impl ClearableSessionHandlerInterface for MigratingSessionHandler {
+    fn clear(&self) -> HandlerResult<()> {
+        clear_inner(self.current_handler.as_ref())?;
+        match self.write_only_handler.as_clearable() {
+            Some(handler) => handler.clear(),
+            None => Ok(()),
+        }
+    }
+}
+
 impl SessionHandlerInterface for MigratingSessionHandler {
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         CLASS.to_owned()
     }

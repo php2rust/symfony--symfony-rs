@@ -22,7 +22,7 @@ use symfony_php_mongodb::{
 
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{
-    ExistingSession, HandlerResult, SessionHandlerInterface,
+    ClearableSessionHandlerInterface, ExistingSession, HandlerResult, SessionHandlerInterface,
     SessionUpdateTimestampHandlerInterface, Ttl, max_lifetime,
 };
 use crate::exception::{Class, Error};
@@ -227,7 +227,20 @@ impl Backend for MongoDbSessionHandler {
     }
 }
 
+impl ClearableSessionHandlerInterface for MongoDbSessionHandler {
+    fn clear(&self) -> HandlerResult<()> {
+        let mut write = BulkWrite::new();
+        write.delete(Document::new(), false);
+        self.execute_bulk_write(&write)?;
+        Ok(())
+    }
+}
+
 impl SessionHandlerInterface for MongoDbSessionHandler {
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         CLASS.to_owned()
     }

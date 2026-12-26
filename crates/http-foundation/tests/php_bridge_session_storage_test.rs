@@ -1,5 +1,5 @@
 //! Session/Storage/PhpBridgeSessionStorageTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! each test runs on a thread of its own, with a save path of its own.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/PhpBridgeSessionStorageTest.php
@@ -66,7 +66,7 @@ fn testClear() -> TestResult {
         .get_bag("attributes")?
         .into_attribute_bag()
         .ok_or("not an attribute bag")?
-        .set("symfony", Value::string("greatness"));
+        .set("symfony", Value::string("greatness"))?;
     let key = storage.get_bag("attributes")?.get_storage_key();
     let mut expected = PhpArray::new();
     expected.insert("symfony", Value::string("greatness"));

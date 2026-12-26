@@ -119,7 +119,7 @@ fn test_the_request_carries_only_the_headers_of_a_webhook(
         .headers()
         .keys()
         .iter()
-        .map(|name| String::from_utf8_lossy(&name.bytes()).into_owned())
+        .map(|name| name.to_string_lossy().into_owned())
         .collect();
     assert_eq!(headers, names);
 }

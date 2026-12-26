@@ -97,6 +97,61 @@ fn testConsume(
     );
 }
 
+const NOW: &str = "2026-11-12 10:00:00";
+const IN_ONE_MINUTE: &str = "2026-11-12 10:01:00";
+const IN_ONE_HOUR: &str = "2026-11-12 11:00:00";
+
+/// `new RateLimit($availableTokens, $retryAfter, $accepted, $limit,
+/// $resetAt)`.
+#[expect(clippy::unwrap_used, reason = "the tests give valid dates")]
+fn rate_limit(
+    available_tokens: i64,
+    retry_after: &str,
+    accepted: bool,
+    limit: i64,
+    reset_at: Option<&str>,
+) -> RateLimit {
+    let date = |text: &str| DateTimeImmutable::new(text, None).unwrap();
+    RateLimit::new(available_tokens, date(retry_after), accepted, limit)
+        .with_reset_at(reset_at.map(date))
+}
+
+/// `provideRateLimitsWithResetTimes()`.
+#[rstest]
+#[case::same_remaining_tokens_earliest_reset_first(
+    vec![rate_limit(9, NOW, true, 10, Some(IN_ONE_MINUTE)), rate_limit(9, NOW, true, 10, Some(IN_ONE_HOUR))],
+    rate_limit(9, NOW, true, 10, Some(IN_ONE_HOUR))
+)]
+#[case::same_remaining_tokens_latest_reset_first(
+    vec![rate_limit(9, NOW, true, 10, Some(IN_ONE_HOUR)), rate_limit(9, NOW, true, 10, Some(IN_ONE_MINUTE))],
+    rate_limit(9, NOW, true, 10, Some(IN_ONE_HOUR))
+)]
+#[case::fewest_remaining_tokens_with_the_earliest_reset(
+    vec![rate_limit(1, NOW, true, 10, Some(IN_ONE_MINUTE)), rate_limit(9, NOW, true, 20, Some(IN_ONE_HOUR))],
+    rate_limit(1, NOW, true, 10, Some(IN_ONE_HOUR))
+)]
+#[case::denied_with_the_earliest_reset(
+    vec![rate_limit(9, NOW, true, 20, Some(IN_ONE_HOUR)), rate_limit(0, IN_ONE_MINUTE, false, 1, Some(IN_ONE_MINUTE))],
+    rate_limit(0, IN_ONE_MINUTE, false, 1, Some(IN_ONE_HOUR))
+)]
+#[case::reset_time_unknown_for_one_limiter(
+    vec![rate_limit(1, NOW, true, 10, None), rate_limit(9, NOW, true, 20, Some(IN_ONE_HOUR))],
+    rate_limit(1, NOW, true, 10, Some(IN_ONE_HOUR))
+)]
+fn testConsumeTellsWhenAllLimitersAreBackToFullCapacity(
+    #[case] rate_limits: Vec<RateLimit>,
+    #[case] expected: RateLimit,
+) {
+    let rate_limiter = MockAbstractRequestRateLimiter {
+        limiters: rate_limits.iter().map(limiter_returning).collect(),
+    };
+
+    assert_eq!(
+        rate_limiter.consume(&mut Request::default()).unwrap(),
+        expected
+    );
+}
+
 #[test]
 fn testConsumeWithoutLimiterAddsSpecialNoLimiter() {
     let rate_limiter = MockAbstractRequestRateLimiter { limiters: vec![] };

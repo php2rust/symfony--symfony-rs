@@ -1,4 +1,4 @@
-//! Session/Flash/FlashBagTest.php at symfony/http-foundation v8.1.15.
+//! Session/Flash/FlashBagTest.php at symfony/http-foundation v8.2.2.
 //! Names and assertions are PHPUnit's. `setUp()` is [`set_up`]; the array
 //! the bag is initialized with is a [`Reference`].
 //!

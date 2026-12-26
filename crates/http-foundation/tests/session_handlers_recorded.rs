@@ -1,5 +1,5 @@
 //! The session handlers against PHP 8.4.27 running the pinned
-//! symfony/http-foundation (v8.1.15), recorded by
+//! symfony/http-foundation (v8.2.2), recorded by
 //! `oracle/recorders/http_foundation_session_handlers.php`
 //! (`scripts/record.sh http-foundation-session-handlers`): 1,200 generated
 //! scripts, 60 `IdentityMarshaller::marshall()` cases and the

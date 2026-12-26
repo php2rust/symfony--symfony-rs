@@ -16,7 +16,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
 use symfony_http_foundation::session::storage::handler::{
-    HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
+    ClearableSessionHandlerInterface, HandlerResult, SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface,
 };
 use symfony_http_foundation::streamed_response::Throwable;
 
@@ -38,10 +39,16 @@ struct Answers {
 }
 
 /// A mocked handler; `timestamp` makes it an `AbstractSessionHandler`
-/// mock (with `validateId()` and `updateTimestamp()`).
+/// mock (with `validateId()` and `updateTimestamp()`), `clearable` a
+/// `ClearableSessionHandlerInterface` one.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the two interfaces are independent"
+)]
 #[derive(Debug, Default)]
 pub struct MockHandler {
     timestamp: bool,
+    clearable: bool,
     calls: Mutex<Vec<String>>,
     answers: Mutex<Answers>,
 }
@@ -56,6 +63,15 @@ impl MockHandler {
     pub fn abstract_handler() -> Arc<Self> {
         Arc::new(Self {
             timestamp: true,
+            ..Self::default()
+        })
+    }
+
+    /// A mock that also implements `ClearableSessionHandlerInterface`.
+    pub fn clearable(timestamp: bool) -> Arc<Self> {
+        Arc::new(Self {
+            timestamp,
+            clearable: true,
             ..Self::default()
         })
     }
@@ -141,6 +157,18 @@ impl SessionHandlerInterface for MockHandler {
     fn as_update_timestamp(&self) -> Option<&dyn SessionUpdateTimestampHandlerInterface> {
         self.timestamp
             .then_some(self as &dyn SessionUpdateTimestampHandlerInterface)
+    }
+
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        self.clearable
+            .then_some(self as &dyn ClearableSessionHandlerInterface)
+    }
+}
+
+impl ClearableSessionHandlerInterface for MockHandler {
+    fn clear(&self) -> HandlerResult<()> {
+        self.log("clear".to_owned());
+        Ok(())
     }
 }
 

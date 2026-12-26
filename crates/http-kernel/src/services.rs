@@ -31,6 +31,7 @@
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
+use php_value::date_interval::DateInterval;
 use php_value::value::{PhpObject, Thrown};
 use php_value::{Handle, Key, PhpArray, PhpString, Value};
 use psr_log::LoggerInterface;
@@ -50,7 +51,7 @@ use symfony_event_dispatcher::EventSubscriber;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
-use symfony_http_foundation::uri_signer::UriSigner;
+use symfony_http_foundation::uri_signer::{DefaultExpiration, Secrets, UriSigner};
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
 
@@ -1875,7 +1876,6 @@ fn uri_signer_argument(
 /// `fragment.listener`.
 fn register_uri_signer_classes(registry: &mut ClassRegistry) {
     add(registry, URI_SIGNER, |arguments| {
-        let secret = string(&argument(arguments, 0, "secret"));
         let hash = argument(arguments, 1, "hashParameter");
         let expiration = argument(arguments, 2, "expirationParameter");
         let text = |value: &Value| string(value).to_string_lossy().into_owned();
@@ -1883,19 +1883,32 @@ fn register_uri_signer_classes(registry: &mut ClassRegistry) {
         let expiration = (!expiration.is_null()).then(|| text(&expiration));
         let clock = ValueClock::of(&argument(arguments, 3, "clock"))
             .map(|clock| Arc::new(clock) as ResolverClock);
-        let signer = UriSigner::new(
-            secret.as_bytes().to_vec(),
-            hash.as_deref(),
-            expiration.as_deref(),
-            clock,
-        )
-        .map_err(|e| {
-            Error::new(
-                ErrorKind::Other(e.class().name().to_owned()),
-                e.message().to_string_lossy().into_owned(),
-            )
-        })?;
-        Ok(UriSignerObject::value(Arc::new(signer)))
+        let secrets: Secrets = match argument(arguments, 0, "secret") {
+            Value::Array(secrets) => secrets
+                .values()
+                .map(|secret| string(secret).as_bytes().to_vec())
+                .collect::<Vec<Vec<u8>>>()
+                .into(),
+            secret => string(&secret).as_bytes().into(),
+        };
+        let default_expiration = argument(arguments, 4, "defaultExpiration");
+        let default_expiration = match &default_expiration {
+            Value::Null => None,
+            Value::Object(object) => object
+                .downcast_ref::<DateInterval>()
+                .map(|interval| DefaultExpiration::Interval(*interval)),
+            seconds => Some(DefaultExpiration::Seconds(php_value::ops::to_int(seconds))),
+        };
+        let signer = UriSigner::new(secrets, hash.as_deref(), expiration.as_deref(), clock)
+            .map_err(|e| {
+                Error::new(
+                    ErrorKind::Other(e.class().name().to_owned()),
+                    e.message().to_string_lossy().into_owned(),
+                )
+            })?;
+        Ok(UriSignerObject::value(Arc::new(
+            signer.with_default_expiration(default_expiration),
+        )))
     });
     add(
         registry,

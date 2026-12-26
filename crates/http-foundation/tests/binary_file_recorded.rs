@@ -1,5 +1,5 @@
 //! `BinaryFileResponse` against PHP 8.4.27 running the pinned
-//! symfony/http-foundation (v8.1.15), recorded by
+//! symfony/http-foundation (v8.2.2), recorded by
 //! `oracle/recorders/http_foundation_binary_file.php` (`scripts/record.sh
 //! http-foundation-binary-file`): 1,500 generated scripts.
 //!

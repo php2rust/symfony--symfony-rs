@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/MigratingSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! the mocks are [`session_handlers`]'. The serialization tests are `n/a`
 //! (parity manifest): a Rust handler cannot be given to `serialize()`.
 //!
@@ -9,9 +9,11 @@ use std::sync::Arc;
 
 use php_value::PhpString;
 use session_handlers::{MockHandler, TestResult};
+use symfony_http_foundation::exception::{Class, Error};
 use symfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
 use symfony_http_foundation::session::storage::handler::{
-    SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
+    ClearableSessionHandlerInterface, SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface,
 };
 
 use crate::session_handlers;
@@ -186,5 +188,45 @@ fn testUpdateTimestamp() -> TestResult {
         ["write xyz my-serialized-data"],
         write_only_handler.calls().as_slice()
     );
+    Ok(())
+}
+
+#[test]
+fn testClearCallsBothHandlersWhenBothAreClearable() -> TestResult {
+    let current_handler = MockHandler::clearable(true);
+    let write_only_handler = MockHandler::clearable(true);
+
+    dual(&current_handler, &write_only_handler)?
+        .clear()
+        .map_err(|x| x.to_string())?;
+
+    assert_eq!(["clear"], current_handler.calls().as_slice());
+    assert_eq!(["clear"], write_only_handler.calls().as_slice());
+    Ok(())
+}
+
+#[test]
+fn testClearCallsOnlyCurrentHandlerWhenWriteOnlyHandlerNotClearable() -> TestResult {
+    let current_handler = MockHandler::clearable(true);
+    let write_only_handler = MockHandler::abstract_handler();
+
+    dual(&current_handler, &write_only_handler)?
+        .clear()
+        .map_err(|x| x.to_string())?;
+
+    assert_eq!(["clear"], current_handler.calls().as_slice());
+    assert_eq!(Vec::<String>::new(), write_only_handler.calls());
+    Ok(())
+}
+
+#[test]
+fn testClearThrowsWhenCurrentHandlerNotClearable() -> TestResult {
+    let handler = MockHandler::abstract_handler;
+    let error = dual(&handler(), &handler())?
+        .clear()
+        .err()
+        .ok_or("expected a LogicException")?;
+    let error = error.downcast_ref::<Error>().ok_or("a LogicException")?;
+    assert_eq!(error.class(), Class::PhpLogic);
     Ok(())
 }

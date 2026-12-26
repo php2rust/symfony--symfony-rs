@@ -2,7 +2,7 @@
 //! when the session was created and last used, and its cookie's lifetime
 //! (`c`, `u` and `l` under `_sf2_meta`).
 //!
-//! The clock is `php_value::clock::time()`, which tests mock.
+//! Without a clock the time is `php_value::clock::time()`, which tests mock.
 //! The lifetime defaults to `(int) ini_get('session.cookie_lifetime')`
 //! ([`crate::php_session`]). The getters' `int`
 //! return types and the `int $lastUsed` property convert as PHP does in
@@ -13,10 +13,12 @@
 //! Upstream: symfony/http-foundation Session/Storage/MetadataBag.php
 
 use std::any::Any;
-use std::sync::{Mutex, PoisonError};
+use std::fmt;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::clock::time;
 use php_value::{Key, PhpArray, Value};
+use symfony_clock::PsrClockInterface;
 
 use crate::exception::{Class, Error, Result};
 use crate::php::{Reference, int_return};
@@ -44,13 +46,24 @@ struct State {
     last_used: Option<i64>,
 }
 
-/// `new MetadataBag($storageKey, $updateThreshold, $cookieLifetime)`.
-#[derive(Debug)]
+/// `new MetadataBag($storageKey, $updateThreshold, $cookieLifetime, $clock)`.
 pub struct MetadataBag {
     storage_key: String,
     update_threshold: i64,
     cookie_lifetime: Option<i64>,
+    clock: Option<Arc<dyn PsrClockInterface>>,
     state: Mutex<State>,
+}
+
+impl fmt::Debug for MetadataBag {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MetadataBag")
+            .field("storage_key", &self.storage_key)
+            .field("update_threshold", &self.update_threshold)
+            .field("cookie_lifetime", &self.cookie_lifetime)
+            .field("state", &self.state)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Default for MetadataBag {
@@ -94,12 +107,27 @@ impl MetadataBag {
             storage_key: storage_key.into(),
             update_threshold,
             cookie_lifetime,
+            clock: None,
             state: Mutex::new(State {
                 name: "__metadata".to_owned(),
                 meta: Reference::new(Value::Array(meta)),
                 last_used: None,
             }),
         }
+    }
+
+    /// The constructor's `$clock`.
+    #[must_use]
+    pub fn with_clock(mut self, clock: Option<Arc<dyn PsrClockInterface>>) -> Self {
+        self.clock = clock;
+        self
+    }
+
+    /// `$this->clock?->now()->getTimestamp() ?? time()`.
+    fn now(&self) -> i64 {
+        self.clock
+            .as_ref()
+            .map_or_else(time, |clock| clock.now().get_timestamp())
     }
 
     fn state(&self) -> std::sync::MutexGuard<'_, State> {
@@ -149,7 +177,7 @@ impl MetadataBag {
     }
 
     fn stamp_created(&self, lifetime: Option<i64>) {
-        let now = time();
+        let now = self.now();
         let lifetime = lifetime
             .or(self.cookie_lifetime)
             .unwrap_or_else(|| crate::php_session::ini_int("cookie_lifetime"));
@@ -202,7 +230,7 @@ impl SessionBagInterface for MetadataBag {
             })?,
         };
         self.state().last_used = Some(last_used);
-        let now = time();
+        let now = self.now();
         if minus(now, &updated)? >= self.update_threshold {
             array.with(|value| bag_array(value).insert(key(UPDATED), Value::Int(now)));
         }

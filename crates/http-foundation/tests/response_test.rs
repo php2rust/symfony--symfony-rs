@@ -1,5 +1,5 @@
 //! ResponseTest.php and its base ResponseTestCase.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's.
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's.
 //! The class is `time-sensitive`: each test runs on a mocked clock.
 //!
 //! PHP objects are handles; a Rust value is owned. Where a test keeps a
@@ -219,6 +219,17 @@ fn testIsCacheableWithSetTtl() -> TestResult {
     let mut response = Response::default();
     response.set_ttl(10)?;
     assert!(response.is_cacheable()?);
+    Ok(())
+}
+
+/// `providePermanentRedirectStatusCodes()`.
+#[test]
+fn testIsCacheableWithPermanentRedirect() -> TestResult {
+    let _clock = clock();
+    for status_code in [301, 308] {
+        let response = new_response("", status_code, [("Cache-Control", "public, max-age=3600")]);
+        assert!(response.is_cacheable()?, "{status_code}");
+    }
     Ok(())
 }
 

@@ -1,10 +1,13 @@
 //! Session/Storage/MetadataBagTest.php at symfony/http-foundation
-//! v8.1.15. Names and assertions are PHPUnit's. `time()` and `sleep()` are
+//! v8.2.2. Names and assertions are PHPUnit's. `time()` and `sleep()` are
 //! php-value's mocked clock, so `sleep(1)` moves it on at once.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/MetadataBagTest.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value, clock};
+use symfony_clock::MockClock;
 use symfony_http_foundation::php::Reference;
 use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
 use symfony_http_foundation::session::storage::metadata_bag::{
@@ -152,5 +155,39 @@ fn testCookieLifetimeFromConstructor() -> TestResult {
     bag.initialize(&session_metadata)?;
 
     assert_eq!(60, bag.get_lifetime()?);
+    Ok(())
+}
+
+#[test]
+fn testClock() -> TestResult {
+    let clock = Arc::new(MockClock::new("2020-01-01 00:00:00 UTC", None)?);
+    let created = clock.now().get_timestamp();
+    let session_metadata = Reference::new(Value::Array(PhpArray::new()));
+    let make = || MetadataBag::new("_sf2_meta", 30, None).with_clock(Some(clock.clone()));
+
+    let bag = make();
+    bag.initialize(&session_metadata)?;
+
+    assert_eq!(created, bag.get_created()?);
+    assert_eq!(created, bag.get_last_used()?);
+
+    clock.sleep(20)?;
+    let bag = make();
+    bag.initialize(&session_metadata)?;
+
+    assert_eq!(created, bag.get_last_used()?);
+    assert_eq!(Value::Int(created), updated(&session_metadata));
+
+    clock.sleep(20)?;
+    let bag = make();
+    bag.initialize(&session_metadata)?;
+
+    assert_eq!(created, bag.get_last_used()?);
+    assert_eq!(Value::Int(created + 40), updated(&session_metadata));
+
+    bag.stamp_new(None);
+
+    assert_eq!(created + 40, bag.get_created()?);
+    assert_eq!(created + 40, bag.get_last_used()?);
     Ok(())
 }

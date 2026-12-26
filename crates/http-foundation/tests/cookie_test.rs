@@ -338,6 +338,162 @@ fn testNullAndEmptyPathsAndDomainsAreAccepted() -> TestResult {
     Ok(())
 }
 
+const HOST_HAS_DOMAIN: &str = "The cookie name \"__Host-foo\" uses the \"__Host-\" prefix, which requires the cookie to have no \"domain\" attribute.";
+const HOST_HAS_PATH: &str = "The cookie name \"__Host-foo\" uses the \"__Host-\" prefix, which requires the cookie path to be \"/\".";
+
+/// `Cookie::create($name, 'bar', 0, $path, $domain, $secure)`.
+fn create_prefixed(
+    name: &str,
+    path: &str,
+    domain: Option<&str>,
+    secure: Option<bool>,
+) -> symfony_http_foundation::exception::Result<Cookie> {
+    create(
+        name,
+        Some("bar"),
+        0,
+        Some(path),
+        domain,
+        secure,
+        true,
+        false,
+        Some("lax"),
+    )
+}
+
+fn expect_invalid(result: symfony_http_foundation::exception::Result<Cookie>, message: &str) {
+    let e = result.unwrap_err();
+    assert!(e.is_a(INVALID_ARGUMENT));
+    assert_eq!(message, e.message().to_string_lossy());
+}
+
+#[test]
+fn testInstantiationThrowsExceptionIfHostPrefixedNameHasDomain() {
+    let _clock = clock();
+    expect_invalid(
+        create_prefixed("__Host-foo", "/", Some("example.com"), None),
+        HOST_HAS_DOMAIN,
+    );
+}
+
+#[test]
+fn testInstantiationThrowsExceptionIfHostPrefixedNameHasNonRootPath() {
+    let _clock = clock();
+    expect_invalid(
+        create_prefixed("__Host-foo", "/admin", None, None),
+        HOST_HAS_PATH,
+    );
+}
+
+#[test]
+fn testWithDomainThrowsExceptionIfHostPrefixedNameGetsADomain() {
+    let _clock = clock();
+    expect_invalid(
+        create_value("__Host-foo", "bar").with_domain(s("example.com")),
+        HOST_HAS_DOMAIN,
+    );
+}
+
+#[test]
+fn testWithPathThrowsExceptionIfHostPrefixedNameGetsANonRootPath() {
+    let _clock = clock();
+    expect_invalid(
+        create_value("__Host-foo", "bar").with_path("/admin"),
+        HOST_HAS_PATH,
+    );
+}
+
+#[test]
+fn testHostPrefixedNameIsAcceptedWithoutDomainAndOnRootPath() -> TestResult {
+    let _clock = clock();
+    let cookie = create_value("__Host-foo", "bar");
+    assert_eq!(None, cookie.domain());
+    assert_eq!("/", cookie.path().to_string_lossy());
+
+    let cookie = create_prefixed("__Host-foo", "", Some(""), None)?;
+    assert_eq!(s("").as_ref(), cookie.domain());
+    assert_eq!("/", cookie.path().to_string_lossy());
+
+    let cookie = create_value("__Host-foo", "bar")
+        .with_domain(s(""))?
+        .with_path("")?;
+    assert_eq!(s("").as_ref(), cookie.domain());
+    assert_eq!("/", cookie.path().to_string_lossy());
+    Ok(())
+}
+
+#[test]
+fn testSecurePrefixedNameIsNotConstrainedToADomainOrAPath() -> TestResult {
+    let _clock = clock();
+    let cookie = create_prefixed("__Secure-foo", "/admin", Some("example.com"), None)?;
+
+    assert_eq!(s("example.com").as_ref(), cookie.domain());
+    assert_eq!("/admin", cookie.path().to_string_lossy());
+    Ok(())
+}
+
+fn insecure_prefix(name: &str) -> String {
+    format!(
+        "The cookie name \"{name}\" uses a reserved prefix, which requires the \"secure\" flag to be enabled."
+    )
+}
+
+#[test]
+fn testInstantiationThrowsExceptionIfPrefixedNameIsExplicitlyInsecure() {
+    let _clock = clock();
+    for name in ["__Secure-foo", "__Host-foo"] {
+        expect_invalid(
+            create_prefixed(name, "/", None, Some(false)),
+            &insecure_prefix(name),
+        );
+    }
+}
+
+#[test]
+fn testWithSecureThrowsExceptionIfPrefixedNameIsMadeInsecure() -> TestResult {
+    let _clock = clock();
+    for name in ["__Secure-foo", "__Host-foo"] {
+        expect_invalid(
+            create_prefixed(name, "/", None, Some(true))?.with_secure(false),
+            &insecure_prefix(name),
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testPrefixedNameWithNullSecureIsAccepted() -> TestResult {
+    let _clock = clock();
+    for name in ["__Secure-foo", "__Host-foo"] {
+        let mut cookie = create_prefixed(name, "/", None, None)?;
+        assert!(!cookie.is_secure());
+
+        cookie.set_secure_default(true);
+        assert!(cookie.is_secure());
+    }
+    Ok(())
+}
+
+#[test]
+fn testHostPrefixedNameIsParsedFromAValidHeader() {
+    let _clock = clock();
+    let cookie = from_string("__Host-foo=bar; path=/; secure");
+
+    assert_eq!("__Host-foo", cookie.name().to_string_lossy());
+    assert_eq!(None, cookie.domain());
+    assert_eq!("/", cookie.path().to_string_lossy());
+}
+
+#[test]
+fn testParsingAHeaderWithoutSecureDefersInsteadOfFailing() {
+    let _clock = clock();
+    let mut cookie = from_string("__Host-foo=bar");
+    assert!(!cookie.is_secure());
+
+    cookie.set_secure_default(true);
+    assert!(cookie.is_secure());
+}
+
 #[test]
 fn testInvalidExpiration() {
     let _clock = clock();
@@ -571,7 +727,7 @@ fn testIsSecure() -> TestResult {
         "->isSecure() returns whether the cookie is transmitted over HTTPS"
     );
 
-    let cookie = create_name("foo").with_secure(true);
+    let cookie = create_name("foo").with_secure(true)?;
 
     assert!(
         cookie.is_secure(),
@@ -715,7 +871,7 @@ fn testToString() -> TestResult {
         .with_value(s("bar"))
         .with_expires(ts("Fri, 20 May 2011 15:25:52 GMT"))?
         .with_domain(s(".myfoodomain.com"))?
-        .with_secure(true)
+        .with_secure(true)?
         .with_same_site(None)?;
     assert_eq!(
         expected,
@@ -745,7 +901,7 @@ fn testToString() -> TestResult {
         .with_value(s("bar with white spaces"))
         .with_expires(ts("Fri, 20 May 2011 15:25:52 GMT"))?
         .with_domain(s(".myfoodomain.com"))?
-        .with_secure(true)
+        .with_secure(true)?
         .with_same_site(None)?;
     assert_eq!(
         expected,
@@ -813,7 +969,7 @@ fn testToString() -> TestResult {
         .with_expires(1)?
         .with_path("/admin/")?
         .with_domain(s(".myfoodomain.com"))?
-        .with_secure(true)
+        .with_secure(true)?
         .with_http_only(true)
         .with_same_site(Some("none"))?
         .with_partitioned(true);

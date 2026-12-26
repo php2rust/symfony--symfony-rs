@@ -4,7 +4,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_http_foundation::parameter_bag::ParameterBag;
 
 /// `ParameterBag::class`.
@@ -54,13 +54,7 @@ impl PhpObject for ParameterBagObject {
         Some(Ok(self
             .0
             .iter()
-            .map(|(k, v)| {
-                let key = match k {
-                    Key::Int(i) => Value::Int(*i),
-                    Key::Str(s) => Value::String(s.clone()),
-                };
-                (key, v.clone())
-            })
+            .map(|(key, value)| (Value::String(key), value.clone()))
             .collect()))
     }
 
@@ -77,10 +71,7 @@ impl PhpObject for ParameterBagObject {
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "all" => Value::Array(self.0.all().clone()),
-            "keys" => Value::Array(PhpArray::list(self.0.keys().into_iter().map(|k| match k {
-                Key::Int(i) => Value::Int(i),
-                Key::Str(s) => Value::String(s),
-            }))),
+            "keys" => Value::Array(PhpArray::list(self.0.keys().into_iter().map(Value::String))),
             "get" => self.0.get(
                 &key(arguments),
                 arguments.get(1).cloned().unwrap_or_default(),

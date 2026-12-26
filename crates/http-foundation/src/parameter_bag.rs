@@ -13,6 +13,8 @@
 //!
 //! Upstream: symfony/http-foundation ParameterBag.php
 
+use std::sync::Arc;
+
 use php_value::constants::Registry;
 use php_value::filter::{
     FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY,
@@ -274,9 +276,9 @@ impl ParameterBag {
         }
     }
 
-    /// `keys()`.
-    pub fn keys(&self) -> Vec<Key> {
-        self.parameters.keys().cloned().collect()
+    /// `keys()`: strings, also for the integer keys of PHP's array.
+    pub fn keys(&self) -> Vec<PhpString> {
+        self.parameters.keys().map(key_string).collect()
     }
 
     /// `replace($parameters)`.
@@ -418,15 +420,52 @@ impl ParameterBag {
         filter_value(Flavor::Parameter, key, value, filter, options)
     }
 
-    /// `getIterator()`.
-    pub fn iter(&self) -> impl Iterator<Item = (&Key, &Value)> {
-        self.parameters.iter()
+    /// `filterCallback($key, $callback, $default, $flags)`: `filter()` with
+    /// `FILTER_CALLBACK`. The callback gets the value cast to a string: 42
+    /// is `"42"`, and a missing key with a null default is `""`. An array is
+    /// mapped entry by entry, unless `flags` is given without
+    /// `FILTER_REQUIRE_ARRAY`.
+    pub fn filter_callback(
+        &self,
+        key: &str,
+        callback: Closure,
+        default: Value,
+        flags: i64,
+    ) -> Result<Value> {
+        self.filter(
+            key,
+            default,
+            FILTER_CALLBACK,
+            &callback_options(callback, flags),
+        )
+    }
+
+    /// `getIterator()`: the keys as strings.
+    pub fn iter(&self) -> impl Iterator<Item = (PhpString, &Value)> {
+        self.parameters
+            .iter()
+            .map(|(key, value)| (key_string(key), value))
     }
 
     /// `count()`.
     pub fn count(&self) -> usize {
         self.parameters.len()
     }
+}
+
+/// `(string) $key`.
+pub(crate) fn key_string(key: &Key) -> PhpString {
+    key.to_value().to_php_string().unwrap_or_default()
+}
+
+/// `filterCallback()`'s `$options`.
+pub(crate) fn callback_options(callback: Closure, flags: i64) -> Value {
+    let mut options = PhpArray::new();
+    options.insert("options", Value::Object(Arc::new(callback)));
+    if flags != 0 {
+        options.insert("flags", Value::Int(flags));
+    }
+    Value::Array(options)
 }
 
 /// `['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]`.

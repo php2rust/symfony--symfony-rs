@@ -10,12 +10,19 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/Handler/NativeFileSessionHandler.php
 
+use std::path::Path;
+use std::sync::Arc;
+use std::{fs, io};
+
 use php_value::path::to_path;
 use php_value::{PhpString, Value};
 
-use super::{HandlerResult, SessionHandlerInterface, SessionIdInterface};
+use super::{
+    ClearableSessionHandlerInterface, HandlerResult, SessionHandlerInterface, SessionIdInterface,
+};
 use crate::exception::{Class, Error, Result};
 use crate::php_session::{SessionHandler, ini_get, ini_set};
+use crate::streamed_response::Throwable;
 
 /// `NativeFileSessionHandler::class`.
 pub const CLASS: &str =
@@ -29,6 +36,52 @@ pub struct NativeFileSessionHandler {
 
 fn is_dir(path: &[u8]) -> bool {
     to_path(path).is_some_and(|p| p.is_dir())
+}
+
+/// The prefix is hardcoded by PHP's files save handler; `session.name` only
+/// renames the cookie.
+const SESSION_FILE_PREFIX: &[u8] = b"sess_";
+
+/// Deletes the session files of a directory and its subdirectories. A
+/// symbolic link is deleted, not followed.
+fn clear_directory(directory: &Path) -> HandlerResult<()> {
+    let refused = |e: io::Error| directory_error(directory, &e);
+    for entry in fs::read_dir(directory).map_err(refused)? {
+        let entry = entry.map_err(refused)?;
+        if entry.file_type().map_err(refused)?.is_dir() {
+            clear_directory(&entry.path())?;
+        } else if entry
+            .file_name()
+            .as_encoded_bytes()
+            .starts_with(SESSION_FILE_PREFIX)
+        {
+            // unlink() of a file that another process already removed only warns
+            let _ = fs::remove_file(entry.path());
+        }
+    }
+    Ok(())
+}
+
+/// `strerror()`, without Rust's `(os error N)`.
+fn os_message(error: &io::Error) -> String {
+    let text = error.to_string();
+    match text.find(" (os error") {
+        Some(end) => text[..end].to_owned(),
+        None => text,
+    }
+}
+
+/// The `\UnexpectedValueException` of `RecursiveDirectoryIterator` for a
+/// directory it cannot read.
+fn directory_error(directory: &Path, error: &io::Error) -> Throwable {
+    Arc::new(Error::new(
+        Class::PhpUnexpectedValue,
+        format!(
+            "RecursiveDirectoryIterator::__construct({}): Failed to open directory: {}",
+            directory.display(),
+            os_message(error)
+        ),
+    ))
 }
 
 impl NativeFileSessionHandler {
@@ -81,7 +134,27 @@ impl NativeFileSessionHandler {
     }
 }
 
+impl ClearableSessionHandlerInterface for NativeFileSessionHandler {
+    fn clear(&self) -> HandlerResult<()> {
+        let save_path = ini_get("save_path").unwrap_or_default();
+        let save_path = save_path.as_bytes();
+        // characters after last ';' are the path
+        let directory = save_path
+            .iter()
+            .rposition(|b| *b == b';')
+            .map_or(save_path, |last| &save_path[last + 1..]);
+        match to_path(directory) {
+            Some(directory) => clear_directory(&directory),
+            None => Ok(()),
+        }
+    }
+}
+
 impl SessionHandlerInterface for NativeFileSessionHandler {
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         CLASS.to_owned()
     }

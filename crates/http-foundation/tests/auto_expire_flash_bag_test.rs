@@ -1,5 +1,5 @@
 //! Session/Flash/AutoExpireFlashBagTest.php at symfony/http-foundation
-//! v8.1.15 (which imports `AutoExpireFlashBag` as `FlashBag`). Names and
+//! v8.2.2 (which imports `AutoExpireFlashBag` as `FlashBag`). Names and
 //! assertions are PHPUnit's. `setUp()` is [`set_up`], which also returns
 //! the reference standing for `$this->array`.
 //!

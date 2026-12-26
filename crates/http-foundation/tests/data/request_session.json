@@ -2245,11 +2245,7 @@
                     "Session has not been set."
                 ],
                 null,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 null,
                 [
                     "throws",
@@ -2261,7 +2257,7 @@
                 null
             ],
             "calls": [
-                1
+                0
             ]
         },
         {
@@ -4035,16 +4031,12 @@
             ],
             "results": [
                 null,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 null,
                 "s1"
             ],
             "calls": [
-                1
+                0
             ]
         },
         {
@@ -5910,7 +5902,7 @@
                 true
             ],
             "calls": [
-                2
+                1
             ]
         },
         {
@@ -6009,15 +6001,11 @@
                     "TypeError",
                     "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
                 ],
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 true
             ],
             "calls": [
-                2
+                1
             ]
         },
         {
@@ -9326,11 +9314,7 @@
                     "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
                 ],
                 null,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 [
                     "throws",
                     "TypeError",
@@ -9344,7 +9328,7 @@
             ],
             "calls": [
                 2,
-                4
+                3
             ]
         },
         {
@@ -10775,7 +10759,7 @@
                 false
             ],
             "calls": [
-                1,
+                0,
                 0
             ]
         },
@@ -11932,14 +11916,10 @@
                     "Symfony\\Component\\HttpFoundation\\Exception\\SessionNotFoundException",
                     "There is currently no session available."
                 ],
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ]
+                false
             ],
             "calls": [
-                4
+                3
             ]
         },
         {
@@ -13476,15 +13456,11 @@
                 null,
                 true,
                 null,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 null
             ],
             "calls": [
-                1,
+                0,
                 0
             ]
         },
@@ -16280,9 +16256,12 @@
                     0
                 ],
                 [
-                    "rename",
-                    1,
-                    "sid"
+                    "get",
+                    0
+                ],
+                [
+                    "prev",
+                    0
                 ],
                 [
                     "clone",
@@ -16294,10 +16273,6 @@
                 ],
                 [
                     "stack_get"
-                ],
-                [
-                    "prev",
-                    1
                 ]
             ],
             "results": [
@@ -16319,15 +16294,15 @@
                     "There is currently no session available."
                 ],
                 2,
-                null,
+                "s1",
+                false,
                 3,
                 "s2",
                 [
                     "throws",
                     "Symfony\\Component\\HttpFoundation\\Exception\\SessionNotFoundException",
                     "There is currently no session available."
-                ],
-                false
+                ]
             ],
             "calls": [
                 2,
@@ -16335,7 +16310,9 @@
             ]
         },
         {
-            "cookies": [],
+            "cookies": {
+                "other": "v2"
+            },
             "ops": [
                 [
                     "prev",
@@ -16495,11 +16472,7 @@
                 false,
                 null,
                 null,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 [
                     "throws",
                     "TypeError",
@@ -16510,7 +16483,7 @@
             ],
             "calls": [
                 0,
-                2
+                1
             ]
         },
         {
@@ -17175,7 +17148,7 @@
                     "set",
                     0,
                     "old",
-                    3
+                    2
                 ]
             ],
             "results": [
@@ -17201,7 +17174,7 @@
             "calls": [
                 0,
                 1,
-                1,
+                0,
                 0
             ]
         },
@@ -18421,16 +18394,8 @@
                 null,
                 true,
                 null,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
+                false,
                 [
                     "throws",
                     "TypeError",
@@ -18443,7 +18408,7 @@
                 null
             ],
             "calls": [
-                3
+                1
             ]
         },
         {
@@ -20743,16 +20708,12 @@
                 true,
                 null,
                 null,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 3 failed"
-                ]
+                false
             ],
             "calls": [
                 1,
                 0,
-                1
+                0
             ]
         },
         {
@@ -23242,11 +23203,7 @@
                 null,
                 true,
                 null,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 2 failed"
-                ],
+                false,
                 null,
                 2,
                 3,
@@ -23254,7 +23211,7 @@
             ],
             "calls": [
                 0,
-                1,
+                0,
                 0
             ]
         },
@@ -23963,14 +23920,10 @@
                 null,
                 1,
                 2,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ]
+                false
             ],
             "calls": [
-                1
+                0
             ]
         },
         {
@@ -26129,11 +26082,7 @@
             "results": [
                 null,
                 null,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 null,
                 [
                     "throws",
@@ -26150,19 +26099,11 @@
                     "RuntimeException",
                     "factory 1 failed"
                 ],
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 null,
                 null,
                 true,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 [
                     "throws",
                     "RuntimeException",
@@ -26171,7 +26112,7 @@
                 null
             ],
             "calls": [
-                7
+                4
             ]
         },
         {
@@ -27806,7 +27747,7 @@
                 null
             ],
             "calls": [
-                2
+                1
             ]
         },
         {
@@ -31295,11 +31236,7 @@
                 ],
                 1,
                 null,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 [
                     "throws",
                     "RuntimeException",
@@ -31307,7 +31244,7 @@
                 ]
             ],
             "calls": [
-                3
+                2
             ]
         },
         {
@@ -33939,15 +33876,11 @@
                 ],
                 null,
                 false,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 null
             ],
             "calls": [
-                1
+                0
             ]
         },
         {
@@ -41773,11 +41706,7 @@
                 ],
                 null,
                 null,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 true,
                 null,
                 "s1",
@@ -41788,7 +41717,7 @@
                 "s2"
             ],
             "calls": [
-                1
+                0
             ]
         },
         {
@@ -45083,11 +45012,7 @@
             ],
             "results": [
                 null,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 false,
                 null,
                 null,
@@ -45109,7 +45034,7 @@
                 ]
             ],
             "calls": [
-                4
+                3
             ]
         },
         {
@@ -45764,11 +45689,7 @@
             "results": [
                 null,
                 null,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 null,
                 "s1",
                 null,
@@ -45779,7 +45700,7 @@
                 null
             ],
             "calls": [
-                1,
+                0,
                 1,
                 0
             ]
@@ -51012,17 +50933,13 @@
                 false,
                 3,
                 null,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 "s1",
                 false,
                 null
             ],
             "calls": [
-                2,
+                1,
                 0
             ]
         },
@@ -52956,11 +52873,7 @@
                     "There is currently no session available."
                 ],
                 1,
-                [
-                    "throws",
-                    "RuntimeException",
-                    "factory 1 failed"
-                ],
+                false,
                 null,
                 "s1",
                 [
@@ -52977,7 +52890,7 @@
                 false
             ],
             "calls": [
-                2
+                1
             ]
         },
         {
@@ -53434,17 +53347,9 @@
                 null,
                 null,
                 false,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 1,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 [
                     "throws",
                     "TypeError",
@@ -53452,7 +53357,7 @@
                 ]
             ],
             "calls": [
-                3
+                1
             ]
         },
         {
@@ -54567,18 +54472,14 @@
                 ],
                 1,
                 false,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 null,
                 2,
                 null,
                 null
             ],
             "calls": [
-                2
+                1
             ]
         },
         {
@@ -55292,11 +55193,7 @@
                 ],
                 null,
                 null,
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
+                false,
                 false,
                 [
                     "throws",
@@ -55305,7 +55202,7 @@
                 ]
             ],
             "calls": [
-                2
+                1
             ]
         },
         {
@@ -57440,7 +57337,7 @@
                 true
             ],
             "calls": [
-                1
+                0
             ]
         },
         {
@@ -58669,7 +58566,7 @@
                 null
             ],
             "calls": [
-                1
+                0
             ]
         },
         {
@@ -60015,19 +59912,11 @@
                     "TypeError",
                     "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
                 ],
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ],
-                [
-                    "throws",
-                    "TypeError",
-                    "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given"
-                ]
+                false,
+                false
             ],
             "calls": [
-                4
+                2
             ]
         },
         {
