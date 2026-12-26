@@ -1,1096 +1,552 @@
 {
  "Names": {
-  "ADP": [
-   "ADP",
-   "Peseta Andóra"
-  ],
-  "AED": [
-   "AED",
-   "Dirham Aontas na nÉimíríochtaí Arabacha"
-  ],
-  "AFA": [
-   "AFA",
-   "Afgainí (1927–2002)"
-  ],
-  "AFN": [
-   "AFN",
-   "Afghani na hAfganastáine"
-  ],
-  "ALK": [
-   "ALK",
-   "Lek na hAlbáine (1946–1965)"
-  ],
-  "ALL": [
-   "ALL",
-   "Lek na hAlbáine"
-  ],
-  "AMD": [
-   "AMD",
-   "Dram na hAirméine"
-  ],
-  "ANG": [
-   "ANG",
-   "Gildear Aintillí na hÍsiltíre"
-  ],
-  "AOA": [
-   "AOA",
-   "Kwanza Angóla"
-  ],
-  "AOK": [
-   "AOK",
-   "Kwanza Angólach (1977–1990)"
-  ],
-  "AON": [
-   "AON",
-   "Kwanza Nua Angólach (1990–2000)"
-  ],
-  "AOR": [
-   "AOR",
-   "Kwanza Reajustado Angólach (1995–1999)"
-  ],
-  "ARA": [
-   "ARA",
-   "Austral Airgintíneach"
-  ],
-  "ARL": [
-   "ARL",
-   "Peso Ley na hAirgintíne (1970–1983)"
-  ],
-  "ARM": [
-   "ARM",
-   "Peso na hAirgintíne (1881–1970)"
-  ],
-  "ARP": [
-   "ARP",
-   "Peso na hAirgintíne (1983–1985)"
-  ],
-  "ARS": [
-   "ARS",
-   "Peso na hAirgintíne"
-  ],
-  "ATS": [
-   "ATS",
-   "Scilling na hOstaire"
-  ],
-  "AUD": [
-   "A$",
-   "Dollar na hAstráile"
-  ],
-  "AWG": [
-   "AWG",
-   "Flóirín Arúba"
-  ],
-  "AZM": [
-   "AZM",
-   "Manat na hAsarbaiseáine (1993–2006)"
-  ],
-  "AZN": [
-   "AZN",
-   "Manat na hAsarbaiseáine"
-  ],
-  "BAD": [
-   "BAD",
-   "Dínear Bhoisnia-Heirseagaivéin (1992–1994)"
-  ],
-  "BAM": [
-   "BAM",
-   "Marg Inmhalartaithe na Boisnia-Heirseagaivéine"
-  ],
-  "BBD": [
-   "BBD",
-   "Dollar Bharbadós"
-  ],
-  "BDT": [
-   "BDT",
-   "Taka na Banglaidéise"
-  ],
-  "BEC": [
-   "BEC",
-   "Franc na Beilge (inmhalartaithe)"
-  ],
-  "BEF": [
-   "BEF",
-   "Franc Beilgeach"
-  ],
-  "BEL": [
-   "BEL",
-   "Franc na Beilge (airgeadais)"
-  ],
-  "BGL": [
-   "BGL",
-   "Lev Crua na Bulgáire"
-  ],
-  "BGN": [
-   "BGN",
-   "Lev na Bulgáire"
-  ],
-  "BGO": [
-   "BGO",
-   "Lev na Bulgáire (1879–1952)"
-  ],
-  "BHD": [
-   "BHD",
-   "Dinar Bhairéin"
-  ],
-  "BIF": [
-   "BIF",
-   "Franc na Burúine"
-  ],
-  "BMD": [
-   "BMD",
-   "Dollar Bheirmiúda"
-  ],
-  "BND": [
-   "BND",
-   "Dollar Bhrúiné"
-  ],
-  "BOB": [
-   "BOB",
-   "Boliviano"
-  ],
-  "BOP": [
-   "BOP",
-   "Peso na Bolaive"
-  ],
-  "BOV": [
-   "BOV",
-   "Mvdol na Bolaive"
-  ],
-  "BRB": [
-   "BRB",
-   "Cruzeiro Nua na Brasaíle (1967–1986)"
-  ],
-  "BRC": [
-   "BRC",
-   "Cruzado na Brasaíle (1986–1989)"
-  ],
-  "BRE": [
-   "BRE",
-   "Cruzeiro na Brasaíle (1990–1993)"
-  ],
-  "BRL": [
-   "R$",
-   "Real na Brasaíle"
-  ],
-  "BRN": [
-   "BRN",
-   "Cruzado Nua na Brasaíle (1989–1990)"
-  ],
-  "BRR": [
-   "BRR",
-   "Cruzeiro na Brasaíle (1993–1994)"
-  ],
-  "BRZ": [
-   "BRZ",
-   "Cruzeiro na Brasaíle (1942–1967)"
-  ],
-  "BSD": [
-   "BSD",
-   "Dollar na mBahámaí"
-  ],
-  "BTN": [
-   "BTN",
-   "Ngultrum na Bútáine"
-  ],
-  "BUK": [
-   "BUK",
-   "Kyat Bhurma"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula na Botsuáine"
-  ],
-  "BYB": [
-   "BYB",
-   "Rúbal Nua na Bealarúise (1994–1999)"
-  ],
-  "BYN": [
-   "BYN",
-   "Rúbal na Bealarúise"
-  ],
-  "BYR": [
-   "BYR",
-   "Rúbal na Bealarúise (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Dollar na Beilíse"
-  ],
-  "CAD": [
-   "CA$",
-   "Dollar Cheanada"
-  ],
-  "CDF": [
-   "CDF",
-   "Franc an Chongó"
-  ],
-  "CHE": [
-   "CHE",
-   "Euro WIR"
-  ],
-  "CHF": [
-   "CHF",
-   "Franc na hEilvéise"
-  ],
-  "CHW": [
-   "CHW",
-   "Franc WIR"
-  ],
-  "CLE": [
-   "CLE",
-   "Escudo na Sile"
-  ],
-  "CLF": [
-   "CLF",
-   "Unidades de Fomento na Sile"
-  ],
-  "CLP": [
-   "CLP",
-   "Peso na Sile"
-  ],
-  "CNH": [
-   "CNH",
-   "Yuan na Síne (seachairgeadra)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yuan na Síne"
-  ],
-  "COP": [
-   "COP",
-   "Peso na Colóime"
-  ],
-  "CRC": [
-   "CRC",
-   "Colón Chósta Ríce"
-  ],
-  "CSD": [
-   "CSD",
-   "Dinar na Seirbia (2002–2006)"
-  ],
-  "CSK": [
-   "CSK",
-   "Koruna Crua na Seicslóvaice"
-  ],
-  "CUC": [
-   "CUC",
-   "Peso Inmhalartaithe Chúba"
-  ],
-  "CUP": [
-   "CUP",
-   "Peso Chúba"
-  ],
-  "CVE": [
-   "CVE",
-   "Escudo Rinn Verde"
-  ],
-  "CYP": [
-   "CYP",
-   "Punt na Cipire"
-  ],
-  "CZK": [
-   "CZK",
-   "Koruna Phoblacht na Seice"
-  ],
-  "DDM": [
-   "DDM",
-   "Marc Ghearmáin an Oirthir"
-  ],
-  "DEM": [
-   "DEM",
-   "Deutsche Mark"
-  ],
-  "DJF": [
-   "DJF",
-   "Franc Djibouti"
-  ],
-  "DKK": [
-   "DKK",
-   "Coróin na Danmhairge"
-  ],
-  "DOP": [
-   "DOP",
-   "Peso na Poblachta Doiminicí"
-  ],
-  "DZD": [
-   "DZD",
-   "Dinar na hAilgéire"
-  ],
-  "ECS": [
-   "ECS",
-   "Sucre Eacuadóir"
-  ],
-  "ECV": [
-   "ECV",
-   "Unidad de Valor Constante (UVC) Eacuadóir"
-  ],
-  "EEK": [
-   "EEK",
-   "Kroon na hEastóine"
-  ],
-  "EGP": [
-   "EGP",
-   "Punt na hÉigipte"
-  ],
-  "ERN": [
-   "ERN",
-   "Nakfa na hEiritré"
-  ],
-  "ESP": [
-   "ESP",
-   "Peseta na Spáinne"
-  ],
-  "ETB": [
-   "ETB",
-   "Birr na hAetóipe"
-  ],
-  "EUR": [
-   "€",
-   "Euro"
-  ],
-  "FIM": [
-   "FIM",
-   "Markka Fionnlannach"
-  ],
-  "FJD": [
-   "FJD",
-   "Dollar Fhidsí"
-  ],
-  "FKP": [
-   "FKP",
-   "Punt Oileáin Fháclainne"
-  ],
-  "FRF": [
-   "FRF",
-   "Franc na Fraince"
-  ],
-  "GBP": [
-   "£",
-   "Punt Steirling"
-  ],
-  "GEK": [
-   "GEK",
-   "Kupon Larit na Grúise"
-  ],
-  "GEL": [
-   "GEL",
-   "Lari na Seoirsia"
-  ],
-  "GHC": [
-   "GHC",
-   "Cedi Ghána (1979–2007)"
-  ],
-  "GHS": [
-   "GHS",
-   "Cedi Ghána"
-  ],
-  "GIP": [
-   "GIP",
-   "Punt Ghiobráltar"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasi na Gaimbia"
-  ],
-  "GNF": [
-   "GNF",
-   "Franc na Guine"
-  ],
-  "GNS": [
-   "GNS",
-   "Syli Guine"
-  ],
-  "GQE": [
-   "GQE",
-   "Ekwele Guineana na Guine Meánchiorclaí"
-  ],
-  "GRD": [
-   "GRD",
-   "Drachma Gréagach"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Quetzal Ghuatamala"
-  ],
-  "GWE": [
-   "GWE",
-   "Escudo na Guine Portaingéalaí"
-  ],
-  "GWP": [
-   "GWP",
-   "Peso Guine-Bhissau"
-  ],
-  "GYD": [
-   "GYD",
-   "Dollar na Guáine"
-  ],
-  "HKD": [
-   "HK$",
-   "Dollar Hong Cong"
-  ],
-  "HNL": [
-   "HNL",
-   "Lempira Hondúras"
-  ],
-  "HRD": [
-   "HRD",
-   "Dínear na Cróite"
-  ],
-  "HRK": [
-   "HRK",
-   "Kuna na Cróite"
-  ],
-  "HTG": [
-   "HTG",
-   "Gourde Háítí"
-  ],
-  "HUF": [
-   "HUF",
-   "Forint na hUngáire"
-  ],
-  "IDR": [
-   "IDR",
-   "Rupiah na hIndinéise"
-  ],
-  "IEP": [
-   "IEP",
-   "Punt Éireannach"
-  ],
-  "ILP": [
-   "ILP",
-   "Punt Iosraelach"
-  ],
-  "ILS": [
-   "₪",
-   "Seiceal Nua Iosrael"
-  ],
-  "INR": [
-   "₹",
-   "Rúipí na hIndia"
-  ],
-  "IQD": [
-   "IQD",
-   "Dinar na hIaráice"
-  ],
-  "IRR": [
-   "IRR",
-   "Rial na hIaráine"
-  ],
-  "ISK": [
-   "ISK",
-   "Króna na hÍoslainne"
-  ],
-  "ITL": [
-   "ITL",
-   "Lira na hIodáile"
-  ],
-  "JMD": [
-   "JMD",
-   "Dollar na hIamáice"
-  ],
-  "JOD": [
-   "JOD",
-   "Dinar na hIordáine"
-  ],
-  "JPY": [
-   "¥",
-   "Yen na Seapáine"
-  ],
-  "KES": [
-   "KES",
-   "Scilling na Céinia"
-  ],
-  "KGS": [
-   "KGS",
-   "Som na Cirgeastáine"
-  ],
-  "KHR": [
-   "KHR",
-   "Riel na Cambóide"
-  ],
-  "KMF": [
-   "KMF",
-   "Franc Oileáin Chomóra"
-  ],
-  "KPW": [
-   "KPW",
-   "Won na Cóiré Thuaidh"
-  ],
-  "KRW": [
-   "₩",
-   "Won na Cóiré Theas"
-  ],
-  "KWD": [
-   "KWD",
-   "Dinar Chuáit"
-  ],
-  "KYD": [
-   "KYD",
-   "Dollar Oileáin Cayman"
-  ],
-  "KZT": [
-   "KZT",
-   "Tenge na Casacstáine"
-  ],
-  "LAK": [
-   "LAK",
-   "Kip Laos"
-  ],
-  "LBP": [
-   "LBP",
-   "Punt na Liobáine"
-  ],
-  "LKR": [
-   "LKR",
-   "Rúipí Shrí Lanca"
-  ],
-  "LRD": [
-   "LRD",
-   "Dollar na Libéire"
-  ],
-  "LSL": [
-   "LSL",
-   "Loti Leosóta"
-  ],
-  "LTL": [
-   "LTL",
-   "Litas na Liotuáine"
-  ],
-  "LTT": [
-   "LTT",
-   "Talonas Liotuánach"
-  ],
-  "LUC": [
-   "LUC",
-   "Franc Inmhalartach Lucsamburgach"
-  ],
-  "LUF": [
-   "LUF",
-   "Franc Lucsamburg"
-  ],
-  "LVL": [
-   "LVL",
-   "Lats na Laitvia"
-  ],
-  "LVR": [
-   "LVR",
-   "Rúbal na Laitvia"
-  ],
-  "LYD": [
-   "LYD",
-   "Dinar na Libia"
-  ],
-  "MAD": [
-   "MAD",
-   "Dirham Mharacó"
-  ],
-  "MAF": [
-   "MAF",
-   "Franc Mharacó"
-  ],
-  "MDL": [
-   "MDL",
-   "Leu na Moldóive"
-  ],
-  "MGA": [
-   "MGA",
-   "Ariary Mhadagascar"
-  ],
-  "MGF": [
-   "MGF",
-   "Franc Madagascar"
-  ],
-  "MKD": [
-   "MKD",
-   "Denar na Macadóine"
-  ],
-  "MLF": [
-   "MLF",
-   "Franc Mhailí"
-  ],
-  "MMK": [
-   "MMK",
-   "Kyat Mhaenmar"
-  ],
-  "MNT": [
-   "MNT",
-   "Tugrik na Mongóile"
-  ],
-  "MOP": [
-   "MOP",
-   "Pataca Mhacao"
-  ],
-  "MRO": [
-   "MRO",
-   "Ouguiya na Máratáine (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Ouguiya na Máratáine"
-  ],
-  "MTL": [
-   "MTL",
-   "Lira Mhálta"
-  ],
-  "MTP": [
-   "MTP",
-   "Punt Mhálta"
-  ],
-  "MUR": [
-   "MUR",
-   "Rúipí Oileán Mhuirís"
-  ],
-  "MVP": [
-   "MVP",
-   "Rúipí Oileáin Mhaildíve"
-  ],
-  "MVR": [
-   "MVR",
-   "Rufiyaa Oileáin Mhaildíve"
-  ],
-  "MWK": [
-   "MWK",
-   "Kwacha na Maláive"
-  ],
-  "MXN": [
-   "MX$",
-   "Peso Mheicsiceo"
-  ],
-  "MXP": [
-   "MXP",
-   "Peso Airgid Mheicsiceo (1861–1992)"
-  ],
-  "MXV": [
-   "MXV",
-   "Aonad Infheistíochta Meicsiceach"
-  ],
-  "MYR": [
-   "MYR",
-   "Ringgit na Malaeisia"
-  ],
-  "MZE": [
-   "MZE",
-   "Escudo Mósaimbíce"
-  ],
-  "MZM": [
-   "MZM",
-   "Metical Mósaimbíce"
-  ],
-  "MZN": [
-   "MZN",
-   "Metical Mhósaimbíc"
-  ],
-  "NAD": [
-   "NAD",
-   "Dollar na Namaibe"
-  ],
-  "NGN": [
-   "NGN",
-   "Naira na Nigéire"
-  ],
-  "NIC": [
-   "NIC",
-   "Córdoba Nicearagua (1988–1991)"
-  ],
-  "NIO": [
-   "NIO",
-   "Córdoba Nicearagua"
-  ],
-  "NLG": [
-   "NLG",
-   "Guilder Ísiltíreach"
-  ],
-  "NOK": [
-   "NOK",
-   "Coróin na hIorua"
-  ],
-  "NPR": [
-   "NPR",
-   "Rúipí Neipeal"
-  ],
-  "NZD": [
-   "NZ$",
-   "Dollar na Nua-Shéalainne"
-  ],
-  "OMR": [
-   "OMR",
-   "Rial Óman"
-  ],
-  "PAB": [
-   "PAB",
-   "Balboa Phanama"
-  ],
-  "PEI": [
-   "PEI",
-   "Inti Pheiriú"
-  ],
-  "PEN": [
-   "PEN",
-   "Sol Pheiriú"
-  ],
-  "PES": [
-   "PES",
-   "Sol Pheiriú (1863–1965)"
-  ],
-  "PGK": [
-   "PGK",
-   "Kina Nua-Ghuine Phapua"
-  ],
-  "PHP": [
-   "₱",
-   "Peso na nOileán Filipíneach"
-  ],
-  "PKR": [
-   "PKR",
-   "Rúipí na Pacastáine"
-  ],
-  "PLN": [
-   "PLN",
-   "Zloty na Polainne"
-  ],
-  "PLZ": [
-   "PLZ",
-   "Zloty Polannach (1950–1995)"
-  ],
-  "PTE": [
-   "PTE",
-   "Escudo na Portaingéile"
-  ],
-  "PYG": [
-   "PYG",
-   "Guaraní Pharagua"
-  ],
-  "QAR": [
-   "QAR",
-   "Riyal Chatar"
-  ],
-  "ROL": [
-   "ROL",
-   "Leu na Rómáine (1952–2006)"
-  ],
-  "RON": [
-   "RON",
-   "Leu na Rómáine"
-  ],
-  "RSD": [
-   "RSD",
-   "Dinar na Seirbia"
-  ],
-  "RUB": [
-   "RUB",
-   "Rúbal na Rúise"
-  ],
-  "RUR": [
-   "RUR",
-   "Rúbal na Rúise (1991–1998)"
-  ],
-  "RWF": [
-   "RWF",
-   "Franc Ruanda"
-  ],
-  "SAR": [
-   "SAR",
-   "Riyal na hAraibe Sádaí"
-  ],
-  "SBD": [
-   "SBD",
-   "Dollar Oileáin Sholomón"
-  ],
-  "SCR": [
-   "SCR",
-   "Rúipí na Séiséal"
-  ],
-  "SDD": [
-   "SDD",
-   "Dinar na Súdáine (1992–2007)"
-  ],
-  "SDG": [
-   "SDG",
-   "Punt na Súdáine"
-  ],
-  "SDP": [
-   "SDP",
-   "Punt na Súdáine (1957–1998)"
-  ],
-  "SEK": [
-   "SEK",
-   "Coróin na Sualainne"
-  ],
-  "SGD": [
-   "SGD",
-   "Dollar Shingeapór"
-  ],
-  "SHP": [
-   "SHP",
-   "Punt San Héilin"
-  ],
-  "SIT": [
-   "SIT",
-   "Tolar na Slóivéine"
-  ],
-  "SKK": [
-   "SKK",
-   "Koruna na Slóvaice"
-  ],
-  "SLE": [
-   "SLE",
-   "Leone Shiarra Leon"
-  ],
-  "SLL": [
-   "SLL",
-   "Leone Shiarra Leon (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Scilling na Somáile"
-  ],
-  "SRD": [
-   "SRD",
-   "Dollar Shuranam"
-  ],
-  "SRG": [
-   "SRG",
-   "Gildear Shuranam"
-  ],
-  "SSP": [
-   "SSP",
-   "Punt na Súdáine Theas"
-  ],
-  "STD": [
-   "STD",
-   "Dobra São Tomé agus Príncipe (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobra São Tomé agus Príncipe"
-  ],
-  "SUR": [
-   "SUR",
-   "Rúbal an Aontais Shóivéadaigh"
-  ],
-  "SVC": [
-   "SVC",
-   "Colón na Salvadóire"
-  ],
-  "SYP": [
-   "SYP",
-   "Punt na Siria"
-  ],
-  "SZL": [
-   "SZL",
-   "Lilangeni na Suasalainne"
-  ],
-  "THB": [
-   "฿",
-   "Baht na Téalainne"
-  ],
-  "TJR": [
-   "TJR",
-   "Rúbal na Táidsíceastáine"
-  ],
-  "TJS": [
-   "TJS",
-   "Somoni na Táidsíceastáine"
-  ],
-  "TMM": [
-   "TMM",
-   "Manat na Tuircméanastáine (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "Manat na Tuircméanastáine"
-  ],
-  "TND": [
-   "TND",
-   "Dinar na Túinéise"
-  ],
-  "TOP": [
-   "TOP",
-   "Paʻanga Thonga"
-  ],
-  "TPE": [
-   "TPE",
-   "Escudo Tíomóir"
-  ],
-  "TRL": [
-   "TRL",
-   "Lira na Tuirce (1922–2005)"
-  ],
-  "TRY": [
-   "TRY",
-   "Lira na Tuirce"
-  ],
-  "TTD": [
-   "TTD",
-   "Dollar Oileán na Tríonóide agus Tobága"
-  ],
-  "TWD": [
-   "NT$",
-   "Dollar Nua na Téaváine"
-  ],
-  "TZS": [
-   "TZS",
-   "Scilling na Tansáine"
-  ],
-  "UAH": [
-   "UAH",
-   "Hryvnia na hÚcráine"
-  ],
-  "UAK": [
-   "UAK",
-   "Karbovanets Úcránach"
-  ],
-  "UGS": [
-   "UGS",
-   "Scilling Uganda (1966–1987)"
-  ],
-  "UGX": [
-   "UGX",
-   "Scilling Uganda"
-  ],
-  "USD": [
-   "$",
-   "Dollar S.A.M."
-  ],
-  "USN": [
-   "USN",
-   "Dollar S.A.M. (an chéad lá eile)"
-  ],
-  "USS": [
-   "USS",
-   "Dollar S.A.M. (an lá céanna)"
-  ],
-  "UYP": [
-   "UYP",
-   "Peso Uragua (1975–1993)"
-  ],
-  "UYU": [
-   "UYU",
-   "Peso Uragua"
-  ],
-  "UZS": [
-   "UZS",
-   "Sum na hÚisbéiceastáine"
-  ],
-  "VEB": [
-   "VEB",
-   "Bolívar Veiniséala (1871–2008)"
-  ],
-  "VEF": [
-   "VEF",
-   "Bolívar Veiniséala (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "Bolívar Veiniséala"
-  ],
-  "VND": [
-   "₫",
-   "Dong Vítneam"
-  ],
-  "VNN": [
-   "VNN",
-   "Dong Vítneam (1978–1985)"
-  ],
-  "VUV": [
-   "VUV",
-   "Vatu Vanuatú"
-  ],
-  "WST": [
-   "WST",
-   "Tala Shamó"
-  ],
-  "XAF": [
-   "FCFA",
-   "Franc CFA na hAfraice Láir"
-  ],
-  "XCD": [
-   "EC$",
-   "Dollar na Cairibe Thoir"
-  ],
-  "XCG": [
-   "Cg.",
-   "gildear Chairib"
-  ],
-  "XEU": [
-   "XEU",
-   "Aonad Airgeadra Eorpach"
-  ],
-  "XFO": [
-   "XFO",
-   "Franc Ór Francach"
-  ],
-  "XFU": [
-   "XFU",
-   "UIC-Franc Francach"
-  ],
-  "XOF": [
-   "F CFA",
-   "Franc CFA Iarthar na hAfraice"
-  ],
-  "XPF": [
-   "CFPF",
-   "Franc CFP"
-  ],
-  "YDD": [
-   "YDD",
-   "Dínear Éimin"
-  ],
-  "YER": [
-   "YER",
-   "Rial Éimin"
-  ],
-  "YUD": [
-   "YUD",
-   "Dínear Crua Iúgslavach (1966–1990)"
-  ],
-  "YUM": [
-   "YUM",
-   "Dínear Nua Iúgslavach (1994–2002)"
-  ],
-  "YUN": [
-   "YUN",
-   "Dinar Inmhalartaithe Iúgslavach (1990–1992)"
-  ],
-  "YUR": [
-   "YUR",
-   "Dinar Leasaithe na hIúgsláive (1992–1993)"
-  ],
-  "ZAL": [
-   "ZAL",
-   "Rand na hAfraice Theas (airgeadúil)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rand na hAfraice Theas"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Kwacha Saimbiach (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kwacha na Saimbia"
-  ],
-  "ZRN": [
-   "ZRN",
-   "Zaire Nua Sáíreach"
-  ],
-  "ZRZ": [
-   "ZRZ",
-   "Zaire Sáíreach"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Dollar Siombábach (1980–2008)"
-  ],
-  "ZWG": [
-   "ZWG",
-   "ór na Siombáibe"
-  ],
-  "ZWL": [
-   "ZWL",
-   "Dollar na Siombáibe (2009)"
-  ]
+  "0": "Peseta Andóra",
+  "1": "Dirham Aontas na nÉimíríochtaí Arabacha",
+  "2": "Afgainí (1927–2002)",
+  "3": "Afghani na hAfganastáine",
+  "4": "Lek na hAlbáine (1946–1965)",
+  "5": "Lek na hAlbáine",
+  "6": "Dram na hAirméine",
+  "7": "Gildear Aintillí na hÍsiltíre",
+  "8": "Kwanza Angóla",
+  "9": "Kwanza Angólach (1977–1990)",
+  "10": "Kwanza Nua Angólach (1990–2000)",
+  "11": "Kwanza Reajustado Angólach (1995–1999)",
+  "12": "Austral Airgintíneach",
+  "13": "Peso Ley na hAirgintíne (1970–1983)",
+  "14": "Peso na hAirgintíne (1881–1970)",
+  "15": "Peso na hAirgintíne (1983–1985)",
+  "16": "Peso na hAirgintíne",
+  "17": "Scilling na hOstaire",
+  "18": "Dollar na hAstráile",
+  "19": "Flóirín Arúba",
+  "20": "Manat na hAsarbaiseáine (1993–2006)",
+  "21": "Manat na hAsarbaiseáine",
+  "22": "Dínear Bhoisnia-Heirseagaivéin (1992–1994)",
+  "23": "Marg Inmhalartaithe na Boisnia-Heirseagaivéine",
+  "25": "Dollar Bharbadós",
+  "26": "Taka na Banglaidéise",
+  "27": "Franc na Beilge (inmhalartaithe)",
+  "28": "Franc Beilgeach",
+  "29": "Franc na Beilge (airgeadais)",
+  "30": "Lev Crua na Bulgáire",
+  "32": "Lev na Bulgáire",
+  "33": "Lev na Bulgáire (1879–1952)",
+  "34": "Dinar Bhairéin",
+  "35": "Franc na Burúine",
+  "36": "Dollar Bheirmiúda",
+  "37": "Dollar Bhrúiné",
+  "38": "Boliviano",
+  "40": "Peso na Bolaive",
+  "41": "Mvdol na Bolaive",
+  "42": "Cruzeiro Nua na Brasaíle (1967–1986)",
+  "43": "Cruzado na Brasaíle (1986–1989)",
+  "44": "Cruzeiro na Brasaíle (1990–1993)",
+  "45": "Real na Brasaíle",
+  "46": "Cruzado Nua na Brasaíle (1989–1990)",
+  "47": "Cruzeiro na Brasaíle (1993–1994)",
+  "48": "Cruzeiro na Brasaíle (1942–1967)",
+  "49": "Dollar na mBahámaí",
+  "50": "Ngultrum na Bútáine",
+  "51": "Kyat Bhurma",
+  "52": "Pula na Botsuáine",
+  "53": "Rúbal Nua na Bealarúise (1994–1999)",
+  "54": "Rúbal na Bealarúise",
+  "55": "Rúbal na Bealarúise (2000–2016)",
+  "56": "Dollar na Beilíse",
+  "57": "Dollar Cheanada",
+  "58": "Franc an Chongó",
+  "59": "Euro WIR",
+  "60": "Franc na hEilvéise",
+  "61": "Franc WIR",
+  "62": "Escudo na Sile",
+  "63": "Unidades de Fomento na Sile",
+  "64": "Peso na Sile",
+  "65": "Yuan na Síne (seachairgeadra)",
+  "66": "Yuan na Síne",
+  "67": "Peso na Colóime",
+  "69": "Colón Chósta Ríce",
+  "70": "Dinar na Seirbia (2002–2006)",
+  "71": "Koruna Crua na Seicslóvaice",
+  "72": "Peso Inmhalartaithe Chúba",
+  "73": "Peso Chúba",
+  "74": "Escudo Rinn Verde",
+  "75": "Punt na Cipire",
+  "76": "Koruna Phoblacht na Seice",
+  "77": "Marc Ghearmáin an Oirthir",
+  "78": "Deutsche Mark",
+  "79": "Franc Djibouti",
+  "80": "Coróin na Danmhairge",
+  "81": "Peso na Poblachta Doiminicí",
+  "82": "Dinar na hAilgéire",
+  "83": "Sucre Eacuadóir",
+  "84": "Unidad de Valor Constante (UVC) Eacuadóir",
+  "85": "Kroon na hEastóine",
+  "86": "Punt na hÉigipte",
+  "87": "Nakfa na hEiritré",
+  "90": "Peseta na Spáinne",
+  "91": "Birr na hAetóipe",
+  "92": "Euro",
+  "93": "Markka Fionnlannach",
+  "94": "Dollar Fhidsí",
+  "95": "Punt Oileáin Fháclainne",
+  "96": "Franc na Fraince",
+  "97": "Punt Steirling",
+  "98": "Kupon Larit na Grúise",
+  "99": "Lari na Seoirsia",
+  "100": "Cedi Ghána (1979–2007)",
+  "101": "Cedi Ghána",
+  "102": "Punt Ghiobráltar",
+  "103": "Dalasi na Gaimbia",
+  "104": "Franc na Guine",
+  "105": "Syli Guine",
+  "106": "Ekwele Guineana na Guine Meánchiorclaí",
+  "107": "Drachma Gréagach",
+  "108": "Quetzal Ghuatamala",
+  "109": "Escudo na Guine Portaingéalaí",
+  "110": "Peso Guine-Bhissau",
+  "111": "Dollar na Guáine",
+  "112": "Dollar Hong Cong",
+  "113": "Lempira Hondúras",
+  "114": "Dínear na Cróite",
+  "115": "Kuna na Cróite",
+  "116": "Gourde Háítí",
+  "117": "Forint na hUngáire",
+  "118": "Rupiah na hIndinéise",
+  "119": "Punt Éireannach",
+  "120": "Punt Iosraelach",
+  "122": "Seiceal Nua Iosrael",
+  "123": "Rúipí na hIndia",
+  "124": "Dinar na hIaráice",
+  "125": "Rial na hIaráine",
+  "127": "Króna na hÍoslainne",
+  "128": "Lira na hIodáile",
+  "129": "Dollar na hIamáice",
+  "130": "Dinar na hIordáine",
+  "131": "Yen na Seapáine",
+  "132": "Scilling na Céinia",
+  "133": "Som na Cirgeastáine",
+  "134": "Riel na Cambóide",
+  "135": "Franc Oileáin Chomóra",
+  "136": "Won na Cóiré Thuaidh",
+  "139": "Won na Cóiré Theas",
+  "140": "Dinar Chuáit",
+  "141": "Dollar Oileáin Cayman",
+  "142": "Tenge na Casacstáine",
+  "143": "Kip Laos",
+  "144": "Punt na Liobáine",
+  "145": "Rúipí Shrí Lanca",
+  "146": "Dollar na Libéire",
+  "147": "Loti Leosóta",
+  "148": "Litas na Liotuáine",
+  "149": "Talonas Liotuánach",
+  "150": "Franc Inmhalartach Lucsamburgach",
+  "151": "Franc Lucsamburg",
+  "153": "Lats na Laitvia",
+  "154": "Rúbal na Laitvia",
+  "155": "Dinar na Libia",
+  "156": "Dirham Mharacó",
+  "157": "Franc Mharacó",
+  "160": "Leu na Moldóive",
+  "161": "Ariary Mhadagascar",
+  "162": "Franc Madagascar",
+  "163": "Denar na Macadóine",
+  "165": "Franc Mhailí",
+  "166": "Kyat Mhaenmar",
+  "167": "Tugrik na Mongóile",
+  "168": "Pataca Mhacao",
+  "169": "Ouguiya na Máratáine (1973–2017)",
+  "170": "Ouguiya na Máratáine",
+  "171": "Lira Mhálta",
+  "172": "Punt Mhálta",
+  "173": "Rúipí Oileán Mhuirís",
+  "174": "Rúipí Oileáin Mhaildíve",
+  "175": "Rufiyaa Oileáin Mhaildíve",
+  "176": "Kwacha na Maláive",
+  "177": "Peso Mheicsiceo",
+  "178": "Peso Airgid Mheicsiceo (1861–1992)",
+  "179": "Aonad Infheistíochta Meicsiceach",
+  "180": "Ringgit na Malaeisia",
+  "181": "Escudo Mósaimbíce",
+  "182": "Metical Mósaimbíce",
+  "183": "Metical Mhósaimbíc",
+  "184": "Dollar na Namaibe",
+  "185": "Naira na Nigéire",
+  "186": "Córdoba Nicearagua (1988–1991)",
+  "187": "Córdoba Nicearagua",
+  "188": "Guilder Ísiltíreach",
+  "189": "Coróin na hIorua",
+  "190": "Rúipí Neipeal",
+  "191": "Dollar na Nua-Shéalainne",
+  "192": "Rial Óman",
+  "193": "Balboa Phanama",
+  "194": "Inti Pheiriú",
+  "195": "Sol Pheiriú",
+  "196": "Sol Pheiriú (1863–1965)",
+  "197": "Kina Nua-Ghuine Phapua",
+  "198": "Peso na nOileán Filipíneach",
+  "199": "Rúipí na Pacastáine",
+  "200": "Zloty na Polainne",
+  "201": "Zloty Polannach (1950–1995)",
+  "202": "Escudo na Portaingéile",
+  "203": "Guaraní Pharagua",
+  "204": "Riyal Chatar",
+  "206": "Leu na Rómáine (1952–2006)",
+  "207": "Leu na Rómáine",
+  "208": "Dinar na Seirbia",
+  "209": "Rúbal na Rúise",
+  "210": "Rúbal na Rúise (1991–1998)",
+  "211": "Franc Ruanda",
+  "212": "Riyal na hAraibe Sádaí",
+  "213": "Dollar Oileáin Sholomón",
+  "214": "Rúipí na Séiséal",
+  "215": "Dinar na Súdáine (1992–2007)",
+  "216": "Punt na Súdáine",
+  "217": "Punt na Súdáine (1957–1998)",
+  "218": "Coróin na Sualainne",
+  "219": "Dollar Shingeapór",
+  "220": "Punt San Héilin",
+  "221": "Tolar na Slóivéine",
+  "222": "Koruna na Slóvaice",
+  "223": "Leone Shiarra Leon",
+  "224": "Leone Shiarra Leon (1964—2022)",
+  "225": "Scilling na Somáile",
+  "226": "Dollar Shuranam",
+  "227": "Gildear Shuranam",
+  "228": "Punt na Súdáine Theas",
+  "229": "Dobra São Tomé agus Príncipe (1977–2017)",
+  "230": "Dobra São Tomé agus Príncipe",
+  "231": "Rúbal an Aontais Shóivéadaigh",
+  "232": "Colón na Salvadóire",
+  "233": "Punt na Siria",
+  "234": "Lilangeni na Suasalainne",
+  "235": "Baht na Téalainne",
+  "236": "Rúbal na Táidsíceastáine",
+  "237": "Somoni na Táidsíceastáine",
+  "238": "Manat na Tuircméanastáine (1993–2009)",
+  "239": "Manat na Tuircméanastáine",
+  "240": "Dinar na Túinéise",
+  "241": "Paʻanga Thonga",
+  "242": "Escudo Tíomóir",
+  "243": "Lira na Tuirce (1922–2005)",
+  "244": "Lira na Tuirce",
+  "245": "Dollar Oileán na Tríonóide agus Tobága",
+  "246": "Dollar Nua na Téaváine",
+  "247": "Scilling na Tansáine",
+  "248": "Hryvnia na hÚcráine",
+  "249": "Karbovanets Úcránach",
+  "250": "Scilling Uganda (1966–1987)",
+  "251": "Scilling Uganda",
+  "252": "Dollar S.A.M.",
+  "253": "Dollar S.A.M. (an chéad lá eile)",
+  "254": "Dollar S.A.M. (an lá céanna)",
+  "256": "Peso Uragua (1975–1993)",
+  "257": "Peso Uragua",
+  "259": "Sum na hÚisbéiceastáine",
+  "260": "Bolívar Veiniséala (1871–2008)",
+  "262": "Bolívar Veiniséala (2008–2018)",
+  "263": "Bolívar Veiniséala",
+  "264": "Dong Vítneam",
+  "265": "Dong Vítneam (1978–1985)",
+  "266": "Vatu Vanuatú",
+  "267": "Tala Shamó",
+  "268": "Franc CFA na hAfraice Láir",
+  "269": "Dollar na Cairibe Thoir",
+  "270": "gildear Chairib",
+  "271": "Aonad Airgeadra Eorpach",
+  "272": "Franc Ór Francach",
+  "273": "UIC-Franc Francach",
+  "274": "Franc CFA Iarthar na hAfraice",
+  "275": "Franc CFP",
+  "277": "Dínear Éimin",
+  "278": "Rial Éimin",
+  "279": "Dínear Crua Iúgslavach (1966–1990)",
+  "280": "Dínear Nua Iúgslavach (1994–2002)",
+  "281": "Dinar Inmhalartaithe Iúgslavach (1990–1992)",
+  "282": "Dinar Leasaithe na hIúgsláive (1992–1993)",
+  "283": "Rand na hAfraice Theas (airgeadúil)",
+  "284": "Rand na hAfraice Theas",
+  "285": "Kwacha Saimbiach (1968–2012)",
+  "286": "Kwacha na Saimbia",
+  "287": "Zaire Nua Sáíreach",
+  "288": "Zaire Sáíreach",
+  "289": "Dollar Siombábach (1980–2008)",
+  "290": "ór na Siombáibe",
+  "291": "Dollar na Siombáibe (2009)"
+ },
+ "Symbols": {
+  "0": "",
+  "1": "",
+  "2": "",
+  "3": "",
+  "4": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "9": "",
+  "10": "",
+  "11": "",
+  "12": "",
+  "13": "",
+  "14": "",
+  "15": "",
+  "16": "",
+  "17": "",
+  "18": "A$",
+  "19": "",
+  "20": "",
+  "21": "",
+  "22": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "27": "",
+  "28": "",
+  "29": "",
+  "30": "",
+  "32": "",
+  "33": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "40": "",
+  "41": "",
+  "42": "",
+  "43": "",
+  "44": "",
+  "45": "R$",
+  "46": "",
+  "47": "",
+  "48": "",
+  "49": "",
+  "50": "",
+  "51": "",
+  "52": "",
+  "53": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "59": "",
+  "60": "",
+  "61": "",
+  "62": "",
+  "63": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "70": "",
+  "71": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "75": "",
+  "76": "",
+  "77": "",
+  "78": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "83": "",
+  "84": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "90": "",
+  "91": "",
+  "92": "€",
+  "93": "",
+  "94": "",
+  "95": "",
+  "96": "",
+  "97": "£",
+  "98": "",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "106": "",
+  "107": "",
+  "108": "",
+  "109": "",
+  "110": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "114": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "119": "",
+  "120": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "149": "",
+  "150": "",
+  "151": "",
+  "153": "",
+  "154": "",
+  "155": "",
+  "156": "",
+  "157": "",
+  "160": "",
+  "161": "",
+  "162": "",
+  "163": "",
+  "165": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "174": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "178": "",
+  "179": "",
+  "180": "",
+  "181": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "186": "",
+  "187": "",
+  "188": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "194": "",
+  "195": "",
+  "196": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "201": "",
+  "202": "",
+  "203": "",
+  "204": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "210": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "215": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "221": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "227": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "231": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "236": "",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "242": "",
+  "243": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "249": "",
+  "250": "",
+  "251": "",
+  "252": "$",
+  "253": "",
+  "254": "",
+  "256": "",
+  "257": "",
+  "259": "",
+  "260": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "265": "",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "271": "",
+  "272": "",
+  "273": "",
+  "274": "F CFA",
+  "275": "CFPF",
+  "277": "",
+  "278": "",
+  "279": "",
+  "280": "",
+  "281": "",
+  "282": "",
+  "283": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "287": "",
+  "288": "",
+  "289": "",
+  "290": "",
+  "291": ""
  }
 }

@@ -1,916 +1,462 @@
 {
  "Names": {
-  "ADP": [
-   "ADP",
-   "Andorrskur peseti"
-  ],
-  "AED": [
-   "AED",
-   "arabískt dírham"
-  ],
-  "AFN": [
-   "AFN",
-   "afgani"
-  ],
-  "ALL": [
-   "ALL",
-   "albanskt lek"
-  ],
-  "AMD": [
-   "AMD",
-   "armenskt dramm"
-  ],
-  "ANG": [
-   "ANG",
-   "hollenskt Antillugyllini"
-  ],
-  "AOA": [
-   "AOA",
-   "angólsk kvansa"
-  ],
-  "ARA": [
-   "ARA",
-   "Argentine Austral"
-  ],
-  "ARP": [
-   "ARP",
-   "Argentískur pesi (1983–1985)"
-  ],
-  "ARS": [
-   "ARS",
-   "argentínskur pesi"
-  ],
-  "ATS": [
-   "ATS",
-   "Austurrískur skildingur"
-  ],
-  "AUD": [
-   "AUD",
-   "ástralskur dalur"
-  ],
-  "AWG": [
-   "AWG",
-   "arúbönsk flórína"
-  ],
-  "AZN": [
-   "AZN",
-   "aserskt manat"
-  ],
-  "BAM": [
-   "BAM",
-   "skiptanlegt Bosníu og Hersegóvínu-mark"
-  ],
-  "BBD": [
-   "BBD",
-   "barbadoskur dalur"
-  ],
-  "BDT": [
-   "BDT",
-   "bangladessk taka"
-  ],
-  "BEF": [
-   "BEF",
-   "Belgískur franki"
-  ],
-  "BGL": [
-   "BGL",
-   "Lef"
-  ],
-  "BGN": [
-   "BGN",
-   "búlgarskt lef"
-  ],
-  "BHD": [
-   "BHD",
-   "bareinskur denari"
-  ],
-  "BIF": [
-   "BIF",
-   "búrúndískur franki"
-  ],
-  "BMD": [
-   "BMD",
-   "Bermúdadalur"
-  ],
-  "BND": [
-   "BND",
-   "brúneiskur dalur"
-  ],
-  "BOB": [
-   "BOB",
-   "bólivíani"
-  ],
-  "BOP": [
-   "BOP",
-   "Bólivískur pesi"
-  ],
-  "BOV": [
-   "BOV",
-   "Bolivian Mvdol"
-  ],
-  "BRL": [
-   "BRL",
-   "brasilískt ríal"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahamadalur"
-  ],
-  "BTN": [
-   "BTN",
-   "bútanskt núltrum"
-  ],
-  "BUK": [
-   "BUK",
-   "Búrmverskt kjat"
-  ],
-  "BWP": [
-   "BWP",
-   "botsvönsk púla"
-  ],
-  "BYN": [
-   "BYN",
-   "hvítrússnesk rúbla"
-  ],
-  "BYR": [
-   "BYR",
-   "hvítrússnesk rúbla (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "belískur dalur"
-  ],
-  "CAD": [
-   "CAD",
-   "Kanadadalur"
-  ],
-  "CDF": [
-   "CDF",
-   "kongóskur franki"
-  ],
-  "CHF": [
-   "CHF",
-   "svissneskur franki"
-  ],
-  "CLF": [
-   "CLF",
-   "Chilean Unidades de Fomento"
-  ],
-  "CLP": [
-   "CLP",
-   "síleskur pesi"
-  ],
-  "CNH": [
-   "CNH",
-   "kínverskt júan (utan heimalands)"
-  ],
-  "CNY": [
-   "CN¥",
-   "kínverskt júan"
-  ],
-  "COP": [
-   "COP",
-   "kólumbískur pesi"
-  ],
-  "CRC": [
-   "CRC",
-   "kostarískt kólon"
-  ],
-  "CSK": [
-   "CSK",
-   "Tékknesk króna, eldri"
-  ],
-  "CUC": [
-   "CUC",
-   "kúbverskur skiptanlegur pesi"
-  ],
-  "CUP": [
-   "CUP",
-   "kúbverskur pesi"
-  ],
-  "CVE": [
-   "CVE",
-   "grænhöfðeyskur skúti"
-  ],
-  "CYP": [
-   "CYP",
-   "Kýpverskt pund"
-  ],
-  "CZK": [
-   "CZK",
-   "tékknesk króna"
-  ],
-  "DDM": [
-   "DDM",
-   "Austurþýskt mark"
-  ],
-  "DEM": [
-   "DEM",
-   "Þýskt mark"
-  ],
-  "DJF": [
-   "DJF",
-   "djíbútískur franki"
-  ],
-  "DKK": [
-   "DKK",
-   "dönsk króna"
-  ],
-  "DOP": [
-   "DOP",
-   "dóminískur pesi"
-  ],
-  "DZD": [
-   "DZD",
-   "alsírskur denari"
-  ],
-  "ECS": [
-   "ECS",
-   "Ecuador Sucre"
-  ],
-  "EEK": [
-   "EEK",
-   "Eistnesk króna"
-  ],
-  "EGP": [
-   "EGP",
-   "egypskt pund"
-  ],
-  "ERN": [
-   "ERN",
-   "erítresk nakfa"
-  ],
-  "ESP": [
-   "ESP",
-   "Spænskur peseti"
-  ],
-  "ETB": [
-   "ETB",
-   "eþíópískt birr"
-  ],
-  "EUR": [
-   "EUR",
-   "evra"
-  ],
-  "FIM": [
-   "FIM",
-   "Finnskt mark"
-  ],
-  "FJD": [
-   "FJD",
-   "fídjískur dalur"
-  ],
-  "FKP": [
-   "FKP",
-   "falklenskt pund"
-  ],
-  "FRF": [
-   "FRF",
-   "Franskur franki"
-  ],
-  "GBP": [
-   "GBP",
-   "sterlingspund"
-  ],
-  "GEL": [
-   "GEL",
-   "georgískur lari"
-  ],
-  "GHS": [
-   "GHS",
-   "ganverskur sedi"
-  ],
-  "GIP": [
-   "GIP",
-   "Gíbraltarspund"
-  ],
-  "GMD": [
-   "GMD",
-   "gambískur dalasi"
-  ],
-  "GNF": [
-   "GNF",
-   "Gíneufranki"
-  ],
-  "GRD": [
-   "GRD",
-   "Drakma"
-  ],
-  "GTQ": [
-   "GTQ",
-   "gvatemalskt kvesal"
-  ],
-  "GWE": [
-   "GWE",
-   "Portúgalskur, gíneskur skúti"
-  ],
-  "GYD": [
-   "GYD",
-   "gvæjanskur dalur"
-  ],
-  "HKD": [
-   "HK$",
-   "Hong Kong-dalur"
-  ],
-  "HNL": [
-   "HNL",
-   "hondúrsk lempíra"
-  ],
-  "HRK": [
-   "HRK",
-   "króatísk kúna"
-  ],
-  "HTG": [
-   "HTG",
-   "haítískur gúrdi"
-  ],
-  "HUF": [
-   "HUF",
-   "ungversk fórinta"
-  ],
-  "IDR": [
-   "IDR",
-   "indónesísk rúpía"
-  ],
-  "IEP": [
-   "IEP",
-   "Írskt pund"
-  ],
-  "ILP": [
-   "ILP",
-   "Ísraelskt pund"
-  ],
-  "ILS": [
-   "₪",
-   "nýr ísraelskur sikill"
-  ],
-  "INR": [
-   "INR",
-   "indversk rúpía"
-  ],
-  "IQD": [
-   "IQD",
-   "írakskur denari"
-  ],
-  "IRR": [
-   "IRR",
-   "íranskt ríal"
-  ],
-  "ISK": [
-   "kr.",
-   "íslensk króna"
-  ],
-  "ITL": [
-   "ITL",
-   "Ítölsk líra"
-  ],
-  "JMD": [
-   "JMD",
-   "jamaískur dalur"
-  ],
-  "JOD": [
-   "JOD",
-   "jórdanskur denari"
-  ],
-  "JPY": [
-   "JP¥",
-   "japanskt jen"
-  ],
-  "KES": [
-   "KES",
-   "kenískur skildingur"
-  ],
-  "KGS": [
-   "KGS",
-   "kirgiskt som"
-  ],
-  "KHR": [
-   "KHR",
-   "kambódískt ríal"
-  ],
-  "KMF": [
-   "KMF",
-   "kómoreyskur franki"
-  ],
-  "KPW": [
-   "KPW",
-   "norðurkóreskt vonn"
-  ],
-  "KRW": [
-   "KRW",
-   "suðurkóreskt vonn"
-  ],
-  "KWD": [
-   "KWD",
-   "kúveiskur denari"
-  ],
-  "KYD": [
-   "KYD",
-   "caymaneyskur dalur"
-  ],
-  "KZT": [
-   "KZT",
-   "kasakst tengi"
-  ],
-  "LAK": [
-   "LAK",
-   "laoskt kip"
-  ],
-  "LBP": [
-   "LBP",
-   "líbanskt pund"
-  ],
-  "LKR": [
-   "LKR",
-   "srílönsk rúpía"
-  ],
-  "LRD": [
-   "LRD",
-   "líberískur dalur"
-  ],
-  "LSL": [
-   "LSL",
-   "lesótóskur lóti"
-  ],
-  "LTL": [
-   "LTL",
-   "Litháískt lít"
-  ],
-  "LTT": [
-   "LTT",
-   "Lithuanian Talonas"
-  ],
-  "LUF": [
-   "LUF",
-   "Lúxemborgarfranki"
-  ],
-  "LVL": [
-   "LVL",
-   "Lettneskt lat"
-  ],
-  "LVR": [
-   "LVR",
-   "Lettnesk rúbla"
-  ],
-  "LYD": [
-   "LYD",
-   "líbískur denari"
-  ],
-  "MAD": [
-   "MAD",
-   "marokkóskt dírham"
-  ],
-  "MAF": [
-   "MAF",
-   "Marokkóskur franki"
-  ],
-  "MDL": [
-   "MDL",
-   "moldavískt lei"
-  ],
-  "MGA": [
-   "MGA",
-   "Madagaskararjari"
-  ],
-  "MGF": [
-   "MGF",
-   "Madagaskur franki"
-  ],
-  "MKD": [
-   "MKD",
-   "makedónskur denari"
-  ],
-  "MLF": [
-   "MLF",
-   "Malískur franki"
-  ],
-  "MMK": [
-   "MMK",
-   "mjanmarskt kjat"
-  ],
-  "MNT": [
-   "MNT",
-   "mongólskur túríkur"
-  ],
-  "MOP": [
-   "MOP",
-   "makaósk pataka"
-  ],
-  "MRO": [
-   "MRO",
-   "márítönsk úgía (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "márítönsk úgía"
-  ],
-  "MTL": [
-   "MTL",
-   "Meltnesk líra"
-  ],
-  "MTP": [
-   "MTP",
-   "Maltneskt pund"
-  ],
-  "MUR": [
-   "MUR",
-   "máritísk rúpía"
-  ],
-  "MVR": [
-   "MVR",
-   "maldíveysk rúpía"
-  ],
-  "MWK": [
-   "MWK",
-   "malavísk kvaka"
-  ],
-  "MXN": [
-   "MXN",
-   "mexíkóskur pesi"
-  ],
-  "MXP": [
-   "MXP",
-   "Mexíkóskur silfurpesi (1861–1992)"
-  ],
-  "MXV": [
-   "MXV",
-   "Mexíkóskur pesi, UDI"
-  ],
-  "MYR": [
-   "MYR",
-   "malasískt ringit"
-  ],
-  "MZE": [
-   "MZE",
-   "Mósambískur skúti"
-  ],
-  "MZN": [
-   "MZN",
-   "mósambískt metikal"
-  ],
-  "NAD": [
-   "NAD",
-   "namibískur dalur"
-  ],
-  "NGN": [
-   "NGN",
-   "nígerísk næra"
-  ],
-  "NIC": [
-   "NIC",
-   "Níkarögsk kordóva (1988–1991)"
-  ],
-  "NIO": [
-   "NIO",
-   "níkarögsk kordóva"
-  ],
-  "NLG": [
-   "NLG",
-   "Hollenskt gyllini"
-  ],
-  "NOK": [
-   "NOK",
-   "norsk króna"
-  ],
-  "NPR": [
-   "NPR",
-   "nepölsk rúpía"
-  ],
-  "NZD": [
-   "NZD",
-   "nýsjálenskur dalur"
-  ],
-  "OMR": [
-   "OMR",
-   "ómanskt ríal"
-  ],
-  "PAB": [
-   "PAB",
-   "balbói"
-  ],
-  "PEN": [
-   "PEN",
-   "perúskt sól"
-  ],
-  "PGK": [
-   "PGK",
-   "papúsk kína"
-  ],
-  "PHP": [
-   "PHP",
-   "filippseyskur pesi"
-  ],
-  "PKR": [
-   "PKR",
-   "pakistönsk rúpía"
-  ],
-  "PLN": [
-   "PLN",
-   "pólskt slot"
-  ],
-  "PLZ": [
-   "PLZ",
-   "Slot"
-  ],
-  "PTE": [
-   "PTE",
-   "Portúgalskur skúti"
-  ],
-  "PYG": [
-   "PYG",
-   "paragvæskt gvaraní"
-  ],
-  "QAR": [
-   "QAR",
-   "katarskt ríal"
-  ],
-  "ROL": [
-   "ROL",
-   "Rúmenskt lei (1952–2006)"
-  ],
-  "RON": [
-   "RON",
-   "rúmenskt lei"
-  ],
-  "RSD": [
-   "RSD",
-   "serbneskur denari"
-  ],
-  "RUB": [
-   "RUB",
-   "rússnesk rúbla"
-  ],
-  "RUR": [
-   "RUR",
-   "Rússnesk rúbla (1991–1998)"
-  ],
-  "RWF": [
-   "RWF",
-   "rúandskur franki"
-  ],
-  "SAR": [
-   "SAR",
-   "sádíarabískt ríal"
-  ],
-  "SBD": [
-   "SBD",
-   "salómonseyskur dalur"
-  ],
-  "SCR": [
-   "SCR",
-   "Seychellesrúpía"
-  ],
-  "SDD": [
-   "SDD",
-   "Súdanskur denari"
-  ],
-  "SDG": [
-   "SDG",
-   "súdanskt pund"
-  ],
-  "SDP": [
-   "SDP",
-   "Súdanskt pund (1957–1998)"
-  ],
-  "SEK": [
-   "SEK",
-   "sænsk króna"
-  ],
-  "SGD": [
-   "SGD",
-   "singapúrskur dalur"
-  ],
-  "SHP": [
-   "SHP",
-   "helenskt pund"
-  ],
-  "SIT": [
-   "SIT",
-   "Slóvenskur dalur"
-  ],
-  "SKK": [
-   "SKK",
-   "Slóvakísk króna"
-  ],
-  "SLE": [
-   "SLE",
-   "síerraleónsk ljóna"
-  ],
-  "SLL": [
-   "SLL",
-   "síerraleónsk ljóna (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "sómalískur skildingur"
-  ],
-  "SRD": [
-   "SRD",
-   "Súrínamdalur"
-  ],
-  "SRG": [
-   "SRG",
-   "Suriname Guilder"
-  ],
-  "SSP": [
-   "SSP",
-   "suðursúdanskt pund"
-  ],
-  "STD": [
-   "STD",
-   "Saó Tóme og Prinsípe-dóbra (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Saó Tóme og Prinsípe-dóbra"
-  ],
-  "SUR": [
-   "SUR",
-   "Soviet Rouble"
-  ],
-  "SVC": [
-   "SVC",
-   "El Salvador Colon"
-  ],
-  "SYP": [
-   "SYP",
-   "sýrlenskt pund"
-  ],
-  "SZL": [
-   "SZL",
-   "svasílenskur lílangeni"
-  ],
-  "THB": [
-   "THB",
-   "taílenskt bat"
-  ],
-  "TJR": [
-   "TJR",
-   "Tadsjiksk rúbla"
-  ],
-  "TJS": [
-   "TJS",
-   "tadsjikskur sómóni"
-  ],
-  "TMM": [
-   "TMM",
-   "Túrkmenskt manat (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "túrkmenskt manat"
-  ],
-  "TND": [
-   "TND",
-   "túniskur denari"
-  ],
-  "TOP": [
-   "TOP",
-   "Tongapanga"
-  ],
-  "TPE": [
-   "TPE",
-   "Tímorskur skúti"
-  ],
-  "TRL": [
-   "TRL",
-   "Tyrknesk líra (1922–2005)"
-  ],
-  "TRY": [
-   "TRY",
-   "tyrknesk líra"
-  ],
-  "TTD": [
-   "TTD",
-   "Trínidad og Tóbagó-dalur"
-  ],
-  "TWD": [
-   "TWD",
-   "taívanskur dalur"
-  ],
-  "TZS": [
-   "TZS",
-   "tansanískur skildingur"
-  ],
-  "UAH": [
-   "UAH",
-   "úkraínsk hrinja"
-  ],
-  "UAK": [
-   "UAK",
-   "Ukrainian Karbovanetz"
-  ],
-  "UGX": [
-   "UGX",
-   "úgandskur skildingur"
-  ],
-  "USD": [
-   "USD",
-   "Bandaríkjadalur"
-  ],
-  "USN": [
-   "USN",
-   "Bandaríkjadalur (næsta dag)"
-  ],
-  "USS": [
-   "USS",
-   "Bandaríkjadalur (sama dag)"
-  ],
-  "UYU": [
-   "UYU",
-   "úrúgvæskur pesi"
-  ],
-  "UZS": [
-   "UZS",
-   "úsbekskt súm"
-  ],
-  "VEB": [
-   "VEB",
-   "Bolívar í Venesúela (1871–2008)"
-  ],
-  "VEF": [
-   "VEF",
-   "venesúelskur bólívari (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "venesúelskur bólívari"
-  ],
-  "VND": [
-   "VND",
-   "víetnamskt dong"
-  ],
-  "VUV": [
-   "VUV",
-   "vanúatúskt vatú"
-  ],
-  "WST": [
-   "WST",
-   "Samóatala"
-  ],
-  "XAF": [
-   "FCFA",
-   "miðafrískur franki"
-  ],
-  "XCD": [
-   "EC$",
-   "austurkarabískur dalur"
-  ],
-  "XCG": [
-   "XCG",
-   "Karíbahafsgyllini"
-  ],
-  "XFO": [
-   "XFO",
-   "Franskur gullfranki"
-  ],
-  "XFU": [
-   "XFU",
-   "Franskur franki, UIC"
-  ],
-  "XOF": [
-   "F CFA",
-   "vesturafrískur franki"
-  ],
-  "XPF": [
-   "CFPF",
-   "pólinesískur franki"
-  ],
-  "YDD": [
-   "YDD",
-   "Jemenskur denari"
-  ],
-  "YER": [
-   "YER",
-   "jemenskt ríal"
-  ],
-  "YUM": [
-   "YUM",
-   "Júgóslavneskur denari"
-  ],
-  "ZAL": [
-   "ZAL",
-   "Rand (viðskipta)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "suðurafrískt rand"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Zambian Kwacha (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "sambísk kvaka"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Simbabveskur dalur"
-  ],
-  "ZWG": [
-   "ZWG",
-   "simbabveskt gold"
-  ]
+  "0": "Andorrskur peseti",
+  "1": "arabískt dírham",
+  "3": "afgani",
+  "5": "albanskt lek",
+  "6": "armenskt dramm",
+  "7": "hollenskt Antillugyllini",
+  "8": "angólsk kvansa",
+  "12": "Argentine Austral",
+  "15": "Argentískur pesi (1983–1985)",
+  "16": "argentínskur pesi",
+  "17": "Austurrískur skildingur",
+  "18": "ástralskur dalur",
+  "19": "arúbönsk flórína",
+  "21": "aserskt manat",
+  "23": "skiptanlegt Bosníu og Hersegóvínu-mark",
+  "25": "barbadoskur dalur",
+  "26": "bangladessk taka",
+  "28": "Belgískur franki",
+  "30": "Lef",
+  "32": "búlgarskt lef",
+  "34": "bareinskur denari",
+  "35": "búrúndískur franki",
+  "36": "Bermúdadalur",
+  "37": "brúneiskur dalur",
+  "38": "bólivíani",
+  "40": "Bólivískur pesi",
+  "41": "Bolivian Mvdol",
+  "45": "brasilískt ríal",
+  "49": "Bahamadalur",
+  "50": "bútanskt núltrum",
+  "51": "Búrmverskt kjat",
+  "52": "botsvönsk púla",
+  "54": "hvítrússnesk rúbla",
+  "55": "hvítrússnesk rúbla (2000–2016)",
+  "56": "belískur dalur",
+  "57": "Kanadadalur",
+  "58": "kongóskur franki",
+  "60": "svissneskur franki",
+  "63": "Chilean Unidades de Fomento",
+  "64": "síleskur pesi",
+  "65": "kínverskt júan (utan heimalands)",
+  "66": "kínverskt júan",
+  "67": "kólumbískur pesi",
+  "69": "kostarískt kólon",
+  "71": "Tékknesk króna, eldri",
+  "72": "kúbverskur skiptanlegur pesi",
+  "73": "kúbverskur pesi",
+  "74": "grænhöfðeyskur skúti",
+  "75": "Kýpverskt pund",
+  "76": "tékknesk króna",
+  "77": "Austurþýskt mark",
+  "78": "Þýskt mark",
+  "79": "djíbútískur franki",
+  "80": "dönsk króna",
+  "81": "dóminískur pesi",
+  "82": "alsírskur denari",
+  "83": "Ecuador Sucre",
+  "85": "Eistnesk króna",
+  "86": "egypskt pund",
+  "87": "erítresk nakfa",
+  "90": "Spænskur peseti",
+  "91": "eþíópískt birr",
+  "92": "evra",
+  "93": "Finnskt mark",
+  "94": "fídjískur dalur",
+  "95": "falklenskt pund",
+  "96": "Franskur franki",
+  "97": "sterlingspund",
+  "99": "georgískur lari",
+  "101": "ganverskur sedi",
+  "102": "Gíbraltarspund",
+  "103": "gambískur dalasi",
+  "104": "Gíneufranki",
+  "107": "Drakma",
+  "108": "gvatemalskt kvesal",
+  "109": "Portúgalskur, gíneskur skúti",
+  "111": "gvæjanskur dalur",
+  "112": "Hong Kong-dalur",
+  "113": "hondúrsk lempíra",
+  "115": "króatísk kúna",
+  "116": "haítískur gúrdi",
+  "117": "ungversk fórinta",
+  "118": "indónesísk rúpía",
+  "119": "Írskt pund",
+  "120": "Ísraelskt pund",
+  "122": "nýr ísraelskur sikill",
+  "123": "indversk rúpía",
+  "124": "írakskur denari",
+  "125": "íranskt ríal",
+  "127": "íslensk króna",
+  "128": "Ítölsk líra",
+  "129": "jamaískur dalur",
+  "130": "jórdanskur denari",
+  "131": "japanskt jen",
+  "132": "kenískur skildingur",
+  "133": "kirgiskt som",
+  "134": "kambódískt ríal",
+  "135": "kómoreyskur franki",
+  "136": "norðurkóreskt vonn",
+  "139": "suðurkóreskt vonn",
+  "140": "kúveiskur denari",
+  "141": "caymaneyskur dalur",
+  "142": "kasakst tengi",
+  "143": "laoskt kip",
+  "144": "líbanskt pund",
+  "145": "srílönsk rúpía",
+  "146": "líberískur dalur",
+  "147": "lesótóskur lóti",
+  "148": "Litháískt lít",
+  "149": "Lithuanian Talonas",
+  "151": "Lúxemborgarfranki",
+  "153": "Lettneskt lat",
+  "154": "Lettnesk rúbla",
+  "155": "líbískur denari",
+  "156": "marokkóskt dírham",
+  "157": "Marokkóskur franki",
+  "160": "moldavískt lei",
+  "161": "Madagaskararjari",
+  "162": "Madagaskur franki",
+  "163": "makedónskur denari",
+  "165": "Malískur franki",
+  "166": "mjanmarskt kjat",
+  "167": "mongólskur túríkur",
+  "168": "makaósk pataka",
+  "169": "márítönsk úgía (1973–2017)",
+  "170": "márítönsk úgía",
+  "171": "Meltnesk líra",
+  "172": "Maltneskt pund",
+  "173": "máritísk rúpía",
+  "175": "maldíveysk rúpía",
+  "176": "malavísk kvaka",
+  "177": "mexíkóskur pesi",
+  "178": "Mexíkóskur silfurpesi (1861–1992)",
+  "179": "Mexíkóskur pesi, UDI",
+  "180": "malasískt ringit",
+  "181": "Mósambískur skúti",
+  "183": "mósambískt metikal",
+  "184": "namibískur dalur",
+  "185": "nígerísk næra",
+  "186": "Níkarögsk kordóva (1988–1991)",
+  "187": "níkarögsk kordóva",
+  "188": "Hollenskt gyllini",
+  "189": "norsk króna",
+  "190": "nepölsk rúpía",
+  "191": "nýsjálenskur dalur",
+  "192": "ómanskt ríal",
+  "193": "balbói",
+  "195": "perúskt sól",
+  "197": "papúsk kína",
+  "198": "filippseyskur pesi",
+  "199": "pakistönsk rúpía",
+  "200": "pólskt slot",
+  "201": "Slot",
+  "202": "Portúgalskur skúti",
+  "203": "paragvæskt gvaraní",
+  "204": "katarskt ríal",
+  "206": "Rúmenskt lei (1952–2006)",
+  "207": "rúmenskt lei",
+  "208": "serbneskur denari",
+  "209": "rússnesk rúbla",
+  "210": "Rússnesk rúbla (1991–1998)",
+  "211": "rúandskur franki",
+  "212": "sádíarabískt ríal",
+  "213": "salómonseyskur dalur",
+  "214": "Seychellesrúpía",
+  "215": "Súdanskur denari",
+  "216": "súdanskt pund",
+  "217": "Súdanskt pund (1957–1998)",
+  "218": "sænsk króna",
+  "219": "singapúrskur dalur",
+  "220": "helenskt pund",
+  "221": "Slóvenskur dalur",
+  "222": "Slóvakísk króna",
+  "223": "síerraleónsk ljóna",
+  "224": "síerraleónsk ljóna (1964—2022)",
+  "225": "sómalískur skildingur",
+  "226": "Súrínamdalur",
+  "227": "Suriname Guilder",
+  "228": "suðursúdanskt pund",
+  "229": "Saó Tóme og Prinsípe-dóbra (1977–2017)",
+  "230": "Saó Tóme og Prinsípe-dóbra",
+  "231": "Soviet Rouble",
+  "232": "El Salvador Colon",
+  "233": "sýrlenskt pund",
+  "234": "svasílenskur lílangeni",
+  "235": "taílenskt bat",
+  "236": "Tadsjiksk rúbla",
+  "237": "tadsjikskur sómóni",
+  "238": "Túrkmenskt manat (1993–2009)",
+  "239": "túrkmenskt manat",
+  "240": "túniskur denari",
+  "241": "Tongapanga",
+  "242": "Tímorskur skúti",
+  "243": "Tyrknesk líra (1922–2005)",
+  "244": "tyrknesk líra",
+  "245": "Trínidad og Tóbagó-dalur",
+  "246": "taívanskur dalur",
+  "247": "tansanískur skildingur",
+  "248": "úkraínsk hrinja",
+  "249": "Ukrainian Karbovanetz",
+  "251": "úgandskur skildingur",
+  "252": "Bandaríkjadalur",
+  "253": "Bandaríkjadalur (næsta dag)",
+  "254": "Bandaríkjadalur (sama dag)",
+  "257": "úrúgvæskur pesi",
+  "259": "úsbekskt súm",
+  "260": "Bolívar í Venesúela (1871–2008)",
+  "262": "venesúelskur bólívari (2008–2018)",
+  "263": "venesúelskur bólívari",
+  "264": "víetnamskt dong",
+  "266": "vanúatúskt vatú",
+  "267": "Samóatala",
+  "268": "miðafrískur franki",
+  "269": "austurkarabískur dalur",
+  "270": "Karíbahafsgyllini",
+  "272": "Franskur gullfranki",
+  "273": "Franskur franki, UIC",
+  "274": "vesturafrískur franki",
+  "275": "pólinesískur franki",
+  "277": "Jemenskur denari",
+  "278": "jemenskt ríal",
+  "280": "Júgóslavneskur denari",
+  "283": "Rand (viðskipta)",
+  "284": "suðurafrískt rand",
+  "285": "Zambian Kwacha (1968–2012)",
+  "286": "sambísk kvaka",
+  "289": "Simbabveskur dalur",
+  "290": "simbabveskt gold"
+ },
+ "Symbols": {
+  "0": "",
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "12": "",
+  "15": "",
+  "16": "",
+  "17": "",
+  "18": "",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "28": "",
+  "30": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "40": "",
+  "41": "",
+  "45": "",
+  "49": "",
+  "50": "",
+  "51": "",
+  "52": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "",
+  "58": "",
+  "60": "",
+  "63": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "71": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "75": "",
+  "76": "",
+  "77": "",
+  "78": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "83": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "90": "",
+  "91": "",
+  "92": "",
+  "93": "",
+  "94": "",
+  "95": "",
+  "96": "",
+  "97": "",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "107": "",
+  "108": "",
+  "109": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "119": "",
+  "120": "",
+  "122": "₪",
+  "123": "",
+  "124": "",
+  "125": "",
+  "127": "kr.",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "149": "",
+  "151": "",
+  "153": "",
+  "154": "",
+  "155": "",
+  "156": "",
+  "157": "",
+  "160": "",
+  "161": "",
+  "162": "",
+  "163": "",
+  "165": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "",
+  "178": "",
+  "179": "",
+  "180": "",
+  "181": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "186": "",
+  "187": "",
+  "188": "",
+  "189": "",
+  "190": "",
+  "191": "",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "201": "",
+  "202": "",
+  "203": "",
+  "204": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "210": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "215": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "221": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "227": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "231": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "236": "",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "242": "",
+  "243": "",
+  "244": "",
+  "245": "",
+  "246": "",
+  "247": "",
+  "248": "",
+  "249": "",
+  "251": "",
+  "252": "",
+  "253": "",
+  "254": "",
+  "257": "",
+  "259": "",
+  "260": "",
+  "262": "",
+  "263": "",
+  "264": "",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "",
+  "272": "",
+  "273": "",
+  "274": "F CFA",
+  "275": "CFPF",
+  "277": "",
+  "278": "",
+  "280": "",
+  "283": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": "",
+  "290": ""
  }
 }

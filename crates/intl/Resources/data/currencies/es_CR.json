@@ -1,8 +1,8 @@
 {
  "Names": {
-  "CRC": [
-   "₡",
-   "colón costarricense"
-  ]
+  "69": "colón costarricense"
+ },
+ "Symbols": {
+  "69": "₡"
  }
 }

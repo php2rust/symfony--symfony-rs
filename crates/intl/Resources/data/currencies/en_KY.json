@@ -1,8 +1,8 @@
 {
  "Names": {
-  "KYD": [
-   "$",
-   "Cayman Islands Dollar"
-  ]
+  "141": "Cayman Islands Dollar"
+ },
+ "Symbols": {
+  "141": "$"
  }
 }

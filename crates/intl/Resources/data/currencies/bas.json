@@ -1,240 +1,124 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Dirhàm èmìrâ"
-  ],
-  "AOA": [
-   "AOA",
-   "Kwànza àŋgolà"
-  ],
-  "AUD": [
-   "A$",
-   "Dɔ̀lâr òstralìà"
-  ],
-  "BHD": [
-   "BHD",
-   "Dinâr Bàraìn"
-  ],
-  "BIF": [
-   "BIF",
-   "Frǎŋ bùrundì"
-  ],
-  "BWP": [
-   "BWP",
-   "Pùla Bòtswanà"
-  ],
-  "CAD": [
-   "CA$",
-   "Dɔ̀lâr kànadà"
-  ],
-  "CDF": [
-   "CDF",
-   "Frǎŋ kòŋgo"
-  ],
-  "CHF": [
-   "CHF",
-   "Frǎŋ sùwîs"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yùan kinà"
-  ],
-  "CVE": [
-   "CVE",
-   "Èskudò kabwe᷆r"
-  ],
-  "DJF": [
-   "DJF",
-   "Frǎŋ jìbutì"
-  ],
-  "DZD": [
-   "DZD",
-   "Dìnâr àlgerìà"
-  ],
-  "EGP": [
-   "EGP",
-   "Paùnd ègîptò"
-  ],
-  "ERN": [
-   "ERN",
-   "Nafkà èrìtrěà"
-  ],
-  "ETB": [
-   "ETB",
-   "Bîr ètìopìà"
-  ],
-  "EUR": [
-   "€",
-   "Èrô"
-  ],
-  "GBP": [
-   "£",
-   "Stɛrlìŋ ŋgìsì"
-  ],
-  "GHC": [
-   "GHC",
-   "Sèdi gānà"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasì gambìà"
-  ],
-  "GNS": [
-   "GNS",
-   "Frǎŋ gìnê"
-  ],
-  "INR": [
-   "₹",
-   "Rùpi īndìà"
-  ],
-  "JPY": [
-   "JP¥",
-   "Yɛ̂n yàpân"
-  ],
-  "KES": [
-   "KES",
-   "Silîŋ kenìà"
-  ],
-  "KMF": [
-   "KMF",
-   "Frǎŋ kòmorà"
-  ],
-  "LRD": [
-   "LRD",
-   "Dɔ̀lâr lìberìà"
-  ],
-  "LSL": [
-   "LSL",
-   "Lotì lèsòtò"
-  ],
-  "LYD": [
-   "LYD",
-   "Dìnâr libìà"
-  ],
-  "MAD": [
-   "MAD",
-   "Dìrham màrôk"
-  ],
-  "MGA": [
-   "MGA",
-   "Frǎŋ màlàgasì"
-  ],
-  "MRO": [
-   "MRO",
-   "Ùgwiya mòrìtanìa (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Ùgwiya mòrìtanìa"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupìɛ̀ mòrîs"
-  ],
-  "MWK": [
-   "MWK",
-   "Kwaca màlawì"
-  ],
-  "MZM": [
-   "MZM",
-   "Mètìkal mòsàmbîk"
-  ],
-  "NAD": [
-   "NAD",
-   "Dɔ̀lâr nàmibìà"
-  ],
-  "NGN": [
-   "NGN",
-   "Nayrà nìgerìà"
-  ],
-  "RWF": [
-   "RWF",
-   "Frǎŋ Rùandà"
-  ],
-  "SAR": [
-   "SAR",
-   "Rìal sàudì"
-  ],
-  "SCR": [
-   "SCR",
-   "Rùpiɛ̀ sèsɛ̂l"
-  ],
-  "SDG": [
-   "SDG",
-   "Dìnâr sùdân"
-  ],
-  "SDP": [
-   "SDP",
-   "Paùnd sùdân"
-  ],
-  "SHP": [
-   "SHP",
-   "Paùnd hèlenà"
-  ],
-  "SLE": [
-   "SLE",
-   "Lèonɛ̀"
-  ],
-  "SLL": [
-   "SLL",
-   "Lèonɛ̀ (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Silîŋ sòmàli"
-  ],
-  "STD": [
-   "STD",
-   "Dobrà sàotòme (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobrà sàotòme"
-  ],
-  "SZL": [
-   "SZL",
-   "Lìlàŋgeni swàzì"
-  ],
-  "TND": [
-   "TND",
-   "Dìnâr tùnîs"
-  ],
-  "TZS": [
-   "TZS",
-   "Silîŋ tànzànià"
-  ],
-  "UGX": [
-   "UGX",
-   "Silîŋ ùgàndà"
-  ],
-  "USD": [
-   "US$",
-   "Dɔla àmerkà"
-  ],
-  "XAF": [
-   "FCFA",
-   "Frǎŋ CFA (BEAC)"
-  ],
-  "XOF": [
-   "F CFA",
-   "Frǎŋ CFA (BCEAO)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rân àfrǐkàsɔ̀"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Kwàca sàmbià (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kwàca sàmbià"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Dɔ̀lâr sìmbàbwê"
-  ]
+  "1": "Dirhàm èmìrâ",
+  "8": "Kwànza àŋgolà",
+  "18": "Dɔ̀lâr òstralìà",
+  "34": "Dinâr Bàraìn",
+  "35": "Frǎŋ bùrundì",
+  "52": "Pùla Bòtswanà",
+  "57": "Dɔ̀lâr kànadà",
+  "58": "Frǎŋ kòŋgo",
+  "60": "Frǎŋ sùwîs",
+  "66": "Yùan kinà",
+  "74": "Èskudò kabwe᷆r",
+  "79": "Frǎŋ jìbutì",
+  "82": "Dìnâr àlgerìà",
+  "86": "Paùnd ègîptò",
+  "87": "Nafkà èrìtrěà",
+  "91": "Bîr ètìopìà",
+  "92": "Èrô",
+  "97": "Stɛrlìŋ ŋgìsì",
+  "100": "Sèdi gānà",
+  "103": "Dalasì gambìà",
+  "105": "Frǎŋ gìnê",
+  "123": "Rùpi īndìà",
+  "131": "Yɛ̂n yàpân",
+  "132": "Silîŋ kenìà",
+  "135": "Frǎŋ kòmorà",
+  "146": "Dɔ̀lâr lìberìà",
+  "147": "Lotì lèsòtò",
+  "155": "Dìnâr libìà",
+  "156": "Dìrham màrôk",
+  "161": "Frǎŋ màlàgasì",
+  "169": "Ùgwiya mòrìtanìa (1973–2017)",
+  "170": "Ùgwiya mòrìtanìa",
+  "173": "Rupìɛ̀ mòrîs",
+  "176": "Kwaca màlawì",
+  "182": "Mètìkal mòsàmbîk",
+  "184": "Dɔ̀lâr nàmibìà",
+  "185": "Nayrà nìgerìà",
+  "211": "Frǎŋ Rùandà",
+  "212": "Rìal sàudì",
+  "214": "Rùpiɛ̀ sèsɛ̂l",
+  "216": "Dìnâr sùdân",
+  "217": "Paùnd sùdân",
+  "220": "Paùnd hèlenà",
+  "223": "Lèonɛ̀",
+  "224": "Lèonɛ̀ (1964—2022)",
+  "225": "Silîŋ sòmàli",
+  "229": "Dobrà sàotòme (1977–2017)",
+  "230": "Dobrà sàotòme",
+  "234": "Lìlàŋgeni swàzì",
+  "240": "Dìnâr tùnîs",
+  "247": "Silîŋ tànzànià",
+  "251": "Silîŋ ùgàndà",
+  "252": "Dɔla àmerkà",
+  "268": "Frǎŋ CFA (BEAC)",
+  "274": "Frǎŋ CFA (BCEAO)",
+  "284": "Rân àfrǐkàsɔ̀",
+  "285": "Kwàca sàmbià (1968–2012)",
+  "286": "Kwàca sàmbià",
+  "289": "Dɔ̀lâr sìmbàbwê"
+ },
+ "Symbols": {
+  "1": "",
+  "8": "",
+  "18": "A$",
+  "34": "",
+  "35": "",
+  "52": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "66": "CN¥",
+  "74": "",
+  "79": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "97": "£",
+  "100": "",
+  "103": "",
+  "105": "",
+  "123": "₹",
+  "131": "JP¥",
+  "132": "",
+  "135": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "161": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "176": "",
+  "182": "",
+  "184": "",
+  "185": "",
+  "211": "",
+  "212": "",
+  "214": "",
+  "216": "",
+  "217": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "229": "",
+  "230": "",
+  "234": "",
+  "240": "",
+  "247": "",
+  "251": "",
+  "252": "US$",
+  "268": "FCFA",
+  "274": "F CFA",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": ""
  }
 }

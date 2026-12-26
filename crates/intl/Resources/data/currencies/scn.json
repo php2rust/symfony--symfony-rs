@@ -1,640 +1,324 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Dirham di l’Emirati Àrabbi Junciuti"
-  ],
-  "AFN": [
-   "AFN",
-   "Afghani afghanu"
-  ],
-  "ALL": [
-   "ALL",
-   "Lek arbanisi"
-  ],
-  "AMD": [
-   "AMD",
-   "Dram armenu"
-  ],
-  "ANG": [
-   "ANG",
-   "Ciurinu di l’Antiḍḍi Ulannisi"
-  ],
-  "AOA": [
-   "AOA",
-   "Kwanza angulisi"
-  ],
-  "ARS": [
-   "ARS",
-   "Pesu argintinu"
-  ],
-  "AUD": [
-   "A$",
-   "Dòllaru australianu"
-  ],
-  "AWG": [
-   "AWG",
-   "Ciurinu d’Arubba"
-  ],
-  "AZN": [
-   "AZN",
-   "Manat azzeru"
-  ],
-  "BAM": [
-   "BAM",
-   "Marcu cummirtìbbili dâ Bosnia-Herzegòvina"
-  ],
-  "BBD": [
-   "BBD",
-   "Dòllaru dî Barbados"
-  ],
-  "BDT": [
-   "BDT",
-   "Taka dû Bàngladesh"
-  ],
-  "BGN": [
-   "BGN",
-   "Lev bùrgaru"
-  ],
-  "BHD": [
-   "BHD",
-   "Dìnaru dû Bahrain"
-  ],
-  "BIF": [
-   "BIF",
-   "Francu dû Burundi"
-  ],
-  "BMD": [
-   "BMD",
-   "Dòllaru dî Birmuda"
-  ],
-  "BND": [
-   "BND",
-   "Dòllaru dû Brunei"
-  ],
-  "BOB": [
-   "BOB",
-   "Bulivianu"
-  ],
-  "BRL": [
-   "R$",
-   "Riali brasilianu"
-  ],
-  "BSD": [
-   "BSD",
-   "Dòllaru dî Bahamas"
-  ],
-  "BTN": [
-   "BTN",
-   "Ngultrum butanisi"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula dû Botswana"
-  ],
-  "BYN": [
-   "BYN",
-   "Rubblu belurrussu"
-  ],
-  "BZD": [
-   "BZD",
-   "Dòllaru dû Bilisi"
-  ],
-  "CAD": [
-   "CA$",
-   "Dòllaru canadisi"
-  ],
-  "CDF": [
-   "CDF",
-   "Francu cungulisi"
-  ],
-  "CHF": [
-   "CHF",
-   "Francu sbìzziru"
-  ],
-  "CLP": [
-   "CLP",
-   "Pesu cilenu"
-  ],
-  "CNH": [
-   "CNH",
-   "Yuan cinisi (di fora)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yuan cinisi"
-  ],
-  "COP": [
-   "COP",
-   "Pesu culummianu"
-  ],
-  "CRC": [
-   "CRC",
-   "Culón dâ Custa Rica"
-  ],
-  "CUC": [
-   "CUC",
-   "Pesu cubbanu cummirtìbbili"
-  ],
-  "CUP": [
-   "CUP",
-   "Pesu cubbanu"
-  ],
-  "CVE": [
-   "CVE",
-   "Scudu di Capu Virdi"
-  ],
-  "CZK": [
-   "CZK",
-   "Curuna ceca"
-  ],
-  "DJF": [
-   "DJF",
-   "Francu di Gibbuti"
-  ],
-  "DKK": [
-   "DKK",
-   "Curuna danisi"
-  ],
-  "DOP": [
-   "DOP",
-   "Pesu duminicanu"
-  ],
-  "DZD": [
-   "DZD",
-   "Dìnaru argirinu"
-  ],
-  "EGP": [
-   "EGP",
-   "Stirlina eggizziana"
-  ],
-  "ERN": [
-   "ERN",
-   "Nafka eritreu"
-  ],
-  "ETB": [
-   "ETB",
-   "Birr etiupi"
-  ],
-  "EUR": [
-   "€",
-   "Euru"
-  ],
-  "FJD": [
-   "FJD",
-   "Dòllaru dî Figi"
-  ],
-  "FKP": [
-   "FKP",
-   "Stirlina di l’Ìsuli Falkland"
-  ],
-  "GBP": [
-   "£",
-   "Stirlina Britànnica"
-  ],
-  "GEL": [
-   "GEL",
-   "Lari giurgianu"
-  ],
-  "GHS": [
-   "GHS",
-   "Cedi ganisi"
-  ],
-  "GIP": [
-   "GIP",
-   "Stirlina di Gibbirterra"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasi dû Gammia"
-  ],
-  "GNF": [
-   "GNF",
-   "Francu dâ Guinìa"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Quetzal dû Guatimala"
-  ],
-  "GYD": [
-   "GYD",
-   "Dòllaru dâ Guiana"
-  ],
-  "HKD": [
-   "HK$",
-   "Dòllaru di Hong Kong"
-  ],
-  "HNL": [
-   "HNL",
-   "Limpira di l’Hunnuras"
-  ],
-  "HRK": [
-   "HRK",
-   "Kuna cruata"
-  ],
-  "HTG": [
-   "HTG",
-   "Gordu d’Haiti"
-  ],
-  "HUF": [
-   "HUF",
-   "Ciurinu unghirisi"
-  ],
-  "IDR": [
-   "IDR",
-   "Rupìa innunisiana"
-  ],
-  "ILS": [
-   "₪",
-   "Novu siclu isdraelianu"
-  ],
-  "INR": [
-   "₹",
-   "Rupìa inniana"
-  ],
-  "IQD": [
-   "IQD",
-   "Dìnaru irachenu"
-  ],
-  "IRR": [
-   "IRR",
-   "Riali iranianu"
-  ],
-  "ISK": [
-   "ISK",
-   "Curuna islannisi"
-  ],
-  "JMD": [
-   "JMD",
-   "Dòllaru giamaicanu"
-  ],
-  "JOD": [
-   "JOD",
-   "Dìnaru giurdanu"
-  ],
-  "JPY": [
-   "JP¥",
-   "Yen giappunisi"
-  ],
-  "KES": [
-   "KES",
-   "Scillinu dû Kenya"
-  ],
-  "KGS": [
-   "KGS",
-   "Som dû Kirghìzzistan"
-  ],
-  "KHR": [
-   "KHR",
-   "Riel cambuggianu"
-  ],
-  "KMF": [
-   "KMF",
-   "Francu dî Cumori"
-  ],
-  "KPW": [
-   "KPW",
-   "Won dâ Curìa di Tramuntana"
-  ],
-  "KRW": [
-   "₩",
-   "Won dâ Curìa di Sciroccu"
-  ],
-  "KWD": [
-   "KWD",
-   "Dìnaru dû Kuwait"
-  ],
-  "KYD": [
-   "KYD",
-   "Dòllaru di l’Ìsuli Cayman"
-  ],
-  "KZT": [
-   "KZT",
-   "Tenge dû Kazzàkistan"
-  ],
-  "LAK": [
-   "LAK",
-   "Kip lauisi"
-  ],
-  "LBP": [
-   "LBP",
-   "Stirlina libbanisi"
-  ],
-  "LKR": [
-   "LKR",
-   "Rupìa dû Sri Lanka"
-  ],
-  "LRD": [
-   "LRD",
-   "Dòllaru dâ Libberia"
-  ],
-  "LSL": [
-   "LSL",
-   "Loti dû Lisothu"
-  ],
-  "LYD": [
-   "LYD",
-   "Dìnaru lìbbicu"
-  ],
-  "MAD": [
-   "MAD",
-   "Dirham marucchinu"
-  ],
-  "MDL": [
-   "MDL",
-   "Leu murdavu"
-  ],
-  "MGA": [
-   "MGA",
-   "Ariary margasciu"
-  ],
-  "MKD": [
-   "MKD",
-   "Dìnaru macèduni"
-  ],
-  "MMK": [
-   "MMK",
-   "Kyat dû Myanmar"
-  ],
-  "MNT": [
-   "MNT",
-   "Tugrik mòngulu"
-  ],
-  "MOP": [
-   "MOP",
-   "Patacca di Macau"
-  ],
-  "MRU": [
-   "MRU",
-   "Ouguiya mauritanu"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupìa di Mauritius"
-  ],
-  "MVR": [
-   "MVR",
-   "Rufiyaa dî Mardivi"
-  ],
-  "MWK": [
-   "MWK",
-   "Kwacha dû Malawi"
-  ],
-  "MXN": [
-   "MX$",
-   "Pesu missicanu"
-  ],
-  "MYR": [
-   "MYR",
-   "Ringgit malisi"
-  ],
-  "MZN": [
-   "MZN",
-   "Mètical dû Muzzammicu"
-  ],
-  "NAD": [
-   "NAD",
-   "Dòllaru dâ Namibbia"
-  ],
-  "NGN": [
-   "NGN",
-   "Naira niggirianu"
-  ],
-  "NIO": [
-   "NIO",
-   "Còrdubba dû Nicaragua"
-  ],
-  "NOK": [
-   "NOK",
-   "Curuna nurviggisi"
-  ],
-  "NPR": [
-   "NPR",
-   "Rupìa nipalisi"
-  ],
-  "NZD": [
-   "NZ$",
-   "Dòllaru dâ Nova Zilannia"
-  ],
-  "OMR": [
-   "OMR",
-   "Riali di l’Oman"
-  ],
-  "PAB": [
-   "PAB",
-   "Barboa di Pànama"
-  ],
-  "PEN": [
-   "PEN",
-   "Suli piruvianu"
-  ],
-  "PGK": [
-   "PGK",
-   "Kina dâ Papua Nova Guinìa"
-  ],
-  "PHP": [
-   "₱",
-   "Pesu filippinu"
-  ],
-  "PKR": [
-   "PKR",
-   "Rupìa pakistana"
-  ],
-  "PLN": [
-   "PLN",
-   "Zloty pulaccu"
-  ],
-  "PYG": [
-   "PYG",
-   "Guaranì dû Paraguay"
-  ],
-  "QAR": [
-   "QAR",
-   "Riali dû Qatar"
-  ],
-  "RON": [
-   "RON",
-   "Leu rumenu"
-  ],
-  "RSD": [
-   "RSD",
-   "Dìnaru serbu"
-  ],
-  "RUB": [
-   "RUB",
-   "Rubblu russu"
-  ],
-  "RWF": [
-   "RWF",
-   "Francu dû Ruanna"
-  ],
-  "SAR": [
-   "SAR",
-   "Riali di l’Arabbia Saudita"
-  ],
-  "SBD": [
-   "SBD",
-   "Dòllaru di l’Ìsuli Salumuni"
-  ],
-  "SCR": [
-   "SCR",
-   "Rupìa dî Seychelles"
-  ],
-  "SDG": [
-   "SDG",
-   "Stirlina sudanisi"
-  ],
-  "SEK": [
-   "SEK",
-   "Curuna sbidisi"
-  ],
-  "SGD": [
-   "SGD",
-   "Dòllaru di Singapuri"
-  ],
-  "SHP": [
-   "SHP",
-   "Stirlina di Sant’Èlina"
-  ],
-  "SLE": [
-   "SLE",
-   "Liuni dâ Sierra Liuni"
-  ],
-  "SLL": [
-   "SLL",
-   "Liuni dâ Sierra Liuni (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Scillinu sòmalu"
-  ],
-  "SRD": [
-   "SRD",
-   "Dòllaru dû Surinami"
-  ],
-  "SSP": [
-   "SSP",
-   "Stirlina dû Sudan di sciroccu"
-  ],
-  "STN": [
-   "STN",
-   "Dobra di São Tomé & Príncipe"
-  ],
-  "SYP": [
-   "SYP",
-   "Stirlina siriana"
-  ],
-  "SZL": [
-   "SZL",
-   "Lilangeni di Eswatini"
-  ],
-  "THB": [
-   "THB",
-   "Baht tailannisi"
-  ],
-  "TJS": [
-   "TJS",
-   "Somoni dû Tajìkistan"
-  ],
-  "TMT": [
-   "TMT",
-   "Manat turkmenu"
-  ],
-  "TND": [
-   "TND",
-   "Dìnaru tunisinu"
-  ],
-  "TOP": [
-   "TOP",
-   "Tongan Paʻanga"
-  ],
-  "TRY": [
-   "TRY",
-   "Lira turca"
-  ],
-  "TTD": [
-   "TTD",
-   "Dòllaru di Trinidad e Tobago"
-  ],
-  "TWD": [
-   "NT$",
-   "Novu dòllaru taiwanisi"
-  ],
-  "TZS": [
-   "TZS",
-   "Scillinu dâ Tanzania"
-  ],
-  "UAH": [
-   "UAH",
-   "Grivnia ucràina"
-  ],
-  "UGX": [
-   "UGX",
-   "Scillinu di l’Uganna"
-  ],
-  "USD": [
-   "US$",
-   "Dòllaru miricanu"
-  ],
-  "UYU": [
-   "UYU",
-   "Pesu di l’Uruguay"
-  ],
-  "UZS": [
-   "UZS",
-   "Som di l’Uzbèkistan"
-  ],
-  "VES": [
-   "VES",
-   "Bulivar dû Vinizzuela"
-  ],
-  "VND": [
-   "₫",
-   "Dong vietnamisi"
-  ],
-  "VUV": [
-   "VUV",
-   "Vatu di Vanuatu"
-  ],
-  "WST": [
-   "WST",
-   "Tala samuanu"
-  ],
-  "XAF": [
-   "FCFA",
-   "Francu CFA di l’Àfrica cintrali"
-  ],
-  "XCD": [
-   "EC$",
-   "Dòllaru dî Caraibbi di livanti"
-  ],
-  "XCG": [
-   "Cg.",
-   "ciurinu caraìbbicu"
-  ],
-  "XOF": [
-   "F CFA",
-   "Francu CFA di l’Àfrica di punenti"
-  ],
-  "XPF": [
-   "CFPF",
-   "Francu CFP"
-  ],
-  "YER": [
-   "YER",
-   "Riali dû Yemen"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rand di l’Àfrica di Sciroccu"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kwacha dâ Zammia"
-  ],
-  "ZWG": [
-   "ZWG",
-   "oru dû Zimbabwe"
-  ]
+  "1": "Dirham di l’Emirati Àrabbi Junciuti",
+  "3": "Afghani afghanu",
+  "5": "Lek arbanisi",
+  "6": "Dram armenu",
+  "7": "Ciurinu di l’Antiḍḍi Ulannisi",
+  "8": "Kwanza angulisi",
+  "16": "Pesu argintinu",
+  "18": "Dòllaru australianu",
+  "19": "Ciurinu d’Arubba",
+  "21": "Manat azzeru",
+  "23": "Marcu cummirtìbbili dâ Bosnia-Herzegòvina",
+  "25": "Dòllaru dî Barbados",
+  "26": "Taka dû Bàngladesh",
+  "32": "Lev bùrgaru",
+  "34": "Dìnaru dû Bahrain",
+  "35": "Francu dû Burundi",
+  "36": "Dòllaru dî Birmuda",
+  "37": "Dòllaru dû Brunei",
+  "38": "Bulivianu",
+  "45": "Riali brasilianu",
+  "49": "Dòllaru dî Bahamas",
+  "50": "Ngultrum butanisi",
+  "52": "Pula dû Botswana",
+  "54": "Rubblu belurrussu",
+  "56": "Dòllaru dû Bilisi",
+  "57": "Dòllaru canadisi",
+  "58": "Francu cungulisi",
+  "60": "Francu sbìzziru",
+  "64": "Pesu cilenu",
+  "65": "Yuan cinisi (di fora)",
+  "66": "Yuan cinisi",
+  "67": "Pesu culummianu",
+  "69": "Culón dâ Custa Rica",
+  "72": "Pesu cubbanu cummirtìbbili",
+  "73": "Pesu cubbanu",
+  "74": "Scudu di Capu Virdi",
+  "76": "Curuna ceca",
+  "79": "Francu di Gibbuti",
+  "80": "Curuna danisi",
+  "81": "Pesu duminicanu",
+  "82": "Dìnaru argirinu",
+  "86": "Stirlina eggizziana",
+  "87": "Nafka eritreu",
+  "91": "Birr etiupi",
+  "92": "Euru",
+  "94": "Dòllaru dî Figi",
+  "95": "Stirlina di l’Ìsuli Falkland",
+  "97": "Stirlina Britànnica",
+  "99": "Lari giurgianu",
+  "101": "Cedi ganisi",
+  "102": "Stirlina di Gibbirterra",
+  "103": "Dalasi dû Gammia",
+  "104": "Francu dâ Guinìa",
+  "108": "Quetzal dû Guatimala",
+  "111": "Dòllaru dâ Guiana",
+  "112": "Dòllaru di Hong Kong",
+  "113": "Limpira di l’Hunnuras",
+  "115": "Kuna cruata",
+  "116": "Gordu d’Haiti",
+  "117": "Ciurinu unghirisi",
+  "118": "Rupìa innunisiana",
+  "122": "Novu siclu isdraelianu",
+  "123": "Rupìa inniana",
+  "124": "Dìnaru irachenu",
+  "125": "Riali iranianu",
+  "127": "Curuna islannisi",
+  "129": "Dòllaru giamaicanu",
+  "130": "Dìnaru giurdanu",
+  "131": "Yen giappunisi",
+  "132": "Scillinu dû Kenya",
+  "133": "Som dû Kirghìzzistan",
+  "134": "Riel cambuggianu",
+  "135": "Francu dî Cumori",
+  "136": "Won dâ Curìa di Tramuntana",
+  "139": "Won dâ Curìa di Sciroccu",
+  "140": "Dìnaru dû Kuwait",
+  "141": "Dòllaru di l’Ìsuli Cayman",
+  "142": "Tenge dû Kazzàkistan",
+  "143": "Kip lauisi",
+  "144": "Stirlina libbanisi",
+  "145": "Rupìa dû Sri Lanka",
+  "146": "Dòllaru dâ Libberia",
+  "147": "Loti dû Lisothu",
+  "155": "Dìnaru lìbbicu",
+  "156": "Dirham marucchinu",
+  "160": "Leu murdavu",
+  "161": "Ariary margasciu",
+  "163": "Dìnaru macèduni",
+  "166": "Kyat dû Myanmar",
+  "167": "Tugrik mòngulu",
+  "168": "Patacca di Macau",
+  "170": "Ouguiya mauritanu",
+  "173": "Rupìa di Mauritius",
+  "175": "Rufiyaa dî Mardivi",
+  "176": "Kwacha dû Malawi",
+  "177": "Pesu missicanu",
+  "180": "Ringgit malisi",
+  "183": "Mètical dû Muzzammicu",
+  "184": "Dòllaru dâ Namibbia",
+  "185": "Naira niggirianu",
+  "187": "Còrdubba dû Nicaragua",
+  "189": "Curuna nurviggisi",
+  "190": "Rupìa nipalisi",
+  "191": "Dòllaru dâ Nova Zilannia",
+  "192": "Riali di l’Oman",
+  "193": "Barboa di Pànama",
+  "195": "Suli piruvianu",
+  "197": "Kina dâ Papua Nova Guinìa",
+  "198": "Pesu filippinu",
+  "199": "Rupìa pakistana",
+  "200": "Zloty pulaccu",
+  "203": "Guaranì dû Paraguay",
+  "204": "Riali dû Qatar",
+  "207": "Leu rumenu",
+  "208": "Dìnaru serbu",
+  "209": "Rubblu russu",
+  "211": "Francu dû Ruanna",
+  "212": "Riali di l’Arabbia Saudita",
+  "213": "Dòllaru di l’Ìsuli Salumuni",
+  "214": "Rupìa dî Seychelles",
+  "216": "Stirlina sudanisi",
+  "218": "Curuna sbidisi",
+  "219": "Dòllaru di Singapuri",
+  "220": "Stirlina di Sant’Èlina",
+  "223": "Liuni dâ Sierra Liuni",
+  "224": "Liuni dâ Sierra Liuni (1964—2022)",
+  "225": "Scillinu sòmalu",
+  "226": "Dòllaru dû Surinami",
+  "228": "Stirlina dû Sudan di sciroccu",
+  "230": "Dobra di São Tomé & Príncipe",
+  "233": "Stirlina siriana",
+  "234": "Lilangeni di Eswatini",
+  "235": "Baht tailannisi",
+  "237": "Somoni dû Tajìkistan",
+  "239": "Manat turkmenu",
+  "240": "Dìnaru tunisinu",
+  "241": "Tongan Paʻanga",
+  "244": "Lira turca",
+  "245": "Dòllaru di Trinidad e Tobago",
+  "246": "Novu dòllaru taiwanisi",
+  "247": "Scillinu dâ Tanzania",
+  "248": "Grivnia ucràina",
+  "251": "Scillinu di l’Uganna",
+  "252": "Dòllaru miricanu",
+  "257": "Pesu di l’Uruguay",
+  "259": "Som di l’Uzbèkistan",
+  "263": "Bulivar dû Vinizzuela",
+  "264": "Dong vietnamisi",
+  "266": "Vatu di Vanuatu",
+  "267": "Tala samuanu",
+  "268": "Francu CFA di l’Àfrica cintrali",
+  "269": "Dòllaru dî Caraibbi di livanti",
+  "270": "ciurinu caraìbbicu",
+  "274": "Francu CFA di l’Àfrica di punenti",
+  "275": "Francu CFP",
+  "278": "Riali dû Yemen",
+  "284": "Rand di l’Àfrica di Sciroccu",
+  "286": "Kwacha dâ Zammia",
+  "290": "oru dû Zimbabwe"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "286": "",
+  "290": ""
  }
 }

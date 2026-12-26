@@ -1,8 +1,8 @@
 {
  "Names": {
-  "HTG": [
-   "G",
-   "gourde haïtienne"
-  ]
+  "116": "gourde haïtienne"
+ },
+ "Symbols": {
+  "116": "G"
  }
 }

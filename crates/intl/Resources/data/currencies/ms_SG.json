@@ -1,8 +1,8 @@
 {
  "Names": {
-  "SGD": [
-   "$",
-   "Dolar Singapura"
-  ]
+  "219": "Dolar Singapura"
+ },
+ "Symbols": {
+  "219": "$"
  }
 }

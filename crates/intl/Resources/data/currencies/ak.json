@@ -1,672 +1,340 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Ɛmirete Arab Nkabɔmu Deram"
-  ],
-  "AFN": [
-   "AFN",
-   "Afghanfoɔ Afghani"
-  ],
-  "ALL": [
-   "ALL",
-   "Albania Lek"
-  ],
-  "AMD": [
-   "AMD",
-   "Amɛnia dram"
-  ],
-  "ANG": [
-   "ANG",
-   "Nɛdɛlande Antɛlia guuda"
-  ],
-  "AOA": [
-   "AOA",
-   "Angola Kwanza"
-  ],
-  "ARS": [
-   "ARS",
-   "Agɛntina peso"
-  ],
-  "AUD": [
-   "A$",
-   "Ɔstrelia Dɔla"
-  ],
-  "AWG": [
-   "AWG",
-   "Aruba flɔrin"
-  ],
-  "AZN": [
-   "AZN",
-   "Azɛbagyan manat"
-  ],
-  "BAM": [
-   "BAM",
-   "Bɔsnia-Hɛzegɔvina nsesa maake"
-  ],
-  "BBD": [
-   "BBD",
-   "Babadɔso dɔla"
-  ],
-  "BDT": [
-   "BDT",
-   "Bangladehye taka"
-  ],
-  "BGN": [
-   "BGN",
-   "Bɔɔgaria lɛv"
-  ],
-  "BHD": [
-   "BHD",
-   "Baren Dina"
-  ],
-  "BIF": [
-   "BIF",
-   "Burundi Frank"
-  ],
-  "BMD": [
-   "BMD",
-   "Bɛɛmuda dɔla"
-  ],
-  "BND": [
-   "BND",
-   "Brunei dɔla"
-  ],
-  "BOB": [
-   "BOB",
-   "Bolivia boliviano"
-  ],
-  "BRL": [
-   "R$",
-   "Brazil reale"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahama dɔla"
-  ],
-  "BTN": [
-   "BTN",
-   "Butanfoɔ ngutrum"
-  ],
-  "BWP": [
-   "BWP",
-   "Botswana Pula"
-  ],
-  "BYN": [
-   "BYN",
-   "Bɛlaruhyia ruble"
-  ],
-  "BZD": [
-   "BZD",
-   "Belize Dɔla"
-  ],
-  "CAD": [
-   "CA$",
-   "Kanada Dɔla"
-  ],
-  "CDF": [
-   "CDF",
-   "Kongo Frank"
-  ],
-  "CHF": [
-   "CHF",
-   "Swiss Franc"
-  ],
-  "CLP": [
-   "CLP",
-   "Kyili Peso"
-  ],
-  "CNH": [
-   "CNH",
-   "kyaena yuan (offshore)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Kyaena yuan"
-  ],
-  "COP": [
-   "COP",
-   "Kolombia peso"
-  ],
-  "CRC": [
-   "CRC",
-   "Kɔsta Rika kɔlɔn"
-  ],
-  "CUC": [
-   "CUC",
-   "Kuba nsesa peso"
-  ],
-  "CUP": [
-   "CUP",
-   "Kuba peso"
-  ],
-  "CVE": [
-   "CVE",
-   "Ɛskudo"
-  ],
-  "CZK": [
-   "CZK",
-   "Kyɛk koruna"
-  ],
-  "DJF": [
-   "DJF",
-   "Gyebuti Frank"
-  ],
-  "DKK": [
-   "DKK",
-   "Danefoɔ krone"
-  ],
-  "DOP": [
-   "DOP",
-   "Dɔmenika peso"
-  ],
-  "DZD": [
-   "DZD",
-   "Ɔlgyeria Dina"
-  ],
-  "EGP": [
-   "EGP",
-   "Egypt Pɔn"
-  ],
-  "ERN": [
-   "ERN",
-   "Ɛretereya Nakfa"
-  ],
-  "ETB": [
-   "ETB",
-   "Itiopia Bir"
-  ],
-  "EUR": [
-   "€",
-   "yuro"
-  ],
-  "FJD": [
-   "FJD",
-   "Figyi Dɔla"
-  ],
-  "FKP": [
-   "FKP",
-   "Fɔkland Aelande Pɔn"
-  ],
-  "GBP": [
-   "£",
-   "Breten Pɔn"
-  ],
-  "GEL": [
-   "GEL",
-   "Gyɔɔgyia lari"
-  ],
-  "GHC": [
-   "GHC",
-   "Ghana Sidi (1979–2007)"
-  ],
-  "GHS": [
-   "GH₵",
-   "Ghana Sidi"
-  ],
-  "GIP": [
-   "GIP",
-   "Gyebrotaa pɔn"
-  ],
-  "GMD": [
-   "GMD",
-   "Gambia Dalasi"
-  ],
-  "GNF": [
-   "GNF",
-   "Gini franke"
-  ],
-  "GNS": [
-   "GNS",
-   "Gini Frank"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Guatemala kwɛtsaa"
-  ],
-  "GYD": [
-   "GYD",
-   "Gayana dɔla"
-  ],
-  "HKD": [
-   "HK$",
-   "Hɔnkɔn Dɔla"
-  ],
-  "HNL": [
-   "HNL",
-   "Hɔndura lɛmpira"
-  ],
-  "HRK": [
-   "HRK",
-   "Krohyia kuna"
-  ],
-  "HTG": [
-   "HTG",
-   "Haiti gɔɔde"
-  ],
-  "HUF": [
-   "HUF",
-   "Hangari fɔrint"
-  ],
-  "IDR": [
-   "IDR",
-   "Indɔnihyia rupia"
-  ],
-  "ILS": [
-   "₪",
-   "Israel hyekel foforɔ"
-  ],
-  "INR": [
-   "₹",
-   "India Rupi"
-  ],
-  "IQD": [
-   "Irak dinaa",
-   "Irak dinaa"
-  ],
-  "IRR": [
-   "IRR",
-   "Yiranfoɔ rial"
-  ],
-  "ISK": [
-   "ISK",
-   "Icelandfoɔ Króna"
-  ],
-  "JMD": [
-   "JMD",
-   "Gyameka dɔla"
-  ],
-  "JOD": [
-   "JOD",
-   "Gyɔɔdan dinaa"
-  ],
-  "JPY": [
-   "JP¥",
-   "Gyapan Yɛn"
-  ],
-  "KES": [
-   "KES",
-   "Kenya Hyelen"
-  ],
-  "KGS": [
-   "KGS",
-   "Kagyɛstan som"
-  ],
-  "KHR": [
-   "KHR",
-   "Kambodia riel"
-  ],
-  "KMF": [
-   "KMF",
-   "Komoro Frank"
-  ],
-  "KPW": [
-   "KPW",
-   "Korea Atifi won"
-  ],
-  "KRW": [
-   "₩",
-   "Korea Anaafoɔ won"
-  ],
-  "KWD": [
-   "KWD",
-   "Kuwait dinaa"
-  ],
-  "KYD": [
-   "KYD",
-   "Kayemanfo Aelande dɔla"
-  ],
-  "KZT": [
-   "KZT",
-   "Kagyastan tenge"
-  ],
-  "LAK": [
-   "LAK",
-   "Laohyia kip"
-  ],
-  "LBP": [
-   "LBP",
-   "Lɛbanon pɔn"
-  ],
-  "LKR": [
-   "LKR",
-   "Sri Lankafoɔ rupee"
-  ],
-  "LRD": [
-   "LRD",
-   "Laeberia Dɔla"
-  ],
-  "LSL": [
-   "LSL",
-   "Lesoto Loti"
-  ],
-  "LYD": [
-   "LYD",
-   "Libya Dina"
-  ],
-  "MAD": [
-   "MAD",
-   "Moroko Diram"
-  ],
-  "MDL": [
-   "MDL",
-   "Moldova Leu"
-  ],
-  "MGA": [
-   "MGA",
-   "Madagasi Frank"
-  ],
-  "MKD": [
-   "MKD",
-   "Masidonia denaa"
-  ],
-  "MMK": [
-   "MMK",
-   "Mayamaa kyat"
-  ],
-  "MNT": [
-   "MNT",
-   "Mongoliafoɔ tugrike"
-  ],
-  "MOP": [
-   "MOP",
-   "Makaw pataka"
-  ],
-  "MRO": [
-   "MRO",
-   "Mɔretenia Ouguiya (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Mɔretenia Ouguiya"
-  ],
-  "MUR": [
-   "MUR",
-   "Mɔrehyeɔs Rupi"
-  ],
-  "MVR": [
-   "MVR",
-   "Maldivefoɔ rufiyaa"
-  ],
-  "MWK": [
-   "MWK",
-   "Malawi Kwakya"
-  ],
-  "MXN": [
-   "MX$",
-   "Mɛksiko pɛso"
-  ],
-  "MYR": [
-   "MYR",
-   "Malaahyia ringgit"
-  ],
-  "MZM": [
-   "MZM",
-   "Mozambik Metical"
-  ],
-  "MZN": [
-   "MZN",
-   "Mozambik mɛtikaa"
-  ],
-  "NAD": [
-   "NAD",
-   "Namibia Dɔla"
-  ],
-  "NGN": [
-   "NGN",
-   "Naegyeria Naira"
-  ],
-  "NIO": [
-   "NIO",
-   "Nikaragua kɔɔdɔba"
-  ],
-  "NOK": [
-   "NOK",
-   "Nɔɔwee Krone"
-  ],
-  "NPR": [
-   "NPR",
-   "Nepalfoɔ rupee"
-  ],
-  "NZD": [
-   "NZ$",
-   "New Zealand Dɔla"
-  ],
-  "OMR": [
-   "OMR",
-   "Oman rial"
-  ],
-  "PAB": [
-   "PAB",
-   "Panama baaboa"
-  ],
-  "PEN": [
-   "PEN",
-   "Pɛruvia sol"
-  ],
-  "PGK": [
-   "PGK",
-   "Papua New Gini kina"
-  ],
-  "PHP": [
-   "₱",
-   "Filipine peso"
-  ],
-  "PKR": [
-   "PKR",
-   "Pakistanfoɔ rupee"
-  ],
-  "PLN": [
-   "PLN",
-   "Pɔlihye zloty"
-  ],
-  "PYG": [
-   "PYG",
-   "Paragayana guarani"
-  ],
-  "QAR": [
-   "QAR",
-   "Kata riyaa"
-  ],
-  "RON": [
-   "RON",
-   "Romania Leu"
-  ],
-  "RSD": [
-   "RSD",
-   "Sɛɛbia dinaa"
-  ],
-  "RUB": [
-   "RUB",
-   "Rɔhyia rubuu"
-  ],
-  "RWF": [
-   "RWF",
-   "Rewanda Frank"
-  ],
-  "SAR": [
-   "SAR",
-   "Saudi Riyal"
-  ],
-  "SBD": [
-   "SBD",
-   "Solomon Aeland Dɔla"
-  ],
-  "SCR": [
-   "SCR",
-   "Seyhyɛls Rupi"
-  ],
-  "SDG": [
-   "SDG",
-   "Sudan Dina"
-  ],
-  "SDP": [
-   "SDP",
-   "Sudan Pɔn"
-  ],
-  "SEK": [
-   "SEK",
-   "Sweden Krona"
-  ],
-  "SGD": [
-   "SGD",
-   "Singapɔɔ dɔla"
-  ],
-  "SHP": [
-   "SHP",
-   "St Helena Pɔn"
-  ],
-  "SLE": [
-   "SLE",
-   "Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Somailia Hyelen"
-  ],
-  "SRD": [
-   "SRD",
-   "Suriname dɔla"
-  ],
-  "SSP": [
-   "SSP",
-   "Sudan Anaafoɔ Pɔn"
-  ],
-  "STD": [
-   "STD",
-   "Sao Tome ne Principe Dobra (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Sao Tome ne Principe Dobra"
-  ],
-  "SYP": [
-   "SYP",
-   "Siria pɔn"
-  ],
-  "SZL": [
-   "SZL",
-   "Swazi lilangeni"
-  ],
-  "THB": [
-   "THB",
-   "Tai bat"
-  ],
-  "TJS": [
-   "TJS",
-   "Tagyikistan somoni"
-  ],
-  "TMT": [
-   "TMT",
-   "Tɛkmɛstan manat"
-  ],
-  "TND": [
-   "TND",
-   "Tunisia Dina"
-  ],
-  "TOP": [
-   "TOP",
-   "Tonga Paʻanga"
-  ],
-  "TRY": [
-   "TRY",
-   "Tɛki lira"
-  ],
-  "TTD": [
-   "TTD",
-   "Trinidad ne Tobago dɔla"
-  ],
-  "TWD": [
-   "NT$",
-   "Taewanfoɔ dɔla foforɔ"
-  ],
-  "TZS": [
-   "TZS",
-   "Tanzania Hyelen"
-  ],
-  "UAH": [
-   "UAH",
-   "Yukren hryvnia"
-  ],
-  "UGX": [
-   "UGX",
-   "Uganda Hyelen"
-  ],
-  "USD": [
-   "US$",
-   "Amɛrika Dɔla"
-  ],
-  "UYU": [
-   "UYU",
-   "Yurugueɛ peso"
-  ],
-  "UZS": [
-   "UZS",
-   "Yusbɛkistan som"
-  ],
-  "VES": [
-   "VES",
-   "Venezuelan bolívar"
-  ],
-  "VND": [
-   "₫",
-   "Viɛtnamfoɔ dɔn"
-  ],
-  "VUV": [
-   "VUV",
-   "Vanuatu vatu"
-  ],
-  "WST": [
-   "WST",
-   "Samoa Tala"
-  ],
-  "XAF": [
-   "FCFA",
-   "Afrika Mfinimfini Sefa"
-  ],
-  "XCD": [
-   "EC$",
-   "Karibine Apueeɛ dɔla"
-  ],
-  "XCG": [
-   "Cg.",
-   "Karibiafoᴐ giida"
-  ],
-  "XOF": [
-   "AAS",
-   "Afrika Atɔeɛ Sefa"
-  ],
-  "XPF": [
-   "CFPF",
-   "CFP Franc"
-  ],
-  "YER": [
-   "YER",
-   "Yɛmɛn rial"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Afrika Anaafo Rand"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Zambia Kwacha (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Zambia Kwakya"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Zimbabwe Dɔla"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbabwe sika kᴐkᴐᴐ"
-  ]
+  "1": "Ɛmirete Arab Nkabɔmu Deram",
+  "3": "Afghanfoɔ Afghani",
+  "5": "Albania Lek",
+  "6": "Amɛnia dram",
+  "7": "Nɛdɛlande Antɛlia guuda",
+  "8": "Angola Kwanza",
+  "16": "Agɛntina peso",
+  "18": "Ɔstrelia Dɔla",
+  "19": "Aruba flɔrin",
+  "21": "Azɛbagyan manat",
+  "23": "Bɔsnia-Hɛzegɔvina nsesa maake",
+  "25": "Babadɔso dɔla",
+  "26": "Bangladehye taka",
+  "32": "Bɔɔgaria lɛv",
+  "34": "Baren Dina",
+  "35": "Burundi Frank",
+  "36": "Bɛɛmuda dɔla",
+  "37": "Brunei dɔla",
+  "38": "Bolivia boliviano",
+  "45": "Brazil reale",
+  "49": "Bahama dɔla",
+  "50": "Butanfoɔ ngutrum",
+  "52": "Botswana Pula",
+  "54": "Bɛlaruhyia ruble",
+  "56": "Belize Dɔla",
+  "57": "Kanada Dɔla",
+  "58": "Kongo Frank",
+  "60": "Swiss Franc",
+  "64": "Kyili Peso",
+  "65": "kyaena yuan (offshore)",
+  "66": "Kyaena yuan",
+  "67": "Kolombia peso",
+  "69": "Kɔsta Rika kɔlɔn",
+  "72": "Kuba nsesa peso",
+  "73": "Kuba peso",
+  "74": "Ɛskudo",
+  "76": "Kyɛk koruna",
+  "79": "Gyebuti Frank",
+  "80": "Danefoɔ krone",
+  "81": "Dɔmenika peso",
+  "82": "Ɔlgyeria Dina",
+  "86": "Egypt Pɔn",
+  "87": "Ɛretereya Nakfa",
+  "91": "Itiopia Bir",
+  "92": "yuro",
+  "94": "Figyi Dɔla",
+  "95": "Fɔkland Aelande Pɔn",
+  "97": "Breten Pɔn",
+  "99": "Gyɔɔgyia lari",
+  "100": "Ghana Sidi (1979–2007)",
+  "101": "Ghana Sidi",
+  "102": "Gyebrotaa pɔn",
+  "103": "Gambia Dalasi",
+  "104": "Gini franke",
+  "105": "Gini Frank",
+  "108": "Guatemala kwɛtsaa",
+  "111": "Gayana dɔla",
+  "112": "Hɔnkɔn Dɔla",
+  "113": "Hɔndura lɛmpira",
+  "115": "Krohyia kuna",
+  "116": "Haiti gɔɔde",
+  "117": "Hangari fɔrint",
+  "118": "Indɔnihyia rupia",
+  "122": "Israel hyekel foforɔ",
+  "123": "India Rupi",
+  "124": "Irak dinaa",
+  "125": "Yiranfoɔ rial",
+  "127": "Icelandfoɔ Króna",
+  "129": "Gyameka dɔla",
+  "130": "Gyɔɔdan dinaa",
+  "131": "Gyapan Yɛn",
+  "132": "Kenya Hyelen",
+  "133": "Kagyɛstan som",
+  "134": "Kambodia riel",
+  "135": "Komoro Frank",
+  "136": "Korea Atifi won",
+  "139": "Korea Anaafoɔ won",
+  "140": "Kuwait dinaa",
+  "141": "Kayemanfo Aelande dɔla",
+  "142": "Kagyastan tenge",
+  "143": "Laohyia kip",
+  "144": "Lɛbanon pɔn",
+  "145": "Sri Lankafoɔ rupee",
+  "146": "Laeberia Dɔla",
+  "147": "Lesoto Loti",
+  "155": "Libya Dina",
+  "156": "Moroko Diram",
+  "160": "Moldova Leu",
+  "161": "Madagasi Frank",
+  "163": "Masidonia denaa",
+  "166": "Mayamaa kyat",
+  "167": "Mongoliafoɔ tugrike",
+  "168": "Makaw pataka",
+  "169": "Mɔretenia Ouguiya (1973–2017)",
+  "170": "Mɔretenia Ouguiya",
+  "173": "Mɔrehyeɔs Rupi",
+  "175": "Maldivefoɔ rufiyaa",
+  "176": "Malawi Kwakya",
+  "177": "Mɛksiko pɛso",
+  "180": "Malaahyia ringgit",
+  "182": "Mozambik Metical",
+  "183": "Mozambik mɛtikaa",
+  "184": "Namibia Dɔla",
+  "185": "Naegyeria Naira",
+  "187": "Nikaragua kɔɔdɔba",
+  "189": "Nɔɔwee Krone",
+  "190": "Nepalfoɔ rupee",
+  "191": "New Zealand Dɔla",
+  "192": "Oman rial",
+  "193": "Panama baaboa",
+  "195": "Pɛruvia sol",
+  "197": "Papua New Gini kina",
+  "198": "Filipine peso",
+  "199": "Pakistanfoɔ rupee",
+  "200": "Pɔlihye zloty",
+  "203": "Paragayana guarani",
+  "204": "Kata riyaa",
+  "207": "Romania Leu",
+  "208": "Sɛɛbia dinaa",
+  "209": "Rɔhyia rubuu",
+  "211": "Rewanda Frank",
+  "212": "Saudi Riyal",
+  "213": "Solomon Aeland Dɔla",
+  "214": "Seyhyɛls Rupi",
+  "216": "Sudan Dina",
+  "217": "Sudan Pɔn",
+  "218": "Sweden Krona",
+  "219": "Singapɔɔ dɔla",
+  "220": "St Helena Pɔn",
+  "223": "Leone",
+  "224": "Leone (1964—2022)",
+  "225": "Somailia Hyelen",
+  "226": "Suriname dɔla",
+  "228": "Sudan Anaafoɔ Pɔn",
+  "229": "Sao Tome ne Principe Dobra (1977–2017)",
+  "230": "Sao Tome ne Principe Dobra",
+  "233": "Siria pɔn",
+  "234": "Swazi lilangeni",
+  "235": "Tai bat",
+  "237": "Tagyikistan somoni",
+  "239": "Tɛkmɛstan manat",
+  "240": "Tunisia Dina",
+  "241": "Tonga Paʻanga",
+  "244": "Tɛki lira",
+  "245": "Trinidad ne Tobago dɔla",
+  "246": "Taewanfoɔ dɔla foforɔ",
+  "247": "Tanzania Hyelen",
+  "248": "Yukren hryvnia",
+  "251": "Uganda Hyelen",
+  "252": "Amɛrika Dɔla",
+  "257": "Yurugueɛ peso",
+  "259": "Yusbɛkistan som",
+  "263": "Venezuelan bolívar",
+  "264": "Viɛtnamfoɔ dɔn",
+  "266": "Vanuatu vatu",
+  "267": "Samoa Tala",
+  "268": "Afrika Mfinimfini Sefa",
+  "269": "Karibine Apueeɛ dɔla",
+  "270": "Karibiafoᴐ giida",
+  "274": "Afrika Atɔeɛ Sefa",
+  "275": "CFP Franc",
+  "278": "Yɛmɛn rial",
+  "284": "Afrika Anaafo Rand",
+  "285": "Zambia Kwacha (1968–2012)",
+  "286": "Zambia Kwakya",
+  "289": "Zimbabwe Dɔla",
+  "290": "Zimbabwe sika kᴐkᴐᴐ"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "100": "",
+  "101": "GH₵",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "Irak dinaa",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "AAS",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": "",
+  "290": ""
  }
 }

@@ -1,8 +1,8 @@
 {
  "Names": {
-  "KES": [
-   "Ksh",
-   "KES"
-  ]
+  "132": "KES"
+ },
+ "Symbols": {
+  "132": "Ksh"
  }
 }

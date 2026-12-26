@@ -1,8 +1,8 @@
 {
  "Names": {
-  "NZD": [
-   "$",
-   "New Zealand Dollar"
-  ]
+  "191": "New Zealand Dollar"
+ },
+ "Symbols": {
+  "191": "$"
  }
 }

@@ -111,6 +111,38 @@ fn testGetNameWithAliasLocale() {
     );
 }
 
+/// `Locales::getName($locale, $displayLocale)`.
+#[track_caller]
+fn assert_name(expected: &str, locale: &str, display_locale: &str) {
+    set_up();
+    assert_eq!(
+        expected,
+        Locales::get_name(locale, Some(display_locale)).expect("name")
+    );
+}
+
+#[test]
+fn testGetNameWithScriptAndRegion() {
+    assert_name("serbe (latin, Serbie)", "sr_Latn_RS", "fr");
+    assert_name("中文（简体，中国）", "zh_Hans_CN", "zh");
+}
+
+#[test]
+fn testGetNameWithRegionThatIsNotACountry() {
+    assert_name("espagnol (Amérique latine)", "es_419", "fr");
+    assert_name("anglais (Europe)", "en_150", "fr");
+}
+
+#[test]
+fn testGetNameInDefaultLocaleWhenNotFullyTranslated() {
+    assert_name("Buriat (Russia)", "bua_RU", "af");
+}
+
+#[test]
+fn testGetNameUsesTheNamesOfParentLocales() {
+    assert_name("bosnio (Bosnia y Herzegovina)", "bs_BA", "es_MX");
+}
+
 #[test]
 fn testExists() {
     set_up();

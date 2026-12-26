@@ -1,1156 +1,582 @@
 {
  "Names": {
-  "ADP": [
-   "ADP",
-   "Ỹnoha Kufy-sĩ"
-  ],
-  "AED": [
-   "AED",
-   "Ẽmĩrano Arame Jãnkamu"
-  ],
-  "AFA": [
-   "AFA",
-   "Afeganĩ (1927–2002)"
-  ],
-  "AFN": [
-   "AFN",
-   "Afeganĩ afegỹv"
-  ],
-  "ALK": [
-   "ALK",
-   "Arámánja Rég (1946–1965)"
-  ],
-  "ALL": [
-   "ALL",
-   "Arámánja Rég"
-  ],
-  "AMD": [
-   "AMD",
-   "Arámẽnja Daram"
-  ],
-  "ANG": [
-   "ANG",
-   "Ỹtiria Orỹnesa Kafejsĩ"
-  ],
-  "AOA": [
-   "AOA",
-   "Ỹgora Kwanza"
-  ],
-  "AOK": [
-   "AOK",
-   "Ỹgora Cuanza (1977–1990)"
-  ],
-  "AON": [
-   "AON",
-   "Ỹgora cuanza tãg (1990–2000)"
-  ],
-  "AOR": [
-   "AOR",
-   "Ỹgora cuanza ki hynhan ka nĩ (1990–2000)"
-  ],
-  "ARA": [
-   "ARA",
-   "Arjẽtinỹ Asufraw"
-  ],
-  "ARL": [
-   "ARL",
-   "Arjẽtinỹ Kufy Rej (1970–1983)"
-  ],
-  "ARM": [
-   "ARM",
-   "Arjẽtinỹ Kufy (1881–1970)"
-  ],
-  "ARP": [
-   "ARP",
-   "Arjẽtinỹ Kufy (1983–1985)"
-  ],
-  "ARS": [
-   "ARS",
-   "Arjẽtinỹ Kufy // Arjẽntĩnỹ Kufy"
-  ],
-  "ATS": [
-   "ATS",
-   "Agtirija Serĩm"
-  ],
-  "AUD": [
-   "AU$",
-   "Awotyraria Nórar Si"
-  ],
-  "AWG": [
-   "AWG",
-   "Aruma Kafejsĩ"
-  ],
-  "AZM": [
-   "AZM",
-   "Ajermajjáv Manati (1993–2006)"
-  ],
-  "AZN": [
-   "AZN",
-   "Manati aseri"
-  ],
-  "BAD": [
-   "BAD",
-   "Mósinĩja-Hersegovĩna Ninỹ (1992–1994)"
-  ],
-  "BAM": [
-   "BAM",
-   "Mósinĩja Hersegovĩna-mré Mỹrko ta ũn há"
-  ],
-  "BAN": [
-   "BAN",
-   "Mósinĩja-Hersegovĩna Ninỹ Tãg (1994–1997)"
-  ],
-  "BBD": [
-   "BBD",
-   "Juvã-mág Nórar"
-  ],
-  "BDT": [
-   "BDT",
-   "Mágranési Taka"
-  ],
-  "BEC": [
-   "BEC",
-   "Mérjika Vĩpir (conv)"
-  ],
-  "BEF": [
-   "BEF",
-   "Mérjika Vĩpir"
-  ],
-  "BEL": [
-   "BEL",
-   "Mérjika Vĩpir (financ)"
-  ],
-  "BGL": [
-   "BGL",
-   "Mugarja Rev Tar"
-  ],
-  "BGM": [
-   "BGM",
-   "Mugarja Ver kynkar"
-  ],
-  "BGN": [
-   "BGN",
-   "Mugarja Rev"
-  ],
-  "BGO": [
-   "BGO",
-   "Mugarja Rev (1879–1952)"
-  ],
-  "BHD": [
-   "BHD",
-   "Marẽnh Ninỹ"
-  ],
-  "BIF": [
-   "BIF",
-   "Murũni Vĩpir"
-  ],
-  "BMD": [
-   "BMD",
-   "Karsa-ror-ag Nórar"
-  ],
-  "BND": [
-   "BND",
-   "Mrunẽj Nórar"
-  ],
-  "BOB": [
-   "BOB",
-   "Morivija Jãnkamu"
-  ],
-  "BOL": [
-   "BOL",
-   "Morivijanũ (1863–1963)"
-  ],
-  "BOP": [
-   "BOP",
-   "Morivija Kufy"
-  ],
-  "BOV": [
-   "BOV",
-   "Morivija Munór"
-  ],
-  "BRB": [
-   "BRB",
-   "Mrasir Krujeru Tãg (1967–1986)"
-  ],
-  "BRC": [
-   "BRC",
-   "Mrasir Krusanu (1986–1989)"
-  ],
-  "BRE": [
-   "BRE",
-   "Mrasir Krujeru (1990–1993)"
-  ],
-  "BRL": [
-   "R$",
-   "Mrasir Rejar"
-  ],
-  "BRN": [
-   "BRN",
-   "Mrasir Krusanu Tãg (1989–1990)"
-  ],
-  "BRR": [
-   "BRR",
-   "Mrasir Krujeru (1993–1994)"
-  ],
-  "BRZ": [
-   "BRZ",
-   "Mrasir Krujeru (1942–1967)"
-  ],
-  "BSD": [
-   "BSD",
-   "Mahamỹ Nórar"
-  ],
-  "BTN": [
-   "BTN",
-   "Butỹ Guturũm"
-  ],
-  "BUK": [
-   "BUK",
-   "Mirmỹnja Kyate"
-  ],
-  "BWP": [
-   "BWP",
-   "Monsuvỹnỹ Pura"
-  ],
-  "BYB": [
-   "BYB",
-   "Miero-Husija Humro Tãg (1994–1999)"
-  ],
-  "BYN": [
-   "BYN",
-   "Miero-Husija Humro"
-  ],
-  "BYR": [
-   "BYR",
-   "Miero-Husija Humro (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Merise Nórar"
-  ],
-  "CAD": [
-   "CA$",
-   "Kanỹna Nórar"
-  ],
-  "CDF": [
-   "CDF",
-   "Kãgu Vĩpir"
-  ],
-  "CHE": [
-   "CHE",
-   "WIR Evoro"
-  ],
-  "CHF": [
-   "CHF",
-   "Suvisa Vĩpir"
-  ],
-  "CHW": [
-   "CHW",
-   "WIR Vĩpir"
-  ],
-  "CLE": [
-   "CLE",
-   "Sire Vẽjuven"
-  ],
-  "CLF": [
-   "CLF",
-   "Sirenũ ag vẽnhkãmur ũ"
-  ],
-  "CLP": [
-   "CLP",
-   "Sire Kufy"
-  ],
-  "CNH": [
-   "CNH",
-   "Sĩnỹ Yvỹn (offshore)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Sĩnỹ Yvỹn"
-  ],
-  "COP": [
-   "COP",
-   "Kolãmja Kufy"
-  ],
-  "COU": [
-   "COU",
-   "Vẽnhkãmun ũ kaja uri"
-  ],
-  "CRC": [
-   "CRC",
-   "Kotahika Korãn"
-  ],
-  "CSD": [
-   "CSD",
-   "Sérvija Ninỹ (2002–2006)"
-  ],
-  "CSK": [
-   "CSK",
-   "Sékorovaka Rãgre Tar"
-  ],
-  "CUC": [
-   "CUC",
-   "Kuma Kufy conv"
-  ],
-  "CUP": [
-   "CUP",
-   "Kuma Kufy"
-  ],
-  "CVE": [
-   "CVE",
-   "Pu-Tánh Vẽjuven"
-  ],
-  "CYP": [
-   "CYP",
-   "Sipre Rimra"
-  ],
-  "CZK": [
-   "CZK",
-   "Séka Rãgre"
-  ],
-  "DDM": [
-   "DDM",
-   "Aremỹja Rãjur tá Jãnkamu"
-  ],
-  "DEM": [
-   "DEM",
-   "Aremỹnhỹ Mỹrko"
-  ],
-  "DJF": [
-   "DJF",
-   "Nhimuti Vĩpir"
-  ],
-  "DKK": [
-   "DKK",
-   "Ninỹmỹrka Rãgre"
-  ],
-  "DOP": [
-   "DOP",
-   "Nomĩnĩka Kufy"
-  ],
-  "DZD": [
-   "DZD",
-   "Argerija Ninỹ"
-  ],
-  "ECS": [
-   "ECS",
-   "Ekuvanor Sukri"
-  ],
-  "ECV": [
-   "ECV",
-   "Ekuvanor UVC"
-  ],
-  "EEK": [
-   "EEK",
-   "Enhtonĩja Rãgre"
-  ],
-  "EGP": [
-   "EGP",
-   "Ejimto Rimra"
-  ],
-  "ERN": [
-   "ERN",
-   "Eriteréja Nagfa"
-  ],
-  "ESA": [
-   "ESA",
-   "Esipỹnja Kufy-sĩ (kãtá A)"
-  ],
-  "ESB": [
-   "ESB",
-   "Esipỹnja Kufy-sĩ (kãtá conv)"
-  ],
-  "ESP": [
-   "ESP",
-   "Esipỹnja Kufy-sĩ"
-  ],
-  "ETB": [
-   "ETB",
-   "Etiópija Mir"
-  ],
-  "EUR": [
-   "€",
-   "Evoro"
-  ],
-  "FIM": [
-   "FIM",
-   "Fĩrỹnija Mỹrka"
-  ],
-  "FJD": [
-   "FJC",
-   "Fiji Nórar"
-  ],
-  "FKP": [
-   "FKP",
-   "Mỹrvinỹ Rimra"
-  ],
-  "FRF": [
-   "FRF",
-   "Frỹsa Vĩpir"
-  ],
-  "GBP": [
-   "£",
-   "Rimra Eterĩnỹ"
-  ],
-  "GEK": [
-   "GEK",
-   "Jiórja Kupãni Rari"
-  ],
-  "GEL": [
-   "GEL",
-   "Jiórja Rari"
-  ],
-  "GHC": [
-   "GHC",
-   "Gỹnỹ Senhi (1979–2007)"
-  ],
-  "GHS": [
-   "GHS",
-   "Gỹnỹ Senhi"
-  ],
-  "GIP": [
-   "GIP",
-   "Nhimratar Rimra"
-  ],
-  "GMD": [
-   "GMD",
-   "Gỹmija Narasi"
-  ],
-  "GNF": [
-   "GNF",
-   "Ginẽ Vĩpir"
-  ],
-  "GNS": [
-   "GNS",
-   "Ginẽ Syri"
-  ],
-  "GQE": [
-   "GQE",
-   "Ginẽ Ekuvanor Ekuvele"
-  ],
-  "GRD": [
-   "GRD",
-   "Grésija Narakymỹ"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Guvỹtemỹra Kensav"
-  ],
-  "GWE": [
-   "GWE",
-   "Fóg tỹ Ginẽ Vẽjuven"
-  ],
-  "GWP": [
-   "GWP",
-   "Ginẽ-Misav Kufy"
-  ],
-  "GYD": [
-   "GYD",
-   "Gijỹnỹ Nórar"
-  ],
-  "HKD": [
-   "HK$",
-   "Hãg-Kãg Nórar"
-  ],
-  "HNL": [
-   "HNL",
-   "Ãnura Rẽpirá"
-  ],
-  "HRD": [
-   "HRD",
-   "Krovasija Ninỹ"
-  ],
-  "HRK": [
-   "HRK",
-   "Krovasija Kuna"
-  ],
-  "HTG": [
-   "HTG",
-   "Ajti Runja"
-  ],
-  "HUF": [
-   "HUF",
-   "Ũgrija Kafejsĩ"
-  ],
-  "IDR": [
-   "IDR",
-   "Ĩnonẽsija Rupija"
-  ],
-  "IEP": [
-   "IEP",
-   "Irỹna Rimra"
-  ],
-  "ILP": [
-   "ILP",
-   "Isihaé Rimra"
-  ],
-  "ILR": [
-   "ILR",
-   "Isihaé Sekév Si"
-  ],
-  "ILS": [
-   "₪",
-   "Isihaé Sekév Tãg"
-  ],
-  "INR": [
-   "₹",
-   "Ĩnija Rupija"
-  ],
-  "IQD": [
-   "IQD",
-   "Iraki Ninỹ"
-  ],
-  "IRR": [
-   "IRR",
-   "Irỹ Hi’av"
-  ],
-  "ISJ": [
-   "ISJ",
-   "Kukryr-ga Rãgre Si"
-  ],
-  "ISK": [
-   "ISK",
-   "Kukryr-ga Rãgre"
-  ],
-  "ITL": [
-   "ITL",
-   "Itarija Rira"
-  ],
-  "JMD": [
-   "JMD",
-   "Jamỹjka Nórar"
-  ],
-  "JOD": [
-   "JOD",
-   "Jornánĩja Ninỹ"
-  ],
-  "JPY": [
-   "JP¥",
-   "Japã Jenẽ"
-  ],
-  "KES": [
-   "KES",
-   "Kẽnja Serĩm"
-  ],
-  "KGS": [
-   "KGS",
-   "Kirgi-Ga Kyr"
-  ],
-  "KHR": [
-   "KHR",
-   "Kỹmósa Hijév"
-  ],
-  "KMF": [
-   "KMF",
-   "Komor Vĩpir"
-  ],
-  "KPW": [
-   "KPW",
-   "Nãrti-Koréja Vãn"
-  ],
-  "KRH": [
-   "KRH",
-   "Koréja Sur Huvỹ (1953–1962)"
-  ],
-  "KRO": [
-   "KRO",
-   "Koréja Sur Vãn (1945–1953)"
-  ],
-  "KRW": [
-   "₩",
-   "Koréja Sur Vãn"
-  ],
-  "KWD": [
-   "KWD",
-   "Kuvajti Ninỹ"
-  ],
-  "KYD": [
-   "KYD",
-   "Kanhmỹ Vãsogso Nórar"
-  ],
-  "KZT": [
-   "KZT",
-   "Kajakinhtỹv Tẽge"
-  ],
-  "LAK": [
-   "LAK",
-   "Ravusi Kim"
-  ],
-  "LBP": [
-   "LBP",
-   "Rimanũ Rimra"
-  ],
-  "LKR": [
-   "LKR",
-   "Sirijỹká Rupija"
-  ],
-  "LRD": [
-   "LRD",
-   "Rimérijỹ Nórar"
-  ],
-  "LSL": [
-   "LSL",
-   "Resotu Roti"
-  ],
-  "LTL": [
-   "LTL",
-   "Rituvỹnja Ritasi"
-  ],
-  "LTT": [
-   "LTT",
-   "Rituvỹnja Taronỹ"
-  ],
-  "LUC": [
-   "LUC",
-   "Rusẽmurgo Vĩpir conv."
-  ],
-  "LUF": [
-   "LUF",
-   "Rusẽmurgo Vĩpir"
-  ],
-  "LUL": [
-   "LUL",
-   "Rusẽmurgo Vĩpir Jãnkamu"
-  ],
-  "LVL": [
-   "LVL",
-   "Rativija Rati"
-  ],
-  "LVR": [
-   "LVR",
-   "Rativija Humro"
-  ],
-  "LYD": [
-   "LYD",
-   "Rimija Ninỹ"
-  ],
-  "MAD": [
-   "MAD",
-   "Ar-Magrim Nirham"
-  ],
-  "MAF": [
-   "MAF",
-   "Ar-Magrim Vĩpir"
-  ],
-  "MCF": [
-   "MCF",
-   "Mõnỹku Vĩpir"
-  ],
-  "MDC": [
-   "MDC",
-   "Mãrnova Kopã"
-  ],
-  "MDL": [
-   "MDL",
-   "Mãrnova Revu"
-  ],
-  "MGA": [
-   "MGA",
-   "Mỹna-Gasikar Ari-ary"
-  ],
-  "MGF": [
-   "MGF",
-   "Mỹna-Gasikar Vĩpir"
-  ],
-  "MKD": [
-   "MKD",
-   "Mỹsenonĩja Ninỹ"
-  ],
-  "MKN": [
-   "MKN",
-   "Mỹsenonĩja Ninỹ (1992–1993)"
-  ],
-  "MLF": [
-   "MLF",
-   "Mỹri Vĩpir"
-  ],
-  "MMK": [
-   "MMK",
-   "Mijẽn-Mỹ Kijate"
-  ],
-  "MNT": [
-   "MNT",
-   "Mãgórija Tugrig"
-  ],
-  "MOP": [
-   "MOP",
-   "Mỹkav Pataka"
-  ],
-  "MRO": [
-   "MRO",
-   "Mũritỹni Ov-Gija (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Mũritỹni Ov-Gija"
-  ],
-  "MTL": [
-   "MTL",
-   "Mỹrta Rirá"
-  ],
-  "MTP": [
-   "MTP",
-   "Mỹrta Rimra"
-  ],
-  "MUR": [
-   "MUR",
-   "Mãriso Rupija"
-  ],
-  "MVR": [
-   "MVR",
-   "Mỹrniva Rupija"
-  ],
-  "MWK": [
-   "MWK",
-   "Mỹravi Kuvasa"
-  ],
-  "MXN": [
-   "MX$",
-   "Mẽsiku Kufy"
-  ],
-  "MXP": [
-   "MXP",
-   "Mẽsiku Kufy Kupri (1861–1992)"
-  ],
-  "MXV": [
-   "MXV",
-   "Mẽsiku Pir Rãg (UDI)"
-  ],
-  "MYR": [
-   "MYR",
-   "Mỹraja Rĩggin"
-  ],
-  "MZE": [
-   "MZE",
-   "Mãsỹmiki Vẽjuven"
-  ],
-  "MZM": [
-   "MZM",
-   "Mãsỹmiki Mẽtikar (1980–2006)"
-  ],
-  "MZN": [
-   "MZN",
-   "Mãsỹmiki Mẽtikar"
-  ],
-  "NAD": [
-   "NAD",
-   "Nỹmĩmija Nórar"
-  ],
-  "NGN": [
-   "NGN",
-   "Nĩjérija Nỹjra"
-  ],
-  "NIC": [
-   "NIC",
-   "Nĩkaraguva Kórnoma (1988–1991)"
-  ],
-  "NIO": [
-   "NIO",
-   "Nĩkaraguva Kórnoma"
-  ],
-  "NLG": [
-   "NLG",
-   "Orỹna Kafejsĩ"
-  ],
-  "NOK": [
-   "NOK",
-   "Nãrovéga Rãgre"
-  ],
-  "NPR": [
-   "NPR",
-   "Nẽpar Rupija"
-  ],
-  "NZD": [
-   "NZ$",
-   "Zirỹnija Tãg Nórar"
-  ],
-  "OMR": [
-   "OMR",
-   "Omỹ Hijar"
-  ],
-  "PAB": [
-   "PAB",
-   "Panỹmỹ Mavo-Mova"
-  ],
-  "PEI": [
-   "PEI",
-   "Peru Ĩnti"
-  ],
-  "PEN": [
-   "PEN",
-   "Peru Rã Tãg"
-  ],
-  "PES": [
-   "PES",
-   "Peru Rã (1863–1965)"
-  ],
-  "PGK": [
-   "PGK",
-   "Papuva Kinỹ"
-  ],
-  "PHP": [
-   "PHP",
-   "Firipinỹ Kufy"
-  ],
-  "PKR": [
-   "PKR",
-   "Pakinhtỹv Rupiya"
-  ],
-  "PLN": [
-   "PLN",
-   "Poronĩja Rẽrĩr"
-  ],
-  "PLZ": [
-   "PLZ",
-   "Poronĩja Rẽrĩr (1950–1995)"
-  ],
-  "PTE": [
-   "Vẽj.",
-   "Purutuga Vẽjuven"
-  ],
-  "PYG": [
-   "PYG",
-   "Paraguvaj Garnĩ"
-  ],
-  "QAR": [
-   "QAR",
-   "Katar Hijar"
-  ],
-  "RHD": [
-   "RHD",
-   "Ronésija Nórar"
-  ],
-  "ROL": [
-   "ROL",
-   "Romẽnija Rev (1952–2006)"
-  ],
-  "RON": [
-   "RON",
-   "Romẽnija Rev"
-  ],
-  "RSD": [
-   "RSD",
-   "Séruvija Ninỹ"
-  ],
-  "RUB": [
-   "RUB",
-   "Husija Humro"
-  ],
-  "RUR": [
-   "RUR",
-   "Husija Humro (1991–1998)"
-  ],
-  "RWF": [
-   "RWF",
-   "Huvỹna Vĩpir"
-  ],
-  "SAR": [
-   "SAR",
-   "Aramija Savnita Hijar"
-  ],
-  "SBD": [
-   "SBD",
-   "Saromỹ Vẽsogso Nórar"
-  ],
-  "SCR": [
-   "SCR",
-   "Sejséri Rupija"
-  ],
-  "SDD": [
-   "SDD",
-   "Suná Ninỹ (1992–2007)"
-  ],
-  "SDG": [
-   "SDG",
-   "Suná Rimbra"
-  ],
-  "SDP": [
-   "SDP",
-   "Suná Rimbra (1957–1998)"
-  ],
-  "SEK": [
-   "SEK",
-   "Suvésija Rãgre"
-  ],
-  "SGD": [
-   "SGD",
-   "Sĩgapur Nórar"
-  ],
-  "SHP": [
-   "SHP",
-   "Sỹta Herenỹ Rimra"
-  ],
-  "SIT": [
-   "SIT",
-   "Enhrovenĩja Torar Há"
-  ],
-  "SKK": [
-   "SKK",
-   "Enhrovakija Rãgre"
-  ],
-  "SLE": [
-   "SLE",
-   "Krĩ Mĩgkusũg-fi Re’onĩ"
-  ],
-  "SLL": [
-   "SLL",
-   "Krĩ Mĩgkusũg-fi Re’onĩ (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Somỹrija Serĩm"
-  ],
-  "SRD": [
-   "SRD",
-   "Surinỹm Nórar"
-  ],
-  "SRG": [
-   "SRG",
-   "Surinỹm Kafejsĩ"
-  ],
-  "SSP": [
-   "SSP",
-   "Suná-Sur Rimra"
-  ],
-  "STD": [
-   "STD",
-   "Sỹtomẽ Prĩsipi-mré Nómra (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Sỹtomẽ Prĩsipi-mré Nómra"
-  ],
-  "SUR": [
-   "SUR",
-   "Sovijéti Humro"
-  ],
-  "SVC": [
-   "SVC",
-   "Er Sarvanor Korãn"
-  ],
-  "SYP": [
-   "SYP",
-   "Sirija Rimra"
-  ],
-  "SZL": [
-   "SZL",
-   "Suvasi-Ga Rirỹgenĩ"
-  ],
-  "THB": [
-   "฿",
-   "Taj-Ga Mati"
-  ],
-  "TJR": [
-   "TJR",
-   "Tanijikinhtỹv Humro"
-  ],
-  "TJS": [
-   "TJS",
-   "Tanijikinhtỹv Somãnĩ"
-  ],
-  "TMM": [
-   "TMM",
-   "Turkomẽnisitỹ Manati (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "Tukomẽnũ Manati"
-  ],
-  "TND": [
-   "TND",
-   "Tunĩsija Ninỹ"
-  ],
-  "TOP": [
-   "TOP",
-   "Tãga Pa’ỹga"
-  ],
-  "TPE": [
-   "TPE",
-   "Timor Vẽjuven"
-  ],
-  "TRL": [
-   "TRL",
-   "Turkija Rira (1922–2005)"
-  ],
-  "TRY": [
-   "TRY",
-   "Turkija Rira"
-  ],
-  "TTD": [
-   "TTD",
-   "Tirinĩna Tomago-mré Nórar"
-  ],
-  "TWD": [
-   "NT$",
-   "Tajvỹ Nórar Tãg"
-  ],
-  "TZS": [
-   "TZS",
-   "Tỹnjỹnĩja Serĩm"
-  ],
-  "UAH": [
-   "UAH",
-   "Ukrỹnĩja Hyryvinja"
-  ],
-  "UAK": [
-   "UAK",
-   "Ukrỹnĩja Karbovanẽ"
-  ],
-  "UGS": [
-   "UGS",
-   "Ugỹna Serĩm (1966–1987)"
-  ],
-  "UGX": [
-   "UGX",
-   "Ugỹna Serĩm"
-  ],
-  "USD": [
-   "US$",
-   "Nãrti-Amẽrikỹ Nórar"
-  ],
-  "USN": [
-   "USN",
-   "Nãrti-Amẽrikỹ Nórar (kurã ũ kã)"
-  ],
-  "USS": [
-   "USS",
-   "Nãrti-Amẽrikỹ Nórar (kurã hã)"
-  ],
-  "UYI": [
-   "UYI",
-   "Uruguvaj Kufy vẽkãmur ũ"
-  ],
-  "UYP": [
-   "UYP",
-   "Uruguvaj Kufy (1975–1993)"
-  ],
-  "UYU": [
-   "UYU",
-   "Uruguvaj Kufy"
-  ],
-  "UZS": [
-   "UZS",
-   "Unhmekinhtỹv Kyr"
-  ],
-  "VEB": [
-   "VEB",
-   "Venẽjuvéra Morivar (1871–2008)"
-  ],
-  "VEF": [
-   "VEF",
-   "Venẽjuvéra Morivar (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "Venẽjuvéra Morivar"
-  ],
-  "VND": [
-   "₫",
-   "Vijétinỹm Nãg"
-  ],
-  "VNN": [
-   "VNN",
-   "Vijétinỹm Nãg (1978–1985)"
-  ],
-  "VUV": [
-   "VUV",
-   "Vanũvatu Vatu"
-  ],
-  "WST": [
-   "WST",
-   "Samãva Tara"
-  ],
-  "XAF": [
-   "FCFA",
-   "Vĩpir CFA tỹ BEAC"
-  ],
-  "XCD": [
-   "EC$",
-   "Karime Rãjur Nórar"
-  ],
-  "XEU": [
-   "XEU",
-   "Orópa Nĩkri ũ-pir"
-  ],
-  "XFO": [
-   "XFO",
-   "Frỹsa Vĩpir-Oro"
-  ],
-  "XFU": [
-   "XFU",
-   "Frỹsa UIC Vĩpir"
-  ],
-  "XOF": [
-   "CFA",
-   "Vĩpir CFA tỹ BCEAO"
-  ],
-  "XPF": [
-   "CFPF",
-   "Vĩpir CFP"
-  ],
-  "XRE": [
-   "XRE",
-   "RINET Kãryjgy"
-  ],
-  "YDD": [
-   "YDD",
-   "Jemẽn Ninỹ"
-  ],
-  "YER": [
-   "YER",
-   "Jemẽn Hijar"
-  ],
-  "YUD": [
-   "YUD",
-   "Jugusiravija Ninỹ Tar (1966–1990)"
-  ],
-  "YUM": [
-   "YUM",
-   "Jugusiravija Ninỹ Tãg (1994–2002)"
-  ],
-  "YUN": [
-   "YUN",
-   "Jugusiravija Ninỹ ta ũn há (1990–1992)"
-  ],
-  "YUR": [
-   "YUR",
-   "Jugusiravija Ninỹ han mãn tãg (1992–1993)"
-  ],
-  "ZAL": [
-   "ZAL",
-   "Ran surafrikỹnũ (virhár)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Ran surafrikỹnũ"
-  ],
-  "ZMK": [
-   "SMK",
-   "Kuvasa Jỹmijanũ (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kuvasa jỹmijanũ"
-  ],
-  "ZRN": [
-   "ZRN",
-   "Jajre Tãg Sajrẽse"
-  ],
-  "ZRZ": [
-   "ZRZ",
-   "Jajre Sajrẽse (1971–1993)"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Jimamuvé Nórar (1980– 2008)"
-  ],
-  "ZWL": [
-   "ZWL",
-   "Jimamuvé Nórar (2009)"
-  ],
-  "ZWR": [
-   "ZWR",
-   "Jimamuvé Nórar (2008)"
-  ]
+  "0": "Ỹnoha Kufy-sĩ",
+  "1": "Ẽmĩrano Arame Jãnkamu",
+  "2": "Afeganĩ (1927–2002)",
+  "3": "Afeganĩ afegỹv",
+  "4": "Arámánja Rég (1946–1965)",
+  "5": "Arámánja Rég",
+  "6": "Arámẽnja Daram",
+  "7": "Ỹtiria Orỹnesa Kafejsĩ",
+  "8": "Ỹgora Kwanza",
+  "9": "Ỹgora Cuanza (1977–1990)",
+  "10": "Ỹgora cuanza tãg (1990–2000)",
+  "11": "Ỹgora cuanza ki hynhan ka nĩ (1990–2000)",
+  "12": "Arjẽtinỹ Asufraw",
+  "13": "Arjẽtinỹ Kufy Rej (1970–1983)",
+  "14": "Arjẽtinỹ Kufy (1881–1970)",
+  "15": "Arjẽtinỹ Kufy (1983–1985)",
+  "16": "Arjẽtinỹ Kufy // Arjẽntĩnỹ Kufy",
+  "17": "Agtirija Serĩm",
+  "18": "Awotyraria Nórar Si",
+  "19": "Aruma Kafejsĩ",
+  "20": "Ajermajjáv Manati (1993–2006)",
+  "21": "Manati aseri",
+  "22": "Mósinĩja-Hersegovĩna Ninỹ (1992–1994)",
+  "23": "Mósinĩja Hersegovĩna-mré Mỹrko ta ũn há",
+  "24": "Mósinĩja-Hersegovĩna Ninỹ Tãg (1994–1997)",
+  "25": "Juvã-mág Nórar",
+  "26": "Mágranési Taka",
+  "27": "Mérjika Vĩpir (conv)",
+  "28": "Mérjika Vĩpir",
+  "29": "Mérjika Vĩpir (financ)",
+  "30": "Mugarja Rev Tar",
+  "31": "Mugarja Ver kynkar",
+  "32": "Mugarja Rev",
+  "33": "Mugarja Rev (1879–1952)",
+  "34": "Marẽnh Ninỹ",
+  "35": "Murũni Vĩpir",
+  "36": "Karsa-ror-ag Nórar",
+  "37": "Mrunẽj Nórar",
+  "38": "Morivija Jãnkamu",
+  "39": "Morivijanũ (1863–1963)",
+  "40": "Morivija Kufy",
+  "41": "Morivija Munór",
+  "42": "Mrasir Krujeru Tãg (1967–1986)",
+  "43": "Mrasir Krusanu (1986–1989)",
+  "44": "Mrasir Krujeru (1990–1993)",
+  "45": "Mrasir Rejar",
+  "46": "Mrasir Krusanu Tãg (1989–1990)",
+  "47": "Mrasir Krujeru (1993–1994)",
+  "48": "Mrasir Krujeru (1942–1967)",
+  "49": "Mahamỹ Nórar",
+  "50": "Butỹ Guturũm",
+  "51": "Mirmỹnja Kyate",
+  "52": "Monsuvỹnỹ Pura",
+  "53": "Miero-Husija Humro Tãg (1994–1999)",
+  "54": "Miero-Husija Humro",
+  "55": "Miero-Husija Humro (2000–2016)",
+  "56": "Merise Nórar",
+  "57": "Kanỹna Nórar",
+  "58": "Kãgu Vĩpir",
+  "59": "WIR Evoro",
+  "60": "Suvisa Vĩpir",
+  "61": "WIR Vĩpir",
+  "62": "Sire Vẽjuven",
+  "63": "Sirenũ ag vẽnhkãmur ũ",
+  "64": "Sire Kufy",
+  "65": "Sĩnỹ Yvỹn (offshore)",
+  "66": "Sĩnỹ Yvỹn",
+  "67": "Kolãmja Kufy",
+  "68": "Vẽnhkãmun ũ kaja uri",
+  "69": "Kotahika Korãn",
+  "70": "Sérvija Ninỹ (2002–2006)",
+  "71": "Sékorovaka Rãgre Tar",
+  "72": "Kuma Kufy conv",
+  "73": "Kuma Kufy",
+  "74": "Pu-Tánh Vẽjuven",
+  "75": "Sipre Rimra",
+  "76": "Séka Rãgre",
+  "77": "Aremỹja Rãjur tá Jãnkamu",
+  "78": "Aremỹnhỹ Mỹrko",
+  "79": "Nhimuti Vĩpir",
+  "80": "Ninỹmỹrka Rãgre",
+  "81": "Nomĩnĩka Kufy",
+  "82": "Argerija Ninỹ",
+  "83": "Ekuvanor Sukri",
+  "84": "Ekuvanor UVC",
+  "85": "Enhtonĩja Rãgre",
+  "86": "Ejimto Rimra",
+  "87": "Eriteréja Nagfa",
+  "88": "Esipỹnja Kufy-sĩ (kãtá A)",
+  "89": "Esipỹnja Kufy-sĩ (kãtá conv)",
+  "90": "Esipỹnja Kufy-sĩ",
+  "91": "Etiópija Mir",
+  "92": "Evoro",
+  "93": "Fĩrỹnija Mỹrka",
+  "94": "Fiji Nórar",
+  "95": "Mỹrvinỹ Rimra",
+  "96": "Frỹsa Vĩpir",
+  "97": "Rimra Eterĩnỹ",
+  "98": "Jiórja Kupãni Rari",
+  "99": "Jiórja Rari",
+  "100": "Gỹnỹ Senhi (1979–2007)",
+  "101": "Gỹnỹ Senhi",
+  "102": "Nhimratar Rimra",
+  "103": "Gỹmija Narasi",
+  "104": "Ginẽ Vĩpir",
+  "105": "Ginẽ Syri",
+  "106": "Ginẽ Ekuvanor Ekuvele",
+  "107": "Grésija Narakymỹ",
+  "108": "Guvỹtemỹra Kensav",
+  "109": "Fóg tỹ Ginẽ Vẽjuven",
+  "110": "Ginẽ-Misav Kufy",
+  "111": "Gijỹnỹ Nórar",
+  "112": "Hãg-Kãg Nórar",
+  "113": "Ãnura Rẽpirá",
+  "114": "Krovasija Ninỹ",
+  "115": "Krovasija Kuna",
+  "116": "Ajti Runja",
+  "117": "Ũgrija Kafejsĩ",
+  "118": "Ĩnonẽsija Rupija",
+  "119": "Irỹna Rimra",
+  "120": "Isihaé Rimra",
+  "121": "Isihaé Sekév Si",
+  "122": "Isihaé Sekév Tãg",
+  "123": "Ĩnija Rupija",
+  "124": "Iraki Ninỹ",
+  "125": "Irỹ Hi’av",
+  "126": "Kukryr-ga Rãgre Si",
+  "127": "Kukryr-ga Rãgre",
+  "128": "Itarija Rira",
+  "129": "Jamỹjka Nórar",
+  "130": "Jornánĩja Ninỹ",
+  "131": "Japã Jenẽ",
+  "132": "Kẽnja Serĩm",
+  "133": "Kirgi-Ga Kyr",
+  "134": "Kỹmósa Hijév",
+  "135": "Komor Vĩpir",
+  "136": "Nãrti-Koréja Vãn",
+  "137": "Koréja Sur Huvỹ (1953–1962)",
+  "138": "Koréja Sur Vãn (1945–1953)",
+  "139": "Koréja Sur Vãn",
+  "140": "Kuvajti Ninỹ",
+  "141": "Kanhmỹ Vãsogso Nórar",
+  "142": "Kajakinhtỹv Tẽge",
+  "143": "Ravusi Kim",
+  "144": "Rimanũ Rimra",
+  "145": "Sirijỹká Rupija",
+  "146": "Rimérijỹ Nórar",
+  "147": "Resotu Roti",
+  "148": "Rituvỹnja Ritasi",
+  "149": "Rituvỹnja Taronỹ",
+  "150": "Rusẽmurgo Vĩpir conv.",
+  "151": "Rusẽmurgo Vĩpir",
+  "152": "Rusẽmurgo Vĩpir Jãnkamu",
+  "153": "Rativija Rati",
+  "154": "Rativija Humro",
+  "155": "Rimija Ninỹ",
+  "156": "Ar-Magrim Nirham",
+  "157": "Ar-Magrim Vĩpir",
+  "158": "Mõnỹku Vĩpir",
+  "159": "Mãrnova Kopã",
+  "160": "Mãrnova Revu",
+  "161": "Mỹna-Gasikar Ari-ary",
+  "162": "Mỹna-Gasikar Vĩpir",
+  "163": "Mỹsenonĩja Ninỹ",
+  "164": "Mỹsenonĩja Ninỹ (1992–1993)",
+  "165": "Mỹri Vĩpir",
+  "166": "Mijẽn-Mỹ Kijate",
+  "167": "Mãgórija Tugrig",
+  "168": "Mỹkav Pataka",
+  "169": "Mũritỹni Ov-Gija (1973–2017)",
+  "170": "Mũritỹni Ov-Gija",
+  "171": "Mỹrta Rirá",
+  "172": "Mỹrta Rimra",
+  "173": "Mãriso Rupija",
+  "175": "Mỹrniva Rupija",
+  "176": "Mỹravi Kuvasa",
+  "177": "Mẽsiku Kufy",
+  "178": "Mẽsiku Kufy Kupri (1861–1992)",
+  "179": "Mẽsiku Pir Rãg (UDI)",
+  "180": "Mỹraja Rĩggin",
+  "181": "Mãsỹmiki Vẽjuven",
+  "182": "Mãsỹmiki Mẽtikar (1980–2006)",
+  "183": "Mãsỹmiki Mẽtikar",
+  "184": "Nỹmĩmija Nórar",
+  "185": "Nĩjérija Nỹjra",
+  "186": "Nĩkaraguva Kórnoma (1988–1991)",
+  "187": "Nĩkaraguva Kórnoma",
+  "188": "Orỹna Kafejsĩ",
+  "189": "Nãrovéga Rãgre",
+  "190": "Nẽpar Rupija",
+  "191": "Zirỹnija Tãg Nórar",
+  "192": "Omỹ Hijar",
+  "193": "Panỹmỹ Mavo-Mova",
+  "194": "Peru Ĩnti",
+  "195": "Peru Rã Tãg",
+  "196": "Peru Rã (1863–1965)",
+  "197": "Papuva Kinỹ",
+  "198": "Firipinỹ Kufy",
+  "199": "Pakinhtỹv Rupiya",
+  "200": "Poronĩja Rẽrĩr",
+  "201": "Poronĩja Rẽrĩr (1950–1995)",
+  "202": "Purutuga Vẽjuven",
+  "203": "Paraguvaj Garnĩ",
+  "204": "Katar Hijar",
+  "205": "Ronésija Nórar",
+  "206": "Romẽnija Rev (1952–2006)",
+  "207": "Romẽnija Rev",
+  "208": "Séruvija Ninỹ",
+  "209": "Husija Humro",
+  "210": "Husija Humro (1991–1998)",
+  "211": "Huvỹna Vĩpir",
+  "212": "Aramija Savnita Hijar",
+  "213": "Saromỹ Vẽsogso Nórar",
+  "214": "Sejséri Rupija",
+  "215": "Suná Ninỹ (1992–2007)",
+  "216": "Suná Rimbra",
+  "217": "Suná Rimbra (1957–1998)",
+  "218": "Suvésija Rãgre",
+  "219": "Sĩgapur Nórar",
+  "220": "Sỹta Herenỹ Rimra",
+  "221": "Enhrovenĩja Torar Há",
+  "222": "Enhrovakija Rãgre",
+  "223": "Krĩ Mĩgkusũg-fi Re’onĩ",
+  "224": "Krĩ Mĩgkusũg-fi Re’onĩ (1964—2022)",
+  "225": "Somỹrija Serĩm",
+  "226": "Surinỹm Nórar",
+  "227": "Surinỹm Kafejsĩ",
+  "228": "Suná-Sur Rimra",
+  "229": "Sỹtomẽ Prĩsipi-mré Nómra (1977–2017)",
+  "230": "Sỹtomẽ Prĩsipi-mré Nómra",
+  "231": "Sovijéti Humro",
+  "232": "Er Sarvanor Korãn",
+  "233": "Sirija Rimra",
+  "234": "Suvasi-Ga Rirỹgenĩ",
+  "235": "Taj-Ga Mati",
+  "236": "Tanijikinhtỹv Humro",
+  "237": "Tanijikinhtỹv Somãnĩ",
+  "238": "Turkomẽnisitỹ Manati (1993–2009)",
+  "239": "Tukomẽnũ Manati",
+  "240": "Tunĩsija Ninỹ",
+  "241": "Tãga Pa’ỹga",
+  "242": "Timor Vẽjuven",
+  "243": "Turkija Rira (1922–2005)",
+  "244": "Turkija Rira",
+  "245": "Tirinĩna Tomago-mré Nórar",
+  "246": "Tajvỹ Nórar Tãg",
+  "247": "Tỹnjỹnĩja Serĩm",
+  "248": "Ukrỹnĩja Hyryvinja",
+  "249": "Ukrỹnĩja Karbovanẽ",
+  "250": "Ugỹna Serĩm (1966–1987)",
+  "251": "Ugỹna Serĩm",
+  "252": "Nãrti-Amẽrikỹ Nórar",
+  "253": "Nãrti-Amẽrikỹ Nórar (kurã ũ kã)",
+  "254": "Nãrti-Amẽrikỹ Nórar (kurã hã)",
+  "255": "Uruguvaj Kufy vẽkãmur ũ",
+  "256": "Uruguvaj Kufy (1975–1993)",
+  "257": "Uruguvaj Kufy",
+  "259": "Unhmekinhtỹv Kyr",
+  "260": "Venẽjuvéra Morivar (1871–2008)",
+  "262": "Venẽjuvéra Morivar (2008–2018)",
+  "263": "Venẽjuvéra Morivar",
+  "264": "Vijétinỹm Nãg",
+  "265": "Vijétinỹm Nãg (1978–1985)",
+  "266": "Vanũvatu Vatu",
+  "267": "Samãva Tara",
+  "268": "Vĩpir CFA tỹ BEAC",
+  "269": "Karime Rãjur Nórar",
+  "271": "Orópa Nĩkri ũ-pir",
+  "272": "Frỹsa Vĩpir-Oro",
+  "273": "Frỹsa UIC Vĩpir",
+  "274": "Vĩpir CFA tỹ BCEAO",
+  "275": "Vĩpir CFP",
+  "276": "RINET Kãryjgy",
+  "277": "Jemẽn Ninỹ",
+  "278": "Jemẽn Hijar",
+  "279": "Jugusiravija Ninỹ Tar (1966–1990)",
+  "280": "Jugusiravija Ninỹ Tãg (1994–2002)",
+  "281": "Jugusiravija Ninỹ ta ũn há (1990–1992)",
+  "282": "Jugusiravija Ninỹ han mãn tãg (1992–1993)",
+  "283": "Ran surafrikỹnũ (virhár)",
+  "284": "Ran surafrikỹnũ",
+  "285": "Kuvasa Jỹmijanũ (1968–2012)",
+  "286": "Kuvasa jỹmijanũ",
+  "287": "Jajre Tãg Sajrẽse",
+  "288": "Jajre Sajrẽse (1971–1993)",
+  "289": "Jimamuvé Nórar (1980– 2008)",
+  "291": "Jimamuvé Nórar (2009)",
+  "292": "Jimamuvé Nórar (2008)"
+ },
+ "Symbols": {
+  "0": "",
+  "1": "",
+  "2": "",
+  "3": "",
+  "4": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "9": "",
+  "10": "",
+  "11": "",
+  "12": "",
+  "13": "",
+  "14": "",
+  "15": "",
+  "16": "",
+  "17": "",
+  "18": "AU$",
+  "19": "",
+  "20": "",
+  "21": "",
+  "22": "",
+  "23": "",
+  "24": "",
+  "25": "",
+  "26": "",
+  "27": "",
+  "28": "",
+  "29": "",
+  "30": "",
+  "31": "",
+  "32": "",
+  "33": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "39": "",
+  "40": "",
+  "41": "",
+  "42": "",
+  "43": "",
+  "44": "",
+  "45": "R$",
+  "46": "",
+  "47": "",
+  "48": "",
+  "49": "",
+  "50": "",
+  "51": "",
+  "52": "",
+  "53": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "59": "",
+  "60": "",
+  "61": "",
+  "62": "",
+  "63": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "68": "",
+  "69": "",
+  "70": "",
+  "71": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "75": "",
+  "76": "",
+  "77": "",
+  "78": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "83": "",
+  "84": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "88": "",
+  "89": "",
+  "90": "",
+  "91": "",
+  "92": "€",
+  "93": "",
+  "94": "FJC",
+  "95": "",
+  "96": "",
+  "97": "£",
+  "98": "",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "106": "",
+  "107": "",
+  "108": "",
+  "109": "",
+  "110": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "114": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "119": "",
+  "120": "",
+  "121": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "126": "",
+  "127": "",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "137": "",
+  "138": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "149": "",
+  "150": "",
+  "151": "",
+  "152": "",
+  "153": "",
+  "154": "",
+  "155": "",
+  "156": "",
+  "157": "",
+  "158": "",
+  "159": "",
+  "160": "",
+  "161": "",
+  "162": "",
+  "163": "",
+  "164": "",
+  "165": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "178": "",
+  "179": "",
+  "180": "",
+  "181": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "186": "",
+  "187": "",
+  "188": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "194": "",
+  "195": "",
+  "196": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "201": "",
+  "202": "Vẽj.",
+  "203": "",
+  "204": "",
+  "205": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "210": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "215": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "221": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "227": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "231": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "236": "",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "242": "",
+  "243": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "249": "",
+  "250": "",
+  "251": "",
+  "252": "US$",
+  "253": "",
+  "254": "",
+  "255": "",
+  "256": "",
+  "257": "",
+  "259": "",
+  "260": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "265": "",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "271": "",
+  "272": "",
+  "273": "",
+  "274": "CFA",
+  "275": "CFPF",
+  "276": "",
+  "277": "",
+  "278": "",
+  "279": "",
+  "280": "",
+  "281": "",
+  "282": "",
+  "283": "",
+  "284": "",
+  "285": "SMK",
+  "286": "",
+  "287": "",
+  "288": "",
+  "289": "",
+  "291": "",
+  "292": ""
  }
 }

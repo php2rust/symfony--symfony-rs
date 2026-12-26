@@ -1,240 +1,124 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "arabu mara kafoli Diram"
-  ],
-  "AOA": [
-   "AOA",
-   "angola Kwanza"
-  ],
-  "AUD": [
-   "A$",
-   "ositirali Dolar"
-  ],
-  "BHD": [
-   "BHD",
-   "bareyini Dinar"
-  ],
-  "BIF": [
-   "BIF",
-   "burundi Fraŋ"
-  ],
-  "BWP": [
-   "BWP",
-   "bɔtisiwana Pula"
-  ],
-  "CAD": [
-   "CA$",
-   "kanada Dolar"
-  ],
-  "CDF": [
-   "CDF",
-   "kongole Fraŋ"
-  ],
-  "CHF": [
-   "CHF",
-   "suwisi Fraŋ"
-  ],
-  "CNY": [
-   "CN¥",
-   "siniwa Yuwan"
-  ],
-  "CVE": [
-   "CVE",
-   "capivɛrdi Esekudo"
-  ],
-  "DJF": [
-   "DJF",
-   "jibuti Fraŋ"
-  ],
-  "DZD": [
-   "DZD",
-   "alizeri Dinar"
-  ],
-  "EGP": [
-   "EGP",
-   "eziputi Livri"
-  ],
-  "ERN": [
-   "ERN",
-   "eritere Nafika"
-  ],
-  "ETB": [
-   "ETB",
-   "etiopi Bir"
-  ],
-  "EUR": [
-   "€",
-   "ero"
-  ],
-  "GBP": [
-   "£",
-   "angilɛ Livri"
-  ],
-  "GHC": [
-   "GHC",
-   "gana Sedi"
-  ],
-  "GMD": [
-   "GMD",
-   "gambi Dalasi"
-  ],
-  "GNS": [
-   "GNS",
-   "gine Fraŋ"
-  ],
-  "INR": [
-   "₹",
-   "Ɛndu Rupi"
-  ],
-  "JPY": [
-   "JP¥",
-   "zapɔne Yɛn"
-  ],
-  "KES": [
-   "KES",
-   "keniya Siling"
-  ],
-  "KMF": [
-   "KMF",
-   "komɔri Fraŋ"
-  ],
-  "LRD": [
-   "LRD",
-   "liberiya Dolar"
-  ],
-  "LSL": [
-   "LSL",
-   "lesoto Loti"
-  ],
-  "LYD": [
-   "LYD",
-   "libi Dinar"
-  ],
-  "MAD": [
-   "MAD",
-   "marɔku Diram"
-  ],
-  "MGA": [
-   "MGA",
-   "madagasikari Fraŋ"
-  ],
-  "MRO": [
-   "MRO",
-   "mɔritani Uguwiya (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "mɔritani Uguwiya"
-  ],
-  "MUR": [
-   "MUR",
-   "morisi Rupi"
-  ],
-  "MWK": [
-   "MWK",
-   "malawi Kwaca"
-  ],
-  "MZM": [
-   "MZM",
-   "mozanbiki Metikali"
-  ],
-  "NAD": [
-   "NAD",
-   "namibi Dolar"
-  ],
-  "NGN": [
-   "NGN",
-   "nizeriya Nɛra"
-  ],
-  "RWF": [
-   "RWF",
-   "ruwanda Fraŋ"
-  ],
-  "SAR": [
-   "SAR",
-   "sawudiya Riyal"
-  ],
-  "SCR": [
-   "SCR",
-   "sesɛli Rupi"
-  ],
-  "SDG": [
-   "SDG",
-   "sudani Dinar"
-  ],
-  "SDP": [
-   "SDP",
-   "sudani Livri"
-  ],
-  "SHP": [
-   "SHP",
-   "Ɛlɛni-Senu Livri"
-  ],
-  "SLE": [
-   "SLE",
-   "siyeralewɔni Lewɔni"
-  ],
-  "SLL": [
-   "SLL",
-   "siyeralewɔni Lewɔni (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "somali Siling"
-  ],
-  "STD": [
-   "STD",
-   "sawotome Dobra (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "sawotome Dobra"
-  ],
-  "SZL": [
-   "SZL",
-   "swazilandi Lilangeni"
-  ],
-  "TND": [
-   "TND",
-   "tunizi Dinar"
-  ],
-  "TZS": [
-   "TZS",
-   "tanzani Siling"
-  ],
-  "UGX": [
-   "UGX",
-   "uganda Siling"
-  ],
-  "USD": [
-   "US$",
-   "ameriki Dolar"
-  ],
-  "XAF": [
-   "FCFA",
-   "sefa Fraŋ (BEAC)"
-  ],
-  "XOF": [
-   "F CFA",
-   "sefa Fraŋ (BCEAO)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "sudafriki Randi"
-  ],
-  "ZMK": [
-   "ZMK",
-   "zambi Kwaca (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "zambi Kwaca"
-  ],
-  "ZWD": [
-   "ZWD",
-   "zimbabuwe Dolar"
-  ]
+  "1": "arabu mara kafoli Diram",
+  "8": "angola Kwanza",
+  "18": "ositirali Dolar",
+  "34": "bareyini Dinar",
+  "35": "burundi Fraŋ",
+  "52": "bɔtisiwana Pula",
+  "57": "kanada Dolar",
+  "58": "kongole Fraŋ",
+  "60": "suwisi Fraŋ",
+  "66": "siniwa Yuwan",
+  "74": "capivɛrdi Esekudo",
+  "79": "jibuti Fraŋ",
+  "82": "alizeri Dinar",
+  "86": "eziputi Livri",
+  "87": "eritere Nafika",
+  "91": "etiopi Bir",
+  "92": "ero",
+  "97": "angilɛ Livri",
+  "100": "gana Sedi",
+  "103": "gambi Dalasi",
+  "105": "gine Fraŋ",
+  "123": "Ɛndu Rupi",
+  "131": "zapɔne Yɛn",
+  "132": "keniya Siling",
+  "135": "komɔri Fraŋ",
+  "146": "liberiya Dolar",
+  "147": "lesoto Loti",
+  "155": "libi Dinar",
+  "156": "marɔku Diram",
+  "161": "madagasikari Fraŋ",
+  "169": "mɔritani Uguwiya (1973–2017)",
+  "170": "mɔritani Uguwiya",
+  "173": "morisi Rupi",
+  "176": "malawi Kwaca",
+  "182": "mozanbiki Metikali",
+  "184": "namibi Dolar",
+  "185": "nizeriya Nɛra",
+  "211": "ruwanda Fraŋ",
+  "212": "sawudiya Riyal",
+  "214": "sesɛli Rupi",
+  "216": "sudani Dinar",
+  "217": "sudani Livri",
+  "220": "Ɛlɛni-Senu Livri",
+  "223": "siyeralewɔni Lewɔni",
+  "224": "siyeralewɔni Lewɔni (1964—2022)",
+  "225": "somali Siling",
+  "229": "sawotome Dobra (1977–2017)",
+  "230": "sawotome Dobra",
+  "234": "swazilandi Lilangeni",
+  "240": "tunizi Dinar",
+  "247": "tanzani Siling",
+  "251": "uganda Siling",
+  "252": "ameriki Dolar",
+  "268": "sefa Fraŋ (BEAC)",
+  "274": "sefa Fraŋ (BCEAO)",
+  "284": "sudafriki Randi",
+  "285": "zambi Kwaca (1968–2012)",
+  "286": "zambi Kwaca",
+  "289": "zimbabuwe Dolar"
+ },
+ "Symbols": {
+  "1": "",
+  "8": "",
+  "18": "A$",
+  "34": "",
+  "35": "",
+  "52": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "66": "CN¥",
+  "74": "",
+  "79": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "97": "£",
+  "100": "",
+  "103": "",
+  "105": "",
+  "123": "₹",
+  "131": "JP¥",
+  "132": "",
+  "135": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "161": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "176": "",
+  "182": "",
+  "184": "",
+  "185": "",
+  "211": "",
+  "212": "",
+  "214": "",
+  "216": "",
+  "217": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "229": "",
+  "230": "",
+  "234": "",
+  "240": "",
+  "247": "",
+  "251": "",
+  "252": "US$",
+  "268": "FCFA",
+  "274": "F CFA",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": ""
  }
 }

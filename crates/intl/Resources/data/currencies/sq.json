@@ -1,664 +1,336 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Dirhami i Emirateve të Bashkuara Arabe"
-  ],
-  "AFN": [
-   "AFN",
-   "Afgani afgan"
-  ],
-  "ALL": [
-   "Lekë",
-   "Leku shqiptar"
-  ],
-  "AMD": [
-   "AMD",
-   "Dramia armene"
-  ],
-  "ANG": [
-   "ANG",
-   "Gilderi antilian holandez"
-  ],
-  "AOA": [
-   "AOA",
-   "Kuanza e Angolës"
-  ],
-  "ARS": [
-   "ARS",
-   "Pesoja argjentinase"
-  ],
-  "AUD": [
-   "A$",
-   "Dollari australian"
-  ],
-  "AWG": [
-   "AWG",
-   "Florini aruban"
-  ],
-  "AZN": [
-   "AZN",
-   "Manata azerbajxhanase"
-  ],
-  "BAM": [
-   "BAM",
-   "Marka e Bosnjë-Hercegovinës [e shkëmbyeshme]"
-  ],
-  "BBD": [
-   "BBD",
-   "Dollari barbadian"
-  ],
-  "BDT": [
-   "BDT",
-   "Taka e Bangladeshit"
-  ],
-  "BGN": [
-   "BGN",
-   "Leva bullgare"
-  ],
-  "BHD": [
-   "BHD",
-   "Dinari i Bahreinit"
-  ],
-  "BIF": [
-   "BIF",
-   "Franga burundiane"
-  ],
-  "BMD": [
-   "BMD",
-   "Dollari i Bermudeve"
-  ],
-  "BND": [
-   "BND",
-   "Dollari i Bruneit"
-  ],
-  "BOB": [
-   "BOB",
-   "Boliviani i Bolivisë"
-  ],
-  "BRL": [
-   "BRL",
-   "Reali brazilian"
-  ],
-  "BSD": [
-   "BSD",
-   "Dollari i Bahamasit"
-  ],
-  "BTN": [
-   "BTN",
-   "Ngultrumi butanez"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula botsuane"
-  ],
-  "BYN": [
-   "BYN",
-   "Rubla bjelloruse"
-  ],
-  "BYR": [
-   "BYR",
-   "Rubla bjelloruse (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Dollari i Ishujve Belize"
-  ],
-  "CAD": [
-   "CA$",
-   "Dollari kanadez"
-  ],
-  "CDF": [
-   "CDF",
-   "Franga kongole"
-  ],
-  "CHF": [
-   "CHF",
-   "Franga zvicerane"
-  ],
-  "CLP": [
-   "CLP",
-   "Pesoja kiliane"
-  ],
-  "CNH": [
-   "CNH",
-   "Juani kinez (për treg të jashtëm)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Juani kinez"
-  ],
-  "COP": [
-   "COP",
-   "Pesoja kolumbiane"
-  ],
-  "CRC": [
-   "CRC",
-   "Koloni kostarikan"
-  ],
-  "CUC": [
-   "CUC",
-   "Pesoja kubaneze e shkëmbyeshme"
-  ],
-  "CUP": [
-   "CUP",
-   "Pesoja kubaneze"
-  ],
-  "CVE": [
-   "CVE",
-   "Eskudoja e Kepit të Gjelbër"
-  ],
-  "CZK": [
-   "CZK",
-   "Koruna e Çekisë"
-  ],
-  "DJF": [
-   "DJF",
-   "Franga xhibutiane"
-  ],
-  "DKK": [
-   "DKK",
-   "Korona daneze"
-  ],
-  "DOP": [
-   "DOP",
-   "Pesoja dominikane"
-  ],
-  "DZD": [
-   "DZD",
-   "Dinari algjerian"
-  ],
-  "EGP": [
-   "EGP",
-   "Sterlina egjiptiane"
-  ],
-  "ERN": [
-   "ERN",
-   "Nakfa e Eritresë"
-  ],
-  "ETB": [
-   "ETB",
-   "Bira etiopiane"
-  ],
-  "EUR": [
-   "€",
-   "Euroja"
-  ],
-  "FJD": [
-   "FJD",
-   "Dollari i Fixhit"
-  ],
-  "FKP": [
-   "FKP",
-   "Stërlina e Ishujve Falkland"
-  ],
-  "GBP": [
-   "£",
-   "Sterlina britanike"
-  ],
-  "GEL": [
-   "GEL",
-   "Laria gjeorgjiane"
-  ],
-  "GHS": [
-   "GHS",
-   "Sejda ganeze"
-  ],
-  "GIP": [
-   "GIP",
-   "Sterlina e Gjibraltarit"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasi gambian"
-  ],
-  "GNF": [
-   "GNF",
-   "Franga guinease"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Kuecali i Guatemalës"
-  ],
-  "GYD": [
-   "GYD",
-   "Dollari guajanez"
-  ],
-  "HKD": [
-   "HK$",
-   "Dollari i Hong-Kongut"
-  ],
-  "HNL": [
-   "HNL",
-   "Lempira hondurase"
-  ],
-  "HRK": [
-   "HRK",
-   "Kuna kroate"
-  ],
-  "HTG": [
-   "HTG",
-   "Gurdi haitian"
-  ],
-  "HUF": [
-   "HUF",
-   "Forinta hungareze"
-  ],
-  "IDR": [
-   "IDR",
-   "Rupia indoneziane"
-  ],
-  "ILS": [
-   "₪",
-   "Shekeli izrealit"
-  ],
-  "INR": [
-   "₹",
-   "Rupia indiane"
-  ],
-  "IQD": [
-   "IQD",
-   "Dinari irakian"
-  ],
-  "IRR": [
-   "IRR",
-   "Riali iranian"
-  ],
-  "ISK": [
-   "ISK",
-   "Korona islandeze"
-  ],
-  "JMD": [
-   "JMD",
-   "Dollari xhamajkan"
-  ],
-  "JOD": [
-   "JOD",
-   "Dinari jordanez"
-  ],
-  "JPY": [
-   "JP¥",
-   "Jeni japonez"
-  ],
-  "KES": [
-   "KES",
-   "Shilinga keniane"
-  ],
-  "KGS": [
-   "KGS",
-   "Soma kirgize"
-  ],
-  "KHR": [
-   "KHR",
-   "Riali kamboxhian"
-  ],
-  "KMF": [
-   "KMF",
-   "Franga komore"
-  ],
-  "KPW": [
-   "KPW",
-   "Uoni koreano-verior"
-  ],
-  "KRW": [
-   "₩",
-   "Uoni koreano-jugor"
-  ],
-  "KWD": [
-   "KWD",
-   "Dinari kuvajtian"
-  ],
-  "KYD": [
-   "KYD",
-   "Dollari i Ishujve Kajman"
-  ],
-  "KZT": [
-   "KZT",
-   "Tenga kazake"
-  ],
-  "LAK": [
-   "LAK",
-   "Kipa e Laosit"
-  ],
-  "LBP": [
-   "LBP",
-   "Sterlina libaneze"
-  ],
-  "LKR": [
-   "LKR",
-   "Rupia e Sri-Lankës"
-  ],
-  "LRD": [
-   "LRD",
-   "Dollari liberian"
-  ],
-  "LSL": [
-   "LSL",
-   "Lota lesotiane"
-  ],
-  "LTL": [
-   "LTL",
-   "Lita lituaneze"
-  ],
-  "LVL": [
-   "LVL",
-   "Lata letoneze"
-  ],
-  "LYD": [
-   "LYD",
-   "Dinari libian"
-  ],
-  "MAD": [
-   "MAD",
-   "Dirhami maroken"
-  ],
-  "MDL": [
-   "MDL",
-   "Leuja moldave"
-  ],
-  "MGA": [
-   "MGA",
-   "Arieri malagez"
-  ],
-  "MKD": [
-   "MKD",
-   "Denari maqedonas"
-  ],
-  "MMK": [
-   "MMK",
-   "Kiata e Mianmarit"
-  ],
-  "MNT": [
-   "MNT",
-   "Tugrika mongole"
-  ],
-  "MOP": [
-   "MOP",
-   "Pataka e Makaos"
-  ],
-  "MRO": [
-   "MRO",
-   "Ugija mauritane (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Ugija mauritane"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupia mauritiane"
-  ],
-  "MVR": [
-   "MVR",
-   "Rufiu i Maldivit"
-  ],
-  "MWK": [
-   "MWK",
-   "Kuaça malaviane"
-  ],
-  "MXN": [
-   "MX$",
-   "Pesoja meksikane"
-  ],
-  "MYR": [
-   "MYR",
-   "Ringiti malajzian"
-  ],
-  "MZN": [
-   "MZN",
-   "Metikali i Mozambikut"
-  ],
-  "NAD": [
-   "NAD",
-   "Dollari i Namibisë"
-  ],
-  "NGN": [
-   "NGN",
-   "Naira nigeriane"
-  ],
-  "NIO": [
-   "NIO",
-   "Kordoba nikaraguane"
-  ],
-  "NOK": [
-   "NOK",
-   "Korona norvegjeze"
-  ],
-  "NPR": [
-   "NPR",
-   "Rupia nepaleze"
-  ],
-  "NZD": [
-   "NZ$",
-   "Dollari i Zelandës së Re"
-  ],
-  "OMR": [
-   "OMR",
-   "Riali i Omanit"
-  ],
-  "PAB": [
-   "PAB",
-   "Balboa panameze"
-  ],
-  "PEN": [
-   "PEN",
-   "Sola peruane"
-  ],
-  "PGK": [
-   "PGK",
-   "Kina e Guinesë së Re-Papua"
-  ],
-  "PHP": [
-   "PHP",
-   "Pesoja filipinase"
-  ],
-  "PKR": [
-   "PKR",
-   "Rupia pakistaneze"
-  ],
-  "PLN": [
-   "PLN",
-   "Zllota polake"
-  ],
-  "PYG": [
-   "PYG",
-   "Guarani paraguaian"
-  ],
-  "QAR": [
-   "QAR",
-   "Riali i Katarit"
-  ],
-  "RON": [
-   "RON",
-   "Leuja rumune"
-  ],
-  "RSD": [
-   "RSD",
-   "Dinari serb"
-  ],
-  "RUB": [
-   "RUB",
-   "Rubla ruse"
-  ],
-  "RWF": [
-   "RWF",
-   "Franga ruandeze"
-  ],
-  "SAR": [
-   "SAR",
-   "Riali saudit"
-  ],
-  "SBD": [
-   "SBD",
-   "Dollari i Ishujve Solomonë"
-  ],
-  "SCR": [
-   "SCR",
-   "Rupia e Ishujve Sishelë"
-  ],
-  "SDG": [
-   "SDG",
-   "Sterlina sudaneze"
-  ],
-  "SEK": [
-   "SEK",
-   "Korona suedeze"
-  ],
-  "SGD": [
-   "SGD",
-   "Dollari i Singaporit"
-  ],
-  "SHP": [
-   "SHP",
-   "Sterlina e Ishullit të Shën-Helenës"
-  ],
-  "SLE": [
-   "SLE",
-   "Leoni i Siera-Leones"
-  ],
-  "SLL": [
-   "SLL",
-   "Leoni i Siera-Leones (1964–2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Shilinga somaleze"
-  ],
-  "SRD": [
-   "SRD",
-   "Dollari surinamez"
-  ],
-  "SSP": [
-   "SSP",
-   "Sterlina sudanezo-jugore"
-  ],
-  "STD": [
-   "STD",
-   "Dobra e Sao-Tomes dhe Prinsipes (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobra e Sao-Tomes dhe Prinsipes"
-  ],
-  "SYP": [
-   "SYP",
-   "Sterlina siriane"
-  ],
-  "SZL": [
-   "SZL",
-   "Lilangeni i Suazilandës"
-  ],
-  "THB": [
-   "฿",
-   "Bata tajlandeze"
-  ],
-  "TJS": [
-   "TJS",
-   "Somona taxhike"
-  ],
-  "TMT": [
-   "TMT",
-   "Manata turkmene"
-  ],
-  "TND": [
-   "TND",
-   "Dinari tunizian"
-  ],
-  "TOP": [
-   "TOP",
-   "Panga tongane"
-  ],
-  "TRY": [
-   "TRY",
-   "Lira turke"
-  ],
-  "TTD": [
-   "TTD",
-   "Dollari i Trinidadit dhe Tobagos"
-  ],
-  "TWD": [
-   "NT$",
-   "Dollari tajvanez"
-  ],
-  "TZS": [
-   "TZS",
-   "Shilinga e Tanzanisë"
-  ],
-  "UAH": [
-   "UAH",
-   "Rivnia ukrainase"
-  ],
-  "UGX": [
-   "UGX",
-   "Shilinga ugandeze"
-  ],
-  "USD": [
-   "US$",
-   "Dollari amerikan"
-  ],
-  "UYU": [
-   "UYU",
-   "Pesoja uruguaiane"
-  ],
-  "UZS": [
-   "UZS",
-   "Soma uzbeke"
-  ],
-  "VEF": [
-   "VEF",
-   "Bolivari venezuelian (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "Bolivari venezuelas"
-  ],
-  "VND": [
-   "₫",
-   "Donga vietnameze"
-  ],
-  "VUV": [
-   "VUV",
-   "Vatuja e Vanuatusë"
-  ],
-  "WST": [
-   "WST",
-   "Tala samoane"
-  ],
-  "XAF": [
-   "FCFA",
-   "Franga kamerunase"
-  ],
-  "XCD": [
-   "EC$",
-   "Dollari i Karaibeve Lindore"
-  ],
-  "XCG": [
-   "ANG",
-   "gilder karaibian"
-  ],
-  "XOF": [
-   "F CFA",
-   "Franga e Bregut të Fildishtë"
-  ],
-  "XPF": [
-   "CFPF",
-   "Franga franceze e Polinezisë"
-  ],
-  "YER": [
-   "YER",
-   "Riali i Jemenit"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Randi afrikano-jugor"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kuaça e Zambisë"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Ari i Zimbabves"
-  ]
+  "1": "Dirhami i Emirateve të Bashkuara Arabe",
+  "3": "Afgani afgan",
+  "5": "Leku shqiptar",
+  "6": "Dramia armene",
+  "7": "Gilderi antilian holandez",
+  "8": "Kuanza e Angolës",
+  "16": "Pesoja argjentinase",
+  "18": "Dollari australian",
+  "19": "Florini aruban",
+  "21": "Manata azerbajxhanase",
+  "23": "Marka e Bosnjë-Hercegovinës [e shkëmbyeshme]",
+  "25": "Dollari barbadian",
+  "26": "Taka e Bangladeshit",
+  "32": "Leva bullgare",
+  "34": "Dinari i Bahreinit",
+  "35": "Franga burundiane",
+  "36": "Dollari i Bermudeve",
+  "37": "Dollari i Bruneit",
+  "38": "Boliviani i Bolivisë",
+  "45": "Reali brazilian",
+  "49": "Dollari i Bahamasit",
+  "50": "Ngultrumi butanez",
+  "52": "Pula botsuane",
+  "54": "Rubla bjelloruse",
+  "55": "Rubla bjelloruse (2000–2016)",
+  "56": "Dollari i Ishujve Belize",
+  "57": "Dollari kanadez",
+  "58": "Franga kongole",
+  "60": "Franga zvicerane",
+  "64": "Pesoja kiliane",
+  "65": "Juani kinez (për treg të jashtëm)",
+  "66": "Juani kinez",
+  "67": "Pesoja kolumbiane",
+  "69": "Koloni kostarikan",
+  "72": "Pesoja kubaneze e shkëmbyeshme",
+  "73": "Pesoja kubaneze",
+  "74": "Eskudoja e Kepit të Gjelbër",
+  "76": "Koruna e Çekisë",
+  "79": "Franga xhibutiane",
+  "80": "Korona daneze",
+  "81": "Pesoja dominikane",
+  "82": "Dinari algjerian",
+  "86": "Sterlina egjiptiane",
+  "87": "Nakfa e Eritresë",
+  "91": "Bira etiopiane",
+  "92": "Euroja",
+  "94": "Dollari i Fixhit",
+  "95": "Stërlina e Ishujve Falkland",
+  "97": "Sterlina britanike",
+  "99": "Laria gjeorgjiane",
+  "101": "Sejda ganeze",
+  "102": "Sterlina e Gjibraltarit",
+  "103": "Dalasi gambian",
+  "104": "Franga guinease",
+  "108": "Kuecali i Guatemalës",
+  "111": "Dollari guajanez",
+  "112": "Dollari i Hong-Kongut",
+  "113": "Lempira hondurase",
+  "115": "Kuna kroate",
+  "116": "Gurdi haitian",
+  "117": "Forinta hungareze",
+  "118": "Rupia indoneziane",
+  "122": "Shekeli izrealit",
+  "123": "Rupia indiane",
+  "124": "Dinari irakian",
+  "125": "Riali iranian",
+  "127": "Korona islandeze",
+  "129": "Dollari xhamajkan",
+  "130": "Dinari jordanez",
+  "131": "Jeni japonez",
+  "132": "Shilinga keniane",
+  "133": "Soma kirgize",
+  "134": "Riali kamboxhian",
+  "135": "Franga komore",
+  "136": "Uoni koreano-verior",
+  "139": "Uoni koreano-jugor",
+  "140": "Dinari kuvajtian",
+  "141": "Dollari i Ishujve Kajman",
+  "142": "Tenga kazake",
+  "143": "Kipa e Laosit",
+  "144": "Sterlina libaneze",
+  "145": "Rupia e Sri-Lankës",
+  "146": "Dollari liberian",
+  "147": "Lota lesotiane",
+  "148": "Lita lituaneze",
+  "153": "Lata letoneze",
+  "155": "Dinari libian",
+  "156": "Dirhami maroken",
+  "160": "Leuja moldave",
+  "161": "Arieri malagez",
+  "163": "Denari maqedonas",
+  "166": "Kiata e Mianmarit",
+  "167": "Tugrika mongole",
+  "168": "Pataka e Makaos",
+  "169": "Ugija mauritane (1973–2017)",
+  "170": "Ugija mauritane",
+  "173": "Rupia mauritiane",
+  "175": "Rufiu i Maldivit",
+  "176": "Kuaça malaviane",
+  "177": "Pesoja meksikane",
+  "180": "Ringiti malajzian",
+  "183": "Metikali i Mozambikut",
+  "184": "Dollari i Namibisë",
+  "185": "Naira nigeriane",
+  "187": "Kordoba nikaraguane",
+  "189": "Korona norvegjeze",
+  "190": "Rupia nepaleze",
+  "191": "Dollari i Zelandës së Re",
+  "192": "Riali i Omanit",
+  "193": "Balboa panameze",
+  "195": "Sola peruane",
+  "197": "Kina e Guinesë së Re-Papua",
+  "198": "Pesoja filipinase",
+  "199": "Rupia pakistaneze",
+  "200": "Zllota polake",
+  "203": "Guarani paraguaian",
+  "204": "Riali i Katarit",
+  "207": "Leuja rumune",
+  "208": "Dinari serb",
+  "209": "Rubla ruse",
+  "211": "Franga ruandeze",
+  "212": "Riali saudit",
+  "213": "Dollari i Ishujve Solomonë",
+  "214": "Rupia e Ishujve Sishelë",
+  "216": "Sterlina sudaneze",
+  "218": "Korona suedeze",
+  "219": "Dollari i Singaporit",
+  "220": "Sterlina e Ishullit të Shën-Helenës",
+  "223": "Leoni i Siera-Leones",
+  "224": "Leoni i Siera-Leones (1964–2022)",
+  "225": "Shilinga somaleze",
+  "226": "Dollari surinamez",
+  "228": "Sterlina sudanezo-jugore",
+  "229": "Dobra e Sao-Tomes dhe Prinsipes (1977–2017)",
+  "230": "Dobra e Sao-Tomes dhe Prinsipes",
+  "233": "Sterlina siriane",
+  "234": "Lilangeni i Suazilandës",
+  "235": "Bata tajlandeze",
+  "237": "Somona taxhike",
+  "239": "Manata turkmene",
+  "240": "Dinari tunizian",
+  "241": "Panga tongane",
+  "244": "Lira turke",
+  "245": "Dollari i Trinidadit dhe Tobagos",
+  "246": "Dollari tajvanez",
+  "247": "Shilinga e Tanzanisë",
+  "248": "Rivnia ukrainase",
+  "251": "Shilinga ugandeze",
+  "252": "Dollari amerikan",
+  "257": "Pesoja uruguaiane",
+  "259": "Soma uzbeke",
+  "262": "Bolivari venezuelian (2008–2018)",
+  "263": "Bolivari venezuelas",
+  "264": "Donga vietnameze",
+  "266": "Vatuja e Vanuatusë",
+  "267": "Tala samoane",
+  "268": "Franga kamerunase",
+  "269": "Dollari i Karaibeve Lindore",
+  "270": "gilder karaibian",
+  "274": "Franga e Bregut të Fildishtë",
+  "275": "Franga franceze e Polinezisë",
+  "278": "Riali i Jemenit",
+  "284": "Randi afrikano-jugor",
+  "286": "Kuaça e Zambisë",
+  "290": "Ari i Zimbabves"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "Lekë",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "153": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US$",
+  "257": "",
+  "259": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "ANG",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "286": "",
+  "290": ""
  }
 }

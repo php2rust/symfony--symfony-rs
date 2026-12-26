@@ -1,8 +1,8 @@
 {
  "Names": {
-  "LRD": [
-   "$",
-   "Liberian Dollar"
-  ]
+  "146": "Liberian Dollar"
+ },
+ "Symbols": {
+  "146": "$"
  }
 }

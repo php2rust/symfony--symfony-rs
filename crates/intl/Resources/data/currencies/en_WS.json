@@ -1,8 +1,8 @@
 {
  "Names": {
-  "WST": [
-   "WS$",
-   "Samoan Tala"
-  ]
+  "267": "Samoan Tala"
+ },
+ "Symbols": {
+  "267": "WS$"
  }
 }

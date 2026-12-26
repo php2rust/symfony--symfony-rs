@@ -1,8 +1,8 @@
 {
  "Names": {
-  "BIF": [
-   "FBu",
-   "franc burundais"
-  ]
+  "35": "franc burundais"
+ },
+ "Symbols": {
+  "35": "FBu"
  }
 }

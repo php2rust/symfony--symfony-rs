@@ -1,17 +1,17 @@
 {
  "Names": {
-  "ace": "ačehgiella",
-  "be": "vilgesruoššagiella",
-  "bn": "bengalagiella",
-  "fj": "fižigiella",
-  "hy": "armenagiella",
-  "kk": "kazakhgiella",
-  "km": "kambožagiella",
-  "ne": "nepalagiella",
-  "pa": "panjabagiella",
-  "swb": "komoragiella",
-  "th": "thaigiella",
-  "vi": "vietnamagiella"
+  "2": "ačehgiella",
+  "53": "vilgesruoššagiella",
+  "73": "bengalagiella",
+  "172": "fižigiella",
+  "232": "armenagiella",
+  "284": "kazakhgiella",
+  "288": "kambožagiella",
+  "402": "nepalagiella",
+  "440": "panjabagiella",
+  "551": "komoragiella",
+  "565": "thaigiella",
+  "611": "vietnamagiella"
  },
  "LocalizedNames": {
   "ar_001": "standárda arábagiella",

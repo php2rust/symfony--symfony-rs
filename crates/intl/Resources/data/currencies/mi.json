@@ -1,640 +1,324 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Dirham UAE"
-  ],
-  "AFN": [
-   "AFN",
-   "Afghani Awhekenetāna"
-  ],
-  "ALL": [
-   "ALL",
-   "Lek Arapeinia"
-  ],
-  "AMD": [
-   "AMD",
-   "Dram Āmenia"
-  ],
-  "ANG": [
-   "ANG",
-   "Guilder Anatiri Hōrana"
-  ],
-  "AOA": [
-   "AOA",
-   "Kwanza Anakora"
-  ],
-  "ARS": [
-   "ARS",
-   "Peso Āketina"
-  ],
-  "AUD": [
-   "A$",
-   "Tāra Ahitereiria"
-  ],
-  "AWG": [
-   "AWG",
-   "Florin Arūpa"
-  ],
-  "AZN": [
-   "AZN",
-   "Manat Atepaihānia"
-  ],
-  "BAM": [
-   "BAM",
-   "Mark Pōngia-Herekōwini takahuri"
-  ],
-  "BBD": [
-   "BBD",
-   "Tāra Papatohe"
-  ],
-  "BDT": [
-   "BDT",
-   "Taka Pākaratēhi"
-  ],
-  "BGN": [
-   "BGN",
-   "Leva Purukāria"
-  ],
-  "BHD": [
-   "BHD",
-   "Dinar Pāreina"
-  ],
-  "BIF": [
-   "BIF",
-   "Franc Puruniti"
-  ],
-  "BMD": [
-   "BMD",
-   "Tāra Pāmura"
-  ],
-  "BND": [
-   "BND",
-   "Tāra Poronai"
-  ],
-  "BOB": [
-   "BOB",
-   "Boliviano Poriwia"
-  ],
-  "BRL": [
-   "R$",
-   "Real Parahi"
-  ],
-  "BSD": [
-   "BSD",
-   "Tāra Pahama"
-  ],
-  "BTN": [
-   "BTN",
-   "Ngultrum Pūtana"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula Poriwana"
-  ],
-  "BYN": [
-   "BYN",
-   "Ruble Pērara"
-  ],
-  "BZD": [
-   "BZD",
-   "Tāra Pērihi"
-  ],
-  "CAD": [
-   "CA$",
-   "Tāra Kānata"
-  ],
-  "CDF": [
-   "CDF",
-   "Franc Kōngo"
-  ],
-  "CHF": [
-   "CHF",
-   "Franc Huiterangi"
-  ],
-  "CLP": [
-   "CLP",
-   "Peso Hiri"
-  ],
-  "CNH": [
-   "CNH",
-   "Yuan Haina (ki waho)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yuan Haina"
-  ],
-  "COP": [
-   "COP",
-   "Peso Koromōpia"
-  ],
-  "CRC": [
-   "CRC",
-   "Colon Koto Rika"
-  ],
-  "CUC": [
-   "CUC",
-   "Peso Kiupa takahuri"
-  ],
-  "CUP": [
-   "CUP",
-   "Peso Kiupa"
-  ],
-  "CVE": [
-   "CVE",
-   "Escudo Kūrae Matomato"
-  ],
-  "CZK": [
-   "CZK",
-   "Koruna Tieke"
-  ],
-  "DJF": [
-   "DJF",
-   "Franc Tepūti"
-  ],
-  "DKK": [
-   "DKK",
-   "Kroner Tenemāka"
-  ],
-  "DOP": [
-   "DOP",
-   "Peso Tominika"
-  ],
-  "DZD": [
-   "DZD",
-   "Dinar Aratiria"
-  ],
-  "EGP": [
-   "EGP",
-   "Pāuna Īhipa"
-  ],
-  "ERN": [
-   "ERN",
-   "Nakfa Eriterea"
-  ],
-  "ETB": [
-   "ETB",
-   "birr Etiopia"
-  ],
-  "EUR": [
-   "€",
-   "Euro"
-  ],
-  "FJD": [
-   "FJD",
-   "Tāra Whītī"
-  ],
-  "FKP": [
-   "FKP",
-   "Pāuna Whākana"
-  ],
-  "GBP": [
-   "£",
-   "Pāuna Piritene"
-  ],
-  "GEL": [
-   "GEL",
-   "Lari Hōria"
-  ],
-  "GHS": [
-   "GHS",
-   "Cedi Kāna"
-  ],
-  "GIP": [
-   "GIP",
-   "Pāuna Kāmaka"
-  ],
-  "GMD": [
-   "GMD",
-   "Dalasi Kamopia"
-  ],
-  "GNF": [
-   "GNF",
-   "Franc Kini"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Quetzal Kuatamāra"
-  ],
-  "GYD": [
-   "GYD",
-   "Tāra Kaiana"
-  ],
-  "HKD": [
-   "HK$",
-   "Tāra Hongipua"
-  ],
-  "HNL": [
-   "HNL",
-   "Lempira Honotura"
-  ],
-  "HRK": [
-   "HRK",
-   "Kuna Koroātia"
-  ],
-  "HTG": [
-   "HTG",
-   "Gourde Haiti"
-  ],
-  "HUF": [
-   "HUF",
-   "Forint Hanekari"
-  ],
-  "IDR": [
-   "IDR",
-   "Rupiah Initonīhia"
-  ],
-  "ILS": [
-   "₪",
-   "Shekel Hou Iharaira"
-  ],
-  "INR": [
-   "₹",
-   "Rupī Iniana"
-  ],
-  "IQD": [
-   "IQD",
-   "Dinar Irāka"
-  ],
-  "IRR": [
-   "IRR",
-   "Rial Irāna"
-  ],
-  "ISK": [
-   "ISK",
-   "Kronur Tiorangi"
-  ],
-  "JMD": [
-   "JMD",
-   "Tāra Hemeika"
-  ],
-  "JOD": [
-   "JOD",
-   "Dinar Hōrano"
-  ],
-  "JPY": [
-   "¥",
-   "Yen Hapanihi"
-  ],
-  "KES": [
-   "KES",
-   "Hereni Kenia"
-  ],
-  "KGS": [
-   "KGS",
-   "Som Kikitānga"
-  ],
-  "KHR": [
-   "KHR",
-   "Riel Kamapōtia"
-  ],
-  "KMF": [
-   "KMF",
-   "Franc Komoro"
-  ],
-  "KPW": [
-   "KPW",
-   "Won Kōrea ki te Raki"
-  ],
-  "KRW": [
-   "₩",
-   "Won Kōrea ki te Tonga"
-  ],
-  "KWD": [
-   "KWD",
-   "Dinar Kūweiti"
-  ],
-  "KYD": [
-   "KYD",
-   "Tāra Kāmana"
-  ],
-  "KZT": [
-   "KZT",
-   "Tenge Katatānga"
-  ],
-  "LAK": [
-   "LAK",
-   "kip Rāoho"
-  ],
-  "LBP": [
-   "LBP",
-   "Pāuna Repanona"
-  ],
-  "LKR": [
-   "LKR",
-   "Rupee Hiri Ranaka"
-  ],
-  "LRD": [
-   "LRD",
-   "Tāra Raipiria"
-  ],
-  "LSL": [
-   "LSL",
-   "Loti Teroto"
-  ],
-  "LYD": [
-   "LYD",
-   "Dinar Ripia"
-  ],
-  "MAD": [
-   "MAD",
-   "Dirham Moroko"
-  ],
-  "MDL": [
-   "MDL",
-   "Leu Morotawa"
-  ],
-  "MGA": [
-   "MGA",
-   "Ariary Matakāhika"
-  ],
-  "MKD": [
-   "MKD",
-   "Denar Makerōnia"
-  ],
-  "MMK": [
-   "MMK",
-   "Kyat Pēma"
-  ],
-  "MNT": [
-   "MNT",
-   "tugrik Mongōria"
-  ],
-  "MOP": [
-   "MOP",
-   "Pataca Makau"
-  ],
-  "MRU": [
-   "MRU",
-   "Ouguiya Mauritania"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupee Marihi"
-  ],
-  "MVR": [
-   "MVR",
-   "Rufiyaa Māratiri"
-  ],
-  "MWK": [
-   "MWK",
-   "Kwacha Marāwi"
-  ],
-  "MXN": [
-   "MX$",
-   "Peso Mēhiko"
-  ],
-  "MYR": [
-   "MYR",
-   "Ringgit Mareia"
-  ],
-  "MZN": [
-   "MZN",
-   "Metical Mohapiki"
-  ],
-  "NAD": [
-   "NAD",
-   "Tāra Namipia"
-  ],
-  "NGN": [
-   "NGN",
-   "Naira Ngāitīria"
-  ],
-  "NIO": [
-   "NIO",
-   "Cordoba Nikarāhua"
-  ],
-  "NOK": [
-   "NOK",
-   "Kroner Nōwei"
-  ],
-  "NPR": [
-   "NPR",
-   "Rupee Nepōra"
-  ],
-  "NZD": [
-   "$",
-   "Tāra o Aotearoa"
-  ],
-  "OMR": [
-   "OMR",
-   "Rial Ōmana"
-  ],
-  "PAB": [
-   "PAB",
-   "Balboa Panama"
-  ],
-  "PEN": [
-   "PEN",
-   "Sole Peru"
-  ],
-  "PGK": [
-   "PGK",
-   "Kina Papua Nūkini"
-  ],
-  "PHP": [
-   "₱",
-   "Peso Piripīni"
-  ],
-  "PKR": [
-   "PKR",
-   "Rupee Pakitāne"
-  ],
-  "PLN": [
-   "PLN",
-   "Zloty Pōrana"
-  ],
-  "PYG": [
-   "PYG",
-   "Guarani Parakai"
-  ],
-  "QAR": [
-   "QAR",
-   "Riyal Katā"
-  ],
-  "RON": [
-   "RON",
-   "Leu Romeinia"
-  ],
-  "RSD": [
-   "RSD",
-   "Dinar Hirupia"
-  ],
-  "RUB": [
-   "RUB",
-   "Rūpera Ruhiana"
-  ],
-  "RWF": [
-   "RWF",
-   "Franc Rāwana"
-  ],
-  "SAR": [
-   "SAR",
-   "Riyal Hauri"
-  ],
-  "SBD": [
-   "SBD",
-   "Tāra Moutere Horomona"
-  ],
-  "SCR": [
-   "SCR",
-   "Rupee Heikere"
-  ],
-  "SDG": [
-   "SDG",
-   "Pāuna Hūtāne"
-  ],
-  "SEK": [
-   "SEK",
-   "Kronor Huitene"
-  ],
-  "SGD": [
-   "SGD",
-   "Tāra Hingapoa"
-  ],
-  "SHP": [
-   "SHP",
-   "Pāuna Hato Herena"
-  ],
-  "SLE": [
-   "SLE",
-   "Leone Araone"
-  ],
-  "SLL": [
-   "SLL",
-   "Leone Araon (1964—2022)e"
-  ],
-  "SOS": [
-   "SOS",
-   "Hereni Hūmārie"
-  ],
-  "SRD": [
-   "SRD",
-   "Tāra Huriname"
-  ],
-  "SSP": [
-   "SSP",
-   "Pāuna Hūtāne Tonga"
-  ],
-  "STN": [
-   "STN",
-   "Dobra Hao Tome me Pirinihipi"
-  ],
-  "SYP": [
-   "SYP",
-   "Pāuna Hiria"
-  ],
-  "SZL": [
-   "SZL",
-   "Lilangeni Warerangi"
-  ],
-  "THB": [
-   "THB",
-   "Baht Tairanga"
-  ],
-  "TJS": [
-   "TJS",
-   "Somoni Takiritānga"
-  ],
-  "TMT": [
-   "TMT",
-   "Manat Tukumanatānga"
-  ],
-  "TND": [
-   "TND",
-   "Dinar Tūnihia"
-  ],
-  "TOP": [
-   "TOP",
-   "Pa’anga Tonga"
-  ],
-  "TRY": [
-   "TRY",
-   "Lira Tākei"
-  ],
-  "TTD": [
-   "TTD",
-   "Tāra Tirinaki Tōpako"
-  ],
-  "TWD": [
-   "NT$",
-   "Tāra Taiwana Hou"
-  ],
-  "TZS": [
-   "TZS",
-   "Hereni Tānahia"
-  ],
-  "UAH": [
-   "UAH",
-   "Hryvnia Ukareinga"
-  ],
-  "UGX": [
-   "UGX",
-   "hereni Ukānga"
-  ],
-  "USD": [
-   "US$",
-   "Tāra US"
-  ],
-  "UYU": [
-   "UYU",
-   "Peso Urukoi"
-  ],
-  "UZS": [
-   "UZS",
-   "Som Uhipeketāne"
-  ],
-  "VES": [
-   "VES",
-   "Bolivar Penehūera"
-  ],
-  "VND": [
-   "₫",
-   "Dong Whitināmu"
-  ],
-  "VUV": [
-   "VUV",
-   "Vatu Whenuatū"
-  ],
-  "WST": [
-   "WST",
-   "Tala Hāmoa"
-  ],
-  "XAF": [
-   "FCFA",
-   "Franc CFA Āwherika Waenga"
-  ],
-  "XCD": [
-   "EC$",
-   "Tāra Karapīana Rāwhiti"
-  ],
-  "XCG": [
-   "Cg.",
-   "Guilder Karapīana"
-  ],
-  "XOF": [
-   "F CFA",
-   "Franc CFA Āwherika ki te Uru"
-  ],
-  "XPF": [
-   "CFPF",
-   "Franc CFP"
-  ],
-  "YER": [
-   "YER",
-   "Rial Īmene"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rand Āwherika ki te Tonga"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kwacha Tāmipia"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Kōura Timuwawe"
-  ]
+  "1": "Dirham UAE",
+  "3": "Afghani Awhekenetāna",
+  "5": "Lek Arapeinia",
+  "6": "Dram Āmenia",
+  "7": "Guilder Anatiri Hōrana",
+  "8": "Kwanza Anakora",
+  "16": "Peso Āketina",
+  "18": "Tāra Ahitereiria",
+  "19": "Florin Arūpa",
+  "21": "Manat Atepaihānia",
+  "23": "Mark Pōngia-Herekōwini takahuri",
+  "25": "Tāra Papatohe",
+  "26": "Taka Pākaratēhi",
+  "32": "Leva Purukāria",
+  "34": "Dinar Pāreina",
+  "35": "Franc Puruniti",
+  "36": "Tāra Pāmura",
+  "37": "Tāra Poronai",
+  "38": "Boliviano Poriwia",
+  "45": "Real Parahi",
+  "49": "Tāra Pahama",
+  "50": "Ngultrum Pūtana",
+  "52": "Pula Poriwana",
+  "54": "Ruble Pērara",
+  "56": "Tāra Pērihi",
+  "57": "Tāra Kānata",
+  "58": "Franc Kōngo",
+  "60": "Franc Huiterangi",
+  "64": "Peso Hiri",
+  "65": "Yuan Haina (ki waho)",
+  "66": "Yuan Haina",
+  "67": "Peso Koromōpia",
+  "69": "Colon Koto Rika",
+  "72": "Peso Kiupa takahuri",
+  "73": "Peso Kiupa",
+  "74": "Escudo Kūrae Matomato",
+  "76": "Koruna Tieke",
+  "79": "Franc Tepūti",
+  "80": "Kroner Tenemāka",
+  "81": "Peso Tominika",
+  "82": "Dinar Aratiria",
+  "86": "Pāuna Īhipa",
+  "87": "Nakfa Eriterea",
+  "91": "birr Etiopia",
+  "92": "Euro",
+  "94": "Tāra Whītī",
+  "95": "Pāuna Whākana",
+  "97": "Pāuna Piritene",
+  "99": "Lari Hōria",
+  "101": "Cedi Kāna",
+  "102": "Pāuna Kāmaka",
+  "103": "Dalasi Kamopia",
+  "104": "Franc Kini",
+  "108": "Quetzal Kuatamāra",
+  "111": "Tāra Kaiana",
+  "112": "Tāra Hongipua",
+  "113": "Lempira Honotura",
+  "115": "Kuna Koroātia",
+  "116": "Gourde Haiti",
+  "117": "Forint Hanekari",
+  "118": "Rupiah Initonīhia",
+  "122": "Shekel Hou Iharaira",
+  "123": "Rupī Iniana",
+  "124": "Dinar Irāka",
+  "125": "Rial Irāna",
+  "127": "Kronur Tiorangi",
+  "129": "Tāra Hemeika",
+  "130": "Dinar Hōrano",
+  "131": "Yen Hapanihi",
+  "132": "Hereni Kenia",
+  "133": "Som Kikitānga",
+  "134": "Riel Kamapōtia",
+  "135": "Franc Komoro",
+  "136": "Won Kōrea ki te Raki",
+  "139": "Won Kōrea ki te Tonga",
+  "140": "Dinar Kūweiti",
+  "141": "Tāra Kāmana",
+  "142": "Tenge Katatānga",
+  "143": "kip Rāoho",
+  "144": "Pāuna Repanona",
+  "145": "Rupee Hiri Ranaka",
+  "146": "Tāra Raipiria",
+  "147": "Loti Teroto",
+  "155": "Dinar Ripia",
+  "156": "Dirham Moroko",
+  "160": "Leu Morotawa",
+  "161": "Ariary Matakāhika",
+  "163": "Denar Makerōnia",
+  "166": "Kyat Pēma",
+  "167": "tugrik Mongōria",
+  "168": "Pataca Makau",
+  "170": "Ouguiya Mauritania",
+  "173": "Rupee Marihi",
+  "175": "Rufiyaa Māratiri",
+  "176": "Kwacha Marāwi",
+  "177": "Peso Mēhiko",
+  "180": "Ringgit Mareia",
+  "183": "Metical Mohapiki",
+  "184": "Tāra Namipia",
+  "185": "Naira Ngāitīria",
+  "187": "Cordoba Nikarāhua",
+  "189": "Kroner Nōwei",
+  "190": "Rupee Nepōra",
+  "191": "Tāra o Aotearoa",
+  "192": "Rial Ōmana",
+  "193": "Balboa Panama",
+  "195": "Sole Peru",
+  "197": "Kina Papua Nūkini",
+  "198": "Peso Piripīni",
+  "199": "Rupee Pakitāne",
+  "200": "Zloty Pōrana",
+  "203": "Guarani Parakai",
+  "204": "Riyal Katā",
+  "207": "Leu Romeinia",
+  "208": "Dinar Hirupia",
+  "209": "Rūpera Ruhiana",
+  "211": "Franc Rāwana",
+  "212": "Riyal Hauri",
+  "213": "Tāra Moutere Horomona",
+  "214": "Rupee Heikere",
+  "216": "Pāuna Hūtāne",
+  "218": "Kronor Huitene",
+  "219": "Tāra Hingapoa",
+  "220": "Pāuna Hato Herena",
+  "223": "Leone Araone",
+  "224": "Leone Araon (1964—2022)e",
+  "225": "Hereni Hūmārie",
+  "226": "Tāra Huriname",
+  "228": "Pāuna Hūtāne Tonga",
+  "230": "Dobra Hao Tome me Pirinihipi",
+  "233": "Pāuna Hiria",
+  "234": "Lilangeni Warerangi",
+  "235": "Baht Tairanga",
+  "237": "Somoni Takiritānga",
+  "239": "Manat Tukumanatānga",
+  "240": "Dinar Tūnihia",
+  "241": "Pa’anga Tonga",
+  "244": "Lira Tākei",
+  "245": "Tāra Tirinaki Tōpako",
+  "246": "Tāra Taiwana Hou",
+  "247": "Hereni Tānahia",
+  "248": "Hryvnia Ukareinga",
+  "251": "hereni Ukānga",
+  "252": "Tāra US",
+  "257": "Peso Urukoi",
+  "259": "Som Uhipeketāne",
+  "263": "Bolivar Penehūera",
+  "264": "Dong Whitināmu",
+  "266": "Vatu Whenuatū",
+  "267": "Tala Hāmoa",
+  "268": "Franc CFA Āwherika Waenga",
+  "269": "Tāra Karapīana Rāwhiti",
+  "270": "Guilder Karapīana",
+  "274": "Franc CFA Āwherika ki te Uru",
+  "275": "Franc CFP",
+  "278": "Rial Īmene",
+  "284": "Rand Āwherika ki te Tonga",
+  "286": "Kwacha Tāmipia",
+  "290": "Kōura Timuwawe"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "286": "",
+  "290": ""
  }
 }

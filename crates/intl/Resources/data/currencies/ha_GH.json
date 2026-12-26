@@ -1,8 +1,8 @@
 {
  "Names": {
-  "GHS": [
-   "GH₵",
-   "Sidi na Ghana"
-  ]
+  "101": "Sidi na Ghana"
+ },
+ "Symbols": {
+  "101": "GH₵"
  }
 }

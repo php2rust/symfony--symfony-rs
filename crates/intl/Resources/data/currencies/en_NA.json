@@ -1,8 +1,8 @@
 {
  "Names": {
-  "NAD": [
-   "$",
-   "Namibian Dollar"
-  ]
+  "184": "Namibian Dollar"
+ },
+ "Symbols": {
+  "184": "$"
  }
 }

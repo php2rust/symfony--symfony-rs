@@ -1,640 +1,324 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Yunaítẹ́d Áráb Ẹ́míréts Dírham"
-  ],
-  "AFN": [
-   "AFN",
-   "Afgán Afgáni"
-  ],
-  "ALL": [
-   "ALL",
-   "Albéniá Lẹk"
-  ],
-  "AMD": [
-   "AMD",
-   "Armẹ́niá Dram"
-  ],
-  "ANG": [
-   "ANG",
-   "Nẹ́dalánds Antílián Gílda"
-  ],
-  "AOA": [
-   "AOA",
-   "Angólá Kwánza"
-  ],
-  "ARS": [
-   "ARS",
-   "Ajẹntína Pẹ́so"
-  ],
-  "AUD": [
-   "A$",
-   "Ọstréliá Dọ́la"
-  ],
-  "AWG": [
-   "AWG",
-   "Arúba Flọ́rin"
-  ],
-  "AZN": [
-   "AZN",
-   "Azẹrbaiján Mánat"
-  ],
-  "BAM": [
-   "BAM",
-   "Bọ́sniá an Hẹzẹgovína Mak Wé Pẹ́sin Fít Chenj"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbédọs Dọ́la"
-  ],
-  "BDT": [
-   "BDT",
-   "Bangladẹ́sh Táka"
-  ],
-  "BGN": [
-   "BGN",
-   "Bọlgériá Lẹv"
-  ],
-  "BHD": [
-   "BHD",
-   "Baréin Dínar"
-  ],
-  "BIF": [
-   "BIF",
-   "Burúndí Frank"
-  ],
-  "BMD": [
-   "BMD",
-   "Bẹmiúda Dọ́la"
-  ],
-  "BND": [
-   "BND",
-   "Brunẹí Dọ́la"
-  ],
-  "BOB": [
-   "BOB",
-   "Bolíviá Boliviáno"
-  ],
-  "BRL": [
-   "R$",
-   "Brazíl Rẹal"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahámas Dọ́la"
-  ],
-  "BTN": [
-   "BTN",
-   "Bután Ngúltrum"
-  ],
-  "BWP": [
-   "BWP",
-   "Botswáná Púla"
-  ],
-  "BYN": [
-   "BYN",
-   "Bẹlarús Rúbul"
-  ],
-  "BZD": [
-   "BZD",
-   "Bẹliz Dọ́la"
-  ],
-  "CAD": [
-   "KA$",
-   "Kánádá Dọ́la"
-  ],
-  "CDF": [
-   "CDF",
-   "Kóngó Frank"
-  ],
-  "CHF": [
-   "CHF",
-   "Swís Frank"
-  ],
-  "CLP": [
-   "CLP",
-   "Chílí Pẹ́so"
-  ],
-  "CNH": [
-   "CNH",
-   "Chaíná Yuan (ples-dẹm aúsaíd chaína)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Chaíná Yuan"
-  ],
-  "COP": [
-   "COP",
-   "Kolómbiá Pẹ́so"
-  ],
-  "CRC": [
-   "CRC",
-   "Kósta Ríka Kólọn"
-  ],
-  "CUC": [
-   "CUC",
-   "Kiúbá Pẹ́so Wé Pẹ́sin Fít Chenj"
-  ],
-  "CUP": [
-   "CUP",
-   "Kiúbá Pẹ́so"
-  ],
-  "CVE": [
-   "CVE",
-   "Kép Vẹ́d Ẹskúdo"
-  ],
-  "CZK": [
-   "CZK",
-   "Chẹ́k Kórúna"
-  ],
-  "DJF": [
-   "DJF",
-   "Jibútí Frank"
-  ],
-  "DKK": [
-   "DKK",
-   "Dẹ́nmák Króna"
-  ],
-  "DOP": [
-   "DOP",
-   "Dọmíníkan Pẹ́so"
-  ],
-  "DZD": [
-   "DZD",
-   "Aljíria Dínar"
-  ],
-  "EGP": [
-   "EGP",
-   "Íjípt Paund"
-  ],
-  "ERN": [
-   "ERN",
-   "Ẹritrẹá Nákfa"
-  ],
-  "ETB": [
-   "ETB",
-   "Ẹtiópiá Berr"
-  ],
-  "EUR": [
-   "€",
-   "Yúro"
-  ],
-  "FJD": [
-   "FJD",
-   "Fíjí Dọ́la"
-  ],
-  "FKP": [
-   "FKP",
-   "Fọlkland Aílands Paund"
-  ],
-  "GBP": [
-   "£",
-   "Brítísh Páund"
-  ],
-  "GEL": [
-   "GEL",
-   "Jọ́jiá Lári"
-  ],
-  "GHS": [
-   "GHS",
-   "Ganá Sídi"
-  ],
-  "GIP": [
-   "GIP",
-   "Jibrọ́lta Páund"
-  ],
-  "GMD": [
-   "GMD",
-   "Gámbiá Dalási"
-  ],
-  "GNF": [
-   "GNF",
-   "Gíní Frank"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Guátẹmála Kwuẹ́tzal"
-  ],
-  "GYD": [
-   "GYD",
-   "Giyána Dọ́la"
-  ],
-  "HKD": [
-   "HK$",
-   "Họng Kọ́ng Dọ́la"
-  ],
-  "HNL": [
-   "HNL",
-   "Họndúrán Lẹmpíra"
-  ],
-  "HRK": [
-   "HRK",
-   "Kroéshia Kúna"
-  ],
-  "HTG": [
-   "HTG",
-   "Haíti Gourd"
-  ],
-  "HUF": [
-   "HUF",
-   "Họngériá Fọ́rint"
-  ],
-  "IDR": [
-   "IDR",
-   "Indoníshiá Rupia"
-  ],
-  "ILS": [
-   "₪",
-   "Ízrẹ́l Niú Shẹ́kẹl"
-  ],
-  "INR": [
-   "₹",
-   "Índiá Rúpi"
-  ],
-  "IQD": [
-   "IQD",
-   "Irák Dínar"
-  ],
-  "IRR": [
-   "IRR",
-   "Irán Rial"
-  ],
-  "ISK": [
-   "ISK",
-   "Aíslánd Króna"
-  ],
-  "JMD": [
-   "JMD",
-   "Jamaíka Dọla"
-  ],
-  "JOD": [
-   "JOD",
-   "Jọ́dán Dínar"
-  ],
-  "JPY": [
-   "JP¥",
-   "Japán Yẹn"
-  ],
-  "KES": [
-   "KES",
-   "Kẹ́nyá Shílin"
-  ],
-  "KGS": [
-   "KGS",
-   "Kẹjístan Som"
-  ],
-  "KHR": [
-   "KHR",
-   "Kambódiá Riẹl"
-  ],
-  "KMF": [
-   "KMF",
-   "Kọ́mọ́ros Frank"
-  ],
-  "KPW": [
-   "KPW",
-   "Nọ́t Koriá Wọn"
-  ],
-  "KRW": [
-   "₩",
-   "Saút Koriá Wọn"
-  ],
-  "KWD": [
-   "KWD",
-   "Kuwét Dínar"
-  ],
-  "KYD": [
-   "KYD",
-   "Kéman Aílands Dọla"
-  ],
-  "KZT": [
-   "KZT",
-   "Kazakstan Tẹ́nj"
-  ],
-  "LAK": [
-   "LAK",
-   "Laós Kip"
-  ],
-  "LBP": [
-   "LBP",
-   "Lẹ́bánọ́n Paund"
-  ],
-  "LKR": [
-   "LKR",
-   "Sri Lánká Rúpi"
-  ],
-  "LRD": [
-   "LRD",
-   "Laibẹ́riá Dọ́la"
-  ],
-  "LSL": [
-   "LSL",
-   "Lẹsóto Lọ́ti"
-  ],
-  "LYD": [
-   "LYD",
-   "Líbia Dínar"
-  ],
-  "MAD": [
-   "MAD",
-   "Morọko Dírham"
-  ],
-  "MDL": [
-   "MDL",
-   "Mọldóva Lu"
-  ],
-  "MGA": [
-   "MGA",
-   "Malagásí Ariári"
-  ],
-  "MKD": [
-   "MKD",
-   "Masẹdónia Dínar"
-  ],
-  "MMK": [
-   "MMK",
-   "Miánmá Kiat"
-  ],
-  "MNT": [
-   "MNT",
-   "Mọngóliá Túgrik"
-  ],
-  "MOP": [
-   "MOP",
-   "Makáo Pátáka"
-  ],
-  "MRU": [
-   "MRU",
-   "Mọriténiá Uguíya"
-  ],
-  "MUR": [
-   "MUR",
-   "Mọríshọ́s Rúpi"
-  ],
-  "MVR": [
-   "MVR",
-   "Mọ́ldívs Rúfíya"
-  ],
-  "MWK": [
-   "MWK",
-   "Maláwi ́Kwácha"
-  ],
-  "MXN": [
-   "MX$",
-   "Mẹ́ksíko Pẹ́so"
-  ],
-  "MYR": [
-   "MYR",
-   "Maléshiá Ríngit"
-  ],
-  "MZN": [
-   "MZN",
-   "Mozámbík Métíkal"
-  ],
-  "NAD": [
-   "NAD",
-   "Namíbiá Dọ́la"
-  ],
-  "NGN": [
-   "₦",
-   "Naijíriá Naíra"
-  ],
-  "NIO": [
-   "NIO",
-   "Nikarágwua Kordóba"
-  ],
-  "NOK": [
-   "NOK",
-   "Nọ́wé Króna"
-  ],
-  "NPR": [
-   "NPR",
-   "Nẹ́pál Rúpi"
-  ],
-  "NZD": [
-   "NZ$",
-   "Niú Zílánd Dọ́las"
-  ],
-  "OMR": [
-   "OMR",
-   "Omán Rial"
-  ],
-  "PAB": [
-   "PAB",
-   "Pánáma Balbóa"
-  ],
-  "PEN": [
-   "PEN",
-   "Pẹrúvián Sol"
-  ],
-  "PGK": [
-   "PGK",
-   "Pápuá Niú Gíni Kína"
-  ],
-  "PHP": [
-   "PHP",
-   "Fílípíns Píso"
-  ],
-  "PKR": [
-   "PKR",
-   "Pakístán Rúpi"
-  ],
-  "PLN": [
-   "PLN",
-   "Pólánd Zílọ́ti"
-  ],
-  "PYG": [
-   "PYG",
-   "Páragwuá Guaráni"
-  ],
-  "QAR": [
-   "QAR",
-   "Kata Ríal"
-  ],
-  "RON": [
-   "RON",
-   "Roméniá Lu"
-  ],
-  "RSD": [
-   "RSD",
-   "Sẹrbia Dínar"
-  ],
-  "RUB": [
-   "RUB",
-   "Rọ́shiá Rúbul"
-  ],
-  "RWF": [
-   "RWF",
-   "Ruwándá Frank"
-  ],
-  "SAR": [
-   "SAR",
-   "Saúdí Arébiá Riyal"
-  ],
-  "SBD": [
-   "SBD",
-   "Sólómọ́n Aílands Dọ́la"
-  ],
-  "SCR": [
-   "SCR",
-   "Sẹ́chẹ́ls Rúpi"
-  ],
-  "SDG": [
-   "SDG",
-   "Sudan Paund"
-  ],
-  "SEK": [
-   "SEK",
-   "Swídẹ́n Króna"
-  ],
-  "SGD": [
-   "SGD",
-   "Singapọ́ Dọ́la"
-  ],
-  "SHP": [
-   "SHP",
-   "Sent Hẹlẹ́ná Paund"
-  ],
-  "SLE": [
-   "SLE",
-   "Siẹ́ra Líoniá Liọn"
-  ],
-  "SLL": [
-   "SLL",
-   "Siẹ́ra Líoniá Liọn (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Sọmáliá Shílin"
-  ],
-  "SRD": [
-   "SRD",
-   "Súrínám Dọla"
-  ],
-  "SSP": [
-   "SSP",
-   "Saút Sudán Paund"
-  ],
-  "STN": [
-   "STN",
-   "Sao Tómẹ & Prínsípẹ Dóbra"
-  ],
-  "SYP": [
-   "SYP",
-   "Síriá Paund"
-  ],
-  "SZL": [
-   "SZL",
-   "Swází Lilánjẹ́ni"
-  ],
-  "THB": [
-   "THB",
-   "Taílánd Baht"
-  ],
-  "TJS": [
-   "TJS",
-   "Tajíkstan Sómóni"
-  ],
-  "TMT": [
-   "TMT",
-   "Tọkmẹ́nístán Mánat"
-  ],
-  "TND": [
-   "TND",
-   "Tuníshia Dínar"
-  ],
-  "TOP": [
-   "TOP",
-   "Tónga Pánga"
-  ],
-  "TRY": [
-   "TRY",
-   "Tọ́kí Líra"
-  ],
-  "TTD": [
-   "TTD",
-   "Trínídad & Tobágo Dọ́la"
-  ],
-  "TWD": [
-   "NT$",
-   "Niú Taiwán Dọ́la"
-  ],
-  "TZS": [
-   "TZS",
-   "Tanzániá Shílin"
-  ],
-  "UAH": [
-   "UAH",
-   "Yukrẹín Rívnia"
-  ],
-  "UGX": [
-   "UGX",
-   "Yugándá Shílin"
-  ],
-  "USD": [
-   "US$",
-   "US Dọ́la"
-  ],
-  "UYU": [
-   "UYU",
-   "Yurugwaí Pẹ́so"
-  ],
-  "UZS": [
-   "UZS",
-   "Uzbẹ́kistan Som"
-  ],
-  "VES": [
-   "VES",
-   "Vẹnẹzuẹlá Bolívar"
-  ],
-  "VND": [
-   "₫",
-   "Viẹ́tnám Dọng"
-  ],
-  "VUV": [
-   "VUV",
-   "Vanuátú Vátu"
-  ],
-  "WST": [
-   "WST",
-   "Samóa Tála"
-  ],
-  "XAF": [
-   "FCFA",
-   "Sẹ́ntrál Áfríká Frank"
-  ],
-  "XCD": [
-   "EC$",
-   "Íst Karíbián Dọla"
-  ],
-  "XCG": [
-   "Cg.",
-   "Karíbíen Gílda"
-  ],
-  "XOF": [
-   "F CFA",
-   "Wẹ́st Afríká Sẹ́fa Frank"
-  ],
-  "XPF": [
-   "CFPF",
-   "Frẹ́nch Poliníshiá Frank"
-  ],
-  "YER": [
-   "YER",
-   "Yẹ́mẹ́n Rial"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Saút Áfríká Rand"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Zámbiá Kwácha"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbábwẹn Gọ́ld"
-  ]
+  "1": "Yunaítẹ́d Áráb Ẹ́míréts Dírham",
+  "3": "Afgán Afgáni",
+  "5": "Albéniá Lẹk",
+  "6": "Armẹ́niá Dram",
+  "7": "Nẹ́dalánds Antílián Gílda",
+  "8": "Angólá Kwánza",
+  "16": "Ajẹntína Pẹ́so",
+  "18": "Ọstréliá Dọ́la",
+  "19": "Arúba Flọ́rin",
+  "21": "Azẹrbaiján Mánat",
+  "23": "Bọ́sniá an Hẹzẹgovína Mak Wé Pẹ́sin Fít Chenj",
+  "25": "Barbédọs Dọ́la",
+  "26": "Bangladẹ́sh Táka",
+  "32": "Bọlgériá Lẹv",
+  "34": "Baréin Dínar",
+  "35": "Burúndí Frank",
+  "36": "Bẹmiúda Dọ́la",
+  "37": "Brunẹí Dọ́la",
+  "38": "Bolíviá Boliviáno",
+  "45": "Brazíl Rẹal",
+  "49": "Bahámas Dọ́la",
+  "50": "Bután Ngúltrum",
+  "52": "Botswáná Púla",
+  "54": "Bẹlarús Rúbul",
+  "56": "Bẹliz Dọ́la",
+  "57": "Kánádá Dọ́la",
+  "58": "Kóngó Frank",
+  "60": "Swís Frank",
+  "64": "Chílí Pẹ́so",
+  "65": "Chaíná Yuan (ples-dẹm aúsaíd chaína)",
+  "66": "Chaíná Yuan",
+  "67": "Kolómbiá Pẹ́so",
+  "69": "Kósta Ríka Kólọn",
+  "72": "Kiúbá Pẹ́so Wé Pẹ́sin Fít Chenj",
+  "73": "Kiúbá Pẹ́so",
+  "74": "Kép Vẹ́d Ẹskúdo",
+  "76": "Chẹ́k Kórúna",
+  "79": "Jibútí Frank",
+  "80": "Dẹ́nmák Króna",
+  "81": "Dọmíníkan Pẹ́so",
+  "82": "Aljíria Dínar",
+  "86": "Íjípt Paund",
+  "87": "Ẹritrẹá Nákfa",
+  "91": "Ẹtiópiá Berr",
+  "92": "Yúro",
+  "94": "Fíjí Dọ́la",
+  "95": "Fọlkland Aílands Paund",
+  "97": "Brítísh Páund",
+  "99": "Jọ́jiá Lári",
+  "101": "Ganá Sídi",
+  "102": "Jibrọ́lta Páund",
+  "103": "Gámbiá Dalási",
+  "104": "Gíní Frank",
+  "108": "Guátẹmála Kwuẹ́tzal",
+  "111": "Giyána Dọ́la",
+  "112": "Họng Kọ́ng Dọ́la",
+  "113": "Họndúrán Lẹmpíra",
+  "115": "Kroéshia Kúna",
+  "116": "Haíti Gourd",
+  "117": "Họngériá Fọ́rint",
+  "118": "Indoníshiá Rupia",
+  "122": "Ízrẹ́l Niú Shẹ́kẹl",
+  "123": "Índiá Rúpi",
+  "124": "Irák Dínar",
+  "125": "Irán Rial",
+  "127": "Aíslánd Króna",
+  "129": "Jamaíka Dọla",
+  "130": "Jọ́dán Dínar",
+  "131": "Japán Yẹn",
+  "132": "Kẹ́nyá Shílin",
+  "133": "Kẹjístan Som",
+  "134": "Kambódiá Riẹl",
+  "135": "Kọ́mọ́ros Frank",
+  "136": "Nọ́t Koriá Wọn",
+  "139": "Saút Koriá Wọn",
+  "140": "Kuwét Dínar",
+  "141": "Kéman Aílands Dọla",
+  "142": "Kazakstan Tẹ́nj",
+  "143": "Laós Kip",
+  "144": "Lẹ́bánọ́n Paund",
+  "145": "Sri Lánká Rúpi",
+  "146": "Laibẹ́riá Dọ́la",
+  "147": "Lẹsóto Lọ́ti",
+  "155": "Líbia Dínar",
+  "156": "Morọko Dírham",
+  "160": "Mọldóva Lu",
+  "161": "Malagásí Ariári",
+  "163": "Masẹdónia Dínar",
+  "166": "Miánmá Kiat",
+  "167": "Mọngóliá Túgrik",
+  "168": "Makáo Pátáka",
+  "170": "Mọriténiá Uguíya",
+  "173": "Mọríshọ́s Rúpi",
+  "175": "Mọ́ldívs Rúfíya",
+  "176": "Maláwi ́Kwácha",
+  "177": "Mẹ́ksíko Pẹ́so",
+  "180": "Maléshiá Ríngit",
+  "183": "Mozámbík Métíkal",
+  "184": "Namíbiá Dọ́la",
+  "185": "Naijíriá Naíra",
+  "187": "Nikarágwua Kordóba",
+  "189": "Nọ́wé Króna",
+  "190": "Nẹ́pál Rúpi",
+  "191": "Niú Zílánd Dọ́las",
+  "192": "Omán Rial",
+  "193": "Pánáma Balbóa",
+  "195": "Pẹrúvián Sol",
+  "197": "Pápuá Niú Gíni Kína",
+  "198": "Fílípíns Píso",
+  "199": "Pakístán Rúpi",
+  "200": "Pólánd Zílọ́ti",
+  "203": "Páragwuá Guaráni",
+  "204": "Kata Ríal",
+  "207": "Roméniá Lu",
+  "208": "Sẹrbia Dínar",
+  "209": "Rọ́shiá Rúbul",
+  "211": "Ruwándá Frank",
+  "212": "Saúdí Arébiá Riyal",
+  "213": "Sólómọ́n Aílands Dọ́la",
+  "214": "Sẹ́chẹ́ls Rúpi",
+  "216": "Sudan Paund",
+  "218": "Swídẹ́n Króna",
+  "219": "Singapọ́ Dọ́la",
+  "220": "Sent Hẹlẹ́ná Paund",
+  "223": "Siẹ́ra Líoniá Liọn",
+  "224": "Siẹ́ra Líoniá Liọn (1964—2022)",
+  "225": "Sọmáliá Shílin",
+  "226": "Súrínám Dọla",
+  "228": "Saút Sudán Paund",
+  "230": "Sao Tómẹ & Prínsípẹ Dóbra",
+  "233": "Síriá Paund",
+  "234": "Swází Lilánjẹ́ni",
+  "235": "Taílánd Baht",
+  "237": "Tajíkstan Sómóni",
+  "239": "Tọkmẹ́nístán Mánat",
+  "240": "Tuníshia Dínar",
+  "241": "Tónga Pánga",
+  "244": "Tọ́kí Líra",
+  "245": "Trínídad & Tobágo Dọ́la",
+  "246": "Niú Taiwán Dọ́la",
+  "247": "Tanzániá Shílin",
+  "248": "Yukrẹín Rívnia",
+  "251": "Yugándá Shílin",
+  "252": "US Dọ́la",
+  "257": "Yurugwaí Pẹ́so",
+  "259": "Uzbẹ́kistan Som",
+  "263": "Vẹnẹzuẹlá Bolívar",
+  "264": "Viẹ́tnám Dọng",
+  "266": "Vanuátú Vátu",
+  "267": "Samóa Tála",
+  "268": "Sẹ́ntrál Áfríká Frank",
+  "269": "Íst Karíbián Dọla",
+  "270": "Karíbíen Gílda",
+  "274": "Wẹ́st Afríká Sẹ́fa Frank",
+  "275": "Frẹ́nch Poliníshiá Frank",
+  "278": "Yẹ́mẹ́n Rial",
+  "284": "Saút Áfríká Rand",
+  "286": "Zámbiá Kwácha",
+  "290": "Zimbábwẹn Gọ́ld"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "KA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "₦",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "286": "",
+  "290": ""
  }
 }

@@ -1,8 +1,8 @@
 {
  "Names": {
-  "NGN": [
-   "₦",
-   "Nigerian Naira"
-  ]
+  "185": "Nigerian Naira"
+ },
+ "Symbols": {
+  "185": "₦"
  }
 }

@@ -1,640 +1,324 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "United Arab Emirates Dirham"
-  ],
-  "AFN": [
-   "AFN",
-   "Afghan Afghani"
-  ],
-  "ALL": [
-   "ALL",
-   "Albanian Lek"
-  ],
-  "AMD": [
-   "AMD",
-   "Armenian Dram"
-  ],
-  "ANG": [
-   "ANG",
-   "Netherlands Antillean Guilder"
-  ],
-  "AOA": [
-   "AOA",
-   "Angolan Kwanza"
-  ],
-  "ARS": [
-   "ARS",
-   "Argentine Peso"
-  ],
-  "AUD": [
-   "A$",
-   "Australian Dollar"
-  ],
-  "AWG": [
-   "AWG",
-   "Aruban Florin"
-  ],
-  "AZN": [
-   "AZN",
-   "Azerbaijani Manat"
-  ],
-  "BAM": [
-   "BAM",
-   "Bosnia-Herzegovina Convertible Mark"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbadian Dollar"
-  ],
-  "BDT": [
-   "BDT",
-   "Bangladeshi Taka"
-  ],
-  "BGN": [
-   "BGN",
-   "Bulgarian Lev"
-  ],
-  "BHD": [
-   "BHD",
-   "Bahraini Dinar"
-  ],
-  "BIF": [
-   "BIF",
-   "Burundian Franc"
-  ],
-  "BMD": [
-   "BMD",
-   "Bermudan Dollar"
-  ],
-  "BND": [
-   "BND",
-   "Brunei Dollar"
-  ],
-  "BOB": [
-   "BOB",
-   "Bolivian Boliviano"
-  ],
-  "BRL": [
-   "R$",
-   "Brazilian Real"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahamian Dollar"
-  ],
-  "BTN": [
-   "BTN",
-   "Bhutanese Ngultrum"
-  ],
-  "BWP": [
-   "BWP",
-   "Botswanan Pula"
-  ],
-  "BYN": [
-   "BYN",
-   "Belarusian Ruble"
-  ],
-  "BZD": [
-   "BZD",
-   "Belize Dollar"
-  ],
-  "CAD": [
-   "CA$",
-   "Canadian Dollar"
-  ],
-  "CDF": [
-   "CDF",
-   "Congolese Franc"
-  ],
-  "CHF": [
-   "CHF",
-   "Swiss Franc"
-  ],
-  "CLP": [
-   "CLP",
-   "Chilean Peso"
-  ],
-  "CNH": [
-   "CNH",
-   "Chinese Yuan (offshore)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Chinese Yuan"
-  ],
-  "COP": [
-   "COP",
-   "Colombian Peso"
-  ],
-  "CRC": [
-   "CRC",
-   "Costa Rican Colon"
-  ],
-  "CUC": [
-   "CUC",
-   "Cuban Convertible Peso"
-  ],
-  "CUP": [
-   "CUP",
-   "Cuban Peso"
-  ],
-  "CVE": [
-   "CVE",
-   "Cape Verdean Escudo"
-  ],
-  "CZK": [
-   "CZK",
-   "Czech Koruna"
-  ],
-  "DJF": [
-   "DJF",
-   "Djiboutian Franc"
-  ],
-  "DKK": [
-   "DKK",
-   "Danish Krone"
-  ],
-  "DOP": [
-   "DOP",
-   "Dominican Peso"
-  ],
-  "DZD": [
-   "DZD",
-   "Algerian Dinar"
-  ],
-  "EGP": [
-   "EGP",
-   "Egyptian Pound"
-  ],
-  "ERN": [
-   "ERN",
-   "Eritrean Nakfa"
-  ],
-  "ETB": [
-   "ETB",
-   "Ethiopian Birr"
-  ],
-  "EUR": [
-   "€",
-   "Euro"
-  ],
-  "FJD": [
-   "FJD",
-   "Fijian Dollar"
-  ],
-  "FKP": [
-   "FKP",
-   "Falkland Islands Pound"
-  ],
-  "GBP": [
-   "£",
-   "British Pound"
-  ],
-  "GEL": [
-   "GEL",
-   "Georgian Lari"
-  ],
-  "GHS": [
-   "GHS",
-   "Ghanaian Cedi"
-  ],
-  "GIP": [
-   "GIP",
-   "Gibraltar Pound"
-  ],
-  "GMD": [
-   "GMD",
-   "Gambian Dalasi"
-  ],
-  "GNF": [
-   "GNF",
-   "Guinean Franc"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Guatemalan Quetzal"
-  ],
-  "GYD": [
-   "GYD",
-   "Guyanaese Dollar"
-  ],
-  "HKD": [
-   "HK$",
-   "Hong Kong Dollar"
-  ],
-  "HNL": [
-   "HNL",
-   "Honduran Lempira"
-  ],
-  "HRK": [
-   "HRK",
-   "Croatian Kuna"
-  ],
-  "HTG": [
-   "HTG",
-   "Haitian Gourde"
-  ],
-  "HUF": [
-   "HUF",
-   "Hungarian Forint"
-  ],
-  "IDR": [
-   "IDR",
-   "Indonesian Rupiah"
-  ],
-  "ILS": [
-   "₪",
-   "Israeli New Shekel"
-  ],
-  "INR": [
-   "₹",
-   "Indian Rupee"
-  ],
-  "IQD": [
-   "IQD",
-   "Iraqi Dinar"
-  ],
-  "IRR": [
-   "IRR",
-   "Iranian Rial"
-  ],
-  "ISK": [
-   "ISK",
-   "Icelandic Krona"
-  ],
-  "JMD": [
-   "JMD",
-   "Jamaican Dollar"
-  ],
-  "JOD": [
-   "JOD",
-   "Jordanian Dinar"
-  ],
-  "JPY": [
-   "JP¥",
-   "Japanese Yen"
-  ],
-  "KES": [
-   "KES",
-   "Kenyan Shilling"
-  ],
-  "KGS": [
-   "KGS",
-   "Kyrgystani Som"
-  ],
-  "KHR": [
-   "KHR",
-   "Cambodian Riel"
-  ],
-  "KMF": [
-   "KMF",
-   "Comorian Franc"
-  ],
-  "KPW": [
-   "KPW",
-   "North Korean Won"
-  ],
-  "KRW": [
-   "₩",
-   "South Korean Won"
-  ],
-  "KWD": [
-   "KWD",
-   "Kuwaiti Dinar"
-  ],
-  "KYD": [
-   "KYD",
-   "Cayman Islands Dollar"
-  ],
-  "KZT": [
-   "KZT",
-   "Kazakhstani Tenge"
-  ],
-  "LAK": [
-   "LAK",
-   "Laotian Kip"
-  ],
-  "LBP": [
-   "LBP",
-   "Lebanese Pound"
-  ],
-  "LKR": [
-   "LKR",
-   "Sri Lankan Rupee"
-  ],
-  "LRD": [
-   "LRD",
-   "Liberian Dollar"
-  ],
-  "LSL": [
-   "LSL",
-   "Lesotho Loti"
-  ],
-  "LYD": [
-   "LYD",
-   "Libyan Dinar"
-  ],
-  "MAD": [
-   "MAD",
-   "Moroccan Dirham"
-  ],
-  "MDL": [
-   "MDL",
-   "Moldovan Leu"
-  ],
-  "MGA": [
-   "MGA",
-   "Malagasy Ariary"
-  ],
-  "MKD": [
-   "MKD",
-   "Macedonian Denar"
-  ],
-  "MMK": [
-   "MMK",
-   "Myanmar Kyat"
-  ],
-  "MNT": [
-   "MNT",
-   "Mongolian Tugrik"
-  ],
-  "MOP": [
-   "MOP",
-   "Macanese Pataca"
-  ],
-  "MRU": [
-   "MRU",
-   "Mauritanian Ouguiya"
-  ],
-  "MUR": [
-   "MUR",
-   "Mauritian Rupee"
-  ],
-  "MVR": [
-   "MVR",
-   "Maldivian Rufiyaa"
-  ],
-  "MWK": [
-   "MWK",
-   "Malawian Kwacha"
-  ],
-  "MXN": [
-   "MX$",
-   "Mexican Peso"
-  ],
-  "MYR": [
-   "MYR",
-   "Malaysian Ringgit"
-  ],
-  "MZN": [
-   "MZN",
-   "Mozambican Metical"
-  ],
-  "NAD": [
-   "NAD",
-   "Namibian Dollar"
-  ],
-  "NGN": [
-   "NGN",
-   "Nigerian Naira"
-  ],
-  "NIO": [
-   "NIO",
-   "Nicaraguan Cordoba"
-  ],
-  "NOK": [
-   "NOK",
-   "Norwegian Krone"
-  ],
-  "NPR": [
-   "NPR",
-   "Nepalese Rupee"
-  ],
-  "NZD": [
-   "NZ$",
-   "New Zealand Dollar"
-  ],
-  "OMR": [
-   "OMR",
-   "Omani Rial"
-  ],
-  "PAB": [
-   "PAB",
-   "Panamanian Balboa"
-  ],
-  "PEN": [
-   "PEN",
-   "Peruvian Sol"
-  ],
-  "PGK": [
-   "PGK",
-   "Papua New Guinean Kina"
-  ],
-  "PHP": [
-   "₱",
-   "Philippine Peso"
-  ],
-  "PKR": [
-   "PKR",
-   "Pakistani Rupee"
-  ],
-  "PLN": [
-   "PLN",
-   "Polish Zloty"
-  ],
-  "PYG": [
-   "PYG",
-   "Paraguayan Guarani"
-  ],
-  "QAR": [
-   "QAR",
-   "Qatari Rial"
-  ],
-  "RON": [
-   "RON",
-   "Romanian Leu"
-  ],
-  "RSD": [
-   "RSD",
-   "Serbian Dinar"
-  ],
-  "RUB": [
-   "RUB",
-   "Russian Ruble"
-  ],
-  "RWF": [
-   "RWF",
-   "Rwandan Franc"
-  ],
-  "SAR": [
-   "SAR",
-   "Saudi Riyal"
-  ],
-  "SBD": [
-   "SBD",
-   "Solomon Islands Dollar"
-  ],
-  "SCR": [
-   "SCR",
-   "Seychellois Rupee"
-  ],
-  "SDG": [
-   "SDG",
-   "Sudanese Pound"
-  ],
-  "SEK": [
-   "SEK",
-   "Swedish Krona"
-  ],
-  "SGD": [
-   "SGD",
-   "Singapore Dollar"
-  ],
-  "SHP": [
-   "SHP",
-   "St. Helena Pound"
-  ],
-  "SLE": [
-   "SLE",
-   "Sierra Leonean Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "Sierra Leonean Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Somali Shilling"
-  ],
-  "SRD": [
-   "SRD",
-   "Surinamese Dollar"
-  ],
-  "SSP": [
-   "SSP",
-   "South Sudanese Pound"
-  ],
-  "STN": [
-   "STN",
-   "Sao Tome & Principe Dobra"
-  ],
-  "SYP": [
-   "SYP",
-   "Syrian Pound"
-  ],
-  "SZL": [
-   "SZL",
-   "Swazi Lilangeni"
-  ],
-  "THB": [
-   "THB",
-   "Thai Baht"
-  ],
-  "TJS": [
-   "TJS",
-   "Tajikistani Somoni"
-  ],
-  "TMT": [
-   "TMT",
-   "Turkmenistani Manat"
-  ],
-  "TND": [
-   "TND",
-   "Tunisian Dinar"
-  ],
-  "TOP": [
-   "TOP",
-   "Tongan Paʻanga"
-  ],
-  "TRY": [
-   "TRY",
-   "Turkish Lira"
-  ],
-  "TTD": [
-   "TTD",
-   "Trinidad & Tobago Dollar"
-  ],
-  "TWD": [
-   "NT$",
-   "New Taiwan Dollar"
-  ],
-  "TZS": [
-   "TZS",
-   "Tanzanian Shilling"
-  ],
-  "UAH": [
-   "UAH",
-   "Ukrainian Hryvnia"
-  ],
-  "UGX": [
-   "UGX",
-   "Ugandan Shilling"
-  ],
-  "USD": [
-   "US $",
-   "US Dollar"
-  ],
-  "UYU": [
-   "UYU",
-   "Uruguayan Peso"
-  ],
-  "UZS": [
-   "UZS",
-   "Uzbekistani Som"
-  ],
-  "VES": [
-   "VES",
-   "Venezuelan Bolivar"
-  ],
-  "VND": [
-   "₫",
-   "Vietnamese Dong"
-  ],
-  "VUV": [
-   "VUV",
-   "Vanuatu Vatu"
-  ],
-  "WST": [
-   "WST",
-   "Samoan Tala"
-  ],
-  "XAF": [
-   "FCFA",
-   "Central African CFA Franc"
-  ],
-  "XCD": [
-   "EC$",
-   "East Caribbean Dollar"
-  ],
-  "XCG": [
-   "Cg.",
-   "Carribean guilder"
-  ],
-  "XOF": [
-   "F CFA",
-   "West African CFA Franc"
-  ],
-  "XPF": [
-   "CFPF",
-   "CFP Franc"
-  ],
-  "YER": [
-   "YER",
-   "Yemeni Rial"
-  ],
-  "ZAR": [
-   "ZAR",
-   "South African Rand"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Zambian Kwacha"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbabwean Gold"
-  ]
+  "1": "United Arab Emirates Dirham",
+  "3": "Afghan Afghani",
+  "5": "Albanian Lek",
+  "6": "Armenian Dram",
+  "7": "Netherlands Antillean Guilder",
+  "8": "Angolan Kwanza",
+  "16": "Argentine Peso",
+  "18": "Australian Dollar",
+  "19": "Aruban Florin",
+  "21": "Azerbaijani Manat",
+  "23": "Bosnia-Herzegovina Convertible Mark",
+  "25": "Barbadian Dollar",
+  "26": "Bangladeshi Taka",
+  "32": "Bulgarian Lev",
+  "34": "Bahraini Dinar",
+  "35": "Burundian Franc",
+  "36": "Bermudan Dollar",
+  "37": "Brunei Dollar",
+  "38": "Bolivian Boliviano",
+  "45": "Brazilian Real",
+  "49": "Bahamian Dollar",
+  "50": "Bhutanese Ngultrum",
+  "52": "Botswanan Pula",
+  "54": "Belarusian Ruble",
+  "56": "Belize Dollar",
+  "57": "Canadian Dollar",
+  "58": "Congolese Franc",
+  "60": "Swiss Franc",
+  "64": "Chilean Peso",
+  "65": "Chinese Yuan (offshore)",
+  "66": "Chinese Yuan",
+  "67": "Colombian Peso",
+  "69": "Costa Rican Colon",
+  "72": "Cuban Convertible Peso",
+  "73": "Cuban Peso",
+  "74": "Cape Verdean Escudo",
+  "76": "Czech Koruna",
+  "79": "Djiboutian Franc",
+  "80": "Danish Krone",
+  "81": "Dominican Peso",
+  "82": "Algerian Dinar",
+  "86": "Egyptian Pound",
+  "87": "Eritrean Nakfa",
+  "91": "Ethiopian Birr",
+  "92": "Euro",
+  "94": "Fijian Dollar",
+  "95": "Falkland Islands Pound",
+  "97": "British Pound",
+  "99": "Georgian Lari",
+  "101": "Ghanaian Cedi",
+  "102": "Gibraltar Pound",
+  "103": "Gambian Dalasi",
+  "104": "Guinean Franc",
+  "108": "Guatemalan Quetzal",
+  "111": "Guyanaese Dollar",
+  "112": "Hong Kong Dollar",
+  "113": "Honduran Lempira",
+  "115": "Croatian Kuna",
+  "116": "Haitian Gourde",
+  "117": "Hungarian Forint",
+  "118": "Indonesian Rupiah",
+  "122": "Israeli New Shekel",
+  "123": "Indian Rupee",
+  "124": "Iraqi Dinar",
+  "125": "Iranian Rial",
+  "127": "Icelandic Krona",
+  "129": "Jamaican Dollar",
+  "130": "Jordanian Dinar",
+  "131": "Japanese Yen",
+  "132": "Kenyan Shilling",
+  "133": "Kyrgystani Som",
+  "134": "Cambodian Riel",
+  "135": "Comorian Franc",
+  "136": "North Korean Won",
+  "139": "South Korean Won",
+  "140": "Kuwaiti Dinar",
+  "141": "Cayman Islands Dollar",
+  "142": "Kazakhstani Tenge",
+  "143": "Laotian Kip",
+  "144": "Lebanese Pound",
+  "145": "Sri Lankan Rupee",
+  "146": "Liberian Dollar",
+  "147": "Lesotho Loti",
+  "155": "Libyan Dinar",
+  "156": "Moroccan Dirham",
+  "160": "Moldovan Leu",
+  "161": "Malagasy Ariary",
+  "163": "Macedonian Denar",
+  "166": "Myanmar Kyat",
+  "167": "Mongolian Tugrik",
+  "168": "Macanese Pataca",
+  "170": "Mauritanian Ouguiya",
+  "173": "Mauritian Rupee",
+  "175": "Maldivian Rufiyaa",
+  "176": "Malawian Kwacha",
+  "177": "Mexican Peso",
+  "180": "Malaysian Ringgit",
+  "183": "Mozambican Metical",
+  "184": "Namibian Dollar",
+  "185": "Nigerian Naira",
+  "187": "Nicaraguan Cordoba",
+  "189": "Norwegian Krone",
+  "190": "Nepalese Rupee",
+  "191": "New Zealand Dollar",
+  "192": "Omani Rial",
+  "193": "Panamanian Balboa",
+  "195": "Peruvian Sol",
+  "197": "Papua New Guinean Kina",
+  "198": "Philippine Peso",
+  "199": "Pakistani Rupee",
+  "200": "Polish Zloty",
+  "203": "Paraguayan Guarani",
+  "204": "Qatari Rial",
+  "207": "Romanian Leu",
+  "208": "Serbian Dinar",
+  "209": "Russian Ruble",
+  "211": "Rwandan Franc",
+  "212": "Saudi Riyal",
+  "213": "Solomon Islands Dollar",
+  "214": "Seychellois Rupee",
+  "216": "Sudanese Pound",
+  "218": "Swedish Krona",
+  "219": "Singapore Dollar",
+  "220": "St. Helena Pound",
+  "223": "Sierra Leonean Leone",
+  "224": "Sierra Leonean Leone (1964—2022)",
+  "225": "Somali Shilling",
+  "226": "Surinamese Dollar",
+  "228": "South Sudanese Pound",
+  "230": "Sao Tome & Principe Dobra",
+  "233": "Syrian Pound",
+  "234": "Swazi Lilangeni",
+  "235": "Thai Baht",
+  "237": "Tajikistani Somoni",
+  "239": "Turkmenistani Manat",
+  "240": "Tunisian Dinar",
+  "241": "Tongan Paʻanga",
+  "244": "Turkish Lira",
+  "245": "Trinidad & Tobago Dollar",
+  "246": "New Taiwan Dollar",
+  "247": "Tanzanian Shilling",
+  "248": "Ukrainian Hryvnia",
+  "251": "Ugandan Shilling",
+  "252": "US Dollar",
+  "257": "Uruguayan Peso",
+  "259": "Uzbekistani Som",
+  "263": "Venezuelan Bolivar",
+  "264": "Vietnamese Dong",
+  "266": "Vanuatu Vatu",
+  "267": "Samoan Tala",
+  "268": "Central African CFA Franc",
+  "269": "East Caribbean Dollar",
+  "270": "Carribean guilder",
+  "274": "West African CFA Franc",
+  "275": "CFP Franc",
+  "278": "Yemeni Rial",
+  "284": "South African Rand",
+  "286": "Zambian Kwacha",
+  "290": "Zimbabwean Gold"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US $",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "286": "",
+  "290": ""
  }
 }

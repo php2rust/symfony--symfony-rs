@@ -1,240 +1,124 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Ndiriha wa Lemila alabu"
-  ],
-  "AOA": [
-   "AOA",
-   "Kwanza wa Angola"
-  ],
-  "AUD": [
-   "A$",
-   "Ndola wa Ositali"
-  ],
-  "BHD": [
-   "BHD",
-   "Ndina wa Bahrene"
-  ],
-  "BIF": [
-   "BIF",
-   "Nfalanga wa Bulundi"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula wa Botswana"
-  ],
-  "CAD": [
-   "CA$",
-   "Ndola wa Kanada"
-  ],
-  "CDF": [
-   "FC",
-   "Nfalanga wa Kongu"
-  ],
-  "CHF": [
-   "CHF",
-   "Nfalanga wa Swise"
-  ],
-  "CNY": [
-   "CN¥",
-   "Yuani Renminbi wa Shine"
-  ],
-  "CVE": [
-   "CVE",
-   "Esikuludo wa Kapevere"
-  ],
-  "DJF": [
-   "DJF",
-   "Nfalanga wa Dzibuti"
-  ],
-  "DZD": [
-   "DZD",
-   "Ndina wa Alijeri"
-  ],
-  "EGP": [
-   "EGP",
-   "Pauni wa Mushidi"
-  ],
-  "ERN": [
-   "ERN",
-   "Nakfa wa Elitle"
-  ],
-  "ETB": [
-   "ETB",
-   "Bira wa Etshiopi"
-  ],
-  "EUR": [
-   "€",
-   "Iro"
-  ],
-  "GBP": [
-   "£",
-   "Pauni wa Angeletele"
-  ],
-  "GHC": [
-   "GHC",
-   "Sedi wa Ngana"
-  ],
-  "GMD": [
-   "GMD",
-   "Ndalasi wa Ngambi"
-  ],
-  "GNS": [
-   "GNS",
-   "Nfalanga wa Ngina"
-  ],
-  "INR": [
-   "₹",
-   "Rupi wa Inde"
-  ],
-  "JPY": [
-   "JP¥",
-   "Yeni wa Zapɔ"
-  ],
-  "KES": [
-   "KES",
-   "Nshili wa Kenya"
-  ],
-  "KMF": [
-   "KMF",
-   "Nfalanga wa Komoru"
-  ],
-  "LRD": [
-   "LRD",
-   "Ndola wa Liberya"
-  ],
-  "LSL": [
-   "LSL",
-   "Loti wa Lesoto"
-  ],
-  "LYD": [
-   "LYD",
-   "Ndina wa Libi"
-  ],
-  "MAD": [
-   "MAD",
-   "Ndiriha wa Maroke"
-  ],
-  "MGA": [
-   "MGA",
-   "Nfalanga wa Madagasikare"
-  ],
-  "MRO": [
-   "MRO",
-   "Ugwiya wa Moritani (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Ugwiya wa Moritani"
-  ],
-  "MUR": [
-   "MUR",
-   "Rupia wa Morisi"
-  ],
-  "MWK": [
-   "MWK",
-   "Kwasha wa Malawi"
-  ],
-  "MZM": [
-   "MZM",
-   "Metikali wa Mozambiki"
-  ],
-  "NAD": [
-   "NAD",
-   "Ndola wa Namibi"
-  ],
-  "NGN": [
-   "NGN",
-   "Naira wa Nizerya"
-  ],
-  "RWF": [
-   "RWF",
-   "Nfalanga wa Rwanda"
-  ],
-  "SAR": [
-   "SAR",
-   "Riyale wa Alabu Nsawu"
-  ],
-  "SCR": [
-   "SCR",
-   "Rupya wa Seshele"
-  ],
-  "SDG": [
-   "SDG",
-   "Ndina wa Suda"
-  ],
-  "SDP": [
-   "SDP",
-   "Pauni wa Suda"
-  ],
-  "SHP": [
-   "SHP",
-   "Pauni wa Santu Elena"
-  ],
-  "SLE": [
-   "SLE",
-   "Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Nshili wa Somali"
-  ],
-  "STD": [
-   "STD",
-   "Dobra wa Sao Tome ne Presipe (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobra wa Sao Tome ne Presipe"
-  ],
-  "SZL": [
-   "SZL",
-   "Lilangeni"
-  ],
-  "TND": [
-   "TND",
-   "Ndina wa Tinizi"
-  ],
-  "TZS": [
-   "TZS",
-   "Nshili wa Tanzani"
-  ],
-  "UGX": [
-   "UGX",
-   "Nshili wa Uganda"
-  ],
-  "USD": [
-   "US$",
-   "Ndola wa Ameriki"
-  ],
-  "XAF": [
-   "FCFA",
-   "Nfalanga CFA BEAC"
-  ],
-  "XOF": [
-   "F CFA",
-   "Nfalanga CFA BCEAO"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Rande wa Afrika wa Mwinshi"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Kwasha wa Zambi (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Kwasha wa Zambi"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Ndola wa Zimbabwe"
-  ]
+  "1": "Ndiriha wa Lemila alabu",
+  "8": "Kwanza wa Angola",
+  "18": "Ndola wa Ositali",
+  "34": "Ndina wa Bahrene",
+  "35": "Nfalanga wa Bulundi",
+  "52": "Pula wa Botswana",
+  "57": "Ndola wa Kanada",
+  "58": "Nfalanga wa Kongu",
+  "60": "Nfalanga wa Swise",
+  "66": "Yuani Renminbi wa Shine",
+  "74": "Esikuludo wa Kapevere",
+  "79": "Nfalanga wa Dzibuti",
+  "82": "Ndina wa Alijeri",
+  "86": "Pauni wa Mushidi",
+  "87": "Nakfa wa Elitle",
+  "91": "Bira wa Etshiopi",
+  "92": "Iro",
+  "97": "Pauni wa Angeletele",
+  "100": "Sedi wa Ngana",
+  "103": "Ndalasi wa Ngambi",
+  "105": "Nfalanga wa Ngina",
+  "123": "Rupi wa Inde",
+  "131": "Yeni wa Zapɔ",
+  "132": "Nshili wa Kenya",
+  "135": "Nfalanga wa Komoru",
+  "146": "Ndola wa Liberya",
+  "147": "Loti wa Lesoto",
+  "155": "Ndina wa Libi",
+  "156": "Ndiriha wa Maroke",
+  "161": "Nfalanga wa Madagasikare",
+  "169": "Ugwiya wa Moritani (1973–2017)",
+  "170": "Ugwiya wa Moritani",
+  "173": "Rupia wa Morisi",
+  "176": "Kwasha wa Malawi",
+  "182": "Metikali wa Mozambiki",
+  "184": "Ndola wa Namibi",
+  "185": "Naira wa Nizerya",
+  "211": "Nfalanga wa Rwanda",
+  "212": "Riyale wa Alabu Nsawu",
+  "214": "Rupya wa Seshele",
+  "216": "Ndina wa Suda",
+  "217": "Pauni wa Suda",
+  "220": "Pauni wa Santu Elena",
+  "223": "Leone",
+  "224": "Leone (1964—2022)",
+  "225": "Nshili wa Somali",
+  "229": "Dobra wa Sao Tome ne Presipe (1977–2017)",
+  "230": "Dobra wa Sao Tome ne Presipe",
+  "234": "Lilangeni",
+  "240": "Ndina wa Tinizi",
+  "247": "Nshili wa Tanzani",
+  "251": "Nshili wa Uganda",
+  "252": "Ndola wa Ameriki",
+  "268": "Nfalanga CFA BEAC",
+  "274": "Nfalanga CFA BCEAO",
+  "284": "Rande wa Afrika wa Mwinshi",
+  "285": "Kwasha wa Zambi (1968–2012)",
+  "286": "Kwasha wa Zambi",
+  "289": "Ndola wa Zimbabwe"
+ },
+ "Symbols": {
+  "1": "",
+  "8": "",
+  "18": "A$",
+  "34": "",
+  "35": "",
+  "52": "",
+  "57": "CA$",
+  "58": "FC",
+  "60": "",
+  "66": "CN¥",
+  "74": "",
+  "79": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "97": "£",
+  "100": "",
+  "103": "",
+  "105": "",
+  "123": "₹",
+  "131": "JP¥",
+  "132": "",
+  "135": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "161": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "176": "",
+  "182": "",
+  "184": "",
+  "185": "",
+  "211": "",
+  "212": "",
+  "214": "",
+  "216": "",
+  "217": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "229": "",
+  "230": "",
+  "234": "",
+  "240": "",
+  "247": "",
+  "251": "",
+  "252": "US$",
+  "268": "FCFA",
+  "274": "F CFA",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": ""
  }
 }

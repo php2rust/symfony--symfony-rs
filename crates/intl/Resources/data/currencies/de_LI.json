@@ -1,8 +1,8 @@
 {
  "Names": {
-  "EUR": [
-   "EUR",
-   "Euro"
-  ]
+  "92": "Euro"
+ },
+ "Symbols": {
+  "92": ""
  }
 }

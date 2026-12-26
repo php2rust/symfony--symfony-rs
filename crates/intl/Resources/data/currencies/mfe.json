@@ -1,240 +1,124 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "dirham Emira arab ini"
-  ],
-  "AOA": [
-   "AOA",
-   "kwanza angole"
-  ],
-  "AUD": [
-   "A$",
-   "dolar ostralien"
-  ],
-  "BHD": [
-   "BHD",
-   "dinar bahreïn"
-  ],
-  "BIF": [
-   "BIF",
-   "fran burunde"
-  ],
-  "BWP": [
-   "BWP",
-   "pula ya botswane"
-  ],
-  "CAD": [
-   "CA$",
-   "dolar kanadien"
-  ],
-  "CDF": [
-   "CDF",
-   "fran kongole"
-  ],
-  "CHF": [
-   "CHF",
-   "fran swis"
-  ],
-  "CNY": [
-   "CN¥",
-   "yuan renminbi sinwa"
-  ],
-  "CVE": [
-   "CVE",
-   "eskudo kapverdien"
-  ],
-  "DJF": [
-   "DJF",
-   "fran djiboutien"
-  ],
-  "DZD": [
-   "DZD",
-   "dinar alzerien"
-  ],
-  "EGP": [
-   "EGP",
-   "liv ezipsien"
-  ],
-  "ERN": [
-   "ERN",
-   "nafka erythreen"
-  ],
-  "ETB": [
-   "ETB",
-   "birr etiopien"
-  ],
-  "EUR": [
-   "€",
-   "euro"
-  ],
-  "GBP": [
-   "£",
-   "liv sterlin"
-  ],
-  "GHC": [
-   "GHC",
-   "sedi ganeen"
-  ],
-  "GMD": [
-   "GMD",
-   "dalasi gambien"
-  ],
-  "GNS": [
-   "GNS",
-   "fran gineen"
-  ],
-  "INR": [
-   "₹",
-   "roupi"
-  ],
-  "JPY": [
-   "JP¥",
-   "yen zapone"
-  ],
-  "KES": [
-   "KES",
-   "shiling kenyan"
-  ],
-  "KMF": [
-   "KMF",
-   "fran komorien"
-  ],
-  "LRD": [
-   "LRD",
-   "dolar liberien"
-  ],
-  "LSL": [
-   "LSL",
-   "loti lezoto"
-  ],
-  "LYD": [
-   "LYD",
-   "dinar libien"
-  ],
-  "MAD": [
-   "MAD",
-   "dirham marokin"
-  ],
-  "MGA": [
-   "MGA",
-   "fran malgas"
-  ],
-  "MRO": [
-   "MRO",
-   "ouguiya moritanien (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "ouguiya moritanien"
-  ],
-  "MUR": [
-   "Rs",
-   "roupi morisien"
-  ],
-  "MWK": [
-   "MWK",
-   "kwacha malawit"
-  ],
-  "MZM": [
-   "MZM",
-   "metikal mozanbikin"
-  ],
-  "NAD": [
-   "NAD",
-   "dolar namibien"
-  ],
-  "NGN": [
-   "NGN",
-   "naira nizerian"
-  ],
-  "RWF": [
-   "RWF",
-   "fran rwande"
-  ],
-  "SAR": [
-   "SAR",
-   "rial saoudien"
-  ],
-  "SCR": [
-   "SCR",
-   "roupi seselwa"
-  ],
-  "SDG": [
-   "SDG",
-   "dinar soudane"
-  ],
-  "SDP": [
-   "SDP",
-   "liv soudane"
-  ],
-  "SHP": [
-   "SHP",
-   "liv Sainte-Hélène"
-  ],
-  "SLE": [
-   "SLE",
-   "leonn Sierra-Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "leonn Sierra-Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "shilingi somalien"
-  ],
-  "STD": [
-   "STD",
-   "dobra santomeen (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "dobra santomeen"
-  ],
-  "SZL": [
-   "SZL",
-   "lilangeni swazi"
-  ],
-  "TND": [
-   "TND",
-   "dinar tinizien"
-  ],
-  "TZS": [
-   "TZS",
-   "shiling tanzanien"
-  ],
-  "UGX": [
-   "UGX",
-   "shiling ougande"
-  ],
-  "USD": [
-   "US$",
-   "dolar amerikin"
-  ],
-  "XAF": [
-   "FCFA",
-   "fran CFA (BEAC)"
-  ],
-  "XOF": [
-   "F CFA",
-   "fran CFA (BCEAO)"
-  ],
-  "ZAR": [
-   "ZAR",
-   "rand sid-afrikin"
-  ],
-  "ZMK": [
-   "ZMK",
-   "kwacha zanbien (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "kwacha zanbien"
-  ],
-  "ZWD": [
-   "ZWD",
-   "dolar zimbawe"
-  ]
+  "1": "dirham Emira arab ini",
+  "8": "kwanza angole",
+  "18": "dolar ostralien",
+  "34": "dinar bahreïn",
+  "35": "fran burunde",
+  "52": "pula ya botswane",
+  "57": "dolar kanadien",
+  "58": "fran kongole",
+  "60": "fran swis",
+  "66": "yuan renminbi sinwa",
+  "74": "eskudo kapverdien",
+  "79": "fran djiboutien",
+  "82": "dinar alzerien",
+  "86": "liv ezipsien",
+  "87": "nafka erythreen",
+  "91": "birr etiopien",
+  "92": "euro",
+  "97": "liv sterlin",
+  "100": "sedi ganeen",
+  "103": "dalasi gambien",
+  "105": "fran gineen",
+  "123": "roupi",
+  "131": "yen zapone",
+  "132": "shiling kenyan",
+  "135": "fran komorien",
+  "146": "dolar liberien",
+  "147": "loti lezoto",
+  "155": "dinar libien",
+  "156": "dirham marokin",
+  "161": "fran malgas",
+  "169": "ouguiya moritanien (1973–2017)",
+  "170": "ouguiya moritanien",
+  "173": "roupi morisien",
+  "176": "kwacha malawit",
+  "182": "metikal mozanbikin",
+  "184": "dolar namibien",
+  "185": "naira nizerian",
+  "211": "fran rwande",
+  "212": "rial saoudien",
+  "214": "roupi seselwa",
+  "216": "dinar soudane",
+  "217": "liv soudane",
+  "220": "liv Sainte-Hélène",
+  "223": "leonn Sierra-Leone",
+  "224": "leonn Sierra-Leone (1964—2022)",
+  "225": "shilingi somalien",
+  "229": "dobra santomeen (1977–2017)",
+  "230": "dobra santomeen",
+  "234": "lilangeni swazi",
+  "240": "dinar tinizien",
+  "247": "shiling tanzanien",
+  "251": "shiling ougande",
+  "252": "dolar amerikin",
+  "268": "fran CFA (BEAC)",
+  "274": "fran CFA (BCEAO)",
+  "284": "rand sid-afrikin",
+  "285": "kwacha zanbien (1968–2012)",
+  "286": "kwacha zanbien",
+  "289": "dolar zimbawe"
+ },
+ "Symbols": {
+  "1": "",
+  "8": "",
+  "18": "A$",
+  "34": "",
+  "35": "",
+  "52": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "66": "CN¥",
+  "74": "",
+  "79": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "97": "£",
+  "100": "",
+  "103": "",
+  "105": "",
+  "123": "₹",
+  "131": "JP¥",
+  "132": "",
+  "135": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "161": "",
+  "169": "",
+  "170": "",
+  "173": "Rs",
+  "176": "",
+  "182": "",
+  "184": "",
+  "185": "",
+  "211": "",
+  "212": "",
+  "214": "",
+  "216": "",
+  "217": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "229": "",
+  "230": "",
+  "234": "",
+  "240": "",
+  "247": "",
+  "251": "",
+  "252": "US$",
+  "268": "FCFA",
+  "274": "F CFA",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": ""
  }
 }

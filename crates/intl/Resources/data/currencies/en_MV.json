@@ -1,8 +1,8 @@
 {
  "Names": {
-  "MVR": [
-   "Rf",
-   "Maldivian Rufiyaa"
-  ]
+  "175": "Maldivian Rufiyaa"
+ },
+ "Symbols": {
+  "175": "Rf"
  }
 }

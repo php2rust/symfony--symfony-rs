@@ -1,640 +1,324 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "I-Dirham yase-UAE"
-  ],
-  "AFN": [
-   "AFN",
-   "I-Afghani yase-Afghanistan"
-  ],
-  "ALL": [
-   "ALL",
-   "I-Lek yase-Albania"
-  ],
-  "AMD": [
-   "AMD",
-   "I-Dram yase Armenia"
-  ],
-  "ANG": [
-   "ANG",
-   "Netherlands Antillean Guilder"
-  ],
-  "AOA": [
-   "AOA",
-   "IKwanza yaseAngola"
-  ],
-  "ARS": [
-   "ARS",
-   "IPeso yase-Argentina"
-  ],
-  "AUD": [
-   "A$",
-   "IDola yase-Australia"
-  ],
-  "AWG": [
-   "AWG",
-   "Aruban Florin"
-  ],
-  "AZN": [
-   "AZN",
-   "I-Manat yase-Azerbeijan"
-  ],
-  "BAM": [
-   "BAM",
-   "I-Convertible Mark yaseBosnia-Herzegovina"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbadian Dollar"
-  ],
-  "BDT": [
-   "BDT",
-   "I-Taka yaseBangladesh"
-  ],
-  "BGN": [
-   "BGN",
-   "I-Lev yaseBulgaria"
-  ],
-  "BHD": [
-   "BHD",
-   "I-Dinar yaseBahrain"
-  ],
-  "BIF": [
-   "BIF",
-   "I-Franc yaseBurundi"
-  ],
-  "BMD": [
-   "BMD",
-   "Bermudan Dollar"
-  ],
-  "BND": [
-   "BND",
-   "IDola yaseBrunei"
-  ],
-  "BOB": [
-   "BOB",
-   "I-Boliviano yaseBolivia"
-  ],
-  "BRL": [
-   "R$",
-   "I-Real yaseBrazil"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahamian Dollar"
-  ],
-  "BTN": [
-   "BTN",
-   "I-Ngultrum yaseBhutan"
-  ],
-  "BWP": [
-   "BWP",
-   "I-Pula yaseBotswana"
-  ],
-  "BYN": [
-   "BYN",
-   "I-Ruble yaseBelarus"
-  ],
-  "BZD": [
-   "BZD",
-   "Belize Dollar"
-  ],
-  "CAD": [
-   "CA$",
-   "Canadian Dollar"
-  ],
-  "CDF": [
-   "CDF",
-   "IFranc yaseCongo"
-  ],
-  "CHF": [
-   "CHF",
-   "IFranc yaseSwirtzeland"
-  ],
-  "CLP": [
-   "CLP",
-   "I-Peso yaseChile"
-  ],
-  "CNH": [
-   "I-CNH",
-   "I-Chinese Yuan (offshore)"
-  ],
-  "CNY": [
-   "CN¥",
-   "I-Yuan yaseTshayina"
-  ],
-  "COP": [
-   "COP",
-   "I-Peso yaseColombia"
-  ],
-  "CRC": [
-   "CRC",
-   "Costa Rican Colón"
-  ],
-  "CUC": [
-   "CUC",
-   "Cuban Convertible Peso"
-  ],
-  "CUP": [
-   "CUP",
-   "Cuban Peso"
-  ],
-  "CVE": [
-   "CVE",
-   "Cape Verdean Escudo"
-  ],
-  "CZK": [
-   "CZK",
-   "I-Koruna yaseCzech"
-  ],
-  "DJF": [
-   "DJF",
-   "I-Franc yaseDjibouti"
-  ],
-  "DKK": [
-   "DKK",
-   "I-Krone yaseDenmark"
-  ],
-  "DOP": [
-   "DOP",
-   "Dominican Peso"
-  ],
-  "DZD": [
-   "DZD",
-   "I-Dinar yase-Algeria"
-  ],
-  "EGP": [
-   "EGP",
-   "IPonti yase-Egypt"
-  ],
-  "ERN": [
-   "ERN",
-   "I-Nakfa yase-Eritria"
-  ],
-  "ETB": [
-   "ETB",
-   "I-Birr yase-Ethopia"
-  ],
-  "EUR": [
-   "€",
-   "I-Euro"
-  ],
-  "FJD": [
-   "FJD",
-   "IDola yaseFiji"
-  ],
-  "FKP": [
-   "FKP",
-   "IPonti yaseFalkland Islands"
-  ],
-  "GBP": [
-   "£",
-   "IPonti yaseBritane"
-  ],
-  "GEL": [
-   "GEL",
-   "I-Lari yaseGeorgia"
-  ],
-  "GHS": [
-   "GHS",
-   "ICedi yaseGhana"
-  ],
-  "GIP": [
-   "GIP",
-   "IPonti yaseGilbraltar"
-  ],
-  "GMD": [
-   "GMD",
-   "IDalasi yaseGambia"
-  ],
-  "GNF": [
-   "GNF",
-   "IFranc yaseGuinea"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Guatemalan Quetzal"
-  ],
-  "GYD": [
-   "GYD",
-   "IDola yaseGuyana"
-  ],
-  "HKD": [
-   "HK$",
-   "IDola yaseHong Kong"
-  ],
-  "HNL": [
-   "HNL",
-   "Honduran Lempira"
-  ],
-  "HRK": [
-   "HRK",
-   "I-Kuna yaseCrotia"
-  ],
-  "HTG": [
-   "HTG",
-   "Haitian Gourde"
-  ],
-  "HUF": [
-   "HUF",
-   "I-Forint yaseHungay"
-  ],
-  "IDR": [
-   "IDR",
-   "I-Rupiah yase-Indonesia"
-  ],
-  "ILS": [
-   "₪",
-   "I-New Shekel yase-Israel"
-  ],
-  "INR": [
-   "₹",
-   "I-Rupee yase-Indiya"
-  ],
-  "IQD": [
-   "IQD",
-   "I-Dinar yase-Iraq"
-  ],
-  "IRR": [
-   "IRR",
-   "I-Rial yase-Iran"
-  ],
-  "ISK": [
-   "ISK",
-   "IKróna yaseIceland"
-  ],
-  "JMD": [
-   "JMD",
-   "Jamaican Dollar"
-  ],
-  "JOD": [
-   "JOD",
-   "I-Dinar yaseJordan"
-  ],
-  "JPY": [
-   "¥",
-   "I-Yen yaseJapan"
-  ],
-  "KES": [
-   "KES",
-   "I-Shilling yaseKenya"
-  ],
-  "KGS": [
-   "KGS",
-   "I-Som yaseKyrgystan"
-  ],
-  "KHR": [
-   "KHR",
-   "I-Riel yaseCambodia"
-  ],
-  "KMF": [
-   "KMF",
-   "I-Franc yaseComoros"
-  ],
-  "KPW": [
-   "KPW",
-   "I-Won yaseNorth Korea"
-  ],
-  "KRW": [
-   "₩",
-   "I-Won yaseSouth Korea"
-  ],
-  "KWD": [
-   "KWD",
-   "I-Dinar yaseKuwait"
-  ],
-  "KYD": [
-   "KYD",
-   "Cayman Islands Dollar"
-  ],
-  "KZT": [
-   "KZT",
-   "I-Tenge yaseKhazakhstan"
-  ],
-  "LAK": [
-   "LAK",
-   "I-Kip yaseLaos"
-  ],
-  "LBP": [
-   "LBP",
-   "IPonti yaseLebanon"
-  ],
-  "LKR": [
-   "LKR",
-   "I-Rupee yaseSri Lanka"
-  ],
-  "LRD": [
-   "LRD",
-   "IDola yaseLiberia"
-  ],
-  "LSL": [
-   "LSL",
-   "I-Loti yaseLesotho"
-  ],
-  "LYD": [
-   "LYD",
-   "Libyan Dinar"
-  ],
-  "MAD": [
-   "MAD",
-   "Moroccan Dirham"
-  ],
-  "MDL": [
-   "MDL",
-   "Moldovan Leu"
-  ],
-  "MGA": [
-   "MGA",
-   "I-Ariary yaseMadagascar"
-  ],
-  "MKD": [
-   "MKD",
-   "Macedonian Denar"
-  ],
-  "MMK": [
-   "MMK",
-   "I-Kyat yaseMyanmar"
-  ],
-  "MNT": [
-   "MNT",
-   "I-Tugrik yaseMongolia"
-  ],
-  "MOP": [
-   "MOP",
-   "I-Pataca yaseMacao"
-  ],
-  "MRU": [
-   "MRU",
-   "I-Ouguiya yaseMauritania"
-  ],
-  "MUR": [
-   "MUR",
-   "I-Rupee yaseMauritius"
-  ],
-  "MVR": [
-   "MVR",
-   "I-Rufiyaa yaseMaldives"
-  ],
-  "MWK": [
-   "MWK",
-   "I-Kwacha yaseMalawi"
-  ],
-  "MXN": [
-   "MX$",
-   "Mexican Peso"
-  ],
-  "MYR": [
-   "MYR",
-   "I-Ringgit yaseMalysia"
-  ],
-  "MZN": [
-   "MZN",
-   "I-Metical yaseMozambique"
-  ],
-  "NAD": [
-   "NAD",
-   "IDola yaseNamibia"
-  ],
-  "NGN": [
-   "NGN",
-   "INaira yaseNigeria"
-  ],
-  "NIO": [
-   "NIO",
-   "Nicaraguan Córdoba"
-  ],
-  "NOK": [
-   "NOK",
-   "IKrone yaseNorway"
-  ],
-  "NPR": [
-   "NPR",
-   "I-Rupee yaseNepal"
-  ],
-  "NZD": [
-   "NZ$",
-   "IDola yaseNew Zealand"
-  ],
-  "OMR": [
-   "OMR",
-   "I-Rial yase-Oman"
-  ],
-  "PAB": [
-   "PAB",
-   "Panamanian Balboa"
-  ],
-  "PEN": [
-   "PEN",
-   "I-Sol yasePeruvia"
-  ],
-  "PGK": [
-   "PGK",
-   "I-Kina yasePapua New Guinea"
-  ],
-  "PHP": [
-   "₱",
-   "I-Peso yasePhilippines"
-  ],
-  "PKR": [
-   "PKR",
-   "I-Rupee yasePakistan"
-  ],
-  "PLN": [
-   "PLN",
-   "Polish Zloty"
-  ],
-  "PYG": [
-   "PYG",
-   "I-Guarani yaseParaguay"
-  ],
-  "QAR": [
-   "QAR",
-   "I-Riyal yaseQatar"
-  ],
-  "RON": [
-   "RON",
-   "I-Leu yaseRomania"
-  ],
-  "RSD": [
-   "RSD",
-   "I-Dinar yaseSerbia"
-  ],
-  "RUB": [
-   "RUB",
-   "I-Ruble yaseRashiya"
-  ],
-  "RWF": [
-   "RWF",
-   "I-Franc yaseRwanda"
-  ],
-  "SAR": [
-   "SAR",
-   "I-Riyal yaseSaudi"
-  ],
-  "SBD": [
-   "SBD",
-   "IDola yaseSolomon Islands"
-  ],
-  "SCR": [
-   "SCR",
-   "I-Rupee yaseSeychelles"
-  ],
-  "SDG": [
-   "SDG",
-   "Sudanese Pound"
-  ],
-  "SEK": [
-   "SEK",
-   "IKrona yaseSweden"
-  ],
-  "SGD": [
-   "SGD",
-   "IDola yaseSingapore"
-  ],
-  "SHP": [
-   "SHP",
-   "IPonti yaseSt. Helena"
-  ],
-  "SLE": [
-   "SLE",
-   "I-Loeone yaseSierra Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "I-Loeone yaseSierra Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "I-Shilling yaseSomalia"
-  ],
-  "SRD": [
-   "SRD",
-   "IDola yaseSuriname"
-  ],
-  "SSP": [
-   "SSP",
-   "IPonti yaseSouth Sudan"
-  ],
-  "STN": [
-   "STN",
-   "IDobra yaseSão Tomé & Príncipe"
-  ],
-  "SYP": [
-   "SYP",
-   "IPonti yaseSiriya"
-  ],
-  "SZL": [
-   "SZL",
-   "I-Lilangeni yase-Eswatini"
-  ],
-  "THB": [
-   "THB",
-   "I-Baht yaseThailand"
-  ],
-  "TJS": [
-   "TJS",
-   "I-Somoni yaseTajikistan"
-  ],
-  "TMT": [
-   "TMT",
-   "I-Manat yaseTurkmenistan"
-  ],
-  "TND": [
-   "TND",
-   "Tunisian Dinar"
-  ],
-  "TOP": [
-   "TOP",
-   "I-Paʻanga yaseTonga"
-  ],
-  "TRY": [
-   "TRY",
-   "I-Lira yaseTurkey"
-  ],
-  "TTD": [
-   "TTD",
-   "Trinidad & Tobago Dollar"
-  ],
-  "TWD": [
-   "NT$",
-   "IDola yaseNew Taiwan"
-  ],
-  "TZS": [
-   "TZS",
-   "I-Shilling yaseTanzania"
-  ],
-  "UAH": [
-   "UAH",
-   "I-Hryvnia yase-Ukraine"
-  ],
-  "UGX": [
-   "UGX",
-   "I-Shilling yase-Uganda"
-  ],
-  "USD": [
-   "$",
-   "US Dollar"
-  ],
-  "UYU": [
-   "UYU",
-   "I-Peso yase-Uruguay"
-  ],
-  "UZS": [
-   "UZS",
-   "I-Som yase-Uzbekistan"
-  ],
-  "VES": [
-   "VES",
-   "I-Bolívar yaseVenezuela"
-  ],
-  "VND": [
-   "₫",
-   "I-Dong yaseVietnam"
-  ],
-  "VUV": [
-   "VUV",
-   "I-Vatu yaseVanuatu"
-  ],
-  "WST": [
-   "WST",
-   "I-Tala yaseSamoa"
-  ],
-  "XAF": [
-   "FCFA",
-   "ICFA Franc yaseCentral Africa"
-  ],
-  "XCD": [
-   "EC$",
-   "East Caribbean Dollar"
-  ],
-  "XCG": [
-   "ICg.",
-   "ICaribbean guilder"
-  ],
-  "XOF": [
-   "F CFA",
-   "ICFA Franc yaseWest Africa"
-  ],
-  "XPF": [
-   "CFPF",
-   "I-Franc yaseCFP"
-  ],
-  "YER": [
-   "YER",
-   "I-Rial yaseYemen"
-  ],
-  "ZAR": [
-   "R",
-   "IRandi yaseMzantsi Afrika"
-  ],
-  "ZMW": [
-   "ZMW",
-   "I-Kwacha yaseZambi"
-  ],
-  "ZWG": [
-   "IZWG",
-   "IZimbabwean Gold"
-  ]
+  "1": "I-Dirham yase-UAE",
+  "3": "I-Afghani yase-Afghanistan",
+  "5": "I-Lek yase-Albania",
+  "6": "I-Dram yase Armenia",
+  "7": "Netherlands Antillean Guilder",
+  "8": "IKwanza yaseAngola",
+  "16": "IPeso yase-Argentina",
+  "18": "IDola yase-Australia",
+  "19": "Aruban Florin",
+  "21": "I-Manat yase-Azerbeijan",
+  "23": "I-Convertible Mark yaseBosnia-Herzegovina",
+  "25": "Barbadian Dollar",
+  "26": "I-Taka yaseBangladesh",
+  "32": "I-Lev yaseBulgaria",
+  "34": "I-Dinar yaseBahrain",
+  "35": "I-Franc yaseBurundi",
+  "36": "Bermudan Dollar",
+  "37": "IDola yaseBrunei",
+  "38": "I-Boliviano yaseBolivia",
+  "45": "I-Real yaseBrazil",
+  "49": "Bahamian Dollar",
+  "50": "I-Ngultrum yaseBhutan",
+  "52": "I-Pula yaseBotswana",
+  "54": "I-Ruble yaseBelarus",
+  "56": "Belize Dollar",
+  "57": "Canadian Dollar",
+  "58": "IFranc yaseCongo",
+  "60": "IFranc yaseSwirtzeland",
+  "64": "I-Peso yaseChile",
+  "65": "I-Chinese Yuan (offshore)",
+  "66": "I-Yuan yaseTshayina",
+  "67": "I-Peso yaseColombia",
+  "69": "Costa Rican Colón",
+  "72": "Cuban Convertible Peso",
+  "73": "Cuban Peso",
+  "74": "Cape Verdean Escudo",
+  "76": "I-Koruna yaseCzech",
+  "79": "I-Franc yaseDjibouti",
+  "80": "I-Krone yaseDenmark",
+  "81": "Dominican Peso",
+  "82": "I-Dinar yase-Algeria",
+  "86": "IPonti yase-Egypt",
+  "87": "I-Nakfa yase-Eritria",
+  "91": "I-Birr yase-Ethopia",
+  "92": "I-Euro",
+  "94": "IDola yaseFiji",
+  "95": "IPonti yaseFalkland Islands",
+  "97": "IPonti yaseBritane",
+  "99": "I-Lari yaseGeorgia",
+  "101": "ICedi yaseGhana",
+  "102": "IPonti yaseGilbraltar",
+  "103": "IDalasi yaseGambia",
+  "104": "IFranc yaseGuinea",
+  "108": "Guatemalan Quetzal",
+  "111": "IDola yaseGuyana",
+  "112": "IDola yaseHong Kong",
+  "113": "Honduran Lempira",
+  "115": "I-Kuna yaseCrotia",
+  "116": "Haitian Gourde",
+  "117": "I-Forint yaseHungay",
+  "118": "I-Rupiah yase-Indonesia",
+  "122": "I-New Shekel yase-Israel",
+  "123": "I-Rupee yase-Indiya",
+  "124": "I-Dinar yase-Iraq",
+  "125": "I-Rial yase-Iran",
+  "127": "IKróna yaseIceland",
+  "129": "Jamaican Dollar",
+  "130": "I-Dinar yaseJordan",
+  "131": "I-Yen yaseJapan",
+  "132": "I-Shilling yaseKenya",
+  "133": "I-Som yaseKyrgystan",
+  "134": "I-Riel yaseCambodia",
+  "135": "I-Franc yaseComoros",
+  "136": "I-Won yaseNorth Korea",
+  "139": "I-Won yaseSouth Korea",
+  "140": "I-Dinar yaseKuwait",
+  "141": "Cayman Islands Dollar",
+  "142": "I-Tenge yaseKhazakhstan",
+  "143": "I-Kip yaseLaos",
+  "144": "IPonti yaseLebanon",
+  "145": "I-Rupee yaseSri Lanka",
+  "146": "IDola yaseLiberia",
+  "147": "I-Loti yaseLesotho",
+  "155": "Libyan Dinar",
+  "156": "Moroccan Dirham",
+  "160": "Moldovan Leu",
+  "161": "I-Ariary yaseMadagascar",
+  "163": "Macedonian Denar",
+  "166": "I-Kyat yaseMyanmar",
+  "167": "I-Tugrik yaseMongolia",
+  "168": "I-Pataca yaseMacao",
+  "170": "I-Ouguiya yaseMauritania",
+  "173": "I-Rupee yaseMauritius",
+  "175": "I-Rufiyaa yaseMaldives",
+  "176": "I-Kwacha yaseMalawi",
+  "177": "Mexican Peso",
+  "180": "I-Ringgit yaseMalysia",
+  "183": "I-Metical yaseMozambique",
+  "184": "IDola yaseNamibia",
+  "185": "INaira yaseNigeria",
+  "187": "Nicaraguan Córdoba",
+  "189": "IKrone yaseNorway",
+  "190": "I-Rupee yaseNepal",
+  "191": "IDola yaseNew Zealand",
+  "192": "I-Rial yase-Oman",
+  "193": "Panamanian Balboa",
+  "195": "I-Sol yasePeruvia",
+  "197": "I-Kina yasePapua New Guinea",
+  "198": "I-Peso yasePhilippines",
+  "199": "I-Rupee yasePakistan",
+  "200": "Polish Zloty",
+  "203": "I-Guarani yaseParaguay",
+  "204": "I-Riyal yaseQatar",
+  "207": "I-Leu yaseRomania",
+  "208": "I-Dinar yaseSerbia",
+  "209": "I-Ruble yaseRashiya",
+  "211": "I-Franc yaseRwanda",
+  "212": "I-Riyal yaseSaudi",
+  "213": "IDola yaseSolomon Islands",
+  "214": "I-Rupee yaseSeychelles",
+  "216": "Sudanese Pound",
+  "218": "IKrona yaseSweden",
+  "219": "IDola yaseSingapore",
+  "220": "IPonti yaseSt. Helena",
+  "223": "I-Loeone yaseSierra Leone",
+  "224": "I-Loeone yaseSierra Leone (1964—2022)",
+  "225": "I-Shilling yaseSomalia",
+  "226": "IDola yaseSuriname",
+  "228": "IPonti yaseSouth Sudan",
+  "230": "IDobra yaseSão Tomé & Príncipe",
+  "233": "IPonti yaseSiriya",
+  "234": "I-Lilangeni yase-Eswatini",
+  "235": "I-Baht yaseThailand",
+  "237": "I-Somoni yaseTajikistan",
+  "239": "I-Manat yaseTurkmenistan",
+  "240": "Tunisian Dinar",
+  "241": "I-Paʻanga yaseTonga",
+  "244": "I-Lira yaseTurkey",
+  "245": "Trinidad & Tobago Dollar",
+  "246": "IDola yaseNew Taiwan",
+  "247": "I-Shilling yaseTanzania",
+  "248": "I-Hryvnia yase-Ukraine",
+  "251": "I-Shilling yase-Uganda",
+  "252": "US Dollar",
+  "257": "I-Peso yase-Uruguay",
+  "259": "I-Som yase-Uzbekistan",
+  "263": "I-Bolívar yaseVenezuela",
+  "264": "I-Dong yaseVietnam",
+  "266": "I-Vatu yaseVanuatu",
+  "267": "I-Tala yaseSamoa",
+  "268": "ICFA Franc yaseCentral Africa",
+  "269": "East Caribbean Dollar",
+  "270": "ICaribbean guilder",
+  "274": "ICFA Franc yaseWest Africa",
+  "275": "I-Franc yaseCFP",
+  "278": "I-Rial yaseYemen",
+  "284": "IRandi yaseMzantsi Afrika",
+  "286": "I-Kwacha yaseZambi",
+  "290": "IZimbabwean Gold"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "I-CNH",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "$",
+  "257": "",
+  "259": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "ICg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "R",
+  "286": "",
+  "290": "IZWG"
  }
 }

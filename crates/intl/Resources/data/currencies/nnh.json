@@ -1,8 +1,8 @@
 {
  "Names": {
-  "XAF": [
-   "FCFA",
-   "feláŋ CFA"
-  ]
+  "268": "feláŋ CFA"
+ },
+ "Symbols": {
+  "268": "FCFA"
  }
 }

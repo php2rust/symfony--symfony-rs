@@ -1,8 +1,8 @@
 {
  "Names": {
-  "KMF": [
-   "CF",
-   "franc comorien"
-  ]
+  "135": "franc comorien"
+ },
+ "Symbols": {
+  "135": "CF"
  }
 }

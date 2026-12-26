@@ -1,696 +1,352 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "de vereineschte arraabesche Emiraate ier Dirham"
-  ],
-  "AFN": [
-   "AFN",
-   "Afjahni"
-  ],
-  "ALL": [
-   "ALL",
-   "albaanesche Lek"
-  ],
-  "AMD": [
-   "AMD",
-   "armeenesche Dram"
-  ],
-  "ANG": [
-   "ANG",
-   "neederlängsch antillesche Jullde"
-  ],
-  "AOA": [
-   "AOA",
-   "angjolaanesche Kwansa"
-  ],
-  "ARS": [
-   "ARS",
-   "ajentiinesche Peeso"
-  ],
-  "AUD": [
-   "A$",
-   "austraalesche Dollaa"
-  ],
-  "AWG": [
-   "AWG",
-   "arubesche Florin"
-  ],
-  "AZM": [
-   "AZM",
-   "Asserbaidschaani Manat (1993–2006)"
-  ],
-  "AZN": [
-   "AZN",
-   "Asserbaidschaani Manat"
-  ],
-  "BAM": [
-   "BAM",
-   "ömtuuschbaa Mark us Boßnije un dä Hächejovvina"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbados-Dollaa"
-  ],
-  "BDT": [
-   "BDT",
-   "Taka us Bangladäsch"
-  ],
-  "BGN": [
-   "BGN",
-   "buljaaresche Lev"
-  ],
-  "BHD": [
-   "BHD",
-   "Bachrainesche Denaa"
-  ],
-  "BIF": [
-   "BIF",
-   "burundesche Frang"
-  ],
-  "BMD": [
-   "BMD",
-   "Bermuuda-Dollaa"
-  ],
-  "BND": [
-   "BND",
-   "Brunei-Dollaa"
-  ],
-  "BOB": [
-   "BOB",
-   "Bollivijano"
-  ],
-  "BRL": [
-   "R$",
-   "brasilljaanesche Real"
-  ],
-  "BSD": [
-   "BSD",
-   "bahama’sche Dollaa"
-  ],
-  "BTN": [
-   "BTN",
-   "bhutanesesche Ngultrum"
-  ],
-  "BWP": [
-   "BWP",
-   "Pula us Bozwaana"
-  ],
-  "BYN": [
-   "BYN",
-   "wiißrußesche Rubel"
-  ],
-  "BYR": [
-   "BYR",
-   "wiißrußesche Rubel (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "belizjaanesche Dollaa"
-  ],
-  "CAD": [
-   "CA$",
-   "kannaadesche Dollaa"
-  ],
-  "CDF": [
-   "CDF",
-   "kongjoleesesche Frang"
-  ],
-  "CHF": [
-   "CHF",
-   "schweijzer Fränkli"
-  ],
-  "CLP": [
-   "CLP",
-   "schileenesche Peeso"
-  ],
-  "CNY": [
-   "CN¥",
-   "schineesesche Yuan Renminbi"
-  ],
-  "COP": [
-   "COP",
-   "kolumbesche Peso"
-  ],
-  "CRC": [
-   "CRC",
-   "koßtarikaanesche Colón"
-  ],
-  "CUC": [
-   "CUC",
-   "ömtuuschbaa kubaanesche Pesos"
-  ],
-  "CUP": [
-   "CUP",
-   "kubaanesche Peesos"
-  ],
-  "CVE": [
-   "CVE",
-   "kapverdesche Eskuudos"
-  ],
-  "CZK": [
-   "CZK",
-   "tschäschesche Kruhne"
-  ],
-  "DJF": [
-   "DJF",
-   "Frang uß Dschibuti"
-  ],
-  "DKK": [
-   "DKK",
-   "dänesche Kruhne"
-  ],
-  "DOP": [
-   "DOP",
-   "dommenikaanesche Peesos"
-  ],
-  "DZD": [
-   "DZD",
-   "aljeresche Denaa"
-  ],
-  "EEK": [
-   "EEK",
-   "Äßnesche Kruhne"
-  ],
-  "EGP": [
-   "EGP",
-   "äjiptesche Pongk"
-  ],
-  "ERN": [
-   "ERN",
-   "Nafka uß Erritreja"
-  ],
-  "ETB": [
-   "ETB",
-   "ätejoopesche Birr"
-  ],
-  "EUR": [
-   "€",
-   "Euro"
-  ],
-  "FJD": [
-   "FJD",
-   "Fidschi-Dollaa"
-  ],
-  "FKP": [
-   "FKP",
-   "Pongk vun de Falkland-Enselle"
-  ],
-  "GBP": [
-   "£",
-   "brittesche £"
-  ],
-  "GEL": [
-   "GEL",
-   "jeorjesche Lari"
-  ],
-  "GHS": [
-   "GHS",
-   "janaaesche Cedi"
-  ],
-  "GIP": [
-   "GIP",
-   "jibraltaa’sche Pongk"
-  ],
-  "GMD": [
-   "GMD",
-   "jambesche Dalasi"
-  ],
-  "GNF": [
-   "GNF",
-   "Jineea-Frang"
-  ],
-  "GTQ": [
-   "GTQ",
-   "juatemalesche Quetzal"
-  ],
-  "GYD": [
-   "GYD",
-   "Juaana-Dollaa"
-  ],
-  "HKD": [
-   "HK$",
-   "Hongkong-Dollaa"
-  ],
-  "HNL": [
-   "HNL",
-   "hondureanesche Lempira"
-  ],
-  "HRK": [
-   "HRK",
-   "krowaatesche Kuna"
-  ],
-  "HTG": [
-   "HTG",
-   "haiitesche Gourde"
-  ],
-  "HUF": [
-   "HUF",
-   "unjarresche Forint"
-  ],
-  "IDR": [
-   "IDR",
-   "indoneesesche Ruupije"
-  ],
-  "ILS": [
-   "₪",
-   "ißraeelesche Schekel"
-  ],
-  "INR": [
-   "₹",
-   "indesche Ruupije"
-  ],
-  "IQD": [
-   "IQD",
-   "iraakesche Denaa"
-  ],
-  "IRR": [
-   "IRR",
-   "persesche Rial"
-  ],
-  "ISK": [
-   "ISK",
-   "ißländesche Kruhne"
-  ],
-  "JMD": [
-   "JMD",
-   "jamaikaanesche Dollaa"
-  ],
-  "JOD": [
-   "JOD",
-   "Jordaanesche Dollaa"
-  ],
-  "JPY": [
-   "JP¥",
-   "japaanesche Jen"
-  ],
-  "KES": [
-   "KES",
-   "Kenjaanesche Schillinge"
-  ],
-  "KGS": [
-   "KGS",
-   "kirjiisesche Som"
-  ],
-  "KHR": [
-   "KHR",
-   "kambodschaanesche Riel"
-  ],
-  "KMF": [
-   "KMF",
-   "kommooresche Frang"
-  ],
-  "KPW": [
-   "KPW",
-   "noodkorejaansche Won"
-  ],
-  "KRW": [
-   "₩",
-   "söödkorejaansche Won"
-  ],
-  "KWD": [
-   "KWD",
-   "kuwaitesche Denaa"
-  ],
-  "KYD": [
-   "KYD",
-   "Kaimann-Dollaa"
-  ],
-  "KZT": [
-   "KZT",
-   "kasakesche Tenge"
-  ],
-  "LAK": [
-   "LAK",
-   "loaatesche Kip"
-  ],
-  "LBP": [
-   "LBP",
-   "libaneesesche Pongk"
-  ],
-  "LKR": [
-   "LKR",
-   "schrilankesche Ruupije"
-  ],
-  "LRD": [
-   "LRD",
-   "liberijaanesche Dollaa"
-  ],
-  "LSL": [
-   "LSL",
-   "lesoothesche Loti"
-  ],
-  "LTL": [
-   "LTL",
-   "littouesche Litas"
-  ],
-  "LVL": [
-   "LVL",
-   "lättesche Lats"
-  ],
-  "LYD": [
-   "LYD",
-   "libesche Denaa"
-  ],
-  "MAD": [
-   "MAD",
-   "marrokaanesche Dirhamm"
-  ],
-  "MDL": [
-   "MDL",
-   "moldaavesche Leu"
-  ],
-  "MGA": [
-   "MGA",
-   "madajaskesche Ariary"
-  ],
-  "MKD": [
-   "MKD",
-   "mazedoonesche Denaa"
-  ],
-  "MMK": [
-   "MMK",
-   "burmeesesche Kyat"
-  ],
-  "MNT": [
-   "MNT",
-   "mongjoolesche Tugrik"
-  ],
-  "MOP": [
-   "MOP",
-   "makaneesesche Pataca"
-  ],
-  "MRO": [
-   "MRO",
-   "mauretanesche Ouguiya (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "mauretanesche Ouguiya"
-  ],
-  "MUR": [
-   "MUR",
-   "maurizjahnesche Ruupije"
-  ],
-  "MVR": [
-   "MVR",
-   "mallediivesche Rufiyaa"
-  ],
-  "MWK": [
-   "MWK",
-   "malaawesche Kwache"
-  ],
-  "MXN": [
-   "MX$",
-   "mexekaanesche Peeso"
-  ],
-  "MYR": [
-   "MYR",
-   "malaisesche Ringgit"
-  ],
-  "MZM": [
-   "MZM",
-   "mosambikaanesche Metical (1980–2006)"
-  ],
-  "MZN": [
-   "MZN",
-   "mossambikaanesche Metical"
-  ],
-  "NAD": [
-   "NAD",
-   "namiibesche Dollaa"
-  ],
-  "NGN": [
-   "NGN",
-   "nijerijaanesche Naira"
-  ],
-  "NIO": [
-   "NIO",
-   "nikarajaanesche Córdoba"
-  ],
-  "NOK": [
-   "NOK",
-   "norrweejesche Kruhne"
-  ],
-  "NPR": [
-   "NPR",
-   "nepaleesesche Ruupije"
-  ],
-  "NZD": [
-   "NZ$",
-   "neuseeländesche Dollaa"
-  ],
-  "OMR": [
-   "OMR",
-   "ommaanesche Rijal"
-  ],
-  "PAB": [
-   "PAB",
-   "pannameesesche Balboa"
-  ],
-  "PEN": [
-   "PEN",
-   "perruaanesche Sol"
-  ],
-  "PGK": [
-   "PGK",
-   "papua neujinejaanesche Kina"
-  ],
-  "PHP": [
-   "₱",
-   "fillipiinesche Pesos"
-  ],
-  "PKR": [
-   "PKR",
-   "pakestaanesche Ruupije"
-  ],
-  "PLN": [
-   "PLN",
-   "polnesche Złoty"
-  ],
-  "PYG": [
-   "PYG",
-   "parajuaanesche Juarani"
-  ],
-  "QAR": [
-   "QAR",
-   "kataaresche Rijal"
-  ],
-  "ROL": [
-   "ROL",
-   "romäänesche Leu (1952–2006)"
-  ],
-  "RON": [
-   "RON",
-   "romäänesche Leu"
-  ],
-  "RSD": [
-   "RSD",
-   "särbesche Denaare"
-  ],
-  "RUB": [
-   "RUB",
-   "russesche Ruubel"
-  ],
-  "RWF": [
-   "RWF",
-   "ruandesche Frang"
-  ],
-  "SAR": [
-   "SAR",
-   "saudesche Rijal"
-  ],
-  "SBD": [
-   "SBD",
-   "solomonesche Dollaa"
-  ],
-  "SCR": [
-   "SCR",
-   "seischellesche Ruupije"
-  ],
-  "SDG": [
-   "SDG",
-   "sudaneesesche Pongk"
-  ],
-  "SEK": [
-   "SEK",
-   "schweedesche Kruhne"
-  ],
-  "SGD": [
-   "SGD",
-   "singjapurejaanesche Dollaa"
-  ],
-  "SHP": [
-   "SHP",
-   "Zint-Hellena-Pongk"
-  ],
-  "SKK": [
-   "SKK",
-   "ßlovaakesche Kruhne"
-  ],
-  "SLE": [
-   "SLE",
-   "ẞjärra-lejoneesesche Leone"
-  ],
-  "SLL": [
-   "SLL",
-   "ẞjärra-lejoneesesche Leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "somaalesche Schillenge"
-  ],
-  "SRD": [
-   "SRD",
-   "sürinameesesche Dollaa"
-  ],
-  "SSP": [
-   "SSP",
-   "södsudaneesesche Pongk"
-  ],
-  "STD": [
-   "STD",
-   "Dobra vun São Tomé un Príncipe (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Dobra vun São Tomé un Príncipe"
-  ],
-  "SVC": [
-   "SVC",
-   "asalvadorejaanesche Cosan"
-  ],
-  "SYP": [
-   "SYP",
-   "süüresche Pund"
-  ],
-  "SZL": [
-   "SZL",
-   "swasiländesche Lilangeni"
-  ],
-  "THB": [
-   "THB",
-   "tailändesche Baht"
-  ],
-  "TJS": [
-   "TJS",
-   "tadschikißtaanesche Somoni"
-  ],
-  "TMM": [
-   "TMM",
-   "turkmeneßtaanesche Manat (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "turkmeneßtaanesche Manat"
-  ],
-  "TND": [
-   "TND",
-   "tuneesesche Denaa"
-  ],
-  "TOP": [
-   "TOP",
-   "tongjanes Paʻangache"
-  ],
-  "TRY": [
-   "TRY",
-   "törkesche Liire"
-  ],
-  "TTD": [
-   "TTD",
-   "Dollaa uß Trinidad un Tobääjo"
-  ],
-  "TWD": [
-   "NT$",
-   "neu taiwaneesesche Dollaa"
-  ],
-  "TZS": [
-   "TZS",
-   "tansaanesche Schillenge"
-  ],
-  "UAH": [
-   "UAH",
-   "ukraijnesche Hryvnia"
-  ],
-  "UGX": [
-   "UGX",
-   "ujandesche Schillenge"
-  ],
-  "USD": [
-   "US$",
-   "ammärrikaanesche Dollaa"
-  ],
-  "UYU": [
-   "UYU",
-   "urrujuwaische Peeso"
-  ],
-  "UZS": [
-   "UZS",
-   "ußbeekesche Som"
-  ],
-  "VEF": [
-   "VEF",
-   "venezuelaanesche Bolívar (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "venezuelaanesche Bolívar"
-  ],
-  "VND": [
-   "₫",
-   "vijätnammeesesche Dong"
-  ],
-  "VUV": [
-   "VUV",
-   "vanuatesche Vatu"
-  ],
-  "WST": [
-   "WST",
-   "samowaanesche Tala"
-  ],
-  "XAF": [
-   "FCFA",
-   "Kmmeruhner Frang"
-  ],
-  "XCD": [
-   "EC$",
-   "oß-karribbesche Dollaa"
-  ],
-  "XFO": [
-   "XFO",
-   "franzüüsesche Joldfranke"
-  ],
-  "XOF": [
-   "F CFA",
-   "Frang uß de Älfebeinköß"
-  ],
-  "XPF": [
-   "CFPF",
-   "polineesesche Frang"
-  ],
-  "YER": [
-   "YER",
-   "jemenitesche Rijal"
-  ],
-  "ZAR": [
-   "ZAR",
-   "södaffrekaanesche Rand"
-  ],
-  "ZMK": [
-   "ZMK",
-   "sambesche Kwacha (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "sambesche Kwacha"
-  ],
-  "ZWD": [
-   "ZWD",
-   "simbabwesche Dollaa (1980–2008)"
-  ],
-  "ZWL": [
-   "ZWL",
-   "simbabwesche Dollaa (2009)"
-  ]
+  "1": "de vereineschte arraabesche Emiraate ier Dirham",
+  "3": "Afjahni",
+  "5": "albaanesche Lek",
+  "6": "armeenesche Dram",
+  "7": "neederlängsch antillesche Jullde",
+  "8": "angjolaanesche Kwansa",
+  "16": "ajentiinesche Peeso",
+  "18": "austraalesche Dollaa",
+  "19": "arubesche Florin",
+  "20": "Asserbaidschaani Manat (1993–2006)",
+  "21": "Asserbaidschaani Manat",
+  "23": "ömtuuschbaa Mark us Boßnije un dä Hächejovvina",
+  "25": "Barbados-Dollaa",
+  "26": "Taka us Bangladäsch",
+  "32": "buljaaresche Lev",
+  "34": "Bachrainesche Denaa",
+  "35": "burundesche Frang",
+  "36": "Bermuuda-Dollaa",
+  "37": "Brunei-Dollaa",
+  "38": "Bollivijano",
+  "45": "brasilljaanesche Real",
+  "49": "bahama’sche Dollaa",
+  "50": "bhutanesesche Ngultrum",
+  "52": "Pula us Bozwaana",
+  "54": "wiißrußesche Rubel",
+  "55": "wiißrußesche Rubel (2000–2016)",
+  "56": "belizjaanesche Dollaa",
+  "57": "kannaadesche Dollaa",
+  "58": "kongjoleesesche Frang",
+  "60": "schweijzer Fränkli",
+  "64": "schileenesche Peeso",
+  "66": "schineesesche Yuan Renminbi",
+  "67": "kolumbesche Peso",
+  "69": "koßtarikaanesche Colón",
+  "72": "ömtuuschbaa kubaanesche Pesos",
+  "73": "kubaanesche Peesos",
+  "74": "kapverdesche Eskuudos",
+  "76": "tschäschesche Kruhne",
+  "79": "Frang uß Dschibuti",
+  "80": "dänesche Kruhne",
+  "81": "dommenikaanesche Peesos",
+  "82": "aljeresche Denaa",
+  "85": "Äßnesche Kruhne",
+  "86": "äjiptesche Pongk",
+  "87": "Nafka uß Erritreja",
+  "91": "ätejoopesche Birr",
+  "92": "Euro",
+  "94": "Fidschi-Dollaa",
+  "95": "Pongk vun de Falkland-Enselle",
+  "97": "brittesche £",
+  "99": "jeorjesche Lari",
+  "101": "janaaesche Cedi",
+  "102": "jibraltaa’sche Pongk",
+  "103": "jambesche Dalasi",
+  "104": "Jineea-Frang",
+  "108": "juatemalesche Quetzal",
+  "111": "Juaana-Dollaa",
+  "112": "Hongkong-Dollaa",
+  "113": "hondureanesche Lempira",
+  "115": "krowaatesche Kuna",
+  "116": "haiitesche Gourde",
+  "117": "unjarresche Forint",
+  "118": "indoneesesche Ruupije",
+  "122": "ißraeelesche Schekel",
+  "123": "indesche Ruupije",
+  "124": "iraakesche Denaa",
+  "125": "persesche Rial",
+  "127": "ißländesche Kruhne",
+  "129": "jamaikaanesche Dollaa",
+  "130": "Jordaanesche Dollaa",
+  "131": "japaanesche Jen",
+  "132": "Kenjaanesche Schillinge",
+  "133": "kirjiisesche Som",
+  "134": "kambodschaanesche Riel",
+  "135": "kommooresche Frang",
+  "136": "noodkorejaansche Won",
+  "139": "söödkorejaansche Won",
+  "140": "kuwaitesche Denaa",
+  "141": "Kaimann-Dollaa",
+  "142": "kasakesche Tenge",
+  "143": "loaatesche Kip",
+  "144": "libaneesesche Pongk",
+  "145": "schrilankesche Ruupije",
+  "146": "liberijaanesche Dollaa",
+  "147": "lesoothesche Loti",
+  "148": "littouesche Litas",
+  "153": "lättesche Lats",
+  "155": "libesche Denaa",
+  "156": "marrokaanesche Dirhamm",
+  "160": "moldaavesche Leu",
+  "161": "madajaskesche Ariary",
+  "163": "mazedoonesche Denaa",
+  "166": "burmeesesche Kyat",
+  "167": "mongjoolesche Tugrik",
+  "168": "makaneesesche Pataca",
+  "169": "mauretanesche Ouguiya (1973–2017)",
+  "170": "mauretanesche Ouguiya",
+  "173": "maurizjahnesche Ruupije",
+  "175": "mallediivesche Rufiyaa",
+  "176": "malaawesche Kwache",
+  "177": "mexekaanesche Peeso",
+  "180": "malaisesche Ringgit",
+  "182": "mosambikaanesche Metical (1980–2006)",
+  "183": "mossambikaanesche Metical",
+  "184": "namiibesche Dollaa",
+  "185": "nijerijaanesche Naira",
+  "187": "nikarajaanesche Córdoba",
+  "189": "norrweejesche Kruhne",
+  "190": "nepaleesesche Ruupije",
+  "191": "neuseeländesche Dollaa",
+  "192": "ommaanesche Rijal",
+  "193": "pannameesesche Balboa",
+  "195": "perruaanesche Sol",
+  "197": "papua neujinejaanesche Kina",
+  "198": "fillipiinesche Pesos",
+  "199": "pakestaanesche Ruupije",
+  "200": "polnesche Złoty",
+  "203": "parajuaanesche Juarani",
+  "204": "kataaresche Rijal",
+  "206": "romäänesche Leu (1952–2006)",
+  "207": "romäänesche Leu",
+  "208": "särbesche Denaare",
+  "209": "russesche Ruubel",
+  "211": "ruandesche Frang",
+  "212": "saudesche Rijal",
+  "213": "solomonesche Dollaa",
+  "214": "seischellesche Ruupije",
+  "216": "sudaneesesche Pongk",
+  "218": "schweedesche Kruhne",
+  "219": "singjapurejaanesche Dollaa",
+  "220": "Zint-Hellena-Pongk",
+  "222": "ßlovaakesche Kruhne",
+  "223": "ẞjärra-lejoneesesche Leone",
+  "224": "ẞjärra-lejoneesesche Leone (1964—2022)",
+  "225": "somaalesche Schillenge",
+  "226": "sürinameesesche Dollaa",
+  "228": "södsudaneesesche Pongk",
+  "229": "Dobra vun São Tomé un Príncipe (1977–2017)",
+  "230": "Dobra vun São Tomé un Príncipe",
+  "232": "asalvadorejaanesche Cosan",
+  "233": "süüresche Pund",
+  "234": "swasiländesche Lilangeni",
+  "235": "tailändesche Baht",
+  "237": "tadschikißtaanesche Somoni",
+  "238": "turkmeneßtaanesche Manat (1993–2009)",
+  "239": "turkmeneßtaanesche Manat",
+  "240": "tuneesesche Denaa",
+  "241": "tongjanes Paʻangache",
+  "244": "törkesche Liire",
+  "245": "Dollaa uß Trinidad un Tobääjo",
+  "246": "neu taiwaneesesche Dollaa",
+  "247": "tansaanesche Schillenge",
+  "248": "ukraijnesche Hryvnia",
+  "251": "ujandesche Schillenge",
+  "252": "ammärrikaanesche Dollaa",
+  "257": "urrujuwaische Peeso",
+  "259": "ußbeekesche Som",
+  "262": "venezuelaanesche Bolívar (2008–2018)",
+  "263": "venezuelaanesche Bolívar",
+  "264": "vijätnammeesesche Dong",
+  "266": "vanuatesche Vatu",
+  "267": "samowaanesche Tala",
+  "268": "Kmmeruhner Frang",
+  "269": "oß-karribbesche Dollaa",
+  "272": "franzüüsesche Joldfranke",
+  "274": "Frang uß de Älfebeinköß",
+  "275": "polineesesche Frang",
+  "278": "jemenitesche Rijal",
+  "284": "södaffrekaanesche Rand",
+  "285": "sambesche Kwacha (1968–2012)",
+  "286": "sambesche Kwacha",
+  "289": "simbabwesche Dollaa (1980–2008)",
+  "291": "simbabwesche Dollaa (2009)"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "20": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "153": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "₱",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "US$",
+  "257": "",
+  "259": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "272": "",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": "",
+  "291": ""
  }
 }

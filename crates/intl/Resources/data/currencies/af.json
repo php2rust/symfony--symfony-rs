@@ -1,696 +1,352 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Verenigde Arabiese Emirate-dirham"
-  ],
-  "AFN": [
-   "AFN",
-   "Afgaanse afgani"
-  ],
-  "ALL": [
-   "ALL",
-   "Albanese lek"
-  ],
-  "AMD": [
-   "AMD",
-   "Armeense dram"
-  ],
-  "ANG": [
-   "ANG",
-   "Nederlands-Antilliaanse gulde"
-  ],
-  "AOA": [
-   "AOA",
-   "Angolese kwanza"
-  ],
-  "ARS": [
-   "ARS",
-   "Argentynse peso"
-  ],
-  "AUD": [
-   "A$",
-   "Australiese dollar"
-  ],
-  "AWG": [
-   "AWG",
-   "Arubaanse floryn"
-  ],
-  "AZN": [
-   "AZN",
-   "Azerbeidjaanse manat"
-  ],
-  "BAM": [
-   "BAM",
-   "Bosnies-Herzegowiniese omskakelbare marka"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbados-dollar"
-  ],
-  "BDT": [
-   "BDT",
-   "Bangladesjiese taka"
-  ],
-  "BGN": [
-   "BGN",
-   "Bulgaarse lev"
-  ],
-  "BHD": [
-   "BHD",
-   "Bahreinse dinar"
-  ],
-  "BIF": [
-   "BIF",
-   "Burundiese frank"
-  ],
-  "BMD": [
-   "BMD",
-   "Bermuda-dollar"
-  ],
-  "BND": [
-   "BND",
-   "Broeneise dollar"
-  ],
-  "BOB": [
-   "BOB",
-   "Boliviaanse boliviano"
-  ],
-  "BRL": [
-   "R$",
-   "Brasilliaanse reaal"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahamiaanse dollar"
-  ],
-  "BTN": [
-   "BTN",
-   "Bhoetanese ngoeltroem"
-  ],
-  "BWP": [
-   "BWP",
-   "Botswana-pula"
-  ],
-  "BYN": [
-   "BYN",
-   "Belarussiese roebel"
-  ],
-  "BYR": [
-   "BYR",
-   "Belo-Russiese roebel (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Beliziese dollar"
-  ],
-  "CAD": [
-   "CAD",
-   "Kanadese dollar"
-  ],
-  "CDF": [
-   "CDF",
-   "Kongolese frank"
-  ],
-  "CHF": [
-   "CHF",
-   "Switserse frank"
-  ],
-  "CLP": [
-   "CLP",
-   "Chileense peso"
-  ],
-  "CNH": [
-   "CNH",
-   "Chinese joean (buiteland)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Chinese joean"
-  ],
-  "COP": [
-   "COP",
-   "Colombiaanse peso"
-  ],
-  "CRC": [
-   "CRC",
-   "Costa Ricaanse colón"
-  ],
-  "CUC": [
-   "CUC",
-   "Kubaanse omskakelbare peso"
-  ],
-  "CUP": [
-   "CUP",
-   "Kubaanse peso"
-  ],
-  "CVE": [
-   "CVE",
-   "Kaap Verdiese escudo"
-  ],
-  "CZK": [
-   "CZK",
-   "Tsjeggiese kroon"
-  ],
-  "DJF": [
-   "DJF",
-   "Djiboeti-frank"
-  ],
-  "DKK": [
-   "DKK",
-   "Deense kroon"
-  ],
-  "DOP": [
-   "DOP",
-   "Dominikaanse peso"
-  ],
-  "DZD": [
-   "DZD",
-   "Algeriese dinar"
-  ],
-  "EGP": [
-   "EGP",
-   "Egiptiese pond"
-  ],
-  "ERN": [
-   "ERN",
-   "Eritrese nakfa"
-  ],
-  "ETB": [
-   "ETB",
-   "Etiopiese birr"
-  ],
-  "EUR": [
-   "€",
-   "euro"
-  ],
-  "FJD": [
-   "FJD",
-   "Fidjiaanse dollar"
-  ],
-  "FKP": [
-   "FKP",
-   "Falkland-eilandse pond"
-  ],
-  "GBP": [
-   "£",
-   "Britse pond"
-  ],
-  "GEL": [
-   "GEL",
-   "Georgiese lari"
-  ],
-  "GHC": [
-   "GHC",
-   "Ghanese cedi (1979–2007)"
-  ],
-  "GHS": [
-   "GHS",
-   "Ghanese cedi"
-  ],
-  "GIP": [
-   "GIP",
-   "Gibraltarese pond"
-  ],
-  "GMD": [
-   "GMD",
-   "Gambiese dalasi"
-  ],
-  "GNF": [
-   "GNF",
-   "Guinese frank"
-  ],
-  "GNS": [
-   "GNS",
-   "Guinese syli"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Guatemalaanse kwetsal"
-  ],
-  "GYD": [
-   "GYD",
-   "Guyanese dollar"
-  ],
-  "HKD": [
-   "HK$",
-   "Hongkongse dollar"
-  ],
-  "HNL": [
-   "HNL",
-   "Hondurese lempira"
-  ],
-  "HRK": [
-   "HRK",
-   "Kroatiese kuna"
-  ],
-  "HTG": [
-   "HTG",
-   "Haïtiaanse gourde"
-  ],
-  "HUF": [
-   "HUF",
-   "Hongaarse florint"
-  ],
-  "IDR": [
-   "IDR",
-   "Indonesiese roepia"
-  ],
-  "ILS": [
-   "₪",
-   "Israeliese nuwe sikkel"
-  ],
-  "INR": [
-   "₹",
-   "Indiese roepee"
-  ],
-  "IQD": [
-   "IQD",
-   "Irakse dinar"
-  ],
-  "IRR": [
-   "IRR",
-   "Iranse rial"
-  ],
-  "ISK": [
-   "ISK",
-   "Yslandse kroon"
-  ],
-  "ITL": [
-   "ITL",
-   "Italiaanse lier"
-  ],
-  "JMD": [
-   "JMD",
-   "Jamaikaanse dollar"
-  ],
-  "JOD": [
-   "JOD",
-   "Jordaniese dinar"
-  ],
-  "JPY": [
-   "JP¥",
-   "Japannese jen"
-  ],
-  "KES": [
-   "KES",
-   "Keniaanse sjieling"
-  ],
-  "KGS": [
-   "KGS",
-   "Kirgisiese som"
-  ],
-  "KHR": [
-   "KHR",
-   "Kambodjaanse riel"
-  ],
-  "KMF": [
-   "KMF",
-   "Comoraanse frank"
-  ],
-  "KPW": [
-   "KPW",
-   "Noord-Koreaanse won"
-  ],
-  "KRW": [
-   "₩",
-   "Suid-Koreaanse won"
-  ],
-  "KWD": [
-   "KWD",
-   "Koeweitse dinar"
-  ],
-  "KYD": [
-   "KYD",
-   "Cayman-eilandse dollar"
-  ],
-  "KZT": [
-   "KZT",
-   "Kazakse tenge"
-  ],
-  "LAK": [
-   "LAK",
-   "Laosiaanse kip"
-  ],
-  "LBP": [
-   "LBP",
-   "Libanese pond"
-  ],
-  "LKR": [
-   "LKR",
-   "Sri Lankaanse roepee"
-  ],
-  "LRD": [
-   "LRD",
-   "Liberiese dollar"
-  ],
-  "LSL": [
-   "LSL",
-   "Lesotho-loti"
-  ],
-  "LTL": [
-   "LTL",
-   "Litause litas"
-  ],
-  "LVL": [
-   "LVL",
-   "Lettiese lats"
-  ],
-  "LYD": [
-   "LYD",
-   "Libiese dinar"
-  ],
-  "MAD": [
-   "MAD",
-   "Marokkaanse dirham"
-  ],
-  "MDL": [
-   "MDL",
-   "Moldowiese leu"
-  ],
-  "MGA": [
-   "MGA",
-   "Malgassiese ariary"
-  ],
-  "MKD": [
-   "MKD",
-   "Macedoniese denar"
-  ],
-  "MMK": [
-   "MMK",
-   "Mianmese kyat"
-  ],
-  "MNT": [
-   "MNT",
-   "Mongoolse toegrik"
-  ],
-  "MOP": [
-   "MOP",
-   "Macaose pataca"
-  ],
-  "MRO": [
-   "MRO",
-   "Mauritaniese ouguiya (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Mauritaniese ouguiya"
-  ],
-  "MUR": [
-   "MUR",
-   "Mauritiaanse roepee"
-  ],
-  "MVR": [
-   "MVR",
-   "Malediviese rufia"
-  ],
-  "MWK": [
-   "MWK",
-   "Malawiese kwacha"
-  ],
-  "MXN": [
-   "MXN",
-   "Meksikaanse peso"
-  ],
-  "MYR": [
-   "MYR",
-   "Maleisiese ringgit"
-  ],
-  "MZM": [
-   "MZM",
-   "Mosambiekse metical (1980–2006)"
-  ],
-  "MZN": [
-   "MZN",
-   "Mosambiekse metical"
-  ],
-  "NAD": [
-   "NAD",
-   "Namibiese dollar"
-  ],
-  "NGN": [
-   "NGN",
-   "Nigeriese naira"
-  ],
-  "NIO": [
-   "NIO",
-   "Nicaraguaanse córdoba"
-  ],
-  "NOK": [
-   "NOK",
-   "Noorse kroon"
-  ],
-  "NPR": [
-   "NPR",
-   "Nepalese roepee"
-  ],
-  "NZD": [
-   "NZ$",
-   "Nieu-Seelandse dollar"
-  ],
-  "OMR": [
-   "OMR",
-   "Omaanse rial"
-  ],
-  "PAB": [
-   "PAB",
-   "Panamese balboa"
-  ],
-  "PEN": [
-   "PEN",
-   "Peruaanse sol"
-  ],
-  "PGK": [
-   "PGK",
-   "Papoea-Nieu-Guinese kina"
-  ],
-  "PHP": [
-   "PHP",
-   "Filippynse peso"
-  ],
-  "PKR": [
-   "PKR",
-   "Pakistanse roepee"
-  ],
-  "PLN": [
-   "PLN",
-   "Poolse zloty"
-  ],
-  "PYG": [
-   "PYG",
-   "Paraguaanse guarani"
-  ],
-  "QAR": [
-   "QAR",
-   "Katarrese rial"
-  ],
-  "RON": [
-   "RON",
-   "Roemeense leu"
-  ],
-  "RSD": [
-   "RSD",
-   "Serwiese dinar"
-  ],
-  "RUB": [
-   "RUB",
-   "Russiese roebel"
-  ],
-  "RWF": [
-   "RWF",
-   "Rwandese frank"
-  ],
-  "SAR": [
-   "SAR",
-   "Saoedi-Arabiese riyal"
-  ],
-  "SBD": [
-   "SBD",
-   "Salomonseilandse dollar"
-  ],
-  "SCR": [
-   "SCR",
-   "Seychellese roepee"
-  ],
-  "SDG": [
-   "SDG",
-   "Soedannese pond"
-  ],
-  "SDP": [
-   "SDP",
-   "Soedannese pond (1957–1998)"
-  ],
-  "SEK": [
-   "SEK",
-   "Sweedse kroon"
-  ],
-  "SGD": [
-   "SGD",
-   "Singapoer-dollar"
-  ],
-  "SHP": [
-   "SHP",
-   "Sint Helena-pond"
-  ],
-  "SLE": [
-   "SLE",
-   "Sierra Leoniese leone"
-  ],
-  "SLL": [
-   "SLL",
-   "Sierra Leoniese leone (1964–2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Somaliese sjieling"
-  ],
-  "SRD": [
-   "SRD",
-   "Surinaamse dollar"
-  ],
-  "SSP": [
-   "SSP",
-   "Suid-Soedanese pond"
-  ],
-  "STD": [
-   "STD",
-   "São Tomé en Príncipe dobra (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "São Tomé en Príncipe-dobra"
-  ],
-  "SYP": [
-   "SYP",
-   "Siriese pond"
-  ],
-  "SZL": [
-   "SZL",
-   "Swazilandse lilangeni"
-  ],
-  "THB": [
-   "฿",
-   "Thaise baht"
-  ],
-  "TJS": [
-   "TJS",
-   "Tadjikse somoni"
-  ],
-  "TMT": [
-   "TMT",
-   "Turkmeense manat"
-  ],
-  "TND": [
-   "TND",
-   "Tunisiese dinar"
-  ],
-  "TOP": [
-   "TOP",
-   "Tongaanse pa’anga"
-  ],
-  "TRL": [
-   "TRL",
-   "Turkse lier (1922–2005)"
-  ],
-  "TRY": [
-   "TRY",
-   "Turkse lira"
-  ],
-  "TTD": [
-   "TTD",
-   "Trinidad en Tobago-dollar"
-  ],
-  "TWD": [
-   "NT$",
-   "Nuwe Taiwanese dollar"
-  ],
-  "TZS": [
-   "TZS",
-   "Tanzaniese sjieling"
-  ],
-  "UAH": [
-   "UAH",
-   "Oekraïnse hriwna"
-  ],
-  "UGX": [
-   "UGX",
-   "Ugandese sjieling"
-  ],
-  "USD": [
-   "USD",
-   "VSA-dollar"
-  ],
-  "UYU": [
-   "UYU",
-   "Uruguaanse peso"
-  ],
-  "UZS": [
-   "UZS",
-   "Oezbekiese som"
-  ],
-  "VEF": [
-   "VEF",
-   "Venezolaanse bolivar"
-  ],
-  "VES": [
-   "VES",
-   "Venezolaanse bolívar"
-  ],
-  "VND": [
-   "₫",
-   "Viëtnamese dong"
-  ],
-  "VUV": [
-   "VUV",
-   "Vanuatuse vatu"
-  ],
-  "WST": [
-   "WST",
-   "Samoaanse tala"
-  ],
-  "XAF": [
-   "FCFA",
-   "Sentraal Afrikaanse CFA-frank"
-  ],
-  "XCD": [
-   "EC$",
-   "Oos-Karibiese dollar"
-  ],
-  "XCG": [
-   "Cg.",
-   "Karibiese gulde"
-  ],
-  "XOF": [
-   "F CFA",
-   "Wes-Afrikaanse CFA-frank"
-  ],
-  "XPF": [
-   "CFPF",
-   "CFP-frank"
-  ],
-  "YER": [
-   "YER",
-   "Jemenitiese rial"
-  ],
-  "ZAR": [
-   "R",
-   "Suid-Afrikaanse rand"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Zambiese kwacha (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Zambiese kwacha"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Zimbabwiese dollar"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbabwiese goud"
-  ]
+  "1": "Verenigde Arabiese Emirate-dirham",
+  "3": "Afgaanse afgani",
+  "5": "Albanese lek",
+  "6": "Armeense dram",
+  "7": "Nederlands-Antilliaanse gulde",
+  "8": "Angolese kwanza",
+  "16": "Argentynse peso",
+  "18": "Australiese dollar",
+  "19": "Arubaanse floryn",
+  "21": "Azerbeidjaanse manat",
+  "23": "Bosnies-Herzegowiniese omskakelbare marka",
+  "25": "Barbados-dollar",
+  "26": "Bangladesjiese taka",
+  "32": "Bulgaarse lev",
+  "34": "Bahreinse dinar",
+  "35": "Burundiese frank",
+  "36": "Bermuda-dollar",
+  "37": "Broeneise dollar",
+  "38": "Boliviaanse boliviano",
+  "45": "Brasilliaanse reaal",
+  "49": "Bahamiaanse dollar",
+  "50": "Bhoetanese ngoeltroem",
+  "52": "Botswana-pula",
+  "54": "Belarussiese roebel",
+  "55": "Belo-Russiese roebel (2000–2016)",
+  "56": "Beliziese dollar",
+  "57": "Kanadese dollar",
+  "58": "Kongolese frank",
+  "60": "Switserse frank",
+  "64": "Chileense peso",
+  "65": "Chinese joean (buiteland)",
+  "66": "Chinese joean",
+  "67": "Colombiaanse peso",
+  "69": "Costa Ricaanse colón",
+  "72": "Kubaanse omskakelbare peso",
+  "73": "Kubaanse peso",
+  "74": "Kaap Verdiese escudo",
+  "76": "Tsjeggiese kroon",
+  "79": "Djiboeti-frank",
+  "80": "Deense kroon",
+  "81": "Dominikaanse peso",
+  "82": "Algeriese dinar",
+  "86": "Egiptiese pond",
+  "87": "Eritrese nakfa",
+  "91": "Etiopiese birr",
+  "92": "euro",
+  "94": "Fidjiaanse dollar",
+  "95": "Falkland-eilandse pond",
+  "97": "Britse pond",
+  "99": "Georgiese lari",
+  "100": "Ghanese cedi (1979–2007)",
+  "101": "Ghanese cedi",
+  "102": "Gibraltarese pond",
+  "103": "Gambiese dalasi",
+  "104": "Guinese frank",
+  "105": "Guinese syli",
+  "108": "Guatemalaanse kwetsal",
+  "111": "Guyanese dollar",
+  "112": "Hongkongse dollar",
+  "113": "Hondurese lempira",
+  "115": "Kroatiese kuna",
+  "116": "Haïtiaanse gourde",
+  "117": "Hongaarse florint",
+  "118": "Indonesiese roepia",
+  "122": "Israeliese nuwe sikkel",
+  "123": "Indiese roepee",
+  "124": "Irakse dinar",
+  "125": "Iranse rial",
+  "127": "Yslandse kroon",
+  "128": "Italiaanse lier",
+  "129": "Jamaikaanse dollar",
+  "130": "Jordaniese dinar",
+  "131": "Japannese jen",
+  "132": "Keniaanse sjieling",
+  "133": "Kirgisiese som",
+  "134": "Kambodjaanse riel",
+  "135": "Comoraanse frank",
+  "136": "Noord-Koreaanse won",
+  "139": "Suid-Koreaanse won",
+  "140": "Koeweitse dinar",
+  "141": "Cayman-eilandse dollar",
+  "142": "Kazakse tenge",
+  "143": "Laosiaanse kip",
+  "144": "Libanese pond",
+  "145": "Sri Lankaanse roepee",
+  "146": "Liberiese dollar",
+  "147": "Lesotho-loti",
+  "148": "Litause litas",
+  "153": "Lettiese lats",
+  "155": "Libiese dinar",
+  "156": "Marokkaanse dirham",
+  "160": "Moldowiese leu",
+  "161": "Malgassiese ariary",
+  "163": "Macedoniese denar",
+  "166": "Mianmese kyat",
+  "167": "Mongoolse toegrik",
+  "168": "Macaose pataca",
+  "169": "Mauritaniese ouguiya (1973–2017)",
+  "170": "Mauritaniese ouguiya",
+  "173": "Mauritiaanse roepee",
+  "175": "Malediviese rufia",
+  "176": "Malawiese kwacha",
+  "177": "Meksikaanse peso",
+  "180": "Maleisiese ringgit",
+  "182": "Mosambiekse metical (1980–2006)",
+  "183": "Mosambiekse metical",
+  "184": "Namibiese dollar",
+  "185": "Nigeriese naira",
+  "187": "Nicaraguaanse córdoba",
+  "189": "Noorse kroon",
+  "190": "Nepalese roepee",
+  "191": "Nieu-Seelandse dollar",
+  "192": "Omaanse rial",
+  "193": "Panamese balboa",
+  "195": "Peruaanse sol",
+  "197": "Papoea-Nieu-Guinese kina",
+  "198": "Filippynse peso",
+  "199": "Pakistanse roepee",
+  "200": "Poolse zloty",
+  "203": "Paraguaanse guarani",
+  "204": "Katarrese rial",
+  "207": "Roemeense leu",
+  "208": "Serwiese dinar",
+  "209": "Russiese roebel",
+  "211": "Rwandese frank",
+  "212": "Saoedi-Arabiese riyal",
+  "213": "Salomonseilandse dollar",
+  "214": "Seychellese roepee",
+  "216": "Soedannese pond",
+  "217": "Soedannese pond (1957–1998)",
+  "218": "Sweedse kroon",
+  "219": "Singapoer-dollar",
+  "220": "Sint Helena-pond",
+  "223": "Sierra Leoniese leone",
+  "224": "Sierra Leoniese leone (1964–2022)",
+  "225": "Somaliese sjieling",
+  "226": "Surinaamse dollar",
+  "228": "Suid-Soedanese pond",
+  "229": "São Tomé en Príncipe dobra (1977–2017)",
+  "230": "São Tomé en Príncipe-dobra",
+  "233": "Siriese pond",
+  "234": "Swazilandse lilangeni",
+  "235": "Thaise baht",
+  "237": "Tadjikse somoni",
+  "239": "Turkmeense manat",
+  "240": "Tunisiese dinar",
+  "241": "Tongaanse pa’anga",
+  "243": "Turkse lier (1922–2005)",
+  "244": "Turkse lira",
+  "245": "Trinidad en Tobago-dollar",
+  "246": "Nuwe Taiwanese dollar",
+  "247": "Tanzaniese sjieling",
+  "248": "Oekraïnse hriwna",
+  "251": "Ugandese sjieling",
+  "252": "VSA-dollar",
+  "257": "Uruguaanse peso",
+  "259": "Oezbekiese som",
+  "262": "Venezolaanse bolivar",
+  "263": "Venezolaanse bolívar",
+  "264": "Viëtnamese dong",
+  "266": "Vanuatuse vatu",
+  "267": "Samoaanse tala",
+  "268": "Sentraal Afrikaanse CFA-frank",
+  "269": "Oos-Karibiese dollar",
+  "270": "Karibiese gulde",
+  "274": "Wes-Afrikaanse CFA-frank",
+  "275": "CFP-frank",
+  "278": "Jemenitiese rial",
+  "284": "Suid-Afrikaanse rand",
+  "285": "Zambiese kwacha (1968–2012)",
+  "286": "Zambiese kwacha",
+  "289": "Zimbabwiese dollar",
+  "290": "Zimbabwiese goud"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "18": "A$",
+  "19": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "76": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "86": "",
+  "87": "",
+  "91": "",
+  "92": "€",
+  "94": "",
+  "95": "",
+  "97": "£",
+  "99": "",
+  "100": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "105": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "JP¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "153": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "",
+  "180": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "203": "",
+  "204": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "217": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "237": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "243": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "",
+  "257": "",
+  "259": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "R",
+  "285": "",
+  "286": "",
+  "289": "",
+  "290": ""
  }
 }

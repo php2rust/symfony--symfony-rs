@@ -1,8 +1,8 @@
 {
  "Names": {
-  "TTD": [
-   "$",
-   "Trinidad & Tobago Dollar"
-  ]
+  "245": "Trinidad & Tobago Dollar"
+ },
+ "Symbols": {
+  "245": "$"
  }
 }

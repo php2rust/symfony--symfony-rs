@@ -142,7 +142,7 @@ fn testReadEntireDataFileIfNoIndicesGiven() {
     ]);
     let series = Series::mock(&expected);
     let entry = reader(series)
-        .read_entry(RES_DIR, "en", &[], true)
+        .read_entry(RES_DIR, "en", &[], true, true)
         .expect("entry");
     assert_eq!(merged_data(), to_json(&entry));
     series.verify();
@@ -152,7 +152,7 @@ fn testReadEntireDataFileIfNoIndicesGiven() {
 fn testReadExistingEntry() {
     let expected = reads(vec![((RES_DIR, "root"), Ok(data()))]);
     let series = Series::mock(&expected);
-    let entry = reader(series).read_entry(RES_DIR, "root", &keys(&["Entries", "Foo"]), true);
+    let entry = reader(series).read_entry(RES_DIR, "root", &keys(&["Entries", "Foo"]), true, true);
     assert_eq!(json!("Bar"), to_json(&entry.expect("entry")));
     series.verify();
 }
@@ -177,7 +177,7 @@ fn testFallbackIfEntryDoesNotExist() {
         ((RES_DIR, "en"), Ok(fallback_data())),
     ]);
     let series = Series::mock(&expected);
-    let entry = reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Entries", "Bam"]), true);
+    let entry = reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Entries", "Bam"]), true, true);
     assert_eq!(json!("Lah"), to_json(&entry.expect("entry")));
     series.verify();
 }
@@ -186,7 +186,13 @@ fn testFallbackIfEntryDoesNotExist() {
 fn testDontFallbackIfEntryDoesNotExistAndFallbackDisabled() {
     let expected = reads(vec![((RES_DIR, "en_GB"), Ok(data()))]);
     let series = Series::mock(&expected);
-    assert_missing(reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Entries", "Bam"]), false));
+    assert_missing(reader(series).read_entry(
+        RES_DIR,
+        "en_GB",
+        &keys(&["Entries", "Bam"]),
+        false,
+        true,
+    ));
     series.verify();
 }
 
@@ -197,7 +203,7 @@ fn testFallbackIfLocaleDoesNotExist() {
         ((RES_DIR, "en"), Ok(fallback_data())),
     ]);
     let series = Series::mock(&expected);
-    let entry = reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Entries", "Bam"]), true);
+    let entry = reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Entries", "Bam"]), true, true);
     assert_eq!(json!("Lah"), to_json(&entry.expect("entry")));
     series.verify();
 }
@@ -206,7 +212,13 @@ fn testFallbackIfLocaleDoesNotExist() {
 fn testDontFallbackIfLocaleDoesNotExistAndFallbackDisabled() {
     let expected = reads(vec![((RES_DIR, "en_GB"), Err(not_found()))]);
     let series = Series::mock(&expected);
-    assert_missing(reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Entries", "Bam"]), false));
+    assert_missing(reader(series).read_entry(
+        RES_DIR,
+        "en_GB",
+        &keys(&["Entries", "Bam"]),
+        false,
+        true,
+    ));
     series.verify();
 }
 
@@ -219,10 +231,11 @@ fn mergeable_values() -> Vec<(Json, Json, Json)> {
         (json!(["foo", "bar"]), json!([]), json!(["foo", "bar"])),
         (Json::Null, json!(["baz"]), json!(["baz"])),
         (json!([]), json!(["baz"]), json!(["baz"])),
+        (json!(["foo", "bar"]), json!(["baz"]), json!(["foo", "bar"])),
         (
-            json!(["foo", "bar"]),
-            json!(["baz"]),
-            json!(["baz", "foo", "bar"]),
+            json!({"1": "foo"}),
+            json!(["bar", "baz"]),
+            json!(["bar", "foo"]),
         ),
     ]
 }
@@ -246,7 +259,7 @@ fn testMergeDataWithFallbackData() {
         });
         let series = Series::mock(&expected);
         let entry = reader(series)
-            .read_entry(RES_DIR, "en", &[], true)
+            .read_entry(RES_DIR, "en", &[], true, true)
             .expect("entry");
         assert_eq!(result, to_json(&entry));
         series.verify();
@@ -259,7 +272,7 @@ fn testDontMergeDataIfFallbackDisabled() {
         let expected = reads(vec![((RES_DIR, "en_GB"), Ok(child_data.clone()))]);
         let series = Series::mock(&expected);
         let entry = reader(series)
-            .read_entry(RES_DIR, "en_GB", &[], false)
+            .read_entry(RES_DIR, "en_GB", &[], false, true)
             .expect("entry");
         assert_eq!(child_data, to_json(&entry));
         series.verify();
@@ -280,7 +293,7 @@ fn testMergeExistingEntryWithExistingFallbackEntry() {
         });
         let series = Series::mock(&expected);
         let entry = reader(series)
-            .read_entry(RES_DIR, "en", &keys(&["Foo", "Bar"]), true)
+            .read_entry(RES_DIR, "en", &keys(&["Foo", "Bar"]), true, true)
             .expect("entry");
         assert_eq!(result, to_json(&entry));
         series.verify();
@@ -295,7 +308,7 @@ fn testMergeNonExistingEntryWithExistingFallbackEntry() {
             ((RES_DIR, "en"), Ok(json!({"Foo": {"Bar": parent_data}}))),
         ]);
         let series = Series::stub(&expected);
-        let entry = reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Foo", "Bar"]), true);
+        let entry = reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Foo", "Bar"]), true, true);
         assert_eq!(parent_data, to_json(&entry.expect("entry")));
     }
 }
@@ -317,7 +330,7 @@ fn testMergeExistingEntryWithNonExistingFallbackEntry() {
         } else {
             Series::mock(&expected)
         };
-        let entry = reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Foo", "Bar"]), true);
+        let entry = reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Foo", "Bar"]), true, true);
         assert_eq!(child_data, to_json(&entry.expect("entry")));
         series.verify();
     }
@@ -330,7 +343,7 @@ fn testFailIfEntryFoundNeitherInParentNorChild() {
         ((RES_DIR, "en"), Ok(json!({"Foo": "Bar"}))),
     ]);
     let series = Series::stub(&expected);
-    assert_missing(reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Foo", "Bar"]), true));
+    assert_missing(reader(series).read_entry(RES_DIR, "en_GB", &keys(&["Foo", "Bar"]), true, true));
 }
 
 #[test]
@@ -356,7 +369,7 @@ fn testFollowLocaleAliases() {
         aliases.insert("mo", Value::String("ro_MD".into()));
         reader.set_locale_aliases(aliases);
         let entry = reader
-            .read_entry(RES_DIR, "mo", &keys(&["Foo", "Bar"]), true)
+            .read_entry(RES_DIR, "mo", &keys(&["Foo", "Bar"]), true, true)
             .expect("entry");
         assert_eq!(result, to_json(&entry));
         series.verify();
@@ -374,7 +387,7 @@ fn testFollowLocaleParents() {
     let mut parents = PhpArray::new();
     parents.insert("nb", Value::String("no".into()));
     reader.set_locale_parents(&parents);
-    let entry = reader.read_entry(RES_DIR, "nb", &keys(&["Entries", "Bam"]), true);
+    let entry = reader.read_entry(RES_DIR, "nb", &keys(&["Entries", "Bam"]), true, true);
     assert_eq!(json!("Lah"), to_json(&entry.expect("entry")));
     series.verify();
 }
@@ -390,7 +403,37 @@ fn testDontFollowRootLocaleParents() {
     let mut parents = PhpArray::new();
     parents.insert("zh_Hant", Value::String("root".into()));
     reader.set_locale_parents(&parents);
-    let entry = reader.read_entry(RES_DIR, "zh_Hant", &keys(&["Entries", "Bam"]), true);
+    let entry = reader.read_entry(RES_DIR, "zh_Hant", &keys(&["Entries", "Bam"]), true, true);
+    assert_eq!(json!("Lah"), to_json(&entry.expect("entry")));
+    series.verify();
+}
+
+#[test]
+fn testDontFallbackToDefaultLocaleIfDisabled() {
+    let expected = reads(vec![
+        ((RES_DIR, "fr_CA"), Ok(data())),
+        ((RES_DIR, "fr"), Ok(data())),
+    ]);
+    let series = Series::mock(&expected);
+    let indices = keys(&["Entries", "Bam"]);
+    assert_missing(reader(series).read_entry(RES_DIR, "fr_CA", &indices, true, false));
+    series.verify();
+}
+
+#[test]
+fn testFollowLocaleParentsIfDefaultFallbackDisabled() {
+    let expected = reads(vec![
+        ((RES_DIR, "hi_Latn"), Ok(data())),
+        ((RES_DIR, "en_IN"), Ok(data())),
+        ((RES_DIR, "en"), Ok(fallback_data())),
+    ]);
+    let series = Series::mock(&expected);
+    let mut reader = reader(series);
+    let mut parents = PhpArray::new();
+    parents.insert("hi_Latn", Value::String("en_IN".into()));
+    reader.set_locale_parents(&parents);
+    let indices = keys(&["Entries", "Bam"]);
+    let entry = reader.read_entry(RES_DIR, "hi_Latn", &indices, true, false);
     assert_eq!(json!("Lah"), to_json(&entry.expect("entry")));
     series.verify();
 }

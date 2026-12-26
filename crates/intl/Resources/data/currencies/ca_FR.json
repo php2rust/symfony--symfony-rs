@@ -1,8 +1,8 @@
 {
  "Names": {
-  "FRF": [
-   "F",
-   "franc francès"
-  ]
+  "96": "franc francès"
+ },
+ "Symbols": {
+  "96": "F"
  }
 }

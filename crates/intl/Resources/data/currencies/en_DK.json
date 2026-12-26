@@ -1,8 +1,8 @@
 {
  "Names": {
-  "DKK": [
-   "kr.",
-   "Danish Krone"
-  ]
+  "80": "Danish Krone"
+ },
+ "Symbols": {
+  "80": "kr."
  }
 }

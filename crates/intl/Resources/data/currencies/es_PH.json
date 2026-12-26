@@ -1,8 +1,8 @@
 {
  "Names": {
-  "PHP": [
-   "₱",
-   "peso filipino"
-  ]
+  "198": "peso filipino"
+ },
+ "Symbols": {
+  "198": "₱"
  }
 }

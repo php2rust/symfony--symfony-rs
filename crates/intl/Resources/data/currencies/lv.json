@@ -1,808 +1,408 @@
 {
  "Names": {
-  "AED": [
-   "AED",
-   "Apvienoto Arābu Emirātu dirhēms"
-  ],
-  "AFN": [
-   "AFN",
-   "Afganistānas afgāns"
-  ],
-  "ALL": [
-   "ALL",
-   "Albānijas leks"
-  ],
-  "AMD": [
-   "AMD",
-   "Armēnijas drams"
-  ],
-  "ANG": [
-   "ANG",
-   "Nīderlandes Antiļu guldenis"
-  ],
-  "AOA": [
-   "AOA",
-   "Angolas kvanza"
-  ],
-  "ARS": [
-   "ARS",
-   "Argentīnas peso"
-  ],
-  "ATS": [
-   "ATS",
-   "Austrijas šiliņš"
-  ],
-  "AUD": [
-   "AU$",
-   "Austrālijas dolārs"
-  ],
-  "AWG": [
-   "AWG",
-   "Arubas guldenis"
-  ],
-  "AZM": [
-   "AZM",
-   "Azerbaidžānas manats (1993–2006)"
-  ],
-  "AZN": [
-   "AZN",
-   "Azerbaidžānas manats"
-  ],
-  "BAM": [
-   "BAM",
-   "Bosnijas un Hercogovinas konvertējamā marka"
-  ],
-  "BBD": [
-   "BBD",
-   "Barbadosas dolārs"
-  ],
-  "BDT": [
-   "BDT",
-   "Bangladešas taka"
-  ],
-  "BEF": [
-   "BEF",
-   "Beļģijas franks"
-  ],
-  "BGN": [
-   "BGN",
-   "Bulgārijas leva"
-  ],
-  "BHD": [
-   "BHD",
-   "Bahreinas dinārs"
-  ],
-  "BIF": [
-   "BIF",
-   "Burundi franks"
-  ],
-  "BMD": [
-   "BMD",
-   "Bermudu dolārs"
-  ],
-  "BND": [
-   "BND",
-   "Brunejas dolārs"
-  ],
-  "BOB": [
-   "BOB",
-   "Bolīvijas boliviano"
-  ],
-  "BRL": [
-   "R$",
-   "Brazīlijas reāls"
-  ],
-  "BSD": [
-   "BSD",
-   "Bahamu dolārs"
-  ],
-  "BTN": [
-   "BTN",
-   "Butānas ngultrums"
-  ],
-  "BWP": [
-   "BWP",
-   "Botsvanas pula"
-  ],
-  "BYN": [
-   "BYN",
-   "Baltkrievijas rubelis"
-  ],
-  "BYR": [
-   "BYR",
-   "Baltkrievijas rubelis (2000–2016)"
-  ],
-  "BZD": [
-   "BZD",
-   "Belizas dolārs"
-  ],
-  "CAD": [
-   "CA$",
-   "Kanādas dolārs"
-  ],
-  "CDF": [
-   "CDF",
-   "KDR franks"
-  ],
-  "CHF": [
-   "CHF",
-   "Šveices franks"
-  ],
-  "CLP": [
-   "CLP",
-   "Čīles peso"
-  ],
-  "CNH": [
-   "CNH",
-   "Ķīnas juaņa (ofšors)"
-  ],
-  "CNY": [
-   "CN¥",
-   "Ķīnas juaņs"
-  ],
-  "COP": [
-   "COP",
-   "Kolumbijas peso"
-  ],
-  "COU": [
-   "COU",
-   "Kolumbijas reāls"
-  ],
-  "CRC": [
-   "CRC",
-   "Kostarikas kolons"
-  ],
-  "CUC": [
-   "CUC",
-   "Kubas konvertējamais peso"
-  ],
-  "CUP": [
-   "CUP",
-   "Kubas peso"
-  ],
-  "CVE": [
-   "CVE",
-   "Kaboverdes eskudo"
-  ],
-  "CYP": [
-   "CYP",
-   "Kipras mārciņa"
-  ],
-  "CZK": [
-   "CZK",
-   "Čehijas krona"
-  ],
-  "DEM": [
-   "DEM",
-   "Vācijas marka"
-  ],
-  "DJF": [
-   "DJF",
-   "Džibutijas franks"
-  ],
-  "DKK": [
-   "DKK",
-   "Dānijas krona"
-  ],
-  "DOP": [
-   "DOP",
-   "Dominikānas peso"
-  ],
-  "DZD": [
-   "DZD",
-   "Alžīrijas dinārs"
-  ],
-  "EEK": [
-   "EEK",
-   "Igaunijas krona"
-  ],
-  "EGP": [
-   "EGP",
-   "Ēģiptes mārciņa"
-  ],
-  "ERN": [
-   "ERN",
-   "Eritrejas nakfa"
-  ],
-  "ESP": [
-   "ESP",
-   "Spānijas peseta"
-  ],
-  "ETB": [
-   "ETB",
-   "Etiopijas birs"
-  ],
-  "EUR": [
-   "€",
-   "eiro"
-  ],
-  "FIM": [
-   "FIM",
-   "Somijas marka"
-  ],
-  "FJD": [
-   "FJD",
-   "Fidži dolārs"
-  ],
-  "FKP": [
-   "FKP",
-   "Folklenda Salu mārciņa"
-  ],
-  "FRF": [
-   "FRF",
-   "Francijas franks"
-  ],
-  "GBP": [
-   "£",
-   "Lielbritānijas mārciņa"
-  ],
-  "GEL": [
-   "GEL",
-   "Gruzijas lari"
-  ],
-  "GHS": [
-   "GHS",
-   "Ganas sedi"
-  ],
-  "GIP": [
-   "GIP",
-   "Gibraltāra mārciņa"
-  ],
-  "GMD": [
-   "GMD",
-   "Gambijas dalasi"
-  ],
-  "GNF": [
-   "GNF",
-   "Gvinejas franks"
-  ],
-  "GRD": [
-   "GRD",
-   "Grieķijas drahma"
-  ],
-  "GTQ": [
-   "GTQ",
-   "Gvatemalas ketsals"
-  ],
-  "GYD": [
-   "GYD",
-   "Gajānas dolārs"
-  ],
-  "HKD": [
-   "HK$",
-   "Honkongas dolārs"
-  ],
-  "HNL": [
-   "HNL",
-   "Hondurasas lempīra"
-  ],
-  "HRK": [
-   "HRK",
-   "Horvātijas kuna"
-  ],
-  "HTG": [
-   "HTG",
-   "Haiti gurds"
-  ],
-  "HUF": [
-   "HUF",
-   "Ungārijas forints"
-  ],
-  "IDR": [
-   "IDR",
-   "Indonēzijas rūpija"
-  ],
-  "IEP": [
-   "IEP",
-   "Īrijas mārciņa"
-  ],
-  "ILS": [
-   "₪",
-   "Izraēlas šekelis"
-  ],
-  "INR": [
-   "₹",
-   "Indijas rūpija"
-  ],
-  "IQD": [
-   "IQD",
-   "Irākas dinārs"
-  ],
-  "IRR": [
-   "IRR",
-   "Irānas riāls"
-  ],
-  "ISK": [
-   "ISK",
-   "Islandes krona"
-  ],
-  "ITL": [
-   "ITL",
-   "Itālijas lira"
-  ],
-  "JMD": [
-   "JMD",
-   "Jamaikas dolārs"
-  ],
-  "JOD": [
-   "JOD",
-   "Jordānas dinārs"
-  ],
-  "JPY": [
-   "¥",
-   "Japānas jena"
-  ],
-  "KES": [
-   "KES",
-   "Kenijas šiliņš"
-  ],
-  "KGS": [
-   "KGS",
-   "Kirgizstānas soms"
-  ],
-  "KHR": [
-   "KHR",
-   "Kambodžas riels"
-  ],
-  "KMF": [
-   "KMF",
-   "Komoru franks"
-  ],
-  "KPW": [
-   "KPW",
-   "Ziemeļkorejas vona"
-  ],
-  "KRW": [
-   "₩",
-   "Dienvidkorejas vona"
-  ],
-  "KWD": [
-   "KWD",
-   "Kuveitas dinārs"
-  ],
-  "KYD": [
-   "KYD",
-   "Kaimanu salu dolārs"
-  ],
-  "KZT": [
-   "KZT",
-   "Kazahstānas tenge"
-  ],
-  "LAK": [
-   "LAK",
-   "Laosas kips"
-  ],
-  "LBP": [
-   "LBP",
-   "Libānas mārciņa"
-  ],
-  "LKR": [
-   "LKR",
-   "Šrilankas rūpija"
-  ],
-  "LRD": [
-   "LRD",
-   "Libērijas dolārs"
-  ],
-  "LSL": [
-   "LSL",
-   "Lesoto loti"
-  ],
-  "LTL": [
-   "LTL",
-   "Lietuvas lits"
-  ],
-  "LUF": [
-   "LUF",
-   "Luksemburgas franks"
-  ],
-  "LVL": [
-   "Ls",
-   "Latvijas lats"
-  ],
-  "LVR": [
-   "LVR",
-   "Latvijas rublis"
-  ],
-  "LYD": [
-   "LYD",
-   "Lībijas dinārs"
-  ],
-  "MAD": [
-   "MAD",
-   "Marokas dirhēms"
-  ],
-  "MDL": [
-   "MDL",
-   "Moldovas leja"
-  ],
-  "MGA": [
-   "MGA",
-   "Madagaskaras ariari"
-  ],
-  "MKD": [
-   "MKD",
-   "Maķedonijas denārs"
-  ],
-  "MLF": [
-   "MLF",
-   "CFA (Āfrikas) franks"
-  ],
-  "MMK": [
-   "MMK",
-   "Mjanmas kjats"
-  ],
-  "MNT": [
-   "MNT",
-   "Mongolijas tugriks"
-  ],
-  "MOP": [
-   "MOP",
-   "Makao pataka"
-  ],
-  "MRO": [
-   "MRO",
-   "Mauritānijas ugija (1973–2017)"
-  ],
-  "MRU": [
-   "MRU",
-   "Mauritānijas ugija"
-  ],
-  "MTL": [
-   "MTL",
-   "Maltas lira"
-  ],
-  "MTP": [
-   "MTP",
-   "Maltas mārciņa"
-  ],
-  "MUR": [
-   "MUR",
-   "Maurīcijas rūpija"
-  ],
-  "MVR": [
-   "MVR",
-   "Maldīvijas rūfija"
-  ],
-  "MWK": [
-   "MWK",
-   "Malāvijas kvača"
-  ],
-  "MXN": [
-   "MX$",
-   "Meksikas peso"
-  ],
-  "MYR": [
-   "MYR",
-   "Malaizijas ringits"
-  ],
-  "MZE": [
-   "MZE",
-   "Mozambikas eskudo"
-  ],
-  "MZM": [
-   "MZM",
-   "Mozambikas vecais metikals"
-  ],
-  "MZN": [
-   "MZN",
-   "Mozambikas metikals"
-  ],
-  "NAD": [
-   "NAD",
-   "Namībijas dolārs"
-  ],
-  "NGN": [
-   "NGN",
-   "Nigērijas naira"
-  ],
-  "NIO": [
-   "NIO",
-   "Nikaragvas kordoba"
-  ],
-  "NLG": [
-   "NLG",
-   "Nīderlandes guldenis"
-  ],
-  "NOK": [
-   "NOK",
-   "Norvēģijas krona"
-  ],
-  "NPR": [
-   "NPR",
-   "Nepālas rūpija"
-  ],
-  "NZD": [
-   "NZ$",
-   "Jaunzēlandes dolārs"
-  ],
-  "OMR": [
-   "OMR",
-   "Omānas riāls"
-  ],
-  "PAB": [
-   "PAB",
-   "Panamas balboa"
-  ],
-  "PEN": [
-   "PEN",
-   "Peru sols"
-  ],
-  "PGK": [
-   "PGK",
-   "Papua-Jaungvinejas kina"
-  ],
-  "PHP": [
-   "PHP",
-   "Filipīnu peso"
-  ],
-  "PKR": [
-   "PKR",
-   "Pakistānas rūpija"
-  ],
-  "PLN": [
-   "PLN",
-   "Polijas zlots"
-  ],
-  "PTE": [
-   "PTE",
-   "Portugāles eskudo"
-  ],
-  "PYG": [
-   "PYG",
-   "Paragvajas guarani"
-  ],
-  "QAR": [
-   "QAR",
-   "Kataras riāls"
-  ],
-  "ROL": [
-   "ROL",
-   "Rumānijas vecā leja"
-  ],
-  "RON": [
-   "RON",
-   "Rumānijas leja"
-  ],
-  "RSD": [
-   "RSD",
-   "Serbijas dinārs"
-  ],
-  "RUB": [
-   "RUB",
-   "Krievijas rublis"
-  ],
-  "RWF": [
-   "RWF",
-   "Ruandas franks"
-  ],
-  "SAR": [
-   "SAR",
-   "Saūda Arābijas riāls"
-  ],
-  "SBD": [
-   "SBD",
-   "Zālamana Salu dolārs"
-  ],
-  "SCR": [
-   "SCR",
-   "Seišelu salu rūpija"
-  ],
-  "SDG": [
-   "SDG",
-   "Sudānas mārciņa"
-  ],
-  "SEK": [
-   "SEK",
-   "Zviedrijas krona"
-  ],
-  "SGD": [
-   "SGD",
-   "Singapūras dolārs"
-  ],
-  "SHP": [
-   "SHP",
-   "Sv.Helēnas salas mārciņa"
-  ],
-  "SIT": [
-   "SIT",
-   "Slovēnijas tolars"
-  ],
-  "SKK": [
-   "SKK",
-   "Slovakijas krona"
-  ],
-  "SLE": [
-   "SLE",
-   "Sjerraleones leone"
-  ],
-  "SLL": [
-   "SLL",
-   "Sjerraleones leone (1964—2022)"
-  ],
-  "SOS": [
-   "SOS",
-   "Somālijas šiliņš"
-  ],
-  "SRD": [
-   "SRD",
-   "Surinamas dolārs"
-  ],
-  "SRG": [
-   "SRG",
-   "Surinamas guldenis"
-  ],
-  "SSP": [
-   "SSP",
-   "Dienvidsudānas mārciņa"
-  ],
-  "STD": [
-   "STD",
-   "Santome un Prinsipi dobra (1977–2017)"
-  ],
-  "STN": [
-   "STN",
-   "Santome un Prinsipi dobra"
-  ],
-  "SVC": [
-   "SVC",
-   "Salvadoras kolons"
-  ],
-  "SYP": [
-   "SYP",
-   "Sīrijas mārciņa"
-  ],
-  "SZL": [
-   "SZL",
-   "Svazilendas lilangeni"
-  ],
-  "THB": [
-   "฿",
-   "Taizemes bāts"
-  ],
-  "TJS": [
-   "TJS",
-   "Tadžikistānas somons"
-  ],
-  "TMM": [
-   "TMM",
-   "Turkmenistānas manats (1993–2009)"
-  ],
-  "TMT": [
-   "TMT",
-   "Turkmenistānas manats"
-  ],
-  "TND": [
-   "TND",
-   "Tunisijas dinārs"
-  ],
-  "TOP": [
-   "TOP",
-   "Tongas paanga"
-  ],
-  "TRL": [
-   "TRL",
-   "Turcijas lira (1922–2005)"
-  ],
-  "TRY": [
-   "TRY",
-   "Turcijas lira"
-  ],
-  "TTD": [
-   "TTD",
-   "Trinidādas un Tobāgo dolārs"
-  ],
-  "TWD": [
-   "NT$",
-   "Taivānas jaunais dolārs"
-  ],
-  "TZS": [
-   "TZS",
-   "Tanzānijas šiliņš"
-  ],
-  "UAH": [
-   "UAH",
-   "Ukrainas grivna"
-  ],
-  "UGX": [
-   "UGX",
-   "Ugandas šiliņš"
-  ],
-  "USD": [
-   "$",
-   "ASV dolārs"
-  ],
-  "UYU": [
-   "UYU",
-   "Urugvajas peso"
-  ],
-  "UZS": [
-   "UZS",
-   "Uzbekistānas sums"
-  ],
-  "VEB": [
-   "VEB",
-   "Venecuēlas bolivārs (1871–2008)"
-  ],
-  "VEF": [
-   "VEF",
-   "Venecuēlas bolivārs (2008–2018)"
-  ],
-  "VES": [
-   "VES",
-   "Venecuēlas bolivārs"
-  ],
-  "VND": [
-   "₫",
-   "Vjetnamas dongi"
-  ],
-  "VUV": [
-   "VUV",
-   "Vanuatu vatu"
-  ],
-  "WST": [
-   "WST",
-   "Samoa tala"
-  ],
-  "XAF": [
-   "FCFA",
-   "Centrālāfrikas CFA franks"
-  ],
-  "XCD": [
-   "EC$",
-   "Austrumkarību dolārs"
-  ],
-  "XCG": [
-   "Cg.",
-   "Karību guldenis"
-  ],
-  "XEU": [
-   "XEU",
-   "Eiropas norēķinu vienība"
-  ],
-  "XFO": [
-   "XFO",
-   "Francijas zelta franks"
-  ],
-  "XFU": [
-   "XFU",
-   "Francijas UIC franks"
-  ],
-  "XOF": [
-   "F CFA",
-   "Rietumāfrikas CFA franks"
-  ],
-  "XPF": [
-   "CFPF",
-   "CFP franks"
-  ],
-  "YER": [
-   "YER",
-   "Jemenas riāls"
-  ],
-  "ZAR": [
-   "ZAR",
-   "Dienvidāfrikas rends"
-  ],
-  "ZMK": [
-   "ZMK",
-   "Zambijas kvača (1968–2012)"
-  ],
-  "ZMW": [
-   "ZMW",
-   "Zambijas kvača"
-  ],
-  "ZWD": [
-   "ZWD",
-   "Zimbabves dolārs"
-  ],
-  "ZWG": [
-   "ZWG",
-   "Zimbabves zelts"
-  ],
-  "ZWL": [
-   "ZWL",
-   "Zimbabves dolārs (2009)"
-  ]
+  "1": "Apvienoto Arābu Emirātu dirhēms",
+  "3": "Afganistānas afgāns",
+  "5": "Albānijas leks",
+  "6": "Armēnijas drams",
+  "7": "Nīderlandes Antiļu guldenis",
+  "8": "Angolas kvanza",
+  "16": "Argentīnas peso",
+  "17": "Austrijas šiliņš",
+  "18": "Austrālijas dolārs",
+  "19": "Arubas guldenis",
+  "20": "Azerbaidžānas manats (1993–2006)",
+  "21": "Azerbaidžānas manats",
+  "23": "Bosnijas un Hercogovinas konvertējamā marka",
+  "25": "Barbadosas dolārs",
+  "26": "Bangladešas taka",
+  "28": "Beļģijas franks",
+  "32": "Bulgārijas leva",
+  "34": "Bahreinas dinārs",
+  "35": "Burundi franks",
+  "36": "Bermudu dolārs",
+  "37": "Brunejas dolārs",
+  "38": "Bolīvijas boliviano",
+  "45": "Brazīlijas reāls",
+  "49": "Bahamu dolārs",
+  "50": "Butānas ngultrums",
+  "52": "Botsvanas pula",
+  "54": "Baltkrievijas rubelis",
+  "55": "Baltkrievijas rubelis (2000–2016)",
+  "56": "Belizas dolārs",
+  "57": "Kanādas dolārs",
+  "58": "KDR franks",
+  "60": "Šveices franks",
+  "64": "Čīles peso",
+  "65": "Ķīnas juaņa (ofšors)",
+  "66": "Ķīnas juaņs",
+  "67": "Kolumbijas peso",
+  "68": "Kolumbijas reāls",
+  "69": "Kostarikas kolons",
+  "72": "Kubas konvertējamais peso",
+  "73": "Kubas peso",
+  "74": "Kaboverdes eskudo",
+  "75": "Kipras mārciņa",
+  "76": "Čehijas krona",
+  "78": "Vācijas marka",
+  "79": "Džibutijas franks",
+  "80": "Dānijas krona",
+  "81": "Dominikānas peso",
+  "82": "Alžīrijas dinārs",
+  "85": "Igaunijas krona",
+  "86": "Ēģiptes mārciņa",
+  "87": "Eritrejas nakfa",
+  "90": "Spānijas peseta",
+  "91": "Etiopijas birs",
+  "92": "eiro",
+  "93": "Somijas marka",
+  "94": "Fidži dolārs",
+  "95": "Folklenda Salu mārciņa",
+  "96": "Francijas franks",
+  "97": "Lielbritānijas mārciņa",
+  "99": "Gruzijas lari",
+  "101": "Ganas sedi",
+  "102": "Gibraltāra mārciņa",
+  "103": "Gambijas dalasi",
+  "104": "Gvinejas franks",
+  "107": "Grieķijas drahma",
+  "108": "Gvatemalas ketsals",
+  "111": "Gajānas dolārs",
+  "112": "Honkongas dolārs",
+  "113": "Hondurasas lempīra",
+  "115": "Horvātijas kuna",
+  "116": "Haiti gurds",
+  "117": "Ungārijas forints",
+  "118": "Indonēzijas rūpija",
+  "119": "Īrijas mārciņa",
+  "122": "Izraēlas šekelis",
+  "123": "Indijas rūpija",
+  "124": "Irākas dinārs",
+  "125": "Irānas riāls",
+  "127": "Islandes krona",
+  "128": "Itālijas lira",
+  "129": "Jamaikas dolārs",
+  "130": "Jordānas dinārs",
+  "131": "Japānas jena",
+  "132": "Kenijas šiliņš",
+  "133": "Kirgizstānas soms",
+  "134": "Kambodžas riels",
+  "135": "Komoru franks",
+  "136": "Ziemeļkorejas vona",
+  "139": "Dienvidkorejas vona",
+  "140": "Kuveitas dinārs",
+  "141": "Kaimanu salu dolārs",
+  "142": "Kazahstānas tenge",
+  "143": "Laosas kips",
+  "144": "Libānas mārciņa",
+  "145": "Šrilankas rūpija",
+  "146": "Libērijas dolārs",
+  "147": "Lesoto loti",
+  "148": "Lietuvas lits",
+  "151": "Luksemburgas franks",
+  "153": "Latvijas lats",
+  "154": "Latvijas rublis",
+  "155": "Lībijas dinārs",
+  "156": "Marokas dirhēms",
+  "160": "Moldovas leja",
+  "161": "Madagaskaras ariari",
+  "163": "Maķedonijas denārs",
+  "165": "CFA (Āfrikas) franks",
+  "166": "Mjanmas kjats",
+  "167": "Mongolijas tugriks",
+  "168": "Makao pataka",
+  "169": "Mauritānijas ugija (1973–2017)",
+  "170": "Mauritānijas ugija",
+  "171": "Maltas lira",
+  "172": "Maltas mārciņa",
+  "173": "Maurīcijas rūpija",
+  "175": "Maldīvijas rūfija",
+  "176": "Malāvijas kvača",
+  "177": "Meksikas peso",
+  "180": "Malaizijas ringits",
+  "181": "Mozambikas eskudo",
+  "182": "Mozambikas vecais metikals",
+  "183": "Mozambikas metikals",
+  "184": "Namībijas dolārs",
+  "185": "Nigērijas naira",
+  "187": "Nikaragvas kordoba",
+  "188": "Nīderlandes guldenis",
+  "189": "Norvēģijas krona",
+  "190": "Nepālas rūpija",
+  "191": "Jaunzēlandes dolārs",
+  "192": "Omānas riāls",
+  "193": "Panamas balboa",
+  "195": "Peru sols",
+  "197": "Papua-Jaungvinejas kina",
+  "198": "Filipīnu peso",
+  "199": "Pakistānas rūpija",
+  "200": "Polijas zlots",
+  "202": "Portugāles eskudo",
+  "203": "Paragvajas guarani",
+  "204": "Kataras riāls",
+  "206": "Rumānijas vecā leja",
+  "207": "Rumānijas leja",
+  "208": "Serbijas dinārs",
+  "209": "Krievijas rublis",
+  "211": "Ruandas franks",
+  "212": "Saūda Arābijas riāls",
+  "213": "Zālamana Salu dolārs",
+  "214": "Seišelu salu rūpija",
+  "216": "Sudānas mārciņa",
+  "218": "Zviedrijas krona",
+  "219": "Singapūras dolārs",
+  "220": "Sv.Helēnas salas mārciņa",
+  "221": "Slovēnijas tolars",
+  "222": "Slovakijas krona",
+  "223": "Sjerraleones leone",
+  "224": "Sjerraleones leone (1964—2022)",
+  "225": "Somālijas šiliņš",
+  "226": "Surinamas dolārs",
+  "227": "Surinamas guldenis",
+  "228": "Dienvidsudānas mārciņa",
+  "229": "Santome un Prinsipi dobra (1977–2017)",
+  "230": "Santome un Prinsipi dobra",
+  "232": "Salvadoras kolons",
+  "233": "Sīrijas mārciņa",
+  "234": "Svazilendas lilangeni",
+  "235": "Taizemes bāts",
+  "237": "Tadžikistānas somons",
+  "238": "Turkmenistānas manats (1993–2009)",
+  "239": "Turkmenistānas manats",
+  "240": "Tunisijas dinārs",
+  "241": "Tongas paanga",
+  "243": "Turcijas lira (1922–2005)",
+  "244": "Turcijas lira",
+  "245": "Trinidādas un Tobāgo dolārs",
+  "246": "Taivānas jaunais dolārs",
+  "247": "Tanzānijas šiliņš",
+  "248": "Ukrainas grivna",
+  "251": "Ugandas šiliņš",
+  "252": "ASV dolārs",
+  "257": "Urugvajas peso",
+  "259": "Uzbekistānas sums",
+  "260": "Venecuēlas bolivārs (1871–2008)",
+  "262": "Venecuēlas bolivārs (2008–2018)",
+  "263": "Venecuēlas bolivārs",
+  "264": "Vjetnamas dongi",
+  "266": "Vanuatu vatu",
+  "267": "Samoa tala",
+  "268": "Centrālāfrikas CFA franks",
+  "269": "Austrumkarību dolārs",
+  "270": "Karību guldenis",
+  "271": "Eiropas norēķinu vienība",
+  "272": "Francijas zelta franks",
+  "273": "Francijas UIC franks",
+  "274": "Rietumāfrikas CFA franks",
+  "275": "CFP franks",
+  "278": "Jemenas riāls",
+  "284": "Dienvidāfrikas rends",
+  "285": "Zambijas kvača (1968–2012)",
+  "286": "Zambijas kvača",
+  "289": "Zimbabves dolārs",
+  "290": "Zimbabves zelts",
+  "291": "Zimbabves dolārs (2009)"
+ },
+ "Symbols": {
+  "1": "",
+  "3": "",
+  "5": "",
+  "6": "",
+  "7": "",
+  "8": "",
+  "16": "",
+  "17": "",
+  "18": "AU$",
+  "19": "",
+  "20": "",
+  "21": "",
+  "23": "",
+  "25": "",
+  "26": "",
+  "28": "",
+  "32": "",
+  "34": "",
+  "35": "",
+  "36": "",
+  "37": "",
+  "38": "",
+  "45": "R$",
+  "49": "",
+  "50": "",
+  "52": "",
+  "54": "",
+  "55": "",
+  "56": "",
+  "57": "CA$",
+  "58": "",
+  "60": "",
+  "64": "",
+  "65": "",
+  "66": "CN¥",
+  "67": "",
+  "68": "",
+  "69": "",
+  "72": "",
+  "73": "",
+  "74": "",
+  "75": "",
+  "76": "",
+  "78": "",
+  "79": "",
+  "80": "",
+  "81": "",
+  "82": "",
+  "85": "",
+  "86": "",
+  "87": "",
+  "90": "",
+  "91": "",
+  "92": "€",
+  "93": "",
+  "94": "",
+  "95": "",
+  "96": "",
+  "97": "£",
+  "99": "",
+  "101": "",
+  "102": "",
+  "103": "",
+  "104": "",
+  "107": "",
+  "108": "",
+  "111": "",
+  "112": "HK$",
+  "113": "",
+  "115": "",
+  "116": "",
+  "117": "",
+  "118": "",
+  "119": "",
+  "122": "₪",
+  "123": "₹",
+  "124": "",
+  "125": "",
+  "127": "",
+  "128": "",
+  "129": "",
+  "130": "",
+  "131": "¥",
+  "132": "",
+  "133": "",
+  "134": "",
+  "135": "",
+  "136": "",
+  "139": "₩",
+  "140": "",
+  "141": "",
+  "142": "",
+  "143": "",
+  "144": "",
+  "145": "",
+  "146": "",
+  "147": "",
+  "148": "",
+  "151": "",
+  "153": "Ls",
+  "154": "",
+  "155": "",
+  "156": "",
+  "160": "",
+  "161": "",
+  "163": "",
+  "165": "",
+  "166": "",
+  "167": "",
+  "168": "",
+  "169": "",
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "175": "",
+  "176": "",
+  "177": "MX$",
+  "180": "",
+  "181": "",
+  "182": "",
+  "183": "",
+  "184": "",
+  "185": "",
+  "187": "",
+  "188": "",
+  "189": "",
+  "190": "",
+  "191": "NZ$",
+  "192": "",
+  "193": "",
+  "195": "",
+  "197": "",
+  "198": "",
+  "199": "",
+  "200": "",
+  "202": "",
+  "203": "",
+  "204": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "211": "",
+  "212": "",
+  "213": "",
+  "214": "",
+  "216": "",
+  "218": "",
+  "219": "",
+  "220": "",
+  "221": "",
+  "222": "",
+  "223": "",
+  "224": "",
+  "225": "",
+  "226": "",
+  "227": "",
+  "228": "",
+  "229": "",
+  "230": "",
+  "232": "",
+  "233": "",
+  "234": "",
+  "235": "฿",
+  "237": "",
+  "238": "",
+  "239": "",
+  "240": "",
+  "241": "",
+  "243": "",
+  "244": "",
+  "245": "",
+  "246": "NT$",
+  "247": "",
+  "248": "",
+  "251": "",
+  "252": "$",
+  "257": "",
+  "259": "",
+  "260": "",
+  "262": "",
+  "263": "",
+  "264": "₫",
+  "266": "",
+  "267": "",
+  "268": "FCFA",
+  "269": "EC$",
+  "270": "Cg.",
+  "271": "",
+  "272": "",
+  "273": "",
+  "274": "F CFA",
+  "275": "CFPF",
+  "278": "",
+  "284": "",
+  "285": "",
+  "286": "",
+  "289": "",
+  "290": "",
+  "291": ""
  }
 }

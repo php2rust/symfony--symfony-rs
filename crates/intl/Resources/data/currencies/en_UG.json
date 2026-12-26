@@ -1,8 +1,8 @@
 {
  "Names": {
-  "UGX": [
-   "USh",
-   "Ugandan Shilling"
-  ]
+  "251": "Ugandan Shilling"
+ },
+ "Symbols": {
+  "251": "USh"
  }
 }

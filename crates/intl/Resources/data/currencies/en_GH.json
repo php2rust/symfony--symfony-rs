@@ -1,8 +1,8 @@
 {
  "Names": {
-  "GHS": [
-   "GH₵",
-   "Ghanaian Cedi"
-  ]
+  "101": "Ghanaian Cedi"
+ },
+ "Symbols": {
+  "101": "GH₵"
  }
 }

@@ -1,8 +1,8 @@
 {
  "Names": {
-  "BBD": [
-   "$",
-   "Barbadian Dollar"
-  ]
+  "25": "Barbadian Dollar"
+ },
+ "Symbols": {
+  "25": "$"
  }
 }

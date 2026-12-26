@@ -1,8 +1,8 @@
 {
  "Names": {
-  "USD": [
-   "$",
-   "Amerikaanse dollar"
-  ]
+  "252": "Amerikaanse dollar"
+ },
+ "Symbols": {
+  "252": "$"
  }
 }

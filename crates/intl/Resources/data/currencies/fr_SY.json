@@ -1,8 +1,8 @@
 {
  "Names": {
-  "SYP": [
-   "LS",
-   "livre syrienne"
-  ]
+  "233": "livre syrienne"
+ },
+ "Symbols": {
+  "233": "LS"
  }
 }

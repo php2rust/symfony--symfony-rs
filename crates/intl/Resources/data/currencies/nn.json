@@ -1,400 +1,204 @@
 {
  "Names": {
-  "ADP": [
-   "ADP",
-   "andorranske peseta"
-  ],
-  "AFA": [
-   "AFA",
-   "afghanske afghani (1927–2002)"
-  ],
-  "AOK": [
-   "AOK",
-   "angolske kwanza (1977–1990)"
-  ],
-  "AON": [
-   "AON",
-   "angolske nye kwanza (1990–2000)"
-  ],
-  "AOR": [
-   "AOR",
-   "angolske kwanza reajustado (1995–1999)"
-  ],
-  "ARA": [
-   "ARA",
-   "argentiske austral"
-  ],
-  "ARP": [
-   "ARP",
-   "argentinske peso (1983–1985)"
-  ],
-  "ATS": [
-   "ATS",
-   "austerrikske schilling"
-  ],
-  "AWG": [
-   "AWG",
-   "arubiske florinar"
-  ],
-  "BAD": [
-   "BAD",
-   "bosnisk-hercegovinske dinarar (1992–1994)"
-  ],
-  "BAN": [
-   "BAN",
-   "nye bosnisk-hercegovinske dinarar (1994–1997)"
-  ],
-  "BEC": [
-   "BEC",
-   "belgiske franc (konvertibel)"
-  ],
-  "BEL": [
-   "BEL",
-   "belgiske franc (finansiell)"
-  ],
-  "BGL": [
-   "BGL",
-   "bulgarsk hard lev"
-  ],
-  "BHD": [
-   "BHD",
-   "bahrainske dinarar"
-  ],
-  "BOP": [
-   "BOP",
-   "boliviske peso"
-  ],
-  "BOV": [
-   "BOV",
-   "boliviske mvdol"
-  ],
-  "BRB": [
-   "BRB",
-   "brasiliansk cruzeiro novo (1967–1986)"
-  ],
-  "BRC": [
-   "BRC",
-   "brasilianske cruzado"
-  ],
-  "BRN": [
-   "BRN",
-   "brasilianske cruzado novo"
-  ],
-  "BRR": [
-   "BRR",
-   "brasilianske cruzeiro"
-  ],
-  "BUK": [
-   "BUK",
-   "burmesisk kyat"
-  ],
-  "BYB": [
-   "BYB",
-   "belarusiske nye rublar (1994–1999)"
-  ],
-  "BYN": [
-   "BYN",
-   "nye belarusiske rublar"
-  ],
-  "BYR": [
-   "BYR",
-   "belarusiske rublar (2000–2016)"
-  ],
-  "CHE": [
-   "CHE",
-   "WIR-euro"
-  ],
-  "CHW": [
-   "CHW",
-   "WIR-franc"
-  ],
-  "COP": [
-   "COP",
-   "kolombianske pesos"
-  ],
-  "COU": [
-   "COU",
-   "unidad de valor real"
-  ],
-  "CRC": [
-   "CRC",
-   "kostarikanske colón"
-  ],
-  "CSD": [
-   "CSD",
-   "gamle serbiske dinarer"
-  ],
-  "CVE": [
-   "CVE",
-   "kappverdiske escudo"
-  ],
-  "DDM": [
-   "DDM",
-   "austtyske mark"
-  ],
-  "DZD": [
-   "DZD",
-   "algeriske dinarar"
-  ],
-  "GBP": [
-   "GBP",
-   "britiske pund"
-  ],
-  "GHC": [
-   "GHC",
-   "ghanesiske cedi (1979–2007)"
-  ],
-  "GRD": [
-   "GRD",
-   "greske drakme"
-  ],
-  "GWP": [
-   "GWP",
-   "Guinea-Bissau-peso"
-  ],
-  "HRD": [
-   "HRD",
-   "kroatiske dinar"
-  ],
-  "HUF": [
-   "HUF",
-   "ungarske forintar"
-  ],
-  "IDR": [
-   "IDR",
-   "indonesiske rupiahar"
-  ],
-  "ILS": [
-   "ILS",
-   "nye israelske sheklar"
-  ],
-  "INR": [
-   "INR",
-   "indiske rupiar"
-  ],
-  "IQD": [
-   "IQD",
-   "irakiske dinarar"
-  ],
-  "IRR": [
-   "IRR",
-   "iranske rial"
-  ],
-  "JOD": [
-   "JOD",
-   "jordanske dinarar"
-  ],
-  "KWD": [
-   "KWD",
-   "kuwaitiske dinarar"
-  ],
-  "LKR": [
-   "LKR",
-   "srilankiske rupiar"
-  ],
-  "LTL": [
-   "LTL",
-   "litauiske lita"
-  ],
-  "LTT": [
-   "LTT",
-   "litauiske talona"
-  ],
-  "LUC": [
-   "LUC",
-   "luxemburgske konvertibel franc"
-  ],
-  "LVL": [
-   "LVL",
-   "latviske lat"
-  ],
-  "LVR": [
-   "LVR",
-   "latviske rublar"
-  ],
-  "LYD": [
-   "LYD",
-   "libyske dinarar"
-  ],
-  "MDL": [
-   "MDL",
-   "moldovske leuar"
-  ],
-  "MKD": [
-   "MKD",
-   "makedonske denarar"
-  ],
-  "MKN": [
-   "MKN",
-   "makedonske denarar (1992–1993)"
-  ],
-  "MUR": [
-   "MUR",
-   "mauritiske rupiar"
-  ],
-  "MVP": [
-   "MVP",
-   "maldiviske rupiar"
-  ],
-  "MXP": [
-   "MXP",
-   "meksikanske sølvpeso (1861–1992)"
-  ],
-  "NIC": [
-   "NIC",
-   "nicaraguanske cordoba"
-  ],
-  "NPR": [
-   "NPR",
-   "nepalske rupiar"
-  ],
-  "NZD": [
-   "NZD",
-   "nyzealandske dollar"
-  ],
-  "OMR": [
-   "OMR",
-   "omanske rial"
-  ],
-  "PKR": [
-   "PKR",
-   "pakistanske rupiar"
-  ],
-  "PYG": [
-   "PYG",
-   "paraguayanske guaraní"
-  ],
-  "QAR": [
-   "QAR",
-   "qatarske rial"
-  ],
-  "ROL": [
-   "ROL",
-   "gamle rumenske leu"
-  ],
-  "RON": [
-   "RON",
-   "rumenske leuar"
-  ],
-  "RSD": [
-   "RSD",
-   "serbiske dinarar"
-  ],
-  "RUB": [
-   "RUB",
-   "russiske rublar"
-  ],
-  "RUR": [
-   "RUR",
-   "russiske rublar (1991–1998)"
-  ],
-  "SAR": [
-   "SAR",
-   "saudiarabiske rial"
-  ],
-  "SCR": [
-   "SCR",
-   "seychelliske rupiar"
-  ],
-  "SDD": [
-   "SDD",
-   "gamle sudanske dinarer"
-  ],
-  "SDP": [
-   "SDP",
-   "gamle sudanske pund"
-  ],
-  "SLL": [
-   "SLL",
-   "sierraleonsk leone (1964—2022)"
-  ],
-  "SUR": [
-   "SUR",
-   "sovjetiske rublar"
-  ],
-  "SZL": [
-   "SZL",
-   "eswatinisk lilangeni"
-  ],
-  "TJR": [
-   "TJR",
-   "tadsjikiske rublar"
-  ],
-  "TND": [
-   "TND",
-   "tunisiske dinarar"
-  ],
-  "TRL": [
-   "TRL",
-   "gamle tyrkiske lire"
-  ],
-  "TRY": [
-   "TRY",
-   "tyrkiske lira"
-  ],
-  "USS": [
-   "USS",
-   "amerikanske dollar (same dag)"
-  ],
-  "UYI": [
-   "UYI",
-   "uruguayanske peso en unidades indexadas"
-  ],
-  "UYP": [
-   "UYP",
-   "uruguayanske peso (1975–1993)"
-  ],
-  "UZS": [
-   "UZS",
-   "usbekiske sum"
-  ],
-  "VUV": [
-   "VUV",
-   "vanuatuiske vatu"
-  ],
-  "XCD": [
-   "XCD",
-   "austkaribiske dollar"
-  ],
-  "XEU": [
-   "XEU",
-   "europeiske valutaeiningar"
-  ],
-  "YDD": [
-   "YDD",
-   "jemenittiske dinarar"
-  ],
-  "YER": [
-   "YER",
-   "jemenittiske rial"
-  ],
-  "YUD": [
-   "YUD",
-   "jugoslaviske dinarar (hard)"
-  ],
-  "YUM": [
-   "YUM",
-   "jugoslaviske noviy-dinarar"
-  ],
-  "YUN": [
-   "YUN",
-   "jugoslaviske konvertibel dinarar"
-  ],
-  "ZAL": [
-   "ZAL",
-   "sørafrikanske rand (finansiell)"
-  ],
-  "ZRN": [
-   "ZRN",
-   "zairisk ny zaire"
-  ],
-  "ZRZ": [
-   "ZRZ",
-   "zairisk zaire"
-  ],
-  "ZWD": [
-   "ZWD",
-   "zimbabwisk dollar"
-  ]
+  "0": "andorranske peseta",
+  "2": "afghanske afghani (1927–2002)",
+  "9": "angolske kwanza (1977–1990)",
+  "10": "angolske nye kwanza (1990–2000)",
+  "11": "angolske kwanza reajustado (1995–1999)",
+  "12": "argentiske austral",
+  "15": "argentinske peso (1983–1985)",
+  "17": "austerrikske schilling",
+  "19": "arubiske florinar",
+  "22": "bosnisk-hercegovinske dinarar (1992–1994)",
+  "24": "nye bosnisk-hercegovinske dinarar (1994–1997)",
+  "27": "belgiske franc (konvertibel)",
+  "29": "belgiske franc (finansiell)",
+  "30": "bulgarsk hard lev",
+  "34": "bahrainske dinarar",
+  "40": "boliviske peso",
+  "41": "boliviske mvdol",
+  "42": "brasiliansk cruzeiro novo (1967–1986)",
+  "43": "brasilianske cruzado",
+  "46": "brasilianske cruzado novo",
+  "47": "brasilianske cruzeiro",
+  "51": "burmesisk kyat",
+  "53": "belarusiske nye rublar (1994–1999)",
+  "54": "nye belarusiske rublar",
+  "55": "belarusiske rublar (2000–2016)",
+  "59": "WIR-euro",
+  "61": "WIR-franc",
+  "67": "kolombianske pesos",
+  "68": "unidad de valor real",
+  "69": "kostarikanske colón",
+  "70": "gamle serbiske dinarer",
+  "74": "kappverdiske escudo",
+  "77": "austtyske mark",
+  "82": "algeriske dinarar",
+  "97": "britiske pund",
+  "100": "ghanesiske cedi (1979–2007)",
+  "107": "greske drakme",
+  "110": "Guinea-Bissau-peso",
+  "114": "kroatiske dinar",
+  "117": "ungarske forintar",
+  "118": "indonesiske rupiahar",
+  "122": "nye israelske sheklar",
+  "123": "indiske rupiar",
+  "124": "irakiske dinarar",
+  "125": "iranske rial",
+  "130": "jordanske dinarar",
+  "140": "kuwaitiske dinarar",
+  "145": "srilankiske rupiar",
+  "148": "litauiske lita",
+  "149": "litauiske talona",
+  "150": "luxemburgske konvertibel franc",
+  "153": "latviske lat",
+  "154": "latviske rublar",
+  "155": "libyske dinarar",
+  "160": "moldovske leuar",
+  "163": "makedonske denarar",
+  "164": "makedonske denarar (1992–1993)",
+  "173": "mauritiske rupiar",
+  "174": "maldiviske rupiar",
+  "178": "meksikanske sølvpeso (1861–1992)",
+  "186": "nicaraguanske cordoba",
+  "190": "nepalske rupiar",
+  "191": "nyzealandske dollar",
+  "192": "omanske rial",
+  "199": "pakistanske rupiar",
+  "203": "paraguayanske guaraní",
+  "204": "qatarske rial",
+  "206": "gamle rumenske leu",
+  "207": "rumenske leuar",
+  "208": "serbiske dinarar",
+  "209": "russiske rublar",
+  "210": "russiske rublar (1991–1998)",
+  "212": "saudiarabiske rial",
+  "214": "seychelliske rupiar",
+  "215": "gamle sudanske dinarer",
+  "217": "gamle sudanske pund",
+  "224": "sierraleonsk leone (1964—2022)",
+  "231": "sovjetiske rublar",
+  "234": "eswatinisk lilangeni",
+  "236": "tadsjikiske rublar",
+  "240": "tunisiske dinarar",
+  "243": "gamle tyrkiske lire",
+  "244": "tyrkiske lira",
+  "254": "amerikanske dollar (same dag)",
+  "255": "uruguayanske peso en unidades indexadas",
+  "256": "uruguayanske peso (1975–1993)",
+  "259": "usbekiske sum",
+  "266": "vanuatuiske vatu",
+  "269": "austkaribiske dollar",
+  "271": "europeiske valutaeiningar",
+  "277": "jemenittiske dinarar",
+  "278": "jemenittiske rial",
+  "279": "jugoslaviske dinarar (hard)",
+  "280": "jugoslaviske noviy-dinarar",
+  "281": "jugoslaviske konvertibel dinarar",
+  "283": "sørafrikanske rand (finansiell)",
+  "287": "zairisk ny zaire",
+  "288": "zairisk zaire",
+  "289": "zimbabwisk dollar"
+ },
+ "Symbols": {
+  "0": "",
+  "2": "",
+  "9": "",
+  "10": "",
+  "11": "",
+  "12": "",
+  "15": "",
+  "17": "",
+  "19": "",
+  "22": "",
+  "24": "",
+  "27": "",
+  "29": "",
+  "30": "",
+  "34": "",
+  "40": "",
+  "41": "",
+  "42": "",
+  "43": "",
+  "46": "",
+  "47": "",
+  "51": "",
+  "53": "",
+  "54": "",
+  "55": "",
+  "59": "",
+  "61": "",
+  "67": "",
+  "68": "",
+  "69": "",
+  "70": "",
+  "74": "",
+  "77": "",
+  "82": "",
+  "97": "",
+  "100": "",
+  "107": "",
+  "110": "",
+  "114": "",
+  "117": "",
+  "118": "",
+  "122": "",
+  "123": "",
+  "124": "",
+  "125": "",
+  "130": "",
+  "140": "",
+  "145": "",
+  "148": "",
+  "149": "",
+  "150": "",
+  "153": "",
+  "154": "",
+  "155": "",
+  "160": "",
+  "163": "",
+  "164": "",
+  "173": "",
+  "174": "",
+  "178": "",
+  "186": "",
+  "190": "",
+  "191": "",
+  "192": "",
+  "199": "",
+  "203": "",
+  "204": "",
+  "206": "",
+  "207": "",
+  "208": "",
+  "209": "",
+  "210": "",
+  "212": "",
+  "214": "",
+  "215": "",
+  "217": "",
+  "224": "",
+  "231": "",
+  "234": "",
+  "236": "",
+  "240": "",
+  "243": "",
+  "244": "",
+  "254": "",
+  "255": "",
+  "256": "",
+  "259": "",
+  "266": "",
+  "269": "",
+  "271": "",
+  "277": "",
+  "278": "",
+  "279": "",
+  "280": "",
+  "281": "",
+  "283": "",
+  "287": "",
+  "288": "",
+  "289": ""
  }
 }

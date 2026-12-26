@@ -1,8 +1,8 @@
 {
  "Names": {
-  "SEK": [
-   "kr",
-   "Swedish Krona"
-  ]
+  "218": "Swedish Krona"
+ },
+ "Symbols": {
+  "218": "kr"
  }
 }

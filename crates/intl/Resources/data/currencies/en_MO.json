@@ -1,8 +1,8 @@
 {
  "Names": {
-  "MOP": [
-   "MOP$",
-   "Macanese Pataca"
-  ]
+  "168": "Macanese Pataca"
+ },
+ "Symbols": {
+  "168": "MOP$"
  }
 }

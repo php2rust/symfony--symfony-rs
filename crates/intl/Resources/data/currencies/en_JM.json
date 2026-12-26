@@ -1,8 +1,8 @@
 {
  "Names": {
-  "JMD": [
-   "$",
-   "Jamaican Dollar"
-  ]
+  "129": "Jamaican Dollar"
+ },
+ "Symbols": {
+  "129": "$"
  }
 }
