@@ -4,13 +4,23 @@
 //!
 //! Upstream: symfony/serializer Tests/DataCollector/SerializerDataCollectorTest.php
 
+use std::sync::Arc;
+
+use php_date::DateTimeImmutable;
+use php_value::object::StdClass;
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_http_kernel::data_collector::{DataCollectorInterface, LateDataCollectorInterface};
 use symfony_serializer::data_collector::{SerializerDataCollector, TraceCollector};
+use symfony_serializer::debug::{TraceableEncoder, TraceableNormalizer, TraceableSerializer};
+use symfony_serializer::encoder::JsonEncoder;
+use symfony_serializer::normalizer::{DateTimeNormalizer, ObjectNormalizer, ObjectNormalizerArgs};
+use symfony_serializer::{Serializer, SerializerInterface};
 use symfony_var_dumper::Data;
 
 const DATE_TIME_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer";
 const OBJECT_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\ObjectNormalizer";
+const BACKED_ENUM_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\BackedEnumNormalizer";
 const JSON_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\JsonEncoder";
 const CSV_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\CsvEncoder";
 
@@ -320,6 +330,176 @@ fn testCollectEncoding() {
             (CSV_ENCODER, "CsvEncoder"),
         );
     }
+}
+
+/// `['time' => $time, 'calls' => $calls] + $this->getMethodLocation($class,
+/// ...)`: `file` and `line` are `false` here.
+fn call(class: &str, time: f64, calls: Option<i64>) -> PhpArray {
+    let mut item = php_array!["time" => time];
+    if let Some(calls) = calls {
+        item.insert("calls", Value::Int(calls));
+    }
+    item.insert("class", Value::from(class.rsplit('\\').next().unwrap()));
+    item.insert("file", Value::Bool(false));
+    item.insert("line", Value::Bool(false));
+    item
+}
+
+#[track_caller]
+fn assert_same(expected: PhpArray, actual: &Value) {
+    let expected = Value::Array(expected);
+    assert!(actual.identical(&expected), "{actual:?} !== {expected:?}");
+}
+
+#[test]
+fn testCollectNestedCallsPerClass() {
+    let mut data_collector = SerializerDataCollector::new();
+
+    for (class, time) in [
+        (DATE_TIME_NORMALIZER, 1.0),
+        (BACKED_ENUM_NORMALIZER, 2.0),
+        (DATE_TIME_NORMALIZER, 4.0),
+        (OBJECT_NORMALIZER, 8.0),
+    ] {
+        data_collector.collect_normalization("traceIdOne", class, time, "default");
+    }
+    data_collector.collect_encoding("traceIdOne", JSON_ENCODER, 16.0, "default");
+    data_collector.collect_serialize(
+        "traceIdOne",
+        &data(),
+        "json",
+        &PhpArray::new(),
+        32.0,
+        &caller(),
+        "default",
+    );
+
+    for (class, time) in [
+        (DATE_TIME_NORMALIZER, 1.0),
+        (OBJECT_NORMALIZER, 2.0),
+        (OBJECT_NORMALIZER, 4.0),
+    ] {
+        data_collector.collect_denormalization("traceIdTwo", class, time, "default");
+    }
+    data_collector.collect_decoding("traceIdTwo", JSON_ENCODER, 8.0, "default");
+    data_collector.collect_decoding("traceIdTwo", CSV_ENCODER, 16.0, "default");
+    data_collector.collect_deserialize(
+        "traceIdTwo",
+        &data(),
+        "type",
+        "json",
+        &PhpArray::new(),
+        32.0,
+        &caller(),
+        "default",
+    );
+
+    data_collector.late_collect();
+    let collected_data = Value::Array(data_collector.get_data(None));
+
+    let serialize = path(&collected_data, &["serialize", "0"]);
+    assert_same(
+        call(OBJECT_NORMALIZER, 8.0, None),
+        &at(&serialize, "normalizer"),
+    );
+    assert_same(
+        php_array![
+            DATE_TIME_NORMALIZER => call(DATE_TIME_NORMALIZER, 5.0, Some(2)),
+            BACKED_ENUM_NORMALIZER => call(BACKED_ENUM_NORMALIZER, 2.0, Some(1)),
+        ],
+        &at(&serialize, "normalization"),
+    );
+    assert_same(call(JSON_ENCODER, 16.0, None), &at(&serialize, "encoder"));
+    assert_same(PhpArray::new(), &at(&serialize, "encoding"));
+
+    let deserialize = path(&collected_data, &["deserialize", "0"]);
+    assert_same(
+        call(OBJECT_NORMALIZER, 4.0, None),
+        &at(&deserialize, "normalizer"),
+    );
+    assert_same(
+        php_array![
+            DATE_TIME_NORMALIZER => call(DATE_TIME_NORMALIZER, 1.0, Some(1)),
+            OBJECT_NORMALIZER => call(OBJECT_NORMALIZER, 2.0, Some(1)),
+        ],
+        &at(&deserialize, "normalization"),
+    );
+    assert_same(call(CSV_ENCODER, 16.0, None), &at(&deserialize, "encoder"));
+    assert_same(
+        php_array![JSON_ENCODER => call(JSON_ENCODER, 8.0, Some(1))],
+        &at(&deserialize, "encoding"),
+    );
+}
+
+#[test]
+fn testCollectTracedSerialize() {
+    let data_collector = Arc::new(SerializerDataCollector::new());
+    let nested = Serializer::new(
+        vec![
+            Arc::new(TraceableNormalizer::new(
+                Arc::new(DateTimeNormalizer::default()),
+                data_collector.clone(),
+                "default",
+            )),
+            Arc::new(TraceableNormalizer::new(
+                Arc::new(ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()),
+                data_collector.clone(),
+                "default",
+            )),
+        ],
+        vec![Arc::new(TraceableEncoder::new(
+            Arc::new(JsonEncoder::default()),
+            data_collector.clone(),
+            "default",
+        ))],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let serializer = TraceableSerializer::new(nested, data_collector.clone(), "default").unwrap();
+
+    let date = Value::new_object(DateTimeImmutable::new("2026-09-27 12:00:00 UTC", None).unwrap());
+    let child = StdClass::object(php_array!["date" => date.clone()]);
+    let object = StdClass::object(php_array!["date" => date, "child" => child]);
+
+    assert_eq!(
+        r#"{"date":"2026-09-27T12:00:00+00:00","child":{"date":"2026-09-27T12:00:00+00:00"}}"#,
+        serializer
+            .serialize(&object, "json", &php_array!["foo" => "bar"])
+            .unwrap()
+            .to_string_lossy()
+    );
+    drop(serializer);
+
+    let mut data_collector = Arc::into_inner(data_collector).expect("the only owner");
+    data_collector.late_collect();
+
+    assert_eq!(1, data_collector.get_handled_count(None));
+
+    let collected_data = data_collector.get_data(None);
+    let collected = path(&cast_collected_data(&collected_data), &["serialize", "0"]);
+
+    assert_eq!(Value::from("stdClass"), at(&collected, "dataType"));
+    assert_eq!(Value::Array(context()), at(&collected, "context"));
+    assert_eq!(
+        Value::from("ObjectNormalizer"),
+        path(&collected, &["normalizer", "class"])
+    );
+    let Value::Array(normalization) = at(&collected, "normalization") else {
+        panic!("not an array");
+    };
+    let calls: PhpArray = normalization
+        .iter()
+        .map(|(class, item)| (class.clone(), at(item, "calls")))
+        .collect();
+    assert_eq!(
+        php_array![DATE_TIME_NORMALIZER => 2, OBJECT_NORMALIZER => 1],
+        calls
+    );
+    assert_eq!(
+        Value::from("JsonEncoder"),
+        path(&collected, &["encoder", "class"])
+    );
+    assert_eq!(Value::Array(PhpArray::new()), at(&collected, "encoding"));
 }
 
 #[test]

@@ -14,8 +14,8 @@ use symfony_serializer::mapping::factory::ClassMetadataFactoryInterface;
 use symfony_serializer::mapping::{AttributeMetadata, ClassMetadata};
 use symfony_serializer::name_converter::NameConverterInterface;
 use symfony_serializer::normalizer::abstract_normalizer::{
-    ATTRIBUTES, AbstractNormalizer, AllowedAttributes, NormalizerBehavior, REQUIRE_ALL_PROPERTIES,
-    names,
+    ATTRIBUTES, AbstractNormalizer, AllowedAttributes, ENABLE_DEFAULT_GROUPS, GROUPS,
+    IGNORED_GROUPS, NormalizerBehavior, REQUIRE_ALL_PROPERTIES, names,
 };
 use symfony_serializer::normalizer::abstract_object_normalizer::{
     self as object_fns, AbstractObjectNormalizer, ObjectNormalizerBehavior,
@@ -71,11 +71,17 @@ impl AbstractNormalizerDummy {
     }
 
     fn allowed(&self, groups: impl Into<Value>) -> AllowedAttributes {
-        self.get_allowed_attributes(
-            ClassOrObject::Class("c"),
-            &php_array!["groups" => groups.into()],
-        )
-        .unwrap()
+        self.allowed_with(&php_array![GROUPS => groups.into()])
+    }
+
+    fn allowed_with(&self, context: &PhpArray) -> AllowedAttributes {
+        self.get_allowed_attributes(ClassOrObject::Class("c"), context)
+            .unwrap()
+    }
+
+    /// `getAllowedAttributes('c', $context, true)`.
+    fn allowed_names(&self, context: &PhpArray) -> Vec<String> {
+        names(&self.allowed_with(context)).expect("a list")
     }
 }
 
@@ -90,7 +96,7 @@ impl NormalizerBehavior for AbstractNormalizerDummy {
 }
 
 /// The `ClassMetadata('c')` with `a1` (no group), `a2` (`test`), `a3`
-/// (`other`) and `a4` (`test`, `other`).
+/// (`other`) and `a4` (`test`, `other`, `ignore`).
 fn grouped_metadata() -> (ClassMetadata, [AttributeMetadata; 4]) {
     let mut class_metadata = ClassMetadata::new("c", None);
     let a1 = AttributeMetadata::new("a1");
@@ -101,6 +107,7 @@ fn grouped_metadata() -> (ClassMetadata, [AttributeMetadata; 4]) {
     let mut a4 = AttributeMetadata::new("a4");
     a4.add_group("test");
     a4.add_group("other");
+    a4.add_group("ignore");
     for attribute in [&a1, &a2, &a3, &a4] {
         class_metadata.add_attribute_metadata(attribute.clone());
     }
@@ -130,6 +137,74 @@ fn testGetAllowedAttributesAsString() {
         ]),
         as_strings("*")
     );
+
+    let ignored = php_array!["ignore"];
+    assert_eq!(
+        vec!["a2"],
+        normalizer.allowed_names(
+            &php_array![GROUPS => php_array!["test"], IGNORED_GROUPS => ignored.clone()]
+        )
+    );
+    assert_eq!(
+        vec!["a1", "a2", "a3"],
+        normalizer.allowed_names(
+            &php_array![GROUPS => php_array!["*"], IGNORED_GROUPS => ignored.clone()]
+        )
+    );
+    assert_eq!(
+        vec!["a1", "a2", "a3"],
+        normalizer.allowed_names(&php_array![IGNORED_GROUPS => ignored])
+    );
+}
+
+/// `ClassMetadata('c')` with the attributes and the group of each.
+fn metadata_with_groups(attributes: &[(&str, Option<&str>)]) -> ClassMetadata {
+    let mut class_metadata = ClassMetadata::new("c", None);
+    for (name, group) in attributes {
+        let mut attribute = AttributeMetadata::new(name);
+        if let Some(group) = group {
+            attribute.add_group(group);
+        }
+        class_metadata.add_attribute_metadata(attribute);
+    }
+    class_metadata
+}
+
+#[test]
+fn testIgnoringTheDefaultGroupExcludesUngroupedAttributesWhenDefaultGroupsAreEnabled() {
+    let normalizer =
+        AbstractNormalizerDummy::new(metadata_with_groups(&[("a1", None), ("a2", Some("g"))]));
+
+    let ignored = || php_array!["Default"];
+    // the synthesized groups count for exclusion too: a1 belongs to them, a2 keeps its own group;
+    // without explicit groups every non-ignored attribute stays allowed
+    for context in [
+        php_array![ENABLE_DEFAULT_GROUPS => true, IGNORED_GROUPS => ignored(), GROUPS => php_array!["g"]],
+        php_array![ENABLE_DEFAULT_GROUPS => true, IGNORED_GROUPS => ignored()],
+        php_array![ENABLE_DEFAULT_GROUPS => true, IGNORED_GROUPS => ignored(), GROUPS => php_array!["*"]],
+    ] {
+        assert_eq!(vec!["a2"], normalizer.allowed_names(&context));
+    }
+}
+
+#[test]
+fn testGetAllowedAttributesWithDefaultGroupsAndCustomGroups() {
+    let normalizer = AbstractNormalizerDummy::new(metadata_with_groups(&[
+        ("a1", None),
+        ("a2", Some("g")),
+        ("a3", Some("other")),
+    ]));
+
+    for (expected, groups) in [
+        (vec!["a1", "a2"], php_array!["Default", "g"]),
+        (vec!["a1", "a2"], php_array!["c", "g"]),
+        (vec!["a2"], php_array!["g"]),
+    ] {
+        assert_eq!(
+            expected,
+            normalizer.allowed_names(&php_array![ENABLE_DEFAULT_GROUPS => true, GROUPS => groups])
+        );
+    }
 }
 
 #[test]
@@ -156,8 +231,12 @@ fn testGetAllowedAttributesAsObjects() {
         normalizer.allowed(php_array!["other"])
     );
     assert_eq!(
-        Some(vec![a1, a2, a3, a4]),
+        Some(vec![a1.clone(), a2.clone(), a3.clone(), a4]),
         normalizer.allowed(php_array!["*"])
+    );
+    assert_eq!(
+        Some(vec![a1, a2, a3]),
+        normalizer.allowed_with(&php_array![IGNORED_GROUPS => php_array!["ignore"]])
     );
 }
 

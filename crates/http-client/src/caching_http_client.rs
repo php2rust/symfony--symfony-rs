@@ -3,7 +3,7 @@
 //!
 //! A cached response is stored as upstream stores it: a metadata array
 //! (`status_code`, `headers`, `initial_age`, `stored_at`, `expires_at`,
-//! `next_chunk`) and a chain of chunk arrays (`content`, `next_chunk`),
+//! `next_chunk`, `cache_tags`) and a chain of chunk arrays (`content`, `next_chunk`),
 //! tagged with the URL's hash, the metadata key and the attempt's key.
 //!
 //! PHP's `request()` gives `new AsyncResponse($this, ...)` with
@@ -30,7 +30,9 @@ use psr_log::LoggerInterface;
 use sha2::{Digest, Sha256};
 use symfony_cache_contracts::{ItemInterface, TagAwareCacheInterface};
 
+use crate::cache_policy::{CachePolicy, merge_cache_tags, resolve_cache_tags_from_body};
 use crate::caching::Freshness;
+use crate::callback;
 use crate::chunk::ErrorChunk;
 use crate::contracts::{Chunk, HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Kind, Result};
@@ -47,8 +49,8 @@ const CLASS: &str = "Symfony\\Component\\HttpClient\\CachingHttpClient";
 
 const DEFAULT_CACHEABLE_STATUS_CODES: [i64; 11] =
     [200, 203, 204, 300, 301, 308, 404, 405, 410, 414, 501];
-const CACHEABLE_METHODS: [&str; 2] = ["GET", "HEAD"];
-const SAFE_METHODS: [&str; 4] = ["GET", "HEAD", "OPTIONS", "TRACE"];
+const CACHEABLE_METHODS: [&str; 3] = ["GET", "HEAD", "QUERY"];
+const SAFE_METHODS: [&str; 5] = ["GET", "HEAD", "OPTIONS", "TRACE", "QUERY"];
 const RESPONSE_INFLUENCING_HEADERS: [&str; 9] = [
     "accept",
     "accept-charset",
@@ -684,6 +686,10 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for Streamer<C> {
     fn reset(&self) {
         self.client.reset();
     }
+
+    fn shutdown(&self) {
+        self.client.shutdown();
+    }
 }
 
 /// What the responses of a [`CachingHttpClient`] need of it: the cache
@@ -1200,6 +1206,14 @@ fn tag_list(tags: &[&[u8]]) -> Value {
     list(&tags.iter().map(|t| t.to_vec()).collect::<Vec<_>>())
 }
 
+/// `[...$tags, ...$extraTags]`.
+fn with_tags<'a>(tags: &[&'a [u8]], extra_tags: &'a [Vec<u8>]) -> Vec<&'a [u8]> {
+    tags.iter()
+        .copied()
+        .chain(extra_tags.iter().map(Vec::as_slice))
+        .collect()
+}
+
 /// `$this->getCachedResponseAge($cachedData)`.
 fn get_cached_response_age(cached_data: &PhpArray) -> i64 {
     int_of(cached_data, "initial_age")
@@ -1360,14 +1374,36 @@ where
         let request_cache_control =
             parse_request_cache_control_header(&lines(&normalized_headers, "cache-control"));
 
-        let no_cache = get(&options, "extra")
-            .and_then(|extra| match extra {
-                Value::Array(extra) => get(extra, "no_cache").cloned(),
-                _ => None,
-            })
-            .is_some_and(|v| v.is_truthy());
-        let has_body = !get(&options, "body").is_some_and(|body| body.identical(&Value::from("")));
-        if has_body
+        let extra = array(&options, "extra");
+        let cache_hook = get(&extra, "cache_policy")
+            .filter(|hook| !hook.is_null())
+            .cloned();
+        if let Some(cache_hook) = &cache_hook
+            && !callback::is_callable(cache_hook)
+        {
+            return Err(Exception::invalid_argument(format!(
+                "The \"extra.cache_policy\" option must be a callable, \"{}\" given.",
+                cache_hook.debug_type()
+            )));
+        }
+
+        let no_cache = get(&extra, "no_cache").is_some_and(Value::is_truthy);
+        let is_query = "QUERY" == method;
+        let body = match get(&options, "body") {
+            Some(Value::String(body)) => Some(body.as_bytes().to_vec()),
+            _ => None,
+        };
+        let has_disqualifying_body = if is_query {
+            body.is_none()
+        } else {
+            body.as_ref().is_none_or(|body| !body.is_empty())
+        };
+        let is_malformed_query = is_query
+            && lines(&normalized_headers, "content-type")
+                .first()
+                .is_none_or(|line| trim(substr(line, 14)).is_empty());
+        if has_disqualifying_body
+            || is_malformed_query
             || no_cache
             || isset(&normalized_headers, "range")
             || !CACHEABLE_METHODS.contains(&method)
@@ -1417,6 +1453,7 @@ where
                 RESPONSE_INFLUENCING_HEADERS
                     .iter()
                     .any(|h| key_bytes(name) == h.as_bytes())
+                    || (is_query && key_bytes(name) == b"content-type")
             })
             .map(|(name, value)| (name.clone(), value.clone()))
             .collect();
@@ -1437,7 +1474,21 @@ where
             influencing.union(&php_array!["max_redirects" => 0]);
         }
         let serialized = php_value::serialize::serialize(&Value::Array(influencing));
-        let request_hash = hash(&[method.as_bytes(), url, serialized.as_bytes()].concat());
+        let query_body = if is_query {
+            let body = body.unwrap_or_default();
+            [body.len().to_string().as_bytes(), b"\0", &body[..]].concat()
+        } else {
+            Vec::new()
+        };
+        let request_hash = hash(
+            &[
+                method.as_bytes(),
+                url,
+                &query_body[..],
+                serialized.as_bytes(),
+            ]
+            .concat(),
+        );
         let vary_key = [b"vary_", &request_hash[..]].concat();
         let vary_fields = self.policy.lookup(&vary_key)?;
         let has_vary_fields = !vary_fields.is_null();
@@ -1525,6 +1576,7 @@ where
             policy: Arc::clone(&self.policy),
             expires_at,
             full_url_tag,
+            cache_hook,
             request_hash,
             vary_key,
             vary_fields,
@@ -1561,6 +1613,20 @@ struct Keys {
     chunk_key: Option<Vec<u8>>,
     redirects_max_age: Option<i64>,
     buffer: Vec<u8>,
+    cache_policy: Option<Arc<CachePolicy>>,
+    tags_from_response_resolver: Option<Value>,
+    extra_tags: Vec<Vec<u8>>,
+    pending_chunks: Vec<PendingChunk>,
+    accumulated_content: Vec<u8>,
+}
+
+/// An entry of `$pendingChunks`: a chunk that is stored once the tags
+/// that depend on the whole body are known.
+struct PendingChunk {
+    key: Vec<u8>,
+    offset: usize,
+    length: usize,
+    next_chunk: Vec<u8>,
 }
 
 /// What the passthru of a cacheable request captures.
@@ -1572,6 +1638,8 @@ struct CachedRequest<T> {
     policy: Arc<Policy<T>>,
     expires_at: i64,
     full_url_tag: Vec<u8>,
+    /// The `extra.cache_policy` option.
+    cache_hook: Option<Value>,
     request_hash: Vec<u8>,
     vary_key: Vec<u8>,
     vary_fields: Vec<Vec<u8>>,
@@ -1626,6 +1694,28 @@ where
         } else {
             Ok(None)
         }
+    }
+
+    /// `$cacheHook($cachePolicy = new CachePolicy(), $statusCode,
+    /// $headers)`, with a hook.
+    fn cache_policy(
+        &self,
+        status_code: i64,
+        headers: &PhpArray,
+    ) -> Result<Option<Arc<CachePolicy>>> {
+        let Some(cache_hook) = &self.cache_hook else {
+            return Ok(None);
+        };
+        let policy = Arc::new(CachePolicy::new());
+        callback::call(
+            cache_hook,
+            &[
+                Value::Object(Arc::clone(&policy) as php_value::Object),
+                Value::Int(status_code),
+                Value::Array(headers.clone()),
+            ],
+        )?;
+        Ok(Some(policy))
     }
 
     fn must_revalidate(&self) -> bool {
@@ -1759,6 +1849,18 @@ where
             updated_cached_data.insert("stored_at", Value::Int(response_time));
             updated_cached_data.insert("initial_age", Value::Int(corrected_initial_age));
             updated_cached_data.insert("headers", Value::Array(updated_headers.clone()));
+            // The entry is shared between requests, so the tags it already carries must
+            // survive: a revalidating request can only add to them. Tags coming from the
+            // response cannot be re-resolved here anyway, a 304 carries no body.
+            let cached_status_code = int_of(cached_data, "status_code").unwrap_or(0);
+            let revalidation_policy = request.cache_policy(cached_status_code, &updated_headers)?;
+            let tags_for_revalidation = merge_cache_tags(
+                &lines(cached_data, "cache_tags"),
+                &revalidation_policy
+                    .as_ref()
+                    .map_or_default(|policy| policy.get_tags()),
+            );
+            updated_cached_data.insert("cache_tags", list(&tags_for_revalidation));
 
             let updated_cache_control =
                 parse_cache_control_header(&lines(&updated_headers, "cache-control"));
@@ -1771,7 +1873,11 @@ where
             );
             updated_cached_data.insert(
                 "expires_at",
-                calculate_expires_at(max_age.map(|max_age| limit(max_age, redirects_max_age))),
+                calculate_expires_at(
+                    revalidation_policy
+                        .and_then(|policy| policy.get_ttl())
+                        .or_else(|| max_age.map(|max_age| limit(max_age, redirects_max_age))),
+                ),
             );
 
             let new_vary_fields = policy.parse_vary_fields(&lines(&updated_headers, "vary"));
@@ -1779,14 +1885,17 @@ where
                 && !new_vary_fields.iter().any(|f| f == b"*")
                 && request.vary_fields == new_vary_fields
                 && policy.is_server_response_cacheable(
-                    int_of(cached_data, "status_code").unwrap_or(0),
+                    cached_status_code,
                     &request.options,
                     &updated_headers,
                     &updated_cache_control,
                 );
 
             let metadata_key = request.metadata_key();
-            let tags: [&[u8]; 2] = [&request.full_url_tag, &metadata_key];
+            let tags = with_tags(
+                &[&request.full_url_tag, &metadata_key],
+                &tags_for_revalidation,
+            );
             let renewal = Renewal {
                 expires_at: request.expires_at,
                 tags: &tags,
@@ -1871,13 +1980,18 @@ where
 
         let cache_control = parse_cache_control_header(&lines(&headers, "cache-control"));
 
-        if Some(0) == redirects_max_age
-            || !policy.is_server_response_cacheable(
-                status_code,
-                &request.options,
-                &headers,
-                &cache_control,
-            )
+        let cache_policy = request.cache_policy(status_code, &headers)?;
+        let forced_ttl = cache_policy.as_ref().and_then(|policy| policy.get_ttl());
+
+        // a forced TTL stores the response whatever its directives say
+        if forced_ttl.is_none()
+            && (Some(0) == redirects_max_age
+                || !policy.is_server_response_cacheable(
+                    status_code,
+                    &request.options,
+                    &headers,
+                    &cache_control,
+                ))
         {
             context.passthru(None);
 
@@ -1919,9 +2033,45 @@ where
             list(&new_vary_fields),
         )?;
 
+        // Tags depending on the response body are added at isLast(); see below.
+        let extra_tags = cache_policy
+            .as_ref()
+            .map_or_default(|policy| policy.get_tags());
+        let mut tags_from_response_resolver = cache_policy
+            .as_ref()
+            .and_then(|policy| policy.get_body_tag_resolver());
+
+        // Tagging from the body means holding it in memory until the last chunk, which
+        // is the caller's decision to make through the "buffer" option. Asking for both
+        // is contradictory: the tags are dropped, and saying so out loud matters, the
+        // entry would otherwise be stored without the tags meant to invalidate it.
+        if tags_from_response_resolver.is_some()
+            && !matches!(
+                get(&request.options, "buffer"),
+                None | Some(Value::Null | Value::Bool(true))
+            )
+        {
+            if let Some(logger) = &policy.logger {
+                logger.warning(
+                    "Ignoring the tags of \"tagFromBody()\" for \"{method} {url}\": the \"extra.cache_policy\" option needs the \"buffer\" option to be true to read the response body.",
+                    psr_log::context(vec![
+                        ("method", Value::from(request.method.clone())),
+                        ("url", bytes(request.url.clone())),
+                    ]),
+                );
+            }
+
+            tags_from_response_resolver = None;
+        }
+
         let chunk_key = generate_chunk_key()?;
         {
             let mut keys = lock(&request.keys);
+            keys.cache_policy = cache_policy;
+            keys.tags_from_response_resolver = tags_from_response_resolver;
+            keys.extra_tags = extra_tags;
+            keys.pending_chunks.clear();
+            keys.accumulated_content.clear();
             keys.first_chunk_key = Some(chunk_key.clone());
             keys.chunk_key = Some(chunk_key);
             keys.buffer.clear();
@@ -1932,13 +2082,15 @@ where
         return Ok(());
     }
 
-    let (attempt_tag, first_chunk_key, chunk_key, redirects_max_age) = {
+    let (attempt_tag, first_chunk_key, chunk_key, redirects_max_age, resolver, mut extra_tags) = {
         let keys = lock(&request.keys);
         (
             keys.attempt_tag.clone().unwrap_or_default(),
             keys.first_chunk_key.clone(),
             keys.chunk_key.clone(),
             keys.redirects_max_age,
+            keys.tags_from_response_resolver.clone(),
+            keys.extra_tags.clone(),
         )
     };
     let Some(chunk_key) = chunk_key else {
@@ -1950,6 +2102,12 @@ where
 
     let metadata_key = request.metadata_key();
     let tags: [&[u8]; 3] = [&request.full_url_tag, &metadata_key, &attempt_tag];
+    let item = |content: &[u8], next_chunk: Value| {
+        let mut data = PhpArray::new();
+        data.insert("content", bytes(content));
+        data.insert("next_chunk", next_chunk);
+        Value::Array(data)
+    };
 
     if chunk.is_last()? {
         let headers = context.get_headers();
@@ -1977,10 +2135,41 @@ where
 
         let mut buffer = std::mem::take(&mut lock(&request.keys).buffer);
         buffer.extend_from_slice(chunk.get_content()?.as_bytes());
-        let mut data = PhpArray::new();
-        data.insert("content", bytes(buffer));
-        data.insert("next_chunk", Value::Null);
-        policy.store(&chunk_key, &tags, request.expires_at, Value::Array(data))?;
+
+        if let Some(resolver) = resolver {
+            let (accumulated_content, pending_chunks) = {
+                let mut keys = lock(&request.keys);
+                keys.accumulated_content.extend_from_slice(&buffer);
+                (
+                    std::mem::take(&mut keys.accumulated_content),
+                    std::mem::take(&mut keys.pending_chunks),
+                )
+            };
+            extra_tags = merge_cache_tags(
+                &extra_tags,
+                &resolve_cache_tags_from_body(&resolver, &accumulated_content)?,
+            );
+
+            for pending in pending_chunks {
+                let chunk = accumulated_content
+                    .get(pending.offset..pending.offset + pending.length)
+                    .unwrap_or_default();
+                policy.store(
+                    &pending.key,
+                    &with_tags(&tags, &extra_tags),
+                    request.expires_at,
+                    item(chunk, bytes(pending.next_chunk)),
+                )?;
+            }
+        }
+
+        let tags = with_tags(&tags, &extra_tags);
+        policy.store(
+            &chunk_key,
+            &tags,
+            request.expires_at,
+            item(&buffer, Value::Null),
+        )?;
 
         let response_time = time();
         let corrected_initial_age =
@@ -1992,7 +2181,11 @@ where
             request.request_time,
             response_time,
         );
-        let max_age = max_age.map(|max_age| limit(max_age, redirects_max_age));
+        let ttl = lock(&request.keys)
+            .cache_policy
+            .as_ref()
+            .and_then(|policy| policy.get_ttl());
+        let max_age = ttl.or_else(|| max_age.map(|max_age| limit(max_age, redirects_max_age)));
         let mut metadata = PhpArray::new();
         metadata.insert("status_code", Value::Int(context.get_status_code()));
         metadata.insert(
@@ -2003,6 +2196,7 @@ where
         metadata.insert("stored_at", Value::Int(response_time));
         metadata.insert("expires_at", calculate_expires_at(max_age));
         metadata.insert("next_chunk", first_chunk_key.map_or(Value::Null, bytes));
+        metadata.insert("cache_tags", list(&extra_tags));
         policy.store(
             &metadata_key,
             &tags,
@@ -2029,10 +2223,26 @@ where
     };
 
     let next_chunk_key = generate_chunk_key()?;
-    let mut data = PhpArray::new();
-    data.insert("content", bytes(buffer));
-    data.insert("next_chunk", bytes(next_chunk_key.clone()));
-    policy.store(&chunk_key, &tags, request.expires_at, Value::Array(data))?;
+    if resolver.is_some() {
+        // chunk contents are sliced back out of the accumulated content at flush
+        // time, so the body is only held once in memory
+        let mut keys = lock(&request.keys);
+        let offset = keys.accumulated_content.len();
+        keys.pending_chunks.push(PendingChunk {
+            key: chunk_key,
+            offset,
+            length: buffer.len(),
+            next_chunk: next_chunk_key.clone(),
+        });
+        keys.accumulated_content.extend_from_slice(&buffer);
+    } else {
+        policy.store(
+            &chunk_key,
+            &with_tags(&tags, &extra_tags),
+            request.expires_at,
+            item(&buffer, bytes(next_chunk_key.clone())),
+        )?;
+    }
     lock(&request.keys).chunk_key = Some(next_chunk_key);
 
     co.yield_(chunk).await;
@@ -2046,6 +2256,10 @@ where
     T: TagAwareCacheInterface + 'static,
     T::Item: ItemInterface,
 {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         self.do_request(method, url, &options)
     }
@@ -2080,7 +2294,7 @@ where
         let configured_options =
             self.trait_
                 .merge_default_options(default_options, &self.configured_options, true)?;
-        let query = merge_default_query(&query_of(&defaults), &query_of(&self.default_options));
+        let query = merge_default_query(&query_of(&defaults), &query_of(&self.default_options))?;
         defaults.insert("query", Value::Array(query));
 
         // Requests are forwarded with the body computed from the "json" option, so the decorated client must not get it
@@ -2099,6 +2313,11 @@ where
     /// `reset()`.
     fn reset(&self) {
         self.streamer.reset();
+    }
+
+    /// `reset(true)`.
+    fn shutdown(&self) {
+        self.streamer.shutdown();
     }
 }
 

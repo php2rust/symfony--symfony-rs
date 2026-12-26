@@ -74,6 +74,45 @@ fn testErrorDenormalizeWithContext() {
     assert!(matches!(error.class, Class::UnexpectedProperty { .. }));
 }
 
+#[test]
+fn testNormalizeOnlyTheGivenAttributes() {
+    let only =
+        |name: &str| CamelCaseToSnakeCaseNameConverter::new(Some(vec![name.to_owned()]), true);
+    let name_converter = only("fooBar");
+    let other_name_converter = only("barBaz");
+    let normalize = |converter: &CamelCaseToSnakeCaseNameConverter, name: &str| {
+        converter
+            .normalize(name, None, None, &PhpArray::new())
+            .unwrap()
+    };
+
+    assert_eq!("foo_bar", normalize(&name_converter, "fooBar"));
+    assert_eq!("barBaz", normalize(&name_converter, "barBaz"));
+    assert_eq!("fooBar", normalize(&other_name_converter, "fooBar"));
+    assert_eq!("bar_baz", normalize(&other_name_converter, "barBaz"));
+
+    assert_eq!("foo_bar", normalize(&name_converter, "fooBar"));
+    assert_eq!("barBaz", normalize(&name_converter, "barBaz"));
+}
+
+/// The Rust converter keeps no cache, so there is no cache size to check.
+#[test]
+fn testNormalizeKeepsConvertingAfterManyNames() {
+    let name_converter = CamelCaseToSnakeCaseNameConverter::new(None, true);
+    let normalize = |name: &str| {
+        name_converter
+            .normalize(name, None, None, &PhpArray::new())
+            .unwrap()
+    };
+
+    for i in 0..2000 {
+        assert_eq!(format!("name{i}_foo"), normalize(&format!("name{i}Foo")));
+    }
+
+    assert_eq!("foo_bar", normalize("fooBar"));
+    assert_eq!("name1_foo", normalize("name1Foo"));
+}
+
 /// `provideNamesEndingWithSeparators()`: the converted and the given name.
 pub fn names_ending_with_separators() -> Vec<(String, String)> {
     let separators = "_".repeat(100_000);

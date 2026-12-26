@@ -2,12 +2,20 @@
 //!
 //! Upstream: symfony/serializer Tests/Mapping/Loader/AttributeLoaderTest.php
 
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
 use php_value::php_array;
 use symfony_property_access::PropertyPath;
-use symfony_serializer::mapping::loader::{AttributeLoader, LoaderInterface};
+use symfony_serializer::mapping::loader::{
+    AttributeLoader, LoaderChain, LoaderChainAwareInterface, LoaderInterface,
+};
 use symfony_serializer::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
+use symfony_serializer::{Error, Result};
 
-use super::context_mapping::{assert_loaded_contexts, assert_loaded_contexts_of};
+use super::context_mapping::{
+    assert_loaded_contexts, assert_loaded_contexts_of, assert_name, assert_path,
+};
 use crate::declared;
 use crate::mapping::test_class_metadata_factory::{ATTRIBUTES, create_class_metadata};
 use crate::normalizer::support::expect_error;
@@ -106,6 +114,407 @@ fn testLoadDiscriminatorMap() {
     assert_eq!(expected, class_metadata);
 }
 
+/// `new AttributeLoader(false, [], [$parent => $types])`; the classes are
+/// the ones that the test file declares.
+fn loader_with_types(parent: &str, types: &[(&str, &str)]) -> AttributeLoader {
+    declared::declare();
+    AttributeLoader::new(false, Vec::new())
+        .with_discriminator_map_types(Some(vec![(local(parent), local_types(types))]))
+}
+
+fn local_types(types: &[(&str, &str)]) -> Vec<(String, String)> {
+    types
+        .iter()
+        .map(|(ty, class)| ((*ty).to_owned(), local(class)))
+        .collect()
+}
+
+/// What `$loader->loadClassMetadata(new ClassMetadata($class))` leaves in
+/// the metadata.
+fn loaded(loader: &dyn LoaderInterface, class: &str) -> ClassMetadata {
+    let mut metadata = ClassMetadata::new(&local(class), None);
+    assert!(loader.load_class_metadata(&mut metadata).unwrap());
+    metadata
+}
+
+#[track_caller]
+fn assert_mapping_error(loader: &dyn LoaderInterface, class: &str, message: &str) {
+    expect_error(
+        loader.load_class_metadata(&mut ClassMetadata::new(&local(class), None)),
+        "MappingException",
+        Some(message),
+    );
+}
+
+/// The anonymous loader that sets a discriminator mapping; with
+/// `fail_next`, its first call throws.
+struct MappingLoader {
+    mapping: ClassDiscriminatorMapping,
+    fail_next: AtomicBool,
+}
+
+impl MappingLoader {
+    fn new(type_property: &str, types: &[(&str, &str)]) -> Self {
+        Self {
+            mapping: ClassDiscriminatorMapping::new(type_property, local_types(types), None),
+            fail_next: AtomicBool::new(false),
+        }
+    }
+}
+
+impl LoaderInterface for MappingLoader {
+    fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool> {
+        if self.fail_next.swap(false, Ordering::SeqCst) {
+            return Err(Error::mapping("Transient failure."));
+        }
+        metadata.set_class_discriminator_mapping(Some(self.mapping.clone()));
+        Ok(true)
+    }
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypesFromMappedChildClasses() {
+    let types = [
+        ("first", "_DiscriminatorMapFirstChild"),
+        ("second", "_DiscriminatorMapSecondChild"),
+    ];
+    let loader = loader_with_types("_DiscriminatorMapParent", &types);
+
+    assert_eq!(
+        Some(&ClassDiscriminatorMapping::new(
+            "type",
+            local_types(&types),
+            None
+        )),
+        loaded(&loader, "_DiscriminatorMapParent").get_class_discriminator_mapping()
+    );
+}
+
+#[test]
+fn testDiscriminatorMapTypeCanBeReconciledAfterAnotherLoaderProvidesTheMap() {
+    let child = ("child", "_DeferredDiscriminatorChild");
+    let parent = ("parent", "_DeferredDiscriminatorParent");
+    let loader = LoaderChain::new(vec![
+        Arc::new(loader_with_types(parent.1, &[child])),
+        Arc::new(MappingLoader::new("type", &[parent])),
+    ]);
+
+    assert_eq!(
+        local_types(&[child, parent]),
+        loaded(&loader, parent.1)
+            .get_class_discriminator_mapping()
+            .unwrap()
+            .get_types_mapping()
+    );
+}
+
+/// The anonymous loaders of `testLoaderChainAwareLifecycle()`.
+struct EventLoader {
+    events: Arc<Mutex<Vec<&'static str>>>,
+    aware: bool,
+}
+
+impl EventLoader {
+    fn event(&self, event: &'static str) {
+        self.events.lock().unwrap().push(event);
+    }
+}
+
+impl LoaderInterface for EventLoader {
+    fn load_class_metadata(&self, _: &mut ClassMetadata) -> Result<bool> {
+        self.event(if self.aware { "aware" } else { "ordinary" });
+        Ok(self.aware)
+    }
+
+    fn as_chain_aware(&self) -> Option<&dyn LoaderChainAwareInterface> {
+        self.aware.then_some(self)
+    }
+}
+
+impl LoaderChainAwareInterface for EventLoader {
+    fn prepare_loading(&self, _: &ClassMetadata) {
+        self.event("prepare");
+    }
+
+    fn finalize_loading(&self, _: &mut ClassMetadata) -> Result<()> {
+        self.event("finalize");
+        Ok(())
+    }
+}
+
+#[test]
+fn testLoaderChainAwareLifecycle() {
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let loader = |aware| -> Arc<dyn LoaderInterface> {
+        Arc::new(EventLoader {
+            events: events.clone(),
+            aware,
+        })
+    };
+
+    loaded(
+        &LoaderChain::new(vec![loader(true), loader(false)]),
+        "_DeferredDiscriminatorParent",
+    );
+    assert_eq!(
+        vec!["prepare", "aware", "ordinary", "finalize"],
+        *events.lock().unwrap()
+    );
+}
+
+#[test]
+fn testDiscriminatorMapTypeSurvivesALaterLoaderReplacingTheMap() {
+    let first = ("first", "_DiscriminatorMapFirstChild");
+    let second = ("second", "_DiscriminatorMapSecondChild");
+    let loader = LoaderChain::new(vec![
+        Arc::new(loader_with_types("_DiscriminatorMapParent", &[first])),
+        Arc::new(MappingLoader::new("kind", &[second])),
+    ]);
+
+    let metadata = loaded(&loader, "_DiscriminatorMapParent");
+    let mapping = metadata.get_class_discriminator_mapping().unwrap();
+    assert_eq!("kind", mapping.get_type_property());
+    assert_eq!(local_types(&[second, first]), mapping.get_types_mapping());
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeThroughChainRejectsTargetWithoutDiscriminatorMap() {
+    let parent = "_DeferredDiscriminatorParent";
+    let child = "_DeferredDiscriminatorChild";
+    let loader = LoaderChain::new(vec![Arc::new(loader_with_types(
+        parent,
+        &[("child", child)],
+    ))]);
+
+    assert_mapping_error(
+        &loader,
+        parent,
+        &format!(
+            "Class \"{}\" cannot add discriminator map type \"child\" for \"{}\" because the target does not declare a discriminator map.",
+            local(child),
+            local(parent)
+        ),
+    );
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeThroughChainAfterAFailedLoad() {
+    let parent = "_DeferredDiscriminatorParent";
+    let child = ("child", "_DeferredDiscriminatorChild");
+    let failing = MappingLoader::new("type", &[]);
+    failing.fail_next.store(true, Ordering::SeqCst);
+    let loader = LoaderChain::new(vec![
+        Arc::new(loader_with_types(parent, &[child])),
+        Arc::new(failing),
+    ]);
+
+    assert_mapping_error(&loader, parent, "Transient failure.");
+
+    assert_eq!(
+        local_types(&[child]),
+        loaded(&loader, parent)
+            .get_class_discriminator_mapping()
+            .unwrap()
+            .get_types_mapping()
+    );
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeRejectsContributorMissingFromTheLoaderRegistry() {
+    declared::declare();
+    let loader =
+        AttributeLoader::new(true, Vec::new()).with_discriminator_map_types(Some(Vec::new()));
+
+    assert_mapping_error(
+        &loader,
+        "_DiscriminatorMapFirstChild",
+        &format!(
+            "Class \"{}\" cannot add discriminator map type \"first\" for \"{}\" because it is not registered with the loader.",
+            local("_DiscriminatorMapFirstChild"),
+            local("_DiscriminatorMapParent")
+        ),
+    );
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeIsIgnoredWithoutALoaderRegistry() {
+    loaded(&loader(), "_DiscriminatorMapFirstChild");
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeForInterface() {
+    let types = [("implementation", "_DiscriminatorMapImplementation")];
+    let loader = loader_with_types("_DiscriminatorMapInterface", &types);
+
+    assert_eq!(
+        Some(&ClassDiscriminatorMapping::new(
+            "type",
+            local_types(&types),
+            None
+        )),
+        loaded(&loader, "_DiscriminatorMapInterface").get_class_discriminator_mapping()
+    );
+}
+
+#[test]
+fn testMappedDiscriminatorMapTypeDoesNotLoadChildAttributeMetadata() {
+    let loader = loader_with_types(
+        "_DiscriminatorMapParent",
+        &[(
+            "with_metadata",
+            "_DiscriminatorMapChildWithPropertyMetadata",
+        )],
+    );
+
+    assert_eq!(
+        0,
+        loaded(&loader, "_DiscriminatorMapParent")
+            .get_attributes_metadata()
+            .len()
+    );
+}
+
+#[test]
+fn testLoadMultipleDiscriminatorMapTypesFromOneMappedChildClass() {
+    let types = [
+        ("first_alias", "_DiscriminatorMapMultipleTypesChild"),
+        ("second_alias", "_DiscriminatorMapMultipleTypesChild"),
+    ];
+    let loader = loader_with_types("_DiscriminatorMapParent", &types);
+
+    assert_eq!(
+        Some(&ClassDiscriminatorMapping::new(
+            "type",
+            local_types(&types),
+            None
+        )),
+        loaded(&loader, "_DiscriminatorMapParent").get_class_discriminator_mapping()
+    );
+}
+
+#[test]
+fn testLoadEmptyDiscriminatorMapWithoutMappedChildClassesThrows() {
+    assert_mapping_error(
+        &loader(),
+        "_DiscriminatorMapParent",
+        &format!(
+            "Discriminator map for \"{}\" cannot be empty.",
+            local("_DiscriminatorMapParent")
+        ),
+    );
+}
+
+#[test]
+fn testLoadDiscriminatorMapRequiresContributedDefaultTypeToExist() {
+    let class = "_DiscriminatorMapWithContributedDefault";
+    let loader = loader_with_types(class, &[("first", "_DiscriminatorMapFirstDefaultChild")]);
+
+    assert_mapping_error(&loader, class, "Default type \"second\"");
+}
+
+#[test]
+fn testLoadDiscriminatorMapAllowsContributedDefaultTypeWithInlineMapping() {
+    let class = "_DiscriminatorMapWithInlineMappingAndContributedDefault";
+    let child = "_DiscriminatorMapContributedDefaultChild";
+    let loader = loader_with_types(class, &[("second", child)]);
+
+    let metadata = loaded(&loader, class);
+    let mapping = metadata.get_class_discriminator_mapping().unwrap();
+    assert_eq!(Some("second"), mapping.get_default_type());
+    assert_eq!(
+        Some(local(child).as_str()),
+        mapping.get_class_for_type("second")
+    );
+}
+
+#[test]
+fn testChildDiscriminatorMapDoesNotReplaceTheMapItContributesTo() {
+    let child = "_NestedDiscriminatorMapChild";
+    let loader = loader_with_types("_DiscriminatorMapParent", &[("nested", child)]);
+
+    let metadata = loaded(&loader, "_DiscriminatorMapParent");
+    let mapping = metadata.get_class_discriminator_mapping().unwrap();
+    assert_eq!("type", mapping.get_type_property());
+    assert_eq!(
+        Some(local(child).as_str()),
+        mapping.get_class_for_type("nested")
+    );
+}
+
+/// The loader that maps the type `first` of `AbstractDummy` to `$child`.
+fn abstract_dummy_loader(child: &str) -> AttributeLoader {
+    declared::declare();
+    AttributeLoader::new(false, Vec::new()).with_discriminator_map_types(Some(vec![(
+        attributes("AbstractDummy"),
+        vec![("first".to_owned(), attributes(child))],
+    )]))
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeRejectsConflictingDuplicateTypes() {
+    let loader = abstract_dummy_loader("AbstractDummySecondChild");
+    let class = attributes("AbstractDummy");
+
+    expect_error(
+        loader.load_class_metadata(&mut ClassMetadata::new(&class, None)),
+        "MappingException",
+        Some(&format!(
+            "Discriminator map type \"first\" for \"{class}\" is already mapped to \"{}\".",
+            attributes("AbstractDummyFirstChild")
+        )),
+    );
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeToleratesAContributionMatchingTheInlineMapping() {
+    let loader = abstract_dummy_loader("AbstractDummyFirstChild");
+    let mut class_metadata = ClassMetadata::new(&attributes("AbstractDummy"), None);
+
+    loader.load_class_metadata(&mut class_metadata).unwrap();
+
+    assert_eq!(
+        Some(attributes("AbstractDummyFirstChild").as_str()),
+        class_metadata
+            .get_class_discriminator_mapping()
+            .unwrap()
+            .get_class_for_type("first")
+    );
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeRejectsClassThatIsNotASubtype() {
+    let class = "_DiscriminatorMapParent";
+    let unrelated = "_UnrelatedDiscriminatorMapType";
+    let loader = loader_with_types(class, &[("unrelated", unrelated)]);
+
+    assert_mapping_error(
+        &loader,
+        class,
+        &format!(
+            "Class \"{}\" cannot add discriminator map type \"unrelated\" for \"{}\" because it is not a subtype of it.",
+            local(unrelated),
+            local(class)
+        ),
+    );
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeRejectsTargetWithoutDiscriminatorMap() {
+    let class = "_ParentWithoutDiscriminatorMap";
+    let child = "_ChildOfParentWithoutDiscriminatorMap";
+    let loader = loader_with_types(class, &[("child", child)]);
+
+    assert_mapping_error(
+        &loader,
+        class,
+        &format!(
+            "Class \"{}\" cannot add discriminator map type \"child\" for \"{}\" because the target does not declare a discriminator map.",
+            local(child),
+            local(class)
+        ),
+    );
+}
+
 #[test]
 fn testLoadMaxDepth() {
     let class_metadata = load("MaxDepthDummy");
@@ -136,6 +545,8 @@ fn testLoadSerializedName() {
             .unwrap()
             .get_serialized_name()
     );
+    assert_name("duxi", &class_metadata, "duux", None);
+    assert_name("duxa", &class_metadata, "duux", Some("a"));
 }
 
 #[test]
@@ -155,6 +566,8 @@ fn testLoadSerializedPath() {
             .unwrap()
             .get_serialized_path()
     );
+    assert_path("[five][six]", &class_metadata, "eleven", None);
+    assert_path("[six][five]", &class_metadata, "eleven", Some("a"));
 }
 
 #[test]
@@ -167,6 +580,8 @@ fn testLoadSerializedPathInConstructor() {
             .unwrap()
             .get_serialized_path()
     );
+    assert_path("[five][six]", &class_metadata, "eleven", None);
+    assert_path("[six][five]", &class_metadata, "eleven", Some("a"));
 }
 
 #[test]
@@ -305,6 +720,19 @@ fn testGetMappedClasses() {
 
     assert_eq!(
         vec!["App\\Entity\\User", "App\\Entity\\Product"],
+        loader.get_mapped_classes()
+    );
+}
+
+#[test]
+fn testGetMappedClassesIncludesDiscriminatorMapTargets() {
+    let loader = loader_with_types(
+        "_DiscriminatorMapParent",
+        &[("first", "_DiscriminatorMapFirstChild")],
+    );
+
+    assert_eq!(
+        vec![local("_DiscriminatorMapParent")],
         loader.get_mapped_classes()
     );
 }

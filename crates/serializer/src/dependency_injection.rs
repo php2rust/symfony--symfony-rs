@@ -6,6 +6,7 @@
 mod attribute_metadata_pass;
 mod lazy_component;
 mod named_serializer_nested_normalizers_pass;
+mod remove_missing_dependencies_pass;
 mod serializer_pass;
 pub mod service_objects;
 
@@ -13,6 +14,7 @@ pub use attribute_metadata_pass::AttributeMetadataPass;
 pub use lazy_component::{LazyComponent, component_of};
 pub use named_serializer_nested_normalizers_pass::NamedSerializerNestedNormalizersPass;
 use php_value::{PhpArray, Value};
+pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 pub use serializer_pass::SerializerPass;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::Pass;
@@ -59,7 +61,8 @@ fn array_unique(values: Vec<String>) -> Vec<String> {
 }
 
 /// Gives `registry` the constructors of [`SerializerPass`],
-/// [`NamedSerializerNestedNormalizersPass`] and [`AttributeMetadataPass`],
+/// [`NamedSerializerNestedNormalizersPass`], [`AttributeMetadataPass`] and
+/// [`RemoveMissingDependenciesPass`],
 /// which `FrameworkBundle::build()` creates by class name
 /// (`new $class()`), and
 /// of the serializer services ([`service_objects`]). A class the registry
@@ -89,6 +92,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_interfaces(&[COMPILER_PASS_INTERFACE])
             .with_file("vendor://symfony/serializer/DependencyInjection/AttributeMetadataPass.php")
             .with_constructor(|_| Ok(Pass::new(AttributeMetadataPass::new()).to_value())),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(RemoveMissingDependenciesPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_file(
+                "vendor://symfony/serializer/DependencyInjection/RemoveMissingDependenciesPass.php",
+            )
+            .with_constructor(|_| Ok(Pass::new(RemoveMissingDependenciesPass::new()).to_value())),
     );
     service_objects::register_classes(registry);
 }

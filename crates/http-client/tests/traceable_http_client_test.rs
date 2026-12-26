@@ -23,6 +23,7 @@ use symfony_stopwatch::{Section, Stopwatch, StopwatchEvent};
 
 use crate::http_client_test_case::{closure, expect_exception, options, request, set_up};
 use crate::php::{assoc, s};
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 const CLIENT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\ClientException";
 const CLIENT_EXCEPTION_INTERFACE: &str =
@@ -537,4 +538,9 @@ fn testDefaultOptionsOfTheOuterClientOverrideTheContentTracingOfTheInnerOne() {
         .unwrap();
 
     assert_eq!(s("hello"), at(&traced(&sut, 0), "content"));
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    client_forwards_the_shutdown_flag(|inner| TraceableHttpClient::new(inner, None, None));
 }

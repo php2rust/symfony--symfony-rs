@@ -19,5 +19,4 @@ symfony/filesystem
 symfony/emoji
 symfony/string
 symfony/twig-bridge
-symfony/http-client
 symfony/doctrine-messenger

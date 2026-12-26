@@ -3,7 +3,10 @@
 //!
 //! Upstream: symfony/http-client Internal/Dechunker.php
 
+use php_value::{Key, PhpArray, Value};
+
 use crate::exception::{Exception, Result};
+use crate::response::transport::{push_header, trim};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum State {
@@ -15,6 +18,7 @@ enum State {
     DataCr,
     DataLf,
     Trailer,
+    Done,
 }
 
 /// `Dechunker`.
@@ -23,19 +27,30 @@ pub struct Dechunker {
     state: State,
     size: Vec<u8>,
     remaining: usize,
+    trailer_line: Vec<u8>,
+    trailer_size: usize,
+    trailers: PhpArray,
 }
 
 /// `2 * PHP_INT_SIZE - 1`: the most hex digits a chunk size may have.
 const MAX_SIZE_DIGITS: usize = 2 * 8 - 1;
+/// `MAX_TRAILER_SIZE`.
+const MAX_TRAILER_SIZE: usize = 16384;
 
 impl Dechunker {
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// `isFinished()`: the terminal chunk was read.
+    /// `isFinished()`: the terminal chunk was read, and the trailer section
+    /// when it started.
     pub fn is_finished(&self) -> bool {
-        self.state == State::Trailer
+        self.state == State::Done || (self.state == State::Trailer && 0 == self.trailer_size)
+    }
+
+    /// `getTrailers()`: the trailer fields, with lowercase names as keys.
+    pub const fn get_trailers(&self) -> &PhpArray {
+        &self.trailers
     }
 
     /// `dechunk($data)`: the body bytes in `data`.
@@ -43,6 +58,7 @@ impl Dechunker {
     /// # Errors
     ///
     /// A `TransportException` when the chunked encoding is malformed.
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
     pub fn dechunk(&mut self, data: &[u8]) -> Result<Vec<u8>> {
         let mut out = Vec::new();
         let mut offset = 0;
@@ -141,12 +157,45 @@ impl Dechunker {
                     offset += 1;
                     self.state = State::Size;
                 }
-                // Trailer fields and anything else after the terminal chunk are ignored
-                State::Trailer => return Ok(out),
+                State::Trailer => {
+                    let Some(lf) = data[offset..].iter().position(|&b| b'\n' == b) else {
+                        self.read_trailer(&data[offset..])?;
+
+                        return Ok(out);
+                    };
+
+                    self.read_trailer(&data[offset..offset + lf])?;
+                    offset += lf + 1;
+                    let mut line = std::mem::take(&mut self.trailer_line);
+                    while line.ends_with(b"\r") {
+                        line.pop();
+                    }
+
+                    if line.is_empty() {
+                        self.state = State::Done;
+                    } else {
+                        add_trailer(&mut self.trailers, &line);
+                    }
+                }
+                // Anything after the trailer section is ignored
+                State::Done => return Ok(out),
             }
         }
 
         Ok(out)
+    }
+
+    /// `readTrailer($data)`.
+    fn read_trailer(&mut self, data: &[u8]) -> Result<()> {
+        self.trailer_size += data.len();
+        if MAX_TRAILER_SIZE < self.trailer_size {
+            return Err(Exception::transport(
+                "Malformed chunked body: trailer section is too big.",
+            ));
+        }
+
+        self.trailer_line.extend_from_slice(data);
+        Ok(())
     }
 
     /// `(int) hexdec($this->size)`: at most 15 hex digits, so it fits in
@@ -156,5 +205,17 @@ impl Dechunker {
             (n << 4) | u64::from(char::from(b).to_digit(16).unwrap_or(0))
         });
         usize::try_from(size).unwrap_or(usize::MAX)
+    }
+}
+
+/// `$trailers[strtolower(trim($name))][] = trim($value)`, for a line that
+/// has a colon.
+pub(crate) fn add_trailer(trailers: &mut PhpArray, line: &[u8]) {
+    if let Some(colon) = line.iter().position(|&b| b':' == b) {
+        push_header(
+            trailers,
+            Key::from_bytes(&trim(&line[..colon]).to_ascii_lowercase()),
+            Value::String(trim(&line[colon + 1..]).into()),
+        );
     }
 }

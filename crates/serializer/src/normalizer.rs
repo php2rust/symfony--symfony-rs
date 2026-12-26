@@ -10,6 +10,7 @@ pub mod abstract_normalizer;
 pub mod abstract_object_normalizer;
 pub mod array_denormalizer;
 pub mod backed_enum_normalizer;
+mod collection_types;
 pub mod constraint_violation_list_normalizer;
 pub mod custom_normalizer;
 pub mod data_uri_normalizer;

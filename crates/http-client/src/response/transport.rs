@@ -60,6 +60,9 @@ pub struct Core {
     pub json_data: Option<PhpArray>,
     /// `$inflate`.
     pub inflate: Inflate,
+    /// `$trailers`: the trailer fields the transport collected, published as
+    /// the `trailers` info once the response completes.
+    pub trailers: PhpArray,
     /// `$pauseExpiry`: when the response resumes, or was resumed; `0.0`
     /// when it was never paused.
     pub pause_expiry: Arc<Mutex<f64>>,
@@ -124,6 +127,7 @@ impl Default for Core {
             offset: 0,
             json_data: None,
             inflate: Inflate::Off,
+            trailers: PhpArray::new(),
             pause_expiry: Arc::default(),
             max_duration_expiry: 0.0,
         }
@@ -256,6 +260,14 @@ pub(crate) fn trim_start(s: &[u8]) -> &[u8] {
         .take_while(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b'\0' | b'\x0B'))
         .count();
     &s[n..]
+}
+
+/// `trim($s)`.
+pub(crate) fn trim(s: &[u8]) -> &[u8] {
+    let ws = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b'\0' | b'\x0B');
+    let start = s.iter().position(|b| !ws(b)).unwrap_or(s.len());
+    let end = s.iter().rposition(|b| !ws(b)).map_or(start, |i| i + 1);
+    &s[start..end]
 }
 
 /// A group of running responses: their client state and the responses by
@@ -718,6 +730,10 @@ impl<R: TransportResponse> TransportStream<R> {
                         let mut core = response.lock();
                         if core.offset == 0 && core.content.is_none() {
                             core.content = stream::fopen(b"php://memory", b"w+").ok().flatten();
+                        }
+                        if core.info("trailers").is_null() {
+                            let trailers = core.trailers.clone();
+                            core.info.insert("trailers", Value::Array(trailers));
                         }
                         Arc::new(DataChunk::last(core.offset))
                     };

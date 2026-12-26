@@ -261,6 +261,87 @@ const FORMULAS: [(&str, &str, &str); 8] = [
     ),
 ];
 
+/// `$this->encoder->encode($data, 'csv', $context)`.
+fn encode_with(data: PhpArray, context: &PhpArray) -> String {
+    encode(&CsvEncoder::default(), a(data), context)
+}
+
+/// Two rows with `firstName` and `lastName`.
+fn names() -> PhpArray {
+    php_array![
+        php_array!["firstName" => "Alice", "lastName" => "A"],
+        php_array!["firstName" => "Bob", "lastName" => "B"],
+    ]
+}
+
+#[test]
+fn testEncodeWithAssociativeHeaders() {
+    let data = php_array![
+        php_array!["firstName" => "Alice", "lastName" => "A", "age" => 30],
+        php_array!["firstName" => "Bob", "lastName" => "B", "age" => 25],
+    ];
+    let headers = php_array!["Prénom" => "firstName", "Nom" => "lastName"];
+
+    assert_eq!(
+        encode_with(data, &php_array![HEADERS_KEY => headers]),
+        "Prénom,Nom\nAlice,A\nBob,B\n"
+    );
+}
+
+#[test]
+fn testEncodeWithAssociativeHeadersAndNestedPaths() {
+    let data = php_array![
+        php_array!["user" => php_array!["first" => "Alice", "last" => "A"]],
+        php_array!["user" => php_array!["first" => "Bob", "last" => "B"]],
+    ];
+    let headers = php_array!["firstName" => "user.first", "lastName" => "user.last"];
+
+    assert_eq!(
+        encode_with(data, &php_array![HEADERS_KEY => headers]),
+        "firstName,lastName\nAlice,A\nBob,B\n"
+    );
+}
+
+#[test]
+fn testEncodeWithAssociativeHeadersFillsMissingPathsWithEmptyString() {
+    let headers = php_array!["Prénom" => "firstName", "Missing" => "unknown"];
+
+    assert_eq!(
+        encode_with(names(), &php_array![HEADERS_KEY => headers]),
+        "Prénom,Missing\nAlice,\nBob,\n"
+    );
+}
+
+#[test]
+fn testEncodeWithAssociativeHeadersHonorsKeySeparator() {
+    let data = php_array![
+        php_array!["user" => php_array!["first" => "Alice"]],
+        php_array!["user" => php_array!["first" => "Bob"]],
+    ];
+    let headers = php_array!["firstName" => "user-first"];
+
+    assert_eq!(
+        encode_with(
+            data,
+            &php_array![KEY_SEPARATOR_KEY => "-", HEADERS_KEY => headers]
+        ),
+        "firstName\nAlice\nBob\n"
+    );
+}
+
+#[test]
+fn testEncodeWithAssociativeHeadersAndNoHeaders() {
+    let headers = php_array!["Prénom" => "firstName", "Nom" => "lastName"];
+
+    assert_eq!(
+        encode_with(
+            names(),
+            &php_array![NO_HEADERS_KEY => true, HEADERS_KEY => headers]
+        ),
+        "Alice,A\nBob,B\n"
+    );
+}
+
 #[test]
 fn testEncodeFormulas() {
     let encoder = CsvEncoder::new(&php_array![ESCAPE_FORMULAS_KEY => true]);

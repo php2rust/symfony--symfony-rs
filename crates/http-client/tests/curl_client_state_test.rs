@@ -48,7 +48,7 @@ fn testResetClearsNtlmRequiresFreshConnection() {
         .ntlm_requires_fresh_connection
         .push("http://example.com:80".to_owned());
 
-    state.reset();
+    state.reset(false);
 
     assert_eq!(
         Vec::<String>::new(),

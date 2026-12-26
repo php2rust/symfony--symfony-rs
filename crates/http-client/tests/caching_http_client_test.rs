@@ -8,26 +8,30 @@
 //!
 //! Upstream: symfony/http-client Tests/CachingHttpClientTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use php_value::clock::{MockClock, mock, sleep, time};
 use php_value::datetime::{self, gmdate};
 use php_value::{Key, PhpArray, Value, php_array};
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
+use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_cache::array_adapter::StoredValue;
-use symfony_cache::{ArrayAdapter, TagAwareAdapter};
+use symfony_cache::{ArrayAdapter, TagAwareAdapter, TagAwareAdapterInterface as _};
+use symfony_http_client::callback::Callback;
 use symfony_http_client::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
 use symfony_http_client::retry::GenericRetryStrategy;
 use symfony_http_client::{
-    CachingHttpClient, Chunk, FactoryItem, HttpClientInterface, MockBody, MockHttpClient,
-    MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream, Result,
-    RetryableHttpClient, Returned, TraceableHttpClient,
+    CachePolicy, CachingHttpClient, Chunk, FactoryItem, HttpClientInterface, MockBody,
+    MockHttpClient, MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream,
+    Result, RetryableHttpClient, Returned, TraceableHttpClient,
 };
 
+use crate::http_client_test_case::expect_exception;
 use crate::php::{assoc, s};
 use crate::recorder::{Log, recorder, sent_header};
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 type Client = CachingHttpClient<MockHttpClient, TagAwareAdapter>;
 
@@ -311,6 +315,137 @@ fn testBypassCacheWhenBodyPresent() {
         "non-cached response",
         content(&response),
         "Request with body should bypass cache."
+    );
+}
+
+/// A response with this body and `Cache-Control: max-age=300`.
+fn cacheable(body: &str) -> FactoryItem {
+    response(body, info(200, headers([("Cache-Control", "max-age=300")])))
+}
+
+/// `['body' => $body, 'headers' => ['Content-Type' => $contentType]]`.
+fn query(body: &str, content_type: &str) -> PhpArray {
+    php_array!["body" => body, "headers" => php_array!["Content-Type" => content_type]]
+}
+
+const FORM: &str = "application/x-www-form-urlencoded";
+
+/// `$client->request('QUERY', 'http://example.com/search',
+/// $options)->getContent()`.
+fn search(client: &Client, options: PhpArray) -> String {
+    let url = "http://example.com/search";
+    content(&request(client, "QUERY", url, options))
+}
+
+#[test]
+fn testItCachesQueryResponses() {
+    let t = set_up();
+    let client = t.build_client(vec![
+        cacheable("foo"),
+        response("should not be served", PhpArray::new()),
+    ]);
+
+    for _ in 0..2 {
+        let response = request(
+            &client,
+            "QUERY",
+            "http://example.com/search",
+            query("query=foo", FORM),
+        );
+        assert_eq!(200, status(&response));
+        assert_eq!("foo", content(&response));
+    }
+}
+
+#[test]
+fn testDifferentQueryBodiesDoNotCollideInCache() {
+    let t = set_up();
+    let client = t.build_client(["foo", "bar", "baz"].map(cacheable).into());
+
+    assert_eq!("foo", search(&client, query("foo", FORM)));
+    assert_eq!("foo", search(&client, query("foo", FORM)));
+    assert_eq!("bar", search(&client, query("bar", FORM)));
+
+    let url = "http://example.com/searchfoo";
+    let response = request(&client, "QUERY", url, query("", FORM));
+    assert_eq!("baz", content(&response));
+
+    assert_eq!("foo", search(&client, query("foo", FORM)));
+}
+
+#[test]
+fn testQueryBodiesWithEmbeddedNullByteDoNotCollideInCache() {
+    let t = set_up();
+    let client = t.build_client(["foo", "bar"].map(cacheable).into());
+
+    // bodies containing raw null bytes must still map to distinct cache entries
+    for _ in 0..2 {
+        assert_eq!("foo", search(&client, query("\0foo", FORM)));
+        assert_eq!("bar", search(&client, query("foo\0", FORM)));
+    }
+}
+
+#[test]
+fn testQueryRequestsWithDifferentContentTypeDoNotCollideInCache() {
+    let t = set_up();
+    let client = t.build_client(["foo", "bar"].map(cacheable).into());
+
+    for (expected, content_type) in [("foo", FORM), ("bar", "application/json")] {
+        for _ in 0..2 {
+            let options = query("query=foo", content_type);
+            assert_eq!(expected, search(&client, options));
+        }
+    }
+}
+
+#[test]
+fn testBypassCacheForQueryWithStreamedBody() {
+    let t = set_up();
+    let responses = [
+        "first stream response",
+        "second stream response",
+        "string body response",
+    ];
+    let client = t.build_client(responses.map(cacheable).into());
+
+    // PHP's closure is a generator that yields the body.
+    let streamed_options = || {
+        let pieces = Mutex::new(vec!["query=foo"]);
+        let body = Callback::object(move |_| {
+            Ok(Value::from(
+                pieces.lock().unwrap().pop().unwrap_or_default(),
+            ))
+        });
+        php_array!["body" => body]
+    };
+    assert_eq!("first stream response", search(&client, streamed_options()));
+    assert_eq!(
+        "second stream response",
+        search(&client, streamed_options()),
+        "Streamed body should bypass cache."
+    );
+
+    for _ in 0..2 {
+        assert_eq!(
+            "string body response",
+            search(&client, query("query=foo", FORM)),
+            "String body should be served from cache."
+        );
+    }
+}
+
+#[test]
+fn testItDoesNotCacheQueryWithoutContentType() {
+    let t = set_up();
+    // A QUERY request without a Content-Type header is malformed per RFC 10008 §2 and must bypass caching.
+    let client = t.build_client(["first response", "second response"].map(cacheable).into());
+
+    let options = php_array!["body" => "query=foo"];
+    search(&client, options.clone());
+    assert_eq!(
+        "second response",
+        search(&client, options),
+        "Missing Content-Type must bypass caching."
     );
 }
 
@@ -4388,4 +4523,243 @@ fn testResponseWithManyHeadersAndChunks() {
     );
     // Upstream allows 1 second; this is a debug build.
     assert!(start.elapsed() < Duration::from_secs(10));
+}
+
+/// `['extra' => ['cache_policy' => $hook]]`.
+fn cache_policy(hook: impl Into<Value>) -> PhpArray {
+    php_array!["extra" => php_array!["cache_policy" => hook.into()]]
+}
+
+/// The contents of `http://example.com/p` with these options.
+fn get_p(client: &Client, options: &PhpArray) -> String {
+    let url = "http://example.com/p";
+    content(&request(client, "GET", url, options.clone()))
+}
+
+fn invalidate(t: &Test, tag: &str) {
+    assert!(t.cache_adapter.invalidate_tags(&[tag.as_bytes()]).unwrap());
+}
+
+#[test]
+fn testTagsAllowTargetedInvalidation() {
+    let t = set_up();
+    let client = t.build_client(vec![cacheable("body"), response("miss", PhpArray::new())]);
+    let options = cache_policy(CachePolicy::hook(|cache, _, _| {
+        cache.tag(php_array!["product-1", "catalog"]).map(|_| ())
+    }));
+
+    assert_eq!("body", get_p(&client, &options));
+    assert_eq!("body", get_p(&client, &options));
+
+    invalidate(&t, "catalog");
+
+    assert_eq!("miss", get_p(&client, &options));
+}
+
+#[test]
+fn testTagsCanBeDerivedFromTheHeaders() {
+    let t = set_up();
+    let client = t.build_client(vec![
+        response(
+            "body",
+            with_response_headers(headers([
+                ("Cache-Control", "max-age=300"),
+                ("X-Entity", "order-7"),
+            ])),
+        ),
+        response("miss", PhpArray::new()),
+    ]);
+    let options = cache_policy(CachePolicy::hook(|cache, _, headers| {
+        let entities = headers.get(&Key::from("x-entity")).cloned();
+        cache
+            .tag(entities.unwrap_or_else(|| PhpArray::new().into()))
+            .map(|_| ())
+    }));
+
+    assert_eq!("body", get_p(&client, &options));
+
+    invalidate(&t, "order-7");
+
+    assert_eq!("miss", get_p(&client, &options));
+}
+
+/// A hook that gives the policy this resolver of tags.
+fn tag_from_body(resolver: impl Fn(&[u8]) -> PhpArray + Send + Sync + Clone + 'static) -> PhpArray {
+    cache_policy(CachePolicy::hook(move |cache, _, _| {
+        let resolver = resolver.clone();
+        cache.tag_from_body(Callback::object(move |arguments| {
+            let body = arguments[0].as_string().unwrap();
+            Ok(resolver(body.as_bytes()).into())
+        }));
+        Ok(())
+    }))
+}
+
+#[test]
+fn testTagsCanBeDerivedFromTheBody() {
+    let t = set_up();
+    let client = t.build_client(vec![
+        cacheable("{\"id\":9}"),
+        response("miss", PhpArray::new()),
+    ]);
+    let options = tag_from_body(
+        |body| match php_value::json::decode_assoc(body, 512, false) {
+            Ok(Value::Array(data)) => {
+                let id = data.get(&Key::from("id")).unwrap().to_php_string().unwrap();
+                php_array![format!("item-{id}")]
+            }
+            _ => PhpArray::new(),
+        },
+    );
+
+    assert_eq!("{\"id\":9}", get_p(&client, &options));
+
+    invalidate(&t, "item-9");
+
+    assert_eq!("miss", get_p(&client, &options));
+}
+
+#[test]
+fn testNumberOfCacheItemsDoesNotDependOnHowTheBodyIsChunkedWhenTaggingFromTheBody() {
+    let _t = set_up();
+    let items = ArrayAdapter::with_options(0, false, 0.0, 0, None).unwrap();
+    let cache = Arc::new(TagAwareAdapter::new(
+        Arc::new(items.clone()),
+        Some(Arc::new(ArrayAdapter::new())),
+        None,
+    ));
+    let body = "-".repeat(20000);
+    let mock_client = mock_client(vec![
+        cacheable(&body),
+        FactoryItem::from(MockResponse::new(
+            MockBody::pieces(vec!["-"; 20000]),
+            with_response_headers(headers([("Cache-Control", "max-age=300")])),
+        )),
+        response("miss", PhpArray::new()),
+    ]);
+    let client = caching(mock_client, &cache, 86400);
+    let options = tag_from_body(|body| php_array![format!("length-{}", body.len())]);
+    let get = |path: &str| {
+        let url = format!("http://example.com/{path}");
+        content(&request(&client, "GET", &url, options.clone()))
+    };
+
+    assert_eq!(body, get("one-chunk"));
+    let items_count = items.get_values(true).len();
+
+    assert_eq!(body, get("one-byte-chunks"));
+    assert_eq!(2 * items_count, items.get_values(true).len());
+    assert_eq!(body, get("one-byte-chunks"));
+
+    assert!(cache.invalidate_tags(&[b"length-20000"]).unwrap());
+
+    assert_eq!("miss", get("one-byte-chunks"));
+}
+
+/// The anonymous logger, which keeps the messages with their
+/// placeholders.
+#[derive(Default)]
+struct Records(Mutex<Vec<(LogLevel, String)>>);
+
+impl LoggerInterface for Records {
+    fn log(&self, level: LogLevel, message: &str, _context: Context) {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((level, message.to_owned()));
+    }
+}
+
+#[test]
+fn testTagsFromTheBodyAreDroppedAndLoggedWhenBufferingIsOff() {
+    let t = set_up();
+    let logger = Arc::new(Records::default());
+    let mut client = t.build_client(vec![cacheable("{\"id\":9}")]);
+    client.set_logger(Arc::clone(&logger) as Arc<dyn LoggerInterface>);
+
+    let mut options = tag_from_body(|_| php_array!["item-9"]);
+    options.insert("buffer", Value::Bool(false));
+    let response = request(&client, "GET", "http://example.com/p", options);
+    collect(&client, vec![response]);
+
+    let expected = (
+        LogLevel::Warning,
+        "Ignoring the tags of \"tagFromBody()\" for \"{method} {url}\": the \"extra.cache_policy\" option needs the \"buffer\" option to be true to read the response body.".to_owned(),
+    );
+    let records = logger.0.lock().unwrap();
+    assert!(records.contains(&expected), "{records:?}");
+}
+
+/// `static fn (CachePolicy $cache) => $cache->expiresAfter(3600)`.
+fn expires_after_an_hour() -> PhpArray {
+    cache_policy(CachePolicy::hook(|cache, _, _| {
+        cache.expires_after(Some(3600)).map(|_| ())
+    }))
+}
+
+/// A client whose first response has this `Cache-Control`.
+fn body_then_miss(t: &Test, cache_control: &str) -> Client {
+    let headers = headers([("Cache-Control", cache_control)]);
+    t.build_client(vec![
+        response("body", with_response_headers(headers)),
+        response("miss", PhpArray::new()),
+    ])
+}
+
+#[test]
+fn testExpiresAfterCachesAResponseThatSaysNotTo() {
+    let t = set_up();
+    let client = body_then_miss(&t, "no-store");
+    let options = expires_after_an_hour();
+
+    assert_eq!("body", get_p(&client, &options));
+    assert_eq!(
+        "body",
+        get_p(&client, &options),
+        "the forced TTL stores a response the server marked as no-store"
+    );
+}
+
+#[test]
+fn testWithoutTheHookANoStoreResponseIsNotCached() {
+    let t = set_up();
+    let client = body_then_miss(&t, "no-store");
+
+    assert_eq!("body", get_p(&client, &PhpArray::new()));
+    assert_eq!("miss", get_p(&client, &PhpArray::new()));
+}
+
+#[test]
+fn testExpiresAfterReplacesTheFreshnessOfTheHeaders() {
+    let t = set_up();
+    let client = body_then_miss(&t, "max-age=0");
+    let options = expires_after_an_hour();
+
+    assert_eq!("body", get_p(&client, &options));
+    assert_eq!(
+        "body",
+        get_p(&client, &options),
+        "max-age=0 would have revalidated, the forced TTL keeps it fresh"
+    );
+}
+
+#[test]
+fn testTheHookMustBeCallable() {
+    let t = set_up();
+    let client = t.build_client(vec![response("body", PhpArray::new())]);
+
+    let e = expect_exception(
+        client.request("GET", b"http://example.com/p", cache_policy("nope")),
+        "Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException",
+    );
+    assert_eq!(
+        "The \"extra.cache_policy\" option must be a callable, \"string\" given.",
+        e.message().to_string()
+    );
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    let t = set_up();
+    client_forwards_the_shutdown_flag(|inner| t.client(inner));
 }

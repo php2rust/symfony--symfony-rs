@@ -1,5 +1,5 @@
 //! HttpClientTraitTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365. Names and assertions are
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50. Names and assertions are
 //! PHPUnit's; each data provider is a table, run case by case. The test
 //! class uses the trait, so `__CLASS__` is the test class.
 //!
@@ -15,9 +15,9 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
 use md5::Md5;
-use php_value::object::StdClass;
+use php_value::object::{EnumCase, StdClass};
 use php_value::stream::{self, WrapperOrOptions};
-use php_value::{PhpArray, Value, php_array};
+use php_value::{PhpArray, PhpObject, PhpString, Value, php_array};
 use rstest::rstest;
 use sha1::Sha1;
 use sha2::{Digest, Sha256};
@@ -96,6 +96,21 @@ fn testPrepareRequestUrl() {
             "http://example.com/?b=",
             "http://example.com/",
             assoc([("a", Value::Null), ("b", s(""))]),
+        ),
+        (
+            "http://example.com/?a=3&a=4&b=b",
+            ".",
+            php_array![php_array!["a" => 3], php_array!["a" => 4]],
+        ),
+        (
+            "http://example.com/?c=3&c=4&a=1&b=b",
+            ".?c=0",
+            php_array![php_array!["c" => 3], php_array!["c" => 4]],
+        ),
+        (
+            "http://example.com/?b=b",
+            "http://example.com/?a=0&a=1&b=b",
+            php_array![php_array!["a" => Value::Null]],
         ),
     ];
     for (expected, url, query) in cases {
@@ -554,6 +569,67 @@ fn provide_parse_url() -> Vec<(Parts, &'static str, PhpArray)> {
                 ("a", Value::Array(assoc([("b c", s("d"))]))),
                 ("e=f", s("✓")),
             ]),
+        ),
+        (
+            [None, None, Some("bar"), Some("?a[b]=2"), None],
+            "bar",
+            php_array!["a[b]" => 1, "a" => php_array!["b" => 2]],
+        ),
+        (
+            [
+                None,
+                None,
+                Some("bar"),
+                Some("?a=b&a=c&d=1&e[]=f&e[]=g"),
+                None,
+            ],
+            "bar",
+            php_array![
+                php_array!["a" => "b"],
+                php_array!["a" => "c"],
+                php_array!["d" => true],
+                php_array!["e[]" => "f"],
+                php_array!["e[]" => "g"],
+            ],
+        ),
+        (
+            [None, None, Some("bar"), Some("?a=c&a=d&b=b&e=f"), None],
+            "bar?a=a&a=b&b=b&c=c",
+            php_array![
+                php_array!["a" => "c"],
+                php_array!["c" => Value::Null],
+                php_array!["a" => "d"],
+                php_array!["e" => "f"],
+            ],
+        ),
+        (
+            [None, None, Some("bar"), Some("?a=1&a=3&b=2"), None],
+            "bar",
+            php_array![
+                php_array!["a" => 1],
+                php_array!["b" => 2],
+                php_array!["a" => 3],
+            ],
+        ),
+        (
+            [None, None, Some("bar"), Some("?1=a&1=b"), None],
+            "bar?1=c",
+            php_array![php_array![1 => "a"], php_array![1 => "b"]],
+        ),
+        (
+            [
+                None,
+                None,
+                Some("bar"),
+                Some("?a=b%20c&a=%E2%9C%93&d%3De=f%26g"),
+                None,
+            ],
+            "bar",
+            php_array![
+                php_array!["a" => "b c"],
+                php_array!["a" => "✓"],
+                php_array!["d=e" => "f&g"],
+            ],
         ),
         // IDNA 2008 compliance
         (
@@ -1318,5 +1394,132 @@ fn testProxyUrlFromEnvironment(
     assert_eq!(
         expected.map(|url| url.as_bytes().to_vec()),
         get_proxy_url(None, &url)
+    );
+}
+
+/// `QueryValueEnum::Destination` of Fixtures/QueryValueEnum.php.
+fn destination() -> Value {
+    Value::new_object(EnumCase::new(
+        "Symfony\\Component\\HttpClient\\Tests\\Fixtures\\QueryValueEnum",
+        "Destination",
+        Some(s("des tination")),
+    ))
+}
+
+#[test]
+fn testNormalizeBodyWithPairs() {
+    let mut headers = none();
+    let body = php_array![
+        php_array!["a" => "b c"],
+        php_array!["a" => destination()],
+        php_array!["d" => Value::Null],
+        php_array!["e[]" => 1],
+    ];
+    let body = normalize_body(Value::Array(body), &mut headers).unwrap();
+
+    assert_eq!(s("a=b+c&a=des+tination&e%5B%5D=1"), body);
+    assert_eq!(
+        vec!["Content-Type: application/x-www-form-urlencoded".to_owned()],
+        strings(at(&headers, "content-type"))
+    );
+}
+
+#[test]
+fn testNormalizeBodyMultipartWithPairs() {
+    let file = stream::fopen(b"php://memory", b"r+").unwrap().unwrap();
+    stream::stream_context_set_option(
+        &file,
+        WrapperOrOptions::Wrapper(b"http"),
+        Some(b"filename"),
+        Some(s("test.txt")),
+    )
+    .unwrap();
+    stream::fwrite(&file, b"foobarbaz").unwrap();
+    stream::rewind(&file).unwrap();
+
+    let mut headers = php_array![
+        "content-type" => php_array!["Content-Type: multipart/form-data; boundary=ABCDEF"],
+    ];
+    let body = php_array![
+        php_array!["foo" => "bar"],
+        php_array!["foo" => Value::Resource(file)],
+    ];
+    let body = normalize_body(Value::Array(body), &mut headers).unwrap();
+
+    let expected = "--ABCDEF\r\nContent-Disposition: form-data; name=\"foo\"\r\n\r\nbar\r\n--ABCDEF\r\nContent-Disposition: form-data; name=\"foo\"; filename=\"test.txt\"\r\nContent-Type: application/octet-stream\r\n\r\nfoobarbaz\r\n--ABCDEF--\r\n";
+    assert_eq!(
+        expected,
+        String::from_utf8(read_all(&body).unwrap()).unwrap()
+    );
+}
+
+#[test]
+fn testNormalizeBodyWithInvalidPairs() {
+    let body = php_array![php_array!["a" => "b"], php_array!["c" => php_array!["d"]],];
+    assert_invalid_argument(
+        normalize_body(Value::Array(body), &mut none()),
+        "Invalid value for option \"body\": item #1 of the list must be an array with a single name => value entry where value is a scalar, a Stringable, a BackedEnum, a stream or null.",
+    );
+}
+
+/// `self::parseUrl('http://example.com', $query)['query']`.
+fn query_of(query: &PhpArray) -> String {
+    let parts = parse_url(b"http://example.com", query, None).unwrap();
+    String::from_utf8(parts.query.unwrap()).unwrap()
+}
+
+#[test]
+fn testParseUrlWithStringableQueryPair() {
+    /// The anonymous class of the test.
+    #[derive(Debug)]
+    struct Stringable;
+
+    impl PhpObject for Stringable {
+        fn class(&self) -> &'static str {
+            "Stringable@anonymous"
+        }
+
+        fn properties(&self) -> PhpArray {
+            PhpArray::new()
+        }
+
+        fn to_php_string(&self) -> Option<PhpString> {
+            Some(PhpString::from("b c"))
+        }
+
+        fn is_stringable(&self) -> bool {
+            true
+        }
+    }
+
+    let query = php_array![
+        php_array!["a" => Value::new_object(Stringable)],
+        php_array!["a" => "d"],
+    ];
+    assert_eq!("?a=b%20c&a=d", query_of(&query));
+}
+
+#[test]
+fn testParseUrlWithBackedEnumQueryPair() {
+    let query = php_array![php_array!["a" => destination()], php_array!["a" => "d"]];
+    assert_eq!("?a=des%20tination&a=d", query_of(&query));
+    assert_eq!(
+        "?a=des%20tination",
+        query_of(&php_array!["a" => destination()])
+    );
+}
+
+#[rstest]
+#[case(Value::from("c"))]
+#[case(Value::Array(none()))]
+#[case(Value::Array(php_array!["c" => "d", "e" => "f"]))]
+#[case(Value::Array(php_array!["c", "d"]))]
+#[case(Value::Array(php_array!["c" => php_array!["d"]]))]
+#[case(Value::Array(php_array!["c" => StdClass::object(none())]))]
+fn testParseUrlWithInvalidQueryPairs(#[case] second: Value) {
+    let query = php_array![php_array!["a" => "b"], second];
+    assert_invalid_argument(
+        parse_url(b"http://example.com", &query, None),
+        "Invalid value for option \"query\": item #1 of the list must be an array with a single name => value entry",
     );
 }

@@ -42,6 +42,15 @@ use crate::uri_template_http_client::UriTemplateHttpClient;
 pub const HTTP_CLIENT_INTERFACE: &str = "Symfony\\Contracts\\HttpClient\\HttpClientInterface";
 /// `Symfony\Contracts\Service\ResetInterface`.
 const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
+/// `Symfony\Contracts\Service\ShutdownInterface`.
+const SHUTDOWN_INTERFACE: &str = "Symfony\\Contracts\\Service\\ShutdownInterface";
+/// The clients that implement `ShutdownInterface`.
+const SHUTDOWN_CLIENTS: [&str; 4] = [
+    "Symfony\\Component\\HttpClient\\CurlHttpClient",
+    "Symfony\\Component\\HttpClient\\DnsResolvingHttpClient",
+    "Symfony\\Component\\HttpClient\\NoPrivateNetworkHttpClient",
+    TRACEABLE_HTTP_CLIENT,
+];
 /// `HttpClient::class`.
 pub const HTTP_CLIENT: &str = "Symfony\\Component\\HttpClient\\HttpClient";
 /// `NativeHttpClient::class`.
@@ -84,6 +93,11 @@ pub trait DynHttpClient: Any + Send + Sync {
 
     /// `reset()`.
     fn reset(&self) {}
+
+    /// `reset(true)`.
+    fn shutdown(&self) {
+        self.reset();
+    }
 
     /// The client this one decorates, as PHP's reflection finds it in a
     /// property; `None` for a transport.
@@ -156,6 +170,10 @@ impl SharedClient {
 }
 
 impl HttpClientInterface for SharedClient {
+    fn class_name(&self) -> &str {
+        self.class()
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> ClientResult<Response> {
         self.0.request(method, url, options)
     }
@@ -170,6 +188,10 @@ impl HttpClientInterface for SharedClient {
 
     fn reset(&self) {
         self.0.reset();
+    }
+
+    fn shutdown(&self) {
+        self.0.shutdown();
     }
 }
 
@@ -203,6 +225,10 @@ impl<C: HttpClientInterface + 'static> DynHttpClient for Typed<C> {
 
     fn reset(&self) {
         self.client.reset();
+    }
+
+    fn shutdown(&self) {
+        self.client.shutdown();
     }
 
     fn inner_client(&self) -> Option<SharedClient> {
@@ -242,6 +268,8 @@ impl PhpObject for HttpClientObject {
         [self.0.class(), HTTP_CLIENT_INTERFACE, RESET_INTERFACE]
             .iter()
             .any(|c| c.eq_ignore_ascii_case(class))
+            || (SHUTDOWN_INTERFACE.eq_ignore_ascii_case(class)
+                && SHUTDOWN_CLIENTS.contains(&self.0.class()))
     }
 
     fn methods(&self) -> Vec<String> {
@@ -253,7 +281,11 @@ impl PhpObject for HttpClientObject {
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         Some(match name.to_ascii_lowercase().as_str() {
             "reset" => {
-                self.0.reset();
+                if arguments.first().is_some_and(Value::is_truthy) {
+                    self.0.shutdown();
+                } else {
+                    self.0.reset();
+                }
                 Ok(Value::Null)
             }
             // The native transport does not log (module documentation).

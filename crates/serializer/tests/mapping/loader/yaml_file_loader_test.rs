@@ -6,7 +6,7 @@ use symfony_property_access::PropertyPath;
 use symfony_serializer::mapping::loader::{LoaderInterface, YamlFileLoader};
 use symfony_serializer::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
 
-use super::context_mapping::assert_loaded_contexts;
+use super::context_mapping::{assert_loaded_contexts, assert_name, assert_path};
 use crate::declared;
 use crate::mapping::test_class_metadata_factory::{ATTRIBUTES, create_xml_class_metadata};
 use crate::normalizer::support::expect_error;
@@ -99,6 +99,8 @@ fn testSerializedName() {
             .unwrap()
             .get_serialized_name()
     );
+    assert_name("duxi", &class_metadata, "duux", None);
+    assert_name("duxa", &class_metadata, "duux", Some("a"));
 }
 
 #[test]
@@ -118,6 +120,8 @@ fn testSerializedPath() {
             .unwrap()
             .get_serialized_path()
     );
+    assert_path("[five][six]", &class_metadata, "eleven", None);
+    assert_path("[six][five]", &class_metadata, "eleven", Some("a"));
 }
 
 #[test]
@@ -130,6 +134,8 @@ fn testSerializedPathInConstructor() {
             .unwrap()
             .get_serialized_path()
     );
+    assert_path("[five][six]", &class_metadata, "eleven", None);
+    assert_path("[six][five]", &class_metadata, "eleven", Some("a"));
 }
 
 #[test]
@@ -173,6 +179,44 @@ fn testLoadInvalidIgnore() {
         )),
         "MappingException",
         Some("The \"ignore\" value must be a boolean"),
+    );
+}
+
+/// Loads `$file` of the fixtures for `SerializedNameDummy`.
+#[track_caller]
+fn assert_invalid(file: &str, message: &str) {
+    let loader = YamlFileLoader::new(fixture(file)).unwrap();
+    expect_error(
+        loader.load_class_metadata(&mut ClassMetadata::new(
+            &format!("{ATTRIBUTES}SerializedNameDummy"),
+            None,
+        )),
+        "MappingException",
+        Some(message),
+    );
+}
+
+#[test]
+fn testLoadInvalidSerializedShape() {
+    assert_invalid(
+        "invalid-serialized-shape.yml",
+        "The \"serialized\" value must be a list",
+    );
+}
+
+#[test]
+fn testLoadInvalidSerializedGroups() {
+    assert_invalid(
+        "invalid-serialized-groups.yml",
+        "The \"groups\" value must be a list",
+    );
+}
+
+#[test]
+fn testLoadInvalidSerializedGroupName() {
+    assert_invalid(
+        "invalid-serialized-group-name.yml",
+        "Group names must be non-empty strings",
     );
 }
 

@@ -1,5 +1,5 @@
 //! The tests of HttplugClientTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365.
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50.
 //!
 //! `new HttplugClient($client)` is [`HttplugClient::new`]; the factory is
 //! Nyholm's. A promise's response is a [`Psr7ResponseObject`] of a Nyholm
@@ -36,6 +36,7 @@ use symfony_http_client::{
 
 use crate::http_client_test_case::{port_8058, set_up};
 use crate::recorder::Log;
+use crate::shutdown_clients::forwards_the_shutdown_flag;
 use crate::unknown_size_stream::UnknownSizeStream;
 
 fn native() -> NativeHttpClient {
@@ -675,4 +676,18 @@ fn testAsyncTooManyResponseHeaders() {
         "Http\\Client\\Exception\\NetworkException: The response has more than 1000 headers.",
         e.to_string()
     );
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    forwards_the_shutdown_flag(|inner| {
+        let client = HttplugClient::new(inner);
+        move |shutdown| {
+            if shutdown {
+                client.shutdown();
+            } else {
+                client.reset();
+            }
+        }
+    });
 }

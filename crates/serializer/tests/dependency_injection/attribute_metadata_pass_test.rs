@@ -26,6 +26,8 @@ use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 
 const NAMESPACE: &str = "Symfony\\Component\\Serializer\\Tests\\DependencyInjection\\";
 const GROUPS: &str = "Symfony\\Component\\Serializer\\Attribute\\Groups";
+const DISCRIMINATOR_MAP_TYPE: &str =
+    "Symfony\\Component\\Serializer\\Attribute\\DiscriminatorMapType";
 const SERIALIZED_NAME: &str = "Symfony\\Component\\Serializer\\Attribute\\SerializedName";
 const TRAIT_WITH_PRIVATE_PROPERTY: &str =
     "Symfony\\Component\\Serializer\\Tests\\Fixtures\\TraitWithPrivateProperty";
@@ -98,7 +100,18 @@ fn test_file_classes() -> Vec<ClassMetadata> {
         Vec::new(),
     ));
     from_trait.traits = vec![TRAIT_WITH_PRIVATE_PROPERTY.to_owned()];
+    let mut child_with_private_property = in_file("DiscriminatorChildWithPrivateProperty")
+        .with_parent(&class("DiscriminatorParent"))
+        .with_property(property("name", Visibility::Private, vec![groups()]));
+    child_with_private_property.attributes = vec![AttributeMetadata {
+        class: DISCRIMINATOR_MAP_TYPE.to_owned(),
+        arguments: php_array!["private", class("DiscriminatorParent")],
+    }];
     vec![
+        in_file("DiscriminatorParent"),
+        in_file("DiscriminatorChild").with_parent(&class("DiscriminatorParent")),
+        in_file("SecondDiscriminatorChild").with_parent(&class("DiscriminatorParent")),
+        child_with_private_property,
         in_file("Source")
             .with_property(property("name", Visibility::Public, Vec::new()))
             .with_method(MethodMetadata::public("getName")),
@@ -136,7 +149,7 @@ fn test_file_classes() -> Vec<ClassMetadata> {
 
 fn registry() -> Arc<ClassRegistry> {
     let mut registry = ClassRegistry::new();
-    for attribute in [GROUPS, SERIALIZED_NAME] {
+    for attribute in [DISCRIMINATOR_MAP_TYPE, GROUPS, SERIALIZED_NAME] {
         registry.add_class(ClassMetadata::class(attribute));
     }
     for class in test_file_classes() {
@@ -195,7 +208,7 @@ fn testProcessWithAttributeLoaderButNoTaggedServices() {
         .unwrap();
 
     assert_eq!(
-        php_array![false, PhpArray::new()],
+        php_array![false, PhpArray::new(), PhpArray::new()],
         loader_arguments(&container)
     );
 }
@@ -234,7 +247,7 @@ fn testProcessWithTaggedServices() {
     .into_iter()
     .collect();
     assert_eq!(
-        php_array![false, expected_classes],
+        php_array![false, expected_classes, PhpArray::new()],
         loader_arguments(&container)
     );
 }
@@ -264,7 +277,10 @@ fn testProcessWithForOptionAndMatchingMembers() {
         Key::from(target_class.as_str()),
         Value::Array(php_array![source_class.as_str()]),
     );
-    assert_eq!(php_array![false, expected], loader_arguments(&container));
+    assert_eq!(
+        php_array![false, expected, PhpArray::new()],
+        loader_arguments(&container)
+    );
 }
 
 #[test]
@@ -292,6 +308,201 @@ fn testProcessWithForOptionAndMissingMemberThrows() {
     );
 }
 
+/// The container with the loader and, for each class, a service with the
+/// tag that `#[DiscriminatorMapType($type, $for)]` gives.
+fn container_with_map_types(services: &[(&str, &str, &str)]) -> ContainerBuilder {
+    let mut container = container();
+    register_attribute_loader(&mut container, false);
+    for (position, (source, for_, ty)) in services.iter().enumerate() {
+        container
+            .register(&format!("service.{position}"), Some(source))
+            .unwrap()
+            .add_tag(
+                "serializer.attribute_metadata",
+                php_array!["for" => *for_, "type" => *ty, "discriminator_map_type" => true],
+            );
+    }
+    container
+}
+
+/// `[$parent => [$type => $class]]`.
+fn map_type(parent: &str, ty: &str, mapped: &str) -> PhpArray {
+    let mut types = PhpArray::new();
+    types.insert(Key::from(ty), Value::from(mapped));
+    let mut map = PhpArray::new();
+    map.insert(Key::from(parent), Value::Array(types));
+    map
+}
+
+#[track_caller]
+fn assert_mapping_exception(container: &mut ContainerBuilder, message: &str) {
+    let error = AttributeMetadataPass::new()
+        .process(container)
+        .expect_err("a MappingException");
+    assert!(
+        error.instance_of("Symfony\\Component\\Serializer\\Exception\\MappingException"),
+        "{error:?}"
+    );
+    assert!(error.to_string().contains(message), "{error}");
+}
+
+#[test]
+fn testProcessWithDiscriminatorMapType() {
+    let child = class("DiscriminatorChild");
+    let parent = class("DiscriminatorParent");
+    let mut container =
+        container_with_map_types(&[(&child, &parent, "child"), (&child, &parent, "child")]);
+
+    AttributeMetadataPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_eq!(
+        php_array![false, PhpArray::new(), map_type(&parent, "child", &child)],
+        loader_arguments(&container)
+    );
+}
+
+#[test]
+fn testProcessCollectsSelfContributedDiscriminatorMapType() {
+    let parent = class("DiscriminatorParent");
+    let mut container = container_with_map_types(&[(&parent, &parent, "parent")]);
+
+    AttributeMetadataPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_eq!(
+        php_array![false, PhpArray::new(), map_type(&parent, "parent", &parent)],
+        loader_arguments(&container)
+    );
+}
+
+#[test]
+fn testProcessRejectsDiscriminatorMapTypeOnUnknownClass() {
+    let parent = class("DiscriminatorParent");
+    assert_mapping_exception(
+        &mut container_with_map_types(&[("App\\MissingChild", &parent, "child")]),
+        &format!(
+            "Class \"App\\MissingChild\" cannot add a discriminator map type for \"{parent}\" because it cannot be found."
+        ),
+    );
+}
+
+#[test]
+fn testProcessRejectsDiscriminatorMapTypeForUnknownTargetClass() {
+    let child = class("DiscriminatorChild");
+    assert_mapping_exception(
+        &mut container_with_map_types(&[(&child, "App\\MissingParent", "child")]),
+        &format!(
+            "Class \"{child}\" cannot add a discriminator map type for \"App\\MissingParent\" because the target class cannot be found."
+        ),
+    );
+}
+
+#[test]
+fn testProcessRejectsUnknownTargetClass() {
+    let source = class("Source");
+    let mut container = container();
+    register_attribute_loader(&mut container, false);
+    container
+        .register("service.source", Some(&source))
+        .unwrap()
+        .add_tag(
+            "serializer.attribute_metadata",
+            php_array!["for" => "App\\MissingTarget"],
+        );
+
+    assert_mapping_exception(
+        &mut container,
+        &format!(
+            "Class \"{source}\" cannot extend serialization for \"App\\MissingTarget\" because the target class cannot be found."
+        ),
+    );
+}
+
+#[test]
+fn testProcessRejectsDiscriminatorMapTypeThatIsNotASubtype() {
+    assert_mapping_exception(
+        &mut container_with_map_types(&[(
+            &class("Source"),
+            &class("DiscriminatorParent"),
+            "source",
+        )]),
+        "is not a subtype",
+    );
+}
+
+#[test]
+fn testProcessRejectsDuplicateDiscriminatorMapTypes() {
+    let parent = class("DiscriminatorParent");
+    let child = class("DiscriminatorChild");
+    assert_mapping_exception(
+        &mut container_with_map_types(&[
+            (&child, &parent, "child"),
+            (&class("SecondDiscriminatorChild"), &parent, "child"),
+        ]),
+        &format!(
+            "Discriminator map type \"child\" for \"{parent}\" is already mapped to \"{child}\"."
+        ),
+    );
+}
+
+#[test]
+fn testProcessPassesMappedClassesToThePropertyInfoCacheWarmer() {
+    let parent = class("DiscriminatorParent");
+    let mut container =
+        container_with_map_types(&[(&class("DiscriminatorChild"), &parent, "child")]);
+    let mut from_files = PhpArray::new();
+    from_files.insert(
+        Key::Int(1),
+        Value::Array(php_array!["App\\Entity\\FromFile" => 0, "App\\Entity\\User" => 1]),
+    );
+    container
+        .register(
+            "serializer.mapping.chain_loader",
+            Some("Symfony\\Component\\Serializer\\Mapping\\Loader\\LoaderChain"),
+        )
+        .unwrap()
+        .set_arguments(php_array![PhpArray::new(), from_files]);
+    container
+        .register("property_info.cache_warmer", None)
+        .unwrap()
+        .set_arguments(php_array![
+            Value::Null,
+            php_array!["App\\Entity\\Order"],
+            "property_info.php"
+        ]);
+    for (id, class) in [
+        ("service1", "App\\Entity\\User"),
+        ("service2", "App\\Entity\\Product"),
+    ] {
+        container
+            .register(id, Some(class))
+            .unwrap()
+            .add_tag("serializer.attribute_metadata", PhpArray::new());
+    }
+
+    AttributeMetadataPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_eq!(
+        Value::Array(php_array![
+            "App\\Entity\\FromFile",
+            "App\\Entity\\Order",
+            "App\\Entity\\Product",
+            "App\\Entity\\User",
+            parent,
+        ]),
+        container
+            .get_definition("property_info.cache_warmer")
+            .unwrap()
+            .argument(1)
+            .unwrap()
+    );
+}
+
 #[test]
 fn testProcessDiscoversAttributesOnNonPublicMembers() {
     let mut container = create_container_with_autoconfigured_attributes();
@@ -302,6 +513,7 @@ fn testProcessDiscoversAttributesOnNonPublicMembers() {
         "PrivatePromotedProperty",
         "ProtectedMethod",
         "NoAttribute",
+        "DiscriminatorChildWithPrivateProperty",
     ] {
         let class = class(name);
         container
@@ -321,6 +533,7 @@ fn testProcessDiscoversAttributesOnNonPublicMembers() {
     process_passes(&mut container);
 
     let expected_classes: PhpArray = [
+        same(&class("DiscriminatorChildWithPrivateProperty")),
         same(&class("PrivatePromotedProperty")),
         same(&class("PrivateProperty")),
         same(&class("ProtectedMethod")),
@@ -410,7 +623,7 @@ fn testNonPublicMembersAreIgnoredWhenAttributesAreNotAutoconfigured() {
     process_passes(&mut container);
 
     assert_eq!(
-        php_array![true, PhpArray::new()],
+        php_array![true, PhpArray::new(), PhpArray::new()],
         loader_arguments(&container)
     );
 }
@@ -464,6 +677,21 @@ fn create_container_with_autoconfigured_attributes() -> ContainerBuilder {
             ]),
         );
     }
+    container.register_attribute_for_autoconfiguration_with_reflector(
+        DISCRIMINATOR_MAP_TYPE,
+        Arc::new(|definition, attribute, _| {
+            definition.add_tag(
+                "serializer.attribute_metadata",
+                php_array![
+                    "for" => attribute.arguments.get(&Key::Int(1)).cloned().unwrap_or(Value::Null),
+                    "type" => attribute.arguments.get(&Key::Int(0)).cloned().unwrap_or(Value::Null),
+                    "discriminator_map_type" => true,
+                ],
+            );
+            Ok(())
+        }),
+        AttributeConfiguratorReflector::None,
+    );
 
     container
 }

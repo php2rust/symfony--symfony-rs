@@ -102,8 +102,9 @@ impl HttpOptions {
         self.set("vars", vars)
     }
 
-    /// `buffer($buffer)`.
-    pub fn buffer(&mut self, buffer: bool) -> &mut Self {
+    /// `buffer($buffer)`: whether to buffer the response, or a stream to
+    /// write it to, or a closure deciding it from the response headers.
+    pub fn buffer(&mut self, buffer: impl Into<Value>) -> &mut Self {
         self.set("buffer", buffer)
     }
 

@@ -10,9 +10,11 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::{PhpArray, PhpObject};
+use php_value::object::EnumCase;
+use php_value::{Object, PhpArray, PhpObject, Value};
 
 use crate::mapping::factory::ClassMetadataFactoryInterface;
+use crate::normalizer::property_normalizer::{get_value, reflection_class, stored_value};
 use crate::{ClassOrObject, Result, php};
 
 /// `ClassDiscriminatorMapping`.
@@ -33,12 +35,12 @@ impl ClassDiscriminatorMapping {
     ) -> Self {
         let mut types_mapping = types_mapping;
         types_mapping.sort_by(|(_, a), (_, b)| {
-            if php::is_a(a, b) {
-                Ordering::Less
-            } else if php::is_a(b, a) {
-                Ordering::Greater
-            } else {
-                Ordering::Equal
+            // Upstream's callback answers -1 for a class and itself; PHP's
+            // sort keeps such entries in their order.
+            match (php::is_a(a, b), php::is_a(b, a)) {
+                (true, false) => Ordering::Less,
+                (false, true) => Ordering::Greater,
+                _ => Ordering::Equal,
             }
         });
         Self {
@@ -63,10 +65,51 @@ impl ClassDiscriminatorMapping {
 
     /// `getMappedObjectType($object)`.
     pub fn get_mapped_object_type(&self, object: ClassOrObject<'_>) -> Option<&str> {
-        self.types_mapping
+        let (mapped_type, mapped_class) = self
+            .types_mapping
             .iter()
-            .find(|(_, class)| object.is_a(class))
-            .map(|(ty, _)| ty.as_str())
+            .find(|(_, class)| object.is_a(class))?;
+        // several types can map to the same class, in which case the value carried by the object
+        // decides which of them is used
+        if let ClassOrObject::Object(object) = object
+            && let Some(value) = self.carried_type(object)
+            && let Some((ty, class)) = self.types_mapping.iter().find(|(ty, _)| *ty == value)
+            && class == mapped_class
+        {
+            return Some(ty);
+        }
+        Some(mapped_type)
+    }
+
+    /// The value of the type property of `object`, when it has one that
+    /// is initialized and holds a string, an integer or a backed enum.
+    fn carried_type(&self, object: &Object) -> Option<String> {
+        let info = reflection_class(object.class(), Some(object))?;
+        let value = if let Some(property) = info.get_property(&self.type_property) {
+            // `ReflectionProperty::getValue()` throws for a property that
+            // is not initialized.
+            if !property.hooks.has_get() {
+                stored_value(object, &property.name)?;
+            }
+            get_value(object, property).ok()?
+        } else if info.parents.iter().any(|parent| {
+            php::class_info(parent).is_some_and(|p| p.get_property(&self.type_property).is_some())
+        }) {
+            // `property_exists()` does not see a parent's private property.
+            return None;
+        } else {
+            // A property that the object got at run time.
+            stored_value(object, &self.type_property)?
+        };
+        let value = match &value {
+            Value::Object(case) => case.downcast_ref::<EnumCase>()?.value()?.clone(),
+            other => other.clone(),
+        };
+        match value {
+            Value::String(ty) => Some(ty.to_string_lossy().into_owned()),
+            Value::Int(ty) => Some(ty.to_string()),
+            _ => None,
+        }
     }
 
     /// `getTypesMapping()`: type => class.
@@ -147,6 +190,12 @@ impl ClassDiscriminatorFromClassMetadata {
         &self,
         object: ClassOrObject<'_>,
     ) -> Result<Option<ClassDiscriminatorMapping>> {
+        if self.class_metadata_factory.has_metadata_for(object) {
+            let metadata = self.class_metadata_factory.get_metadata_for(object)?;
+            if let Some(mapping) = metadata.get_class_discriminator_mapping() {
+                return Ok(Some(mapping.clone()));
+            }
+        }
         let class = object.class();
         let info = match object {
             ClassOrObject::Object(o) => o.class_info().cloned().or_else(|| php::class_info(class)),
@@ -192,12 +241,6 @@ impl ClassDiscriminatorResolverInterface for ClassDiscriminatorFromClassMetadata
         &self,
         object: ClassOrObject<'_>,
     ) -> Result<Option<ClassDiscriminatorMapping>> {
-        if self.class_metadata_factory.has_metadata_for(object) {
-            let metadata = self.class_metadata_factory.get_metadata_for(object)?;
-            if let Some(mapping) = metadata.get_class_discriminator_mapping() {
-                return Ok(Some(mapping.clone()));
-            }
-        }
         let cache_key = object.class().to_owned();
         if let Some(cached) = self
             .mapping_for_mapped_object_cache

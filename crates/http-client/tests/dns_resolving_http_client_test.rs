@@ -23,6 +23,7 @@ use crate::recorder::{
     decorated_client_applies_its_default_max_redirects,
     decorated_client_applies_its_default_options, header, recorder, redirect_to, sent,
 };
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 /// `$options['resolve'][$host] ?? null`.
 fn resolved(options: &PhpArray, host: &str) -> Option<String> {
@@ -454,4 +455,28 @@ fn testWithOptionsKeepsTheQueryOfPreviousCalls() {
         "http://example.com/foo?b=c&a=a",
         text(&request(&client, "GET", "foo", PhpArray::new()).get_info(Some("url")))
     );
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    /// The anonymous resolver: it implements `ResetInterface` only.
+    struct Resolver(Arc<AtomicUsize>);
+
+    impl DnsResolver for Resolver {
+        fn resolve(&self, _host: &[u8]) -> Option<Vec<u8>> {
+            None
+        }
+
+        fn reset(&self) {
+            self.0.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+
+    let resets = Arc::new(AtomicUsize::new(0));
+    client_forwards_the_shutdown_flag(|inner| {
+        DnsResolvingHttpClient::new(inner, Resolver(Arc::clone(&resets)))
+    });
+
+    // Two calls with the client that knows the flag, one with the other
+    assert_eq!(3, resets.load(Ordering::Relaxed));
 }

@@ -29,6 +29,9 @@ use crate::{ClassOrObject, Context, LinkSlot, Result};
 pub const CIRCULAR_REFERENCE_LIMIT: &str = "circular_reference_limit";
 pub const OBJECT_TO_POPULATE: &str = "object_to_populate";
 pub const GROUPS: &str = "groups";
+/// Excludes the attributes that belong to the specified groups, whichever
+/// groups are allowed.
+pub const IGNORED_GROUPS: &str = "ignored_groups";
 pub const ATTRIBUTES: &str = "attributes";
 pub const ALLOW_EXTRA_ATTRIBUTES: &str = "allow_extra_attributes";
 pub const DEFAULT_CONSTRUCTOR_ARGUMENTS: &str = "default_constructor_arguments";
@@ -37,6 +40,19 @@ pub const CIRCULAR_REFERENCE_HANDLER: &str = "circular_reference_handler";
 pub const IGNORED_ATTRIBUTES: &str = "ignored_attributes";
 pub const REQUIRE_ALL_PROPERTIES: &str = "require_all_properties";
 pub const FILTER_BOOL: &str = "filter_bool";
+/// While denormalizing, ignores the attributes whose value cannot be used.
+///
+/// Such an attribute is handled as if it were absent from the input: a
+/// constructor argument falls back to [`DEFAULT_CONSTRUCTOR_ARGUMENTS`],
+/// then to its default value, then to null when it is nullable; any other
+/// attribute is left untouched. No error is reported for it.
+///
+/// Where [`ALLOW_EXTRA_ATTRIBUTES`] covers the attributes the class does
+/// not know about, this one covers the attributes it cannot use.
+pub const SKIP_INVALID_ATTRIBUTES: &str = "skip_invalid_attributes";
+/// Puts the attributes without explicit groups in the `Default` and
+/// class-short-name groups.
+pub const ENABLE_DEFAULT_GROUPS: &str = "enable_default_groups";
 pub const CIRCULAR_REFERENCE_LIMIT_COUNTERS: &str = "circular_reference_limit_counters";
 
 /// The context key where `Serializer::denormalize()` collects
@@ -263,7 +279,16 @@ impl AbstractNormalizer {
 
     /// `getGroups($context)`: the groups as strings.
     pub fn get_groups(&self, context: &Context) -> Vec<String> {
-        match self.option(context, GROUPS) {
+        self.groups_option(context, GROUPS)
+    }
+
+    /// `getIgnoredGroups($context)`: the groups as strings.
+    pub fn get_ignored_groups(&self, context: &Context) -> Vec<String> {
+        self.groups_option(context, IGNORED_GROUPS)
+    }
+
+    fn groups_option(&self, context: &Context, key: &str) -> Vec<String> {
+        match self.option(context, key) {
             None => Vec::new(),
             Some(Value::Array(groups)) => groups
                 .values()
@@ -659,36 +684,54 @@ pub fn get_allowed_attributes<B: NormalizerBehavior + ?Sized>(
         }
         return Ok(None);
     };
-    let groups = base.get_groups(context);
+    let class_metadata = factory.get_metadata_for(class_or_object)?;
+    let class = class_metadata.get_name();
+    let enable_default_groups = base.flag(context, ENABLE_DEFAULT_GROUPS, false);
+    let ignored_groups = base.get_ignored_groups(context);
+    let default_groups = default_groups(class);
+    let groups = with_default_groups(
+        base.get_groups(context),
+        enable_default_groups,
+        &default_groups,
+    );
     let mut allowed_attributes = Vec::new();
     let mut ignore_used = false;
-    for attribute_metadata in factory
-        .get_metadata_for(class_or_object)?
-        .get_attributes_metadata()
-    {
+    for attribute_metadata in class_metadata.get_attributes_metadata() {
         let ignore = attribute_metadata.is_ignored();
         if ignore {
             ignore_used = true;
         }
-        // If you update this check, update accordingly the one in Symfony\Component\PropertyInfo\Extractor\SerializerExtractor::getProperties()
-        if !ignore
-            && (groups.is_empty()
-                || groups.iter().any(|g| g == "*")
-                || attribute_metadata
-                    .get_groups()
-                    .iter()
-                    .any(|g| groups.contains(g)))
-            && this.is_allowed_attribute(
+        // If you update these checks, update accordingly the one in Symfony\Component\PropertyInfo\Extractor\SerializerExtractor::getProperties()
+        if ignore
+            || !this.is_allowed_attribute(
                 class_or_object,
                 attribute_metadata.get_name(),
                 None,
                 context,
             )?
         {
+            continue;
+        }
+
+        let mut attribute_groups = attribute_metadata.get_groups();
+        if attribute_groups.is_empty() && enable_default_groups {
+            attribute_groups = &default_groups;
+        }
+
+        // the synthesized groups count for exclusion too: ignoring "Default" excludes ungrouped attributes
+        if attribute_groups.iter().any(|g| ignored_groups.contains(g)) {
+            continue;
+        }
+
+        if groups.is_empty()
+            || groups.iter().any(|g| g == "*")
+            || attribute_groups.iter().any(|g| groups.contains(g))
+        {
             allowed_attributes.push(attribute_metadata.clone());
         }
     }
-    if !ignore_used && allow_extra_attributes {
+    // returning false means "no restriction", which would defeat the exclusion
+    if !ignore_used && ignored_groups.is_empty() && allow_extra_attributes {
         if groups.is_empty() {
             return Ok(None);
         }
@@ -697,6 +740,29 @@ pub fn get_allowed_attributes<B: NormalizerBehavior + ?Sized>(
         }
     }
     Ok(Some(allowed_attributes))
+}
+
+/// The groups of an attribute without explicit groups when
+/// [`ENABLE_DEFAULT_GROUPS`] is set: `Default` and the short name of the
+/// class.
+pub(crate) fn default_groups(class: &str) -> [String; 2] {
+    [
+        "Default".to_owned(),
+        class.rsplit('\\').next().unwrap_or(class).to_owned(),
+    ]
+}
+
+/// `groups`, with both default groups as soon as one of them is
+/// requested when they are enabled.
+pub(crate) fn with_default_groups(
+    mut groups: Vec<String>,
+    enable_default_groups: bool,
+    default_groups: &[String; 2],
+) -> Vec<String> {
+    if enable_default_groups && default_groups.iter().any(|g| groups.contains(g)) {
+        groups.extend_from_slice(default_groups);
+    }
+    groups
 }
 
 /// `(string) $reflectionType` of each member of a union, else of the
@@ -770,6 +836,7 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
         let mut unset_keys: Vec<String> = Vec::new();
         let errors = collector(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS);
         let collected_error_count_before_constructor = errors.as_ref().map_or(0, |c| c.len());
+        let skip_invalid_attributes = base.flag(context, SKIP_INVALID_ATTRIBUTES, false);
         let mut denormalized_arguments = PhpArray::new();
         for constructor_parameter in &constructor.parameters {
             if has_enough_errors(context) {
@@ -792,8 +859,10 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                 context,
             )?;
             let data_key = Key::from(key.as_str());
+            let provided = allowed && !ignored && data.contains_key(&data_key);
+
             if constructor_parameter.kind == ParameterKind::Variadic {
-                if allowed && !ignored && data.contains_key(&data_key) {
+                if provided {
                     let Some(Value::Array(variadic)) = data.get(&data_key).cloned() else {
                         return Err(Error::runtime(format!(
                             "Cannot create an instance of \"{class}\" from serialized data because the variadic parameter \"{param_name}\" can only accept an array."
@@ -815,6 +884,9 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                         ) {
                             Ok(value) => variadic_parameters.insert(parameter_key.clone(), value),
                             Err(exception) if is_not_normalizable(&exception) => {
+                                if skip_invalid_attributes {
+                                    continue;
+                                }
                                 collect(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS, exception)?;
                                 params.insert(param_name, parameter_data.clone());
                             }
@@ -827,13 +899,21 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                     denormalized_arguments.insert(key.as_str(), Value::Array(variadic_parameters));
                     unset_keys.push(key);
                 }
-            } else if allowed && !ignored && data.contains_key(&data_key) {
+
+                continue;
+            }
+
+            if provided {
                 let parameter_data = data.get(&data_key).cloned().unwrap_or_default();
                 if matches!(parameter_data, Value::Null) && allows_null(constructor_parameter) {
                     params.insert(param_name, Value::Null);
                     unset_keys.push(key);
                     continue;
                 }
+
+                unset_keys.push(key.clone());
+                let mut skipped = false;
+
                 match this.denormalize_parameter(
                     reflection_class,
                     constructor_parameter,
@@ -847,13 +927,22 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                         params.insert(param_name, value);
                     }
                     Err(exception) if is_not_normalizable(&exception) => {
-                        collect(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS, exception)?;
-                        params.insert(param_name, parameter_data);
+                        if skip_invalid_attributes {
+                            skipped = true;
+                        } else {
+                            collect(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS, exception)?;
+                            params.insert(param_name, parameter_data);
+                        }
                     }
                     Err(error) => return Err(error),
                 }
-                unset_keys.push(key);
-            } else if let Some(value) = default_constructor_argument(context, class, &key) {
+
+                if !skipped {
+                    continue;
+                }
+            }
+
+            if let Some(value) = default_constructor_argument(context, class, &key) {
                 params.insert(param_name, value);
             } else if let Some(value) =
                 default_constructor_argument(&base.default_context, class, &key)

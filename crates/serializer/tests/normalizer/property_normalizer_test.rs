@@ -396,6 +396,8 @@ fn testNormalizeWithParentClass() {
             "coopTilleuls" => "coop",
             "fooBar" => Value::Null,
             "symfony" => Value::Null,
+            "default" => Value::Null,
+            "className" => Value::Null,
             "baz" => "baz",
         ],
         &norm(&normalizer, &Value::Object(group), &PhpArray::new()),
@@ -744,6 +746,28 @@ fn testGroupsDenormalize() {
 #[test]
 fn testNormalizeNoPropertyInGroup() {
     groups::test_normalize_no_property_in_group(&get_normalizer_for_groups());
+}
+
+#[test]
+fn testNormalizeWithDefaultGroups() {
+    groups::test_normalize_with_default_groups(&get_normalizer_for_groups());
+}
+
+#[test]
+fn testNormalizeWithDefaultGroupsAndUngroupedProperty() {
+    groups::test_normalize_with_default_groups_and_ungrouped_property(&get_normalizer_for_groups());
+}
+
+#[test]
+fn testNormalizeWithDefaultGroupsAndCustomGroups() {
+    groups::test_normalize_with_default_groups_and_custom_groups(&get_normalizer_for_groups());
+}
+
+#[test]
+fn testNormalizeNestedObjectsWithDefaultGroupsAndCustomGroups() {
+    groups::test_normalize_nested_objects_with_default_groups_and_custom_groups(
+        &get_normalizer_for_groups(),
+    );
 }
 
 // --- IgnoredAttributesTestTrait ---

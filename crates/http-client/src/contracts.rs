@@ -110,7 +110,23 @@ pub trait HttpClientInterface: Send + Sync {
     where
         Self: Sized;
 
+    /// `get_debug_type($client)`: the name of an anonymous class for a
+    /// client that has none.
+    #[expect(
+        clippy::unnecessary_literal_bound,
+        reason = "an implementation can give a name that it holds"
+    )]
+    fn class_name(&self) -> &str {
+        "Symfony\\Contracts\\HttpClient\\HttpClientInterface@anonymous"
+    }
+
     /// `reset()` of `ResetInterface`; nothing for a client that does not
     /// implement it.
     fn reset(&self) {}
+
+    /// `reset(true)` of `ShutdownInterface`: the client won't be used
+    /// again; `reset()` for a client that does not implement it.
+    fn shutdown(&self) {
+        self.reset();
+    }
 }

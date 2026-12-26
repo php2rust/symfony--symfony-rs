@@ -422,6 +422,11 @@ impl MockResponse {
             }
             merged.union(&info);
             merged.union(&core.info);
+            // Trailers arrive after the body: they are held until the response completes
+            core.trailers = match merged.remove(&Key::from("trailers")) {
+                Some(Value::Array(trailers)) => trailers,
+                _ => PhpArray::new(),
+            };
             core.info = merged;
             dl_size
         };

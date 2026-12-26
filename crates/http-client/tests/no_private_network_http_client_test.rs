@@ -30,6 +30,7 @@ use crate::recorder::{
     decorated_client_applies_its_default_options, header, ok, recorder, redirect_to, sent,
     sent_header,
 };
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
 const INVALID_ARGUMENT: &str =
@@ -339,9 +340,26 @@ fn testNonCallableOnProgressCallback() {
 }
 
 #[test]
+fn testRedirectFromHttpsToHttpIsNotFollowed() {
+    let _guard = set_up();
+    if !crate::test_socket_server::start_tls_redirect() {
+        return;
+    }
+    let client = no_10(NativeHttpClient::default_client());
+
+    let options = php_array!["verify_peer" => false, "verify_host" => false];
+    let response = request(&client, "GET", "https://127.0.0.1:8059/", options);
+
+    assert_eq!(301, response.get_status_code().unwrap());
+    let info = |name| text(&response.get_info(Some(name)));
+    assert_eq!("https://127.0.0.1:8059/", info("url"));
+    assert_eq!("http://127.0.0.1:8059/", info("redirect_url"));
+}
+
+#[test]
 fn testRedirectToADifferentSchemeDropsCredentials() {
     let _guard = set_up();
-    if !crate::test_redirect_server::start() {
+    if !crate::test_socket_server::start_tls_redirect() {
         return;
     }
     let client = NoPrivateNetworkHttpClient::new(
@@ -353,7 +371,7 @@ fn testRedirectToADifferentSchemeDropsCredentials() {
     let response = request(
         &client,
         "GET",
-        "https://127.0.0.1:8059/",
+        "http://127.0.0.1:8059/upgrade",
         options([
             ("auth_basic", s("foo:bar")),
             (
@@ -367,7 +385,7 @@ fn testRedirectToADifferentSchemeDropsCredentials() {
     let headers = response.to_array(true).unwrap();
 
     assert_eq!(
-        "http://127.0.0.1:8059/",
+        "https://127.0.0.1:8059/echo",
         text(&response.get_info(Some("url")))
     );
     assert_eq!("kept", text(at(&headers, "x-custom")));
@@ -537,7 +555,7 @@ fn testIpv4MappedAddressIsCheckedAgainstCustomIpv4Subnets(
 #[test]
 fn testRedirectToADifferentSchemeDropsTheDefaultCredentialsOfTheDecoratedClient() {
     let _guard = set_up();
-    if !crate::test_redirect_server::start() {
+    if !crate::test_socket_server::start_tls_redirect() {
         return;
     }
     let default_options = php_array![
@@ -547,11 +565,11 @@ fn testRedirectToADifferentSchemeDropsTheDefaultCredentialsOfTheDecoratedClient(
     let client = no_10(NativeHttpClient::new(default_options, 6).unwrap());
 
     let options = php_array!["verify_peer" => false, "verify_host" => false];
-    let response = request(&client, "GET", "https://127.0.0.1:8059/", options);
+    let response = request(&client, "GET", "http://127.0.0.1:8059/upgrade", options);
     let headers = response.to_array(true).unwrap();
 
     assert_eq!(
-        "http://127.0.0.1:8059/",
+        "https://127.0.0.1:8059/echo",
         text(&response.get_info(Some("url")))
     );
     assert_eq!("kept", text(at(&headers, "x-custom")));
@@ -767,7 +785,7 @@ fn testRedirectSendsTheStreamBodyAgain() {
 #[test]
 fn testDecoratedClientAppliesItsDefaultPeerFingerprint() {
     let _guard = set_up();
-    if !crate::test_redirect_server::start() {
+    if !crate::test_socket_server::start_tls_redirect() {
         return;
     }
     let default_options = php_array![
@@ -864,4 +882,9 @@ fn testIpv6ZoneIdentifierDoesNotHideAPrivateAddress() {
         "Host \"[::1%25x.example.com]\" is blocked for \"http://[::1%25x.example.com]/\".",
     );
     with_mocked_hosts(HashMap::new());
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    client_forwards_the_shutdown_flag(|inner| NoPrivateNetworkHttpClient::new(inner, None, &[]));
 }

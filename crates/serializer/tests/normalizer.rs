@@ -12,6 +12,7 @@ mod data_uri_normalizer_test;
 mod date_interval_normalizer_test;
 mod date_time_normalizer_test;
 mod date_time_zone_normalizer_test;
+mod denormalize_array_of_union_types_test;
 mod features;
 mod form_error_normalizer_test;
 mod get_set_method_normalizer_test;

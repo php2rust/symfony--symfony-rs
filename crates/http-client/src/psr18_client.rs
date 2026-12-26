@@ -109,6 +109,11 @@ impl<C: HttpClientInterface, R, S> Psr18Client<C, R, S> {
     pub fn reset(&self) {
         self.client.reset();
     }
+
+    /// `reset(true)`.
+    pub fn shutdown(&self) {
+        self.client.shutdown();
+    }
 }
 
 impl<C, R: RequestFactoryInterface, S> RequestFactoryInterface for Psr18Client<C, R, S> {

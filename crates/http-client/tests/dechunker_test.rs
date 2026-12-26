@@ -1,9 +1,10 @@
 //! DechunkerTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365. Names and assertions are
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50. Names and assertions are
 //! PHPUnit's; each data provider is a table, run case by case.
 //!
 //! Upstream: symfony/http-client Tests/Internal/DechunkerTest.php
 
+use php_value::{PhpArray, php_array};
 use symfony_http_client::internal::dechunker::Dechunker;
 
 /// `provideValidChunkedData()`.
@@ -84,6 +85,14 @@ fn testTruncatedData() {
         ("partial data", b"b\r\nhel"),
         ("missing terminal chunk", b"b\r\nhello world\r\n"),
         ("partial terminal chunk", b"b\r\nhello world\r\n0"),
+        (
+            "unterminated trailer section",
+            b"b\r\nhello world\r\n0\r\nx-a: 1\r\n",
+        ),
+        (
+            "partial trailer line",
+            b"b\r\nhello world\r\n0\r\nx-a: 1\r\nx-b",
+        ),
     ];
     for (name, chunked) in cases {
         let mut dechunker = Dechunker::new();
@@ -95,6 +104,7 @@ fn testTruncatedData() {
 
 #[test]
 fn testInvalidData() {
+    let oversized = [b"0\r\nx-a: ".as_slice(), &vec![b'a'; 20000], b"\r\n\r\n"].concat();
     let cases: &[(&str, &[u8])] = &[
         ("invalid size", b"x\r\nhello\r\n"),
         ("empty size line", b"\r\nhello\r\n"),
@@ -102,6 +112,7 @@ fn testInvalidData() {
         ("missing line ending after data", b"1\r\naX"),
         ("CR but no LF after data", b"1\r\na\rX"),
         ("size overflow", b"123456789abcdef01\r\n"),
+        ("oversized trailer section", &oversized),
     ];
     for (name, chunked) in cases {
         let mut dechunker = Dechunker::new();
@@ -111,5 +122,64 @@ fn testInvalidData() {
             error.is_a("Symfony\\Component\\HttpClient\\Exception\\TransportException"),
             "{name}"
         );
+    }
+}
+
+/// `provideTrailers()`.
+fn trailers() -> Vec<(&'static str, PhpArray, &'static [u8])> {
+    vec![
+        (
+            "no trailers",
+            PhpArray::new(),
+            b"b\r\nhello world\r\n0\r\n\r\n",
+        ),
+        (
+            "one field",
+            php_array!["grpc-status" => php_array!["0"]],
+            b"b\r\nhello world\r\n0\r\ngrpc-status: 0\r\n\r\n",
+        ),
+        (
+            "names are lowercased, values trimmed",
+            php_array!["x-trailer" => php_array!["value"]],
+            b"0\r\nX-Trailer:   value  \r\n\r\n",
+        ),
+        (
+            "repeated fields",
+            php_array!["x-a" => php_array!["1", "2"], "x-b" => php_array!["3"]],
+            b"0\r\nx-a: 1\r\nx-b: 3\r\nx-a: 2\r\n\r\n",
+        ),
+        (
+            "bare LF line endings",
+            php_array!["x-a" => php_array!["1"]],
+            b"0\nx-a: 1\n\n",
+        ),
+        (
+            "lines after the section are ignored",
+            php_array!["x-a" => php_array!["1"]],
+            b"0\r\nx-a: 1\r\n\r\nx-b: 2\r\n",
+        ),
+    ]
+}
+
+#[test]
+fn testTrailers() {
+    for (name, expected, chunked) in trailers() {
+        let mut dechunker = Dechunker::new();
+        dechunker.dechunk(chunked).unwrap();
+
+        assert_eq!(expected, *dechunker.get_trailers(), "{name}");
+    }
+}
+
+#[test]
+fn testTrailersByteByByte() {
+    for (name, expected, chunked) in trailers() {
+        let mut dechunker = Dechunker::new();
+
+        for byte in chunked.chunks(1) {
+            dechunker.dechunk(byte).unwrap();
+        }
+
+        assert_eq!(expected, *dechunker.get_trailers(), "{name}");
     }
 }

@@ -9,8 +9,8 @@ use symfony_serializer::context::normalizer::AbstractNormalizerContextBuilder;
 use symfony_serializer::context::{ContextBuilderInterface, ContextBuilderTrait};
 use symfony_serializer::normalizer::abstract_normalizer::{
     ALLOW_EXTRA_ATTRIBUTES, ATTRIBUTES, CALLBACKS, CIRCULAR_REFERENCE_HANDLER,
-    CIRCULAR_REFERENCE_LIMIT, DEFAULT_CONSTRUCTOR_ARGUMENTS, GROUPS, IGNORED_ATTRIBUTES,
-    OBJECT_TO_POPULATE, REQUIRE_ALL_PROPERTIES,
+    CIRCULAR_REFERENCE_LIMIT, DEFAULT_CONSTRUCTOR_ARGUMENTS, ENABLE_DEFAULT_GROUPS, GROUPS,
+    IGNORED_ATTRIBUTES, IGNORED_GROUPS, OBJECT_TO_POPULATE, REQUIRE_ALL_PROPERTIES,
 };
 use symfony_serializer::php::Callback;
 
@@ -64,6 +64,7 @@ fn testWithers(#[case] with_values: bool) {
             CIRCULAR_REFERENCE_HANDLER => handler.clone(),
             IGNORED_ATTRIBUTES => php_array!["attribute3"],
             REQUIRE_ALL_PROPERTIES => true,
+            ENABLE_DEFAULT_GROUPS => false,
         ]
     } else {
         let mut values = PhpArray::new();
@@ -78,6 +79,7 @@ fn testWithers(#[case] with_values: bool) {
             CIRCULAR_REFERENCE_HANDLER,
             IGNORED_ATTRIBUTES,
             REQUIRE_ALL_PROPERTIES,
+            ENABLE_DEFAULT_GROUPS,
         ] {
             values.insert(key, Value::Null);
         }
@@ -96,6 +98,7 @@ fn testWithers(#[case] with_values: bool) {
         .with_circular_reference_handler(with_values.then_some(handler))
         .with_ignored_attributes(with_values.then(|| php_array!["attribute3"]))
         .with_require_all_properties(with_values.then_some(true))
+        .with_enable_default_groups(with_values.then_some(false))
         .to_array();
     assert_eq!(values, context);
 }
@@ -108,6 +111,24 @@ fn testCastSingleGroupToArray() {
             .with_groups(Some(Value::from("group")))
             .to_array()
     );
+}
+
+#[test]
+fn testWithIgnoredGroups() {
+    let with = |groups| {
+        ContextBuilder::default()
+            .with_ignored_groups(groups)
+            .to_array()
+    };
+    assert_eq!(
+        php_array![IGNORED_GROUPS => php_array!["internal"]],
+        with(Some(Value::from("internal")))
+    );
+    assert_eq!(
+        php_array![IGNORED_GROUPS => php_array!["a", "b"]],
+        with(Some(Value::Array(php_array!["a", "b"])))
+    );
+    assert_eq!(php_array![IGNORED_GROUPS => Value::Null], with(None));
 }
 
 #[test]

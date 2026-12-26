@@ -105,6 +105,7 @@ impl YamlFileLoader {
     }
 
     /// The mapping of one attribute.
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
     fn load_attribute(
         &self,
         class: &str,
@@ -165,6 +166,46 @@ impl YamlFileLoader {
                 return Err(error("The \"ignore\" value must be a boolean"));
             };
             metadata.set_ignore(*ignore);
+        }
+
+        if let Some(serialized) = php::non_null(data, "serialized") {
+            let Some(serialized) = serialized.as_array() else {
+                return Err(error("The \"serialized\" value must be a list"));
+            };
+            for line in serialized.values() {
+                let line = line.as_array().unwrap_or(&empty);
+                let groups = match php::non_null(line, "groups") {
+                    None => vec!["*".to_owned()],
+                    Some(Value::Array(groups)) => groups
+                        .values()
+                        .map(|group| match group.as_string() {
+                            Some(group) if !group.is_empty() => {
+                                Ok(group.to_string_lossy().into_owned())
+                            }
+                            _ => Err(error("Group names must be non-empty strings")),
+                        })
+                        .collect::<Result<Vec<_>>>()?,
+                    Some(_) => return Err(error("The \"groups\" value must be a list")),
+                };
+
+                if let Some(name) = php::non_null(line, "name") {
+                    match name.as_string() {
+                        Some(name) if !name.is_empty() => metadata.set_serialized_name_for_groups(
+                            Some(name.to_string_lossy().into_owned()),
+                            &groups,
+                        ),
+                        _ => {
+                            return Err(error("The \"name\" value must be a non-empty string"));
+                        }
+                    }
+                }
+
+                if let Some(path) = php::non_null(line, "path") {
+                    let path = PropertyPath::new(&string(path))
+                        .map_err(|_| error("The \"path\" value must be a valid property path"))?;
+                    metadata.set_serialized_path_for_groups(Some(path), &groups);
+                }
+            }
         }
 
         if let Some(Value::Array(contexts)) = php::non_null(data, "contexts") {

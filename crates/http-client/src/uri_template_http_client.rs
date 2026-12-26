@@ -83,6 +83,10 @@ impl<C: HttpClientInterface> DecoratorTrait for UriTemplateHttpClient<C> {
 }
 
 impl<C: HttpClientInterface> HttpClientInterface for UriTemplateHttpClient<C> {
+    fn class_name(&self) -> &'static str {
+        "Symfony\\Component\\HttpClient\\UriTemplateHttpClient"
+    }
+
     fn request(&self, method: &str, url: &[u8], mut options: PhpArray) -> Result<Response> {
         let mut vars = self.default_vars.clone();
 
@@ -127,5 +131,9 @@ impl<C: HttpClientInterface> HttpClientInterface for UriTemplateHttpClient<C> {
 
     fn reset(&self) {
         self.decorated_reset();
+    }
+
+    fn shutdown(&self) {
+        self.decorated_shutdown();
     }
 }

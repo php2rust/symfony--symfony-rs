@@ -250,6 +250,10 @@ fn ip_check(ip: &[u8], rules: &Rules, host: Option<&[u8]>, url: &[u8]) -> Result
 }
 
 impl<C: HttpClientInterface + 'static> HttpClientInterface for NoPrivateNetworkHttpClient<C> {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         let mut prepared = prepare(
             &self.trait_,
@@ -346,5 +350,14 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for NoPrivateNetworkH
             .clear();
 
         self.client.reset();
+    }
+
+    fn shutdown(&self) {
+        self.dns_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+
+        self.client.shutdown();
     }
 }

@@ -1,7 +1,7 @@
 # Symfony Serializer
 
-Private workspace crate: a port of `symfony/serializer` v8.1.15
-(`d3c6a596`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/serializer` v8.2.2
+(`286dc817`). MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 This first part holds what the Symfony UX live components use: the
@@ -56,6 +56,10 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | The serializer as http-kernel's `PayloadSerializer` and `ResultSerializer` (feature `http-kernel`: `PayloadSerializerAdapter`, `payload_error()` sorting the exceptions as `RequestPayloadValueResolver`'s `catch` blocks do; `ResultSerializerAdapter`, `serialize_error()` for `SerializeControllerResultAttributeListener`) | none (glue for http-kernel's `RequestPayloadValueResolver.php` and `SerializeControllerResultAttributeListener.php`) | symfony-http-kernel's RequestPayloadValueResolverTest, UploadedFileValueResolverTest and SerializeControllerResultListenerTest |
 | `Serializer`, `AbstractNormalizer`, `AbstractObjectNormalizer`, `ObjectNormalizer`, the class metadata factory and `AttributeLoader` | `Serializer.php`, `Normalizer/*.php`, `Mapping/**/*.php` | used by the tests above; their own tests follow with recorded fixture classes |
 | Deeply nested data: `deserialize()` follows a document as deep as the decoder reads it (511 objects in JSON, 256 in XML), `serialize()` writes the objects back, and `CsvEncoder` writes arrays that the program made (1,000 levels recorded), on a thread's 2 MiB stack; the XML documents also on 1 MiB (the main thread on Windows). `Serializer` (`normalize()`, `denormalize()`), `XmlEncoder` (`buildXml()`, `parseXml()`) and `CsvEncoder` (`flatten()`) continue on stack from the heap when the thread's stack is nearly full (`symfony-php-call-stack`), as PHP's call stack grows on the heap | `Serializer.php`, `Encoder/XmlEncoder.php`, `Encoder/CsvEncoder.php` | `tests/depth_test.rs`: 20 cases recorded from PHP 8.4.27 (`oracle/recorders/serializer_depth.php`, `scripts/record.sh serializer-depth`), on each side of the limits of `json_decode()` and libxml |
+| Options of 8.2: `SKIP_INVALID_ATTRIBUTES`, `IGNORED_GROUPS`, `ENABLE_DEFAULT_GROUPS`, `XmlEncoder`'s `force_collection` and `BOOLEAN_REPR`, an associative `CsvEncoder::HEADERS_KEY` | `Normalizer/AbstractNormalizer.php`, `Normalizer/AbstractObjectNormalizer.php`, `Encoder/*.php` | SkipInvalidAttributesTest, GroupsTestTrait, AttributesTestTrait, XmlEncoderTest, CsvEncoderTest |
+| Generic template types (`T` in `Box<Circle>`), arrays of union types, and the collection class a property declares | `Normalizer/AbstractObjectNormalizer.php` | AbstractObjectNormalizerTest, DenormalizeArrayOfUnionTypesTest |
+| Names and paths per group; `DiscriminatorMapType`, `LoaderChainAwareInterface` and the types that several discriminator values share | `Attribute/*.php`, `Mapping/**/*.php` | the mapping tests, MetadataAwareNameConverterTest, SerializerTest |
+| `Serializer::shutdown()` and the shared cache keys of `Serializer` and `MetadataAwareNameConverter` | `Serializer.php`, `NameConverter/MetadataAwareNameConverter.php` | SerializerTest, MetadataAwareNameConverterTest |
 
 How the Rust form differs from PHP's:
 

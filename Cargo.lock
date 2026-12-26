@@ -7193,6 +7193,7 @@ dependencies = [
  "php-http-promise",
  "php2rs-compatibility-tools",
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-stopwatch",
  "php2rs-rustfony-var-dumper",
@@ -7219,6 +7220,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-mime",
  "symfony-rate-limiter",
+ "twox-hash",
  "xxhash-rust",
 ]
 

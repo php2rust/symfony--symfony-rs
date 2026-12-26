@@ -351,6 +351,10 @@ async fn on_transport_error(
 }
 
 impl<C: HttpClientInterface + 'static> HttpClientInterface for EventSourceHttpClient<C> {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn request(&self, method: &str, url: &[u8], mut options: PhpArray) -> Result<Response> {
         let mut buffer = None;
 
@@ -416,5 +420,9 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for EventSourceHttpCl
 
     fn reset(&self) {
         self.client.reset();
+    }
+
+    fn shutdown(&self) {
+        self.client.shutdown();
     }
 }

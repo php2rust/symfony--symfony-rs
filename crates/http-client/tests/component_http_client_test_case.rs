@@ -6,20 +6,22 @@
 //! file calls them from `#[test]` functions with upstream's names.
 //! `toStream()` gives a [`ResponseResource`], php-value having no user
 //! stream wrappers; its methods are PHP's stream functions. The HTTP/2
-//! push tests need vulcain and an HTTP/2 client.
+//! push tests need vulcain and an HTTP/2 client. The backpressure tests
+//! need a [`Transport`], a client that reads the network itself.
 //!
 //! Upstream: symfony/http-client Tests/HttpClientTestCase.php
 
 use std::collections::HashMap;
-use std::io;
 use std::net::IpAddr;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
-use std::time::Instant;
+use std::time::{Duration, Instant};
+use std::{io, thread};
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, php_array};
 use symfony_http_client::callback::call;
 use symfony_http_client::contracts::ResponseInterface;
+use symfony_http_client::internal::client_state::{Activity, Multi};
 use symfony_http_client::native_http_client::with_mocked_hosts;
 use symfony_http_client::response::{AsyncResponse, ResponseResource, StreamWrapper};
 use symfony_http_client::{
@@ -39,6 +41,20 @@ const INVALID_ARGUMENT: &str =
     "Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException";
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
 
+/// A client class with a `ClientState` of its own, which upstream's
+/// backpressure tests read by reflection.
+pub trait Transport: Harness {
+    /// `new $clientClass([], 1)`: one connection per host.
+    fn with_one_connection() -> Self::Client;
+
+    /// `$client->multi`.
+    fn multi(client: &Self::Client) -> Multi;
+
+    /// Whether `$client->multi->pausedHandles` holds some; `None` for a
+    /// client that has none (not a `CurlHttpClient`).
+    fn has_paused_handles(client: &Self::Client) -> Option<bool>;
+}
+
 fn has(array: &PhpArray, name: &str) -> bool {
     array.get(&php_value::Key::from(name)).is_some()
 }
@@ -49,8 +65,162 @@ fn contains_ignoring_case(haystack: &str, needle: &str) -> bool {
         .contains(&needle.to_ascii_lowercase())
 }
 
+pub fn testQueryPairs<H: Harness>() {
+    let client = H::get_http_client("testQueryPairs");
+    let pairs = php_array![php_array!["b" => "b"], php_array!["b" => "c"]];
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/?a=a",
+        php_array!["query" => pairs],
+    );
+
+    let body = response.to_array(true).unwrap();
+    assert_eq!("/?a=a&b=b&b=c", text(at(&body, "REQUEST_URI")));
+}
+
+/// A GET request to the trailers server.
+fn get_trailers<H: Harness>(test_case: &str, path: &str) -> Response {
+    crate::test_socket_server::start_trailers();
+    let client = H::get_http_client(test_case);
+
+    request(
+        &client,
+        "GET",
+        &format!("http://127.0.0.1:8061{path}"),
+        PhpArray::new(),
+    )
+}
+
+/// `assertSame($expected, $response->getInfo('trailers'))`.
+#[track_caller]
+fn assert_trailers(expected: impl Into<Value>, response: &Response) {
+    let expected = expected.into();
+    let trailers = response.get_info(Some("trailers"));
+    assert!(expected.identical(&trailers), "{trailers:?}");
+}
+
+/// The trailers of the path `/trailers`.
+fn sent_trailers() -> PhpArray {
+    php_array!["grpc-status" => php_array!["0"], "x-repeat" => php_array!["a", "b"]]
+}
+
+fn content(response: &Response, throw: bool) -> String {
+    response.get_content(throw).unwrap().to_string()
+}
+
+pub fn testTrailersAreExposedOnceTheResponseIsComplete<H: Harness>() {
+    let response = get_trailers::<H>(
+        "testTrailersAreExposedOnceTheResponseIsComplete",
+        "/trailers",
+    );
+
+    assert_eq!("hello", content(&response, true));
+    assert_trailers(sent_trailers(), &response);
+    assert!(!has(&response.get_headers(true).unwrap(), "grpc-status"));
+}
+
+pub fn testTrailersAreNullBeforeTheResponseCompletes<H: Harness>() {
+    let response = get_trailers::<H>("testTrailersAreNullBeforeTheResponseCompletes", "/trailers");
+
+    assert_trailers(Value::Null, &response);
+    content(&response, true);
+    assert!(!response.get_info(Some("trailers")).is_null());
+}
+
+pub fn testTrailersAreEmptyWhenTheServerSentNone<H: Harness>() {
+    for path in ["/no-trailers", "/content-length"] {
+        let response = get_trailers::<H>("testTrailersAreEmptyWhenTheServerSentNone", path);
+
+        assert_eq!("hello", content(&response, true));
+        assert_trailers(PhpArray::new(), &response);
+    }
+}
+
+pub fn testTrailersAreEmptyWhenNoContentIsExpected<H: Harness>() {
+    let client = H::get_http_client("testTrailersAreEmptyWhenNoContentIsExpected");
+
+    let url = |path: &str| format!("http://localhost:8057{path}");
+    let head = request(&client, "HEAD", &url("/head"), PhpArray::new());
+    let not_modified = request(&client, "GET", &url("/304"), PhpArray::new());
+
+    assert_eq!(200, head.get_status_code().unwrap());
+    assert_eq!("", content(&head, true));
+    assert_trailers(PhpArray::new(), &head);
+    assert_eq!(304, not_modified.get_status_code().unwrap());
+    assert_eq!("", content(&not_modified, false));
+    assert_trailers(PhpArray::new(), &not_modified);
+}
+
+pub fn testTrailersOfAnErrorResponse<H: Harness>() {
+    let response = get_trailers::<H>("testTrailersOfAnErrorResponse", "/trailers-500");
+
+    assert_eq!("hello", content(&response, false));
+    assert_trailers(php_array!["grpc-status" => php_array!["13"]], &response);
+}
+
+pub fn testTrailersOfARedirectAreNotKept<H: Harness>() {
+    let response = get_trailers::<H>("testTrailersOfARedirectAreNotKept", "/redirect");
+
+    assert_eq!("hello", content(&response, true));
+    assert_trailers(sent_trailers(), &response);
+}
+
+pub fn testTrailersOfAnIncompleteTransferAreNull<H: Harness>() {
+    let response = get_trailers::<H>("testTrailersOfAnIncompleteTransferAreNull", "/broken");
+
+    expect_exception(response.get_content(true), TRANSPORT_EXCEPTION);
+    assert_trailers(Value::Null, &response);
+}
+
+pub fn testTrailersOfAnIncompleteTrailerSectionAreNull<H: Harness>(path: &str) {
+    let response = get_trailers::<H>("testTrailersOfAnIncompleteTrailerSectionAreNull", path);
+
+    expect_exception(response.get_content(true), TRANSPORT_EXCEPTION);
+    assert_trailers(Value::Null, &response);
+}
+
+pub fn testHttp2WithPriorKnowledge<H: Harness>() {
+    crate::test_socket_server::start_http2();
+    let client = H::get_http_client("testHttp2WithPriorKnowledge");
+
+    let response = request(
+        &client,
+        "POST",
+        "http://127.0.0.1:8062/",
+        php_array!["http_version" => "2.0", "body" => "hello"],
+    );
+
+    assert_eq!("hello", content(&response, true));
+    let Value::Array(headers) = response.get_info(Some("response_headers")) else {
+        panic!("no response headers");
+    };
+    let status = headers.values().next().map_or_else(String::new, text);
+    assert!(status.starts_with("HTTP/2 200"), "{status}");
+}
+
+pub fn testRedirectFromHttpsToHttpIsNotFollowed<H: Harness>() {
+    if !crate::test_socket_server::start_tls_redirect() {
+        return;
+    }
+    let client = H::get_http_client("testRedirectFromHttpsToHttpIsNotFollowed");
+
+    let response = request(
+        &client,
+        "POST",
+        "https://127.0.0.1:8059/",
+        php_array!["body" => "foo", "verify_peer" => false, "verify_host" => false],
+    );
+
+    assert_eq!(301, response.get_status_code().unwrap());
+    assert_eq!("POST", info(&response, "http_method"));
+    assert_eq!("https://127.0.0.1:8059/", info(&response, "url"));
+    assert_eq!("http://127.0.0.1:8059/", info(&response, "redirect_url"));
+    assert_eq!("0", info(&response, "redirect_count"));
+}
+
 pub fn testRedirectToADifferentSchemeDropsCredentials<H: Harness>() {
-    if !crate::test_redirect_server::start() {
+    if !crate::test_socket_server::start_tls_redirect() {
         return;
     }
     let client = H::get_http_client("testRedirectToADifferentSchemeDropsCredentials");
@@ -58,7 +228,7 @@ pub fn testRedirectToADifferentSchemeDropsCredentials<H: Harness>() {
     let response = request(
         &client,
         "GET",
-        "https://127.0.0.1:8059/",
+        "http://127.0.0.1:8059/upgrade",
         options([
             ("auth_basic", s("foo:bar")),
             (
@@ -71,10 +241,7 @@ pub fn testRedirectToADifferentSchemeDropsCredentials<H: Harness>() {
     );
     let headers = response.to_array(true).unwrap();
 
-    assert_eq!(
-        "http://127.0.0.1:8059/",
-        text(&response.get_info(Some("url")))
-    );
+    assert_eq!("https://127.0.0.1:8059/echo", info(&response, "url"));
     assert_eq!("kept", text(at(&headers, "x-custom")));
     assert!(!has(&headers, "authorization"));
     assert!(!has(&headers, "cookie"));
@@ -205,6 +372,258 @@ pub fn testNonBlockingStream<H: Harness>() {
     assert_eq!("<2>", fread(&mut stream, 8192));
     assert_eq!("", fread(&mut stream, 8192));
     assert!(stream.feof());
+}
+
+/// The number of blocks that the backpressure server sends, one for each
+/// byte value, and their size.
+const BLOCKS: std::ops::RangeInclusive<u8> = 0..=255;
+const BLOCK: usize = 16384;
+
+/// `Fixtures/backpressure/index.php`.
+fn backpressure(request: &Request, output: &mut Output<'_>) -> io::Result<()> {
+    let chunked = match request.target() {
+        b"/body" => false,
+        b"/chunked" => true,
+        _ => return output.echo(b"Success"),
+    };
+
+    output.header(b"Content-Type: application/octet-stream", true, 0);
+    let length: &[u8] = if chunked {
+        b"Transfer-Encoding: chunked"
+    } else {
+        b"Content-Length: 4194304"
+    };
+    output.header(length, true, 0);
+
+    for byte in BLOCKS {
+        let mut block = vec![byte; BLOCK];
+        if chunked {
+            block = [b"4000\r\n".as_slice(), &block, b"\r\n"].concat();
+        }
+        output.echo(&block)?;
+        output.flush()?;
+    }
+
+    if chunked {
+        output.echo(b"0\r\n\r\n")?;
+    }
+    Ok(())
+}
+
+/// `TestHttpServer::start($port, __DIR__.'/Fixtures/backpressure')`,
+/// stopped at the end of the test.
+pub struct BackpressureServer(i32);
+
+impl BackpressureServer {
+    pub fn start(port: i32) -> Self {
+        TestHttpServer::start_with(port, backpressure).unwrap();
+        Self(port)
+    }
+}
+
+impl Drop for BackpressureServer {
+    fn drop(&mut self) {
+        TestHttpServer::stop(self.0);
+    }
+}
+
+/// `$this->getBackpressureBodyHash()`: whether this is the body that the
+/// server sent.
+#[track_caller]
+pub fn assert_backpressure_body(body: &[u8]) {
+    let expected: Vec<u8> = BLOCKS.flat_map(|byte| vec![byte; BLOCK]).collect();
+    assert_eq!(expected.len(), body.len());
+    assert!(expected == body, "the body is not the one sent");
+}
+
+/// `assertPendingResponseDataIsBounded($client)`.
+#[track_caller]
+pub fn assert_pending_data_is_bounded(multi: &Multi) {
+    let pending_bytes: usize = multi
+        .lock()
+        .handles_activity
+        .values()
+        .flatten()
+        .map(|activity| match activity {
+            Activity::Data(data) => data.len(),
+            _ => 0,
+        })
+        .sum();
+    assert!(1_048_576 + 16384 >= pending_bytes, "{pending_bytes}");
+}
+
+/// `$client->request('GET', 'http://localhost:8067/...', ['buffer' =>
+/// false])`, with time for the server to send.
+fn unbuffered<C: HttpClientInterface>(client: &C, path: &str) -> Response {
+    let response = request(
+        client,
+        "GET",
+        &format!("http://localhost:8067{path}"),
+        php_array!["buffer" => false],
+    );
+    assert_eq!(200, response.get_status_code().unwrap());
+    thread::sleep(Duration::from_millis(100));
+    response
+}
+
+fn read(stream: &mut ResponseResource) -> Vec<u8> {
+    let data = stream.fread(8192).unwrap();
+    data.expect("fread() gives a string").as_bytes().to_vec()
+}
+
+/// `stream_get_contents($response->toStream(false))`.
+fn rest(response: &Response) -> Vec<u8> {
+    let contents = to_stream(response, false).stream_get_contents().unwrap();
+    contents.as_bytes().to_vec()
+}
+
+/// `assertBackpressureLimitsResponseData()`.
+fn assert_backpressure_limits<H: Transport>(test_case: &str, path: &str, mut release_pause: bool) {
+    let client = H::get_http_client(test_case);
+    let _server = BackpressureServer::start(8067);
+
+    let response = unbuffered(&client, path);
+    let mut stream = to_stream(&response, false);
+    let mut body = Vec::new();
+
+    while !stream.feof() {
+        body.extend(read(&mut stream));
+        assert_pending_data_is_bounded(&H::multi(&client));
+
+        let paused = H::has_paused_handles(&client);
+        if release_pause && Some(false) != paused {
+            pause(&response, 30.0);
+            pause(&response, 0.0);
+            release_pause = false;
+        }
+
+        if paused.is_some() {
+            // Give curl time to fill its buffers and pause; other clients only read
+            // while their event loop runs, so sleeping would just slow the draining down
+            thread::sleep(Duration::from_millis(1));
+        }
+    }
+
+    assert!(!release_pause);
+    assert_backpressure_body(&body);
+}
+
+pub fn testBackpressureLimitsUnreadResponseData<H: Transport>() {
+    assert_backpressure_limits::<H>("testBackpressureLimitsUnreadResponseData", "/body", false);
+}
+
+pub fn testBackpressureLimitsUnreadChunkedResponseData<H: Transport>() {
+    assert_backpressure_limits::<H>(
+        "testBackpressureLimitsUnreadChunkedResponseData",
+        "/chunked",
+        false,
+    );
+}
+
+pub fn testBackpressureRemainsAfterReleasingAManualPause<H: Transport>() {
+    assert_backpressure_limits::<H>(
+        "testBackpressureRemainsAfterReleasingAManualPause",
+        "/body",
+        true,
+    );
+}
+
+/// The first bytes that a stream of `response` gives.
+fn next_data<C: HttpClientInterface>(client: &C, response: &Response) -> Vec<u8> {
+    client
+        .stream(vec![Arc::clone(response)], None)
+        .map(|item| item.unwrap().1.get_content().unwrap())
+        .find(|data| !data.as_bytes().is_empty())
+        .expect("the response gives data")
+        .as_bytes()
+        .to_vec()
+}
+
+/// Upstream skips it for clients other than `CurlHttpClient`.
+pub fn testBackpressurePreservesAManualPause<H: Transport>() {
+    let client = H::get_http_client("testBackpressurePreservesAManualPause");
+    let _server = BackpressureServer::start(8067);
+
+    let response = unbuffered(&client, "/body");
+    let mut body = Vec::new();
+    loop {
+        body.extend(next_data(&client, &response));
+        assert_pending_data_is_bounded(&H::multi(&client));
+        thread::sleep(Duration::from_millis(1));
+        if H::has_paused_handles(&client).expect("a CurlHttpClient") {
+            break;
+        }
+    }
+
+    pause(&response, 30.0);
+    let mut timed_out = false;
+    for item in client.stream(vec![Arc::clone(&response)], Some(0.1)) {
+        let (_, chunk) = item.unwrap();
+        if chunk.is_timeout().unwrap() {
+            timed_out = true;
+            break;
+        }
+
+        body.extend(chunk.get_content().unwrap().as_bytes());
+        assert_pending_data_is_bounded(&H::multi(&client));
+    }
+    pause(&response, 0.0);
+
+    assert!(timed_out);
+    body.extend(rest(&response));
+    assert_backpressure_body(&body);
+}
+
+pub fn testBackpressureCanBeCanceled<H: Transport>() {
+    let client = H::get_http_client("testBackpressureCanBeCanceled");
+    let _server = BackpressureServer::start(8067);
+
+    let response = unbuffered(&client, "/body");
+    let mut stream = to_stream(&response, false);
+    loop {
+        assert_ne!(0, read(&mut stream).len());
+        assert_pending_data_is_bounded(&H::multi(&client));
+        thread::sleep(Duration::from_millis(1));
+        if Some(false) != H::has_paused_handles(&client) {
+            break;
+        }
+        assert!(!stream.feof());
+    }
+
+    response.cancel();
+    drop(stream);
+
+    assert!(
+        response
+            .get_info(Some("canceled"))
+            .identical(&Value::Bool(true))
+    );
+    assert_eq!((0, 0), H::client_state(&client));
+    let next = request(&client, "GET", "http://localhost:8057/", PhpArray::new());
+    assert_eq!(200, next.get_status_code().unwrap());
+}
+
+pub fn testBackpressureAllowsOutOfOrderResponseConsumption<H: Transport>() {
+    let client = H::with_one_connection();
+    let _server = BackpressureServer::start(8067);
+
+    let first = request(
+        &client,
+        "GET",
+        "http://localhost:8067/body",
+        php_array!["buffer" => false, "timeout" => 2],
+    );
+    assert_eq!(200, first.get_status_code().unwrap());
+
+    let second = request(
+        &client,
+        "GET",
+        "http://localhost:8067/",
+        php_array!["timeout" => 2],
+    );
+
+    assert_eq!("Success", content(&second, true));
+    assert_backpressure_body(&rest(&first));
 }
 
 pub fn testSeekAsyncStream<H: Harness>() {
@@ -1407,6 +1826,24 @@ pub fn testWithOptionsKeepsTheQueryOfPreviousCalls<H: Harness>() {
         .to_array(true)
         .unwrap();
     assert_eq!("/?b=c&a=a", text(at(&body, "REQUEST_URI")));
+}
+
+pub fn testWithOptionsKeepsTheQueryPairsOfPreviousCalls<H: Harness>() {
+    let pairs = php_array![
+        php_array!["a" => "a"],
+        php_array!["a" => "b"],
+        php_array!["c" => "c"],
+    ];
+    let client = H::get_http_client("testWithOptionsKeepsTheQueryPairsOfPreviousCalls")
+        .with_options(php_array!["base_uri" => "http://localhost:8057/", "query" => pairs])
+        .and_then(|client| client.with_options(php_array!["query" => php_array!["c" => "d"]]))
+        .and_then(|client| client.with_options(php_array!["timeout" => 5]))
+        .unwrap();
+
+    let body = request(&client, "GET", "/", PhpArray::new())
+        .to_array(true)
+        .unwrap();
+    assert_eq!("/?a=a&a=b&c=d", text(at(&body, "REQUEST_URI")));
 }
 
 pub fn testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests<

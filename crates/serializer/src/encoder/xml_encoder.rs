@@ -23,6 +23,7 @@ use symfony_php_call_stack::with_room;
 use super::{DecoderInterface, EncoderInterface, document_type};
 use crate::exception::Error;
 use crate::mapping::array_merge;
+use crate::php::ArrayExt;
 use crate::php::dom::{
     Document, DomObject, Element, Node, SaveError, XML_COMMENT_NODE, XML_DOCUMENT_TYPE_NODE,
     XML_PI_NODE,
@@ -35,6 +36,9 @@ use crate::{
 pub const FORMAT: &str = "xml";
 /// `XmlEncoder::AS_COLLECTION`.
 pub const AS_COLLECTION: &str = "as_collection";
+/// `XmlEncoder::FORCE_COLLECTION`: the XML tags that are always treated as
+/// a collection, even when there is only one occurrence.
+pub const FORCE_COLLECTION: &str = "force_collection";
 /// `XmlEncoder::DECODER_IGNORED_NODE_TYPES`.
 pub const DECODER_IGNORED_NODE_TYPES: &str = "decoder_ignored_node_types";
 /// `XmlEncoder::ENCODER_IGNORED_NODE_TYPES`.
@@ -67,6 +71,10 @@ pub const CDATA_WRAPPING_PATTERN: &str = "cdata_wrapping_pattern";
 pub const IGNORE_EMPTY_ATTRIBUTES: &str = "ignore_empty_attributes";
 /// `XmlEncoder::PRESERVE_NUMERIC_KEYS`.
 pub const PRESERVE_NUMERIC_KEYS: &str = "preserve_numeric_keys";
+/// `XmlEncoder::BOOLEAN_REPR`: a list with the two strings that represent
+/// true and false when encoding, for example `['true', 'false']` or
+/// `['yes', 'no']`. Booleans are encoded as 1 and 0 by default.
+pub const BOOLEAN_REPR: &str = "xml_boolean_repr";
 
 /// `LIBXML_NONET`.
 pub const LIBXML_NONET: i64 = 2048;
@@ -267,6 +275,8 @@ impl XmlEncoder {
         defaults.insert(CDATA_WRAPPING_PATTERN, Value::from("/[<>&]/"));
         defaults.insert(IGNORE_EMPTY_ATTRIBUTES, Value::Bool(false));
         defaults.insert(PRESERVE_NUMERIC_KEYS, Value::Bool(false));
+        defaults.insert(BOOLEAN_REPR, Value::Null);
+        defaults.insert(FORCE_COLLECTION, Value::Array(PhpArray::new()));
         Self {
             default_context: array_merge(&defaults, default_context),
             serializer: LinkSlot::new(),
@@ -501,7 +511,10 @@ impl XmlEncoder {
                         };
                     }
                     if let Value::Bool(b) = data {
-                        data = Value::Int(i64::from(b));
+                        data = match self.get_boolean_repr(context)? {
+                            Some([yes, no]) => Value::String(if b { yes } else { no }),
+                            None => Value::Int(i64::from(b)),
+                        };
                     }
                     if self.option(context, IGNORE_EMPTY_ATTRIBUTES).is_truthy()
                         && (data.is_null() || matches!(&data, Value::String(s) if s.is_empty()))
@@ -593,12 +606,33 @@ impl XmlEncoder {
         }
 
         let shown = match data {
-            Value::Resource(r) => format!("{} resource", r.resource_type()),
+            Value::Resource(r) => format!("\"{}\" resource", r.resource_type()),
             other => var_export(other),
         };
         Err(Error::not_encodable(format!(
             "An unexpected value could not be serialized: {shown}"
         )))
+    }
+
+    /// `getBooleanRepr($context)`: the strings for true and false.
+    fn get_boolean_repr(&self, context: &Context) -> Result<Option<[PhpString; 2]>> {
+        // `array_key_exists()`: a `null` in the context wins over the default
+        let boolean_repr = context
+            .get_str(BOOLEAN_REPR)
+            .or_else(|| self.default_context.get_str(BOOLEAN_REPR));
+        let list = match boolean_repr {
+            None | Some(Value::Null) => return Ok(None),
+            Some(Value::Array(list)) if list.is_list() => list.values().collect(),
+            Some(_) => Vec::new(),
+        };
+        match list.as_slice() {
+            [Value::String(yes), Value::String(no)] if !yes.is_empty() && !no.is_empty() => {
+                Ok(Some([yes.clone(), no.clone()]))
+            }
+            _ => Err(Error::invalid_argument(format!(
+                "The \"{BOOLEAN_REPR}\" context option must be a list of the two non-empty strings representing true and false, e.g. [\"true\", \"false\"]."
+            ))),
+        }
     }
 
     /// `selectNodeType($node, $val, $format, $context)`.
@@ -653,7 +687,11 @@ impl XmlEncoder {
                 return Ok(true);
             }
             Value::Bool(b) => {
-                node.append(Node::Text(if *b { b"1".to_vec() } else { b"0".to_vec() }));
+                let text = match self.get_boolean_repr(context)? {
+                    Some([yes, no]) => (if *b { yes } else { no }).as_bytes().to_vec(),
+                    None => (if *b { b"1" } else { b"0" }).to_vec(),
+                };
+                node.append(Node::Text(text));
                 return Ok(true);
             }
             _ => {}
@@ -786,10 +824,18 @@ impl XmlEncoder {
 
         let as_collection = self.option(context, AS_COLLECTION).is_truthy();
         if !as_collection {
+            let force_collection = self.option(context, FORCE_COLLECTION);
+            let forced = |key: &Key| {
+                force_collection
+                    .as_array()
+                    .is_some_and(|tags| tags.values().any(|tag| *tag == key.to_value()))
+            };
             let keys: Vec<Key> = value.keys().cloned().collect();
             for key in keys {
                 let current = match value.get(&key) {
-                    Some(Value::Array(val)) if val.len() == 1 => val.values().next().cloned(),
+                    Some(Value::Array(val)) if val.len() == 1 && !forced(&key) => {
+                        val.values().next().cloned()
+                    }
                     _ => None,
                 };
                 if let Some(current) = current {

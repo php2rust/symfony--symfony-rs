@@ -405,7 +405,19 @@ fn configure_named_serializers(
 
         container
             .register_child(&serializer_id, "serializer")?
-            .set_argument("$defaultContext", Value::Array(default_context));
+            .set_argument("$defaultContext", Value::Array(default_context))
+            .set_argument("$sharedCacheKey", Value::Null)
+            .add_tag(
+                "kernel.reset",
+                [
+                    ("method", "shutdown"),
+                    ("on_invalid", "ignore"),
+                    ("on_shutdown", "only"),
+                ]
+                .into_iter()
+                .map(|(name, value)| (Key::from(name), Value::from(value)))
+                .collect::<PhpArray>(),
+            );
         for (type_, suffix) in [
             (SERIALIZER_INTERFACE, "serializer"),
             (NORMALIZER_INTERFACE, "normalizer"),
@@ -519,7 +531,12 @@ fn build_child_definition(
     children.push((id.to_owned(), child_id.clone()));
 
     let arguments = resolve_arguments(container, id)?;
+    let reset_tags = container.get_definition(id)?.tag("kernel.reset");
     let definition = container.register_child(&child_id, id)?;
+
+    for attributes in reset_tags.values() {
+        definition.add_tag("kernel.reset", as_array(attributes));
+    }
 
     for (index, argument) in arguments.iter() {
         let Some(reference) = Reference::from_value(argument) else {

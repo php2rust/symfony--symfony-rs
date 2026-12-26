@@ -12,6 +12,7 @@ use symfony_serializer::mapping::serialization::{
 use symfony_serializer::mapping::{AttributeMetadata, AttributeMetadataInterface};
 
 use super::{contexts, groups, strings};
+use crate::normalizer::support::expect_error;
 
 #[test]
 fn testInterface() {
@@ -155,6 +156,32 @@ fn testGetContextsForGroups() {
 }
 
 #[test]
+fn testSerializedNameResolutionIgnoresTheOrderOfTheContextGroups() {
+    let mut attribute_metadata = AttributeMetadata::new("name");
+    attribute_metadata.set_serialized_name_for_groups(Some("inB".to_owned()), &groups(&["b"]));
+    attribute_metadata.set_serialized_name_for_groups(Some("inA".to_owned()), &groups(&["a"]));
+
+    let name = |of: &[&str]| attribute_metadata.get_serialized_name_for_groups(&groups(of));
+    assert_eq!(Some("inB"), name(&["a", "b"]));
+    assert_eq!(Some("inB"), name(&["b", "a"]));
+    assert_eq!(Some("inA"), name(&["a"]));
+}
+
+#[test]
+fn testSerializedPathResolutionIgnoresTheOrderOfTheContextGroups() {
+    let mut attribute_metadata = AttributeMetadata::new("path");
+    let in_b = PropertyPath::new("[in][b]").unwrap();
+    let in_a = PropertyPath::new("[in][a]").unwrap();
+    attribute_metadata.set_serialized_path_for_groups(Some(in_b.clone()), &groups(&["b"]));
+    attribute_metadata.set_serialized_path_for_groups(Some(in_a.clone()), &groups(&["a"]));
+
+    let path = |of: &[&str]| attribute_metadata.get_serialized_path_for_groups(&groups(of));
+    assert_eq!(Some(&in_b), path(&["a", "b"]));
+    assert_eq!(Some(&in_b), path(&["b", "a"]));
+    assert_eq!(Some(&in_a), path(&["a"]));
+}
+
+#[test]
 fn testMerge() {
     let serialized_path = PropertyPath::new("[a4][a5]").unwrap();
     let mut attribute_metadata_1 = AttributeMetadata::new("a1");
@@ -238,5 +265,23 @@ fn testSerialize() {
     assert_eq!(
         attribute_metadata,
         unserialize_attribute_metadata(serialized.as_bytes()).unwrap()
+    );
+}
+
+/// The gadget's `__toString()` cannot run: `unserialize()` makes no object
+/// of a class that is not a metadata class.
+#[test]
+fn testUnserializeRejectsAStringableName() {
+    let payload = concat!(
+        "O:54:\"Symfony\\Component\\Serializer\\Mapping\\AttributeMetadata\":2:{",
+        "s:4:\"name\";O:78:\"Symfony\\Component\\Serializer\\Tests\\Mapping",
+        "\\AttributeMetadataTestToStringGadget\":0:{}",
+        "s:6:\"groups\";a:0:{}}",
+    );
+
+    expect_error(
+        unserialize_attribute_metadata(payload.as_bytes()),
+        "\\BadMethodCallException",
+        None,
     );
 }

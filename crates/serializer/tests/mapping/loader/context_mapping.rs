@@ -90,3 +90,41 @@ pub fn assert_loaded_contexts_of(
         method.get_denormalization_contexts()
     );
 }
+
+fn groups(group: Option<&str>) -> Vec<String> {
+    group.into_iter().map(str::to_owned).collect()
+}
+
+/// `assertEquals($expected,
+/// $attributesMetadata[$attribute]->getSerializedName([$group]))`.
+#[track_caller]
+pub fn assert_name(
+    expected: &str,
+    class_metadata: &ClassMetadata,
+    attribute: &str,
+    group: Option<&str>,
+) {
+    let attribute = class_metadata.attribute(attribute).unwrap();
+    assert_eq!(
+        Some(expected),
+        attribute.get_serialized_name_for_groups(&groups(group))
+    );
+}
+
+/// `assertEquals(new PropertyPath($expected),
+/// $attributesMetadata[$attribute]->getSerializedPath([$group]))`.
+#[track_caller]
+pub fn assert_path(
+    expected: &str,
+    class_metadata: &ClassMetadata,
+    attribute: &str,
+    group: Option<&str>,
+) {
+    let attribute = class_metadata.attribute(attribute).unwrap();
+    assert_eq!(
+        Some(expected.to_owned()),
+        attribute
+            .get_serialized_path_for_groups(&groups(group))
+            .map(ToString::to_string)
+    );
+}

@@ -18,8 +18,8 @@ use php_value::{Object, PhpArray, Value};
 use super::{ContextBuilderTrait, context_builder, nullable};
 use crate::normalizer::abstract_normalizer::{
     ALLOW_EXTRA_ATTRIBUTES, ATTRIBUTES, CALLBACKS, CIRCULAR_REFERENCE_HANDLER,
-    CIRCULAR_REFERENCE_LIMIT, DEFAULT_CONSTRUCTOR_ARGUMENTS, GROUPS, IGNORED_ATTRIBUTES,
-    OBJECT_TO_POPULATE, REQUIRE_ALL_PROPERTIES,
+    CIRCULAR_REFERENCE_LIMIT, DEFAULT_CONSTRUCTOR_ARGUMENTS, ENABLE_DEFAULT_GROUPS, GROUPS,
+    IGNORED_ATTRIBUTES, IGNORED_GROUPS, OBJECT_TO_POPULATE, REQUIRE_ALL_PROPERTIES,
 };
 use crate::normalizer::abstract_object_normalizer::{
     DEEP_OBJECT_TO_POPULATE, DEPTH_KEY_PATTERN, DISABLE_TYPE_ENFORCEMENT, ENABLE_MAX_DEPTH,
@@ -65,12 +65,15 @@ pub trait AbstractNormalizerContextBuilder: ContextBuilderTrait {
     /// `withGroups($groups)`: a string group becomes a list of one.
     #[must_use]
     fn with_groups(self, groups: Option<Value>) -> Self {
-        let groups = match groups {
-            None | Some(Value::Null) => Value::Null,
-            Some(array @ Value::Array(_)) => array,
-            Some(group) => Value::Array(PhpArray::list([group])),
-        };
-        self.with(GROUPS, groups)
+        self.with(GROUPS, group_list(groups))
+    }
+
+    /// `withIgnoredGroups($ignoredGroups)`: groups whose attributes are
+    /// excluded, whichever groups are allowed. A string group becomes a
+    /// list of one.
+    #[must_use]
+    fn with_ignored_groups(self, ignored_groups: Option<Value>) -> Self {
+        self.with(IGNORED_GROUPS, group_list(ignored_groups))
     }
 
     /// `withAttributes($attributes)`.
@@ -125,6 +128,23 @@ pub trait AbstractNormalizerContextBuilder: ContextBuilderTrait {
     #[must_use]
     fn with_require_all_properties(self, require_all_properties: Option<bool>) -> Self {
         self.with(REQUIRE_ALL_PROPERTIES, nullable(require_all_properties))
+    }
+
+    /// `withEnableDefaultGroups($enableDefaultGroups)`: whether the
+    /// attributes without explicit groups are put in the `Default` and
+    /// class-short-name groups.
+    #[must_use]
+    fn with_enable_default_groups(self, enable_default_groups: Option<bool>) -> Self {
+        self.with(ENABLE_DEFAULT_GROUPS, nullable(enable_default_groups))
+    }
+}
+
+/// `null`, or `(array) $groups`.
+fn group_list(groups: Option<Value>) -> Value {
+    match groups {
+        None | Some(Value::Null) => Value::Null,
+        Some(array @ Value::Array(_)) => array,
+        Some(group) => Value::Array(PhpArray::list([group])),
     }
 }
 

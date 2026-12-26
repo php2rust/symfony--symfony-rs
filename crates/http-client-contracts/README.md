@@ -1,7 +1,7 @@
 # Symfony HttpClient Contracts
 
-Private workspace crate: a port of `symfony/http-client-contracts` v3.7.3
-(`35be0019`). MIT; Symfony source copyright Fabien Potencier. Unofficial,
+Private workspace crate: a port of `symfony/http-client-contracts` v3.8.1
+(`f9f94260`). MIT; Symfony source copyright Fabien Potencier. Unofficial,
 not affiliated with or endorsed by Symfony.
 
 | Contract | Source | Evidence |

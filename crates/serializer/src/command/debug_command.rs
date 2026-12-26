@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
@@ -116,16 +116,27 @@ fn attributes_data(class_metadata: &ClassMetadata) -> Vec<(String, PhpArray)> {
                 .map_or(Value::Null, Value::Int),
         );
         options.insert(
-            "serializedName",
-            attribute_metadata
-                .get_serialized_name()
-                .map_or(Value::Null, Value::string),
+            "serializedNames",
+            Value::Array(
+                attribute_metadata
+                    .get_serialized_names()
+                    .iter()
+                    .map(|(group, name)| (Key::from(group.as_str()), Value::string(name.as_str())))
+                    .collect(),
+            ),
         );
         options.insert(
-            "serializedPath",
-            attribute_metadata
-                .get_serialized_path()
-                .map_or(Value::Null, |path| Value::string(path.to_string().as_str())),
+            "serializedPaths",
+            Value::Array(
+                attribute_metadata
+                    .get_serialized_paths()
+                    .iter()
+                    .map(|(group, path)| {
+                        let path = path.to_string();
+                        (Key::from(group.as_str()), Value::string(path.as_str()))
+                    })
+                    .collect(),
+            ),
         );
         options.insert("ignore", Value::Bool(attribute_metadata.is_ignored()));
         options.insert(
@@ -181,7 +192,7 @@ impl CommandHandler for DebugCommand {
             SuggestedValues::None,
         )?;
         command.set_help(
-            "The <info>%command.name% 'App\\Entity\\Dummy'</info> command dumps the serializer groups for the dummy class.",
+            "The <info>%command.invocation% 'App\\Entity\\Dummy'</info> command dumps the serializer groups for the dummy class.",
         );
         Ok(())
     }

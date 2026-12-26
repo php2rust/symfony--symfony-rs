@@ -10,6 +10,7 @@ use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::{RateLimiterFactory, RateLimiterFactoryInterface, php};
 
 use crate::php::{assoc, s};
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 /// `assertEqualsWithDelta($expected, $actual, $delta)`.
 #[track_caller]
@@ -136,4 +137,16 @@ fn testThrottlingWithoutPauseHandler() {
         .unwrap();
 
     assert_delta(5.0, php::microtime() - start, 1.0);
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    client_forwards_the_shutdown_flag(|inner| {
+        let factory = RateLimiterFactory::new(
+            &assoc([("id", s("foo")), ("policy", s("no_limit"))]),
+            Arc::new(InMemoryStorage::new()),
+        )
+        .unwrap();
+        ThrottlingHttpClient::new(inner, factory.create(None).unwrap())
+    });
 }

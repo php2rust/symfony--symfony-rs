@@ -31,6 +31,7 @@ use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 use crate::http_client_test_case::{closure, expect_exception, options, request, set_up, text};
 use crate::php::{assoc, list, php_temp, s};
 use crate::recorder::{Log, recorder};
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 use crate::test_logger::TestLogger;
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
@@ -1135,4 +1136,9 @@ fn testRetryAfterLongerThanMaxDurationWithMockResponses() {
     );
     assert!(time.elapsed() >= Duration::from_millis(400));
     assert!(time.elapsed() < Duration::from_secs(2));
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    client_forwards_the_shutdown_flag(|inner| RetryableHttpClient::new(inner, None, 3, None));
 }

@@ -7,14 +7,16 @@
 
 use std::collections::HashMap;
 use std::fmt;
-use std::sync::{Arc, PoisonError, RwLock};
+use std::sync::{Arc, LazyLock, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use php_value::Value;
 
 use crate::exception::Error;
 use crate::mapping::factory::ClassMetadataFactoryInterface;
 use crate::mapping::loader::accessor_collision_resolver::lcfirst;
-use crate::normalizer::abstract_normalizer::GROUPS;
+use crate::normalizer::abstract_normalizer::{
+    ENABLE_DEFAULT_GROUPS, GROUPS, default_groups, with_default_groups,
+};
 use crate::php::ArrayExt;
 use crate::{ClassOrObject, Context, Result};
 
@@ -234,63 +236,160 @@ impl NameConverterInterface for SnakeCaseToCamelCaseNameConverter {
 
 /// Per class: attribute => serialized name, in order.
 type NormalizeCacheEntry = Vec<(String, Option<String>)>;
+/// `$normalizeCache`: class and groups => attribute => serialized name.
+type NormalizeCache = HashMap<String, NormalizeCacheEntry>;
+/// `$attributesMetadataCache`: class and groups => serialized name =>
+/// attribute.
+type AttributesMetadataCache = HashMap<String, HashMap<String, String>>;
+
+/// `MetadataAwareNameConverter::$sharedNormalizeCache`.
+static SHARED_NORMALIZE_CACHE: LazyLock<RwLock<HashMap<String, NormalizeCache>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+/// `MetadataAwareNameConverter::$sharedAttributesMetadataCache`.
+static SHARED_ATTRIBUTES_METADATA_CACHE: LazyLock<
+    RwLock<HashMap<String, AttributesMetadataCache>>,
+> = LazyLock::new(|| RwLock::new(HashMap::new()));
+
+fn read<T>(lock: &RwLock<T>) -> RwLockReadGuard<'_, T> {
+    lock.read().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn write<T>(lock: &RwLock<T>) -> RwLockWriteGuard<'_, T> {
+    lock.write().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// `$cache[$cacheKey][$propertyName] ?? null`, where the inner `None`
+/// stands for the `false` of a name that the metadata does not give.
+#[expect(
+    clippy::option_option,
+    reason = "a missing entry and a name without metadata differ"
+)]
+fn cached_name(
+    cache: &NormalizeCache,
+    cache_key: &str,
+    property_name: &str,
+) -> Option<Option<String>> {
+    cache
+        .get(cache_key)?
+        .iter()
+        .find(|(name, _)| name == property_name)
+        .map(|(_, value)| value.clone())
+}
+
+/// `$cache[$cacheKey][$propertyName] = $value`.
+fn cache_name(
+    cache: &mut NormalizeCache,
+    cache_key: &str,
+    property_name: &str,
+    value: Option<String>,
+) {
+    let entries = cache.entry(cache_key.to_owned()).or_default();
+    if entries.len() > 1000 {
+        // stop memory leak if there are many keys
+        entries.drain(..500);
+    }
+    entries.push((property_name.to_owned(), value));
+}
+
+/// `(array) ($context[AbstractNormalizer::GROUPS] ?? [])`.
+fn context_groups(context: &Context) -> Vec<String> {
+    match context.get_str(GROUPS) {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(groups)) => groups
+            .values()
+            .filter_map(|g| g.to_php_string().map(|s| s.to_string_lossy().into_owned()))
+            .collect(),
+        Some(other) => other
+            .to_php_string()
+            .map_or_default(|s| vec![s.to_string_lossy().into_owned()]),
+    }
+}
+
+/// `$context[AbstractNormalizer::ENABLE_DEFAULT_GROUPS] ?? false`.
+fn enable_default_groups(context: &Context) -> bool {
+    context
+        .get_str(ENABLE_DEFAULT_GROUPS)
+        .is_some_and(Value::is_truthy)
+}
+
+/// The groups of the context for `class`: both default groups as soon as
+/// one of them is requested, when they are enabled.
+fn groups_for_class(class: &str, context: &Context) -> Vec<String> {
+    with_default_groups(
+        context_groups(context),
+        enable_default_groups(context),
+        &default_groups(class),
+    )
+}
 
 /// `MetadataAwareNameConverter`: the serialized names of the class
 /// metadata, else a fallback converter.
 pub struct MetadataAwareNameConverter {
     metadata_factory: Arc<dyn ClassMetadataFactoryInterface>,
     fallback_name_converter: Option<Arc<dyn NameConverterInterface>>,
-    normalize_cache: RwLock<HashMap<String, NormalizeCacheEntry>>,
+    shared_cache_key: Option<String>,
+    normalize_cache: RwLock<NormalizeCache>,
     denormalize_cache: RwLock<HashMap<String, HashMap<String, String>>>,
-    attributes_metadata_cache: RwLock<HashMap<String, HashMap<String, String>>>,
+    attributes_metadata_cache: RwLock<AttributesMetadataCache>,
 }
 
 impl fmt::Debug for MetadataAwareNameConverter {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("MetadataAwareNameConverter")
+            .field("shared_cache_key", &self.shared_cache_key)
             .finish_non_exhaustive()
+    }
+}
+
+/// `clone $nameConverter`.
+impl Clone for MetadataAwareNameConverter {
+    fn clone(&self) -> Self {
+        Self {
+            metadata_factory: self.metadata_factory.clone(),
+            fallback_name_converter: self.fallback_name_converter.clone(),
+            shared_cache_key: self.shared_cache_key.clone(),
+            normalize_cache: RwLock::new(read(&self.normalize_cache).clone()),
+            denormalize_cache: RwLock::new(read(&self.denormalize_cache).clone()),
+            attributes_metadata_cache: RwLock::new(read(&self.attributes_metadata_cache).clone()),
+        }
     }
 }
 
 impl MetadataAwareNameConverter {
     /// How many classes `$denormalizeCache` holds.
     pub fn denormalize_cache_len(&self) -> usize {
-        self.denormalize_cache
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .len()
+        read(&self.denormalize_cache).len()
     }
 
     /// How many classes `$attributesMetadataCache` holds.
     pub fn attributes_metadata_cache_len(&self) -> usize {
-        self.attributes_metadata_cache
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .len()
+        read(&self.attributes_metadata_cache).len()
     }
 
-    /// How many property names `$normalizeCache[$class]` holds.
-    pub fn normalize_cache_len(&self, class: &str) -> usize {
-        self.normalize_cache
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(class)
-            .map_or(0, Vec::len)
+    /// How many property names each entry of `$normalizeCache` holds.
+    pub fn normalize_cache_lens(&self) -> Vec<usize> {
+        read(&self.normalize_cache).values().map(Vec::len).collect()
+    }
+
+    /// How many property names each entry of
+    /// `self::$sharedNormalizeCache[$sharedCacheKey]` holds.
+    pub fn shared_normalize_cache_lens(shared_cache_key: &str) -> Vec<usize> {
+        read(&SHARED_NORMALIZE_CACHE)
+            .get(shared_cache_key)
+            .into_iter()
+            .flat_map(HashMap::values)
+            .map(Vec::len)
+            .collect()
     }
 
     /// Whether `$normalizeCache` is `[]`.
     pub fn normalize_cache_is_empty(&self) -> bool {
-        self.normalize_cache
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .is_empty()
+        read(&self.normalize_cache).is_empty()
     }
 
     /// `array_sum(array_map('count', $denormalizeCache))`.
     pub fn denormalize_cache_entry_count(&self) -> usize {
-        self.denormalize_cache
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
+        read(&self.denormalize_cache)
             .values()
             .map(HashMap::len)
             .sum()
@@ -305,16 +404,27 @@ impl MetadataAwareNameConverter {
         Self {
             metadata_factory,
             fallback_name_converter,
+            shared_cache_key: None,
             normalize_cache: RwLock::new(HashMap::new()),
             denormalize_cache: RwLock::new(HashMap::new()),
             attributes_metadata_cache: RwLock::new(HashMap::new()),
         }
     }
 
+    /// The `$sharedCacheKey` argument: converters created with the same
+    /// key share the names they resolve, so they must use the same
+    /// metadata.
+    #[must_use]
+    pub fn with_shared_cache_key(mut self, shared_cache_key: Option<String>) -> Self {
+        self.shared_cache_key = shared_cache_key;
+        self
+    }
+
     fn get_cache_value_for_normalization(
         &self,
         property_name: &str,
         class: &str,
+        context: &Context,
     ) -> Result<Option<String>> {
         if !self
             .metadata_factory
@@ -328,12 +438,15 @@ impl MetadataAwareNameConverter {
         let Some(attribute) = metadata.attribute(property_name) else {
             return Ok(None);
         };
-        if attribute.get_serialized_name().is_some() && attribute.get_serialized_path().is_some() {
+        let groups = groups_for_class(class, context);
+        let serialized_name = attribute.get_serialized_name_for_groups(&groups);
+        if serialized_name.is_some() && attribute.get_serialized_path_for_groups(&groups).is_some()
+        {
             return Err(Error::logic(format!(
                 "Found SerializedName and SerializedPath attributes on property \"{property_name}\" of class \"{class}\"."
             )));
         }
-        Ok(attribute.get_serialized_name().map(str::to_owned))
+        Ok(serialized_name.map(str::to_owned))
     }
 
     fn normalize_fallback(
@@ -376,29 +489,22 @@ impl MetadataAwareNameConverter {
         let metadata = self
             .metadata_factory
             .get_metadata_for(ClassOrObject::Class(class))?;
-        let context_groups: Vec<String> = match context.get_str(GROUPS) {
-            None | Some(Value::Null) => Vec::new(),
-            Some(Value::Array(groups)) => groups
-                .values()
-                .filter_map(|g| g.to_php_string().map(|s| s.to_string_lossy().into_owned()))
-                .collect(),
-            Some(other) => other
-                .to_php_string()
-                .map_or_default(|s| vec![s.to_string_lossy().into_owned()]),
-        };
+        let groups = groups_for_class(class, context);
+        let enable_default_groups = enable_default_groups(context);
+        let requested = |group: &String| groups.contains(group);
         let mut cache = HashMap::new();
         for attribute in metadata.get_attributes_metadata() {
             let name = attribute.get_name();
-            let Some(serialized_name) = attribute.get_serialized_name() else {
+            let Some(serialized_name) = attribute.get_serialized_name_for_groups(&groups) else {
                 continue;
             };
-            if attribute.get_serialized_path().is_some() {
+            if attribute.get_serialized_path_for_groups(&groups).is_some() {
                 return Err(Error::logic(format!(
                     "Found SerializedName and SerializedPath attributes on property \"{name}\" of class \"{class}\"."
                 )));
             }
             let metadata_groups = attribute.get_groups();
-            if context_groups.is_empty() {
+            if groups.is_empty() {
                 let same_name_metadata = metadata.attribute(serialized_name);
                 // without groups to tell them apart, the attribute using that name for itself wins
                 if !metadata_groups.is_empty()
@@ -406,10 +512,17 @@ impl MetadataAwareNameConverter {
                 {
                     continue;
                 }
-            } else if metadata_groups.is_empty()
-                || (!metadata_groups.iter().any(|g| context_groups.contains(g))
-                    && !context_groups.iter().any(|g| g == "*"))
-            {
+            } else if !groups.iter().any(|g| g == "*") {
+                // without the flag, ungrouped attributes are skipped as soon as groups are requested, even with '*'
+                let selected = if metadata_groups.is_empty() {
+                    enable_default_groups && default_groups(class).iter().any(requested)
+                } else {
+                    metadata_groups.iter().any(requested)
+                };
+                if !selected {
+                    continue;
+                }
+            } else if metadata_groups.is_empty() && !enable_default_groups {
                 continue;
             }
             cache.insert(serialized_name.to_owned(), name.to_owned());
@@ -417,15 +530,101 @@ impl MetadataAwareNameConverter {
         Ok(cache)
     }
 
+    /// `getCacheKey($class, $context)`, without the hash that keeps
+    /// PHP's keys short.
     fn get_cache_key(class: &str, context: &Context) -> String {
         // the cache_key of the context isn't used since it changes with each nesting path
-        match context.get_str(GROUPS) {
-            Some(groups) if !matches!(groups, Value::Null) => format!(
-                "{class}{}",
-                php_value::serialize::serialize(groups).to_string_lossy()
-            ),
-            _ => class.to_owned(),
+        let mut key = class.to_owned();
+        if let Some(groups) = context.get_str(GROUPS).filter(|g| !g.is_null()) {
+            key.push(' ');
+            key.push_str(&php_value::serialize::serialize(groups).to_string_lossy());
         }
+        if let Some(enabled) = context
+            .get_str(ENABLE_DEFAULT_GROUPS)
+            .filter(|enabled| enabled.is_truthy())
+        {
+            key.push(' ');
+            key.push_str(&php_value::serialize::serialize(enabled).to_string_lossy());
+        }
+        key
+    }
+
+    /// The serialized name that the metadata gives to `property_name`,
+    /// from the caches when it is known.
+    fn normalized_name(
+        &self,
+        property_name: &str,
+        class: &str,
+        context: &Context,
+    ) -> Result<Option<String>> {
+        let cache_key = Self::get_cache_key(class, context);
+        let known = cached_name(&read(&self.normalize_cache), &cache_key, property_name);
+        if let Some(value) = known {
+            return Ok(value);
+        }
+        let shared = self.shared_cache_key.as_deref().and_then(|key| {
+            cached_name(
+                read(&SHARED_NORMALIZE_CACHE).get(key)?,
+                &cache_key,
+                property_name,
+            )
+        });
+        let value = if let Some(value) = shared {
+            value
+        } else {
+            let value = self.get_cache_value_for_normalization(property_name, class, context)?;
+            if let Some(key) = &self.shared_cache_key {
+                cache_name(
+                    write(&SHARED_NORMALIZE_CACHE)
+                        .entry(key.clone())
+                        .or_default(),
+                    &cache_key,
+                    property_name,
+                    value.clone(),
+                );
+            }
+            value
+        };
+        cache_name(
+            &mut write(&self.normalize_cache),
+            &cache_key,
+            property_name,
+            value.clone(),
+        );
+        Ok(value)
+    }
+
+    /// `$attributesMetadataCache[$cacheKey]`: serialized name =>
+    /// attribute, from the caches when it is known.
+    fn attributes_metadata(
+        &self,
+        cache_key: &str,
+        class: &str,
+        context: &Context,
+    ) -> Result<HashMap<String, String>> {
+        if let Some(attributes) = read(&self.attributes_metadata_cache).get(cache_key) {
+            return Ok(attributes.clone());
+        }
+        let shared = self.shared_cache_key.as_deref().and_then(|key| {
+            read(&SHARED_ATTRIBUTES_METADATA_CACHE)
+                .get(key)?
+                .get(cache_key)
+                .cloned()
+        });
+        let attributes = if let Some(attributes) = shared {
+            attributes
+        } else {
+            let attributes = self.get_cache_value_for_attributes_metadata(class, context)?;
+            if let Some(key) = &self.shared_cache_key {
+                write(&SHARED_ATTRIBUTES_METADATA_CACHE)
+                    .entry(key.clone())
+                    .or_default()
+                    .insert(cache_key.to_owned(), attributes.clone());
+            }
+            attributes
+        };
+        write(&self.attributes_metadata_cache).insert(cache_key.to_owned(), attributes.clone());
+        Ok(attributes)
     }
 }
 
@@ -438,34 +637,12 @@ impl NameConverterInterface for MetadataAwareNameConverter {
         context: &Context,
     ) -> Result<String> {
         // stdClass has no metadata and its properties can have any name
-        let Some(class) = class.filter(|c| *c != "stdClass") else {
+        let Some(known_class) = class.filter(|c| *c != "stdClass") else {
             return self.normalize_fallback(property_name, class, format, context);
         };
-        let cached = self
-            .normalize_cache
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(class)
-            .and_then(|entries| entries.iter().find(|(p, _)| p == property_name).cloned());
-        let value = if let Some((_, value)) = cached {
-            value
-        } else {
-            let value = self.get_cache_value_for_normalization(property_name, class)?;
-            let mut cache = self
-                .normalize_cache
-                .write()
-                .unwrap_or_else(PoisonError::into_inner);
-            let entries = cache.entry(class.to_owned()).or_default();
-            if entries.len() > 1000 {
-                // stop memory leak if there are many keys
-                entries.drain(..500);
-            }
-            entries.push((property_name.to_owned(), value.clone()));
-            value
-        };
-        match value {
+        match self.normalized_name(property_name, known_class, context)? {
             Some(name) => Ok(name),
-            None => self.normalize_fallback(property_name, Some(class), format, context),
+            None => self.normalize_fallback(property_name, class, format, context),
         }
     }
 
@@ -480,37 +657,15 @@ impl NameConverterInterface for MetadataAwareNameConverter {
             return self.denormalize_fallback(property_name, class, format, context);
         };
         let cache_key = Self::get_cache_key(class, context);
-        let cached = self
-            .denormalize_cache
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
+        let cached = read(&self.denormalize_cache)
             .get(&cache_key)
             .and_then(|names| names.get(property_name).cloned());
         if let Some(name) = cached {
             return Ok(name);
         }
-        let attributes = {
-            let known = self
-                .attributes_metadata_cache
-                .read()
-                .unwrap_or_else(PoisonError::into_inner)
-                .get(&cache_key)
-                .cloned();
-            if let Some(attributes) = known {
-                attributes
-            } else {
-                let attributes = self.get_cache_value_for_attributes_metadata(class, context)?;
-                self.attributes_metadata_cache
-                    .write()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .insert(cache_key.clone(), attributes.clone());
-                attributes
-            }
-        };
+        let attributes = self.attributes_metadata(&cache_key, class, context)?;
         if let Some(name) = attributes.get(property_name) {
-            self.denormalize_cache
-                .write()
-                .unwrap_or_else(PoisonError::into_inner)
+            write(&self.denormalize_cache)
                 .entry(cache_key)
                 .or_default()
                 .insert(property_name.to_owned(), name.clone());

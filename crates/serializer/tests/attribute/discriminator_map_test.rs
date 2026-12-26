@@ -39,18 +39,16 @@ fn testExceptionWithEmptyTypeProperty() {
 }
 
 #[test]
-fn testExceptionWithEmptyMappingProperty() {
-    let error = DiscriminatorMap::new("type", &PhpArray::new(), None).unwrap_err();
-    assert_eq!(error.class, Class::InvalidArgument);
+fn testEmptyMappingCanBeExtendedByMappedClasses() {
+    let attribute = DiscriminatorMap::new("type", &PhpArray::new(), None).unwrap();
+
+    assert_eq!(0, attribute.mapping.len());
 }
 
 #[test]
-fn testExceptionWithMissingDefaultTypeInMapping() {
-    let error =
-        DiscriminatorMap::new("type", &mapping(&[("foo", "FooClass")]), Some("bar")).unwrap_err();
-    assert_eq!(error.class, Class::InvalidArgument);
-    assert_eq!(
-        error.message,
-        "Default type \"bar\" given to \"Symfony\\Component\\Serializer\\Attribute\\DiscriminatorMap\" must be present in \"mapping\" types."
-    );
+fn testDefaultTypeCanReferenceAContributedType() {
+    let attribute =
+        DiscriminatorMap::new("type", &mapping(&[("foo", "FooClass")]), Some("bar")).unwrap();
+
+    assert_eq!(Some("bar"), attribute.default_type.as_deref());
 }

@@ -6,24 +6,35 @@
 //!
 //! Upstream: symfony/serializer Mapping/Loader/AttributeLoader.php
 
-use std::sync::{PoisonError, RwLock};
+use std::collections::HashMap;
+use std::sync::{Mutex, PoisonError, RwLock};
+use std::thread::ThreadId;
 
 use php_value::Thrown;
 use php_value::reflection::ClassInfo;
 
 use crate::attribute::{self, SerializerAttribute};
 use crate::exception::{Class, Error};
-use crate::mapping::loader::LoaderInterface;
 use crate::mapping::loader::accessor_collision_resolver::{
     declaring_class, get_attribute_name_from_accessor, has_attribute_name_collision,
     has_property_for_accessor, has_public_property_for_accessor, required_parameters,
 };
+use crate::mapping::loader::{LoaderChainAwareInterface, LoaderInterface};
 use crate::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
 use crate::php::attribute::{self as declared, Attribute};
 use crate::{Result, php};
 
-/// `Context::class`, the only repeatable attribute of the component.
-const CONTEXT: &str = "Symfony\\Component\\Serializer\\Attribute\\Context";
+/// The repeatable attributes of the component.
+const REPEATABLE: [&str; 4] = [
+    "Symfony\\Component\\Serializer\\Attribute\\Context",
+    "Symfony\\Component\\Serializer\\Attribute\\DiscriminatorMapType",
+    "Symfony\\Component\\Serializer\\Attribute\\SerializedName",
+    "Symfony\\Component\\Serializer\\Attribute\\SerializedPath",
+];
+
+/// Class => (type => mapped class): the classes contributed to the
+/// discriminator maps.
+pub type DiscriminatorMapTypes = Vec<(String, Vec<(String, String)>)>;
 
 /// Whether `name` is one of the component's own attribute classes, whose
 /// `#[\Attribute]` flags are known (a user subclass declares its own).
@@ -39,7 +50,17 @@ pub struct AttributeLoader {
     allow_any_class: bool,
     /// class => the classes whose attributes it takes.
     mapped_classes: RwLock<Vec<(String, Vec<String>)>>,
+    discriminator_map_types: Option<DiscriminatorMapTypes>,
+    /// `$deferDiscriminatorMapValidation` and
+    /// `$deferredDiscriminatorMapTypes`: the types that wait for the end
+    /// of the loader chain, by class. They are kept per thread, because
+    /// a loader can work for several requests at the same time; a thread
+    /// without an entry does not defer.
+    deferred: Mutex<HashMap<ThreadId, DeferredTypes>>,
 }
+
+/// The discriminator types that wait for validation, by class.
+type DeferredTypes = HashMap<String, Vec<(String, String)>>;
 
 impl Default for AttributeLoader {
     fn default() -> Self {
@@ -60,17 +81,143 @@ impl AttributeLoader {
         Self {
             allow_any_class,
             mapped_classes: RwLock::new(mapped_classes),
+            discriminator_map_types: None,
+            deferred: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// The `$discriminatorMapTypes` argument: the registry of classes
+    /// contributed to discriminator maps, or `None` when contributions
+    /// are not wired at all.
+    #[must_use]
+    pub fn with_discriminator_map_types(
+        mut self,
+        discriminator_map_types: Option<DiscriminatorMapTypes>,
+    ) -> Self {
+        self.discriminator_map_types = discriminator_map_types;
+        self
     }
 
     /// `getMappedClasses()`.
     pub fn get_mapped_classes(&self) -> Vec<String> {
-        self.mapped_classes
+        let mut classes: Vec<String> = self
+            .mapped_classes
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .iter()
             .map(|(class, _)| class.clone())
-            .collect()
+            .collect();
+        for (class, _) in self.discriminator_map_types.iter().flatten() {
+            if !classes.contains(class) {
+                classes.push(class.clone());
+            }
+        }
+        classes
+    }
+
+    /// `$this->discriminatorMapTypes[$class] ?? []`.
+    fn discriminator_map_types_of(&self, class: &str) -> &[(String, String)] {
+        self.discriminator_map_types
+            .iter()
+            .flatten()
+            .find(|(c, _)| c == class)
+            .map_or(&[], |(_, types)| types)
+    }
+
+    /// `validateDiscriminatorMap($classMetadata)`.
+    fn validate_discriminator_map(class_metadata: &ClassMetadata) -> Result<()> {
+        let Some(mapping) = class_metadata.get_class_discriminator_mapping() else {
+            return Ok(());
+        };
+        if mapping.get_types_mapping().is_empty() {
+            return Err(Error::mapping(format!(
+                "Discriminator map for \"{}\" cannot be empty.",
+                class_metadata.get_name()
+            )));
+        }
+        if let Some(default_type) = mapping.get_default_type()
+            && mapping.get_class_for_type(default_type).is_none()
+        {
+            return Err(Error::mapping(format!(
+                "Default type \"{default_type}\" for discriminator map of \"{}\" must be present in mapping types.",
+                class_metadata.get_name()
+            )));
+        }
+        Ok(())
+    }
+
+    /// `addDiscriminatorMapType($type, $mappedClass, $classMetadata)`.
+    fn add_discriminator_map_type(
+        &self,
+        ty: &str,
+        mapped_class: &str,
+        class_metadata: &mut ClassMetadata,
+    ) -> Result<()> {
+        let name = class_metadata.get_name().to_owned();
+        let cannot = |why: &str| {
+            Error::mapping(format!(
+                "Class \"{mapped_class}\" cannot add discriminator map type \"{ty}\" for \"{name}\" because {why}."
+            ))
+        };
+        if !php::is_a(mapped_class, &name) {
+            return Err(cannot("it is not a subtype of it"));
+        }
+
+        if let Some(classes) = self
+            .deferred
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_mut(&std::thread::current().id())
+        {
+            // wait for the whole loader chain to run, so that types are added to the
+            // final discriminator map, no matter which loader declares it
+            classes
+                .entry(name)
+                .or_default()
+                .push((ty.to_owned(), mapped_class.to_owned()));
+            return Ok(());
+        }
+
+        let Some(mapping) = class_metadata.get_class_discriminator_mapping() else {
+            return Err(cannot("the target does not declare a discriminator map"));
+        };
+        let mut types_mapping = mapping.get_types_mapping().to_vec();
+        match types_mapping.iter().find(|(t, _)| t == ty) {
+            Some((_, class)) if class != mapped_class => {
+                return Err(Error::mapping(format!(
+                    "Discriminator map type \"{ty}\" for \"{name}\" is already mapped to \"{class}\"."
+                )));
+            }
+            Some(_) => {}
+            None => types_mapping.push((ty.to_owned(), mapped_class.to_owned())),
+        }
+        let mapping = ClassDiscriminatorMapping::new(
+            mapping.get_type_property(),
+            types_mapping,
+            mapping.get_default_type().map(str::to_owned),
+        );
+        class_metadata.set_class_discriminator_mapping(Some(mapping));
+        Ok(())
+    }
+
+    /// `checkDiscriminatorMapTypeIsRegistered($attribute, $className)`.
+    fn check_discriminator_map_type_is_registered(
+        &self,
+        attribute: &attribute::DiscriminatorMapType,
+        class_name: &str,
+    ) -> Result<()> {
+        if self.discriminator_map_types.is_some()
+            && !self
+                .discriminator_map_types_of(&attribute.class)
+                .iter()
+                .any(|(ty, class)| *ty == attribute.r#type && class == class_name)
+        {
+            return Err(Error::mapping(format!(
+                "Class \"{class_name}\" cannot add discriminator map type \"{}\" for \"{}\" because it is not registered with the loader. Make sure the class is in a path scanned for services and not in an excluded one, or register it with the \"discriminatorMapTypes\" argument of the loader.",
+                attribute.r#type, attribute.class
+            )));
+        }
+        Ok(())
     }
 
     fn source_classes(&self, class_name: &str) -> Vec<String> {
@@ -106,10 +253,11 @@ impl AttributeLoader {
                 continue;
             };
             // `ReflectionAttribute::newInstance()` refuses an attribute
-            // that is repeated without `Attribute::IS_REPEATABLE`: only
-            // `Context` is repeatable.
+            // that is repeated without `Attribute::IS_REPEATABLE`.
             let repeated = is_component_attribute(&attribute.name)
-                && !attribute.name.eq_ignore_ascii_case(CONTEXT)
+                && !REPEATABLE
+                    .iter()
+                    .any(|name| attribute.name.eq_ignore_ascii_case(name))
                 && attributes
                     .iter()
                     .filter(|other| other.name.eq_ignore_ascii_case(&attribute.name))
@@ -193,6 +341,7 @@ impl AttributeLoader {
 
     #[expect(clippy::too_many_lines, reason = "upstream's method")]
     fn do_load_class_metadata(
+        &self,
         reflection_class: &ClassInfo,
         class_metadata: &mut ClassMetadata,
     ) -> Result<bool> {
@@ -202,7 +351,9 @@ impl AttributeLoader {
         let mut class_groups: Vec<String> = Vec::new();
         let mut class_context_attributes = Vec::new();
         for attribute in Self::load_attributes(&declared.class, &Reflector::Class(class_name)) {
-            match attribute? {
+            let attribute = attribute?;
+            loaded = true;
+            match attribute {
                 SerializerAttribute::DiscriminatorMap(map) => {
                     class_metadata.set_class_discriminator_mapping(Some(
                         ClassDiscriminatorMapping::new(
@@ -211,6 +362,9 @@ impl AttributeLoader {
                             map.default_type,
                         ),
                     ));
+                }
+                SerializerAttribute::DiscriminatorMapType(ty) => {
+                    self.check_discriminator_map_type_is_registered(&ty, class_name)?;
                 }
                 SerializerAttribute::Groups(groups) => class_groups = groups.groups,
                 SerializerAttribute::Context(context) => class_context_attributes.push(context),
@@ -245,10 +399,16 @@ impl AttributeLoader {
                         metadata.set_max_depth(Some(depth.max_depth));
                     }
                     SerializerAttribute::SerializedName(name) => {
-                        metadata.set_serialized_name(Some(name.serialized_name));
+                        metadata.set_serialized_name_for_groups(
+                            Some(name.serialized_name),
+                            &name.groups,
+                        );
                     }
                     SerializerAttribute::SerializedPath(path) => {
-                        metadata.set_serialized_path(Some(path.serialized_path));
+                        metadata.set_serialized_path_for_groups(
+                            Some(path.serialized_path),
+                            &path.groups,
+                        );
                     }
                     SerializerAttribute::Ignore => metadata.set_ignore(true),
                     SerializerAttribute::Context(context) => {
@@ -320,14 +480,20 @@ impl AttributeLoader {
                             return Err(missing("SerializedName"));
                         }
                         Self::attribute_metadata(class_metadata, &attribute_name)
-                            .set_serialized_name(Some(serialized.serialized_name));
+                            .set_serialized_name_for_groups(
+                                Some(serialized.serialized_name),
+                                &serialized.groups,
+                            );
                     }
                     SerializerAttribute::SerializedPath(path) => {
                         if !has_metadata {
                             return Err(missing("SerializedPath"));
                         }
                         Self::attribute_metadata(class_metadata, &attribute_name)
-                            .set_serialized_path(Some(path.serialized_path));
+                            .set_serialized_path_for_groups(
+                                Some(path.serialized_path),
+                                &path.groups,
+                            );
                     }
                     SerializerAttribute::Ignore => {
                         if has_metadata
@@ -353,7 +519,36 @@ impl AttributeLoader {
     }
 }
 
+impl LoaderChainAwareInterface for AttributeLoader {
+    fn prepare_loading(&self, metadata: &ClassMetadata) {
+        self.deferred
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .entry(std::thread::current().id())
+            .or_default()
+            .remove(metadata.get_name());
+    }
+
+    fn finalize_loading(&self, metadata: &mut ClassMetadata) -> Result<()> {
+        let deferred = self
+            .deferred
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(&std::thread::current().id())
+            .and_then(|mut classes| classes.remove(metadata.get_name()))
+            .unwrap_or_default();
+        for (ty, mapped_class) in &deferred {
+            self.add_discriminator_map_type(ty, mapped_class, metadata)?;
+        }
+        Self::validate_discriminator_map(metadata)
+    }
+}
+
 impl LoaderInterface for AttributeLoader {
+    fn as_chain_aware(&self) -> Option<&dyn LoaderChainAwareInterface> {
+        Some(self)
+    }
+
     fn mapped_classes(&self) -> Option<Result<Vec<String>>> {
         Some(Ok(self.get_mapped_classes()))
     }
@@ -361,7 +556,8 @@ impl LoaderInterface for AttributeLoader {
     fn load_class_metadata(&self, class_metadata: &mut ClassMetadata) -> Result<bool> {
         let class_name = class_metadata.get_name().to_owned();
         let mut source_classes = self.source_classes(&class_name);
-        if source_classes.is_empty() {
+        let discriminator_map_types = self.discriminator_map_types_of(&class_name);
+        if source_classes.is_empty() && discriminator_map_types.is_empty() {
             return Ok(false);
         }
         // When a class is the target of #[ExtendsSerializationFor], its mapping only lists the
@@ -384,7 +580,20 @@ impl LoaderInterface for AttributeLoader {
                     -1,
                 )));
             };
-            success = Self::do_load_class_metadata(&reflection_class, class_metadata)? || success;
+            success = self.do_load_class_metadata(&reflection_class, class_metadata)? || success;
+        }
+
+        for (ty, mapped_class) in discriminator_map_types {
+            self.add_discriminator_map_type(ty, mapped_class, class_metadata)?;
+        }
+
+        let deferred = self
+            .deferred
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(&std::thread::current().id());
+        if !deferred {
+            Self::validate_discriminator_map(class_metadata)?;
         }
         Ok(success)
     }

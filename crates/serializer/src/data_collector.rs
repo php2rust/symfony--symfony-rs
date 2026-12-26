@@ -227,13 +227,54 @@ impl State {
         self.collected.insert(key, Value::Array(collected));
     }
 
-    /// `$this->collected[$traceId][$list][] = $entry`.
-    fn push(&mut self, trace_id: &str, list: &str, entry: PhpArray) {
+    /// `collectNestedCall($this->collected[$traceId][$list], $class,
+    /// $method, $time)`: aggregates the calls per class, except the last
+    /// one.
+    ///
+    /// Nested calls end before the call that wraps them, so the last call
+    /// is the outermost one.
+    fn collect_nested_call(
+        &mut self,
+        (trace_id, list): (&str, &str),
+        class: &str,
+        method: &str,
+        time: f64,
+    ) {
         let key = Key::from(trace_id);
         let mut collected = array_of(self.collected.get(&key));
-        let mut items = array_of(collected.get_str(list));
-        let _ = items.push(Value::Array(entry));
-        collected.insert(list, Value::Array(items));
+        let mut calls = array_of(collected.get_str(list));
+        if let Some(outermost) = calls.get_str("last") {
+            let outermost = array_of(Some(outermost));
+            let last_class = Key::from(string_of(outermost.get(&Key::Int(0))).as_str());
+            let mut nested = array_of(calls.get_str("nested"));
+            let mut entry = array_of(nested.get(&last_class));
+            if entry.is_empty() {
+                entry.insert("time", Value::Float(0.0));
+                entry.insert("calls", Value::Int(0));
+                entry.insert(
+                    "method",
+                    outermost.get(&Key::Int(1)).cloned().unwrap_or(Value::Null),
+                );
+            }
+            let time = float_of(entry.get_str("time")) + float_of(outermost.get(&Key::Int(2)));
+            entry.insert("time", Value::Float(time));
+            let count = match entry.get_str("calls") {
+                Some(Value::Int(count)) => *count,
+                _ => 0,
+            };
+            entry.insert("calls", Value::Int(count + 1));
+            nested.insert(last_class, Value::Array(entry));
+            calls.insert("nested", Value::Array(nested));
+        }
+        calls.insert(
+            "last",
+            Value::Array(PhpArray::list([
+                Value::from(class),
+                Value::from(method),
+                Value::Float(time),
+            ])),
+        );
+        collected.insert(list, Value::Array(calls));
         self.collected.insert(key, Value::Array(collected));
     }
 
@@ -264,56 +305,35 @@ impl State {
         grouped
     }
 
-    /// The `normalization`/`encoding` part of `lateCollect()`: the main
-    /// call (the last one) under `main_key`, and the others counted by
-    /// class.
-    fn calls(
-        data: &mut PhpArray,
-        collected: &PhpArray,
-        list: &str,
-        main_key: &str,
-        class_key: &str,
-    ) {
-        let mut calls: Vec<PhpArray> = match collected.get_str(list) {
-            Some(Value::Array(calls)) => calls.values().map(|v| array_of(Some(v))).collect(),
-            _ => return,
-        };
-        let Some(main) = calls.pop() else {
+    /// `getNestedCalls($calls)` under `main_key` (the last call) and
+    /// `list` (the others, by class).
+    fn calls(data: &mut PhpArray, collected: &PhpArray, list: &str, main_key: &str) {
+        let Some(Value::Array(calls)) = collected.get_str(list) else {
             return;
         };
-        let mut main_entry = PhpArray::new();
-        main_entry.insert("time", main.get_str("time").cloned().unwrap_or(Value::Null));
-        let main_class = string_of(main.get_str(class_key));
+        let outermost = array_of(calls.get_str("last"));
+        let mut main = PhpArray::new();
+        main.insert(
+            "time",
+            outermost.get(&Key::Int(2)).cloned().unwrap_or(Value::Null),
+        );
+        let class = string_of(outermost.get(&Key::Int(0)));
         data.insert(
             main_key,
-            Value::Array(union(main_entry, &method_location(&main_class))),
+            Value::Array(union(main, &method_location(&class))),
         );
 
-        let mut by_class = PhpArray::new();
-        for call in calls {
-            let class = string_of(call.get_str(class_key));
-            let key = Key::from(class.as_str());
-            let mut entry = if let Some(Value::Array(entry)) = by_class.get(&key) {
-                entry.clone()
-            } else {
-                let mut entry = PhpArray::new();
-                entry.insert("time", Value::Int(0));
-                entry.insert("calls", Value::Int(0));
-                union(entry, &method_location(&class))
-            };
-            let count = match entry.get_str("calls") {
-                Some(Value::Int(count)) => *count,
-                _ => 0,
-            };
-            entry.insert("calls", Value::Int(count + 1));
-            let time = match entry.get_str("time") {
-                Some(Value::Int(0)) => float_of(call.get_str("time")),
-                other => float_of(other) + float_of(call.get_str("time")),
-            };
-            entry.insert("time", Value::Float(time));
-            by_class.insert(key, Value::Array(entry));
+        let mut nested = PhpArray::new();
+        for (class, call) in array_of(calls.get_str("nested")).iter() {
+            let call = array_of(Some(call));
+            let mut entry = PhpArray::new();
+            for key in ["time", "calls"] {
+                entry.insert(key, call.get_str(key).cloned().unwrap_or(Value::Null));
+            }
+            let location = method_location(&string_of(Some(&class.to_value())));
+            nested.insert(class.clone(), Value::Array(union(entry, &location)));
         }
-        data.insert(list, Value::Array(by_class));
+        data.insert(list, Value::Array(nested));
     }
 }
 
@@ -542,46 +562,36 @@ impl TraceCollector for SerializerDataCollector {
     }
 
     fn collect_normalization(&self, trace_id: &str, normalizer: &str, time: f64, name: &str) {
-        self.state().push(
-            trace_id,
-            "normalization",
-            call_entry("normalizer", normalizer, "normalize", time, name),
+        let _ = name;
+        self.state().collect_nested_call(
+            (trace_id, "normalization"),
+            normalizer,
+            "normalize",
+            time,
         );
     }
 
     fn collect_denormalization(&self, trace_id: &str, normalizer: &str, time: f64, name: &str) {
-        self.state().push(
-            trace_id,
-            "normalization",
-            call_entry("normalizer", normalizer, "denormalize", time, name),
+        let _ = name;
+        self.state().collect_nested_call(
+            (trace_id, "normalization"),
+            normalizer,
+            "denormalize",
+            time,
         );
     }
 
     fn collect_encoding(&self, trace_id: &str, encoder: &str, time: f64, name: &str) {
-        self.state().push(
-            trace_id,
-            "encoding",
-            call_entry("encoder", encoder, "encode", time, name),
-        );
+        let _ = name;
+        self.state()
+            .collect_nested_call((trace_id, "encoding"), encoder, "encode", time);
     }
 
     fn collect_decoding(&self, trace_id: &str, encoder: &str, time: f64, name: &str) {
-        self.state().push(
-            trace_id,
-            "encoding",
-            call_entry("encoder", encoder, "decode", time, name),
-        );
+        let _ = name;
+        self.state()
+            .collect_nested_call((trace_id, "encoding"), encoder, "decode", time);
     }
-}
-
-/// `compact('normalizer'|'encoder', 'method', 'time', 'name')`.
-fn call_entry(class_key: &str, class: &str, method: &str, time: f64, name: &str) -> PhpArray {
-    let mut entry = PhpArray::new();
-    entry.insert(class_key, Value::from(class));
-    entry.insert("method", Value::from(method));
-    entry.insert("time", Value::Float(time));
-    entry.insert("name", Value::from(name));
-    entry
 }
 
 impl DataCollectorInterface for SerializerDataCollector {
@@ -672,14 +682,8 @@ impl SerializerDataCollector {
                 collected.get_str("name").cloned().unwrap_or(Value::Null),
             );
 
-            State::calls(
-                &mut data,
-                &collected,
-                "normalization",
-                "normalizer",
-                "normalizer",
-            );
-            State::calls(&mut data, &collected, "encoding", "encoder", "encoder");
+            State::calls(&mut data, &collected, "normalization", "normalizer");
+            State::calls(&mut data, &collected, "encoding", "encoder");
 
             let method = string_of(collected.get_str("method"));
             let mut list = array_of(result.get_str(&method));

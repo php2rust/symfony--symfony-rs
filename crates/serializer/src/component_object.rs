@@ -66,12 +66,24 @@ impl PhpObject for ComponentObject {
         PhpArray::new()
     }
 
+    /// `Serializer::shutdown()`, `AbstractObjectNormalizer::reset()`, and
     /// `setSerializer()`, `setNormalizer()` and `setDenormalizer()` of the
     /// aware interfaces the component implements (the method calls a
     /// container adds); the argument is held weakly, as the serializer
     /// gives itself to its components.
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let c = &self.component;
+        match name.to_ascii_lowercase().as_str() {
+            "shutdown" => {
+                c.as_shutdown()?.shutdown();
+                return Some(Ok(Value::Null));
+            }
+            "reset" => {
+                c.as_resettable()?.reset();
+                return Some(Ok(Value::Null));
+            }
+            _ => {}
+        }
         let (interface, set): (&str, Box<dyn Fn(Link)>) = match name.to_ascii_lowercase().as_str() {
             "setserializer" => {
                 let aware = c.as_serializer_aware()?;

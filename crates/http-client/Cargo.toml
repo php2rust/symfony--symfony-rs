@@ -51,7 +51,7 @@ idna = "1.1.0"
 # (compatibility-tools' module `http_stream`; PLAN.md stack row "Wire and
 # TLS for HttpClient").
 php2rs-compatibility-tools = { workspace = true, features = ["http-stream"] }
-# strtotime() of HarFileResponseFactory.
+# HarFile's startedDateTime, in UTC.
 php-date = { workspace = true }
 php-pcre = { workspace = true }
 php-value = { workspace = true }
@@ -70,6 +70,8 @@ flate2 = "1.1.11"
 symfony-cache-contracts = { path = "../cache-contracts" }
 # CachingHttpClient's deprecation of a null $maxTtl.
 symfony-deprecation-contracts = { workspace = true }
+# HarFile's startedDateTime.
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 symfony-http-client-contracts = { path = "../http-client-contracts" }
 # IpUtils for NoPrivateNetworkHttpClient, as upstream requires symfony/http-foundation.
 symfony-http-foundation = { path = "../http-foundation" }
@@ -78,6 +80,8 @@ symfony-mime = { path = "../mime" }
 symfony-rate-limiter = { path = "../rate-limiter" }
 # TraceableHttpClient's stopwatch events.
 symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
+# HarFile's names of its temporary files (xxh128).
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
@@ -94,7 +98,7 @@ symfony-http-client = { path = ".", features = ["dependency-injection", "data-co
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-http-kernel = { path = "../http-kernel" }
 rstest = "0.26.1"
-# The TLS servers of the tests (test_redirect_server, tls_trust_test) and
+# The TLS servers of the tests (test_socket_server, tls_trust_test) and
 # the certificates of tls_trust_test.
 rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
