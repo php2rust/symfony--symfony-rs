@@ -7,7 +7,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::reflection::engine;
 use php_value::{Object, PhpArray, PhpString, Thrown, Value};
-use symfony_expression_language::{CacheItemPool, ExpressionLanguage, ParsedExpression};
+use symfony_expression_language::{
+    CacheItemPool, ExpressionLanguage, ParsedExpression, application_constants,
+};
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraint_violation::ConstraintViolation;
 use symfony_validator::constraints::Common;
@@ -373,16 +375,21 @@ fn testIsValidExpressionInvalid() -> Result<(), Error> {
     Ok(())
 }
 
-const COMPILE_IS_VALID: [(&str, &[&str], &str); 2] = [
+const COMPILE_IS_VALID: [(&str, &[&str], &str); 3] = [
     (
         "is_valid(\"foo\", constraints)",
         &["constraints"],
-        "0 === $context->getValidator()->inContext($context)->validate(\"foo\", $constraints)->getViolations()->count()",
+        "(0 === $context->getValidator()->inContext($context)->validate(\"foo\", $constraints)->getViolations()->count())",
     ),
     (
         "is_valid(this.data, constraints, groups)",
         &["this", "constraints", "groups"],
-        "0 === $context->getValidator()->inContext($context)->validate($this->data, $constraints, $groups)->getViolations()->count()",
+        "(0 === $context->getValidator()->inContext($context)->validate($this->data, $constraints, $groups)->getViolations()->count())",
+    ),
+    (
+        "not is_valid(this.data)",
+        &["this"],
+        "(!(0 === $context->getValidator()->inContext($context)->validate($this->data)->getViolations()->count()))",
     ),
 ];
 
@@ -397,5 +404,18 @@ fn testCompileIsValid() -> Result<(), Error> {
             .map_err(|error| Error::php(Thrown::new("Error", error.message().clone(), 0)))?;
         assert_eq!(result.as_bytes(), expected.as_bytes());
     }
+    Ok(())
+}
+
+/// `PHP_INT_SIZE` is a constant that the program declares.
+#[test]
+fn testConstantFunction() -> Result<(), Error> {
+    application_constants::define(|constants| constants.define("PHP_INT_SIZE", Value::Int(8)));
+    let mut test = test_case();
+    test.validate(
+        &Value::Null,
+        &expression("constant(\"PHP_INT_SIZE\") > 0", None)?,
+    )?;
+    test.assert_no_violation();
     Ok(())
 }

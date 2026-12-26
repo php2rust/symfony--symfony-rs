@@ -26,6 +26,16 @@
               "$ref": "#/definitions/groupSequence"
             },
             {
+              "type": "object",
+              "description": "Validation group sequence with options",
+              "additionalProperties": false,
+              "required": ["groups"],
+              "properties": {
+                "groups": { "$ref": "#/definitions/groupSequence" },
+                "cascade_current_group": { "type": ["boolean", "null"] }
+              }
+            },
+            {
               "type": "boolean"
             },
             {

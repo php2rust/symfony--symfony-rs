@@ -18,6 +18,7 @@ use symfony_clock::SharedClock;
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{Format, format_type_of, format_value};
+use crate::constraints::bc_math_number::{is_bc_math_number, to_bc_math_number};
 use crate::constraints::range::{convert_date, foreign_date, is_date_time, unsupported};
 use crate::constraints::{Common, property_path_value};
 use crate::context::execution_context::ExecutionContext;
@@ -148,6 +149,13 @@ pub fn validate(
                 }
             }
         }
+    }
+
+    // The compared value is converted so that the comparison keeps its
+    // arbitrary precision, and so that the violation message renders it
+    // without quotes
+    if is_bc_math_number(value) {
+        compared_value = to_bc_math_number(compared_value);
     }
 
     if !compare_values(value, &compared_value)? {

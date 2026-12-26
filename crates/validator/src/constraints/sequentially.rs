@@ -12,9 +12,11 @@ use crate::ConstraintRef;
 use crate::constraint::{Constraint, ConstraintBase, Target, Targets, constraints_eq};
 use crate::constraint_validator::ConstraintValidatorInterface;
 use crate::constraints::composite::{self, Nested};
+use crate::constraints::valid::Valid;
 use crate::constraints::{ClassName, Common, expect_constraint};
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::{Class, Error};
+use crate::groups::{Group, Groups};
 use crate::validator::Constraints;
 
 /// `Sequentially`.
@@ -96,13 +98,19 @@ impl ConstraintValidatorInterface for SequentiallyValidator {
     ) -> Result<(), Error> {
         let constraint = expect_constraint::<Sequentially>(constraint)?;
 
+        let cascaded_groups = context.get_cascaded_groups().map(<[Group]>::to_vec);
         let validator = context.get_validator();
         let mut validator = validator.in_context(context);
 
         let original_count = validator.get_violations().count();
 
         for c in &constraint.constraints {
-            validator.validate(value, Some(Constraints::One(c.clone())), None)?;
+            let groups = if c.downcast_ref::<Valid>().is_some() {
+                cascaded_groups.clone().map(Groups::List)
+            } else {
+                None
+            };
+            validator.validate(value, Some(Constraints::One(c.clone())), groups)?;
             if original_count != validator.get_violations().count() {
                 break;
             }

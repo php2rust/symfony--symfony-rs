@@ -138,6 +138,7 @@ fn uploaded_file_denormalizer(_: &PhpArray) -> Result<Value> {
 /// `ProblemNormalizer` reads).
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_object_conversion(symfony_validator::http_kernel::throwable_object);
+    symfony_validator::http_kernel::register_errors();
     register_object_conversion(symfony_serializer::http_kernel::throwable_object);
     add(
         registry,

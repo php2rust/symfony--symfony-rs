@@ -97,3 +97,20 @@ fn testFormatValue() -> TestResult {
     }
     Ok(())
 }
+
+/// The default locale is the thread's: no test sees the change.
+#[test]
+fn testPrettyDateFollowsTheDefaultLocale() -> TestResult {
+    let date = Value::new_object(date("2020-03-15T10:30:00Z")?);
+    let default_locale = php_intl::Locale::get_default();
+
+    php_intl::Locale::set_default("fr");
+    let french = format_value(&date, Format::PRETTY_DATE);
+    php_intl::Locale::set_default("en");
+    let english = format_value(&date, Format::PRETTY_DATE);
+    php_intl::Locale::set_default(&default_locale);
+
+    assert!(french.starts_with(b"15 mars 2020"), "{french}");
+    assert!(english.starts_with(b"Mar 15, 2020"), "{english}");
+    Ok(())
+}

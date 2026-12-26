@@ -1195,3 +1195,24 @@ pub fn filename_charset() -> Result<(), Error> {
     }
     Ok(())
 }
+
+/// `testExtensionsAndMimeTypesAreCheckedIndependently`.
+pub fn extensions_and_mime_types_are_checked_independently() -> Result<(), Error> {
+    let setup = Setup::new();
+    let csv = setup.file_path().with_extension("csv");
+    if let Err(error) = std::fs::write(&csv, "plain text") {
+        panic!("{error}");
+    }
+
+    let mut test = test_case();
+    test.validate(
+        &file_object(&path::from_path(&csv)),
+        &file(FileOptions {
+            extensions: Some(strings(&["csv"])),
+            mime_types: Some(strings(&["text/csv", "text/plain"])),
+            ..FileOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}

@@ -36,6 +36,9 @@ pub struct GenericMetadata {
     pub(crate) cascading_strategy: CascadingStrategy,
     pub(crate) traversal_strategy: TraversalStrategy,
     pub(crate) auto_mapping_strategy: AutoMappingStrategy,
+    /// The groups that trigger the cascade, when it is not triggered
+    /// unconditionally.
+    pub(crate) cascade_groups: Option<Vec<String>>,
 }
 
 impl Default for GenericMetadata {
@@ -46,6 +49,7 @@ impl Default for GenericMetadata {
             cascading_strategy: CascadingStrategy::None,
             traversal_strategy: TraversalStrategy::NONE,
             auto_mapping_strategy: AutoMappingStrategy::None,
+            cascade_groups: None,
         }
     }
 }
@@ -69,7 +73,7 @@ impl GenericMetadata {
             ));
         }
         if let Some(valid) = constraint.downcast_ref::<Valid>()
-            && valid.groups().is_none()
+            && (valid.groups().is_none() || !valid.restrict_groups)
         {
             self.cascading_strategy = CascadingStrategy::Cascade;
             self.traversal_strategy = if valid.traverse {
@@ -77,6 +81,8 @@ impl GenericMetadata {
             } else {
                 TraversalStrategy::NONE
             };
+            self.cascade_groups = valid.groups();
+            // The constraint is not added
             return Ok(());
         }
         let enable = constraint.downcast_ref::<EnableAutoMapping>().is_some();
@@ -180,6 +186,10 @@ impl MetadataInterface for GenericMetadata {
         self.traversal_strategy
     }
 
+    fn get_cascade_groups(&self) -> Option<&[String]> {
+        self.cascade_groups.as_deref()
+    }
+
     fn get_constraints(&self) -> Vec<ConstraintRef> {
         self.constraints.clone()
     }
@@ -209,5 +219,6 @@ impl PartialEq for GenericMetadata {
             && self.cascading_strategy == other.cascading_strategy
             && self.traversal_strategy == other.traversal_strategy
             && self.auto_mapping_strategy == other.auto_mapping_strategy
+            && self.cascade_groups == other.cascade_groups
     }
 }

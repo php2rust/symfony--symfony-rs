@@ -10,7 +10,9 @@ use symfony_validator::mapping::MetadataInterface;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 use symfony_validator::mapping::loader::{LoaderInterface, XmlFileLoader};
 
-use super::file_loader_common::{entity, expected_entity, mapping_file};
+use super::file_loader_common::{
+    entity, expected_entity, load_group_sequence_cascading_the_current_group, mapping_file,
+};
 use crate::class_def::{declare_fixtures, fixture};
 use crate::common::{TestResult, shared};
 use crate::fixtures::{
@@ -159,4 +161,12 @@ fn testDoNotModifyStateIfExceptionIsThrown() {
             "{result:?}"
         );
     }
+}
+
+#[test]
+fn testLoadGroupSequenceCascadingTheCurrentGroup() -> TestResult {
+    load_group_sequence_cascading_the_current_group(
+        &loader("constraint-mapping.xml"),
+        &fixture("GroupSequenceCascadeEntity"),
+    )
 }

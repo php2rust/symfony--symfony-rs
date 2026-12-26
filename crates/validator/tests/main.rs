@@ -17,6 +17,7 @@ mod constraints;
 mod container_constraint_validator_factory_test;
 mod data_collector;
 mod dependency_injection;
+mod exception;
 mod fixtures;
 mod mapping;
 mod php;

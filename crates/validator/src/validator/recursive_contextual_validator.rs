@@ -43,7 +43,44 @@ use crate::validator::{Constraints, ContextualValidatorInterface, LazyProperty};
 pub trait GroupProviderLocator: Send + Sync {
     /// `$locator->get($provider)->getGroups($object)`: a list of groups or
     /// a `GroupSequence`.
-    fn get_groups(&self, provider: &str, object: &Object) -> Result<GroupSequence, Error>;
+    fn get_groups(&self, provider: &str, object: &Object) -> Result<ProvidedGroups, Error>;
+}
+
+/// What a group provider returns (`array|GroupSequence`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProvidedGroups {
+    /// An array: the class says if the current group is cascaded.
+    List(GroupSequence),
+    /// A `GroupSequence`, with its own flag.
+    Sequence(GroupSequence),
+}
+
+impl ProvidedGroups {
+    /// What a provider returned, `None` for a value that is neither an
+    /// array nor a `GroupSequence`.
+    pub fn from_value(groups: &Value) -> Option<Self> {
+        if let Value::Object(returned) = groups {
+            return returned
+                .downcast_ref::<GroupSequence>()
+                .cloned()
+                .map(Self::Sequence);
+        }
+        GroupSequence::from_value(groups).map(Self::List)
+    }
+
+    /// The sequence, with the class's flag for an array.
+    fn into_sequence(self, cascade_current_group: bool) -> GroupSequence {
+        match self {
+            Self::List(sequence) => sequence.with_cascade_current_group(cascade_current_group),
+            Self::Sequence(sequence) => sequence,
+        }
+    }
+}
+
+impl From<GroupSequence> for ProvidedGroups {
+    fn from(sequence: GroupSequence) -> Self {
+        Self::Sequence(sequence)
+    }
 }
 
 /// The context of a contextual validator: its own (`startContext()`) or
@@ -386,7 +423,7 @@ impl<'a> RecursiveContextualValidator<'a> {
             // for the class, if applicable.
             let mut group = group;
             if matches!(&group, Group::Name(name) if name == DEFAULT_GROUP) {
-                let (sequence, provider, is_provider) = {
+                let (sequence, service, is_provider, cascade_current_group) = {
                     let class_metadata = metadata.read();
                     (
                         class_metadata
@@ -395,6 +432,7 @@ impl<'a> RecursiveContextualValidator<'a> {
                             .flatten(),
                         class_metadata.get_group_provider().map(str::to_owned),
                         class_metadata.is_group_sequence_provider(),
+                        class_metadata.get_cascade_current_group(),
                     )
                 };
                 if let Some(sequence) = sequence {
@@ -402,7 +440,7 @@ impl<'a> RecursiveContextualValidator<'a> {
                     group = Group::Sequence(sequence);
                     default_overridden = true;
                 } else if is_provider {
-                    let sequence = if let Some(provider) = provider {
+                    let provided = if let Some(service) = service {
                         let Some(locator) = &self.group_provider_locator else {
                             return Err(Error::php(php_value::Thrown::new(
                                 "LogicException",
@@ -410,13 +448,15 @@ impl<'a> RecursiveContextualValidator<'a> {
                                 0,
                             )));
                         };
-                        locator.get_groups(&provider, object)?
+                        locator.get_groups(&service, object)?
                     } else {
                         // The group sequence is dynamically obtained from the
                         // validated object
-                        provided_sequence(object)?
+                        provided_groups(object)?
                     };
-                    group = Group::Sequence(sequence);
+                    // a provider that returns an array has no flag of its
+                    // own, so the one declared on the class applies
+                    group = Group::Sequence(provided.into_sequence(cascade_current_group));
                     default_overridden = true;
                 }
             }
@@ -446,6 +486,7 @@ impl<'a> RecursiveContextualValidator<'a> {
                         cache_key,
                         &metadata_ref,
                         &name,
+                        cascaded_groups,
                     )?;
                     remaining.push(Group::Name(name));
                 }
@@ -494,7 +535,8 @@ impl<'a> RecursiveContextualValidator<'a> {
                     &member,
                     &property_path::append(property_path, &property_name),
                     remaining.clone(),
-                    cascaded_groups.map(<[Group]>::to_vec),
+                    cascaded_groups,
+                    cascaded_groups,
                     TraversalStrategy::IMPLICIT,
                 )?;
             }
@@ -547,7 +589,8 @@ impl<'a> RecursiveContextualValidator<'a> {
         metadata: &MetadataRef,
         property_path: &str,
         groups: Vec<Group>,
-        cascaded_groups: Option<Vec<Group>>,
+        cascaded_groups: Option<&[Group]>,
+        nested_cascaded_groups: Option<&[Group]>,
         traversal_strategy: TraversalStrategy,
     ) -> Result<(), Error> {
         self.context.set_node(
@@ -579,7 +622,13 @@ impl<'a> RecursiveContextualValidator<'a> {
                     // logic is already done in stepThroughGroupSequence()
                 }
                 Group::Name(name) => {
-                    self.validate_in_group(value.clone(), cache_key, metadata, &name)?;
+                    self.validate_in_group(
+                        value.clone(),
+                        cache_key,
+                        metadata,
+                        &name,
+                        nested_cascaded_groups,
+                    )?;
                     remaining.push(Group::Name(name));
                 }
             }
@@ -600,6 +649,16 @@ impl<'a> RecursiveContextualValidator<'a> {
             return Ok(());
         }
 
+        // A Valid constraint carrying groups only cascades when one of them
+        // is being validated
+        if let Some(cascade_groups) = metadata.get_cascade_groups()
+            && !remaining
+                .iter()
+                .any(|group| matches!(group, Group::Name(name) if cascade_groups.contains(name)))
+        {
+            return Ok(());
+        }
+
         // If no specific traversal strategy was requested when this method
         // was called, use the traversal strategy of the node's metadata
         let traversal_strategy = if traversal_strategy.has(TraversalStrategy::IMPLICIT) {
@@ -612,7 +671,7 @@ impl<'a> RecursiveContextualValidator<'a> {
         // overridden by a group sequence
         // See validateClassNode()
         let cascaded_groups = match cascaded_groups {
-            Some(groups) if !groups.is_empty() => groups,
+            Some(groups) if !groups.is_empty() => groups.to_vec(),
             _ => remaining,
         };
 
@@ -678,6 +737,19 @@ impl<'a> RecursiveContextualValidator<'a> {
                 .map(Group::Name)
                 .collect();
 
+            // The cascaded group is set only when the sequence replaced the
+            // class's "Default" group
+            let step_cascaded_groups = cascaded_groups.clone().map(|mut cascaded| {
+                if group_sequence.cascade_current_group {
+                    for group in &groups {
+                        if !cascaded.contains(group) {
+                            cascaded.push(group.clone());
+                        }
+                    }
+                }
+                cascaded
+            });
+
             match (as_class_metadata(metadata), value) {
                 (Some(class_metadata), Value::Object(class_object)) => {
                     self.validate_class_node(
@@ -686,7 +758,7 @@ impl<'a> RecursiveContextualValidator<'a> {
                         &class_metadata,
                         property_path,
                         groups,
-                        cascaded_groups.as_deref(),
+                        step_cascaded_groups.as_deref(),
                         traversal_strategy,
                     )?;
                 }
@@ -698,7 +770,8 @@ impl<'a> RecursiveContextualValidator<'a> {
                         metadata,
                         property_path,
                         groups,
-                        cascaded_groups.clone(),
+                        step_cascaded_groups.as_deref(),
+                        step_cascaded_groups.as_deref(),
                         traversal_strategy,
                     )?;
                 }
@@ -727,6 +800,7 @@ impl<'a> RecursiveContextualValidator<'a> {
         cache_key: Option<&str>,
         metadata: &MetadataRef,
         group: &str,
+        cascaded_groups: Option<&[Group]>,
     ) -> Result<(), Error> {
         self.context.set_group(Some(group));
 
@@ -770,7 +844,18 @@ impl<'a> RecursiveContextualValidator<'a> {
                 continue;
             };
 
-            match validator.validate(current, &*constraint, &mut self.context) {
+            let previous_cascaded_groups =
+                self.context.get_cascaded_groups().map(<[Group]>::to_vec);
+            self.context
+                .set_cascaded_groups(cascaded_groups.map(<[Group]>::to_vec));
+
+            let result = validator.validate(current, &*constraint, &mut self.context);
+
+            // PHP does this in a `finally` block, after the violation for an
+            // unexpected value, which does not read the cascaded groups
+            self.context.set_cascaded_groups(previous_cascaded_groups);
+
+            match result {
                 Err(Error {
                     class: Class::UnexpectedValue(expected_type),
                     ..
@@ -825,16 +910,11 @@ fn traverse(object: &Object) -> Result<Vec<(Value, Value)>, Error> {
     }
 }
 
-/// `$object->getGroupSequence()`, as a `GroupSequence`.
-fn provided_sequence(object: &Object) -> Result<GroupSequence, Error> {
+/// `$object->getGroupSequence()`.
+fn provided_groups(object: &Object) -> Result<ProvidedGroups, Error> {
     let result =
         php_value::reflection::engine::call(object, "getGroupSequence", &[]).map_err(Error::php)?;
-    if let Value::Object(returned) = &result
-        && let Some(sequence) = returned.downcast_ref::<GroupSequence>()
-    {
-        return Ok(sequence.clone());
-    }
-    GroupSequence::from_value(&result).ok_or_else(|| {
+    ProvidedGroups::from_value(&result).ok_or_else(|| {
         Error::php(php_value::Thrown::new(
             "TypeError",
             format!(
@@ -874,6 +954,7 @@ impl ContextualValidatorInterface for RecursiveContextualValidator<'_> {
                 _ => None,
             };
             let path = self.default_property_path.clone();
+            let cascaded_groups = self.context.get_cascaded_groups().map(<[Group]>::to_vec);
             let result = self.validate_generic_node(
                 NodeValue::Value(value.clone()),
                 previous_object.as_ref(),
@@ -882,6 +963,7 @@ impl ContextualValidatorInterface for RecursiveContextualValidator<'_> {
                 &path,
                 groups,
                 None,
+                cascaded_groups.as_deref(),
                 TraversalStrategy::IMPLICIT,
             );
             self.restore_node(saved, true);
@@ -968,6 +1050,7 @@ impl ContextualValidatorInterface for RecursiveContextualValidator<'_> {
                 &property_path,
                 groups.clone(),
                 None,
+                None,
                 TraversalStrategy::IMPLICIT,
             );
             if result.is_err() {
@@ -1046,6 +1129,7 @@ impl ContextualValidatorInterface for RecursiveContextualValidator<'_> {
                 &member,
                 &property_path,
                 groups.clone(),
+                None,
                 None,
                 TraversalStrategy::IMPLICIT,
             );

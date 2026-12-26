@@ -1,24 +1,28 @@
 //! The constants that the condition of a route can read.
 //!
 //! In PHP, `constant()` and `enum()` in a condition find every constant of
-//! the application: the matcher gives them the pattern `*` and `*::*`. Rust
-//! has no table of the constants of a program, so this module keeps one: it
-//! starts with the constants of PHP's core and of `HttpFoundation`'s
-//! `Request`, and an application adds its own with [`define`].
+//! the application: the matcher gives them the pattern `*` and `*::*`. The
+//! table is that of
+//! [`symfony_expression_language::application_constants`], to which this
+//! module adds the constants of `HttpFoundation`'s `Request`. An
+//! application adds its own with [`define`].
 //!
 //! Upstream: none
 
-use std::sync::{LazyLock, PoisonError, RwLock};
+use std::sync::Once;
 
 use php_value::Value;
 use php_value::constants::Registry;
+use symfony_expression_language::application_constants;
 use symfony_http_foundation::request::{CLASS as REQUEST, Request};
 
-static CONSTANTS: LazyLock<RwLock<Registry>> = LazyLock::new(|| RwLock::new(initial()));
+/// Adds the constants of `Request`, once.
+fn add_request_constants() {
+    static ADDED: Once = Once::new();
+    ADDED.call_once(|| application_constants::define(request_constants));
+}
 
-/// PHP's core constants and those of `Request`.
-fn initial() -> Registry {
-    let mut constants = Registry::with_core();
+fn request_constants(constants: &mut Registry) {
     for (name, value) in Request::INT_CONSTANTS {
         constants.define(format!("{REQUEST}::{name}"), Value::Int(value));
     }
@@ -37,19 +41,17 @@ fn initial() -> Registry {
     ] {
         constants.define(format!("{REQUEST}::METHOD_{method}"), Value::from(method));
     }
-    constants
 }
 
 /// Changes the constants that the conditions of the matchers made later can
 /// read: `define(|constants| constants.define("App\\Foo::BAR", value))`.
 pub fn define(change: impl FnOnce(&mut Registry)) {
-    change(&mut CONSTANTS.write().unwrap_or_else(PoisonError::into_inner));
+    add_request_constants();
+    application_constants::define(change);
 }
 
 /// The constants now.
 pub fn current() -> Registry {
-    CONSTANTS
-        .read()
-        .unwrap_or_else(PoisonError::into_inner)
-        .clone()
+    add_request_constants();
+    application_constants::current()
 }

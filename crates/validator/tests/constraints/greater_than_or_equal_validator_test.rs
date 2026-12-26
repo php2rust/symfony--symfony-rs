@@ -3,6 +3,8 @@
 //! Upstream: symfony/validator Tests/Constraints/GreaterThanOrEqualValidatorTest.php
 use std::sync::Arc;
 
+use php_value::Value;
+use php_value::bcmath::BcNumber;
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraints::comparisons::{
     GreaterThanOrEqual, GreaterThanOrEqualValidator,
@@ -169,4 +171,68 @@ fn testCompareWithUninitializedPropertyAtPropertyPath() -> Result<(), Error> {
 #[test]
 fn testInvalidStringDateAtPropertyPath() -> Result<(), Error> {
     case::invalid_string_date_at_property_path(&spec())
+}
+
+/// `new \BcMath\Number($text)`.
+fn number(text: &str) -> Value {
+    BcNumber::parse(text.as_bytes()).map_or(Value::Null, Value::new_object)
+}
+
+fn assert_valid_number(value: &str, limit: Value) -> Result<(), Error> {
+    let mut test = spec().test_case();
+    let constraint = spec().constraint(case::value(limit));
+    test.validate(&number(value), &*constraint)?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+/// The violation shows the limit as `compared`, not as a quoted string.
+fn assert_number_too_low(value: &str, limit: Value, compared: &str) -> Result<(), Error> {
+    let mut test = spec().test_case();
+    let constraint = spec().constraint(case::with_message(case::value(limit)));
+    test.validate(&number(value), &*constraint)?;
+    test.build_violation("Constraint Message")
+        .set_parameter("{{ value }}", value)
+        .set_parameter("{{ compared_value }}", compared)
+        .set_parameter("{{ compared_value_type }}", "BcMath\\Number")
+        .set_code(GreaterThanOrEqual::TOO_LOW_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testValidBcMathNumberWithStringValue() -> Result<(), Error> {
+    assert_valid_number("10.5", Value::from("10"))
+}
+
+#[test]
+fn testValidBcMathNumberWithIntValue() -> Result<(), Error> {
+    assert_valid_number("10.5", Value::Int(10))
+}
+
+#[test]
+fn testInvalidBcMathNumberFormatsLimitWithoutQuotes() -> Result<(), Error> {
+    assert_number_too_low("9.5", Value::from("10"), "10")
+}
+
+#[test]
+fn testBcMathNumberComparesWithFullPrecision() -> Result<(), Error> {
+    assert_number_too_low("9.9999999999", Value::Int(10), "10")
+}
+
+/// PHP truncates the float to an integer when comparing it with a
+/// `BcMath\Number`, which would make 10.2 greater than 10.5.
+#[test]
+fn testBcMathNumberWithFloatValue() -> Result<(), Error> {
+    assert_number_too_low("10.2", Value::Float(10.5), "10.5")
+}
+
+#[test]
+fn testBcMathNumberWithSmallFloatValue() -> Result<(), Error> {
+    assert_number_too_low("0.00000005", Value::Float(0.000_000_1), "0.0000001")
+}
+
+#[test]
+fn testBcMathNumberWithExponentNotationStringValue() -> Result<(), Error> {
+    assert_number_too_low("0.00000005", Value::from("1.0E-7"), "0.0000001")
 }

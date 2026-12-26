@@ -24,9 +24,13 @@ use crate::validator::Constraints;
 
 /// `Valid`.
 #[derive(Debug, Clone, PartialEq)]
+#[expect(clippy::struct_excessive_bools, reason = "upstream's two options")]
 pub struct Valid {
     pub base: ConstraintBase,
     pub traverse: bool,
+    /// Whether the groups also restrict the groups the nested object is
+    /// validated against. When `false` they only decide when to cascade.
+    pub restrict_groups: bool,
 }
 
 impl Valid {
@@ -37,7 +41,15 @@ impl Valid {
         Self {
             base: ConstraintBase::new(common.groups, common.payload),
             traverse: traverse.unwrap_or(true),
+            restrict_groups: true,
         }
+    }
+
+    /// The `restrictGroups:` argument of the constructor.
+    #[must_use]
+    pub const fn with_restrict_groups(mut self, restrict_groups: bool) -> Self {
+        self.restrict_groups = restrict_groups;
+        self
     }
 
     /// `$valid->groups`: `null` when never set.
@@ -50,6 +62,7 @@ impl Valid {
         let mut properties = PhpArray::new();
         self.base.properties(&mut properties);
         properties.insert("traverse", Value::Bool(self.traverse));
+        properties.insert("restrictGroups", Value::Bool(self.restrict_groups));
         properties
     }
 }

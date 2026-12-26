@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Validator\Constraints\Unique.php and
 //! UniqueValidator.php: the elements of a collection (or the chosen fields
-//! of its array elements) are unique, compared with `===`.
+//! of its elements) are unique, compared with `===`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -10,11 +10,17 @@ use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::sync::Arc;
 
+use php_date::object::date_of;
 use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, Value};
+use php_value::reflection::engine;
+use php_value::{Key, PhpArray, Thrown, Value};
+use symfony_property_access::PropertyAccess;
+use symfony_property_access::exception::Class as AccessClass;
+use symfony_property_access::property_accessor::{PropertyAccessor, PropertyAccessorInterface};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};
+use crate::constraints::range::is_date_time;
 use crate::constraints::{ClassName, Common, expect_constraint, iterate};
 use crate::context::execution_context::{ExecutionContext, object_id};
 use crate::exception::Error;
@@ -202,24 +208,88 @@ fn write_identity_key(value: &Value, key: &mut Vec<u8>) -> bool {
     true
 }
 
-/// `UniqueValidator`.
+const ACCESS_EXCEPTION: &str = "Symfony\\Component\\PropertyAccess\\Exception\\AccessException";
+
+/// `UniqueValidator`. The property accessor is always
+/// `PropertyAccess::createPropertyAccessor()`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct UniqueValidator;
 
 impl UniqueValidator {
-    /// `reduceElementKeys()`: the fields of `element` that it has.
-    fn reduce_element_keys(fields: &[Value], element: &PhpArray) -> Result<PhpArray, Error> {
+    /// `reduceElementKeys()`: the fields of `element` that it has: its keys
+    /// or public properties, else what the property accessor reads.
+    fn reduce_element_keys(
+        accessor: &PropertyAccessor,
+        fields: &[Value],
+        element: &Value,
+    ) -> Result<PhpArray, Error> {
         let mut output = PhpArray::new();
         for field in fields {
             let Value::String(field) = field else {
                 return Err(Error::unexpected_type(field, "string"));
             };
             let key = Key::from_bytes(field.as_bytes());
-            if let Some(value) = element.get(&key) {
-                output.insert(key, value.clone());
+            let name = field.to_string_lossy();
+            let own = match element {
+                Value::Array(array) => array.get(&key).cloned(),
+                Value::Object(object) if engine::in_array_cast(object, &name) => {
+                    Some(engine::read_property(object, &name).map_err(Error::php)?)
+                }
+                _ => None,
+            };
+            if let Some(value) = own {
+                output.insert(key, value);
+                continue;
+            }
+
+            match accessor.get_value(element, (&*name).into()) {
+                Ok(value) => {
+                    output.insert(key, value);
+                }
+                // fields are optional
+                Err(error) if error.is_a(ACCESS_EXCEPTION) => {}
+                Err(error) => {
+                    return Err(match error.class {
+                        AccessClass::Php(thrown) => Error::php(thrown),
+                        class => Error::php(Thrown::new(class.name(), error.message, 0)),
+                    });
+                }
             }
         }
         Ok(output)
+    }
+
+    /// `canonicalizeDateTimes($value, $instants)`: replaces date-time
+    /// objects by the first one seen for the same instant, so that `===`
+    /// finds them identical.
+    fn canonicalize_date_times(
+        value: Value,
+        instants: &mut HashMap<String, Value>,
+    ) -> Result<Value, Error> {
+        if is_date_time(&value) {
+            let instant = match (&value, date_of(&value)) {
+                (_, Some(date)) => date.format("U.u"),
+                (Value::Object(object), None) => object
+                    .call_method("format", &[Value::from("U.u")])
+                    .transpose()
+                    .map_err(Error::php)?
+                    .and_then(|text| text.to_php_string())
+                    .map_or_default(|text| text.to_string_lossy().into_owned()),
+                _ => String::new(),
+            };
+            return Ok(instants.entry(instant).or_insert(value).clone());
+        }
+        let Value::Array(array) = &value else {
+            return Ok(value);
+        };
+        let mut canonical = PhpArray::new();
+        for (key, item) in array {
+            canonical.insert(
+                key.clone(),
+                Self::canonicalize_date_times(item.clone(), instants)?,
+            );
+        }
+        Ok(Value::Array(canonical))
     }
 }
 
@@ -250,6 +320,8 @@ impl ConstraintValidatorInterface for UniqueValidator {
             _ => return Err(Error::unexpected_value(value, "array|IteratorAggregate")),
         };
 
+        let accessor = PropertyAccess::create_property_accessor();
+        let mut instants = HashMap::new();
         let mut collection_elements: HashMap<Vec<u8>, Value> = HashMap::new();
         for (index, element) in elements {
             let mut element = match &constraint.normalizer {
@@ -259,7 +331,9 @@ impl ConstraintValidatorInterface for UniqueValidator {
 
             if !fields.is_empty() {
                 let reduced = match &element {
-                    Value::Array(array) => Self::reduce_element_keys(&fields, array)?,
+                    Value::Array(_) | Value::Object(_) => {
+                        Self::reduce_element_keys(&accessor, &fields, &element)?
+                    }
                     _ => continue,
                 };
                 if reduced.is_empty() {
@@ -267,6 +341,8 @@ impl ConstraintValidatorInterface for UniqueValidator {
                 }
                 element = Value::Array(reduced);
             }
+
+            let element = Self::canonicalize_date_times(element, &mut instants)?;
 
             let mut key = Vec::new();
             if !write_identity_key(&element, &mut key) {

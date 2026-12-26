@@ -344,9 +344,9 @@ impl CommandHandler for DebugCommand {
                 SuggestedValues::None,
             )?
             .set_help(concat!(
-                "The <info>%command.name% 'App\\Entity\\Dummy'</info> command dumps the validators for the dummy class.\n",
+                "The <info>%command.invocation% 'App\\Entity\\Dummy'</info> command dumps the validators for the dummy class.\n",
                 "\n",
-                "The <info>%command.name% src/</info> command dumps the validators for the `src` directory.",
+                "The <info>%command.invocation% src/</info> command dumps the validators for the `src` directory.",
             ));
         Ok(())
     }

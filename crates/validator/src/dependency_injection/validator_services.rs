@@ -23,7 +23,6 @@ use symfony_translation_contracts::translator_object::TranslatorObject;
 use super::services::ConstraintValidatorObject;
 use crate::constraint_validator_factory::ConstraintValidatorFactoryInterface;
 use crate::constraints::email::EmailValidator;
-use crate::constraints::group_sequence::GroupSequence;
 use crate::container_constraint_validator_factory::ContainerConstraintValidatorFactory;
 use crate::exception::Error;
 use crate::mapping::factory::MetadataFactoryInterface;
@@ -31,7 +30,7 @@ use crate::mapping::factory::metadata_cache::MetadataCache;
 use crate::mapping::loader::LoaderInterface;
 use crate::object_initializer_interface::ObjectInitializerInterface;
 use crate::validator::ValidatorInterface;
-use crate::validator::recursive_contextual_validator::GroupProviderLocator;
+use crate::validator::recursive_contextual_validator::{GroupProviderLocator, ProvidedGroups};
 use crate::validator::recursive_validator::RecursiveValidator;
 use crate::validator::traceable_validator::{Disabled, TraceableValidator};
 use crate::validator_builder::ValidatorBuilder;
@@ -116,6 +115,30 @@ fn strings_of(value: Option<&Value>) -> Vec<String> {
     }
 }
 
+/// The classes of each mapping file (`array<string, array<class-string,
+/// mixed>>`), the classes given as keys.
+fn mapped_classes(value: Option<&Value>) -> Vec<(String, Vec<String>)> {
+    let name = |key: &Key| String::from_utf8_lossy(&key.bytes()).into_owned();
+    let Some(Value::Array(files)) = value else {
+        return Vec::new();
+    };
+    files
+        .iter()
+        .map(|(file, classes)| {
+            let classes = match classes {
+                Value::Array(classes) => classes
+                    .iter()
+                    // `isset($classes[$class])`
+                    .filter(|(_, value)| !value.is_null())
+                    .map(|(class, _)| name(class))
+                    .collect(),
+                _ => Vec::new(),
+            };
+            (name(file), classes)
+        })
+        .collect()
+}
+
 /// The container's service locator a value holds.
 fn locator(value: &Value) -> Option<&ServiceLocator> {
     value.as_object()?.downcast_ref::<ServiceLocator>()
@@ -146,7 +169,7 @@ impl psr_container::ContainerInterface for LocatorContainer {
 struct LocatorGroupProviders(Value);
 
 impl GroupProviderLocator for LocatorGroupProviders {
-    fn get_groups(&self, provider: &str, object: &Object) -> Result<GroupSequence, Error> {
+    fn get_groups(&self, provider: &str, object: &Object) -> Result<ProvidedGroups, Error> {
         let service = match locator(&self.0) {
             Some(locator) => locator
                 .get(provider)
@@ -160,13 +183,7 @@ impl GroupProviderLocator for LocatorGroupProviders {
             .call_method("getGroups", &[Value::Object(object.clone())])
             .unwrap_or_else(|| Err(not_ported("A group provider", &service)))
             .map_err(Error::php)?;
-        if let Some(sequence) = groups
-            .as_object()
-            .and_then(|o| o.downcast_ref::<GroupSequence>())
-        {
-            return Ok(sequence.clone());
-        }
-        GroupSequence::from_value(&groups).ok_or_else(|| {
+        ProvidedGroups::from_value(&groups).ok_or_else(|| {
             Error::php(Thrown::new(
                 "TypeError",
                 format!(
@@ -579,6 +596,14 @@ impl ValidatorBuilderObject {
                     .map(|_| ())
                     .map_err(to_thrown)
             }
+            "addmappedclasses" => builder
+                .add_mapped_classes(mapped_classes(first))
+                .map(|_| ())
+                .map_err(to_thrown),
+            "setsharedmetadatakey" => builder
+                .set_shared_metadata_key(first.and_then(string_of).as_deref())
+                .map(|_| ())
+                .map_err(to_thrown),
             "addloader" => match first.and_then(LoaderObject::of) {
                 Some(loader) => {
                     builder.add_loader(loader);
@@ -644,6 +669,8 @@ impl PhpObject for ValidatorBuilderObject {
             "addMethodMapping",
             "enableAttributeMapping",
             "addAttributeMappings",
+            "addMappedClasses",
+            "setSharedMetadataKey",
             "addLoader",
             "addObjectInitializers",
             "setMappingCache",

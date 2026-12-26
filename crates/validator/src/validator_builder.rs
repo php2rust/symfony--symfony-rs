@@ -22,6 +22,8 @@ use crate::exception::{Class, Error};
 use crate::mapping::factory::MetadataFactoryInterface;
 use crate::mapping::factory::lazy_loading_metadata_factory::LazyLoadingMetadataFactory;
 use crate::mapping::factory::metadata_cache::MetadataCache;
+use crate::mapping::factory::shared_metadata_factory::SharedMetadataFactory;
+use crate::mapping::loader::loader_chain::MappedClasses;
 use crate::mapping::loader::{AttributeLoader, LoaderChain, LoaderInterface, StaticMethodLoader};
 use crate::object_initializer_interface::ObjectInitializerInterface;
 use crate::validator::recursive_contextual_validator::GroupProviderLocator;
@@ -44,9 +46,12 @@ pub struct ValidatorBuilder {
     method_mappings: Vec<String>,
     /// Each class and the classes whose attributes it gets.
     attribute_mappings: Vec<(String, Vec<String>)>,
+    /// Each mapping file and the classes it maps.
+    mapped_classes: Vec<(String, Vec<String>)>,
     enable_attribute_mapping: bool,
     metadata_factory: Option<Arc<dyn MetadataFactoryInterface>>,
     mapping_cache: Option<Arc<dyn MetadataCache>>,
+    shared_metadata_key: Option<String>,
     validator_factory: Option<Arc<dyn ConstraintValidatorFactoryInterface>>,
     group_provider_locator: Option<Arc<dyn GroupProviderLocator>>,
     translator: Option<TranslatorRef>,
@@ -178,6 +183,27 @@ impl ValidatorBuilder {
         Ok(self)
     }
 
+    /// `addMappedClasses($classesByFile)`: declares which classes the
+    /// given mapping files map. A file that is not in the list is read for
+    /// every class.
+    ///
+    /// # Errors
+    ///
+    /// A `ValidatorException` once a metadata factory is set.
+    pub fn add_mapped_classes(
+        &mut self,
+        classes_by_file: impl IntoIterator<Item = (String, Vec<String>)>,
+    ) -> Result<&mut Self, Error> {
+        self.check_no_metadata_factory(MAPPINGS_AFTER_FACTORY)?;
+        for (file, classes) in classes_by_file {
+            match self.mapped_classes.iter_mut().find(|(f, _)| *f == file) {
+                Some((_, existing)) => *existing = classes,
+                None => self.mapped_classes.push((file, classes)),
+            }
+        }
+        Ok(self)
+    }
+
     /// `addMethodMapping($methodName)`.
     ///
     /// # Errors
@@ -259,6 +285,20 @@ impl ValidatorBuilder {
         Ok(self)
     }
 
+    /// `setSharedMetadataKey($key)`: the validators created with the same
+    /// key share the metadata they load. They must use the same mapping.
+    ///
+    /// # Errors
+    ///
+    /// A `ValidatorException` once a metadata factory is set.
+    pub fn set_shared_metadata_key(&mut self, key: Option<&str>) -> Result<&mut Self, Error> {
+        self.check_no_metadata_factory(
+            "You cannot set a shared metadata key after setting a custom metadata factory. Configure your metadata factory instead.",
+        )?;
+        self.shared_metadata_key = key.map(str::to_owned);
+        Ok(self)
+    }
+
     /// `setConstraintValidatorFactory($validatorFactory)`.
     pub fn set_constraint_validator_factory(
         &mut self,
@@ -312,7 +352,21 @@ impl ValidatorBuilder {
 
     /// `getLoaders()`.
     pub fn get_loaders(&self) -> Vec<Arc<dyn LoaderInterface>> {
+        self.create_loaders().0
+    }
+
+    /// `createLoaders()`: the loaders, and the classes that the loaders of
+    /// mapping files map.
+    fn create_loaders(&self) -> (Vec<Arc<dyn LoaderInterface>>, MappedClasses) {
         let mut loaders: Vec<Arc<dyn LoaderInterface>> = Vec::new();
+        let mut mapped_classes = MappedClasses::new();
+
+        let files = self.xml_mappings.iter().chain(&self.yaml_mappings);
+        for (position, file) in files.enumerate() {
+            if let Some((_, classes)) = self.mapped_classes.iter().find(|(f, _)| f == file) {
+                mapped_classes.push((position, classes.iter().cloned().collect()));
+            }
+        }
 
         #[cfg(feature = "xml")]
         for xml_mapping in &self.xml_mappings {
@@ -340,22 +394,27 @@ impl ValidatorBuilder {
         }
 
         loaders.extend(self.loaders.iter().cloned());
-        loaders
+        (loaders, mapped_classes)
     }
 
     /// `getValidator()`.
     pub fn get_validator(&self) -> Arc<RecursiveValidator> {
         let metadata_factory = self.metadata_factory.clone().unwrap_or_else(|| {
-            let mut loaders = self.get_loaders();
-            let loader: Option<Arc<dyn LoaderInterface>> = match loaders.len() {
-                0 => None,
-                1 => loaders.pop(),
-                _ => Some(Arc::new(LoaderChain::new(loaders))),
-            };
-            Arc::new(LazyLoadingMetadataFactory::with_cache(
+            let (mut loaders, mapped_classes) = self.create_loaders();
+            let loader: Option<Arc<dyn LoaderInterface>> =
+                if loaders.len() > 1 || !mapped_classes.is_empty() {
+                    Some(Arc::new(LoaderChain::from_parts(loaders, mapped_classes)))
+                } else {
+                    loaders.pop()
+                };
+            let metadata_factory = Arc::new(LazyLoadingMetadataFactory::with_cache(
                 loader,
                 self.mapping_cache.clone(),
-            ))
+            ));
+            match &self.shared_metadata_key {
+                Some(key) => Arc::new(SharedMetadataFactory::new(metadata_factory, key.as_str())),
+                None => metadata_factory,
+            }
         });
 
         let validator_factory = self

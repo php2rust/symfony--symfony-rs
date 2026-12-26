@@ -1,13 +1,10 @@
 //! Port of ValidatorBuilderTest.php: each setter returns the builder.
 //!
-//! `testSetMappingCache` is pending: the metadata factory has no PSR-6
-//! cache yet, so the builder has no `setMappingCache()`.
-//!
 //! Upstream: symfony/validator Tests/ValidatorBuilderTest.php
 
 use std::sync::Arc;
 
-use php_value::Object;
+use php_value::{Object, Value};
 use symfony_cache::ArrayAdapter;
 use symfony_translation_contracts::TranslatorTrait;
 use symfony_validator::ValidatorBuilder;
@@ -16,6 +13,8 @@ use symfony_validator::constraint_validator_factory::{
     ConstraintValidatorFactoryInterface, ConstraintValidatorRef,
 };
 use symfony_validator::exception::{Class, Error};
+use symfony_validator::mapping::MetadataRef;
+use symfony_validator::mapping::factory::{BlackHoleMetadataFactory, MetadataFactoryInterface};
 use symfony_validator::object_initializer_interface::ObjectInitializerInterface;
 use symfony_validator::validator::ValidatorInterface;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
@@ -178,5 +177,55 @@ fn testSetMappingCache() -> TestResult {
         this,
         builder.set_mapping_cache(Arc::new(ArrayAdapter::new()))?,
     );
+    Ok(())
+}
+
+#[test]
+fn testSetSharedMetadataKey() -> TestResult {
+    let mut builder = builder();
+    let this = &raw const builder;
+    assert_same(this, builder.set_shared_metadata_key(Some("key"))?);
+    Ok(())
+}
+
+/// `$builder->getValidator()->getMetadataFor(\stdClass::class)`.
+fn std_class_metadata(builder: &mut ValidatorBuilder) -> Result<MetadataRef, Error> {
+    builder
+        .get_validator()
+        .get_metadata_for(&Value::from("stdClass"))
+}
+
+#[test]
+fn testValidatorsCreatedWithTheSameSharedMetadataKeyShareTheMetadataTheyLoad() -> TestResult {
+    let key = "testValidatorsCreatedWithTheSameSharedMetadataKeyShareTheMetadataTheyLoad";
+    let same = |a: &MetadataRef, b: &MetadataRef| std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b));
+
+    let metadata = std_class_metadata(
+        builder()
+            .set_mapping_cache(Arc::new(ArrayAdapter::new()))?
+            .set_shared_metadata_key(Some(key))?,
+    )?;
+
+    let other = std_class_metadata(builder().set_shared_metadata_key(Some(key))?)?;
+    assert!(same(&metadata, &other));
+
+    let other_key = format!("{key}2");
+    let other = std_class_metadata(builder().set_shared_metadata_key(Some(&other_key))?)?;
+    assert!(!same(&metadata, &other));
+
+    let other = std_class_metadata(builder().set_mapping_cache(Arc::new(ArrayAdapter::new()))?)?;
+    assert!(!same(&metadata, &other));
+    Ok(())
+}
+
+#[test]
+fn testSharedMetadataKeyCannotBeSetAfterACustomMetadataFactory() -> TestResult {
+    let mut builder = builder();
+    // createStub(MetadataFactoryInterface::class)
+    builder.set_metadata_factory(Arc::new(BlackHoleMetadataFactory))?;
+
+    let result = builder.set_shared_metadata_key(Some("key"));
+
+    assert!(matches!(result, Err(ref error) if error.class == Class::Validator));
     Ok(())
 }

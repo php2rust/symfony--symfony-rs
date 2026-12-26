@@ -85,6 +85,11 @@ impl CompilerPassInterface for AttributeMetadataPass {
             }
         }
 
+        if container.has_definition("property_info.cache_warmer") {
+            let classes = mapped_classes.iter().map(|(for_, _)| for_.clone());
+            add_classes_to_property_info_cache_warmer(container, classes.collect())?;
+        }
+
         if mapped_classes.is_empty() {
             return Ok(());
         }
@@ -216,6 +221,54 @@ fn has_constraints_on_non_public_members(registry: &ClassRegistry, class: &Class
             .and_then(|parent| registry.class(parent));
     }
     false
+}
+
+/// `addClassesToPropertyInfoCacheWarmer($container, $classes)`: the warmer's
+/// second argument gets these classes and those mapped by files.
+fn add_classes_to_property_info_cache_warmer(
+    container: &ContainerBuilder,
+    mut classes: Vec<String>,
+) -> Result<()> {
+    for call in container
+        .get_definition("validator.builder")?
+        .method_calls()
+        .values()
+    {
+        let Some(call) = call.as_array() else {
+            continue;
+        };
+        if call.get(&Key::Int(0)).map(super::string_of).as_deref() != Some("addMappedClasses") {
+            continue;
+        }
+        // the classes mapped by files, collected per file
+        let files = call
+            .get(&Key::Int(1))
+            .and_then(Value::as_array)
+            .and_then(|arguments| arguments.get(&Key::Int(0)))
+            .and_then(Value::as_array);
+        for mapped_classes in files.into_iter().flat_map(PhpArray::values) {
+            if let Some(mapped_classes) = mapped_classes.as_array() {
+                classes.extend(
+                    mapped_classes
+                        .iter()
+                        .map(|(class, _)| super::string_of(&class.to_value())),
+                );
+            }
+        }
+    }
+
+    let warmer = container.get_definition("property_info.cache_warmer")?;
+    if let Value::Array(known) = warmer.argument(1)? {
+        classes.extend(known.values().map(super::string_of));
+    }
+    // sort() of an array_unique()
+    classes.sort_unstable();
+    classes.dedup();
+    warmer.replace_argument(
+        1,
+        Value::Array(PhpArray::list(classes.into_iter().map(Value::from))),
+    )?;
+    Ok(())
 }
 
 /// `tagClassesWithConstraintsOnNonPublicMembers($container)`: tags the

@@ -11,6 +11,7 @@ use symfony_validator::constraints::compound::Compound;
 use symfony_validator::constraints::length::{Length, LengthOptions};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::sequentially::Sequentially;
+use symfony_validator::constraints::valid::Valid;
 use symfony_validator::exception::Error;
 
 use crate::common::shared;
@@ -109,5 +110,36 @@ fn testExplicitGroupsOnNestedCompositeArePreserved() -> Result<(), Error> {
     for nested_constraint in sequentially.nested_constraints() {
         assert_eq!(nested_constraint.groups(), ["inner"]);
     }
+    Ok(())
+}
+
+/// `class CompoundWithSequentiallyAndValid`.
+#[test]
+fn testGroupsAreNotPropagatedToValidNestedInSequentially() -> Result<(), Error> {
+    let compound = Compound::new(
+        format!("{NS}CompoundWithSequentiallyAndValid"),
+        vec![shared(Sequentially::new(
+            list([
+                shared(NotBlank::new(NotBlankOptions::default())),
+                shared(Valid::new(Common::default(), Some(false))),
+            ]),
+            Common::default(),
+        )?)],
+        Common {
+            groups: Some(groups(&["my-group"])),
+            ..Common::default()
+        },
+    )?;
+
+    let sequentially = &compound.constraints[0];
+    assert!(sequentially.downcast_ref::<Sequentially>().is_some());
+    assert_eq!(sequentially.groups(), ["my-group"]);
+
+    let nested = sequentially.nested_constraints();
+    assert_eq!(nested[0].groups(), ["my-group"]);
+    assert_eq!(
+        nested[1].downcast_ref::<Valid>().map(Valid::groups),
+        Some(None)
+    );
     Ok(())
 }

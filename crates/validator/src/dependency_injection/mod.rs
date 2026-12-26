@@ -8,16 +8,20 @@
 mod add_auto_mapping_configuration_pass;
 mod add_constraint_validators_pass;
 mod add_validator_initializers_pass;
+mod add_validator_security_expression_language_provider_pass;
 mod attribute_metadata_pass;
 pub mod comparison_services;
+mod remove_missing_dependencies_pass;
 pub mod services;
 pub mod validator_services;
 
 pub use add_auto_mapping_configuration_pass::AddAutoMappingConfigurationPass;
 pub use add_constraint_validators_pass::AddConstraintValidatorsPass;
 pub use add_validator_initializers_pass::AddValidatorInitializersPass;
+pub use add_validator_security_expression_language_provider_pass::AddValidatorSecurityExpressionLanguageProviderPass;
 pub use attribute_metadata_pass::AttributeMetadataPass;
 use php_value::{Key, PhpArray, Value};
+pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 pub use services::{ConstraintValidatorObject, register_classes};
 
 /// `(string) $value`.

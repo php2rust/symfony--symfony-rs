@@ -44,8 +44,10 @@ impl<const N: usize> From<[&str; N]> for Step {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GroupSequence {
     pub groups: Vec<Step>,
-    /// `$cascadedGroup`, unset until a caller sets it.
-    pub cascaded_group: Option<String>,
+    /// `$cascadeCurrentGroup`: whether the group being stepped through is
+    /// also cascaded to referenced objects, on top of "Default". It only
+    /// applies to a sequence declared on a class.
+    pub cascade_current_group: bool,
 }
 
 impl GroupSequence {
@@ -55,8 +57,15 @@ impl GroupSequence {
     pub fn new(groups: impl IntoIterator<Item = impl Into<Step>>) -> Self {
         Self {
             groups: groups.into_iter().map(Into::into).collect(),
-            cascaded_group: None,
+            cascade_current_group: false,
         }
+    }
+
+    /// The `cascadeCurrentGroup:` argument of the constructor.
+    #[must_use]
+    pub const fn with_cascade_current_group(mut self, cascade_current_group: bool) -> Self {
+        self.cascade_current_group = cascade_current_group;
+        self
     }
 }
 
@@ -84,6 +93,17 @@ impl GroupSequence {
         }
         Some(Self::new(steps))
     }
+
+    /// The sequence whose properties are `properties`, as `unserialize()`
+    /// restores it: without `cascadeCurrentGroup` (data written before the
+    /// flag existed), the flag keeps its default.
+    pub(crate) fn from_properties(properties: &php_value::PhpArray) -> Option<Self> {
+        let get = |name: &str| properties.get(&php_value::Key::from(name));
+        let sequence = Self::from_value(get("groups")?)?;
+        Some(sequence.with_cascade_current_group(
+            get("cascadeCurrentGroup").is_some_and(php_value::Value::is_truthy),
+        ))
+    }
 }
 
 /// A `GroupSequence` as a PHP object, so that a group sequence provider
@@ -110,9 +130,10 @@ impl php_value::PhpObject for GroupSequence {
         }
         let mut properties = php_value::PhpArray::new();
         properties.insert("groups", php_value::Value::Array(groups));
-        if let Some(cascaded) = &self.cascaded_group {
-            properties.insert("cascadedGroup", php_value::Value::string(cascaded.as_str()));
-        }
+        properties.insert(
+            "cascadeCurrentGroup",
+            php_value::Value::Bool(self.cascade_current_group),
+        );
         properties
     }
 }

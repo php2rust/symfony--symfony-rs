@@ -8,7 +8,9 @@ pub mod abstract_comparison;
 pub mod all;
 pub mod arguments;
 pub mod at_least_one_of;
+pub mod audio;
 pub mod auto_mapping;
+mod bc_math_number;
 pub mod bic;
 pub mod blank;
 pub mod callback;
@@ -24,6 +26,7 @@ pub mod composite;
 pub mod compound;
 pub mod count;
 pub mod country;
+pub mod cron;
 pub mod css_color;
 pub mod currency;
 pub mod date;
@@ -194,6 +197,8 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "UrlValidator" => Arc::new(url::UrlValidator),
         "UuidValidator" => Arc::new(uuid::UuidValidator),
         "ValidValidator" => Arc::new(valid::ValidValidator),
+        "AudioValidator" => Arc::new(audio::AudioValidator),
+        "CronValidator" => Arc::new(cron::CronValidator),
         "VideoValidator" => Arc::new(video::VideoValidator),
         "WeekValidator" => Arc::new(week::WeekValidator),
         "XmlValidator" => Arc::new(xml::XmlValidator),

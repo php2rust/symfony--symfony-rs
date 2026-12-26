@@ -385,13 +385,13 @@ const VALID_PUBLIC_IPS_V4: &[&str] = &[
     "8.8.8.8",
     "1.1.1.1",
     "123.45.67.178",
-    "224.0.0.1",
     // just outside the non-public subnets
     "100.63.255.255",
     "100.128.0.1",
     "172.32.0.1",
     "198.17.255.255",
     "198.20.0.1",
+    "223.255.255.255",
 ];
 
 /// `getValidPublicIpsV6()`.
@@ -414,6 +414,7 @@ const VALID_PUBLIC_IPS_V6: &[&str] = &[
     "2003::1",
     "64:ff9b::1:0:0",
     "64:ff9b:2::1",
+    "100:0:0:1::",
 ];
 
 /// `getValidPublicIpsAll()`.
@@ -445,9 +446,15 @@ const NON_PUBLIC_IPS_V4: &[&str] = &[
     // 172.16.0.0/12 private use
     "172.16.0.0",
     "172.31.255.254",
+    // 192.0.0.0/24 IETF protocol assignments
+    "192.0.0.1",
+    "192.0.0.254",
     // 192.0.2.0/24 documentation TEST-NET-1
     "192.0.2.1",
     "192.0.2.254",
+    // 192.88.99.0/24 6to4 relay anycast, deprecated
+    "192.88.99.1",
+    "192.88.99.254",
     // 192.168.0.0/16 private use
     "192.168.1.0",
     "192.168.255.254",
@@ -460,6 +467,10 @@ const NON_PUBLIC_IPS_V4: &[&str] = &[
     // 203.0.113.0/24 documentation TEST-NET-3
     "203.0.113.1",
     "203.0.113.254",
+    // 224.0.0.0/4 multicast, both edges included
+    "224.0.0.0",
+    "224.0.0.1",
+    "239.255.255.255",
     // 240.0.0.0/4 reserved, including the broadcast address
     "240.0.0.1",
     "255.255.255.255",
@@ -533,6 +544,16 @@ const NON_PUBLIC_IPS_V6: &[&str] = &[
     "64:ff9b:1::1",
     "64:ff9b:1:1234::1",
     "64:ff9b:1:ffff:ffff:ffff:ffff:ffff",
+    // 100::/64 discard-only
+    "100::",
+    "100::1",
+    "100::ffff:ffff:ffff:ffff",
+    // ff00::/8 multicast
+    "ff00::",
+    "ff02::1",
+    "ff05::1",
+    "ff0e::1",
+    "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
 ];
 
 /// `getInvalidIpsV4()`.

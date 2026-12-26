@@ -154,3 +154,8 @@ fn testUploadedFileViolationsUseClientOriginalName() -> Result<(), Error> {
 fn testUploadedFileNotFoundUsesClientOriginalName() -> Result<(), Error> {
     case::uploaded_file_not_found_uses_client_original_name()
 }
+
+#[test]
+fn testExtensionsAndMimeTypesAreCheckedIndependently() -> Result<(), Error> {
+    case::extensions_and_mime_types_are_checked_independently()
+}

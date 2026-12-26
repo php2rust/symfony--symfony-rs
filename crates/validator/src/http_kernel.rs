@@ -9,7 +9,9 @@ use std::any::Any;
 use std::sync::Arc;
 
 use php_value::Value;
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{
+    Throwable, ThrowableConversion, register_throwable_conversion,
+};
 use symfony_http_kernel::request_payload_value_resolver::{
     PayloadValidator, PayloadViolation, PayloadViolationList,
 };
@@ -20,7 +22,7 @@ use crate::constraint_violation_list::ConstraintViolationList;
 use crate::constraints::Common;
 use crate::constraints::all::All;
 use crate::constraints::composite::Nested;
-use crate::exception::Error;
+use crate::exception::{Class, Error};
 use crate::groups::Groups;
 use crate::validator::{ConstraintObject, Constraints, ValidatorInterface};
 
@@ -77,6 +79,20 @@ fn groups(groups: &Value) -> Result<Option<Groups>, Throwable> {
 
 fn constraints(constraints: &Value) -> Result<Option<Constraints>, Throwable> {
     Constraints::from_value(constraints).map_err(throwable)
+}
+
+/// Registers this crate's errors as throwables of http-kernel:
+/// `ValidationFailedException` has the attribute `#[WithHttpStatus(422)]`,
+/// so the error listener answers it with that status.
+pub fn register_errors() {
+    register_throwable_conversion(ThrowableConversion {
+        to_thrown: |e| e.downcast_ref::<Error>().map(Error::to_thrown),
+        instance_of: |e, class| e.downcast_ref::<Error>().is_some_and(|e| e.is_a(class)),
+        http_status: |e| {
+            let error = e.downcast_ref::<Error>()?;
+            matches!(error.class, Class::ValidationFailed(_)).then_some(422)
+        },
+    });
 }
 
 /// `new ValidationFailedException($value, $violations)`.

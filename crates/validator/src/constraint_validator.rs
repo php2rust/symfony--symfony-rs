@@ -12,6 +12,7 @@ use std::ops;
 
 use php_date::DateTimeImmutable;
 use php_date::object::date_of;
+use php_intl_format::IntlDateFormatter;
 use php_value::numeric::float_to_string;
 use php_value::object::EnumCase;
 use php_value::{PhpString, Value};
@@ -123,12 +124,32 @@ pub(crate) fn client_original_name(value: &Value) -> Option<PhpString> {
         .to_php_string()
 }
 
-/// The `PRETTY_DATE` form of a date: `new \IntlDateFormatter('en',
-/// MEDIUM, SHORT, 'UTC')` on the date's wall time, as ICU 72 and later
-/// write it (`Mar 20, 2013, 12:00\u{202F}AM`). This port has no ICU date
-/// formatter, so the form is always the `en` one, whatever
-/// `\Locale::getDefault()` is.
+/// The `PRETTY_DATE` form of a date: `new
+/// \IntlDateFormatter(\Locale::getDefault(), MEDIUM, SHORT, 'UTC')` on the
+/// date's wall time (`Mar 20, 2013, 12:00\u{202F}AM` in English). A date or
+/// a locale that the formatter does not support has the English form.
 pub fn pretty_date(date: &DateTimeImmutable) -> String {
+    localized_date(date).unwrap_or_else(|| english_date(date))
+}
+
+/// [`pretty_date`] in the default locale.
+fn localized_date(date: &DateTimeImmutable) -> Option<String> {
+    let wall_time =
+        DateTimeImmutable::new(&format!("{} UTC", date.format("Y-m-d H:i:s.u")), None).ok()?;
+    let formatter = IntlDateFormatter::new(
+        None,
+        IntlDateFormatter::MEDIUM,
+        IntlDateFormatter::SHORT,
+        Some("UTC"),
+        None,
+        None,
+    )
+    .ok()?;
+    formatter.format_datetime(&wall_time).ok()
+}
+
+/// [`pretty_date`] in English, as ICU 72 and later write it.
+fn english_date(date: &DateTimeImmutable) -> String {
     let year: i64 = date.format("Y").parse().unwrap_or_default();
     format!(
         "{} {year}, {}\u{202F}{}",

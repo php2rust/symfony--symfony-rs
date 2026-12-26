@@ -364,3 +364,22 @@ fn testConstraintViolations() -> Result<(), Error> {
         &When::new("true", Some(list(constraints)), WhenOptions::default())?,
     )
 }
+
+/// `PHP_INT_SIZE` is a constant that the program declares.
+#[test]
+fn testConstantFunction() -> Result<(), Error> {
+    symfony_expression_language::application_constants::define(|constants| {
+        constants.define("PHP_INT_SIZE", Value::Int(8));
+    });
+    let constraints = vec![not_null()];
+    let mut test = test_case();
+    test.expect_validate_value(0, Value::from("Foo"), constraints.clone(), None);
+    test.validate(
+        &Value::from("Foo"),
+        &when(
+            "constant(\"PHP_INT_SIZE\") > 0",
+            list(constraints),
+            WhenOptions::default(),
+        )?,
+    )
+}

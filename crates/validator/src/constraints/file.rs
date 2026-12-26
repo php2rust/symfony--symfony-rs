@@ -834,21 +834,9 @@ pub fn validate_file(
                     .collect(),
             };
 
-            // when the configured mime types share none with the ones of the matched
-            // extension, keep the configured ones so that the file is still checked
-            mime_types = if mime_types.is_empty() {
-                v
-            } else {
-                let common: Vec<Value> = v
-                    .into_iter()
-                    .filter(|m| mime_types.iter().any(|t| string(t) == string(m)))
-                    .collect();
-                if common.is_empty() {
-                    mime_types
-                } else {
-                    common
-                }
-            };
+            if mime_types.is_empty() {
+                mime_types = v;
+            }
             break;
         }
 

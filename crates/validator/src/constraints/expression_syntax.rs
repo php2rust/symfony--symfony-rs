@@ -15,7 +15,7 @@ use symfony_expression_language::{
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};
-use crate::constraints::expression::expression_error;
+use crate::constraints::expression::{default_language, expression_error};
 use crate::constraints::{ClassName, Common, expect_constraint};
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::Error;
@@ -132,9 +132,12 @@ impl ConstraintValidatorInterface for ExpressionSyntaxValidator {
             _ => return Err(Error::unexpected_value(value, "string")),
         };
 
-        let language = self
-            .language
-            .get_or_init(|| Arc::new(ExpressionLanguage::new()));
+        let language = if let Some(language) = self.language.get() {
+            language
+        } else {
+            let language = Arc::new(default_language()?);
+            self.language.get_or_init(|| language)
+        };
 
         let linted = match &constraint.allowed_variables {
             None => language.lint(

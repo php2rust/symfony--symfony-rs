@@ -182,3 +182,31 @@ fn testTranslationDomainFalse() {
         &Message::from(MESSAGE_TEMPLATE)
     );
 }
+
+#[test]
+#[expect(clippy::approx_constant, reason = "upstream's value")]
+fn testNonStringParametersAreSupported() {
+    let date = Value::new_object(php_date::DateTimeImmutable::new("2024-01-01", None).unwrap());
+    let translator = CountingTranslator::default();
+    let mut violations = ConstraintViolationList::new();
+    builder(&mut violations, &translator)
+        .set_parameter("%string%", "foo")
+        .set_parameter("%int%", 42_i64)
+        .set_parameter("%float%", 3.14_f64)
+        .set_parameter("%date%", date.clone())
+        .add_violation()
+        .unwrap();
+
+    // expects(self::once())->method('trans')
+    assert_eq!(*translator.0.lock().unwrap(), 1);
+
+    let mut expected = PhpArray::new();
+    expected.insert("%string%", Value::from("foo"));
+    expected.insert("%int%", Value::Int(42));
+    expected.insert("%float%", Value::Float(3.14));
+    expected.insert("%date%", date);
+    assert!(
+        Value::Array(violations.get(0).unwrap().get_parameters().clone())
+            .identical(&Value::Array(expected))
+    );
+}

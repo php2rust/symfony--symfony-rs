@@ -4,9 +4,9 @@
 //!
 //! As upstream, the video is read by the `ffprobe` binary: upstream runs
 //! it with symfony/process, this port with `std::process::Command` and the
-//! same arguments (a failed or missing `ffprobe` is the corrupted-video
-//! violation). `new Video()` refuses to be built when no `ffprobe` is on
-//! the `PATH` (upstream's `ExecutableFinder`), with upstream's
+//! same arguments (a failed `ffprobe` is the corrupted-video violation).
+//! `VideoValidator::validate()` needs an `ffprobe` on the `PATH`
+//! (upstream's `ExecutableFinder`), else it answers with upstream's
 //! `LogicException`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -14,6 +14,7 @@
 //! Upstream: symfony/validator Constraints/Video.php Constraints/VideoValidator.php
 
 use std::mem;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use php_value::json::decode_assoc;
@@ -194,16 +195,8 @@ impl Video {
     ///
     /// # Errors
     ///
-    /// A `LogicException` when no `ffprobe` binary is on the `PATH`; as
-    /// `new File(...)`.
+    /// As `new File(...)`.
     pub fn new(options: VideoOptions) -> Result<Self, Error> {
-        if !has_ffprobe() {
-            return Err(Error::new(
-                Class::Logic,
-                "The ffprobe binary is required to use the Video constraint.",
-            ));
-        }
-
         let mime_types_message_given = options.file.mime_types_message.is_some();
         let mut file_options = options.file;
         // `public array|string $mimeTypes = 'video/*'`
@@ -410,35 +403,37 @@ impl Constraint for Video {
 }
 
 /// `(new ExecutableFinder())->find('ffprobe')`: an `ffprobe` file in a
-/// directory of the `PATH`.
-fn has_ffprobe() -> bool {
-    std::env::var_os("PATH").is_some_and(|paths| {
-        std::env::split_paths(&paths).any(|dir| {
-            ["ffprobe", "ffprobe.exe"]
-                .iter()
-                .any(|name| dir.join(name).is_file())
+/// directory of the `PATH`; the `LogicException` that names `constraint`
+/// when there is none.
+pub(super) fn find_ffprobe(constraint: &str) -> Result<PathBuf, Error> {
+    std::env::var_os("PATH")
+        .and_then(|paths| {
+            std::env::split_paths(&paths)
+                .flat_map(|dir| ["ffprobe", "ffprobe.exe"].map(|name| dir.join(name)))
+                .find(|file| file.is_file())
         })
-    })
+        .ok_or_else(|| {
+            Error::new(
+                Class::Logic,
+                format!("The ffprobe binary is required to use the {constraint} constraint."),
+            )
+        })
 }
 
 /// `ffprobe`'s JSON answer on `path`, or `None` when it fails
-/// (`!$process->isSuccessful()`).
-fn probe(path: &PhpString) -> Option<Vec<u8>> {
+/// (`!$process->isSuccessful()`): the `entries` of the `streams` and the
+/// format.
+pub(super) fn probe(
+    ffprobe: &Path,
+    streams: &str,
+    entries: [&str; 2],
+    path: &PhpString,
+) -> Option<Vec<u8>> {
     let file = path::to_path(path.as_bytes())?;
-    let output = Command::new("ffprobe")
-        .args([
-            "-v",
-            "error",
-            "-select_streams",
-            "v",
-            "-show_entries",
-            "stream=index,codec_type,codec_name,width,height:stream_side_data_list:stream_tags=rotate:stream_disposition=attached_pic",
-            "-show_entries",
-            "format=format_name",
-            "-of",
-            "json",
-            "--",
-        ])
+    let output = Command::new(ffprobe)
+        .args(["-v", "error", "-select_streams", streams])
+        .args(["-show_entries", entries[0], "-show_entries", entries[1]])
+        .args(["-of", "json", "--"])
         .arg(file)
         .output()
         .ok()?;
@@ -446,7 +441,7 @@ fn probe(path: &PhpString) -> Option<Vec<u8>> {
 }
 
 /// `$array[$key]`, or `None`.
-fn get<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
+pub(super) fn get<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
     match value {
         Value::Array(array) => array.get(&key.into()),
         _ => None,
@@ -454,7 +449,7 @@ fn get<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
 }
 
 /// `strtolower((string) $value)`.
-fn lower(value: &Value) -> String {
+pub(super) fn lower(value: &Value) -> String {
     value
         .to_php_string()
         .unwrap_or_default()
@@ -528,8 +523,13 @@ impl ConstraintValidatorInterface for VideoValidator {
             return Ok(());
         }
 
+        let ffprobe = find_ffprobe("Video")?;
         let path = value.to_php_string().unwrap_or_default();
-        let Some(output) = probe(&path) else {
+        let entries = [
+            "stream=index,codec_type,codec_name,width,height:stream_side_data_list:stream_tags=rotate:stream_disposition=attached_pic",
+            "format=format_name",
+        ];
+        let Some(output) = probe(&ffprobe, "v", entries, &path) else {
             context
                 .build_violation(constraint.corrupted_message.as_str())?
                 .set_code(Video::CORRUPTED_VIDEO_ERROR)
@@ -819,7 +819,7 @@ impl ConstraintValidatorInterface for VideoValidator {
 }
 
 /// `(string) $number`.
-fn number_string(number: Number) -> String {
+pub(super) fn number_string(number: Number) -> String {
     match number {
         Number::Int(n) => n.to_string(),
         Number::Float(f) => php_value::numeric::float_to_string(f),

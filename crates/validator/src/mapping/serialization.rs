@@ -195,6 +195,17 @@ impl Writer {
                     other => Value::Int(other as i64),
                 },
             ),
+            (
+                "cascadeGroups",
+                generic
+                    .cascade_groups
+                    .as_ref()
+                    .map_or(Value::Null, |groups| {
+                        Value::Array(PhpArray::list(
+                            groups.iter().map(|group| Value::from(group.as_str())),
+                        ))
+                    }),
+            ),
         ])
     }
 
@@ -267,6 +278,10 @@ impl Writer {
                     .group_provider
                     .as_deref()
                     .map_or(Value::Null, Value::from),
+            ),
+            (
+                "cascadeCurrentGroup",
+                Value::Bool(metadata.cascade_current_group),
             ),
             ("members", Value::Array(members)),
             ("name", Value::from(metadata.name.as_str())),
@@ -452,6 +467,12 @@ impl Reader {
                     .collect(),
             );
         }
+        // A compound constraint makes its nested constraints by itself: the
+        // groups they got later (the implicit group of the class) are not
+        // arguments
+        if !factory.signature.parameters.contains(&"constraints") {
+            restore_nested_groups(&constraint, object);
+        }
         // The constraint must hold the properties that were read, as the
         // one PHP makes without its constructor does
         if serialize_constraint(&constraint)? != serialize(&Value::Object(object.clone())) {
@@ -514,6 +535,15 @@ impl Reader {
             Some(2) => AutoMappingStrategy::Disabled,
             _ => AutoMappingStrategy::None,
         };
+        if let Some(Value::Array(groups)) = prop(properties, "cascadeGroups") {
+            generic.cascade_groups = Some(
+                groups
+                    .values()
+                    .filter_map(Value::to_php_string)
+                    .map(|g| g.to_string_lossy().into_owned())
+                    .collect(),
+            );
+        }
         Ok(generic)
     }
 
@@ -603,8 +633,7 @@ impl Reader {
             }
         }
         if let Some(Value::Object(sequence)) = prop(&properties, "groupSequence") {
-            metadata.group_sequence =
-                prop(&sequence.properties(), "groups").and_then(GroupSequence::from_value);
+            metadata.group_sequence = GroupSequence::from_properties(&sequence.properties());
         }
         metadata.group_sequence_provider = matches!(
             prop(&properties, "groupSequenceProvider"),
@@ -614,6 +643,10 @@ impl Reader {
             Some(Value::String(provider)) => Some(provider.to_string_lossy().into_owned()),
             _ => None,
         };
+        metadata.cascade_current_group = matches!(
+            prop(&properties, "cascadeCurrentGroup"),
+            Some(Value::Bool(true))
+        );
         Ok(metadata)
     }
 }
@@ -665,6 +698,24 @@ pub fn unserialize_constraint(data: &[u8]) -> Result<ConstraintRef, Error> {
     Reader::default().constraint(object_of(&value, "a constraint")?)
 }
 
+/// `unserialize($data)` of a serialized `GroupSequence`.
+///
+/// # Errors
+///
+/// Data that is not a serialized `GroupSequence`.
+pub fn unserialize_group_sequence(data: &[u8]) -> Result<GroupSequence, Error> {
+    let value = unserialize_value(data)?;
+    let object = object_of(&value, "a group sequence")?;
+    if !object.class().eq_ignore_ascii_case(GroupSequence::CLASS) {
+        return Err(invalid(format!(
+            "\"{}\" is not a group sequence.",
+            object.class()
+        )));
+    }
+    GroupSequence::from_properties(&object.properties())
+        .ok_or_else(|| invalid("The groups of a group sequence must be an array."))
+}
+
 /// `unserialize($data)` of serialized member metadata.
 ///
 /// # Errors
@@ -697,4 +748,29 @@ pub fn unserialize_class_metadata(data: &[u8]) -> Result<ClassMetadata, Error> {
 /// fail with.
 pub fn copy_class_metadata(metadata: &ClassMetadata) -> Result<ClassMetadata, Error> {
     unserialize_class_metadata(serialize_class_metadata(metadata)?.as_bytes())
+}
+
+/// Gives the nested constraints of a compound constraint the groups that
+/// were read.
+fn restore_nested_groups(constraint: &ConstraintRef, object: &Object) {
+    let properties = object.properties();
+    let Some(Value::Array(nested)) = properties.get(&Key::from("constraints")) else {
+        return;
+    };
+    for (constraint, value) in constraint.nested_constraints().iter().zip(nested.values()) {
+        let Value::Object(object) = value else {
+            continue;
+        };
+        match object.properties().get(&Key::from("groups")) {
+            Some(Value::Array(groups)) => constraint.base().set_groups(
+                groups
+                    .values()
+                    .filter_map(Value::to_php_string)
+                    .map(|group| group.to_string_lossy().into_owned())
+                    .collect(),
+            ),
+            _ => constraint.base().unset_groups(),
+        }
+        restore_nested_groups(constraint, object);
+    }
 }

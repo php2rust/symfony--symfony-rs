@@ -59,6 +59,12 @@ pub trait MetadataInterface: Any + Send + Sync + fmt::Debug {
     /// `findConstraints($group)`.
     fn find_constraints(&self, group: &str) -> Vec<ConstraintRef>;
 
+    /// `getCascadeGroups()` of a `GenericMetadata`: the groups that
+    /// trigger the cascade, `None` when it is triggered unconditionally.
+    fn get_cascade_groups(&self) -> Option<&[String]> {
+        None
+    }
+
     /// `getClassName()` of a `MemberMetadata` or a
     /// `ClassMetadataInterface`, `None` for other metadata.
     fn class_name(&self) -> Option<&str> {

@@ -110,3 +110,15 @@ fn testExpressionIsNotValid() -> Result<(), Error> {
 fn testStringableExpressionIsNotValid() -> Result<(), Error> {
     assert_not_valid(&stringable("a + 1"))
 }
+
+#[test]
+fn testConstantFunctionWithDefaultExpressionLanguage() -> Result<(), Error> {
+    let mut test =
+        ConstraintValidatorTestCase::new(|| Arc::new(ExpressionSyntaxValidator::default()));
+    test.validate(
+        &Value::from("constant(\"PHP_VERSION\")"),
+        &ExpressionSyntax::new(ExpressionSyntaxOptions::default()),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}

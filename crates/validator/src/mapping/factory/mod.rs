@@ -7,11 +7,13 @@
 pub mod black_hole_metadata_factory;
 pub mod lazy_loading_metadata_factory;
 pub mod metadata_cache;
+pub mod shared_metadata_factory;
 
 pub use black_hole_metadata_factory::BlackHoleMetadataFactory;
 pub use lazy_loading_metadata_factory::LazyLoadingMetadataFactory;
 pub use metadata_cache::{ClassMetadataObject, MetadataCache};
 use php_value::Value;
+pub use shared_metadata_factory::SharedMetadataFactory;
 
 use crate::exception::Error;
 use crate::mapping::MetadataRef;

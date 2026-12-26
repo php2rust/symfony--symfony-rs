@@ -10,6 +10,7 @@ use symfony_validator::constraints::arguments::{self, Signature};
 /// Adds the fixture constraints to the classes `new $class(...)` builds
 /// (attributes name them).
 pub fn register_constraints() {
+    crate::constraints::sequentially_validator_test::register_constraints();
     arguments::register(
         Signature {
             class: ConstraintA::CLASS,

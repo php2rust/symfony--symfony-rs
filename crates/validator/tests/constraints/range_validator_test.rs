@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use php_date::DateTimeImmutable;
 use php_date::object::DateTime;
+use php_value::bcmath::BcNumber;
 use php_value::{Object, PhpArray, Value};
 use symfony_clock::MockClock;
 use symfony_validator::constraints::range::{Range, RangeOptions, RangeValidator};
@@ -1303,5 +1304,161 @@ fn testNumericLimitsWithDateValue() -> TestResult {
         None,
         limits(Value::Int(10), Value::Int(20)),
         two_limits(&pretty("Mar 15, 2014"), "10", "20", &[]),
+    )
+}
+
+/// `new \BcMath\Number($text)`.
+fn number(text: &str) -> Value {
+    BcNumber::parse(text.as_bytes()).map_or(Value::Null, Value::new_object)
+}
+
+fn assert_number_in_range(value: &str, min: Value, max: Value) -> TestResult {
+    assert_valid(vec![number(value)], none, &limits(min, max))
+}
+
+fn assert_number_too_low(value: &str, min: Value, limit: &str) -> TestResult {
+    assert_invalid(
+        &number(value),
+        None,
+        RangeOptions {
+            min,
+            min_message: some("myMessage"),
+            ..RangeOptions::default()
+        },
+        Expected {
+            message: "myMessage",
+            code: Range::TOO_LOW_ERROR,
+            parameters: vec![("{{ value }}", text(value)), ("{{ limit }}", text(limit))],
+        },
+    )
+}
+
+fn assert_number_too_high(value: &str, max: Value, limit: &str) -> TestResult {
+    assert_invalid(
+        &number(value),
+        None,
+        RangeOptions {
+            max,
+            max_message: some("myMessage"),
+            ..RangeOptions::default()
+        },
+        Expected {
+            message: "myMessage",
+            code: Range::TOO_HIGH_ERROR,
+            parameters: vec![("{{ value }}", text(value)), ("{{ limit }}", text(limit))],
+        },
+    )
+}
+
+fn assert_number_not_in_range(value: &str, min: Value, max: Value) -> TestResult {
+    assert_invalid(
+        &number(value),
+        None,
+        RangeOptions {
+            min,
+            max,
+            not_in_range_message: some("myMessage"),
+            ..RangeOptions::default()
+        },
+        Expected {
+            message: "myMessage",
+            code: Range::NOT_IN_RANGE_ERROR,
+            parameters: vec![
+                ("{{ value }}", text(value)),
+                ("{{ min }}", text("10")),
+                ("{{ max }}", text("20")),
+            ],
+        },
+    )
+}
+
+#[test]
+fn testValidBcMathNumberWithScalarLimits() -> TestResult {
+    assert_number_in_range("10.5", Value::Int(10), Value::Int(20))
+}
+
+#[test]
+fn testValidBcMathNumberWithStringLimits() -> TestResult {
+    assert_number_in_range("10.5", text("10"), text("20"))
+}
+
+#[test]
+fn testValidBcMathNumberWithBcMathLimits() -> TestResult {
+    assert_number_in_range("10.5", number("10"), number("20"))
+}
+
+#[test]
+fn testBcMathNumberTooLow() -> TestResult {
+    assert_number_too_low("9.5", Value::Int(10), "10")
+}
+
+#[test]
+fn testBcMathNumberTooHigh() -> TestResult {
+    assert_number_too_high("20.5", Value::Int(20), "20")
+}
+
+#[test]
+fn testBcMathNumberNotInRange() -> TestResult {
+    assert_number_not_in_range("20.5", Value::Int(10), Value::Int(20))
+}
+
+#[test]
+fn testBcMathNumberComparesWithFullPrecision() -> TestResult {
+    assert_number_too_high("10.0000000001", Value::Int(10), "10")
+}
+
+/// PHP truncates the float to an integer when comparing it with a
+/// `BcMath\Number`, which would make 10.2 greater than 10.5.
+#[test]
+fn testBcMathNumberWithFloatLimitTooLow() -> TestResult {
+    assert_number_too_low("10.2", Value::Float(10.5), "10.5")
+}
+
+#[test]
+fn testValidBcMathNumberWithFloatLimits() -> TestResult {
+    assert_number_in_range("10.2", Value::Float(9.5), Value::Float(10.5))
+}
+
+#[test]
+fn testBcMathNumberWithInfiniteLimitDoesNotThrow() -> TestResult {
+    // INF/NAN cannot be represented as a BcMath\Number; the limit is left
+    // untouched and the native comparison applies, without raising an error.
+    assert_number_in_range(
+        "10.2",
+        Value::Float(f64::NEG_INFINITY),
+        Value::Float(f64::INFINITY),
+    )
+}
+
+#[test]
+fn testBcMathNumberWithNonNumericLimit() -> TestResult {
+    assert_number_too_high("10.2", text("abc"), "\"abc\"")
+}
+
+#[test]
+fn testBcMathNumberWithSmallFloatLimitTooLow() -> TestResult {
+    assert_number_too_low("0.00000005", Value::Float(0.000_000_1), "0.0000001")
+}
+
+#[test]
+fn testBcMathNumberWithLargeFloatLimitTooHigh() -> TestResult {
+    assert_number_too_high(
+        "100000000000000000001",
+        Value::Float(1.0E+20),
+        "100000000000000000000",
+    )
+}
+
+#[test]
+fn testBcMathNumberWithExponentNotationStringLimitTooLow() -> TestResult {
+    assert_number_too_low("0.00000005", text("1.0E-7"), "0.0000001")
+}
+
+#[test]
+fn testBcMathNumberLimits() -> TestResult {
+    assert_valid(
+        vec![Value::Int(15)],
+        none,
+        &limits(number("10"), number("20")),
     )
 }

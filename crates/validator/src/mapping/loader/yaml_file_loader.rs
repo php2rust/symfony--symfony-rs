@@ -251,7 +251,15 @@ fn load_class_metadata_from_yaml(
     }
 
     if let Some(group_sequence) = isset(class_description, "group_sequence") {
-        let sequence = GroupSequence::from_value(group_sequence).ok_or_else(|| {
+        // a mapping with a "groups" key carries options on top of the sequence itself
+        let (groups, cascade_current_group) = match group_sequence {
+            Value::Array(options) if !options.is_list() => (
+                isset(options, "groups").cloned().unwrap_or_default(),
+                isset(options, "cascade_current_group").is_some_and(Value::is_truthy),
+            ),
+            other => (other.clone(), false),
+        };
+        let sequence = GroupSequence::from_value(&groups).ok_or_else(|| {
             Error::php(Thrown::new(
                 "TypeError",
                 format!(
@@ -261,7 +269,7 @@ fn load_class_metadata_from_yaml(
                 0,
             ))
         })?;
-        metadata.set_group_sequence(sequence)?;
+        metadata.set_group_sequence(sequence.with_cascade_current_group(cascade_current_group))?;
     }
 
     if let Some(Value::Array(constraints)) = isset(class_description, "constraints") {

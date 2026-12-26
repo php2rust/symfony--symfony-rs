@@ -499,3 +499,58 @@ fn process_passes(container: &mut ContainerBuilder) {
         .process(container)
         .expect("AttributeMetadataPass");
 }
+
+#[test]
+fn testProcessPassesMappedClassesToThePropertyInfoCacheWarmer() {
+    let mut container = ContainerBuilder::new();
+    let mut mapped = PhpArray::new();
+    mapped.insert("App\\Entity\\FromFile", Value::Int(0));
+    mapped.insert("App\\Entity\\User", Value::Int(1));
+    let mut by_file = PhpArray::new();
+    by_file.insert("validation.yaml", Value::Array(mapped));
+    container
+        .register("validator.builder", None)
+        .expect("register")
+        .add_method_call(
+            "addMappedClasses",
+            PhpArray::list([Value::Array(by_file)]),
+            false,
+        )
+        .expect("a method call");
+    container
+        .register("property_info.cache_warmer", None)
+        .expect("register")
+        .set_arguments(PhpArray::list([
+            Value::Null,
+            Value::Array(PhpArray::list([Value::from("App\\Entity\\Order")])),
+            Value::from("property_info.php"),
+        ]));
+    for (id, class) in [
+        ("service1", "App\\Entity\\User"),
+        ("service2", "App\\Entity\\Product"),
+    ] {
+        container
+            .register(id, Some(class))
+            .expect("register")
+            .add_tag("validator.attribute_metadata", PhpArray::new());
+    }
+
+    AttributeMetadataPass
+        .process(&mut container)
+        .expect("process");
+
+    let expected_classes = PhpArray::list([
+        Value::from("App\\Entity\\FromFile"),
+        Value::from("App\\Entity\\Order"),
+        Value::from("App\\Entity\\Product"),
+        Value::from("App\\Entity\\User"),
+    ]);
+    assert_eq!(
+        container
+            .get_definition("property_info.cache_warmer")
+            .expect("property_info.cache_warmer")
+            .argument(1)
+            .expect("an argument"),
+        Value::Array(expected_classes)
+    );
+}

@@ -44,7 +44,7 @@ fn reference_of(value: &Value) -> Value {
 
 /// `$this->fail('Should not be called')`.
 fn should_not_be_called() -> CallbackTarget {
-    CallbackTarget::closure(|_, _, _| panic!("Should not be called"))
+    CallbackTarget::closure(|_, _, _| -> Result<(), Error> { panic!("Should not be called") })
 }
 
 /// What a context holds before a nested validation.

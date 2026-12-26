@@ -16,7 +16,9 @@ use symfony_validator::mapping::class_metadata::ClassMetadata;
 use symfony_validator::mapping::loader::{LoaderInterface, YamlFileLoader};
 use symfony_yaml::{Flags, TaggedValue};
 
-use super::file_loader_common::{entity, expected_entity, mapping_file, range};
+use super::file_loader_common::{
+    entity, expected_entity, load_group_sequence_cascading_the_current_group, mapping_file, range,
+};
 use crate::class_def::{declare_fixtures, fixture};
 use crate::common::{TestResult, shared};
 use crate::fixtures::{
@@ -272,4 +274,12 @@ fn map(array: &PhpArray) -> PhpArray {
         out.insert(key.clone(), to_json_data(value));
     }
     out
+}
+
+#[test]
+fn testLoadGroupSequenceCascadingTheCurrentGroup() -> TestResult {
+    load_group_sequence_cascading_the_current_group(
+        &loader("constraint-mapping.yml"),
+        &fixture("GroupSequenceCascadeEntity"),
+    )
 }

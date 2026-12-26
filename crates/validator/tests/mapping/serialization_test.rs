@@ -52,8 +52,8 @@ fn attribute_metadata_as_php() {
                     other => failures.push(format!("{class}: expected {message}, got {other:?}")),
                 }
             } else {
-                // PHP could not build the metadata (the Video constraint
-                // needs ffprobe, which the oracle lacks)
+                // PHP could not build the metadata (the Cron constraint
+                // needs cron-expression, which the oracle lacks)
                 errors += 1;
             }
             continue;
@@ -86,5 +86,5 @@ fn attribute_metadata_as_php() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!((compared, errors), (141, 2));
+    assert_eq!((compared, errors), (171, 2));
 }

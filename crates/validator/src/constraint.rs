@@ -199,7 +199,16 @@ pub trait Constraint: PhpObject {
 
 impl dyn Constraint {
     /// `$constraint->groups`.
+    ///
+    /// A `Valid` whose groups were never set answers `null` in PHP, here
+    /// an empty list, and stays without groups.
     pub fn groups(&self) -> Vec<String> {
+        if self
+            .downcast_ref::<crate::constraints::valid::Valid>()
+            .is_some()
+        {
+            return self.base().explicit_groups().unwrap_or_default();
+        }
         self.base().groups()
     }
 
