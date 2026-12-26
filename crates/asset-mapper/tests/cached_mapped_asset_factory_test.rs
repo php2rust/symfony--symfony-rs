@@ -494,6 +494,17 @@ fn unserialized_repeated_dependency_is_one_asset() -> TestResult {
     Ok(())
 }
 
+/// The text with `*` for each digit of the `hash` of the directory.
+fn without_directory_hash(text: &str) -> String {
+    const PREFIX: &str = "s:4:\"hash\";s:32:\"";
+    let Some((before, after)) = text.split_once(PREFIX) else {
+        panic!("no hash of a directory: {text}");
+    };
+    let (hash, after) = after.split_at(32);
+    assert!(hash.bytes().all(|byte| byte.is_ascii_hexdigit()), "{hash}");
+    format!("{before}{PREFIX}{}{after}", "*".repeat(32))
+}
+
 /// The cache file of an asset with each kind of resource, as PHP writes
 /// it: `serialize([$resources, $mappedAsset])`.
 #[test]
@@ -510,7 +521,12 @@ fn serialized_cache_recorded() -> TestResult {
 
     let expected = recorded("cache file");
     let actual = serialize_cache(&resources, &mapped_asset)?;
-    assert_eq!(s(&actual), s(&expected));
+    // the hash of a directory says which of its entries changed last, so
+    // it is different on each computer
+    assert_eq!(
+        without_directory_hash(&s(&actual)),
+        without_directory_hash(&s(&expected))
+    );
 
     let (resources, restored) = unserialize_cache(&expected, b"cache.ser")?;
     assert_eq!(s(&serialize_cache(&resources, &restored)?), s(&expected));
