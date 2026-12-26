@@ -1,7 +1,7 @@
 # Symfony Console: DependencyInjection
 
 Private workspace crate: a port of the `DependencyInjection` namespace of
-`symfony/console` v8.1.15 (`2fc7394e`), the compiler passes that register
+`symfony/console` v8.2.2 (`a4d1531d`), the compiler passes that register
 commands, their arguments' service locators and argument value resolvers
 in a container, and `ConsoleBundle` with its `Resources/config/console.php`.
 MIT; Symfony source

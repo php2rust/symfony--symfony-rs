@@ -61,3 +61,37 @@ fn testRemoveDecorationRestoresStateOnException() {
     assert!(error.is_invalid_argument());
     assert!(formatter.is_decorated());
 }
+
+/// The rows with malformed UTF-8 and the test of a legacy encoding have no
+/// counterpart: the text here is UTF-8.
+#[rstest]
+#[case::empty(0, "")]
+#[case::ascii(3, "abc")]
+#[case::controls(5, "a\0\t\x1b\x7F")]
+#[case::crlf(3, "a\r\nb")]
+#[case::lfcr(4, "a\n\rb")]
+#[case::two_cr(2, "\r\r")]
+#[case::accents(4, "déjà")]
+#[case::combining(1, "e\u{301}")]
+fn testLength(#[case] expected: usize, #[case] string: &str) {
+    assert_eq!(expected, Helper::length(string));
+}
+
+#[rstest]
+#[case::empty("", "", 0, None)]
+#[case::from("bc", "abc", 1, None)]
+#[case::from_with_length("b", "abc", 1, Some(1))]
+#[case::negative("c", "abc", -1, None)]
+#[case::beyond("", "abc", 5, None)]
+#[case::crlf("\r\n", "a\r\nb", 1, Some(1))]
+#[case::after_crlf("b", "a\r\nb", 2, None)]
+#[case::lfcr("\n", "a\n\rb", 1, Some(1))]
+#[case::accents("é", "déjà", 1, Some(1))]
+fn testSubstr(
+    #[case] expected: &str,
+    #[case] string: &str,
+    #[case] from: i64,
+    #[case] length: Option<i64>,
+) {
+    assert_eq!(expected, Helper::substr(string, from, length));
+}

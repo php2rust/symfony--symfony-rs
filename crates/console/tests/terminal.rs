@@ -4,7 +4,11 @@
 //! starts with its own; the tests unset what they read and reset the
 //! caches they set, as upstream's `tearDown()` does.
 //!
+//! The two `phpt` files of `Tests/phpt/terminal` are here too.
+//!
 //! Upstream: symfony/console Tests/TerminalTest.php
+
+#![allow(clippy::expect_used, reason = "a panic is a test failure")]
 
 use php2rs_rustfony_console::env::putenv;
 use php2rs_rustfony_console::output::ansi_color_mode::AnsiColorMode;
@@ -35,6 +39,76 @@ fn testZeroValues() {
 
     assert_eq!(0, terminal.get_width());
     assert_eq!(0, terminal.get_height());
+}
+
+/// Upstream also reads the private properties that keep the dimensions.
+#[test]
+fn testDimensionsAreProbedOnlyOnce() {
+    putenv("COLUMNS", None);
+    putenv("LINES", None);
+
+    let terminal = Terminal;
+    let width = terminal.get_width();
+    let height = terminal.get_height();
+
+    assert_eq!(width, terminal.get_width());
+    assert_eq!(height, terminal.get_height());
+}
+
+/// The variable that makes [`terminal_dimensions`] a script.
+#[cfg(unix)]
+const DIMENSIONS_VARIABLE: &str = "CONSOLE_TEST_TERMINAL_DIMENSIONS";
+
+/// The script of the two `phpt` tests, which
+/// [`terminal_without_a_tty_has_the_default_dimensions`] starts as a
+/// process. Without the variable there is nothing to do.
+#[cfg(unix)]
+#[test]
+fn terminal_dimensions() {
+    if std::env::var_os(DIMENSIONS_VARIABLE).is_some() {
+        println!(
+            "\ndimensions: {}x{}",
+            Terminal.get_width(),
+            Terminal.get_height()
+        );
+    }
+}
+
+/// `closed_stdin.phpt` and `stdin_not_a_tty.phpt`: with a standard input
+/// that is not a terminal, `stty` is not asked. The `stty` that the process
+/// finds first gives other dimensions.
+#[cfg(unix)]
+#[rstest]
+#[case::closed_stdin("exec \"$0\" \"$@\" <&-")]
+#[case::stdin_not_a_tty("exec \"$0\" \"$@\" </dev/null")]
+fn terminal_without_a_tty_has_the_default_dimensions(#[case] script: &str) {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let dir = std::env::temp_dir().join(format!(
+        "sf_console_stty_{}_{}",
+        std::process::id(),
+        script.len()
+    ));
+    std::fs::create_dir_all(&dir).expect("mkdir");
+    let stty = dir.join("stty");
+    std::fs::write(&stty, "#!/bin/sh\necho 'rows 12; columns 34;'\n").expect("write");
+    std::fs::set_permissions(&stty, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+    let path = std::env::var("PATH").unwrap_or_default();
+
+    let process = std::process::Command::new("/bin/sh")
+        .args(["-c", script])
+        .arg(std::env::current_exe().expect("this program"))
+        .args(["--exact", "terminal::terminal_dimensions", "--nocapture"])
+        .env(DIMENSIONS_VARIABLE, "1")
+        .env("PATH", format!("{}:{path}", dir.display()))
+        .env_remove("COLUMNS")
+        .env_remove("LINES")
+        .output()
+        .expect("the process");
+    std::fs::remove_dir_all(&dir).expect("rmdir");
+
+    let output = String::from_utf8_lossy(&process.stdout);
+    assert!(output.contains("\ndimensions: 80x50\n"), "{output}");
 }
 
 #[rstest]

@@ -14,7 +14,7 @@ use php2rs_rustfony_console::completion::output::completion_output_interface::Co
 use php2rs_rustfony_console::completion::suggestion::{CompletionSuggestions, Suggestion};
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input_option::{
-    InputOption, Shortcut, VALUE_NEGATABLE, VALUE_NONE,
+    HIDDEN, InputOption, Shortcut, VALUE_NEGATABLE, VALUE_NONE,
 };
 use php2rs_rustfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
 
@@ -40,6 +40,14 @@ pub(crate) fn options_output(
             Shortcut::One("o"),
             Some(VALUE_NONE),
             "First Option",
+            Value::Null,
+            SuggestedValues::None,
+        )?,
+        InputOption::new(
+            "hidden",
+            Shortcut::One("H"),
+            Some(HIDDEN),
+            "Hidden Option",
             Value::Null,
             SuggestedValues::None,
         )?,

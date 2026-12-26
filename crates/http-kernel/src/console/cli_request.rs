@@ -17,8 +17,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, Key, PhpArray, Value, php_array};
+use php_value::{Handle, PhpArray, php_array};
 use symfony_console::command::traceable_command::TraceableCommand;
+use symfony_console::helper::command_invocation::{self, Invoked};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -33,6 +34,8 @@ pub struct CliRequest {
     /// `$command`.
     pub command: TraceableCommand,
     request: RequestHandle,
+    /// `$invocation`: how the console was started.
+    invocation: String,
 }
 
 impl CliRequest {
@@ -54,6 +57,7 @@ impl CliRequest {
         let cli = Arc::new(Self {
             command,
             request: Handle::new(request),
+            invocation: command_invocation::format(Invoked::Launcher, None),
         });
         REQUESTS
             .lock()
@@ -77,18 +81,9 @@ impl CliRequest {
 
     /// `getUri()`: the console binary and the command's input.
     pub fn get_uri(&self) -> String {
-        let server = self.request.with(|r| r.server().all().clone());
-        let binary = match server.get(&Key::from("SYMFONY_CLI_BINARY_NAME")) {
-            Some(name) => format!("{} console", text(name)),
-            None => server
-                .get(&Key::from("argv"))
-                .and_then(Value::as_array)
-                .and_then(|argv| argv.get(&Key::Int(0)))
-                .map_or_else(String::new, text),
-        };
         let input = self.command.trace().input.clone().unwrap_or_default();
 
-        format!("{binary} {input}")
+        format!("{} {input}", self.invocation)
     }
 
     /// `getMethod()`.
@@ -124,13 +119,6 @@ impl CliRequest {
             },
         )
     }
-}
-
-/// The value as PHP's string concatenation shows it.
-fn text(value: &Value) -> String {
-    value
-        .to_php_string()
-        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 /// The `CliRequest` whose request `request` is, if it is one.

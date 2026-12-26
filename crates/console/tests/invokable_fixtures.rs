@@ -4,7 +4,7 @@
 //! is a declared [`Function`]; each input class is declared with its
 //! properties, their attributes and its methods; each enum with its cases.
 //!
-//! Upstream: symfony/console Tests/Fixtures/InvokableWithInteractiveAttributesTestCommand.php Tests/Fixtures/InvokableWithInteractiveChoiceAttributeTestCommand.php Tests/Fixtures/InvokableWithInteractiveHiddenQuestionAttributeTestCommand.php Tests/Fixtures/InvokableWithAskCommand.php Tests/Fixtures/InvokableWithAskArrayCommand.php Tests/Fixtures/InvokableWithInputTestCommand.php Tests/Fixtures/InvokableWithCustomValidatorTestCommand.php Tests/Fixtures/InvokableWithInputFileTestCommand.php Tests/Fixtures/InvokableWithTypedAskChoiceInputCommand.php Tests/Fixtures/InvokableWithReadonlyAskChoiceInputCommand.php Tests/Fixtures/InvokableWithTypedAskInputCommand.php Tests/Fixtures/InvokableWithReadonlyAskInputCommand.php
+//! Upstream: symfony/console Tests/Fixtures/InvokableWithInteractiveAttributesTestCommand.php Tests/Fixtures/InvokableWithInteractiveChoiceAttributeTestCommand.php Tests/Fixtures/InvokableWithInteractiveHiddenQuestionAttributeTestCommand.php Tests/Fixtures/InvokableWithAskCommand.php Tests/Fixtures/InvokableWithAskArrayCommand.php Tests/Fixtures/InvokableWithInputTestCommand.php Tests/Fixtures/InvokableWithCustomValidatorTestCommand.php Tests/Fixtures/InvokableWithInputFileTestCommand.php Tests/Fixtures/InvokableWithInputFilesArrayTestCommand.php Tests/Fixtures/InvokableWithInputFilesDtoTestCommand.php Tests/Fixtures/InvokableWithInputFilesVariadicTestCommand.php Tests/Fixtures/InvokableWithTypedAskChoiceInputCommand.php Tests/Fixtures/InvokableWithReadonlyAskChoiceInputCommand.php Tests/Fixtures/InvokableWithTypedAskInputCommand.php Tests/Fixtures/InvokableWithReadonlyAskInputCommand.php
 
 #![expect(
     clippy::expect_used,
@@ -20,14 +20,17 @@ use php2rs_rustfony_console::attribute::as_command::AsCommand;
 use php2rs_rustfony_console::attribute::ask::Ask;
 use php2rs_rustfony_console::attribute::ask_choice::AskChoice;
 use php2rs_rustfony_console::attribute::interact::ClassMethod;
-use php2rs_rustfony_console::attribute::map_input::{MapInput, register_input_class_with_methods};
+use php2rs_rustfony_console::attribute::map_input::{
+    InputClassDocs, MapInput, register_documented_input_class, register_input_class_with_methods,
+};
 use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::doc_block_type_resolver::FileContext;
 use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     MemberAttribute, Parameter,
 };
 use php2rs_rustfony_console::command::command::SUCCESS;
 use php2rs_rustfony_console::command::invokable_command::{
-    Function, Invocation, OUTPUT_INTERFACE, SYMFONY_STYLE,
+    Arg, Function, Invocation, OUTPUT_INTERFACE, SYMFONY_STYLE,
 };
 use php2rs_rustfony_console::exception::{ConsoleError, Result};
 use php2rs_rustfony_console::input::file::input_file::{INPUT_FILE_CLASS, InputFile};
@@ -634,6 +637,124 @@ pub fn input_file_command() -> Function {
             },
         ),
         "app:input-file",
+    )
+}
+
+/// The import of `InputFile` in a file of the fixtures' namespace.
+pub fn input_file_context() -> Arc<FileContext> {
+    Arc::new(FileContext::new(NAMESPACE, &[INPUT_FILE_CLASS]))
+}
+
+/// Writes the number of files and the name of each.
+fn write_files<'a>(
+    invocation: &mut Invocation<'_>,
+    files: impl Iterator<Item = &'a Value>,
+) -> Result<Value> {
+    let names: Vec<String> = files
+        .map(|file| {
+            let file = InputFile::of(file).expect("an InputFile");
+            String::from_utf8_lossy(file.get_filename()).into_owned()
+        })
+        .collect();
+    invocation
+        .output
+        .writeln(&format!("Count: {}", names.len()))?;
+    for name in names {
+        invocation.output.writeln(&format!("Filename: {name}"))?;
+    }
+    Ok(Value::Int(SUCCESS))
+}
+
+/// Writes the files of a list.
+fn write_file_list(invocation: &mut Invocation<'_>, files: &Value) -> Result<Value> {
+    let Value::Array(files) = files else {
+        panic!("a list of files: {files:?}");
+    };
+    write_files(invocation, files.values())
+}
+
+/// `InvokableWithInputFilesArrayTestCommand`.
+pub fn input_files_array_command() -> Function {
+    named(
+        Function::method(
+            &class("InvokableWithInputFilesArrayTestCommand"),
+            "__invoke",
+            vec![
+                Parameter::new("output").typed(OUTPUT_INTERFACE),
+                Parameter::new("files")
+                    .typed("array")
+                    .documented("/**\n * @param InputFile[] $files\n */")
+                    .in_file(&input_file_context())
+                    .with(Argument::default()),
+            ],
+            |invocation| {
+                let files = invocation.value(1);
+                write_file_list(invocation, &files)
+            },
+        ),
+        "app:input-files-array",
+    )
+}
+
+/// `InvokableWithInputFilesDtoTestCommand` with `UploadDto`.
+pub fn input_files_dto_command() -> Function {
+    static DECLARE: Once = Once::new();
+    let dto = class("UploadDto");
+    DECLARE.call_once(|| {
+        register_documented_input_class(
+            ClassInfo::new(&dto).property(typed(&dto, "array", "files")),
+            &[("files".to_owned(), vec![argument()])],
+            Vec::new(),
+            &InputClassDocs {
+                file: Some(input_file_context()),
+                constructor: None,
+                properties: vec![(
+                    "files".to_owned(),
+                    "/**\n * @var InputFile[]\n */".to_owned(),
+                )],
+            },
+        );
+    });
+
+    named(
+        Function::method(
+            &class("InvokableWithInputFilesDtoTestCommand"),
+            "__invoke",
+            vec![
+                Parameter::new("output").typed(OUTPUT_INTERFACE),
+                Parameter::new("upload")
+                    .typed(&dto)
+                    .with(MapInput::default()),
+            ],
+            |invocation| {
+                let files = property(&invocation.value(1), "files");
+                write_file_list(invocation, &files)
+            },
+        ),
+        "app:input-files-dto",
+    )
+}
+
+/// `InvokableWithInputFilesVariadicTestCommand`.
+pub fn input_files_variadic_command() -> Function {
+    named(
+        Function::method(
+            &class("InvokableWithInputFilesVariadicTestCommand"),
+            "__invoke",
+            vec![
+                Parameter::new("output").typed(OUTPUT_INTERFACE),
+                Parameter::new("files")
+                    .typed(INPUT_FILE_CLASS)
+                    .variadic()
+                    .with(Argument::default())
+                    .with(Ask::new("Provide files:")),
+            ],
+            |invocation| {
+                let files: Vec<Value> = invocation.arguments[1..].iter().map(Arg::value).collect();
+                write_files(invocation, files.iter())
+            },
+        ),
+        "app:input-files-variadic",
     )
 }
 

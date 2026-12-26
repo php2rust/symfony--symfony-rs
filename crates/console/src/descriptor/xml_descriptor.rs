@@ -14,8 +14,8 @@ use php2rs_compatibility_tools::value::Value;
 
 use super::application_description::ApplicationDescription;
 use super::descriptor::{
-    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, truthy, truthy_opt,
-    with_command, write,
+    Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, remove_hidden_options,
+    truthy, truthy_opt, with_command, write,
 };
 use super::xml_writer::{Document, Element};
 use crate::application::Application;
@@ -87,8 +87,11 @@ fn defaults_element(default: &Value) -> Element {
 }
 
 impl XmlDescriptor {
-    /// `getInputDefinitionDocument($definition)`.
-    pub fn get_input_definition_document(definition: &InputDefinition) -> Document {
+    /// `getInputDefinitionDocument($definition, $options)`.
+    pub fn get_input_definition_document(
+        definition: &InputDefinition,
+        options: &DescribeOptions,
+    ) -> Document {
         let mut definition_xml = Element::new("definition");
 
         let mut arguments_xml = Element::new("arguments");
@@ -101,7 +104,7 @@ impl XmlDescriptor {
         definition_xml.append(arguments_xml);
 
         let mut options_xml = Element::new("options");
-        for option in definition.get_options() {
+        for option in remove_hidden_options(definition.get_options(), options) {
             append_document(
                 &mut options_xml,
                 &Self::get_input_option_document(option).children,
@@ -114,12 +117,16 @@ impl XmlDescriptor {
         }
     }
 
-    /// `getCommandDocument($command, $short)`.
+    /// `getCommandDocument($command, $short, $options)`; `short` is one of
+    /// the options.
     ///
     /// # Errors
     ///
     /// What merging the application's definition throws.
-    pub fn get_command_document(command: &mut Command, short: bool) -> Result<Document> {
+    pub fn get_command_document(
+        command: &mut Command,
+        options: &DescribeOptions,
+    ) -> Result<Document> {
         let mut command_xml = Element::new("command");
 
         let name = command.get_name().unwrap_or_default().to_owned();
@@ -135,7 +142,7 @@ impl XmlDescriptor {
         );
 
         let mut help_and_definition = Vec::new();
-        if short {
+        if options.short {
             for usage in command.get_aliases() {
                 usages_xml.append(Element::with_text("usage", usage));
             }
@@ -154,7 +161,8 @@ impl XmlDescriptor {
                 &command.get_processed_help().replace('\n', "\n "),
             ));
 
-            let definition_xml = Self::get_input_definition_document(command.get_definition());
+            let definition_xml =
+                Self::get_input_definition_document(command.get_definition(), options);
             if let Some(definition) = definition_xml.element_by_tag_name("definition") {
                 help_and_definition.extend(definition.child_elements().cloned());
             }
@@ -171,15 +179,15 @@ impl XmlDescriptor {
         })
     }
 
-    /// `getApplicationDocument($application, $namespace, $short)`.
+    /// `getApplicationDocument($application, $namespace, $short, $options)`;
+    /// `namespace` and `short` are two of the options.
     ///
     /// # Errors
     ///
     /// What finding the namespace or describing a command throws.
     pub fn get_application_document(
         application: &mut Application,
-        namespace: Option<&str>,
-        short: bool,
+        options: &DescribeOptions,
         current: Current<'_, '_>,
     ) -> Result<Document> {
         let mut root_xml = Element::new("symfony");
@@ -195,6 +203,7 @@ impl XmlDescriptor {
 
         let mut commands_xml = Element::new("commands");
 
+        let namespace = options.namespace.as_deref();
         let mut description = ApplicationDescription::new(namespace, true);
 
         let namespace = namespace.filter(|n| truthy(n));
@@ -204,7 +213,7 @@ impl XmlDescriptor {
 
         for (_, command) in description.get_commands(application)?.to_vec() {
             let document = with_command(&command, current, |command, _| {
-                Self::get_command_document(command, short)
+                Self::get_command_document(command, options)
             })?;
             append_document(&mut commands_xml, &document.children);
         }
@@ -268,6 +277,8 @@ impl XmlDescriptor {
         object_xml.set_attribute("accept_value", flag(option.accept_value()));
         object_xml.set_attribute("is_value_required", flag(option.is_value_required()));
         object_xml.set_attribute("is_multiple", flag(option.is_array()));
+        object_xml.set_attribute("is_deprecated", flag(option.is_deprecated()));
+        object_xml.set_attribute("is_hidden", flag(option.is_hidden()));
         object_xml.append(Element::with_text("description", option.get_description()));
 
         if option.accept_value() {
@@ -282,6 +293,8 @@ impl XmlDescriptor {
             object_xml.set_attribute("accept_value", "0");
             object_xml.set_attribute("is_value_required", "0");
             object_xml.set_attribute("is_multiple", "0");
+            object_xml.set_attribute("is_deprecated", flag(option.is_deprecated()));
+            object_xml.set_attribute("is_hidden", flag(option.is_hidden()));
             object_xml.append(Element::with_text(
                 "description",
                 &format!("Negate the \"--{}\" option", option.get_name()),
@@ -316,9 +329,12 @@ impl Descriptor for XmlDescriptor {
         &mut self,
         output: &mut dyn OutputInterface,
         definition: &InputDefinition,
-        _: &DescribeOptions,
+        options: &DescribeOptions,
     ) -> Result<()> {
-        write_document(output, &Self::get_input_definition_document(definition))
+        write_document(
+            output,
+            &Self::get_input_definition_document(definition, options),
+        )
     }
 
     fn describe_command(
@@ -327,7 +343,7 @@ impl Descriptor for XmlDescriptor {
         command: &mut Command,
         options: &DescribeOptions,
     ) -> Result<()> {
-        let document = Self::get_command_document(command, options.short)?;
+        let document = Self::get_command_document(command, options)?;
         write_document(output, &document)
     }
 
@@ -338,12 +354,7 @@ impl Descriptor for XmlDescriptor {
         options: &DescribeOptions,
         current: Current<'_, '_>,
     ) -> Result<()> {
-        let document = Self::get_application_document(
-            application,
-            options.namespace.as_deref(),
-            options.short,
-            current,
-        )?;
+        let document = Self::get_application_document(application, options, current)?;
         write_document(output, &document)
     }
 }

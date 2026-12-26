@@ -524,6 +524,20 @@ fn testSetMaxHeightAfterWriteWithoutNewLine(stream: Stream) -> R {
 }
 
 #[rstest]
+fn testWriteWithoutNewLineContinuesLastLine(stream: Stream) -> R {
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln("Foo")?;
+    output.write("Bar")?;
+    output.write("Baz")?;
+    output.writeln("Qux")?;
+
+    assert_eq!("Foo\nBarBazQux\n", output.get_content());
+    Ok(())
+}
+
+#[rstest]
 fn testWriteWithoutNewLineContinuesWrappedLine(stream: Stream) -> R {
     putenv("COLUMNS", Some("10"));
     let sections = Sections::default();

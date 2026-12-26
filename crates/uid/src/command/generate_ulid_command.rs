@@ -81,19 +81,19 @@ impl CommandHandler for GenerateUlidCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command generates a ULID.\n",
             "\n",
-            "    <info>php %command.full_name%</info>\n",
+            "    <info>%command.invocation%</info>\n",
             "\n",
             "To specify the timestamp:\n",
             "\n",
-            "    <info>php %command.full_name% --time=\"2021-02-16 14:09:08\"</info>\n",
+            "    <info>%command.invocation% --time=\"2021-02-16 14:09:08\"</info>\n",
             "\n",
             "To generate several ULIDs:\n",
             "\n",
-            "    <info>php %command.full_name% --count=10</info>\n",
+            "    <info>%command.invocation% --count=10</info>\n",
             "\n",
             "To output a specific format:\n",
             "\n",
-            "    <info>php %command.full_name% --format=rfc4122</info>",
+            "    <info>%command.invocation% --format=rfc4122</info>",
         ));
         Ok(())
     }

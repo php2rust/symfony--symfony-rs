@@ -13,7 +13,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input::{Input, escapeshellarg};
-use php2rs_rustfony_console::input::input_argument::{InputArgument, OPTIONAL, REQUIRED};
+use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
 use php2rs_rustfony_console::input::input_definition::{InputDefinition, Item};
 use php2rs_rustfony_console::input::input_option::{
     InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
@@ -451,6 +451,11 @@ fn testParseInvalidInput() -> R {
             "The \"foo\" argument does not exist.",
         ),
         (
+            PhpArray::list([s("foo"), s("bar")]),
+            def(vec![arg("name", None, Value::Null)?])?,
+            "The \"1\" argument does not exist.",
+        ),
+        (
             params(vec![("--foo", Value::Null)]),
             def(vec![opt(
                 "foo",
@@ -810,5 +815,255 @@ fn testSetGetStream() -> R {
     input.set_stream(InputStream::Resource(stream.clone()));
     // assertSame(): the same resource
     assert_eq!(Some(&InputStream::Resource(stream)), input.get_stream());
+    Ok(())
+}
+
+/// `new ArrayInput($parameters)` bound to a definition that ignores extra
+/// arguments. A pair without a name is positional.
+fn bound(pairs: Vec<(&str, Value)>, items: Vec<Item>) -> Result<Input, ConsoleError> {
+    let mut definition = def(items)?;
+    definition.set_ignore_extra_arguments(true);
+    let mut input = Input::array(positional(pairs), None)?;
+    input.bind(definition)?;
+    Ok(input)
+}
+
+fn positional(pairs: Vec<(&str, Value)>) -> PhpArray {
+    let mut parameters = PhpArray::new();
+    for (name, value) in pairs {
+        if name.is_empty() {
+            parameters.push(value).expect("push");
+        } else {
+            parameters.insert(name, value);
+        }
+    }
+    parameters
+}
+
+#[test]
+fn testGetUnparsedTokens() -> R {
+    let input = bound(
+        vec![
+            ("command", s("docker")),
+            ("--verbose", Value::Bool(true)),
+            ("", s("compose")),
+            ("--file", s("app.yaml")),
+            ("", s("up")),
+        ],
+        vec![
+            arg("command", Some(REQUIRED), Value::Null)?,
+            opt("verbose", Some("v"), Some(VALUE_NONE), Value::Null)?,
+        ],
+    )?;
+
+    assert_eq!(s("docker"), input.get_argument("command")?);
+    assert_eq!(Value::Bool(true), input.get_option("verbose")?);
+    assert_eq!(
+        ["compose", "--file=app.yaml", "up"],
+        *input.get_unparsed_tokens()
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetUnparsedTokensFillsPositionalParametersInOrder() -> R {
+    let input = bound(
+        vec![("", s("docker")), ("", s("compose")), ("", s("up"))],
+        vec![arg("command", Some(REQUIRED), Value::Null)?],
+    )?;
+
+    assert_eq!(s("docker"), input.get_argument("command")?);
+    assert_eq!(["compose", "up"], *input.get_unparsed_tokens());
+    Ok(())
+}
+
+#[test]
+fn testGetUnparsedTokensSeparateNamedArguments() -> R {
+    let input = bound(
+        vec![("", s("deploy")), ("target", s("rollback"))],
+        vec![arg("command", None, Value::Null)?],
+    )?;
+
+    assert_eq!(["--", "rollback"], *input.get_unparsed_tokens());
+    Ok(())
+}
+
+#[test]
+fn testGetUnparsedTokensKeepOptionsBeforeTheSeparator() -> R {
+    let input = bound(
+        vec![
+            ("", s("docker")),
+            ("", s("compose")),
+            ("name", s("web")),
+            ("--force", Value::Bool(true)),
+        ],
+        vec![
+            arg("command", None, Value::Null)?,
+            opt("force", Some("f"), Some(VALUE_NONE), Value::Null)?,
+        ],
+    )?;
+
+    assert_eq!(
+        ["compose", "--force", "--", "web"],
+        *input.get_unparsed_tokens()
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetUnparsedTokensOfOptionsSetToFalse() -> R {
+    let input = bound(
+        vec![
+            ("", s("deploy")),
+            ("", s("extra")),
+            ("--ansi", Value::Bool(false)),
+            ("--none", Value::Bool(false)),
+            ("--flag", s("x")),
+        ],
+        vec![
+            arg("command", None, Value::Null)?,
+            opt("ansi", None, Some(VALUE_NEGATABLE), Value::Null)?,
+            opt("none", None, Some(VALUE_NONE), Value::Null)?,
+            opt("flag", None, Some(VALUE_REQUIRED), Value::Null)?,
+        ],
+    )?;
+
+    assert_eq!(
+        ["extra", "--no-ansi", "--flag=x"],
+        *input.get_unparsed_tokens()
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetUnparsedTokensStartAtAPositionalDoubleDash() -> R {
+    let input = bound(
+        vec![("", s("deploy")), ("", s("--")), ("", s("prod"))],
+        vec![
+            arg("command", None, Value::Null)?,
+            arg("name", Some(OPTIONAL), Value::Null)?,
+        ],
+    )?;
+
+    assert_eq!(
+        params(vec![("command", s("deploy")), ("name", Value::Null)]),
+        input.get_arguments()
+    );
+    assert_eq!(["--", "prod"], *input.get_unparsed_tokens());
+    Ok(())
+}
+
+/// The arguments as PHP's `===` on arrays compares them: with their order.
+fn ordered(arguments: &PhpArray) -> Vec<(Key, Value)> {
+    arguments
+        .iter()
+        .map(|(name, value)| (name.clone(), value.clone()))
+        .collect()
+}
+
+fn entries(entries: &[(&str, Value)]) -> Vec<(Key, Value)> {
+    entries
+        .iter()
+        .map(|(name, value)| (Key::from(*name), value.clone()))
+        .collect()
+}
+
+#[test]
+fn testPositionalParametersFillTheFirstFreeArgument() -> R {
+    let input = bound(
+        vec![("command_name", s("docker")), ("", s("help"))],
+        vec![
+            arg("command", None, Value::Null)?,
+            arg("command_name", Some(OPTIONAL), Value::Null)?,
+        ],
+    )?;
+
+    assert_eq!(
+        entries(&[("command", s("help")), ("command_name", s("docker"))]),
+        ordered(&input.get_arguments())
+    );
+    assert_eq!(Vec::<String>::new(), *input.get_unparsed_tokens());
+    Ok(())
+}
+
+#[test]
+fn testPositionalParametersAppendToAnArrayArgument() -> R {
+    let input = bound(
+        vec![("", s("a")), ("", s("b")), ("", s("c"))],
+        vec![arg("names", Some(IS_ARRAY), Value::Null)?],
+    )?;
+
+    assert_eq!(list(&["a", "b", "c"]), input.get_argument("names")?);
+    assert_eq!(Vec::<String>::new(), *input.get_unparsed_tokens());
+    Ok(())
+}
+
+#[test]
+fn testGetUnparsedTokensIsEmptyWhenEverythingParses() -> R {
+    let input = bound(
+        vec![("name", s("foo"))],
+        vec![arg("name", None, Value::Null)?],
+    )?;
+
+    assert_eq!(Vec::<String>::new(), *input.get_unparsed_tokens());
+    Ok(())
+}
+
+#[test]
+fn testIgnoreExtraArgumentsDoesNotIgnoreUnknownOptions() {
+    let error =
+        bound(vec![("--nope", Value::Int(1))], Vec::new()).expect_err("an InvalidOptionException");
+    assert!(matches!(error, ConsoleError::InvalidOption(_)), "{error:?}");
+}
+
+#[test]
+fn testPositionalParametersFillTheArgumentSlots() -> R {
+    let definition = def(vec![
+        arg("command", None, Value::Null)?,
+        arg("name", Some(OPTIONAL), Value::Null)?,
+        arg("names", Some(IS_ARRAY), Value::Null)?,
+    ])?;
+    let foo_bar = |names: &[&str]| {
+        entries(&[
+            ("command", s("foo")),
+            ("name", s("bar")),
+            ("names", list(names)),
+        ])
+    };
+    for (pairs, expected) in [
+        (
+            vec![("", s("foo")), ("", s("bar")), ("", s("a")), ("", s("b"))],
+            foo_bar(&["a", "b"]),
+        ),
+        (vec![("command", s("foo")), ("", s("bar"))], foo_bar(&[])),
+        (
+            vec![("name", s("bar")), ("", s("foo")), ("", s("a"))],
+            foo_bar(&["a"]),
+        ),
+    ] {
+        let input = Input::array(positional(pairs), Some(definition.clone()))?;
+        assert_eq!(expected, ordered(&input.get_arguments()));
+    }
+
+    let input = Input::array(
+        positional(vec![("name", s("foo")), ("", s("bar"))]),
+        Some(def(vec![arg("name", None, Value::Null)?])?),
+    )?;
+    assert_eq!(
+        params(vec![("name", s("foo"))]),
+        input.get_arguments(),
+        "a positional value without a free slot is ignored when its index is in range"
+    );
+    Ok(())
+}
+
+#[test]
+fn testAPositionalDoubleDashIsSkipped() -> R {
+    let input = Input::array(
+        positional(vec![("", s("--")), ("", s("foo"))]),
+        Some(def(vec![arg("name", None, Value::Null)?])?),
+    )?;
+
+    assert_eq!(params(vec![("name", s("foo"))]), input.get_arguments());
     Ok(())
 }

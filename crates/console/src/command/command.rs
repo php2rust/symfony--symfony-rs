@@ -31,7 +31,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value as php_value;
 
-use crate::application::ApplicationHandle;
+use crate::application::{Application, ApplicationHandle, SharedCommand, SharedInner};
 use crate::attribute::as_command::AsCommand;
 use crate::command::invokable_command::{Function, InvokableCommand};
 use crate::command::signalable_command_interface::SignalableCommandInterface;
@@ -39,16 +39,19 @@ use crate::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_VALUE,
 };
 use crate::completion::suggestion::CompletionSuggestions;
+use crate::descriptor::descriptor::{Describable, DescribeOptions};
 use crate::env::server;
 use crate::exception::{ConsoleError, Result};
 use crate::helper::command_invocation::{self, Invoked};
+use crate::helper::descriptor_helper::DescriptorHelper;
+use crate::helper::formatter_helper::FormatterHelper;
 use crate::helper::helper_set::{HelperInterface, HelperSet};
 use crate::input::SuggestedValues;
 use crate::input::input::Input;
 use crate::input::input_argument::InputArgument;
 use crate::input::input_definition::{InputDefinition, Item};
 use crate::input::input_option::{InputOption, Shortcut};
-use crate::output::output::OutputInterface;
+use crate::output::output::{BufferedOutput, OUTPUT_RAW, OutputInterface};
 
 pub const SUCCESS: i64 = 0;
 pub const FAILURE: i64 = 1;
@@ -265,13 +268,11 @@ pub trait CommandHandler: std::any::Any + Send {
     /// `execute($input, $output)`.
     fn execute(
         &mut self,
-        _command: &mut Command,
+        command: &mut Command,
         _input: &mut Input,
-        _output: &mut dyn OutputInterface,
+        output: &mut dyn OutputInterface,
     ) -> Result<i64> {
-        Err(ConsoleError::Logic(
-            "You must override the execute() method in the concrete command class.".to_owned(),
-        ))
+        command.list_sub_commands(output)
     }
 
     /// `complete($input, $suggestions)`.
@@ -302,7 +303,8 @@ pub struct Command {
     name: Option<String>,
     process_title: Option<String>,
     aliases: Vec<String>,
-    definition: InputDefinition,
+    /// Shared with what the application reads while the command runs.
+    definition: Arc<InputDefinition>,
     hidden: bool,
     help: String,
     description: String,
@@ -318,6 +320,8 @@ pub struct Command {
     helper_set: Option<Arc<HelperSet>>,
     /// What configuring the definition from the code threw.
     code_error: Option<ConsoleError>,
+    /// The `SharedCommand` this command is in.
+    shared: Option<std::sync::Weak<SharedInner>>,
 }
 
 /// What [`Command::detach_application`] took off with the application.
@@ -363,7 +367,7 @@ impl Command {
             name: None,
             process_title: None,
             aliases: Vec::new(),
-            definition: InputDefinition::default(),
+            definition: Arc::default(),
             hidden: false,
             help: String::new(),
             description: String::new(),
@@ -375,6 +379,7 @@ impl Command {
             usages: Vec::new(),
             helper_set: None,
             code_error: None,
+            shared: None,
         };
         command.with_handler_mut(CommandHandler::before_construct)?;
 
@@ -425,9 +430,11 @@ impl Command {
             command.set_help(&help);
         }
 
-        for usage in attribute.map_or_default(|a| a.usages) {
-            command.add_usage(&usage);
+        let attribute = attribute.unwrap_or_default();
+        for usage in &attribute.usages {
+            command.add_usage(usage);
         }
+        let attribute_options = attribute.options;
 
         // Upstream sets the code before configure() and configures the
         // definition from it when it is still empty after: set_code()
@@ -442,9 +449,20 @@ impl Command {
         command.with_handler_mut(CommandHandler::configure)?;
 
         if command.code.is_none()
-            && let Some(invoke) = invoke
+            && let Some(mut invoke) = invoke
         {
+            // the class of `__invoke()` is the handler's
+            if invoke.class_attribute.is_none() && invoke.method_attribute.is_none() {
+                invoke.class_attribute = command.handler.as_ref().and_then(|h| h.attribute());
+            }
             command.set_code(Code::Function(Arc::new(invoke)));
+        }
+
+        if command.code.is_none() {
+            // the options listed in the attribute come last, after configure(), which a command with code gets from InvokableCommand
+            for option in attribute_options {
+                Arc::make_mut(&mut command.definition).add_option(option)?;
+            }
         }
         Ok(command)
     }
@@ -459,6 +477,16 @@ impl Command {
         let result = f(handler.as_mut(), self);
         self.handler = Some(handler);
         result
+    }
+
+    /// Tells the command the [`SharedCommand`] that holds it.
+    pub(crate) fn set_shared(&mut self, shared: std::sync::Weak<SharedInner>) {
+        self.shared = Some(shared);
+    }
+
+    /// The [`SharedCommand`] that holds the command, if one does.
+    pub(crate) fn shared(&self) -> Option<SharedCommand> {
+        self.shared.as_ref().and_then(SharedCommand::upgrade)
     }
 
     /// `static::class`, as `get_debug_type($command)` names it.
@@ -594,7 +622,8 @@ impl Command {
         self.merge_application_definition(true)?;
 
         // bind the input against the command specific arguments/options
-        if let Err(e) = input.bind(self.get_definition().clone())
+        let input_definition = self.get_definition().clone();
+        if let Err(e) = input.bind(input_definition.clone())
             && (!e.is_console_exception() || !self.ignore_validation_errors)
         {
             return Err(e);
@@ -636,6 +665,8 @@ impl Command {
         input.validate()?;
         self.share_input_with_helpers(input);
 
+        write_deprecation_messages(&input_definition, input, output)?;
+
         if let Some(code) = self.code.clone() {
             return match (code.call(), &invokable) {
                 (Some(call), _) => call(input, output),
@@ -647,10 +678,49 @@ impl Command {
         handler.execute(self, input, output)
     }
 
+    /// `Command::execute()`: a command with sub-commands and no code of
+    /// its own lists them, like a bare namespace.
+    fn list_sub_commands(&mut self, output: &mut dyn OutputInterface) -> Result<i64> {
+        if let (Some(name), Some(application)) = (self.name.clone(), &self.application) {
+            let mut application: Application = application.application();
+            if !application.all(Some(&name))?.is_empty() {
+                let mut buffer = BufferedOutput::new(
+                    Some(output.get_verbosity()),
+                    output.is_decorated(),
+                    Some(output.get_formatter().clone()),
+                );
+                DescriptorHelper::new().describe(
+                    &mut buffer,
+                    Describable::Application(&mut application),
+                    &DescribeOptions {
+                        namespace: Some(name),
+                        ..DescribeOptions::default()
+                    },
+                    &mut Some(self),
+                )?;
+                let listing = buffer.fetch();
+                match output.get_error_output() {
+                    Some(error) => error.write_messages(&[&listing], false, OUTPUT_RAW)?,
+                    None => output.write_messages(&[&listing], false, OUTPUT_RAW)?,
+                }
+
+                return Ok(FAILURE);
+            }
+        }
+
+        Err(ConsoleError::Logic(
+            "You must override the execute() method in the concrete command class.".to_owned(),
+        ))
+    }
+
     /// Gives the input again to the helpers that implement
     /// `InputAwareInterface`, after `run()` changed it (bound it, or
-    /// `interact()` set values), as PHP's helpers share the object.
+    /// `interact()` set values), as PHP's helpers share the object. The
+    /// application's command chain gets it too.
     fn share_input_with_helpers(&self, input: &Input) {
+        if let (Some(application), Some(shared)) = (&self.application, self.shared()) {
+            application.share_input_with_chain(&shared, input);
+        }
         for (_, helper) in self.helper_set.iter().flat_map(|set| set.iter()) {
             if let Some(aware) = helper.as_input_aware() {
                 aware.set_input(input);
@@ -737,18 +807,30 @@ impl Command {
     /// `setCode($code)`.
     ///
     /// Upstream configures the definition from a callable's parameters
-    /// when `getNativeDefinition()` first finds it empty. Here a
-    /// [`Code::Function`] configures it when it is set, if it is empty
+    /// and the options of its `#[AsCommand]` when `getNativeDefinition()`
+    /// first finds it empty. Here a [`Code::Function`] or a
+    /// [`Code::Method`] configures it when it is set, if it is empty
     /// then; what that throws is kept and thrown by
     /// [`Command::try_get_definition`] and [`Command::run`].
     pub fn set_code(&mut self, code: Code) -> &mut Self {
         self.code_error = None;
-        if let Code::Function(function) = &code
+        if !matches!(code, Code::Closure(_))
             && self.definition.get_arguments().is_empty()
             && self.definition.get_options().is_empty()
         {
-            let mut definition = self.definition.clone();
-            match InvokableCommand::new(function.clone(), None).configure(&mut definition) {
+            let mut definition = InputDefinition::clone(&self.definition);
+            let configured = match &code {
+                Code::Function(function) => {
+                    InvokableCommand::new(function.clone(), None).configure(&mut definition)
+                }
+                Code::Method(method) => definition.add_options(attribute_options(
+                    &method.method,
+                    method.class_attribute.as_ref(),
+                    method.method_attribute.as_ref(),
+                )),
+                Code::Closure(_) => Ok(()),
+            };
+            match configured {
                 Ok(()) => {
                     self.set_definition(definition);
                 }
@@ -799,20 +881,21 @@ impl Command {
         } else {
             full.set_arguments(self.definition.get_arguments().to_vec())?;
         }
+        full.set_ignore_extra_arguments(self.definition.ignores_extra_arguments());
         self.full_definition = Some(full);
         Ok(())
     }
 
     /// `setDefinition($definition)` with an `InputDefinition`.
     pub fn set_definition(&mut self, definition: InputDefinition) -> &mut Self {
-        self.definition = definition;
+        self.definition = Arc::new(definition);
         self.full_definition = None;
         self
     }
 
     /// `setDefinition($definition)` with an array of arguments and options.
     pub fn set_definition_items(&mut self, items: Vec<Item>) -> Result<&mut Self> {
-        self.definition.set_definition(items)?;
+        Arc::make_mut(&mut self.definition).set_definition(items)?;
         self.full_definition = None;
         Ok(self)
     }
@@ -822,6 +905,20 @@ impl Command {
         self.full_definition
             .as_ref()
             .unwrap_or_else(|| self.get_native_definition())
+    }
+
+    /// `getDefinition()->setIgnoreExtraArguments($ignoreExtraArguments)`.
+    pub fn set_ignore_extra_arguments(&mut self, ignore: bool) -> &mut Self {
+        Arc::make_mut(&mut self.definition).set_ignore_extra_arguments(ignore);
+        if let Some(full) = &mut self.full_definition {
+            full.set_ignore_extra_arguments(ignore);
+        }
+        self
+    }
+
+    /// [`Self::get_native_definition`], shared.
+    pub(crate) fn native_definition(&self) -> &Arc<InputDefinition> {
+        &self.definition
     }
 
     /// `getNativeDefinition()`.
@@ -839,7 +936,7 @@ impl Command {
         suggested_values: SuggestedValues,
     ) -> Result<&mut Self> {
         let argument = InputArgument::new(name, mode, description, default, suggested_values)?;
-        self.definition.add_argument(argument.clone())?;
+        Arc::make_mut(&mut self.definition).add_argument(argument.clone())?;
         if let Some(full) = &mut self.full_definition {
             full.add_argument(argument)?;
         }
@@ -858,7 +955,7 @@ impl Command {
     ) -> Result<&mut Self> {
         let option =
             InputOption::new(name, shortcut, mode, description, default, suggested_values)?;
-        self.definition.add_option(option.clone())?;
+        Arc::make_mut(&mut self.definition).add_option(option.clone())?;
         if let Some(full) = &mut self.full_definition {
             full.add_option(option)?;
         }
@@ -940,15 +1037,34 @@ impl Command {
         } else {
             &self.help
         };
-        // str_replace() with arrays: each search over the result of the last.
-        let text = text
-            .replace("%command.name%", &name)
-            .replace("%command.full_name%", &full_name);
-        if text.contains("%command.invocation%") {
-            let invocation = command_invocation::format_escaped(Invoked::Command(self), None);
-            return text.replace("%command.invocation%", &invocation);
+        let invocation = if text.contains("%command.invocation%") {
+            command_invocation::format_escaped(Invoked::Command(self), None)
+        } else {
+            String::new()
+        };
+        let placeholders = [
+            ("%command.name%", &name),
+            ("%command.full_name%", &full_name),
+            ("%command.invocation%", &invocation),
+        ];
+        // strtr(): what a placeholder gives is not searched again.
+        let mut help = String::with_capacity(text.len());
+        let mut rest = text.as_str();
+        while let Some(at) = rest.find("%command.") {
+            help.push_str(&rest[..at]);
+            rest = &rest[at..];
+            let found = placeholders
+                .iter()
+                .find_map(|(search, replace)| Some((rest.strip_prefix(search)?, replace)));
+            if let Some((after, replace)) = found {
+                help.push_str(replace);
+                rest = after;
+            } else {
+                help.push('%');
+                rest = &rest[1..];
+            }
         }
-        text
+        help + rest
     }
 
     /// `setAliases($aliases)`.
@@ -1095,6 +1211,57 @@ impl Command {
                 "The command must use the \"{AS_COMMAND_CLASS}\" attribute."
             ))),
         }
+    }
+}
+
+/// The options of the `#[AsCommand]` that `InvokableCommand` reads: the
+/// method's, or the class's for `__invoke()`.
+pub(crate) fn attribute_options(
+    method: &str,
+    class_attribute: Option<&AsCommand>,
+    method_attribute: Option<&AsCommand>,
+) -> Vec<InputOption> {
+    method_attribute
+        .or_else(|| class_attribute.filter(|_| method == "__invoke"))
+        .map_or_default(|attribute| attribute.options.clone())
+}
+
+/// `writeDeprecationMessages($definition, $input, $output)`.
+fn write_deprecation_messages(
+    definition: &InputDefinition,
+    input: &Input,
+    output: &mut dyn OutputInterface,
+) -> Result<()> {
+    let mut messages = Vec::new();
+
+    for option in definition.get_options() {
+        if !option.is_deprecated() {
+            continue;
+        }
+
+        let mut names = vec![format!("--{}", option.get_name())];
+        if option.is_negatable() {
+            names.push(format!("--no-{}", option.get_name()));
+        }
+        if let Some(shortcuts) = option.get_shortcut() {
+            names.extend(shortcuts.split('|').map(|shortcut| format!("-{shortcut}")));
+        }
+
+        let searched: Vec<&str> = names.iter().map(String::as_str).collect();
+        if input.has_parameter_option(&searched, true) {
+            messages.push(format!("The option \"{}\" is deprecated.", names.join("|")));
+        }
+    }
+
+    if messages.is_empty() {
+        return Ok(());
+    }
+
+    let messages: Vec<&str> = messages.iter().map(String::as_str).collect();
+    let block = FormatterHelper::new().format_block(&messages, "fg=black;bg=yellow", true);
+    match output.get_error_output() {
+        Some(error) => error.writeln(&block),
+        None => output.writeln(&block),
     }
 }
 

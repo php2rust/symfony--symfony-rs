@@ -5,7 +5,9 @@
 //!
 //! Upstream: symfony/console Completion/Suggestion.php Completion/CompletionSuggestions.php
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::input::input_option::InputOption;
 
@@ -104,13 +106,18 @@ impl CompletionSuggestions {
         self
     }
 
+    /// `suggestOption($option)`: a hidden option is not suggested.
     pub fn suggest_option(&mut self, option: InputOption) -> &mut Self {
-        self.option_suggestions.push(option);
+        if !option.is_hidden() {
+            self.option_suggestions.push(option);
+        }
         self
     }
 
     pub fn suggest_options(&mut self, options: Vec<InputOption>) -> &mut Self {
-        self.option_suggestions.extend(options);
+        for option in options {
+            self.suggest_option(option);
+        }
         self
     }
 
@@ -143,4 +150,86 @@ impl CompletionSuggestions {
     pub fn get_value_suggestions(&self) -> &[Suggestion] {
         &self.value_suggestions
     }
+}
+
+/// `CompletionSuggestions::class`.
+pub const COMPLETION_SUGGESTIONS_CLASS: &str =
+    "Symfony\\Component\\Console\\Completion\\CompletionSuggestions";
+
+/// The suggestions as a PHP object, for a PHP callable that takes them
+/// next to the completion input: it answers the methods that add a
+/// suggestion.
+#[derive(Debug, Default)]
+struct CompletionSuggestionsObject(Mutex<CompletionSuggestions>);
+
+impl CompletionSuggestionsObject {
+    fn lock(&self) -> MutexGuard<'_, CompletionSuggestions> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl PhpObject for CompletionSuggestionsObject {
+    fn class(&self) -> &str {
+        COMPLETION_SUGGESTIONS_CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "suggestValue",
+            "suggestValues",
+            "suggestPaths",
+            "suggestDirectories",
+            "getPathSuggestion",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    /// The methods that return `$this` in PHP return null here.
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let argument = arguments.first();
+        let mut suggestions = self.lock();
+        match name.to_ascii_lowercase().as_str() {
+            "suggestvalue" => {
+                suggestions.suggest_value(argument?);
+            }
+            "suggestvalues" => {
+                for value in argument?.as_array()?.values() {
+                    suggestions.suggest_value(value);
+                }
+            }
+            "suggestpaths" => {
+                suggestions.suggest_paths();
+            }
+            "suggestdirectories" => {
+                suggestions.suggest_directories();
+            }
+            "getpathsuggestion" => {
+                let path = suggestions.get_path_suggestion();
+                return Some(Ok(
+                    path.map_or(Value::Null, |path| Value::from(path.as_str()))
+                ));
+            }
+            _ => return None,
+        }
+        Some(Ok(Value::Null))
+    }
+}
+
+/// Calls `f` with `suggestions` as a PHP value, which what `f` calls adds
+/// to.
+pub fn with_suggestions_value<R>(
+    suggestions: &mut CompletionSuggestions,
+    f: impl FnOnce(Value) -> R,
+) -> R {
+    let object = Arc::new(CompletionSuggestionsObject(Mutex::new(std::mem::take(
+        suggestions,
+    ))));
+    let result = f(Value::Object(object.clone()));
+    *suggestions = std::mem::take(&mut *object.lock());
+    result
 }

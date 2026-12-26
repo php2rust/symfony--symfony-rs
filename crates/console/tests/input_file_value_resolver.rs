@@ -25,7 +25,7 @@ use php2rs_rustfony_console::input::file::input_file::{
     INPUT_FILE_CLASS, INVALID_FILE_EXCEPTION_CLASS, InputFile,
 };
 use php2rs_rustfony_console::input::input::Input;
-use php2rs_rustfony_console::input::input_argument::{InputArgument, OPTIONAL};
+use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL};
 use php2rs_rustfony_console::input::input_definition::Item;
 use php2rs_rustfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
 use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -279,4 +279,137 @@ fn testResolvesFileNamedZero() {
         assert_eq!(INVALID_FILE_EXCEPTION_CLASS, error.class());
         assert!(error.message().contains("\"0\""), "{}", error.message());
     }
+}
+
+/// `new InputArgument('files', InputArgument::IS_ARRAY)` with the paths of
+/// two new files.
+fn two_files(dir: &TempDir) -> (Input, [String; 2]) {
+    let paths = [dir.put("a.txt", b"a"), dir.put("b.txt", b"b")];
+    let input = input(
+        php_array!["files" => PhpArray::list(paths.iter().map(|p| Value::from(p.as_str())))],
+        vec![
+            InputArgument::simple("files", Some(IS_ARRAY), "")
+                .expect("argument")
+                .into(),
+        ],
+    );
+    (input, paths)
+}
+
+fn pathnames<'a>(files: impl IntoIterator<Item = &'a Value>) -> Vec<String> {
+    files
+        .into_iter()
+        .map(|file| {
+            let file = InputFile::of(file).expect("an InputFile");
+            String::from_utf8_lossy(file.get_pathname()).into_owned()
+        })
+        .collect()
+}
+
+#[test]
+fn testResolvesVariadicInputFilesFromPaths() {
+    let dir = TempDir::new();
+    let (input, paths) = two_files(&dir);
+    let parameter = Parameter::new("files")
+        .typed(INPUT_FILE_CLASS)
+        .variadic()
+        .with(Argument::default());
+
+    let results = resolve("files", &input, &parameter, &invoke()).expect("resolve");
+
+    assert_eq!(2, results.len());
+    assert_eq!(paths.to_vec(), pathnames(&results));
+}
+
+#[test]
+fn testResolvesArrayOfInputFilesNarrowedByPhpDoc() {
+    let dir = TempDir::new();
+    let (input, paths) = two_files(&dir);
+    let parameter = Parameter::new("files")
+        .typed("array")
+        .documented("/**\n * @param InputFile[] $files\n */")
+        .in_file(&invokable_fixtures::input_file_context())
+        .with(Argument::default());
+
+    // A non-variadic array argument receives the whole list as a single value.
+    let results = resolve("files", &input, &parameter, &invoke()).expect("resolve");
+
+    let [Value::Array(files)] = results.as_slice() else {
+        panic!("one list: {results:?}");
+    };
+    assert_eq!(paths.to_vec(), pathnames(files.values()));
+}
+
+#[test]
+fn testDoesNotResolveAPlainArray() {
+    let input = input(
+        php_array!["tags" => php_array!["a", "b"]],
+        vec![
+            InputArgument::simple("tags", Some(IS_ARRAY), "")
+                .expect("argument")
+                .into(),
+        ],
+    );
+    let parameter = Parameter::new("tags")
+        .typed("array")
+        .with(Argument::default());
+
+    assert_eq!(
+        Vec::<Value>::new(),
+        resolve("tags", &input, &parameter, &invoke()).expect("resolve")
+    );
+}
+
+const FILE: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/tests/input_file_value_resolver.rs"
+);
+const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/invokable_fixtures.rs");
+
+/// The display of the command for these files, which is successful and
+/// counts two files.
+fn display_of(command: Function, files: [&str; 2]) -> String {
+    let mut tester = CommandTester::from_code(Code::from(command)).expect("CommandTester");
+    let status = tester.execute(
+        php_array!["files" => PhpArray::list(files.map(Value::from))],
+        ExecuteOptions {
+            interactive: Some(false),
+            ..ExecuteOptions::default()
+        },
+    );
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+    let display = tester.get_display(false).expect("display");
+    assert!(display.contains("Count: 2"), "{display}");
+    assert!(
+        display.contains("Filename: input_file_value_resolver.rs"),
+        "{display}"
+    );
+    display
+}
+
+#[test]
+fn testResolvesVariadicInputFilesInNonInteractiveMode() {
+    let display = display_of(
+        invokable_fixtures::input_files_variadic_command(),
+        [FILE, FIXTURES],
+    );
+    assert!(
+        display.contains("Filename: invokable_fixtures.rs"),
+        "{display}"
+    );
+}
+
+#[test]
+fn testResolvesArrayOfInputFilesInNonInteractiveMode() {
+    display_of(
+        invokable_fixtures::input_files_array_command(),
+        [FILE, FILE],
+    );
+}
+
+#[test]
+fn testResolvesDtoInputFilesInNonInteractiveMode() {
+    display_of(invokable_fixtures::input_files_dto_command(), [FILE, FILE]);
 }

@@ -17,7 +17,7 @@ use php2rs_rustfony_console::command::default_commands::{
 };
 use php2rs_rustfony_console::completion::completion_input::CompletionInput;
 use php2rs_rustfony_console::completion::output::bash_completion_output::BashCompletionOutput;
-use php2rs_rustfony_console::completion::suggestion::CompletionSuggestions;
+use php2rs_rustfony_console::completion::suggestion::{CompletionSuggestions, Suggestion};
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input_argument::{self, InputArgument};
 use php2rs_rustfony_console::input::input_definition::InputDefinition;
@@ -268,6 +268,124 @@ fn testCompleteCommandInputDefinition(
     assert_eq!(
         format!("{}\n", suggestions.join("\n")),
         fixture.tester.get_display(false)?
+    );
+    Ok(())
+}
+
+/// `CompleteCommandTest_FileCommand`.
+struct FileCommand;
+
+impl CommandHandler for FileCommand {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Tests\\Command\\CompleteCommandTest_FileCommand"
+    }
+
+    fn configure(&mut self, command: &mut Command) -> R {
+        command.set_name("file")?;
+        command.add_argument("file", None, "", Value::Null, SuggestedValues::None)?;
+        command.add_option(
+            "dir",
+            Shortcut::None,
+            Some(VALUE_REQUIRED),
+            "",
+            Value::Null,
+            SuggestedValues::None,
+        )?;
+        Ok(())
+    }
+
+    fn complete(
+        &mut self,
+        _command: &mut Command,
+        input: &CompletionInput,
+        suggestions: &mut CompletionSuggestions,
+    ) -> R {
+        if input.must_suggest_argument_values_for("file") {
+            suggestions
+                .suggest_paths()
+                .suggest_value(&Value::new_object(Suggestion::new(
+                    "default",
+                    "The default file",
+                )));
+        } else if input.must_suggest_option_values_for("dir") {
+            suggestions.suggest_directories();
+        }
+        Ok(())
+    }
+}
+
+#[rstest]
+#[case::bash_paths("bash", &["bin/console", "file"], ":paths\ndefault\n")]
+#[case::bash_directories("bash", &["bin/console", "file", "--dir"], ":directories\n\n")]
+#[case::zsh_paths("zsh", &["bin/console", "file"], ":paths\ndefault\tThe default file\n")]
+#[case::fish_paths("fish", &["bin/console", "file"], ":paths\ndefault\tThe default file")]
+fn testCompletePaths(
+    #[case] shell: &str,
+    #[case] input_tokens: &[&str],
+    #[case] display: &str,
+) -> R {
+    let mut fixture = set_up(Vec::new());
+    fixture
+        .application
+        .add_command(Command::with_handler(FileCommand, None)?)?;
+
+    let current = input_tokens.len().to_string();
+    fixture.execute(input(&[
+        ("--shell", shell.into()),
+        ("--current", current.as_str().into()),
+        ("--input", tokens(input_tokens)),
+    ]))?;
+    assert_eq!(display, fixture.tester.get_display(true)?);
+    Ok(())
+}
+
+#[rstest]
+#[case::api_version_1(Some(("--api-version", "1")))]
+#[case::symfony_5_4_to_6_1(Some(("--symfony", "6.1")))]
+#[case::no_version(None)]
+fn testOldScriptsGetNoPathSuggestion(#[case] version: Option<(&str, &str)>) -> R {
+    let mut fixture = set_up(Vec::new());
+    fixture
+        .application
+        .add_command(Command::with_handler(FileCommand, None)?)?;
+
+    let mut parameters = input(&[
+        ("--shell", "bash".into()),
+        ("--current", "2".into()),
+        ("--input", tokens(&["bin/console", "file"])),
+    ]);
+    if let Some((name, version)) = version {
+        parameters.insert(name, Value::from(version));
+    }
+    let status = fixture
+        .tester
+        .execute(parameters, ExecuteOptions::default())?;
+
+    assert_eq!(0, status);
+    assert_eq!("default\n", fixture.tester.get_display(true)?);
+    Ok(())
+}
+
+#[test]
+fn testUnsupportedApiVersion() -> R {
+    let mut fixture = set_up(Vec::new());
+    fixture.tester.execute(
+        input(&[
+            ("--shell", "bash".into()),
+            ("--current", "1".into()),
+            ("--input", tokens(&["bin/console"])),
+            ("--api-version", "0.9".into()),
+        ]),
+        ExecuteOptions::default(),
+    )?;
+
+    assert_eq!(126, fixture.tester.get_status_code()?);
+    let display = fixture.tester.get_display(false)?;
+    assert!(
+        display.contains(
+            "Completion script version is not supported (\"0.9\" given, \">=1\" required)."
+        ),
+        "{display}"
     );
     Ok(())
 }

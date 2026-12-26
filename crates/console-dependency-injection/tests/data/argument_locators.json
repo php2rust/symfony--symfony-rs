@@ -1273,7 +1273,7 @@
                             0,
                             [
                                 "ref",
-                                ".service_locator.rhohlrs",
+                                ".service_locator.qm05jFa",
                                 1,
                                 null,
                                 null,
@@ -1381,24 +1381,7 @@
                 "bindings": []
             },
             {
-                "id": ".errored.hDTr8Qj",
-                "class": "string",
-                "factory": null,
-                "tags": [
-                    "array",
-                    []
-                ],
-                "arguments": [
-                    "array",
-                    []
-                ],
-                "errors": [
-                    "Cannot determine command argument for \"App\\Kinds::__invoke()\": the $name argument is type-hinted with the non-existent class or interface: \"string\"."
-                ],
-                "bindings": []
-            },
-            {
-                "id": ".service_locator.w4rLh1w",
+                "id": ".service_locator.vK1SIam",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": null,
                 "tags": [
@@ -1435,9 +1418,9 @@
                                             "closure",
                                             [
                                                 "ref",
-                                                ".errored.hDTr8Qj",
-                                                0,
-                                                null,
+                                                "name.service",
+                                                3,
+                                                "string",
                                                 null,
                                                 [
                                                     "array",
@@ -1489,7 +1472,7 @@
                 "bindings": []
             },
             {
-                "id": ".service_locator.w4rLh1w.test:command",
+                "id": ".service_locator.vK1SIam.test:command",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": [
                     "array",
@@ -1498,7 +1481,7 @@
                             0,
                             [
                                 "ref",
-                                ".service_locator.w4rLh1w",
+                                ".service_locator.vK1SIam",
                                 1,
                                 null,
                                 null,
@@ -1566,7 +1549,7 @@
                 "bindings": []
             },
             {
-                "id": ".service_locator.rhohlrs",
+                "id": ".service_locator.qm05jFa",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": null,
                 "tags": [
@@ -1603,7 +1586,7 @@
                                             "closure",
                                             [
                                                 "ref",
-                                                ".service_locator.w4rLh1w.test:command",
+                                                ".service_locator.vK1SIam.test:command",
                                                 1,
                                                 null,
                                                 null,
@@ -3745,7 +3728,7 @@
                             0,
                             [
                                 "ref",
-                                ".service_locator.zZDb7Vc",
+                                ".service_locator.ujqtLd.",
                                 1,
                                 null,
                                 null,
@@ -3812,23 +3795,6 @@
                 "bindings": []
             },
             {
-                "id": ".errored.CGoOFqZ",
-                "class": "App\\Mailer|Psr\\Log\\LoggerInterface",
-                "factory": null,
-                "tags": [
-                    "array",
-                    []
-                ],
-                "arguments": [
-                    "array",
-                    []
-                ],
-                "errors": [
-                    "Cannot determine command argument for \"App\\Kinds::__invoke()\": the $union argument is type-hinted with the non-existent class or interface: \"App\\Mailer|Psr\\Log\\LoggerInterface\". Did you forget to add a use statement?"
-                ],
-                "bindings": []
-            },
-            {
                 "id": ".errored.ukp7r69",
                 "class": "App\\Missing",
                 "factory": null,
@@ -3863,7 +3829,7 @@
                 "bindings": []
             },
             {
-                "id": ".service_locator.EAfBm5V",
+                "id": ".service_locator.zM.wzGc",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": null,
                 "tags": [
@@ -3900,10 +3866,10 @@
                                             "closure",
                                             [
                                                 "ref",
-                                                ".errored.CGoOFqZ",
+                                                "App\\Mailer|Psr\\Log\\LoggerInterface",
                                                 0,
-                                                null,
-                                                null,
+                                                "App\\Mailer|Psr\\Log\\LoggerInterface",
+                                                "union",
                                                 [
                                                     "array",
                                                     []
@@ -4005,7 +3971,7 @@
                 "bindings": []
             },
             {
-                "id": ".service_locator.EAfBm5V.test:command",
+                "id": ".service_locator.zM.wzGc.test:command",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": [
                     "array",
@@ -4014,7 +3980,7 @@
                             0,
                             [
                                 "ref",
-                                ".service_locator.EAfBm5V",
+                                ".service_locator.zM.wzGc",
                                 1,
                                 null,
                                 null,
@@ -4082,7 +4048,7 @@
                 "bindings": []
             },
             {
-                "id": ".service_locator.zZDb7Vc",
+                "id": ".service_locator.ujqtLd.",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": null,
                 "tags": [
@@ -4119,7 +4085,7 @@
                                             "closure",
                                             [
                                                 "ref",
-                                                ".service_locator.EAfBm5V.test:command",
+                                                ".service_locator.zM.wzGc.test:command",
                                                 1,
                                                 null,
                                                 null,

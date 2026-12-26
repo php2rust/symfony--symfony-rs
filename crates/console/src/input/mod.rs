@@ -7,6 +7,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::Value;
 
 use crate::completion::completion_input::CompletionInput;
+use crate::completion::suggestion::CompletionSuggestions;
 use crate::exception::{ConsoleError, Result};
 
 pub mod file;
@@ -19,8 +20,10 @@ pub mod input_option;
 pub mod input_stream;
 pub mod string_input;
 
-/// A closure giving suggested values; it must return an array.
-pub type SuggestionClosure = Arc<dyn Fn(&CompletionInput) -> Value + Send + Sync>;
+/// A closure giving suggested values; it must return an array. It can also
+/// add suggestions itself, for example [`CompletionSuggestions::suggest_paths`].
+pub type SuggestionClosure =
+    Arc<dyn Fn(&CompletionInput, &mut CompletionSuggestions) -> Value + Send + Sync>;
 
 /// `array|\Closure $suggestedValues`.
 #[derive(Clone, Default)]
@@ -54,12 +57,13 @@ impl SuggestedValues {
     pub(crate) fn resolve(
         &self,
         input: &CompletionInput,
+        suggestions: &mut CompletionSuggestions,
         what: impl FnOnce() -> String,
     ) -> Result<Vec<Value>> {
         match self {
             Self::None => Ok(Vec::new()),
             Self::List(values) => Ok(values.clone()),
-            Self::Closure(closure) => match closure(input) {
+            Self::Closure(closure) => match closure(input, suggestions) {
                 Value::Array(array) => Ok(array.values().cloned().collect()),
                 other => Err(ConsoleError::Logic(format!(
                     "Closure for {} must return an array. Got \"{}\".",

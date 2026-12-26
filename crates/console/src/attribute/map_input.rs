@@ -26,6 +26,7 @@ use super::argument::Argument;
 use super::ask::{is_empty, property};
 use super::interact::{ClassMethod, Interact, InteractiveAttribute};
 use super::option::Option as OptionAttribute;
+use super::reflection::doc_block_type_resolver::FileContext;
 use super::reflection::reflection_member::{
     AttributeKind, MemberAttribute, Parameter, ReflectionMember,
 };
@@ -76,11 +77,27 @@ impl InputClass {
     }
 }
 
+/// The doc comments of an input class, which narrow its `array`
+/// properties to a class.
+#[derive(Debug, Clone, Default)]
+pub struct InputClassDocs {
+    /// The namespace and the imports of the class's file.
+    pub file: Option<Arc<FileContext>>,
+    /// The constructor's, for promoted properties (`@param`).
+    pub constructor: Option<String>,
+    /// The properties', by property name (`@var`).
+    pub properties: Vec<(String, String)>,
+}
+
 /// A property as the parameter reflection would report: its type, and
 /// its default value (an untyped property defaults to null; a typed one
 /// without a default has none). A promoted property is declared with the
 /// default value of its constructor parameter.
-fn property_parameter(property: &PropertyInfo, attributes: Vec<MemberAttribute>) -> Parameter {
+fn property_parameter(
+    property: &PropertyInfo,
+    attributes: Vec<MemberAttribute>,
+    docs: &InputClassDocs,
+) -> Parameter {
     let mut info = ParameterInfo::new(&property.name);
     info.ty.clone_from(&property.ty);
     match (&property.default, &property.ty) {
@@ -88,7 +105,17 @@ fn property_parameter(property: &PropertyInfo, attributes: Vec<MemberAttribute>)
         (None, None) => info = info.optional(Value::Null),
         (None, Some(_)) => {}
     }
-    Parameter { info, attributes }
+    Parameter {
+        info,
+        attributes,
+        doc_comment: docs
+            .properties
+            .iter()
+            .find(|(name, _)| *name == property.name)
+            .map(|(_, doc_comment)| doc_comment.clone()),
+        constructor_doc_comment: docs.constructor.clone(),
+        file: docs.file.clone(),
+    }
 }
 
 /// The declared input classes, by lowercase name.
@@ -106,6 +133,16 @@ pub fn register_input_class_with_methods(
     attributes: &[(String, Vec<MemberAttribute>)],
     methods: Vec<ClassMethod>,
 ) {
+    register_documented_input_class(info, attributes, methods, &InputClassDocs::default());
+}
+
+/// [`register_input_class_with_methods`] with the class's doc comments.
+pub fn register_documented_input_class(
+    info: ClassInfo,
+    attributes: &[(String, Vec<MemberAttribute>)],
+    methods: Vec<ClassMethod>,
+    docs: &InputClassDocs,
+) {
     let properties = info
         .properties
         .iter()
@@ -115,7 +152,7 @@ pub fn register_input_class_with_methods(
                 .find(|(name, _)| *name == property.name)
                 .map_or_default(|(_, attributes)| attributes.clone());
             InputProperty {
-                parameter: property_parameter(property, on_property),
+                parameter: property_parameter(property, on_property, docs),
                 visibility: property.visibility,
                 kind: property.kind,
             }

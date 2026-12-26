@@ -9,8 +9,8 @@ use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
 use php2rs_rustfony_console::input::input_definition::{InputDefinition, Item};
 use php2rs_rustfony_console::input::input_option::{
-    InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
-    VALUE_REQUIRED,
+    DEPRECATED, HIDDEN, InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE,
+    VALUE_OPTIONAL, VALUE_REQUIRED,
 };
 
 type R = Result<(), ConsoleError>;
@@ -470,6 +470,18 @@ fn testGetOptionDefaults() -> R {
 }
 
 #[test]
+fn testSetIgnoreExtraArguments() {
+    let mut definition = InputDefinition::default();
+    assert!(!definition.ignores_extra_arguments());
+
+    definition.set_ignore_extra_arguments(true);
+    assert!(definition.ignores_extra_arguments());
+
+    definition.set_ignore_extra_arguments(false);
+    assert!(!definition.ignores_extra_arguments());
+}
+
+#[test]
 fn testGetSynopsis() -> R {
     let option =
         |name: &str, shortcut: Option<&str>, mode: Option<i64>| -> Result<Item, ConsoleError> {
@@ -528,6 +540,32 @@ fn testGetSynopsis() -> R {
             vec![option("foo", None, None)?, argument("foo", Some(REQUIRED))?],
             "[--foo] [--] <foo>",
             "puts [--] between options and arguments",
+        ),
+        (
+            vec![option("deprecated", None, Some(DEPRECATED))?],
+            "[--deprecated]",
+            "puts deprecated optional options in square brackets",
+        ),
+        (
+            vec![
+                option("foo", None, None)?,
+                option("deprecated", None, Some(DEPRECATED))?,
+            ],
+            "[--foo] [--deprecated]",
+            "puts deprecated optional options in square brackets",
+        ),
+        (
+            vec![option("hidden", None, Some(HIDDEN))?],
+            "",
+            "hidden option is not visible",
+        ),
+        (
+            vec![
+                option("foo", None, None)?,
+                option("hidden", None, Some(HIDDEN))?,
+            ],
+            "[--foo]",
+            "hidden option is not visible",
         ),
     ];
     for (items, expected, message) in cases {

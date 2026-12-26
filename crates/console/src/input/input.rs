@@ -21,6 +21,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
+use super::input_argument::InputArgument;
 use super::input_definition::InputDefinition;
 use super::input_stream::InputStream;
 use crate::exception::{ConsoleError, Result};
@@ -40,6 +41,11 @@ pub struct Input {
     arguments: PhpArray,
     interactive: Interactive,
     source: Source,
+    /// `ArgvInput`'s tokens that the last `bind()` did not parse, because
+    /// the definition ignores extra arguments.
+    unparsed_tokens: Vec<String>,
+    /// `ArrayInput::$unparsedParameters`: the same for parameters.
+    unparsed_parameters: PhpArray,
     /// `StreamableInputInterface`'s stream (`setStream()`).
     stream: Option<InputStream>,
 }
@@ -84,6 +90,8 @@ impl Input {
             arguments: PhpArray::new(),
             interactive: Interactive::new(true),
             source: Source::Array(PhpArray::new()),
+            unparsed_tokens: Vec::new(),
+            unparsed_parameters: PhpArray::new(),
             stream: None,
         };
         std::mem::replace(self, empty)
@@ -131,6 +139,8 @@ impl Input {
             options: PhpArray::new(),
             arguments: PhpArray::new(),
             interactive: Interactive::new(true),
+            unparsed_tokens: Vec::new(),
+            unparsed_parameters: PhpArray::new(),
             stream: None,
             source: Source::Argv {
                 tokens,
@@ -146,6 +156,8 @@ impl Input {
             options: PhpArray::new(),
             arguments: PhpArray::new(),
             interactive: Interactive::new(true),
+            unparsed_tokens: Vec::new(),
+            unparsed_parameters: PhpArray::new(),
             stream: None,
             source: Source::Argv {
                 tokens,
@@ -160,6 +172,8 @@ impl Input {
             options: PhpArray::new(),
             arguments: PhpArray::new(),
             interactive: Interactive::new(true),
+            unparsed_tokens: Vec::new(),
+            unparsed_parameters: PhpArray::new(),
             stream: None,
             source,
         };
@@ -188,11 +202,19 @@ impl Input {
             Source::Argv { tokens, lenient } => {
                 let mut parsed: VecDeque<String> = tokens.into();
                 let mut parse_options = true;
+                self.unparsed_tokens.clear();
                 while let Some(token) = parsed.pop_front() {
                     match self.parse_token(&token, parse_options, &mut parsed) {
                         Ok(next) => parse_options = next,
                         // CompletionInput: completed input is almost never valid
-                        Err(ConsoleError::Runtime(_)) if lenient => {}
+                        Err(e) if lenient && e.is_runtime() => {}
+                        Err(ConsoleError::UnexpectedArgument(_))
+                            if self.definition.ignores_extra_arguments() =>
+                        {
+                            parsed.push_front(token);
+                            self.unparsed_tokens = parsed.into();
+                            break;
+                        }
                         Err(e) => return Err(e),
                     }
                 }
@@ -208,7 +230,7 @@ impl Input {
             .get_arguments()
             .iter()
             .filter(|a| a.is_required() && !self.arguments.contains_key(&Key::from(a.get_name())))
-            .map(super::input_argument::InputArgument::get_name)
+            .map(InputArgument::get_name)
             .collect();
         if !missing.is_empty() {
             return Err(ConsoleError::Runtime(format!(
@@ -547,6 +569,11 @@ impl Input {
         default
     }
 
+    /// `$input instanceof ArgvInput`; any other input is an `ArrayInput`.
+    pub fn is_argv(&self) -> bool {
+        matches!(self.source, Source::Argv { .. })
+    }
+
     /// `ArgvInput::getRawTokens($strip)`.
     pub fn get_raw_tokens(&self, strip: bool) -> Result<Vec<String>> {
         let Source::Argv { tokens, .. } = &self.source else {
@@ -558,6 +585,89 @@ impl Input {
         Ok(self
             .get_first_argument_position(tokens)?
             .map_or_default(|position| tokens[position + 1..].to_vec()))
+    }
+
+    /// `getUnparsedTokens()`: the tokens left when the definition ignores
+    /// extra arguments ([`InputDefinition::set_ignore_extra_arguments`]).
+    /// The parameters of an `ArrayInput` become tokens as `argv` has them.
+    pub fn get_unparsed_tokens(&self) -> Vec<String> {
+        if matches!(self.source, Source::Argv { .. }) {
+            return self.unparsed_tokens.clone();
+        }
+        let is_separator = |v: &Value| v.as_string().is_some_and(|s| s.as_bytes() == b"--");
+        let mut tokens = Vec::new();
+        let mut arguments = Vec::new();
+        let mut escaped = false;
+        for (key, value) in self.unparsed_parameters.iter() {
+            if let Key::Str(name) = key {
+                if name.as_bytes().starts_with(b"-") && name.as_bytes() != b"--" {
+                    tokens.extend(self.unparse_option(&name.to_string_lossy(), value));
+                    continue;
+                }
+                // a named parameter targets an argument of the command
+                // itself, it can never name a sub-command
+                escaped = true;
+                if name.as_bytes() == b"--" {
+                    continue;
+                }
+            }
+            if is_separator(value) {
+                escaped = true;
+                continue;
+            }
+            let target = if escaped { &mut arguments } else { &mut tokens };
+            match value.as_array() {
+                Some(list) => target.extend(list.values().map(php_text)),
+                None => target.push(php_text(value)),
+            }
+        }
+        if escaped {
+            tokens.push("--".to_owned());
+            tokens.append(&mut arguments);
+        }
+        tokens
+    }
+
+    /// `ArrayInput::unparseOption()`: an option parameter as tokens, the
+    /// way [`Input::unparse`] writes it.
+    fn unparse_option(&self, key: &str, value: &Value) -> Vec<String> {
+        let short = !key.starts_with("--");
+        let name = key.trim_start_matches('-');
+        let option = if !short && self.definition.has_option(name) {
+            self.definition.get_option(name).ok()
+        } else if short && self.definition.has_shortcut(name) {
+            self.definition.get_option_for_shortcut(name).ok()
+        } else {
+            None
+        };
+
+        let values: Vec<&Value> = match value.as_array() {
+            Some(list) => list.values().collect(),
+            None => vec![value],
+        };
+        let mut tokens = Vec::new();
+        for v in values {
+            match option {
+                Some(option) if option.is_negatable() => {
+                    let no = if truthy(v) { "" } else { "no-" };
+                    tokens.push(format!("--{no}{}", option.get_name()));
+                }
+                Some(option) if !option.accept_value() => {
+                    // a value-less option set to false was not passed
+                    if truthy(v) {
+                        tokens.push(key.to_owned());
+                    }
+                }
+                _ if matches!(v, Value::Null | Value::Bool(true))
+                    || v.as_string().is_some_and(PhpString::is_empty) =>
+                {
+                    tokens.push(key.to_owned());
+                }
+                _ if short => tokens.extend([key.to_owned(), php_text(v)]),
+                _ => tokens.push(format!("{key}={}", php_text(v))),
+            }
+        }
+        tokens
     }
 
     /// `__toString()`.
@@ -630,14 +740,22 @@ impl Input {
     // ArrayInput::parse()
 
     fn parse_array(&mut self, parameters: &PhpArray) -> Result<()> {
-        for (key, value) in parameters.iter() {
-            let name = key_text(key);
-            if matches!(key, Key::Str(_)) && name == "--" {
+        self.unparsed_parameters = PhpArray::new();
+        let ignores_extra_arguments = self.definition.ignores_extra_arguments();
+        for (offset, (key, value)) in parameters.iter().enumerate() {
+            let name = match key {
+                Key::Str(name) => Some(name.to_string_lossy()),
+                Key::Int(_) => None,
+            };
+            let name = name.as_deref();
+            if name == Some("--") {
                 return Ok(());
             }
-            if let Some(long) = name.strip_prefix("--") {
+            let is_separator =
+                name.is_none() && value.as_string().is_some_and(|s| s.as_bytes() == b"--");
+            if let Some(long) = name.and_then(|n| n.strip_prefix("--")) {
                 self.array_add_long_option(long, value.clone())?;
-            } else if let Some(short) = name.strip_prefix('-') {
+            } else if let Some(short) = name.and_then(|n| n.strip_prefix('-')) {
                 if !self.definition.has_shortcut(short) {
                     return Err(ConsoleError::InvalidOption(format!(
                         "The \"-{short}\" option does not exist."
@@ -649,20 +767,56 @@ impl Input {
                     .get_name()
                     .to_owned();
                 self.array_add_long_option(&long, value.clone())?;
-            } else {
-                let exists = match key {
-                    Key::Int(position) => self.definition.has_argument_at(*position),
-                    Key::Str(_) => self.definition.has_argument(&name),
-                };
-                if !exists {
-                    return Err(ConsoleError::InvalidArgument(format!(
-                        "The \"{name}\" argument does not exist."
-                    )));
-                }
-                self.arguments.insert(key.clone(), value.clone());
+            } else if ignores_extra_arguments
+                && (is_separator || self.find_argument(name).is_none())
+            {
+                // the remaining parameters are for something else: a
+                // sub-command, or the arguments after a "--"
+                self.unparsed_parameters = parameters
+                    .iter()
+                    .skip(offset)
+                    .map(|(key, value)| (key.clone(), value.clone()))
+                    .collect();
+                return Ok(());
+            } else if !is_separator {
+                // a positional "--" is the argv separator, it binds to nothing
+                self.array_add_argument(key, name, value.clone())?;
             }
         }
         Ok(())
+    }
+
+    /// `ArrayInput::addArgument()`.
+    fn array_add_argument(&mut self, key: &Key, name: Option<&str>, value: Value) -> Result<()> {
+        let Some(argument) = self.find_argument(name) else {
+            let exists =
+                matches!(key, Key::Int(position) if self.definition.has_argument_at(*position));
+            if !exists {
+                return Err(ConsoleError::InvalidArgument(format!(
+                    "The \"{}\" argument does not exist.",
+                    key_text(key)
+                )));
+            }
+            // no free slot left: the value is ignored, as it was when
+            // positional values did not bind
+            return Ok(());
+        };
+        let argument_name = argument.get_name().to_owned();
+        if name.is_none() && argument.is_array() {
+            append(&mut self.arguments, &argument_name, value);
+        } else {
+            self.arguments.insert(argument_name, value);
+        }
+        Ok(())
+    }
+
+    /// `ArrayInput::findArgument()`: the argument a parameter binds to, by
+    /// name, or the first free slot for a positional one.
+    fn find_argument(&self, name: Option<&str>) -> Option<&InputArgument> {
+        self.definition.get_arguments().iter().find(|a| match name {
+            Some(name) => a.get_name() == name,
+            None => a.is_array() || !self.arguments.contains_key(&Key::from(a.get_name())),
+        })
     }
 
     fn array_add_long_option(&mut self, name: &str, value: Value) -> Result<()> {
@@ -807,7 +961,7 @@ impl Input {
                 .definition
                 .get_arguments()
                 .iter()
-                .map(super::input_argument::InputArgument::get_name)
+                .map(InputArgument::get_name)
                 .collect();
             let mut command_name: Option<String> = None;
             if all.first() == Some(&"command") {
@@ -834,7 +988,7 @@ impl Input {
             } else {
                 format!("No arguments expected, got \"{token}\".")
             };
-            return Err(ConsoleError::Runtime(message));
+            return Err(ConsoleError::UnexpectedArgument(message));
         }
         Ok(())
     }

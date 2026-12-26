@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::object::ArrayIterator;
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use php2rs_rustfony_console::exception::ConsoleError;
 use php2rs_rustfony_console::question::question::{AutocompleterCallback, Callback, Question};
 
@@ -104,7 +104,39 @@ fn testGetSetAutocompleterValues() {
     let mut associative = PhpArray::new();
     associative.insert("a", Value::from("c"));
     associative.insert("b", Value::from("d"));
+    let keyed = |pairs: Vec<(Key, &str)>| {
+        let array: PhpArray = pairs
+            .into_iter()
+            .map(|(key, value)| (key, Value::from(value)))
+            .collect();
+        Value::Array(array)
+    };
+    let mut keys_and_values = PhpArray::list([Value::Int(2)]);
+    for value in ["name", "a", "b"] {
+        keys_and_values.push(Value::from(value)).expect("push");
+    }
     let cases = [
+        ("empty array", Value::Array(list(&[])), Some(list(&[]))),
+        (
+            "sparse integer keys",
+            keyed(vec![(Key::Int(2), "a"), (Key::Int(5), "b")]),
+            Some(list(&["a", "b"])),
+        ),
+        (
+            "integer string key",
+            keyed(vec![(Key::from("42"), "a")]),
+            Some(list(&["a"])),
+        ),
+        (
+            "mixed keys with string last",
+            keyed(vec![(Key::Int(2), "a"), (Key::from("name"), "b")]),
+            Some(keys_and_values),
+        ),
+        (
+            "string key with leading zero",
+            keyed(vec![(Key::from("01"), "a")]),
+            Some(list(&["01", "a"])),
+        ),
         (
             "array",
             Value::Array(list(&["a", "b", "c", "d"])),

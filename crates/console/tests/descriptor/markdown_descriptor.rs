@@ -6,8 +6,8 @@ use php2rs_rustfony_console::descriptor::markdown_descriptor::MarkdownDescriptor
 
 use super::{
     application_objects, assert_application_descriptions, assert_descriptions,
-    assert_zero_shortcut, command_objects, input_argument_objects, input_definition_objects,
-    input_option_objects,
+    assert_hidden_options, assert_zero_shortcut, command_objects, input_argument_objects,
+    input_definition_objects, input_option_objects,
 };
 
 const FORMAT: &str = "md";
@@ -30,6 +30,11 @@ fn testDescribeInputDefinition() {
 #[test]
 fn testDescribeCommand() {
     assert_descriptions::<MarkdownDescriptor>(FORMAT, command_objects(true));
+}
+
+#[test]
+fn testDescribeCommandWithHiddenOptions() {
+    assert_hidden_options::<MarkdownDescriptor>(FORMAT);
 }
 
 #[test]

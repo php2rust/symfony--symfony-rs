@@ -6,12 +6,14 @@
 #![expect(clippy::expect_used, reason = "a failed setup step is a test failure")]
 
 use php2rs_compatibility_tools::date::object::date_of;
-use php2rs_compatibility_tools::value::reflection::PropertyKind;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyKind};
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::attribute::ask::Ask;
 use php2rs_rustfony_console::attribute::interact::ClassMethod;
-use php2rs_rustfony_console::attribute::map_input::MapInput;
+use php2rs_rustfony_console::attribute::map_input::{
+    InputClassDocs, MapInput, register_documented_input_class,
+};
 use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     MemberAttribute, Parameter,
 };
@@ -29,7 +31,7 @@ use rstest::rstest;
 
 use super::invokable_command::{
     Received, STRING_ENUM, argument, case_name, command, declare_string_enum, option, receiving,
-    returns_zero, run, string_enum,
+    returns_zero, run, string_enum, test_file,
 };
 use super::invokable_fixtures::{declare, property, set_property, text, typed};
 
@@ -585,6 +587,62 @@ fn testInputFileOnMapInputWithInteractMethod() -> R {
     });
 
     execute(command, php_array!["file" => FILE], &[]).map(drop)
+}
+
+#[test]
+fn testListsOnMapInputWithInteractMethod() -> R {
+    const DTO: &str = "Symfony\\Component\\Console\\Tests\\Command\\ListInteractInputDto";
+    declare_string_enum();
+    let list = |name| typed(DTO, "array", name).default_value(Value::Array(PhpArray::new()));
+    let interacted = Received::default();
+    let seen = interacted.clone();
+    let interact = Function::method(DTO, "interact", Vec::new(), move |invocation| {
+        let this = invocation.this.clone().expect("$this");
+        *seen.lock().expect("lock") = vec![property(&this, "kinds"), property(&this, "files")];
+        Ok(Value::Null)
+    });
+    register_documented_input_class(
+        ClassInfo::new(DTO)
+            .property(list("kinds"))
+            .property(list("files")),
+        &[
+            ("kinds".to_owned(), vec![option().into()]),
+            ("files".to_owned(), vec![option().into()]),
+        ],
+        vec![ClassMethod::interact(interact)],
+        &InputClassDocs {
+            file: Some(test_file()),
+            constructor: None,
+            properties: vec![
+                (
+                    "kinds".to_owned(),
+                    "/** @var list<StringEnum> */".to_owned(),
+                ),
+                ("files".to_owned(), "/** @var list<InputFile> */".to_owned()),
+            ],
+        },
+    );
+
+    execute(
+        mapping(DTO, returns_zero),
+        php_array![
+            "--kinds" => php_array!["image", "video"],
+            "--files" => php_array![FILE]
+        ],
+        &[],
+    )?;
+
+    let interacted = interacted.lock().expect("lock");
+    let [Value::Array(kinds), Value::Array(files)] = interacted.as_slice() else {
+        panic!("two lists: {interacted:?}");
+    };
+    assert_eq!(
+        cases([Some("Image"), Some("Video")]),
+        kinds.values().map(case_name).collect::<Vec<_>>()
+    );
+    assert_eq!(1, files.len());
+    assert!(files.values().all(|file| InputFile::of(file).is_some()));
+    Ok(())
 }
 
 /// `ValueInteractInputDto`, without its uid `$ref`.

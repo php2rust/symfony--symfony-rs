@@ -3,8 +3,8 @@
 //!
 //! Upstream's pattern is written here for fancy-regex (PLAN.md decision 5:
 //! it needs atomic groups and lookbehinds), with the same flags: `i`, `m`
-//! and `u` (text is UTF-8 here, so the non-`u` branch for malformed text
-//! never applies). The `DEFINE`d patterns are written in place of the
+//! and `u` (text is UTF-8 here, so the branch for malformed text never
+//! applies). The `DEFINE`d patterns are written in place of the
 //! calls, as fancy-regex does with a call, and `\X` is the list of the
 //! text's own grapheme clusters. `preg_replace()`'s scan is reproduced:
 //! after an empty match the scan moves on by one character, and the pattern
@@ -25,9 +25,9 @@ use unicode_segmentation::UnicodeSegmentation;
 use super::helper::Helper;
 use crate::exception::{ConsoleError, Result};
 
-/// `TAG_OPEN_REGEX_SEGMENT` and `TAG_CLOSE_REGEX_SEGMENT`, after a `<`. An
-/// escaped "<" never starts a tag, as in `OutputFormatter`.
-const TAG_PATTERN: &str = r"(?<!\\<)(?:(?:[a-z](?:[^\\<>]++|\\.)*+)|/(?:[a-z][^<>]*+)?)>";
+/// `TAG_OPEN_REGEX_SEGMENT` and `TAG_CLOSE_REGEX_SEGMENT`. An escaped "<"
+/// never starts a tag, as in `OutputFormatter`.
+const TAG_PATTERN: &str = r"(?i)(?<!\\)<(?:(?:[a-z](?:[^\\<>]++|\\.)*+)|/(?:[a-z][^<>]*+)?)>";
 const URL_PATTERN: &str = r"https?://\S+";
 const WIDE_CHAR_FILLER: char = '\u{FDD0}';
 
@@ -56,6 +56,53 @@ fn is_match(pattern: &str, text: &str) -> Result<bool> {
     regex(pattern)?
         .is_match(text)
         .map_err(|e| ConsoleError::Runtime(format!("OutputWrapper: {e}")))
+}
+
+/// Each tag of a text folded to one private-use character that the text
+/// does not have, so that the row pattern repeats a small group.
+struct Tags<'t> {
+    marker: char,
+    tags: Vec<&'t str>,
+}
+
+impl<'t> Tags<'t> {
+    fn fold(text: &'t str) -> Result<(Self, Cow<'t, str>)> {
+        let marker = ('\u{F0000}'..='\u{FFFFD}')
+            .find(|marker| !text.contains(*marker))
+            .unwrap_or('\u{F0000}');
+        let mut this = Self {
+            marker,
+            tags: Vec::new(),
+        };
+        if !text.contains('<') {
+            return Ok((this, Cow::Borrowed(text)));
+        }
+        let mut folded = String::with_capacity(text.len());
+        let mut copied = 0;
+        for tag in regex(TAG_PATTERN)?.find_iter(text) {
+            let tag = tag.map_err(|e| ConsoleError::Runtime(format!("OutputWrapper: {e}")))?;
+            folded.push_str(&text[copied..tag.start()]);
+            folded.push(marker);
+            this.tags.push(tag.as_str());
+            copied = tag.end();
+        }
+        folded.push_str(&text[copied..]);
+        Ok((this, Cow::Owned(folded)))
+    }
+
+    /// The tags put back.
+    fn unfold(&self, output: String) -> String {
+        if self.tags.is_empty() {
+            return output;
+        }
+        let mut parts = output.split(self.marker);
+        let mut unfolded = parts.next().unwrap_or_default().to_owned();
+        for (part, tag) in parts.zip(&self.tags) {
+            unfolded.push_str(tag);
+            unfolded.push_str(part);
+        }
+        unfolded
+    }
 }
 
 /// The graphemes of a text that need care.
@@ -125,8 +172,15 @@ impl OutputWrapper {
     }
 
     /// The pattern of a row for a text (with its fillers).
-    fn pattern(self, text: &str, width: i64, graphemes: &Graphemes<'_>) -> Result<String> {
-        let has_tags = text.contains('<') && is_match(&format!("(?im)<{TAG_PATTERN}"), text)?;
+    fn pattern(
+        self,
+        text: &str,
+        width: i64,
+        graphemes: &Graphemes<'_>,
+        tags: &Tags<'_>,
+    ) -> Result<String> {
+        let has_tags = !tags.tags.is_empty();
+        let tag = tags.marker;
         let has_escapes = text.contains("\\<") || text.contains("\\>");
         let has_urls = !self.allow_cut_urls && is_match(&format!("(?i){URL_PATTERN}"), text)?;
         // the limits of PCRE, which change the result
@@ -163,24 +217,18 @@ impl OutputWrapper {
         } else {
             char.clone()
         };
-        let (mut row, mut cut, word_start) = if has_tags {
+        let (mut row, mut cut) = if has_tags {
             // tags print nothing, so they take no column and stay with the characters next to them
-            let tag = format!("(?:<{TAG_PATTERN})");
             (
                 format!("(?:(?:{tag}*+{char}){rows}{tag}*+|{tag}++)"),
                 format!("(?:(?:{tag}*+{char_pattern}){rows}|{tag}++)"),
-                format!(r"{tag}*+[^\s<]{word_start}?{tag}*+"),
             )
         } else {
-            (
-                format!("{char}{rows}"),
-                format!("(?:{char_pattern}){rows}"),
-                format!(r"[^\s<]{word_start}?"),
-            )
+            (format!("{char}{rows}"), format!("(?:{char_pattern}){rows}"))
         };
-        // URLs are never cut. A URL longer than the width gets a line of its own, together with the start of its word when that fits
+        // a URL longer than the width gets a line of its own, together with the start of its word when that fits
         let url = if has_urls {
-            format!(r"|{word_start}{URL_PATTERN}[^\S\r\n]?")
+            format!(r"|{tag}*+[^\s<{tag}]{word_start}?{tag}*+{URL_PATTERN}[^\S\r\n]?")
         } else {
             String::new()
         };
@@ -213,8 +261,10 @@ impl OutputWrapper {
         }
         // a grapheme wider than one column gets one filler per extra column, up to the line width: the pattern counts each column, a line can't end before a filler, and a grapheme always fits on a line
         let graphemes = Graphemes::new(text, width)?;
-        let text = &*graphemes.pad(text);
-        let regex = regex(&self.pattern(text, width, &graphemes)?)?;
+        let padded = graphemes.pad(text);
+        let (tags, text) = Tags::fold(&padded)?;
+        let text = &*text;
+        let regex = regex(&self.pattern(text, width, &graphemes, &tags)?)?;
 
         // preg_replace($pattern, "\\1\n", $text)
         let mut output = String::with_capacity(text.len() + text.len() / 8);
@@ -249,7 +299,7 @@ impl OutputWrapper {
         }
         output.push_str(&text[copied..]);
 
-        let mut output = output.trim_end_matches('\n').to_owned();
+        let mut output = tags.unfold(output.trim_end_matches('\n').to_owned());
         if !graphemes.fillers.is_empty() {
             output = output.replace(WIDE_CHAR_FILLER, "");
         }

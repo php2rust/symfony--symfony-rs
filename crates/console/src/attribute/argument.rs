@@ -12,15 +12,19 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value as php_value;
-use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::numeric::{Number, is_numeric, numeric_value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::attribute::ask::Ask;
 use crate::attribute::ask_choice::AskChoice;
 use crate::attribute::interact::InteractiveAttribute;
+use crate::attribute::reflection::doc_block_type_resolver::resolve_array_item_class;
 use crate::attribute::reflection::reflection_member::ReflectionMember;
+use crate::completion::suggestion::with_suggestions_value;
 use crate::exception::{ConsoleError, Result};
 use crate::input::SuggestedValues;
+use crate::input::file::input_file_type::{is_input_file, is_input_file_collection};
+use crate::input::input::php_text;
 use crate::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
 
 /// `#[Argument]`.
@@ -34,6 +38,7 @@ pub struct Argument {
     pub type_name: String,
     mode: Option<i64>,
     interactive_attribute: Option<Box<InteractiveAttribute>>,
+    possible_values: Vec<Value>,
 }
 
 impl Argument {
@@ -100,11 +105,9 @@ impl Argument {
 
         this.suggested_values = bind_suggested_values(this.suggested_values, member);
 
-        if this.suggested_values.is_empty()
-            && let Some(values) = crate::php::backed_enum_values(&this.type_name)
-        {
-            this.suggested_values = SuggestedValues::list(values);
-        }
+        this.possible_values = possible_values(&this.type_name, member);
+        this.suggested_values =
+            suggested_values_or(this.suggested_values, &this.possible_values, member);
 
         this.interactive_attribute = match Ask::try_from(member, &this.name)? {
             Some(ask) => Some(InteractiveAttribute::Ask(ask)),
@@ -112,7 +115,9 @@ impl Argument {
         }
         .map(Box::new);
 
-        if this.interactive_attribute.is_some() && is_optional {
+        // A variadic argument is optional at the CLI but, like an array argument, collects
+        // values until an empty answer, so it stays compatible with an interactive attribute.
+        if this.interactive_attribute.is_some() && is_optional && !member.is_variadic() {
             return Err(ConsoleError::Logic(format!(
                 "The {} \"${}\" argument of \"{}\" cannot be both interactive and optional.",
                 member.get_member_name(),
@@ -163,7 +168,7 @@ impl Argument {
         InputArgument::new(
             &self.name,
             self.mode,
-            &self.description,
+            &describe(&self.description, &self.possible_values),
             self.default.clone(),
             self.suggested_values.clone(),
         )
@@ -178,6 +183,60 @@ impl Argument {
     pub fn is_required(&self) -> bool {
         self.mode.is_some_and(|mode| mode & REQUIRED == REQUIRED)
     }
+}
+
+/// `$possibleValues`: the values of the backed enum that the member is
+/// typed with, or that its `PHPDoc` narrows an array to.
+pub(crate) fn possible_values(type_name: &str, member: &ReflectionMember<'_>) -> Vec<Value> {
+    backed_enum_class(type_name, member)
+        .and_then(|class| crate::php::backed_enum_values(&class))
+        .unwrap_or_default()
+}
+
+/// The backed enum a member is typed with, or the one its `PHPDoc` narrows
+/// an `array` member to.
+pub(crate) fn backed_enum_class(type_name: &str, member: &ReflectionMember<'_>) -> Option<String> {
+    let class = if type_name == "array" {
+        resolve_array_item_class(member)?
+    } else {
+        type_name.to_owned()
+    };
+    crate::php::is_backed_enum(&class).then_some(class)
+}
+
+/// The values to suggest when the attribute gives none: the possible
+/// ones, or the paths that the shell completes for files.
+pub(crate) fn suggested_values_or(
+    suggested_values: SuggestedValues,
+    possible_values: &[Value],
+    member: &ReflectionMember<'_>,
+) -> SuggestedValues {
+    if !suggested_values.is_empty() {
+        return suggested_values;
+    }
+
+    if possible_values.is_empty() && (is_input_file(member) || is_input_file_collection(member)) {
+        return SuggestedValues::Closure(Arc::new(|_, suggestions| {
+            suggestions.suggest_paths();
+
+            Value::Array(PhpArray::new())
+        }));
+    }
+
+    SuggestedValues::list(possible_values.iter().cloned())
+}
+
+/// The description with the possible values.
+pub(crate) fn describe(description: &str, possible_values: &[Value]) -> String {
+    if possible_values.is_empty() {
+        return description.to_owned();
+    }
+    let values: Vec<String> = possible_values.iter().map(php_text).collect();
+    let separator = if description.is_empty() { "" } else { " " };
+    format!(
+        "{description}{separator}[possible values: {}]",
+        values.join(", ")
+    )
 }
 
 /// `[Foo::class, 'method']` given as suggested values, when the member's
@@ -206,9 +265,12 @@ pub(crate) fn bind_suggested_values(
         return suggested_values;
     }
     let instance = instance.clone();
-    SuggestedValues::Closure(Arc::new(move |input| {
+    SuggestedValues::Closure(Arc::new(move |input, suggestions| {
         let input = crate::completion::completion_input::completion_input_value(input);
-        php_value::reflection::engine::call(&instance, &method, &[input]).unwrap_or(Value::Null)
+        with_suggestions_value(suggestions, |suggestions| {
+            php_value::reflection::engine::call(&instance, &method, &[input, suggestions])
+                .unwrap_or(Value::Null)
+        })
     }))
 }
 

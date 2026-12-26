@@ -3320,6 +3320,366 @@
                 ]
             },
             {
+                "id": "GroupedCommands.command",
+                "class": "Symfony\\Component\\Console\\Command\\Command",
+                "public": false,
+                "factory": null,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.no_preload",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "setName"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    "group"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "addOption"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    "context"
+                                                ],
+                                                [
+                                                    1,
+                                                    "c"
+                                                ],
+                                                [
+                                                    2,
+                                                    2
+                                                ],
+                                                [
+                                                    3,
+                                                    "The context"
+                                                ],
+                                                [
+                                                    4,
+                                                    "default"
+                                                ],
+                                                [
+                                                    5,
+                                                    [
+                                                        "array",
+                                                        [
+                                                            [
+                                                                0,
+                                                                "a"
+                                                            ],
+                                                            [
+                                                                1,
+                                                                [
+                                                                    "definition",
+                                                                    "Symfony\\Component\\Console\\Completion\\Suggestion",
+                                                                    null,
+                                                                    [
+                                                                        "array",
+                                                                        [
+                                                                            [
+                                                                                0,
+                                                                                "b"
+                                                                            ],
+                                                                            [
+                                                                                1,
+                                                                                "B"
+                                                                            ]
+                                                                        ]
+                                                                    ],
+                                                                    [
+                                                                        "array",
+                                                                        []
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            2,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "addOption"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    "list"
+                                                ],
+                                                [
+                                                    1,
+                                                    null
+                                                ],
+                                                [
+                                                    2,
+                                                    12
+                                                ],
+                                                [
+                                                    3,
+                                                    ""
+                                                ],
+                                                [
+                                                    4,
+                                                    [
+                                                        "array",
+                                                        [
+                                                            [
+                                                                0,
+                                                                "x"
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ],
+                                                [
+                                                    5,
+                                                    [
+                                                        "array",
+                                                        []
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            3,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "addOption"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    "ansi"
+                                                ],
+                                                [
+                                                    1,
+                                                    null
+                                                ],
+                                                [
+                                                    2,
+                                                    81
+                                                ],
+                                                [
+                                                    3,
+                                                    ""
+                                                ],
+                                                [
+                                                    4,
+                                                    false
+                                                ],
+                                                [
+                                                    5,
+                                                    [
+                                                        "array",
+                                                        []
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            4,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "addOption"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    "old"
+                                                ],
+                                                [
+                                                    1,
+                                                    "o|O"
+                                                ],
+                                                [
+                                                    2,
+                                                    33
+                                                ],
+                                                [
+                                                    3,
+                                                    "Old"
+                                                ],
+                                                [
+                                                    4,
+                                                    null
+                                                ],
+                                                [
+                                                    5,
+                                                    [
+                                                        "array",
+                                                        []
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            5,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "setDescription"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    "A group without code of its own"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": ".GroupedCommands.command.lazy",
+                "class": "Symfony\\Component\\Console\\Command\\LazyCommand",
+                "public": false,
+                "factory": null,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            "group"
+                        ],
+                        [
+                            1,
+                            [
+                                "array",
+                                []
+                            ]
+                        ],
+                        [
+                            2,
+                            "A group without code of its own"
+                        ],
+                        [
+                            3,
+                            false
+                        ],
+                        [
+                            4,
+                            [
+                                "closure",
+                                [
+                                    "ref",
+                                    "GroupedCommands.command",
+                                    1,
+                                    "Symfony\\Component\\Console\\Command\\Command",
+                                    null
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ]
+            },
+            {
                 "id": "console.command_loader",
                 "class": "Symfony\\Component\\Console\\CommandLoader\\ContainerCommandLoader",
                 "public": true,
@@ -3351,7 +3711,7 @@
                             0,
                             [
                                 "ref",
-                                ".service_locator.IfKMC0r",
+                                ".service_locator.Z40lFb9",
                                 1,
                                 null,
                                 null
@@ -3381,6 +3741,10 @@
                                     [
                                         "group:t",
                                         "GroupedCommands.three.command"
+                                    ],
+                                    [
+                                        "group",
+                                        "GroupedCommands.command"
                                     ]
                                 ]
                             ]
@@ -3393,7 +3757,7 @@
                 ]
             },
             {
-                "id": ".service_locator.IfKMC0r",
+                "id": ".service_locator.Z40lFb9",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "public": false,
                 "factory": null,
@@ -3460,6 +3824,19 @@
                                                 "GroupedCommands.three.command",
                                                 1,
                                                 "Symfony\\Component\\Console\\Command\\Command",
+                                                null
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "GroupedCommands.command",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                ".GroupedCommands.command.lazy",
+                                                1,
+                                                null,
                                                 null
                                             ]
                                         ]
@@ -3854,6 +4231,89 @@
                 ]
             },
             {
+                "id": "HiddenGroupCommands.command",
+                "class": "Symfony\\Component\\Console\\Command\\Command",
+                "public": false,
+                "factory": null,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.no_preload",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "setName"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    "hidden-group"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "setHidden"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    true
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
                 "id": "console.command_loader",
                 "class": "Symfony\\Component\\Console\\CommandLoader\\ContainerCommandLoader",
                 "public": true,
@@ -3885,7 +4345,7 @@
                             0,
                             [
                                 "ref",
-                                ".service_locator.t54Lc4G",
+                                ".service_locator.hPntpZd",
                                 1,
                                 null,
                                 null
@@ -3903,6 +4363,10 @@
                                     [
                                         "hidden-group:two",
                                         "HiddenGroupCommands.two.command"
+                                    ],
+                                    [
+                                        "hidden-group",
+                                        "HiddenGroupCommands.command"
                                     ]
                                 ]
                             ]
@@ -3915,7 +4379,7 @@
                 ]
             },
             {
-                "id": ".service_locator.t54Lc4G",
+                "id": ".service_locator.hPntpZd",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "public": false,
                 "factory": null,
@@ -3967,6 +4431,19 @@
                                             [
                                                 "ref",
                                                 "HiddenGroupCommands.two.command",
+                                                1,
+                                                "Symfony\\Component\\Console\\Command\\Command",
+                                                null
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "HiddenGroupCommands.command",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "HiddenGroupCommands.command",
                                                 1,
                                                 "Symfony\\Component\\Console\\Command\\Command",
                                                 null

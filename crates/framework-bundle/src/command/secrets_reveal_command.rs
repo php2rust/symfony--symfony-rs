@@ -70,7 +70,7 @@ impl CommandHandler for SecretsRevealCommand {
             Some(REQUIRED),
             "The name of the secret to reveal",
             Value::Null,
-            SuggestedValues::Closure(Arc::new(move |_| {
+            SuggestedValues::Closure(Arc::new(move |_, _| {
                 Value::Array(PhpArray::list(names(&vault)))
             })),
         )?;

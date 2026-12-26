@@ -110,6 +110,7 @@ fn registry() -> Arc<ClassRegistry> {
             .with_method(MethodMetadata::public("cmd1").with_parameters(vec![logger()]))
             .with_method(MethodMetadata::public("cmd2").with_parameters(vec![logger()])),
     );
+    composite_type_classes(&mut r);
     let mut grouped = ClassMetadata::class(&fixture("GroupedMethodCommand"))
         .with_method(MethodMetadata::public("create").with_parameters(vec![logger()]));
     grouped.attributes = vec![attribute(AS_COMMAND, None, "app:user")];
@@ -141,6 +142,42 @@ fn registry() -> Arc<ClassRegistry> {
             }),
     );
     Arc::new(r)
+}
+
+/// `CombinedTypeA&CombinedTypeB`, `CombinedTypeA|CombinedTypeB` and
+/// `(CombinedTypeA&CombinedTypeB)|null`.
+fn composite_types() -> [(&'static str, String); 3] {
+    let (a, b) = (fixture("CombinedTypeA"), fixture("CombinedTypeB"));
+    [
+        ("intersection", format!("{a}&{b}")),
+        ("union", format!("{a}|{b}")),
+        ("nullableIntersection", format!("({a}&{b})|null")),
+    ]
+}
+
+fn composite_type_classes(r: &mut ClassRegistry) {
+    let (a, b) = (fixture("CombinedTypeA"), fixture("CombinedTypeB"));
+    r.add_class(ClassMetadata::interface(&a));
+    r.add_class(ClassMetadata::interface(&b));
+    let service = fixture("CombinedTypeService");
+    let class = service.clone();
+    r.add_class(
+        ClassMetadata::class(&service)
+            .with_interfaces(&[a.as_str(), b.as_str()])
+            .with_constructor(move |_| {
+                Ok(Value::new_object(GenericObject::new(
+                    &class,
+                    PhpArray::new(),
+                )))
+            }),
+    );
+    r.add_class(invokable(
+        "CommandWithCompositeTypes",
+        composite_types()
+            .iter()
+            .map(|(name, ty)| ParameterMetadata::new(name, Some(ty)))
+            .collect(),
+    ));
 }
 
 fn container() -> ContainerBuilder {
@@ -396,18 +433,6 @@ fn testProcessForwardsTargetAttribute() {
     let mut pass = RegisterCommandArgumentLocatorsPass::new();
     pass.process(&mut container).unwrap();
 
-    let commands = commands(&container);
-    let closure =
-        ServiceClosureArgument::from_value(commands.get(&Key::from("test:command")).unwrap())
-            .expect("a ServiceClosureArgument");
-    let locator = container
-        .get_definition(Reference::from_value(&closure.value()).unwrap().id())
-        .unwrap();
-    let factory = locator.factory();
-    let factory_service =
-        Reference::from_value(factory.as_array().unwrap().get(&Key::Int(0)).unwrap()).unwrap();
-    let locator = container.get_definition(factory_service.id()).unwrap();
-
     let mut target = PhpArray::new();
     target.insert("name", Value::from("request.logger"));
     let mut expected = PhpArray::new();
@@ -424,8 +449,98 @@ fn testProcessForwardsTargetAttribute() {
     );
     assert!(phpunit_equals(
         &Value::Array(expected),
-        &locator.argument(0).unwrap()
+        &command_arguments(&container)
     ));
+}
+
+/// What the locator of `test:command` has for its arguments.
+fn command_arguments(container: &ContainerBuilder) -> Value {
+    let commands = commands(container);
+    let closure =
+        ServiceClosureArgument::from_value(commands.get(&Key::from("test:command")).unwrap())
+            .expect("a ServiceClosureArgument");
+    let locator = container
+        .get_definition(Reference::from_value(&closure.value()).unwrap().id())
+        .unwrap();
+    let factory = locator.factory();
+    let factory_service =
+        Reference::from_value(factory.as_array().unwrap().get(&Key::Int(0)).unwrap()).unwrap();
+    let locator = container.get_definition(factory_service.id()).unwrap();
+    locator.argument(0).unwrap()
+}
+
+/// The container with the command `CommandWithCompositeTypes`, after the
+/// pass.
+fn with_composite_types(mut container: ContainerBuilder) -> ContainerBuilder {
+    container
+        .register("console.argument_resolver.service", Some("stdClass"))
+        .unwrap()
+        .add_argument(Value::Null);
+
+    let command = command("CommandWithCompositeTypes");
+    command.add_tag("console.command", tag(&[("command", "test:command")]));
+    command.add_tag("console.command.service_arguments", PhpArray::new());
+    container.set_definition("test.command", command).unwrap();
+
+    RegisterCommandArgumentLocatorsPass::new()
+        .process(&mut container)
+        .unwrap();
+    container
+}
+
+#[test]
+fn testProcessCompositeTypeArguments() {
+    let container = with_composite_types(container());
+
+    let expected: PhpArray = composite_types()
+        .iter()
+        .map(|(name, ty)| {
+            let invalid_behavior = if *name == "nullableIntersection" {
+                InvalidBehavior::Ignore
+            } else {
+                InvalidBehavior::RuntimeException
+            };
+            let reference = Reference::typed(
+                ty,
+                ty,
+                invalid_behavior,
+                Some((*name).to_string()),
+                PhpArray::new(),
+            );
+            (
+                Key::from(*name),
+                ServiceClosureArgument::new(Value::from(reference)).to_value(),
+            )
+        })
+        .collect();
+    assert!(phpunit_equals(
+        &Value::Array(expected),
+        &command_arguments(&container)
+    ));
+}
+
+#[test]
+fn testProcessCompositeTypesAreAutowired() {
+    let mut container = container();
+    container
+        .register("combined", Some(&fixture("CombinedTypeService")))
+        .unwrap();
+    for interface in ["CombinedTypeA", "CombinedTypeB"] {
+        container
+            .set_alias(&fixture(interface), "combined")
+            .unwrap();
+    }
+
+    let locator = compiled_locator(with_composite_types(container));
+
+    for (name, _) in composite_types() {
+        let service = locator_get(&locator, name);
+        assert_eq!(
+            fixture("CombinedTypeService"),
+            service.as_object().unwrap().class(),
+            "{name}"
+        );
+    }
 }
 
 /// Compiles the container with the commands' locator public, and gets the

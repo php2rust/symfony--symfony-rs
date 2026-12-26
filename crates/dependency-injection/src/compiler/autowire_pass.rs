@@ -408,7 +408,9 @@ fn get_autowired_reference(
     if type_ != reference.id() {
         return Ok(Some(reference.clone()));
     }
-    if filter_type && let Some(m) = type_.chars().find(|c| *c == '&' || *c == '|') {
+    if filter_type && type_.contains(['&', '|']) {
+        // a top-level "|" always outranks "&" (symfony/dependency-injection 8.2)
+        let m = if type_.contains('|') { '|' } else { '&' };
         let builtins = [
             "int", "string", "array", "bool", "float", "iterable", "object", "callable", "null",
         ];

@@ -24,6 +24,7 @@ use php2rs_rustfony_console::attribute::ask::Ask;
 use php2rs_rustfony_console::attribute::interact::ClassMethod;
 use php2rs_rustfony_console::attribute::map_date_time::MapDateTime;
 use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::doc_block_type_resolver::FileContext;
 use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     Parameter, ReflectionMember,
 };
@@ -35,10 +36,13 @@ use php2rs_rustfony_console::command::invokable_command::{
     OUTPUT_INTERFACE, SYMFONY_STYLE,
 };
 use php2rs_rustfony_console::completion::completion_input::CompletionInput;
-use php2rs_rustfony_console::completion::suggestion::CompletionSuggestions;
+use php2rs_rustfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
 use php2rs_rustfony_console::exception::ConsoleError;
 use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::file::input_file::INPUT_FILE_CLASS;
 use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_argument::InputArgument;
+use php2rs_rustfony_console::input::input_option::InputOption;
 use php2rs_rustfony_console::output::null_output::NullOutput;
 use php2rs_rustfony_console::output::output::OutputInterface;
 use php2rs_rustfony_console::php::{enum_cases, register_enum};
@@ -216,6 +220,55 @@ fn testCommandInputArgumentDefinition() {
     assert_eq!(vec!["ROLE_ADMIN", "ROLE_USER"], values(&suggestions));
 }
 
+/// The descriptions of `#[Argument] string $bio = ''` and `#[Option]
+/// string $summary = ''`, both declared with this description.
+fn descriptions(description: &str) -> [String; 2] {
+    let command = command(Function::closure(
+        vec![
+            Parameter::new("bio")
+                .typed("string")
+                .optional("")
+                .with(Argument::described(description)),
+            Parameter::new("summary")
+                .typed("string")
+                .optional("")
+                .with(OptionAttribute::described(description)),
+        ],
+        returns_zero,
+    ));
+    let definition = command.try_get_definition().expect("getDefinition");
+
+    [
+        definition
+            .get_argument("bio")
+            .expect("argument")
+            .get_description()
+            .to_owned(),
+        definition
+            .get_option("summary")
+            .expect("option")
+            .get_description()
+            .to_owned(),
+    ]
+}
+
+/// The attribute has the callable's result, which the converter writes.
+#[test]
+fn testCommandInputDescriptionFromCallable() {
+    let generate_bio_description = || "Generated bio description";
+
+    assert_eq!(
+        ["Generated bio description"; 2],
+        descriptions(generate_bio_description())
+    );
+}
+
+#[test]
+fn testCommandInputDescriptionIsNeverResolvedAsCallable() {
+    // "define" is the name of a PHP function, it must still be taken as a plain description
+    assert_eq!(["define"; 2], descriptions("define"));
+}
+
 #[test]
 fn testCommandInputOptionDefinition() {
     let command = command(
@@ -245,6 +298,14 @@ fn testCommandInputOptionDefinition() {
                     .typed("string|bool")
                     .optional(false)
                     .with(option()),
+                Parameter::new("old")
+                    .typed("bool")
+                    .optional(false)
+                    .with(option().deprecated()),
+                Parameter::new("secret")
+                    .typed("?string")
+                    .optional(Value::Null)
+                    .with(option().hidden()),
             ],
             returns_zero,
         )
@@ -310,6 +371,292 @@ fn testCommandInputOptionDefinition() {
     assert!(opt_input_option.is_value_optional());
     assert!(!opt_input_option.is_negatable());
     assert_eq!(&Value::Bool(false), opt_input_option.get_default());
+
+    let old_input_option = definition.get_option("old").expect("option");
+    assert!(old_input_option.is_deprecated());
+    assert!(!old_input_option.is_hidden());
+
+    let secret_input_option = definition.get_option("secret").expect("option");
+    assert!(!secret_input_option.is_deprecated());
+    assert!(secret_input_option.is_hidden());
+}
+
+/// The namespace of the test file and its import of `InputFile`.
+pub fn test_file() -> Arc<FileContext> {
+    Arc::new(FileContext::new(
+        "Symfony\\Component\\Console\\Tests\\Command",
+        &[INPUT_FILE_CLASS],
+    ))
+}
+
+/// `$type $name` with this `@param`, and a default value or none.
+fn documented(name: &str, ty: &str, default: Option<Value>, doc_type: &str) -> Parameter {
+    let mut parameter = Parameter::new(name)
+        .typed(ty)
+        .documented(&format!("/** @param {doc_type} ${name} */"))
+        .in_file(&test_file());
+    if let Some(default) = default {
+        parameter = parameter.optional(default);
+    }
+    parameter
+}
+
+fn empty_list() -> Value {
+    Value::Array(PhpArray::new())
+}
+
+/// The names of the cases of a list.
+fn case_names(list: &Value) -> Vec<Option<String>> {
+    let Value::Array(list) = list else {
+        panic!("a list: {list:?}");
+    };
+    list.values().map(case_name).collect()
+}
+
+/// `$input->complete(CompletionInput::fromTokens([], 0), $suggestions)`.
+fn completed(input: &dyn Completable) -> CompletionSuggestions {
+    let mut suggestions = CompletionSuggestions::default();
+    input
+        .complete_into(
+            &CompletionInput::from_tokens(Vec::new(), 0),
+            &mut suggestions,
+        )
+        .expect("complete");
+    suggestions
+}
+
+/// `complete()` of an argument and of an option.
+trait Completable {
+    fn complete_into(
+        &self,
+        input: &CompletionInput,
+        suggestions: &mut CompletionSuggestions,
+    ) -> Result<(), ConsoleError>;
+}
+
+impl Completable for InputArgument {
+    fn complete_into(
+        &self,
+        input: &CompletionInput,
+        suggestions: &mut CompletionSuggestions,
+    ) -> Result<(), ConsoleError> {
+        self.complete(input, suggestions)
+    }
+}
+
+impl Completable for InputOption {
+    fn complete_into(
+        &self,
+        input: &CompletionInput,
+        suggestions: &mut CompletionSuggestions,
+    ) -> Result<(), ConsoleError> {
+        self.complete(input, suggestions)
+    }
+}
+
+#[test]
+fn testEnumListArgument() {
+    declare_string_enum();
+    let received = Received::default();
+    let mut command = command(Function::closure(
+        vec![documented("enums", "array", Some(empty_list()), "list<StringEnum>").with(argument())],
+        receiving(&received),
+    ));
+    let definition = command.try_get_definition().expect("getDefinition").clone();
+
+    let enums_input_argument = definition.get_argument("enums").expect("argument");
+    assert!(!enums_input_argument.is_required());
+    assert!(enums_input_argument.is_array());
+    assert_eq!(&empty_list(), enums_input_argument.get_default());
+    assert!(enums_input_argument.has_completion());
+    assert_eq!(
+        vec!["image", "video"],
+        values(&completed(enums_input_argument))
+    );
+
+    run(
+        &mut command,
+        php_array!["enums" => php_array!["image", "video"]],
+    )
+    .expect("run");
+    assert_eq!(
+        vec![Some("Image".to_owned()), Some("Video".to_owned())],
+        case_names(&received.lock().expect("lock")[0])
+    );
+
+    let error = run(&mut command, php_array!["enums" => php_array!["incorrect"]])
+        .expect_err("an exception");
+    assert!(
+        matches!(error, ConsoleError::InvalidArgument(_)),
+        "{error:?}"
+    );
+    assert_eq!(
+        "The value \"incorrect\" is not valid for the \"enums\" argument. Supported values are \"image\", \"video\".",
+        error.message()
+    );
+}
+
+#[test]
+fn testEnumListOption() {
+    declare_string_enum();
+    let received = Received::default();
+    let nullable = Some(Value::Null);
+    let mut command = command(Function::closure(
+        vec![
+            documented("enums", "array", Some(empty_list()), "list<StringEnum>").with(option()),
+            documented("nullableEnums", "?array", nullable, "list<StringEnum>|null").with(option()),
+        ],
+        receiving(&received),
+    ));
+    let definition = command.try_get_definition().expect("getDefinition").clone();
+
+    let enums_input_option = definition.get_option("enums").expect("option");
+    assert!(enums_input_option.is_value_required());
+    assert!(enums_input_option.is_array());
+    assert_eq!(&empty_list(), enums_input_option.get_default());
+    assert!(enums_input_option.has_completion());
+
+    let nullable_enums_input_option = definition.get_option("nullable-enums").expect("option");
+    assert!(nullable_enums_input_option.is_array());
+    assert_eq!(&empty_list(), nullable_enums_input_option.get_default());
+
+    assert_eq!(
+        vec!["image", "video"],
+        values(&completed(enums_input_option))
+    );
+
+    run(
+        &mut command,
+        php_array!["--enums" => php_array!["image", "video"]],
+    )
+    .expect("run");
+    {
+        let received = received.lock().expect("lock");
+        assert_eq!(
+            vec![Some("Image".to_owned()), Some("Video".to_owned())],
+            case_names(&received[0])
+        );
+        assert_eq!(Value::Null, received[1]);
+    }
+
+    let error = run(
+        &mut command,
+        php_array!["--enums" => php_array!["incorrect"]],
+    )
+    .expect_err("an exception");
+    assert!(matches!(error, ConsoleError::InvalidOption(_)), "{error:?}");
+    assert_eq!(
+        "The value \"incorrect\" is not valid for the \"enums\" option. Supported values are \"image\", \"video\".",
+        error.message()
+    );
+}
+
+#[test]
+fn testEnumInputsListTheirCasesInTheirDescription() {
+    declare_string_enum();
+    let nullable = format!("?{STRING_ENUM}");
+    let command = command(Function::closure(
+        vec![
+            Parameter::new("enum")
+                .typed(STRING_ENUM)
+                .with(Argument::described("The type")),
+            documented("enumList", "array", Some(empty_list()), "list<StringEnum>")
+                .with(argument()),
+            Parameter::new("otherEnum")
+                .typed(STRING_ENUM)
+                .optional(string_enum("Image"))
+                .with(OptionAttribute::described("The other type")),
+            Parameter::new("suggestedEnum")
+                .typed(&nullable)
+                .optional(Value::Null)
+                .with(OptionAttribute::new(
+                    "",
+                    "",
+                    &[],
+                    SuggestedValues::list(["video"]),
+                )),
+            Parameter::new("enums")
+                .typed(STRING_ENUM)
+                .variadic()
+                .with(option()),
+        ],
+        returns_zero,
+    ));
+
+    let definition = command.try_get_definition().expect("getDefinition");
+    for (name, description) in [
+        ("enum", "The type [possible values: image, video]"),
+        ("enum-list", "[possible values: image, video]"),
+    ] {
+        let input_argument = definition.get_argument(name).expect("argument");
+        assert_eq!(description, input_argument.get_description());
+    }
+    for (name, description) in [
+        (
+            "other-enum",
+            "The other type [possible values: image, video]",
+        ),
+        ("suggested-enum", "[possible values: image, video]"),
+        ("enums", "[possible values: image, video]"),
+    ] {
+        let input_option = definition.get_option(name).expect("option");
+        assert_eq!(description, input_option.get_description());
+    }
+
+    let suggested = definition.get_option("suggested-enum").expect("option");
+    assert_eq!(vec!["video"], values(&completed(suggested)));
+}
+
+#[test]
+fn testInputFileInputsCompletePaths() {
+    let nullable = format!("?{INPUT_FILE_CLASS}");
+    let command = command(Function::closure(
+        vec![
+            Parameter::new("file")
+                .typed(INPUT_FILE_CLASS)
+                .with(argument()),
+            documented("files", "array", Some(empty_list()), "list<InputFile>").with(argument()),
+            Parameter::new("config")
+                .typed(&nullable)
+                .optional(Value::Null)
+                .with(option()),
+            Parameter::new("source")
+                .typed(&nullable)
+                .optional(Value::Null)
+                .with(OptionAttribute::new(
+                    "",
+                    "",
+                    &[],
+                    SuggestedValues::list(["-"]),
+                )),
+            Parameter::new("includes")
+                .typed(INPUT_FILE_CLASS)
+                .variadic()
+                .with(option()),
+        ],
+        returns_zero,
+    ));
+
+    let definition = command.try_get_definition().expect("getDefinition");
+    let argument = |name| -> &dyn Completable { definition.get_argument(name).expect("argument") };
+    let option = |name| -> &dyn Completable { definition.get_option(name).expect("option") };
+    for input in [
+        argument("file"),
+        argument("files"),
+        option("config"),
+        option("includes"),
+    ] {
+        let suggestions = completed(input);
+        assert_eq!(
+            Some(PathSuggestion::Paths),
+            suggestions.get_path_suggestion()
+        );
+        assert_eq!(Vec::<String>::new(), values(&suggestions));
+    }
+
+    let suggestions = completed(option("source"));
+    assert_eq!(None, suggestions.get_path_suggestion());
+    assert_eq!(vec!["-"], values(&suggestions));
 }
 
 #[test]
@@ -1178,6 +1525,42 @@ fn testAskWithInputFileAndConstraints() {
     assert!(display.contains("Provide an image file:"), "{display}");
     assert!(display.contains("Filename:"), "{display}");
     assert!(display.contains("Valid: yes"), "{display}");
+}
+
+#[test]
+fn testAskWithVariadicInputFilesCollectsAndStacks() {
+    let [a, b] = ["a", "b"].map(|name| {
+        let path = std::env::temp_dir()
+            .join(format!("sf_input_files_{name}_{}.txt", std::process::id()))
+            .to_string_lossy()
+            .into_owned();
+        std::fs::write(&path, name).expect("file_put_contents");
+        path
+    });
+
+    let mut tester = CommandTester::from_code(Code::from(
+        invokable_fixtures::input_files_variadic_command(),
+    ))
+    .expect("CommandTester");
+    // First answer drops two files at once, the second stacks one more, an empty answer ends.
+    let both = format!("{a} {b}");
+    tester.set_inputs([both.as_str(), a.as_str(), ""]);
+    let status = tester.execute(
+        PhpArray::new(),
+        ExecuteOptions {
+            interactive: Some(true),
+            ..ExecuteOptions::default()
+        },
+    );
+    for path in [a, b] {
+        let _ = std::fs::remove_file(path);
+    }
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+    let display = tester.get_display(false).expect("display");
+    assert!(display.contains("Provide files:"), "{display}");
+    assert!(display.contains("Count: 3"), "{display}");
 }
 
 #[test]

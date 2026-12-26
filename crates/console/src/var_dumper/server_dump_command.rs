@@ -115,12 +115,12 @@ impl CommandHandler for ServerDumpCommand {
             "<info>%command.name%</info> starts a dump server that collects and displays\n",
             "dumps in a single place for debugging you application:\n",
             "\n",
-            "  <info>php %command.full_name%</info>\n",
+            "  <info>%command.invocation%</info>\n",
             "\n",
             "You can consult dumped data in HTML format in your browser by providing the <info>--format=html</info> option\n",
             "and redirecting the output to a file:\n",
             "\n",
-            "  <info>php %command.full_name% --format=\"html\" > dump.html</info>\n",
+            "  <info>%command.invocation% --format=\"html\" > dump.html</info>\n",
         ));
         Ok(())
     }

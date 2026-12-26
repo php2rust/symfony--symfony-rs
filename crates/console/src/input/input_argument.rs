@@ -127,7 +127,7 @@ impl InputArgument {
     ) -> Result<()> {
         let values = self
             .suggested_values
-            .resolve(input, || format!("argument \"{}\"", self.name))?;
+            .resolve(input, suggestions, || format!("argument \"{}\"", self.name))?;
         if !values.is_empty() {
             suggestions.suggest_values(&values);
         }

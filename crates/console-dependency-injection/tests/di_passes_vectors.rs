@@ -16,6 +16,12 @@ use std::sync::Arc;
 use php_value::array::Key;
 use php_value::{PhpArray, Value, php_array};
 use serde_json::{Value as Json, json};
+use symfony_console::completion::suggestion::Suggestion;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input_option::{
+    DEPRECATED, HIDDEN, InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE,
+    VALUE_OPTIONAL, VALUE_REQUIRED,
+};
 use symfony_console_dependency_injection::{
     AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RemoveEmptyCommandArgumentLocatorsPass,
 };
@@ -50,6 +56,62 @@ fn as_command(arguments: &[(&str, Value)]) -> AttributeMetadata {
         class: AS_COMMAND.to_string(),
         arguments: array,
     }
+}
+
+/// The options of `GroupedCommands`.
+fn group_options() -> Value {
+    let option = |name: &str,
+                  shortcut: Shortcut<'_>,
+                  mode: i64,
+                  description: &str,
+                  default: Value,
+                  suggested: Vec<Value>| {
+        Value::new_object(
+            InputOption::new(
+                name,
+                shortcut,
+                Some(mode),
+                description,
+                default,
+                SuggestedValues::list(suggested),
+            )
+            .unwrap(),
+        )
+    };
+    Value::Array(PhpArray::list([
+        option(
+            "context",
+            Shortcut::One("c"),
+            VALUE_REQUIRED,
+            "The context",
+            s("default"),
+            vec![s("a"), Value::new_object(Suggestion::new("b", "B"))],
+        ),
+        option(
+            "list",
+            Shortcut::None,
+            VALUE_OPTIONAL | VALUE_IS_ARRAY,
+            "",
+            list(&["x"]),
+            Vec::new(),
+        ),
+        option(
+            "ansi",
+            Shortcut::None,
+            VALUE_NEGATABLE | HIDDEN,
+            "",
+            Value::Bool(false),
+            Vec::new(),
+        ),
+        option(
+            "old",
+            Shortcut::One("o|O"),
+            VALUE_NONE | DEPRECATED,
+            "Old",
+            Value::Null,
+            Vec::new(),
+        ),
+    ]))
 }
 
 fn list(values: &[&str]) -> Value {
@@ -147,6 +209,7 @@ fn registry() -> Arc<ClassRegistry> {
             Some(as_command(&[
                 ("name", s("group")),
                 ("description", s("A group without code of its own")),
+                ("options", group_options()),
             ])),
         )
         .with_method(method(

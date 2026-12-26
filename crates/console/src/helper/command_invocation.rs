@@ -8,7 +8,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: none
+//! Upstream: symfony/console Helper/CommandInvocation.php
 
 use std::sync::LazyLock;
 

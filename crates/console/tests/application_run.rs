@@ -45,6 +45,7 @@ use php2rs_rustfony_console::output::output::{
     VERBOSITY_SILENT, VERBOSITY_VERBOSE,
 };
 use php2rs_rustfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+use rstest::rstest;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface, EventObject, Listener, Throwable,
 };
@@ -705,6 +706,139 @@ fn testRenderExceptionLineBreaks() -> R {
         ),
         "->renderException() keep multiple line breaks"
     );
+    Ok(())
+}
+
+#[rstest]
+#[case::words_crossing_the_width(
+    "The value \"bogus\" is not valid for the \"status\" option.",
+    &[
+        "                                ",
+        "  The value \"bogus\" is not      ",
+        "  valid for the \"status\"        ",
+        "  option.                       ",
+        "                                ",
+    ]
+)]
+#[case::word_longer_than_the_width(
+    "Cannot read /a/very/long/path/to/some/file.yaml now",
+    &[
+        "                                ",
+        "  Cannot read                   ",
+        "  /a/very/long/path/to/some/fi  ",
+        "  le.yaml now                   ",
+        "                                ",
+    ]
+)]
+#[case::spaces_around_the_breaks(
+    "Errors:                              \n  The value \"bogus\" is not      valid",
+    &[
+        "                                ",
+        "  Errors:                       ",
+        "    The value \"bogus\" is not    ",
+        "  valid                         ",
+        "                                ",
+    ]
+)]
+#[case::wide_characters(
+    "The file 設定ファイル.yaml cannot be read",
+    &[
+        "                                ",
+        "  The file 設定ファイル.yaml    ",
+        "  cannot be read                ",
+        "                                ",
+    ]
+)]
+fn testRenderExceptionWrapsLinesOnWordBoundaries(
+    #[case] message: &'static str,
+    #[case] expected_block: &[&str],
+) -> R {
+    let mut application = application();
+    putenv("COLUMNS", Some("33"));
+    register(&mut application, "foo", move |_, _| {
+        Err(thrown("Exception", message, 0, line!()))
+    })?;
+    let mut tester = ApplicationTester::new(application);
+
+    tester.run(
+        command("foo"),
+        RunOptions {
+            decorated: Some(false),
+            capture_stderr_separately: true,
+            ..RunOptions::default()
+        },
+    )?;
+    putenv("COLUMNS", Some("120"));
+    let error_output = tester.get_error_output(true)?;
+    let expected = format!(
+        "\nIn ApplicationTest.php line %d:\n{}\n\nfoo\n\n",
+        expected_block.join("\n")
+    );
+    assert!(matches_format(&expected, &error_output), "{error_output}");
+    Ok(())
+}
+
+/// The text without its SGR sequences, each run of white space a space.
+fn plain_words(text: &str) -> String {
+    let mut plain = String::new();
+    for (i, part) in text.split("\x1b[").enumerate() {
+        plain.push_str(if i == 0 {
+            part
+        } else {
+            part.split_once('m').map_or("", |(_, rest)| rest)
+        });
+    }
+    plain.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+#[rstest]
+#[case(None, "composer", false, 160)]
+#[case(Some(""), "composer", false, 160)]
+#[case(Some("symfony"), "symfony composer", false, 160)]
+#[case(Some("symfony"), "symfony composer", true, 160)]
+#[case(Some("symfony-local"), "symfony-local composer", false, 160)]
+#[case(Some("symfony-local"), "symfony-local composer", true, 160)]
+#[case(Some("0"), "0 composer", false, 160)]
+#[case(Some("symfony"), "symfony composer", false, 32)]
+#[case(Some("symfony"), "symfony composer", true, 32)]
+fn testRenderExceptionAdaptsComposerSuggestions(
+    #[case] binary: Option<&str>,
+    #[case] composer: &str,
+    #[case] decorated: bool,
+    #[case] width: usize,
+) -> R {
+    const NAME: &str = "SYMFONY_CLI_BINARY_NAME";
+    const MESSAGE: &str = "Try running \"composer require symfony/http-client\". Already suggested: \"symfony composer require symfony/yaml\".";
+    const PREVIOUS: &str = "Try running \"composer require symfony/cache\".";
+
+    // #[BackupGlobals(true)]
+    let backup = server(NAME);
+    set_server(NAME, binary);
+    putenv("COLUMNS", Some(&width.to_string()));
+    let previous = thrown("RuntimeException", PREVIOUS, 0, line!());
+    let exception = ConsoleError::thrown_at(
+        "RuntimeException",
+        MESSAGE,
+        0,
+        Some(previous.clone()),
+        Some((TEST_FILE, i64::from(line!()))),
+    );
+    let mut output = BufferedOutput::new(Some(VERBOSITY_NORMAL), decorated, None);
+
+    Application::default().render_throwable(&exception, &mut output)?;
+    set_server(NAME, backup.as_deref());
+    putenv("COLUMNS", Some("120"));
+
+    let display = plain_words(&output.fetch());
+    for text in [
+        format!("Try running \"{composer} require symfony/http-client\"."),
+        format!("Try running \"{composer} require symfony/cache\"."),
+        "Already suggested: \"symfony composer require symfony/yaml\".".to_owned(),
+    ] {
+        assert!(display.contains(&text), "{text} in {display}");
+    }
+    assert_eq!(MESSAGE, exception.message());
+    assert_eq!(PREVIOUS, previous.message());
     Ok(())
 }
 
@@ -1966,7 +2100,8 @@ fn ensure_static_command_help(application: &mut Application) -> R {
         let mut command = command.lock();
         let help = command
             .get_help()
-            .replace("%command.full_name%", "app/console %command.name%");
+            .replace("%command.full_name%", "app/console %command.name%")
+            .replace("%command.invocation%", "app/console %command.name%");
         command.set_help(&help);
     }
     Ok(())
@@ -2020,14 +2155,20 @@ fn testHasGet() -> R {
         "->get() returns a command by alias"
     );
 
-    let mut application = Application::default();
-    application.add_command(SharedCommand::new(self::foo()))?;
-    // simulate --help
-    application.set_want_helps(true);
-    let command = application.get("foo:bar")?;
+    let mut application = self::application();
+    application.add_command(self::foo())?;
+    let mut tester = ApplicationTester::new(application);
+    tester.run(
+        input(&[("command", "foo:bar".into()), ("--help", true.into())]),
+        RunOptions {
+            decorated: Some(false),
+            ..RunOptions::default()
+        },
+    )?;
+    let display = tester.get_display(false)?;
     assert!(
-        command.lock().handler::<HelpCommand>().is_some(),
-        "->get() returns the help command if --help is provided as the input"
+        display.contains("Display help for the given command."),
+        "the help command runs if --help is provided as the input: {display}"
     );
     Ok(())
 }

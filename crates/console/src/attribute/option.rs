@@ -9,13 +9,15 @@ use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::reflection::Type;
 
-use crate::attribute::argument::bind_suggested_values;
+use crate::attribute::argument::{
+    bind_suggested_values, describe, possible_values, suggested_values_or,
+};
 use crate::attribute::reflection::reflection_member::{ReflectionMember, named_type};
 use crate::exception::{ConsoleError, Result};
 use crate::input::SuggestedValues;
 use crate::input::input_option::{
-    InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
-    VALUE_REQUIRED,
+    DEPRECATED, HIDDEN, InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE,
+    VALUE_OPTIONAL, VALUE_REQUIRED,
 };
 
 /// `Option::ALLOWED_UNION_TYPES`.
@@ -23,6 +25,7 @@ pub const ALLOWED_UNION_TYPES: [&str; 3] = ["bool|string", "bool|int", "bool|flo
 
 /// `#[Option]`.
 #[derive(Clone, Default)]
+#[expect(clippy::struct_excessive_bools, reason = "upstream's properties")]
 pub struct Option {
     pub description: String,
     pub name: String,
@@ -30,6 +33,10 @@ pub struct Option {
     pub shortcut: Vec<String>,
     pub default: Value,
     pub suggested_values: SuggestedValues,
+    /// `$deprecated`.
+    pub deprecated: bool,
+    /// `$hidden`.
+    pub hidden: bool,
     /// `$typeName` (`@internal`).
     pub type_name: String,
     /// `$allowNull` (`@internal`).
@@ -37,6 +44,7 @@ pub struct Option {
     mode: std::option::Option<i64>,
     member_name: String,
     source_name: String,
+    possible_values: Vec<Value>,
 }
 
 impl Option {
@@ -75,6 +83,20 @@ impl Option {
     #[must_use]
     pub fn with_shortcut(shortcut: &str) -> Self {
         Self::new("", "", &[shortcut], SuggestedValues::None)
+    }
+
+    /// `deprecated: true`.
+    #[must_use]
+    pub fn deprecated(mut self) -> Self {
+        self.deprecated = true;
+        self
+    }
+
+    /// `hidden: true`.
+    #[must_use]
+    pub fn hidden(mut self) -> Self {
+        self.hidden = true;
+        self
     }
 
     /// `Option::tryFrom($member)`: the attribute on the member, completed
@@ -152,18 +174,18 @@ impl Option {
 
         this.suggested_values = bind_suggested_values(this.suggested_values, member);
 
-        if this.suggested_values.is_empty()
-            && let Some(values) = crate::php::backed_enum_values(&this.type_name)
-        {
-            this.suggested_values = SuggestedValues::list(values);
-        }
+        this.possible_values = possible_values(&this.type_name, member);
+        this.suggested_values =
+            suggested_values_or(this.suggested_values, &this.possible_values, member);
 
         Ok(Some(this))
     }
 
     /// `toInputOption()`.
     pub fn to_input_option(&self) -> Result<InputOption> {
-        let mode = self.mode.unwrap_or(VALUE_REQUIRED);
+        let mode = self.mode.unwrap_or(VALUE_REQUIRED)
+            | if self.deprecated { DEPRECATED } else { 0 }
+            | if self.hidden { HIDDEN } else { 0 };
         let default = if mode & VALUE_NONE == VALUE_NONE {
             Value::Null
         } else {
@@ -180,7 +202,7 @@ impl Option {
             &self.name,
             shortcut,
             Some(mode),
-            &self.description,
+            &describe(&self.description, &self.possible_values),
             default,
             self.suggested_values.clone(),
         )

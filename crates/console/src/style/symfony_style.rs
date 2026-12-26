@@ -484,6 +484,13 @@ impl<'a> SymfonyStyle<'a> {
         self.ask_question(&Question::file(question, true, true)?)
     }
 
+    /// `askFiles($question)`: a list of `InputFile` values, which the user
+    /// gives e.g. by dragging and dropping several files at once or by
+    /// pasting space-separated paths.
+    pub fn ask_files(&mut self, question: &str) -> Result<Value> {
+        self.ask_question(&Question::file(question, true, true)?.with_multiple(true))
+    }
+
     /// `choice($question, $choices, $default, $multiSelect)`.
     pub fn choice(
         &mut self,

@@ -9,7 +9,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/console Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/LogicException.php Exception/CommandNotFoundException.php Exception/NamespaceNotFoundException.php Exception/InvalidOptionException.php Exception/MissingInputException.php
+//! Upstream: symfony/console Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/LogicException.php Exception/CommandNotFoundException.php Exception/NamespaceNotFoundException.php Exception/InvalidOptionException.php Exception/MissingInputException.php Exception/UnexpectedArgumentException.php
 
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Thrown;
@@ -23,6 +23,9 @@ pub enum ConsoleError {
     InvalidOption(String),
     /// `RuntimeException` (extends `\RuntimeException`).
     Runtime(String),
+    /// `UnexpectedArgumentException` (extends `RuntimeException`): an
+    /// argument that the input definition does not expect.
+    UnexpectedArgument(String),
     /// `LogicException` (extends `\LogicException`).
     Logic(String),
     /// `MissingInputException` (extends `RuntimeException`): a question
@@ -65,6 +68,9 @@ impl ConsoleError {
                 "Symfony\\Component\\Console\\Exception\\InvalidOptionException"
             }
             Self::Runtime(_) => "Symfony\\Component\\Console\\Exception\\RuntimeException",
+            Self::UnexpectedArgument(_) => {
+                "Symfony\\Component\\Console\\Exception\\UnexpectedArgumentException"
+            }
             Self::Logic(_) => "Symfony\\Component\\Console\\Exception\\LogicException",
             Self::MissingInput(_) => {
                 "Symfony\\Component\\Console\\Exception\\MissingInputException"
@@ -85,6 +91,7 @@ impl ConsoleError {
             Self::InvalidArgument(m)
             | Self::InvalidOption(m)
             | Self::Runtime(m)
+            | Self::UnexpectedArgument(m)
             | Self::Logic(m)
             | Self::MissingInput(m)
             | Self::CommandNotFound(m, _)
@@ -106,7 +113,10 @@ impl ConsoleError {
 
     /// `instanceof \RuntimeException`.
     pub fn is_runtime(&self) -> bool {
-        matches!(self, Self::Runtime(_) | Self::MissingInput(_))
+        matches!(
+            self,
+            Self::Runtime(_) | Self::UnexpectedArgument(_) | Self::MissingInput(_)
+        )
     }
 
     /// `instanceof CommandNotFoundException`: its alternatives.

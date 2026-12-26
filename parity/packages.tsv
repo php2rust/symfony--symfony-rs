@@ -125,7 +125,7 @@ symfony/prelude-notifier	v8.1.2	b5421261f7d3f36f92d6f6bd0981190b07e6021e	https:/
 symfony/primotexto-notifier	v8.1.0	9f171b3a3be43258ddf6d507b68b0f4e9cf47364	https://github.com/symfony/primotexto-notifier.git
 symfony/process	v8.2.2	c21d3df8c98c303cfe0dc215979fd79a5ebda99d	https://github.com/symfony/process.git
 symfony/property-access	v8.2.2	8b2bd9611f11c60cab80607f159e7ca80e4efa54	https://github.com/symfony/property-access.git
-symfony/property-info	v8.1.15	923d71257b56972d3a4ce048ec2d12c48ffae3ea	https://github.com/symfony/property-info.git
+symfony/property-info	v8.2.2	6d9c343088d6f58e9f63c32adc2885165b521990	https://github.com/symfony/property-info.git
 symfony/psr-http-message-bridge	v8.1.15	dc389b90bf40d300bfea0298e36cb851f38ee5e5	https://github.com/symfony/psr-http-message-bridge.git
 symfony/pushover-notifier	v8.1.0	f3061100d569572c75602a51f0d973287ff8070c	https://github.com/symfony/pushover-notifier.git
 symfony/pushy-notifier	v8.1.14	5406ef95ff837ca978ee32702633a07d1180eb27	https://github.com/symfony/pushy-notifier.git
@@ -194,5 +194,5 @@ symfony/yunpian-notifier	v8.1.0	3caf0fd6f3d055729b3a2fef7ecd813bbbfad048	https:/
 symfony/zendesk-notifier	v8.1.0	1fe29bde0cd1434b6750fd02099bb1ba51fb8bb5	https://github.com/symfony/zendesk-notifier.git
 symfony/zulip-notifier	v8.1.0	5a8935f594b95cd3c5d77b2a3085aca638946e8d	https://github.com/symfony/zulip-notifier.git
 
-symfony/console	v8.1.15	2fc7394e9fab6e869429b49bedc60e71441b9b98	https://github.com/symfony/console.git
+symfony/console	v8.2.2	a4d1531da6c392a76233dc52f6e3ab610f6dae20	https://github.com/symfony/console.git
 symfony/notifier	v8.1.15	494c9fbc129be6288f9136ddfbc44eb20427d90b	https://github.com/symfony/notifier.git

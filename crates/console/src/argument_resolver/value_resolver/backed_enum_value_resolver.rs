@@ -7,10 +7,10 @@
 //!
 //! Upstream: symfony/console ArgumentResolver/ValueResolver/BackedEnumValueResolver.php
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::value_resolver_interface::ValueResolverInterface;
-use crate::attribute::argument::Argument;
+use crate::attribute::argument::{Argument, backed_enum_class};
 use crate::attribute::option::Option as OptionAttribute;
 use crate::attribute::reflection::reflection_member::ReflectionMember;
 use crate::exception::{ConsoleError, Result};
@@ -71,7 +71,7 @@ pub(crate) fn invalid_option_enum(
 }
 
 /// `(array) $value`.
-fn to_list(value: Value) -> Vec<Value> {
+pub(crate) fn to_list(value: Value) -> Vec<Value> {
     match value {
         Value::Null => Vec::new(),
         Value::Array(array) => array.values().cloned().collect(),
@@ -105,6 +105,29 @@ fn resolve_case(
     Argument::resolve_backed_enum(type_name, &value).ok_or_else(|| invalid(&text))
 }
 
+/// The value of a member: one case, one per value of a variadic member, or
+/// the list of an array member.
+fn resolve_cases(
+    type_name: &str,
+    class: &str,
+    value: Value,
+    member: &ReflectionMember<'_>,
+    invalid: &dyn Fn(&str) -> ConsoleError,
+) -> Result<Vec<Value>> {
+    let resolve = |value| resolve_case(class, value, invalid);
+
+    if member.is_variadic() {
+        return to_list(value).into_iter().map(resolve).collect();
+    }
+
+    if type_name == "array" && !value.is_null() {
+        let cases: Result<Vec<Value>> = to_list(value).into_iter().map(resolve).collect();
+        return Ok(vec![Value::Array(PhpArray::list(cases?))]);
+    }
+
+    Ok(vec![resolve(value)?])
+}
+
 impl ValueResolverInterface for BackedEnumValueResolver {
     fn class(&self) -> &str {
         Self::CLASS
@@ -117,42 +140,33 @@ impl ValueResolverInterface for BackedEnumValueResolver {
         member: &ReflectionMember<'_>,
     ) -> Result<Vec<Value>> {
         if let Some(argument) = Argument::try_from(member)? {
-            if !crate::php::is_backed_enum(&argument.type_name) {
+            let Some(class) = backed_enum_class(&argument.type_name, member) else {
                 return Ok(Vec::new());
-            }
+            };
 
             let value = input.get_argument(&argument.name)?;
             let invalid = |value: &str| {
                 invalid_argument_enum(&argument.name, value, &argument.suggested_values)
             };
-
-            return if member.is_variadic() {
-                to_list(value)
-                    .into_iter()
-                    .map(|value| resolve_case(&argument.type_name, value, &invalid))
-                    .collect()
-            } else {
-                Ok(vec![resolve_case(&argument.type_name, value, &invalid)?])
-            };
+            return resolve_cases(&argument.type_name, &class, value, member, &invalid);
         }
 
         if let Some(option) = OptionAttribute::try_from(member)? {
-            if !crate::php::is_backed_enum(&option.type_name) {
+            let Some(class) = backed_enum_class(&option.type_name, member) else {
                 return Ok(Vec::new());
-            }
+            };
 
             let value = input.get_option(&option.name)?;
+            if option.type_name == "array"
+                && option.allow_null
+                && value.as_array().is_some_and(PhpArray::is_empty)
+            {
+                return Ok(vec![Value::Null]);
+            }
+
             let invalid =
                 |value: &str| invalid_option_enum(&option.name, value, &option.suggested_values);
-
-            return if member.is_variadic() {
-                to_list(value)
-                    .into_iter()
-                    .map(|value| resolve_case(&option.type_name, value, &invalid))
-                    .collect()
-            } else {
-                Ok(vec![resolve_case(&option.type_name, value, &invalid)?])
-            };
+            return resolve_cases(&option.type_name, &class, value, member, &invalid);
         }
 
         Ok(Vec::new())

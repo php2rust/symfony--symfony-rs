@@ -79,6 +79,11 @@ fn strip_backslashes(type_: &str) -> String {
     out
 }
 
+/// The types of a composite type that are no class.
+const BUILTIN_TYPES: [&str; 9] = [
+    "int", "string", "array", "bool", "float", "iterable", "object", "callable", "null",
+];
+
 /// `class_exists($type) || interface_exists($type, false)`.
 fn class_or_interface_exists(registry: &ClassRegistry, type_: &str) -> bool {
     registry.class(type_).is_some_and(|c| {
@@ -321,7 +326,7 @@ impl CompilerPassInterface for RegisterCommandArgumentLocatorsPass {
                             .collect();
                         if !autowire
                             || (autowire_attributes.is_empty()
-                                && (type_.is_empty() || !target.starts_with('\\')))
+                                && (type_.is_empty() || !target.starts_with(['\\', '('])))
                         {
                             continue;
                         } else if autowire_attributes.is_empty() && is_enum(&registry, &type_) {
@@ -383,11 +388,11 @@ impl CompilerPassInterface for RegisterCommandArgumentLocatorsPass {
                         continue;
                     }
 
-                    if !type_.is_empty()
-                        && !p.is_optional
-                        && !allows_null(p)
-                        && !class_or_interface_exists(&registry, &type_)
-                    {
+                    let missing = type_
+                        .split(['(', ')', '|', '&'])
+                        .filter(|t| !t.is_empty() && !BUILTIN_TYPES.contains(t))
+                        .any(|t| !class_or_interface_exists(&registry, t));
+                    if missing && !p.is_optional && !allows_null(p) {
                         let mut message = format!(
                             "Cannot determine command argument for \"{class}::{}()\": the ${} argument is type-hinted with the non-existent class or interface: \"{type_}\".",
                             method.name, p.name

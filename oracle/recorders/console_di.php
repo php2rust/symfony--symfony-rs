@@ -22,9 +22,11 @@ require __DIR__.'/lib/di_autoload.php';
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Completion\Suggestion;
 use Symfony\Component\Console\DependencyInjection\AddConsoleCommandPass;
 use Symfony\Component\Console\DependencyInjection\ConsoleArgumentValueResolverPass;
 use Symfony\Component\Console\DependencyInjection\RemoveEmptyCommandArgumentLocatorsPass;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\DependencyInjection\Alias;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
@@ -83,7 +85,12 @@ class DescriptionWithPercentageSignsCommand
     }
 }
 
-#[AsCommand(name: 'group', description: 'A group without code of its own')]
+#[AsCommand(name: 'group', description: 'A group without code of its own', options: [
+    new InputOption('context', 'c', InputOption::VALUE_REQUIRED, 'The context', 'default', ['a', new Suggestion('b', 'B')]),
+    new InputOption('list', null, InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, '', ['x']),
+    new InputOption('ansi', null, InputOption::VALUE_NEGATABLE | InputOption::HIDDEN, '', false),
+    new InputOption('old', 'o|O', InputOption::VALUE_NONE | InputOption::DEPRECATED, 'Old'),
+])]
 class GroupedCommands
 {
     #[AsCommand(name: 'one', aliases: ['1'], hidden: true)]

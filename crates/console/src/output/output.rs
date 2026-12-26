@@ -121,6 +121,11 @@ pub trait OutputInterface {
         Ok(None)
     }
 
+    /// `$output instanceof StreamOutput && stream_isatty($output->getStream())`.
+    fn is_terminal(&self) -> bool {
+        false
+    }
+
     /// `$output instanceof ConsoleOutputInterface`: whether
     /// [`get_error_output`](Self::get_error_output) gives an output.
     fn has_error_output(&self) -> bool {
@@ -140,6 +145,11 @@ pub trait OutputInterface {
 /// `doWrite($message, $newline)`.
 pub trait Sink {
     fn do_write(&mut self, message: &str, newline: bool);
+
+    /// Whether the output is a `StreamOutput` of a terminal.
+    fn is_terminal(&self) -> bool {
+        false
+    }
 }
 
 /// `abstract class Output`.
@@ -243,6 +253,9 @@ impl<S: Sink> OutputInterface for Output<S> {
     fn get_formatter(&mut self) -> &mut OutputFormatter {
         &mut self.formatter
     }
+    fn is_terminal(&self) -> bool {
+        self.sink.is_terminal()
+    }
 }
 
 /// `BufferedOutput`'s buffer.
@@ -286,6 +299,10 @@ pub struct Stream<W> {
 impl<W: Write> Sink for Stream<W> {
     fn do_write(&mut self, message: &str, newline: bool) {
         write_message(&mut self.stream, message, newline);
+    }
+
+    fn is_terminal(&self) -> bool {
+        self.is_tty
     }
 }
 

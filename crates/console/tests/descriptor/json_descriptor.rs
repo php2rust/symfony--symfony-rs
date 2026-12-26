@@ -13,8 +13,9 @@ use php2rs_rustfony_console::descriptor::descriptor::DescribeOptions;
 use php2rs_rustfony_console::descriptor::json_descriptor::JsonDescriptor;
 
 use super::{
-    Object, application_objects, assert_zero_shortcut, command_objects, describe, fixture,
-    input_argument_objects, input_definition_objects, input_option_objects, normalize_output,
+    Object, application_objects, assert_zero_shortcut, command_objects, describe,
+    descriptor_command5, fixture, input_argument_objects, input_definition_objects,
+    input_option_objects, normalize_output,
 };
 
 const FORMAT: &str = "json";
@@ -57,14 +58,18 @@ fn assert_descriptions(objects: Vec<(&'static str, Object)>, applications: bool)
                 .lock()
                 .set_help("");
         }
-        let expected = fixture(&format!("{name}.{FORMAT}"));
-        let actual = describe(&mut JsonDescriptor, &mut object, DescribeOptions::default());
-        let (expected, actual) = (normalize(&expected), normalize(&actual));
-        assert!(
-            loose_equals(&expected, &actual),
-            "{name}.{FORMAT}: {expected:?} != {actual:?}"
-        );
+        assert_description(name, &mut object, DescribeOptions::default());
     }
+}
+
+fn assert_description(name: &str, object: &mut Object, options: DescribeOptions) {
+    let expected = fixture(&format!("{name}.{FORMAT}"));
+    let actual = describe(&mut JsonDescriptor, object, options);
+    let (expected, actual) = (normalize(&expected), normalize(&actual));
+    assert!(
+        loose_equals(&expected, &actual),
+        "{name}.{FORMAT}: {expected:?} != {actual:?}"
+    );
 }
 
 #[test]
@@ -85,6 +90,18 @@ fn testDescribeInputDefinition() {
 #[test]
 fn testDescribeCommand() {
     assert_descriptions(command_objects(false), false);
+}
+
+#[test]
+fn testDescribeCommandWithHiddenOptions() {
+    assert_description(
+        "command_5_with_hidden_options",
+        &mut Object::Command(descriptor_command5()),
+        DescribeOptions {
+            show_hidden_options: true,
+            ..DescribeOptions::default()
+        },
+    );
 }
 
 #[test]

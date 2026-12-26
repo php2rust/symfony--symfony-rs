@@ -243,11 +243,19 @@ impl QuestionHelper {
         question: &Question,
     ) -> Result<Value> {
         if question.is_file_question() {
-            self.write_prompt(output, question)?;
+            let files = FileInputHelper::new().read_file_input(
+                input_stream,
+                output,
+                question,
+                &mut |output| self.write_prompt(output, question),
+            )?;
+            let mut files = files.into_iter().map(InputFile::into_value);
 
-            return FileInputHelper::new()
-                .read_file_input(input_stream, output, question)
-                .map(InputFile::into_value);
+            return Ok(if question.is_multiple() {
+                Value::Array(PhpArray::list(files))
+            } else {
+                files.next().unwrap_or_default()
+            });
         }
 
         self.write_prompt(output, question)?;
@@ -740,7 +748,15 @@ impl QuestionHelper {
                 .and_then(|value| {
                     let constraints = question.get_constraints();
                     if !constraints.is_empty() {
-                        self.validate_constraints(&value, constraints)?;
+                        match &value {
+                            // Validate each collected file individually rather than the whole list.
+                            Value::Array(files) if question.is_multiple() => {
+                                for file in files.values() {
+                                    self.validate_constraints(file, constraints)?;
+                                }
+                            }
+                            value => self.validate_constraints(value, constraints)?,
+                        }
                     }
                     question.validate(value.clone()).unwrap_or(Ok(value))
                 });

@@ -1,11 +1,15 @@
 //! Port of Symfony\Component\Console\Tests\Helper\FileInputHelperTest.php.
 //!
-//! Upstream calls the private `readWithPasteDetection()` and reads the
+//! Upstream calls the private `readWithPasteDetection()` and
+//! `collectFiles()`, and reads the
 //! private constants through reflection; they are public here.
 //!
 //! Upstream: symfony/console Tests/Helper/FileInputHelperTest.php
 
 #![expect(clippy::expect_used, reason = "a failed setup step is a test failure")]
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
 
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::stream;
@@ -91,6 +95,16 @@ fn read_with_paste_detection(
     stream: &InputStream,
     protocol: Option<Box<dyn ImageProtocolInterface>>,
 ) -> Result<InputFile> {
+    read_all_with_paste_detection(stream, protocol, false)
+        .map(|files| files.into_iter().next().expect("one file"))
+}
+
+/// `readAllWithPasteDetection($stream, $protocol, $multiple)`.
+fn read_all_with_paste_detection(
+    stream: &InputStream,
+    protocol: Option<Box<dyn ImageProtocolInterface>>,
+    multiple: bool,
+) -> Result<Vec<InputFile>> {
     let input_helper = TerminalInputHelper::new(stream, false).expect("TerminalInputHelper");
     let mut helper = FileInputHelper::new();
     if let Some(protocol) = protocol {
@@ -99,7 +113,9 @@ fn read_with_paste_detection(
     helper.read_with_paste_detection(
         stream,
         &mut BufferedOutput::new(None, false, None),
-        &Question::file("?", true, true).expect("FileQuestion"),
+        &Question::file("?", true, true)
+            .expect("FileQuestion")
+            .with_multiple(multiple),
         &input_helper,
     )
 }
@@ -118,7 +134,7 @@ fn display(path: &[u8]) -> String {
     let mut output = BufferedOutput::new(Some(VERBOSITY_NORMAL), true, None);
 
     FileInputHelper::new()
-        .display_file(&mut output, &file)
+        .display_file(&mut output, &file, true, "")
         .expect("displayFile");
 
     output.fetch()
@@ -297,6 +313,135 @@ fn testInvalidFileExceptionStripsControlCharactersFromThePath() {
     assert!(!error.message().contains('\x07'));
     assert!(!error.message().contains('\u{9b}'));
     assert!(error.message().contains("HIJACK"));
+}
+
+/// `invokeCollectFiles()` with a `$read` that gives each batch in turn:
+/// the paths of the files, and the display. A terminal has a decorated
+/// output and accepts pasted files.
+fn collect_files(terminal: bool, batches: Vec<Vec<InputFile>>) -> (Vec<String>, String) {
+    let mut output = BufferedOutput::new(Some(VERBOSITY_NORMAL), terminal, None);
+    let batches = RefCell::new(VecDeque::from(batches));
+    let question = Question::file("Provide files:", true, true)
+        .expect("FileQuestion")
+        .with_multiple(true);
+
+    let files = FileInputHelper::new()
+        .collect_files(
+            &mut output,
+            &question,
+            &|_| Ok(batches.borrow_mut().pop_front().unwrap_or_default()),
+            terminal,
+        )
+        .expect("collectFiles");
+
+    (pathnames(&files), output.fetch())
+}
+
+fn pathnames(files: &[InputFile]) -> Vec<String> {
+    files
+        .iter()
+        .map(|file| String::from_utf8_lossy(file.get_pathname()).into_owned())
+        .collect()
+}
+
+fn from_path(path: &str) -> InputFile {
+    InputFile::from_path(path.as_bytes()).expect("an InputFile")
+}
+
+fn basename(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or_default()
+}
+
+#[test]
+fn testCollectFilesRedrawsTheFooterInPasteMode() {
+    let mut files = TempFiles::default();
+    let a = files.create_temp_file();
+    let b = files.create_temp_file();
+
+    // One answer with two files, then an empty answer to finish.
+    let batches = vec![vec![from_path(&a), from_path(&b)], Vec::new()];
+    let (files, display) = collect_files(true, batches);
+
+    assert_eq!(vec![a.clone(), b.clone()], files);
+
+    // The question is printed once, not repeated per answer.
+    assert_eq!(1, display.matches("Provide files:").count());
+    // The hint is pinned below and the cursor is moved up to redraw it (footer erase).
+    assert!(display.contains("// Hit Enter to finish"), "{display}");
+    assert!(display.contains("\x1b[1A"), "{display}");
+    assert!(display.contains(basename(&a)), "{display}");
+    assert!(display.contains(basename(&b)), "{display}");
+}
+
+#[test]
+fn testCollectFilesListsFilesWithoutCursorControlWhenNotDecorated() {
+    let mut files = TempFiles::default();
+    let a = files.create_temp_file();
+
+    let batches = vec![vec![from_path(&a)], Vec::new()];
+    let (files, display) = collect_files(false, batches);
+
+    assert_eq!(1, files.len());
+
+    assert_eq!(1, display.matches("Provide files:").count());
+    assert!(display.contains("// Hit Enter to finish"), "{display}");
+    assert!(!display.contains("\x1b["), "{display}");
+}
+
+/// `readAllWithPasteDetection($this->streamOf($input), null, true)`: the
+/// paths.
+fn read_all(input: &[u8]) -> Vec<String> {
+    pathnames(
+        &read_all_with_paste_detection(&stream_of(input), None, true).expect("the input files"),
+    )
+}
+
+#[test]
+fn testReadWithPasteDetectionReturnsSeveralPathsFromASinglePaste() {
+    let mut files = TempFiles::default();
+    let a = files.create_temp_file();
+    let b = files.create_temp_file();
+
+    // Dropping several files at once inserts them as space-separated, quoted paths.
+    let input = bytes(&[
+        FileInputHelper::PASTE_START,
+        format!("'{a}' '{b}'").as_bytes(),
+        FileInputHelper::PASTE_END,
+    ]);
+
+    assert_eq!(vec![a, b], read_all(&input));
+}
+
+#[test]
+fn testReadWithPasteDetectionReturnsSeveralPathsFromALine() {
+    let mut files = TempFiles::default();
+    let a = files.create_temp_file();
+    let b = files.create_temp_file();
+
+    let input = format!("{a} {b}\n");
+
+    assert_eq!(vec![a, b], read_all(input.as_bytes()));
+}
+
+#[cfg(not(windows))]
+#[test]
+fn testReadWithPasteDetectionKeepsQuotedAndEscapedSpacesWithinEachPath() {
+    let mut files = TempFiles::default();
+    let a = temp_path(format!("sf console {}.txt", random_hex()).as_bytes());
+    assert!(files.put(a.clone()));
+    let a = String::from_utf8(a).expect("UTF-8");
+    let b = files.create_temp_file();
+
+    // First path backslash-escaped, second path quoted.
+    let input = format!("{} '{b}'\n", a.replace(' ', "\\ "));
+
+    assert_eq!(vec![a, b], read_all(input.as_bytes()));
+}
+
+#[test]
+fn testReadWithPasteDetectionReturnsNoFileForAnEmptyMultipleAnswer() {
+    // An empty answer ends the collection of a multiple question instead of aborting.
+    assert_eq!(Vec::<String>::new(), read_all(b"\n"));
 }
 
 #[test]

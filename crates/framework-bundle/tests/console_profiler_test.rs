@@ -254,6 +254,9 @@ fn text(value: Option<php_value::PhpString>) -> String {
     value.map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
+/// The script of PHP's runs.
+const RECORDER: &str = "oracle/recorders/framework_bundle_functional_kernel.php ";
+
 /// Compares the run and its profile with PHP's run `index`.
 fn compare(index: usize, result: &Result<i64, ConsoleError>, profile: &ProfileRef) {
     let recorded = &data("ConsoleProfiler").expect("recorded")["kernels"]["config.yml"]["console_profile_runs"]
@@ -264,7 +267,13 @@ fn compare(index: usize, result: &Result<i64, ConsoleError>, profile: &ProfileRe
     }
     let url = text(profile.get_url());
     let input = url.split_once(' ').map_or("", |(_, input)| input);
-    assert_eq!(recorded["url_input"].as_str(), Some(input));
+    // PHP's run is `php <recorder> <input>`: the part after the first space
+    // starts with the recorder's path. This program has no `php` in front.
+    let recorded_input = recorded["url_input"]
+        .as_str()
+        .and_then(|input| input.strip_prefix(RECORDER))
+        .expect("the input after the recorder's path");
+    assert_eq!(recorded_input, input);
     assert_eq!(
         recorded["method"].as_str(),
         Some(text(profile.get_method()).as_str())
