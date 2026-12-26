@@ -474,3 +474,12 @@ fn testLoadClassMetadataMergesTargetOwnConstraints() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn testLoadGroupSequenceCascadeCurrentGroupAttribute() -> TestResult {
+    declare_fixtures();
+    super::file_loader_common::load_group_sequence_cascading_the_current_group(
+        &AttributeLoader::default(),
+        &fixture("Attribute\\GroupSequenceCascadeEntity"),
+    )
+}

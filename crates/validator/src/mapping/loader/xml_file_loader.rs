@@ -340,7 +340,12 @@ fn load_class_metadata_from_xml(
             let Some(sequence) = GroupSequence::from_value(&groups) else {
                 unreachable!("parseValues() gives strings and arrays");
             };
-            metadata.set_group_sequence(sequence)?;
+            // `XmlUtils::phpize($groupSequence['cascade-current-group'] ?? 'false')`
+            let cascade_current_group = group_sequence.attributes.iter().any(|(name, value)| {
+                name == "cascade-current-group" && XmlUtils::phpize(value.as_bytes()).is_truthy()
+            });
+            metadata
+                .set_group_sequence(sequence.with_cascade_current_group(cascade_current_group))?;
         }
     }
 

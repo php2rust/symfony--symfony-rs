@@ -6,7 +6,9 @@
 //! each method that a `Callback` may name with [`register_method`]; the
 //! class table says which class declares the method and whether it is
 //! static. A body gets the validated value (the object, for an instance
-//! method), the context and the payload.
+//! method), the context and the payload. A body gives its return value
+//! ([`CallbackResult`]): `()` for a body that returns nothing, a `bool`, or
+//! any PHP value.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -21,17 +23,41 @@ use php_value::{PhpArray, Value};
 use symfony_type_info::class_table;
 
 use crate::constraint::{Constraint, ConstraintBase, Target, Targets};
-use crate::constraint_validator::ConstraintValidatorInterface;
+use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};
 use crate::constraints::{ClassName, Common, expect_constraint};
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::{Class, Error};
 
 /// The body of a callback: `($object, $context, $payload)`.
 pub type CallbackFn =
-    dyn Fn(&Value, &mut ExecutionContext, &Value) -> Result<(), Error> + Send + Sync;
+    dyn Fn(&Value, &mut ExecutionContext, &Value) -> Result<Value, Error> + Send + Sync;
 
 /// A shared callback body.
 pub type CallbackBody = Arc<CallbackFn>;
+
+/// What the body of a callback returns, as a PHP value.
+pub trait CallbackResult {
+    /// The return value: `null` for `()`.
+    fn into_value(self) -> Value;
+}
+
+impl CallbackResult for () {
+    fn into_value(self) -> Value {
+        Value::Null
+    }
+}
+
+impl CallbackResult for bool {
+    fn into_value(self) -> Value {
+        Value::Bool(self)
+    }
+}
+
+impl CallbackResult for Value {
+    fn into_value(self) -> Value {
+        self
+    }
+}
 
 static METHODS: LazyLock<RwLock<HashMap<(String, String), CallbackBody>>> =
     LazyLock::new(|| RwLock::new(HashMap::new()));
@@ -45,15 +71,20 @@ fn key(class: &str, method: &str) -> (String, String) {
 
 /// Registers the body of the method `class::method` that a `Callback`
 /// names. An instance method gets the object as its first argument.
-pub fn register_method(
+pub fn register_method<R: CallbackResult>(
     class: &str,
     method: &str,
-    body: impl Fn(&Value, &mut ExecutionContext, &Value) -> Result<(), Error> + Send + Sync + 'static,
+    body: impl Fn(&Value, &mut ExecutionContext, &Value) -> Result<R, Error> + Send + Sync + 'static,
 ) {
     METHODS
         .write()
         .unwrap_or_else(PoisonError::into_inner)
-        .insert(key(class, method), Arc::new(body));
+        .insert(
+            key(class, method),
+            Arc::new(move |object, context, payload| {
+                body(object, context, payload).map(CallbackResult::into_value)
+            }),
+        );
 }
 
 fn method_body(class: &str, method: &str) -> Option<CallbackBody> {
@@ -105,13 +136,12 @@ impl PartialEq for CallbackTarget {
 
 impl CallbackTarget {
     /// A closure.
-    pub fn closure(
-        body: impl Fn(&Value, &mut ExecutionContext, &Value) -> Result<(), Error>
-        + Send
-        + Sync
-        + 'static,
+    pub fn closure<R: CallbackResult>(
+        body: impl Fn(&Value, &mut ExecutionContext, &Value) -> Result<R, Error> + Send + Sync + 'static,
     ) -> Self {
-        Self::Closure(Arc::new(body))
+        Self::Closure(Arc::new(move |object, context, payload| {
+            body(object, context, payload).map(CallbackResult::into_value)
+        }))
     }
 
     /// `[$class, $method]`.
@@ -136,18 +166,36 @@ impl CallbackTarget {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Callback {
     pub base: ConstraintBase,
+    #[expect(clippy::struct_field_names, reason = "upstream's property")]
     pub callback: CallbackTarget,
+    /// The message of the violation that a callback which returns `false`
+    /// raises. Without it, the return value is ignored.
+    pub message: Option<String>,
 }
 
 impl Callback {
     pub const CLASS: &'static str = "Symfony\\Component\\Validator\\Constraints\\Callback";
+
+    pub const NOT_SATISFIED_ERROR: &'static str = "9f986b1b-4c81-4b33-ad55-3e2cae0ea562";
+
+    const ERROR_NAMES: &'static [(&'static str, &'static str)] =
+        &[(Self::NOT_SATISFIED_ERROR, "NOT_SATISFIED_ERROR")];
 
     /// `new Callback($callback, $groups, $payload)`.
     pub fn new(callback: CallbackTarget, common: Common) -> Self {
         Self {
             base: ConstraintBase::new(common.groups, common.payload),
             callback,
+            message: None,
         }
+    }
+
+    /// The `message:` argument of the constructor: the callback must then
+    /// return a boolean.
+    #[must_use]
+    pub fn with_message(mut self, message: Option<String>) -> Self {
+        self.message = message;
+        self
     }
 
     /// `(array) $constraint`.
@@ -155,6 +203,10 @@ impl Callback {
         let mut properties = PhpArray::new();
         self.base.properties(&mut properties);
         properties.insert("callback", self.callback.to_value());
+        properties.insert(
+            "message",
+            self.message.as_deref().map_or(Value::Null, Value::from),
+        );
         properties
     }
 }
@@ -166,6 +218,10 @@ impl ClassName for Callback {
 crate::constraint!(Callback {
     fn get_targets(&self) -> Targets {
         Targets::List(vec![Target::Class, Target::Property])
+    }
+
+    fn error_names(&self) -> &'static [(&'static str, &'static str)] {
+        Self::ERROR_NAMES
     }
 });
 
@@ -227,8 +283,8 @@ impl ConstraintValidatorInterface for CallbackValidator {
         let constraint = expect_constraint::<Callback>(constraint)?;
         let payload = constraint.base.payload.clone();
 
-        match &constraint.callback {
-            CallbackTarget::Closure(body) => body(object, context, &payload),
+        let returned = match &constraint.callback {
+            CallbackTarget::Closure(body) => body(object, context, &payload)?,
             CallbackTarget::Array(target, method) => {
                 let Some(body) = array_callable(target, method) else {
                     return Err(Error::new(
@@ -239,7 +295,7 @@ impl ConstraintValidatorInterface for CallbackValidator {
                         ),
                     ));
                 };
-                body(object, context, &payload)
+                body(object, context, &payload)?
             }
             CallbackTarget::Method(method) => {
                 let Value::Object(instance) = object else {
@@ -270,21 +326,53 @@ impl ConstraintValidatorInterface for CallbackValidator {
                 };
                 // A static method gets the object as its first argument; an
                 // instance method is called on it. Both bodies take it first.
-                body(object, context, &payload)
+                body(object, context, &payload)?
             }
             CallbackTarget::None => {
                 if object.is_null() {
-                    Ok(())
-                } else {
-                    Err(Error::new(
-                        Class::ConstraintDefinition,
-                        format!(
-                            "Method \"\" targeted by Callback constraint does not exist in class \"{}\".",
-                            object.debug_type()
-                        ),
-                    ))
+                    return Ok(());
                 }
+                return Err(Error::new(
+                    Class::ConstraintDefinition,
+                    format!(
+                        "Method \"\" targeted by Callback constraint does not exist in class \"{}\".",
+                        object.debug_type()
+                    ),
+                ));
             }
+        };
+
+        let Some(message) = &constraint.message else {
+            return Ok(());
+        };
+
+        let Value::Bool(satisfied) = returned else {
+            let target = match (context.get_class_name(), context.get_property_name()) {
+                (Some(class), Some(property)) => format!("{class}::${property}"),
+                (Some(class), None) => class.to_owned(),
+                (None, _) => context.get_property_path(""),
+            };
+            let target = if target.is_empty() || target == "0" {
+                String::new()
+            } else {
+                format!(" on \"{target}\"")
+            };
+            return Err(Error::new(
+                Class::ConstraintDefinition,
+                format!(
+                    "The callback targeted by the Callback constraint{target} must return a boolean when the \"message\" option is set, \"{}\" returned.",
+                    returned.debug_type()
+                ),
+            ));
+        };
+
+        if !satisfied {
+            context
+                .build_violation(message.as_str())?
+                .set_parameter("{{ value }}", format_value(object, Format::NONE))
+                .set_code(Callback::NOT_SATISFIED_ERROR)
+                .add_violation()?;
         }
+        Ok(())
     }
 }

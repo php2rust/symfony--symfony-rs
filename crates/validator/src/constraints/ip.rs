@@ -158,42 +158,47 @@ crate::constraint!(Ip {
 
 /// IPv4 subnets that cannot be reached over the public internet because
 /// they are special-purpose: the entries of the IANA IPv4 Special-Purpose
-/// Address Registry (RFC 6890) that are not globally reachable.
+/// Address Registry (RFC 6890) that are not globally reachable, plus the
+/// multicast range.
 /// `filter_var()` covers some of them under `FILTER_FLAG_NO_PRIV_RANGE`,
-/// others under `FILTER_FLAG_NO_RES_RANGE`, and ignores the shared,
-/// documentation and benchmarking ranges.
-const NON_PUBLIC_V4_SUBNETS: [(Ipv4Addr, u32); 12] = [
+/// others under `FILTER_FLAG_NO_RES_RANGE`, and ignores the other ones.
+const NON_PUBLIC_V4_SUBNETS: [(Ipv4Addr, u32); 15] = [
     (Ipv4Addr::UNSPECIFIED, 8), // "this" network, including the unspecified address
     (Ipv4Addr::new(10, 0, 0, 0), 8), // private use
     (Ipv4Addr::new(100, 64, 0, 0), 10), // shared address space
     (Ipv4Addr::new(127, 0, 0, 0), 8), // loopback
     (Ipv4Addr::new(169, 254, 0, 0), 16), // link local
     (Ipv4Addr::new(172, 16, 0, 0), 12), // private use
+    (Ipv4Addr::new(192, 0, 0, 0), 24), // IETF protocol assignments
     (Ipv4Addr::new(192, 0, 2, 0), 24), // documentation TEST-NET-1
+    (Ipv4Addr::new(192, 88, 99, 0), 24), // 6to4 relay anycast, deprecated
     (Ipv4Addr::new(192, 168, 0, 0), 16), // private use
     (Ipv4Addr::new(198, 18, 0, 0), 15), // benchmarking
     (Ipv4Addr::new(198, 51, 100, 0), 24), // documentation TEST-NET-2
     (Ipv4Addr::new(203, 0, 113, 0), 24), // documentation TEST-NET-3
+    (Ipv4Addr::new(224, 0, 0, 0), 4), // multicast
     (Ipv4Addr::new(240, 0, 0, 0), 4), // reserved, including the broadcast address
 ];
 
 /// IPv6 subnets that cannot be reached over the public internet, either
 /// because they are special-purpose or because they carry a non-public IPv4
 /// address: the entries of the IANA IPv6 Special-Purpose Address Registry
-/// (RFC 6890) that are not globally reachable.
-const NON_PUBLIC_V6_SUBNETS: [(Ipv6Addr, u32); 12] = [
+/// (RFC 6890) that are not globally reachable, plus the multicast range.
+const NON_PUBLIC_V6_SUBNETS: [(Ipv6Addr, u32); 14] = [
     (Ipv6Addr::LOCALHOST, 128),                           // loopback
     (Ipv6Addr::new(0xfc00, 0, 0, 0, 0, 0, 0, 0), 7),      // unique local address
     (Ipv6Addr::new(0xfe80, 0, 0, 0, 0, 0, 0, 0), 10),     // link local address
     (Ipv6Addr::new(0xfec0, 0, 0, 0, 0, 0, 0, 0), 10), // site local address, deprecated by RFC 3879
     (Ipv6Addr::new(0, 0, 0, 0, 0, 0xffff, 0, 0), 96), // IPv4-mapped
     (Ipv6Addr::UNSPECIFIED, 96), // IPv4-compatible, including the unspecified address
+    (Ipv6Addr::new(0x100, 0, 0, 0, 0, 0, 0, 0), 64), // discard-only
     (Ipv6Addr::new(0x2002, 0, 0, 0, 0, 0, 0, 0), 16), // 6to4
     (Ipv6Addr::new(0x2001, 0, 0, 0, 0, 0, 0, 0), 32), // Teredo tunneling
     (Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 0), 32), // documentation
     (Ipv6Addr::new(0x2001, 2, 0, 0, 0, 0, 0, 0), 48), // benchmarking
     (Ipv6Addr::new(0x64, 0xff9b, 0, 0, 0, 0, 0, 0), 96), // NAT64 well-known prefix
     (Ipv6Addr::new(0x64, 0xff9b, 1, 0, 0, 0, 0, 0), 48), // NAT64 local-use prefix
+    (Ipv6Addr::new(0xff00, 0, 0, 0, 0, 0, 0, 0), 8), // multicast
 ];
 
 /// `IpValidator::isNonPublicIp()`: whether an address belongs to one of the

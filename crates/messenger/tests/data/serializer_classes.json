@@ -553,9 +553,9 @@
                 "promoted": false
             },
             {
-                "name": "cascadedGroup",
+                "name": "cascadeCurrentGroup",
                 "visibility": "public",
-                "type": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|string",
+                "type": "bool",
                 "promoted": false
             }
         ],
@@ -564,6 +564,11 @@
                 "name": "groups",
                 "type": "array",
                 "optional": false
+            },
+            {
+                "name": "cascadeCurrentGroup",
+                "type": "bool",
+                "optional": true
             }
         ],
         "getters": []

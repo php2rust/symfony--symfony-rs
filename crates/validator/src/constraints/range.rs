@@ -14,6 +14,7 @@ use symfony_clock::{DatePoint, SharedClock};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};
+use crate::constraints::bc_math_number::{self, is_bc_math_number, to_bc_math_number};
 use crate::constraints::{ClassName, Common, expect_constraint, property_path_value};
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::{Class, Error};
@@ -274,7 +275,7 @@ fn is_greater_than(value: &Value, limit: &Value) -> bool {
         };
     }
 
-    ops::less(limit, value)
+    bc_math_number::less(limit, value).unwrap_or_else(|| ops::less(limit, value))
 }
 
 /// The parameter a violation gets for `{{ min_limit_path }}` and
@@ -398,7 +399,8 @@ impl ConstraintValidatorInterface for RangeValidator {
         )?;
 
         let is_nan = matches!(value, Value::Float(f) if f.is_nan());
-        if (!value_is_numeric(value) || is_nan) && !is_date_time(value) {
+        if (!value_is_numeric(value) || is_nan) && !is_date_time(value) && !is_bc_math_number(value)
+        {
             let message =
                 if is_parsable_datetime_string(&min)? && is_parsable_datetime_string(&max)? {
                     &constraint.invalid_date_time_message
@@ -425,6 +427,14 @@ impl ConstraintValidatorInterface for RangeValidator {
             max = self.to_date(max, value, "max", constraint.max_property_path.as_deref())?;
         }
 
+        // Scalar limits are converted so that the comparison keeps its
+        // arbitrary precision
+        if is_bc_math_number(value) {
+            min = to_bc_math_number(min);
+            max = to_bc_math_number(max);
+        }
+
+        let format = Format::PRETTY_DATE | Format::OBJECT_TO_STRING;
         let has_lower_limit = !min.is_null();
         let has_upper_limit = !max.is_null();
         let too_low = has_lower_limit && is_greater_than(&min, value);
@@ -433,9 +443,9 @@ impl ConstraintValidatorInterface for RangeValidator {
         if has_lower_limit && has_upper_limit && (too_low || too_high) {
             let builder = context
                 .build_violation(constraint.not_in_range_message.as_str())?
-                .set_parameter("{{ value }}", format_value(value, Format::PRETTY_DATE))
-                .set_parameter("{{ min }}", format_value(&min, Format::PRETTY_DATE))
-                .set_parameter("{{ max }}", format_value(&max, Format::PRETTY_DATE))
+                .set_parameter("{{ value }}", format_value(value, format))
+                .set_parameter("{{ min }}", format_value(&min, format))
+                .set_parameter("{{ max }}", format_value(&max, format))
                 .set_code(Range::NOT_IN_RANGE_ERROR);
             add_limit_paths(builder, constraint).add_violation()?;
             return Ok(());
@@ -444,8 +454,8 @@ impl ConstraintValidatorInterface for RangeValidator {
         if too_high {
             let builder = context
                 .build_violation(constraint.max_message.as_str())?
-                .set_parameter("{{ value }}", format_value(value, Format::PRETTY_DATE))
-                .set_parameter("{{ limit }}", format_value(&max, Format::PRETTY_DATE))
+                .set_parameter("{{ value }}", format_value(value, format))
+                .set_parameter("{{ limit }}", format_value(&max, format))
                 .set_code(Range::TOO_HIGH_ERROR);
             add_limit_paths(builder, constraint).add_violation()?;
             return Ok(());
@@ -454,8 +464,8 @@ impl ConstraintValidatorInterface for RangeValidator {
         if too_low {
             let builder = context
                 .build_violation(constraint.min_message.as_str())?
-                .set_parameter("{{ value }}", format_value(value, Format::PRETTY_DATE))
-                .set_parameter("{{ limit }}", format_value(&min, Format::PRETTY_DATE))
+                .set_parameter("{{ value }}", format_value(value, format))
+                .set_parameter("{{ limit }}", format_value(&min, format))
                 .set_code(Range::TOO_LOW_ERROR);
             add_limit_paths(builder, constraint).add_violation()?;
         }

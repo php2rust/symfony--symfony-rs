@@ -19,7 +19,11 @@ use symfony_validator::constraints::is_true::IsTrue;
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::range::{Range, RangeOptions};
+use symfony_validator::constraints::sequentially::Sequentially;
+use symfony_validator::constraints::type_constraint::Type;
+use symfony_validator::constraints::valid::Valid;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
+use symfony_validator::mapping::loader::LoaderInterface;
 
 use crate::class_def::fixture;
 use crate::common::shared;
@@ -125,8 +129,36 @@ pub fn expected_entity(
             ..ChoiceOptions::default()
         })),
     )?;
+    expected.add_property_constraint(
+        "firstName",
+        shared(Sequentially::new(
+            list([
+                shared(Type::new(Some("object".into()), None, Common::default())?),
+                shared(Valid::default()),
+            ]),
+            Common::default(),
+        )?),
+    )?;
     expected.add_getter_constraint("lastName", not_null())?;
     expected.add_getter_constraint("valid", shared(IsTrue::new(None, Common::default())))?;
     expected.add_getter_constraint("permissions", shared(IsTrue::new(None, Common::default())))?;
     Ok(expected)
+}
+
+/// `testLoadGroupSequenceCascadingTheCurrentGroup()` of the two loaders.
+pub fn load_group_sequence_cascading_the_current_group(
+    loader: &dyn LoaderInterface,
+    class: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut metadata = ClassMetadata::new(class);
+
+    loader.load_class_metadata(&mut metadata)?;
+
+    let group_sequence = metadata.get_group_sequence().ok_or("a group sequence")?;
+    assert_eq!(
+        group_sequence.groups,
+        GroupSequence::new(["Foo", "GroupSequenceCascadeEntity"]).groups
+    );
+    assert!(group_sequence.cascade_current_group);
+    Ok(())
 }

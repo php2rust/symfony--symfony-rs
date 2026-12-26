@@ -1,21 +1,15 @@
-//! Port of VideoTest.php. Skipped, as upstream, without an `ffprobe`
-//! binary.
+//! Port of VideoTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/VideoTest.php
 
 use php_value::numeric::Number;
-use symfony_validator::constraints::video::{Video, VideoOptions};
+use symfony_validator::constraints::video::Video;
 
 #[test]
 fn testAttributes() {
     use crate::common::{
         attached_data, default_groups, load_attributes, my_group, property_constraint,
     };
-
-    if Video::new(VideoOptions::default()).is_err() {
-        eprintln!("skipped: the ffprobe binary is required to run this test");
-        return;
-    }
 
     let metadata = load_attributes("VideoDummy");
 

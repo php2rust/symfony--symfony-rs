@@ -551,3 +551,89 @@ fn testSerialize() -> TestResult {
     assert_eq!(metadata, unserialize_class_metadata(serialized.as_bytes())?);
     Ok(())
 }
+
+/// `new Valid()`, or `new Valid(groups: $groups, restrictGroups: false)`.
+fn valid(trigger: Option<&[&str]>) -> ConstraintRef {
+    shared(
+        Valid::new(
+            Common {
+                groups: trigger.map(groups),
+                ..Common::default()
+            },
+            None,
+        )
+        .with_restrict_groups(trigger.is_none()),
+    )
+}
+
+#[test]
+fn testCascadeGroupsSurviveSerialization() -> TestResult {
+    let mut metadata = metadata();
+    metadata.add_property_constraint("firstName", valid(Some(&["trigger"])))?;
+
+    let serialized = serialize_class_metadata(&metadata)?;
+    let metadata = unserialize_class_metadata(serialized.as_bytes())?;
+
+    assert_eq!(
+        metadata.get_property_metadata("firstName")[0].get_cascade_groups(),
+        Some(groups(&["trigger"])).as_deref()
+    );
+    Ok(())
+}
+
+#[test]
+fn testMetadataSerializedBeforeCascadeGroupsExistedStillCascades() -> TestResult {
+    let mut metadata = metadata();
+    metadata.add_property_constraint("firstName", valid(None))?;
+
+    // a validator.mapping.cache entry written by a version that did not
+    // know the key
+    let legacy = serialize_class_metadata(&metadata)?
+        .to_string_lossy()
+        .replace("cascadeGroups", "zzzzzzzzzzzzz");
+    let metadata = unserialize_class_metadata(legacy.as_bytes())?;
+    let property_metadata = metadata.get_property_metadata("firstName")[0];
+
+    assert_eq!(property_metadata.get_cascade_groups(), None);
+    assert_eq!(
+        property_metadata.get_cascading_strategy(),
+        CascadingStrategy::Cascade
+    );
+    Ok(())
+}
+
+#[test]
+fn testGroupSequenceAcceptsTheClassConstantAsTheDefaultGroup() -> TestResult {
+    let mut metadata = metadata();
+    metadata.set_group_sequence(GroupSequence::new(["Foo".to_owned(), class_name()]))?;
+
+    assert_eq!(
+        metadata.get_group_sequence().map(|s| s.groups.clone()),
+        Some(GroupSequence::new(["Foo", "Entity"]).groups)
+    );
+    Ok(())
+}
+
+#[test]
+fn testGroupSequenceLeavesForeignClassNamesUntouched() {
+    let mut metadata = metadata();
+    let result = metadata.set_group_sequence(GroupSequence::new(["Foo", ConstraintA::CLASS]));
+    assert!(matches!(result, Err(e) if e.class == Class::GroupDefinition));
+}
+
+#[test]
+fn testMergeConstraintsMergesCascadeCurrentGroupWithGroupProvider() -> TestResult {
+    declare_fixtures();
+    let mut parent = ClassMetadata::new(&provider_class());
+    parent.set_group_provider(Some("parent_provider".to_owned()));
+    parent.set_cascade_current_group(true);
+    parent.set_group_sequence_provider(true)?;
+
+    let mut metadata = ClassMetadata::new(&provider_child_class());
+    metadata.merge_constraints(&parent)?;
+
+    assert!(metadata.is_group_sequence_provider());
+    assert_eq!(metadata.get_group_provider(), Some("parent_provider"));
+    assert!(metadata.get_cascade_current_group());
+    Ok(())
+}

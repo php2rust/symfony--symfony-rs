@@ -30,7 +30,9 @@ $fixtures = $root.'/validator/Tests/Fixtures';
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($fixtures, FilesystemIterator::SKIP_DOTS));
 $paths = [];
 foreach ($files as $file) {
-    if ('php' === $file->getExtension()) {
+    // Fixtures/Validation belongs to ValidationBundleTest; its Article
+    // implements an interface that does not exist.
+    if ('php' === $file->getExtension() && !str_contains($file->getPathname(), '/Fixtures/Validation/')) {
         $paths[] = $file->getPathname();
     }
 }
@@ -43,9 +45,10 @@ foreach ($paths as $path) {
 
 // Tests/Constraints/Fixtures: the fixtures of the constraint tests.
 $constraintFixtures = $root.'/validator/Tests/Constraints/Fixtures';
-// WhenTestWithClosure.php puts closures in attributes, which PHP 8.4
-// cannot compile (upstream runs that test on PHP 8.5 only).
-$paths = array_filter(glob($constraintFixtures.'/*.php'), static fn ($p) => 'WhenTestWithClosure.php' !== basename($p));
+// WhenTestWithClosure.php and CallbackTestWithClosure.php put closures in
+// attributes, which PHP 8.4 cannot compile (upstream runs those tests on
+// PHP 8.5 only).
+$paths = array_filter(glob($constraintFixtures.'/*.php'), static fn ($p) => !str_ends_with($p, 'TestWithClosure.php'));
 sort($paths);
 foreach ($paths as $path) {
     require_once $path;
@@ -66,6 +69,7 @@ foreach ($paths as $path) {
 $testFileClasses = [
     'Constraints/AbstractComparisonValidatorTestCase.php' => ['ComparisonTest_Class'],
     'Constraints/AtLeastOneOfValidatorTest.php' => ['ExpressionConstraintNested', 'Data'],
+    'Constraints/AudioTest.php' => ['AudioDummy'],
     'Constraints/BicValidatorTest.php' => ['BicComparisonTestClass', 'BicDummy'],
     'Constraints/RangeValidatorTest.php' => ['Limit', 'MinMax'],
     'Constraints/CardSchemeTest.php' => ['CardSchemeDummy'],
@@ -76,6 +80,7 @@ $testFileClasses = [
     'Constraints/CountTest.php' => ['CountDummy'],
     'Constraints/CountryTest.php' => ['CountryDummy'],
     'Constraints/CssColorTest.php' => ['CssColorDummy'],
+    'Constraints/CronTest.php' => ['CronDummy'],
     'Constraints/CurrencyTest.php' => ['CurrencyDummy'],
     'Constraints/DateTest.php' => ['DateDummy'],
     'Constraints/DateTimeTest.php' => ['DateTimeDummy'],
@@ -114,6 +119,7 @@ $testFileClasses = [
     'Constraints/PositiveOrZeroTest.php' => ['PositiveOrZeroDummy'],
     'Constraints/PositiveTest.php' => ['PositiveDummy'],
     'Constraints/RegexTest.php' => ['RegexDummy'],
+    'Constraints/SequentiallyValidatorTest.php' => ['SequentiallyValidContainer', 'SequentiallyValidChild', 'SequentiallyInvalidChild', 'SequentiallyStaticGroupSequenceContainer', 'DirectStaticGroupSequenceContainer', 'SequentiallyCascadingStaticGroupSequenceContainer', 'DirectCascadingStaticGroupSequenceContainer', 'SequentiallyGroupSequenceProviderContainer', 'DirectGroupSequenceProviderContainer', 'SequentiallyCascadingGroupSequenceProviderContainer', 'DirectCascadingGroupSequenceProviderContainer', 'SequentiallyGroupSequenceChild', 'SequentiallyCurrentGroupOnlyChild', 'ComposedGroupSequenceProperties', 'ComposedStaticGroupSequenceContainer', 'ComposedCascadingStaticGroupSequenceContainer', 'ComposedGroupSequenceProviderContainer', 'ComposedCascadingGroupSequenceProviderContainer', 'CompoundWithSequentiallyValid', 'CompoundWithValidSequence', 'ContextualValidGroupSequenceContainer', 'ContextualValidGroupSequenceChild', 'ContextualValid', 'ContextualValidValidator'],
     'Constraints/TimeTest.php' => ['TimeDummy'],
     'Constraints/TimezoneTest.php' => ['TimezoneDummy'],
     'Constraints/TraverseTest.php' => ['TraverseDummy', 'DoNotTraverseMe'],
@@ -160,7 +166,7 @@ foreach ($testFileClasses as $file => $classes) {
     foreach ($classes as $class) {
         $start = null;
         foreach ($tokens as $i => $token) {
-            if (is_array($token) && T_CLASS === $token[0] && is_array($tokens[$i + 2]) && $class === $tokens[$i + 2][1]) {
+            if (is_array($token) && in_array($token[0], [T_CLASS, T_TRAIT], true) && is_array($tokens[$i + 2]) && $class === $tokens[$i + 2][1]) {
                 $start = $i;
                 // keep "final" and the attributes in front of "class"
                 for ($k = $i - 1; $k >= 0; --$k) {

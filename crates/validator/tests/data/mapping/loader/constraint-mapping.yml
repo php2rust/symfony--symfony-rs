@@ -43,6 +43,11 @@ Symfony\Component\Validator\Tests\Fixtures\NestedAttribute\Entity:
             - NotNull: ~
             - Range:
                 min: 3
+      # Sequentially with conditional cascading
+      - Sequentially:
+          constraints:
+            - Type: object
+            - Valid: ~
       # Value with child constraints
       - Collection:
           fields:
@@ -72,6 +77,11 @@ Symfony\Component\Validator\Tests\Fixtures\NestedAttribute\Entity:
       - "IsTrue": ~
     permissions:
       - "IsTrue": ~
+
+Symfony\Component\Validator\Tests\Fixtures\GroupSequenceCascadeEntity:
+  group_sequence:
+    groups: [Foo, GroupSequenceCascadeEntity]
+    cascade_current_group: true
 
 Symfony\Component\Validator\Tests\Fixtures\NestedAttribute\GroupSequenceProviderEntity:
   group_sequence_provider: true

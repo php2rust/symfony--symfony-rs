@@ -306,6 +306,12 @@ function class_attributes(ReflectionClass $c, array $recorded): array
         }
     };
     $mine = $recorded[$c->name] ?? [];
+    // a trait's members carry their attributes into the class
+    foreach ($c->getTraitNames() as $trait) {
+        foreach (['properties', 'methods'] as $kind) {
+            $mine[$kind] = ($mine[$kind] ?? []) + ($recorded[$trait][$kind] ?? []);
+        }
+    }
     $check($c->name, $c->getAttributes(), $mine['class'] ?? []);
     $out = ['class' => $mine['class'] ?? [], 'properties' => [], 'methods' => []];
     foreach ($c->getProperties() as $p) {

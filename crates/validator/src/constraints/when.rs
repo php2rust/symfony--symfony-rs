@@ -17,7 +17,9 @@ use crate::ConstraintRef;
 use crate::constraint::{Constraint, ConstraintBase, Target, Targets, constraints_eq};
 use crate::constraint_validator::ConstraintValidatorInterface;
 use crate::constraints::composite::{self, Nested};
-use crate::constraints::expression::{ExpressionSource, expression_error, variables};
+use crate::constraints::expression::{
+    ExpressionSource, default_language, expression_error, variables,
+};
 use crate::constraints::{ClassName, Common, expect_constraint};
 use crate::context::context_object::with_context_object;
 use crate::context::execution_context::ExecutionContext;
@@ -207,9 +209,12 @@ impl ConstraintValidatorInterface for WhenValidator {
                     .map_or(Ok(Value::Null), |closure| closure.call(&[subject]))?
             }
             WhenExpression::Expression(expression) => {
-                let language = self
-                    .language
-                    .get_or_init(|| Arc::new(ExpressionLanguage::new()));
+                let language = if let Some(language) = self.language.get() {
+                    language
+                } else {
+                    let language = Arc::new(default_language()?);
+                    self.language.get_or_init(|| language)
+                };
                 let mut variables = variables(&constraint.values, value, context);
                 with_context_object(context, |context| {
                     variables.insert("context", context);

@@ -12,11 +12,14 @@ use symfony_validator::constraints::callback::CallbackTarget;
 use symfony_validator::constraints::group_sequence::{GroupSequence, Step};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::not_null::NotNull;
+use symfony_validator::constraints::valid::Valid;
 use symfony_validator::exception::Class;
 use symfony_validator::groups::{Group, Groups};
 use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
 use symfony_validator::validation::create_validator_builder;
-use symfony_validator::validator::recursive_contextual_validator::GroupProviderLocator;
+use symfony_validator::validator::recursive_contextual_validator::{
+    GroupProviderLocator, ProvidedGroups,
+};
 use symfony_validator::validator::{Constraints, ValidatorInterface};
 use symfony_validator::{ConstraintRef, Error};
 
@@ -769,15 +772,15 @@ fn testValidateGroupAfterGroupSequenceInContextOfValue() -> TestResult {
 struct ClassAndParentGroupProviders;
 
 impl GroupProviderLocator for ClassAndParentGroupProviders {
-    fn get_groups(&self, provider: &str, _object: &Object) -> Result<GroupSequence, Error> {
+    fn get_groups(&self, provider: &str, _object: &Object) -> Result<ProvidedGroups, Error> {
         if provider == DUMMY_GROUP_PROVIDER {
-            return Ok(GroupSequence::new(["foo", "bar"]));
+            return Ok(GroupSequence::new(["foo", "bar"]).into());
         }
         assert_eq!(
             provider,
             "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyChildGroupProvider"
         );
-        Ok(GroupSequence::new(["baz"]))
+        Ok(GroupSequence::new(["baz"]).into())
     }
 }
 
@@ -795,5 +798,184 @@ fn testGroupProviderOfTheClassTakesPrecedenceOverTheOneOfItsParent() -> TestResu
 
     assert_eq!(violations.count(), 1);
     assert_eq!(violations.get(0)?.get_property_path(), "nickname");
+    Ok(())
+}
+
+/// `new Valid(groups: ['trigger'], restrictGroups: false, traverse: $traverse)`.
+fn unrestricted_valid(traverse: bool) -> ConstraintRef {
+    shared(trigger_valid(Some(traverse)).with_restrict_groups(false))
+}
+
+/// `new Valid(groups: ['trigger'], traverse: $traverse)`.
+fn trigger_valid(traverse: Option<bool>) -> Valid {
+    Valid::new(
+        Common {
+            groups: Some(super::groups(&["trigger"])),
+            ..Common::default()
+        },
+        traverse,
+    )
+}
+
+/// Validates an entity with `reference` in `groups`, its property with the
+/// constraint `valid`; the reference adds a violation in the groups
+/// `Default` and `other`.
+fn trigger_messages(
+    reference: Value,
+    valid: ConstraintRef,
+    groups: &[&str],
+) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let test = set_up();
+    let entity = new_entity();
+    set(&entity, "reference", reference);
+
+    test.metadata_factory
+        .add_metadata(&SharedClassMetadata::new(ClassMetadata::new(
+            "ArrayIterator",
+        )));
+    test.metadata()
+        .add_property_constraint("reference", valid)?;
+    test.reference_metadata().add_constraint(callback_in(
+        adds("Violation in Default group"),
+        &["Default"],
+    ))?;
+    test.reference_metadata()
+        .add_constraint(callback_in(adds("Violation in other group"), &["other"]))?;
+
+    let violations = test.validate(&entity, None, Some(group_list(groups)))?;
+    Ok(messages(&violations))
+}
+
+#[test]
+fn testValidGroupsOnlyTriggerTheCascadeWhenNotRestricting() -> TestResult {
+    assert_eq!(
+        trigger_messages(
+            new_reference(),
+            unrestricted_valid(true),
+            &["Default", "trigger", "other"]
+        )?,
+        ["Violation in Default group", "Violation in other group"]
+    );
+    Ok(())
+}
+
+#[test]
+fn testValidGroupsNotRestrictingStillHonorTraverse() -> TestResult {
+    let mut references = PhpArray::new();
+    references.insert("key", new_reference());
+    assert_eq!(
+        trigger_messages(
+            super::array_iterator(references),
+            unrestricted_valid(false),
+            &["Default", "trigger"]
+        )?,
+        <[&str; 0]>::default()
+    );
+    Ok(())
+}
+
+#[test]
+fn testValidGroupsStillRestrictTheReferenceByDefault() -> TestResult {
+    assert_eq!(
+        trigger_messages(
+            new_reference(),
+            shared(trigger_valid(None)),
+            &["Default", "trigger"]
+        )?,
+        <[&str; 0]>::default()
+    );
+    Ok(())
+}
+
+#[test]
+fn testValidGroupsNotBeingValidatedDoNotTriggerTheCascade() -> TestResult {
+    assert_eq!(
+        trigger_messages(new_reference(), unrestricted_valid(true), &["Default"])?,
+        <[&str; 0]>::default()
+    );
+    Ok(())
+}
+
+/// Validates an object of `class`, whose child has a value that is too long
+/// in the group `my_group`.
+fn assert_provider_cascades(class: &str) -> TestResult {
+    let mut builder = create_validator_builder();
+    let validator = builder.enable_attribute_mapping()?.get_validator();
+
+    let entity = ClassDef::of(&fixture(class))
+        .body("getGroupSequence", |_, _| {
+            // a plain array, as in the reported case
+            Ok(Value::Array(PhpArray::list([
+                Value::from("GroupSequenceProviderCascadeEntity"),
+                Value::from("my_group"),
+            ])))
+        })
+        .value(&[])?;
+    let child = ClassDef::of(&fixture("Attribute\\GroupSequenceProviderCascadeChild")).value(&[])?;
+    set(&child, "a", Value::from("too long"));
+    set(&entity, "child", child);
+
+    let violations = validator.validate(&entity, None, None)?;
+
+    assert_eq!(violations.count(), 1);
+    assert_eq!(violations.get(0)?.get_property_path(), "child.a");
+    Ok(())
+}
+
+#[test]
+fn testGroupSequenceProviderReturningAnArrayCanCascadeTheCurrentGroup() -> TestResult {
+    assert_provider_cascades("Attribute\\GroupSequenceProviderCascadeEntity")
+}
+
+#[test]
+fn testGroupSequenceProviderInheritedFromParentClassCanCascadeTheCurrentGroup() -> TestResult {
+    assert_provider_cascades("Attribute\\GroupSequenceProviderCascadeChildEntity")
+}
+
+/// Validates an entity whose `Default` group is `sequence`; its reference
+/// adds a violation in the groups `Default` and `Group 1`.
+fn sequence_messages(sequence: GroupSequence) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let test = set_up();
+    let entity = new_entity();
+    set(&entity, "reference", new_reference());
+
+    test.metadata()
+        .add_property_constraint("reference", valid())?;
+    test.reference_metadata().add_constraint(callback_in(
+        adds("Violation in Default group"),
+        &["Default"],
+    ))?;
+    test.reference_metadata().add_constraint(callback_in(
+        adds("Violation in group sequence"),
+        &["Group 1"],
+    ))?;
+    test.metadata().set_group_sequence(sequence)?;
+
+    let violations = test.validate(&entity, None, group("Default"))?;
+    Ok(messages(&violations))
+}
+
+#[test]
+fn testPropagateCurrentGroupToReferenceWhenReplacingDefaultGroupAndCascadingCurrentGroup()
+-> TestResult {
+    // With "cascadeCurrentGroup" enabled, the "Group 1" constraint of the
+    // referenced object is validated alongside its "Default" constraints.
+    assert_eq!(
+        sequence_messages(
+            GroupSequence::new(["Group 1", "Entity"]).with_cascade_current_group(true)
+        )?,
+        ["Violation in Default group", "Violation in group sequence"]
+    );
+    Ok(())
+}
+
+#[test]
+fn testDoNotPropagateCurrentGroupToReferenceWhenNotCascadingCurrentGroup() -> TestResult {
+    // Without "cascadeCurrentGroup", the referenced object is only validated
+    // in the "Default" group, as before
+    assert_eq!(
+        sequence_messages(GroupSequence::new(["Group 1", "Entity"]))?,
+        ["Violation in Default group"]
+    );
     Ok(())
 }

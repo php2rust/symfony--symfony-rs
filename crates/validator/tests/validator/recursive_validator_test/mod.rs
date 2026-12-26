@@ -26,7 +26,9 @@ use symfony_validator::mapping::MetadataRef;
 use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
 use symfony_validator::mapping::factory::MetadataFactoryInterface;
 use symfony_validator::object_initializer_interface::ObjectInitializerInterface;
-use symfony_validator::validator::recursive_contextual_validator::GroupProviderLocator;
+use symfony_validator::validator::recursive_contextual_validator::{
+    GroupProviderLocator, ProvidedGroups,
+};
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 use symfony_validator::validator::{Constraints, ValidatorInterface};
 use symfony_validator::violation::constraint_violation_builder::TranslationDomain;
@@ -154,9 +156,9 @@ pub const DUMMY_GROUP_PROVIDER: &str =
 struct GroupProviders;
 
 impl GroupProviderLocator for GroupProviders {
-    fn get_groups(&self, provider: &str, _object: &Object) -> Result<GroupSequence, Error> {
+    fn get_groups(&self, provider: &str, _object: &Object) -> Result<ProvidedGroups, Error> {
         if provider == DUMMY_GROUP_PROVIDER {
-            return Ok(GroupSequence::new(["foo", "bar"]));
+            return Ok(GroupSequence::new(["foo", "bar"]).into());
         }
         Err(Error::new(
             Class::Runtime,

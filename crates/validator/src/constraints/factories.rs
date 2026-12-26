@@ -17,11 +17,11 @@ use crate::constraints::collection::Field;
 use crate::constraints::expression::ExpressionSource;
 use crate::constraints::length::CountUnit;
 use crate::constraints::{
-    Names, all, at_least_one_of, auto_mapping, bic, blank, callback, card_scheme, cascade, charset,
-    choice, cidr, collection, comparisons, count, country, css_color, currency, date, date_time,
-    divisible_by, email, existence, expression, expression_syntax, file, hostname, iban, image, ip,
-    is_false, is_null, is_true, isbn, isin, issn, json, language, length, locale, luhn,
-    mac_address, no_suspicious_characters, not_blank, not_compromised_password, not_null,
+    Names, all, at_least_one_of, audio, auto_mapping, bic, blank, callback, card_scheme, cascade,
+    charset, choice, cidr, collection, comparisons, count, country, cron, css_color, currency,
+    date, date_time, divisible_by, email, existence, expression, expression_syntax, file, hostname,
+    iban, image, ip, is_false, is_null, is_true, isbn, isin, issn, json, language, length, locale,
+    luhn, mac_address, no_suspicious_characters, not_blank, not_compromised_password, not_null,
     password_strength, range, regex, sequentially, time, timezone, traverse, type_constraint, ulid,
     unique, url, uuid, valid, video, week, when, word_count, xml, yaml,
 };
@@ -233,7 +233,7 @@ pub fn built_in(class: &str) -> Option<Factory> {
         ),
         "callback" => factory!(
             "Callback",
-            ["callback", "groups", "payload"],
+            ["callback", "groups", "payload", "message"],
             0,
             |b: &mut Bound| {
                 let target = match callable(b, "callback")? {
@@ -241,7 +241,10 @@ pub fn built_in(class: &str) -> Option<Factory> {
                     Some((None, name)) => CallbackTarget::Method(name),
                     Some((Some(target), method)) => CallbackTarget::Array(target, method),
                 };
-                Ok(shared(callback::Callback::new(target, b.common()?)))
+                let common = b.common()?;
+                Ok(shared(
+                    callback::Callback::new(target, common).with_message(b.string("message")?),
+                ))
             }
         ),
         "choice" => factory!(
@@ -642,6 +645,107 @@ pub fn built_in(class: &str) -> Option<Factory> {
                 )?))
             }
         ),
+        "audio" => factory!(
+            "Audio",
+            [
+                "maxSize",
+                "binaryFormat",
+                "mimeTypes",
+                "filenameMaxLength",
+                "minDuration",
+                "maxDuration",
+                "minBitrate",
+                "maxBitrate",
+                "allowedSampleRates",
+                "minChannels",
+                "maxChannels",
+                "allowedCodecs",
+                "allowedContainers",
+                "notFoundMessage",
+                "notReadableMessage",
+                "maxSizeMessage",
+                "mimeTypesMessage",
+                "disallowEmptyMessage",
+                "filenameTooLongMessage",
+                "uploadIniSizeErrorMessage",
+                "uploadFormSizeErrorMessage",
+                "uploadPartialErrorMessage",
+                "uploadNoFileErrorMessage",
+                "uploadNoTmpDirErrorMessage",
+                "uploadCantWriteErrorMessage",
+                "uploadExtensionErrorMessage",
+                "uploadErrorMessage",
+                "minDurationMessage",
+                "maxDurationMessage",
+                "durationNotDetectedMessage",
+                "minBitrateMessage",
+                "maxBitrateMessage",
+                "bitrateNotDetectedMessage",
+                "unsupportedSampleRateMessage",
+                "sampleRateNotDetectedMessage",
+                "minChannelsMessage",
+                "maxChannelsMessage",
+                "channelsNotDetectedMessage",
+                "corruptedMessage",
+                "noAudioStreamMessage",
+                "multipleAudioStreamsMessage",
+                "unsupportedCodecMessage",
+                "unsupportedContainerMessage",
+                "groups",
+                "payload",
+                "extensions",
+                "extensionsMessage",
+                "filenameCharset",
+                "filenameCountUnit",
+                "filenameCharsetMessage",
+            ],
+            0,
+            |b: &mut Bound| {
+                let list = |array: Option<php_value::PhpArray>| {
+                    array.map(|array| array.values().cloned().collect())
+                };
+                Ok(shared(audio::Audio::new(audio::AudioOptions {
+                    min_duration: b.number("minDuration")?,
+                    max_duration: b.number("maxDuration")?,
+                    min_bitrate: b.int("minBitrate")?,
+                    max_bitrate: b.int("maxBitrate")?,
+                    allowed_sample_rates: list(b.array("allowedSampleRates")?),
+                    min_channels: b.int("minChannels")?,
+                    max_channels: b.int("maxChannels")?,
+                    allowed_codecs: list(b.array("allowedCodecs")?),
+                    allowed_containers: list(b.array("allowedContainers")?),
+                    min_duration_message: b.string("minDurationMessage")?,
+                    max_duration_message: b.string("maxDurationMessage")?,
+                    duration_not_detected_message: b.string("durationNotDetectedMessage")?,
+                    min_bitrate_message: b.string("minBitrateMessage")?,
+                    max_bitrate_message: b.string("maxBitrateMessage")?,
+                    bitrate_not_detected_message: b.string("bitrateNotDetectedMessage")?,
+                    unsupported_sample_rate_message: b.string("unsupportedSampleRateMessage")?,
+                    sample_rate_not_detected_message: b.string("sampleRateNotDetectedMessage")?,
+                    min_channels_message: b.string("minChannelsMessage")?,
+                    max_channels_message: b.string("maxChannelsMessage")?,
+                    channels_not_detected_message: b.string("channelsNotDetectedMessage")?,
+                    corrupted_message: b.string("corruptedMessage")?,
+                    no_audio_stream_message: b.string("noAudioStreamMessage")?,
+                    multiple_audio_streams_message: b.string("multipleAudioStreamsMessage")?,
+                    unsupported_codec_message: b.string("unsupportedCodecMessage")?,
+                    unsupported_container_message: b.string("unsupportedContainerMessage")?,
+                    file: file_options(b)?,
+                })?))
+            }
+        ),
+        "cron" => factory!(
+            "Cron",
+            ["message", "groups", "payload", "mode"],
+            0,
+            |b: &mut Bound| {
+                Ok(shared(cron::Cron::new(cron::CronOptions {
+                    message: b.string("message")?,
+                    mode: b.string("mode")?,
+                    common: b.common()?,
+                })?))
+            }
+        ),
         "video" => factory!(
             "Video",
             [
@@ -743,12 +847,16 @@ pub fn built_in(class: &str) -> Option<Factory> {
         ),
         "valid" => factory!(
             "Valid",
-            ["options", "groups", "payload", "traverse"],
+            ["options", "groups", "payload", "traverse", "restrictGroups"],
             0,
             |b: &mut Bound| {
                 b.no_options("?array")?;
                 let common = b.common()?;
-                Ok(shared(valid::Valid::new(common, b.bool("traverse")?)))
+                let traverse = b.bool("traverse")?;
+                let restrict_groups = b.bool("restrictGroups")?.unwrap_or(true);
+                Ok(shared(
+                    valid::Valid::new(common, traverse).with_restrict_groups(restrict_groups),
+                ))
             }
         ),
 

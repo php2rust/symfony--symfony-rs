@@ -115,7 +115,7 @@ fn new_instance(attribute: &Attribute) -> Result<Instance, Error> {
         let mut bound = Bound::bind(
             Signature {
                 class: GroupSequence::CLASS,
-                parameters: &["groups"],
+                parameters: &["groups", "cascadeCurrentGroup"],
                 required: 1,
             },
             arguments,
@@ -132,7 +132,10 @@ fn new_instance(attribute: &Attribute) -> Result<Instance, Error> {
                 0,
             ))
         })?;
-        return Ok(Instance::GroupSequence(sequence));
+        let cascade_current_group = bound.bool("cascadeCurrentGroup")?.unwrap_or(false);
+        return Ok(Instance::GroupSequence(
+            sequence.with_cascade_current_group(cascade_current_group),
+        ));
     }
     if attribute
         .name
@@ -141,14 +144,16 @@ fn new_instance(attribute: &Attribute) -> Result<Instance, Error> {
         let mut bound = Bound::bind(
             Signature {
                 class: GroupSequenceProvider::CLASS,
-                parameters: &["provider"],
+                parameters: &["provider", "cascadeCurrentGroup"],
                 required: 0,
             },
             arguments,
         )?;
-        return Ok(Instance::GroupSequenceProvider(GroupSequenceProvider::new(
-            bound.string("provider")?,
-        )));
+        let provider = GroupSequenceProvider::new(bound.string("provider")?);
+        let cascade_current_group = bound.bool("cascadeCurrentGroup")?.unwrap_or(false);
+        return Ok(Instance::GroupSequenceProvider(
+            provider.with_cascade_current_group(cascade_current_group),
+        ));
     }
     arguments::new_constraint(&attribute.name, arguments).map(Instance::Constraint)
 }
@@ -206,6 +211,7 @@ fn do_load_class_metadata(source: &str, metadata: &mut ClassMetadata) -> Result<
             }
             Instance::GroupSequenceProvider(provider) => {
                 metadata.set_group_provider(provider.provider);
+                metadata.set_cascade_current_group(provider.cascade_current_group);
                 metadata.set_group_sequence_provider(true)?;
             }
             Instance::Constraint(constraint) => {

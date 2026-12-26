@@ -22,12 +22,13 @@ fn test_case() -> ConstraintValidatorTestCase {
 /// `new Video(...)`, or `None` (with a note) without `ffprobe`
 /// (`setUpBeforeClass()`'s skip).
 fn video(options: VideoOptions) -> Option<Video> {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    if !std::env::split_paths(&path).any(|dir| dir.join("ffprobe").is_file()) {
+        eprintln!("skipped: the ffprobe binary is required to run this test");
+        return None;
+    }
     match Video::new(options) {
         Ok(video) => Some(video),
-        Err(error) if error.message.contains("ffprobe") => {
-            eprintln!("skipped: the ffprobe binary is required to run this test");
-            None
-        }
         Err(error) => panic!("{error:?}"),
     }
 }

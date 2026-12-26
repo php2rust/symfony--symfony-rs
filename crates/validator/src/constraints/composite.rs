@@ -1,8 +1,8 @@
 //! Port of Symfony\Component\Validator\Constraints\Composite.php: what a
 //! constraint that holds other constraints does in its constructor (each
-//! nested value must be a constraint other than `Valid`; the groups of the
-//! parent and its nested constraints are merged or checked) and in
-//! `addImplicitGroupName()`.
+//! nested value must be a constraint, and `Valid` can be nested only in
+//! `Sequentially`; the groups of the parent and its nested constraints are
+//! merged or checked) and in `addImplicitGroupName()`.
 //!
 //! A composite constraint is a Rust struct with one `Vec<ConstraintRef>`
 //! per composite option; its constructor calls [`init`] with the values it
@@ -16,6 +16,7 @@ use php_value::Value;
 
 use crate::ConstraintRef;
 use crate::constraint::ConstraintBase;
+use crate::constraints::sequentially::Sequentially;
 use crate::constraints::valid::Valid;
 use crate::exception::{Class, Error};
 
@@ -85,13 +86,23 @@ pub fn init(
                     ));
                 }
             };
-            if constraint.downcast_ref::<Valid>().is_some() {
-                return Err(Error::new(
-                    Class::ConstraintDefinition,
-                    format!(
-                        "The constraint Valid cannot be nested inside constraint \"{class}\". You can only declare the Valid constraint directly on a field or method."
-                    ),
-                ));
+            if let Some(valid) = constraint.downcast_ref::<Valid>() {
+                if class != Sequentially::CLASS {
+                    return Err(Error::new(
+                        Class::ConstraintDefinition,
+                        format!(
+                            "The constraint Valid cannot be nested inside constraint \"{class}\". You can only declare the Valid constraint directly on a field or method or within the Sequentially constraint."
+                        ),
+                    ));
+                }
+                if valid.groups().is_some() {
+                    return Err(Error::new(
+                        Class::ConstraintDefinition,
+                        format!(
+                            "The constraint Valid cannot define groups when nested inside constraint \"{class}\". Set the groups on the Sequentially constraint instead."
+                        ),
+                    ));
+                }
             }
             nested_constraints.push(constraint);
         }
@@ -100,6 +111,9 @@ pub fn init(
             None => {
                 let mut merged_groups: Vec<String> = Vec::new();
                 for constraint in &nested_constraints {
+                    if is_implicitly_grouped_valid(constraint) {
+                        continue;
+                    }
                     for group in constraint.groups() {
                         if !merged_groups.contains(&group) {
                             merged_groups.push(group);
@@ -115,6 +129,9 @@ pub fn init(
             }
             Some(groups) => {
                 for constraint in &nested_constraints {
+                    if is_implicitly_grouped_valid(constraint) {
+                        continue;
+                    }
                     match constraint.base().explicit_groups() {
                         Some(nested_groups) => {
                             let excess_groups: Vec<&String> = nested_groups
@@ -144,6 +161,14 @@ pub fn init(
         result.push(nested_constraints);
     }
     Ok(result)
+}
+
+/// `isImplicitlyGroupedValid()`: a `Valid` without groups forwards the
+/// effective cascaded groups, so it does not inherit the composite's groups.
+pub(crate) fn is_implicitly_grouped_valid(constraint: &ConstraintRef) -> bool {
+    constraint
+        .downcast_ref::<Valid>()
+        .is_some_and(|valid| valid.groups().is_none())
 }
 
 /// `Composite::addImplicitGroupName()`.

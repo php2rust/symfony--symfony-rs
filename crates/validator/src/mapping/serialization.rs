@@ -195,6 +195,17 @@ impl Writer {
                     other => Value::Int(other as i64),
                 },
             ),
+            (
+                "cascadeGroups",
+                generic
+                    .cascade_groups
+                    .as_ref()
+                    .map_or(Value::Null, |groups| {
+                        Value::Array(PhpArray::list(
+                            groups.iter().map(|group| Value::from(group.as_str())),
+                        ))
+                    }),
+            ),
         ])
     }
 
@@ -267,6 +278,10 @@ impl Writer {
                     .group_provider
                     .as_deref()
                     .map_or(Value::Null, Value::from),
+            ),
+            (
+                "cascadeCurrentGroup",
+                Value::Bool(metadata.cascade_current_group),
             ),
             ("members", Value::Array(members)),
             ("name", Value::from(metadata.name.as_str())),
@@ -514,6 +529,15 @@ impl Reader {
             Some(2) => AutoMappingStrategy::Disabled,
             _ => AutoMappingStrategy::None,
         };
+        if let Some(Value::Array(groups)) = prop(properties, "cascadeGroups") {
+            generic.cascade_groups = Some(
+                groups
+                    .values()
+                    .filter_map(Value::to_php_string)
+                    .map(|g| g.to_string_lossy().into_owned())
+                    .collect(),
+            );
+        }
         Ok(generic)
     }
 
@@ -603,8 +627,7 @@ impl Reader {
             }
         }
         if let Some(Value::Object(sequence)) = prop(&properties, "groupSequence") {
-            metadata.group_sequence =
-                prop(&sequence.properties(), "groups").and_then(GroupSequence::from_value);
+            metadata.group_sequence = GroupSequence::from_properties(&sequence.properties());
         }
         metadata.group_sequence_provider = matches!(
             prop(&properties, "groupSequenceProvider"),
@@ -614,6 +637,10 @@ impl Reader {
             Some(Value::String(provider)) => Some(provider.to_string_lossy().into_owned()),
             _ => None,
         };
+        metadata.cascade_current_group = matches!(
+            prop(&properties, "cascadeCurrentGroup"),
+            Some(Value::Bool(true))
+        );
         Ok(metadata)
     }
 }
@@ -663,6 +690,24 @@ pub fn class_metadata_of(value: &Value) -> Result<ClassMetadata, Error> {
 pub fn unserialize_constraint(data: &[u8]) -> Result<ConstraintRef, Error> {
     let value = unserialize_value(data)?;
     Reader::default().constraint(object_of(&value, "a constraint")?)
+}
+
+/// `unserialize($data)` of a serialized `GroupSequence`.
+///
+/// # Errors
+///
+/// Data that is not a serialized `GroupSequence`.
+pub fn unserialize_group_sequence(data: &[u8]) -> Result<GroupSequence, Error> {
+    let value = unserialize_value(data)?;
+    let object = object_of(&value, "a group sequence")?;
+    if !object.class().eq_ignore_ascii_case(GroupSequence::CLASS) {
+        return Err(invalid(format!(
+            "\"{}\" is not a group sequence.",
+            object.class()
+        )));
+    }
+    GroupSequence::from_properties(&object.properties())
+        .ok_or_else(|| invalid("The groups of a group sequence must be an array."))
 }
 
 /// `unserialize($data)` of serialized member metadata.

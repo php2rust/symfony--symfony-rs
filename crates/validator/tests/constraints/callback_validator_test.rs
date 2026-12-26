@@ -4,14 +4,17 @@
 
 use std::sync::{Arc, Mutex, Once, PoisonError};
 
-use php_value::reflection::{Binding, ClassInfo, MethodInfo};
+use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo};
 use php_value::{PhpArray, Value};
 use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::constraint::{Target, Targets};
 use symfony_validator::constraints::Common;
 use symfony_validator::constraints::callback::{
-    Callback, CallbackTarget, CallbackValidator, register_method,
+    Callback, CallbackResult, CallbackTarget, CallbackValidator, register_method,
 };
+use symfony_validator::exception::Class;
+use symfony_validator::mapping::MetadataRef;
+use symfony_validator::mapping::member_metadata::MemberMetadata;
 use symfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::class_def::ClassDef;
@@ -57,7 +60,16 @@ fn declare() {
             binding: Binding::Static,
             ..MethodInfo::new("validateStatic")
         });
+        info.methods.push(MethodInfo {
+            class: object_class.clone(),
+            ..MethodInfo::new("isNeverSatisfied")
+        });
+        info.properties.push(PropertyInfo {
+            class: object_class.clone(),
+            ..PropertyInfo::new("data")
+        });
         class_table::declare(info, ClassKind::Class);
+        register_method(&object_class, "isNeverSatisfied", |_, _, _| Ok(false));
         register_method(&object_class, "validate", |_, context, _| {
             context.add_violation("My message", parameters("foobar"))
         });
@@ -287,4 +299,153 @@ fn testPayloadIsPassedToCallback() {
     let constraint = Callback::new(callback_target, Common::default());
     test.validate(&object, &constraint).unwrap();
     assert_eq!(read(), Value::Null);
+}
+
+/// `new Callback($closure, message: $message)`.
+fn returning<R: CallbackResult + Clone + Send + Sync + 'static>(
+    result: R,
+    message: Option<&str>,
+) -> Callback {
+    callback(CallbackTarget::closure(move |_, _, _| Ok(result.clone())))
+        .with_message(message.map(str::to_owned))
+}
+
+#[test]
+fn testMessageDefaultAndCustomValues() {
+    let constraint = returning(true, None);
+    assert_eq!(constraint.message, None);
+
+    let constraint = returning(true, Some("myMessage"));
+    assert_eq!(constraint.message.as_deref(), Some("myMessage"));
+}
+
+/// `static fn ($value): bool => $expected === $value`.
+fn is_same(expected: &'static str) -> Callback {
+    callback(CallbackTarget::closure(move |value, _, _| {
+        Ok(value.identical(&Value::from(expected)))
+    }))
+    .with_message(Some("myMessage".to_owned()))
+}
+
+#[test]
+fn testSatisfiedClosure() {
+    let mut test = test_case();
+    test.validate(&Value::from("foobar"), &is_same("foobar"))
+        .unwrap();
+    test.assert_no_violation();
+}
+
+#[test]
+fn testNotSatisfiedClosure() {
+    let mut test = test_case();
+    test.validate(&Value::from("foobar"), &is_same("other"))
+        .unwrap();
+    test.build_violation("myMessage")
+        .set_parameter("{{ value }}", "\"foobar\"")
+        .set_code(Callback::NOT_SATISFIED_ERROR)
+        .assert_raised();
+}
+
+#[test]
+fn testReturnValueIsIgnoredWhenNoMessageIsConfigured() {
+    let mut test = test_case();
+    test.validate(&Value::from("foobar"), &returning(false, None))
+        .unwrap();
+    test.assert_no_violation();
+}
+
+#[test]
+fn testNotSatisfiedClosureWithCustomMessage() {
+    let mut test = test_case();
+    test.validate(&Value::Int(42), &returning(false, Some("myMessage")))
+        .unwrap();
+    test.build_violation("myMessage")
+        .set_parameter("{{ value }}", "42")
+        .set_code(Callback::NOT_SATISFIED_ERROR)
+        .assert_raised();
+}
+
+#[test]
+fn testClosureCanUseTheObjectOfTheContext() {
+    let mut properties = PhpArray::new();
+    properties.insert("min", Value::Int(10));
+    let object: php_value::Object = Arc::new(php_value::object::StdClass::from_array(properties));
+    // $value >= $context->getObject()->min
+    let constraint = callback(CallbackTarget::closure(|value, context, _| {
+        let min = context
+            .get_object()
+            .and_then(|object| object.property(b"min"))
+            .unwrap_or_default();
+        Ok(php_value::ops::compare(value, &min).is_ge())
+    }))
+    .with_message(Some("This value is not valid.".to_owned()));
+
+    let mut test = test_case();
+    test.set_object(Some(object), None);
+
+    test.validate(&Value::Int(15), &constraint).unwrap();
+    test.assert_no_violation();
+
+    test.validate(&Value::Int(5), &constraint).unwrap();
+    test.build_violation("This value is not valid.")
+        .set_parameter("{{ value }}", "5")
+        .set_code(Callback::NOT_SATISFIED_ERROR)
+        .assert_raised();
+}
+
+#[test]
+fn testNotSatisfiedMethod() {
+    let mut test = test_case();
+    let constraint = callback(CallbackTarget::Method("isNeverSatisfied".to_owned()))
+        .with_message(Some("myMessage".to_owned()));
+    test.validate(&object(), &constraint).unwrap();
+    test.build_violation("myMessage")
+        .set_parameter("{{ value }}", "object")
+        .set_code(Callback::NOT_SATISFIED_ERROR)
+        .assert_raised();
+}
+
+/// `static fn () => 0` with the message `myMessage` gives `message`.
+fn assert_non_boolean_is_rejected(test: &mut ConstraintValidatorTestCase, message: &str) {
+    let result = test.validate(&std_class(), &returning(Value::Int(0), Some("myMessage")));
+    let Err(error) = result else {
+        panic!("expected a ConstraintDefinitionException");
+    };
+    assert_eq!(error.class, Class::ConstraintDefinition);
+    assert_eq!(error.message, message);
+}
+
+#[test]
+fn testNonBooleanReturnIsRejectedWhenMessageIsSet() {
+    assert_non_boolean_is_rejected(
+        &mut test_case(),
+        "The callback targeted by the Callback constraint on \"property.path\" must return a boolean when the \"message\" option is set, \"int\" returned.",
+    );
+}
+
+#[test]
+fn testNonBooleanReturnNamesTheOffendingProperty() {
+    let mut test = test_case();
+    // setProperty(new CallbackValidatorTest_Object(), 'data')
+    let Value::Object(object) = object() else {
+        panic!("an object");
+    };
+    let metadata: MetadataRef =
+        Arc::new(MemberMetadata::property(&class("CallbackValidatorTest_Object"), "data").unwrap());
+    test.set_object(Some(object), Some(metadata));
+    assert_non_boolean_is_rejected(
+        &mut test,
+        &format!(
+            "The callback targeted by the Callback constraint on \"{}::$data\" must return a boolean when the \"message\" option is set, \"int\" returned.",
+            class("CallbackValidatorTest_Object")
+        ),
+    );
+}
+
+#[test]
+fn testNonBooleanReturnIsIgnoredWhenMessageIsNotSet() {
+    let mut test = test_case();
+    test.validate(&std_class(), &returning(Value::Int(0), None))
+        .unwrap();
+    test.assert_no_violation();
 }

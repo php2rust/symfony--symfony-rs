@@ -11,6 +11,7 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+pub mod application_constants;
 pub mod compiler;
 pub mod constant_function_provider;
 pub mod exception;

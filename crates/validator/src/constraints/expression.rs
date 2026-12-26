@@ -10,6 +10,7 @@
 use std::sync::{Arc, OnceLock};
 
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use symfony_expression_language::application_constants;
 use symfony_expression_language::expression::{Expression as ExpressionObject, ExpressionInput};
 use symfony_expression_language::expression_function::{
     ExpressionFunction, ExpressionFunctionProvider,
@@ -191,7 +192,7 @@ impl ExpressionValidator {
         if let Some(language) = self.language.get() {
             return Ok(language);
         }
-        let mut language = ExpressionLanguage::new();
+        let mut language = default_language()?;
         language
             .register_provider(&ExpressionLanguageProvider)
             .map_err(|error| expression_error(&error))?;
@@ -228,6 +229,15 @@ impl ConstraintValidatorInterface for ExpressionValidator {
     }
 }
 
+/// `new ExpressionLanguage(null, [new ConstantFunctionProvider(['*',
+/// '*::*'])])`: `constant()` and `enum()` read
+/// [`application_constants`].
+pub(crate) fn default_language() -> Result<ExpressionLanguage, Error> {
+    application_constants::provider()
+        .and_then(|provider| ExpressionLanguage::with(None, &[&provider]))
+        .map_err(|error| expression_error(&error))
+}
+
 /// `ExpressionLanguageProvider`: the `is_valid()` function.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ExpressionLanguageProvider;
@@ -238,14 +248,14 @@ impl ExpressionFunctionProvider for ExpressionLanguageProvider {
             "is_valid",
             |arguments| {
                 let mut source =
-                    b"0 === $context->getValidator()->inContext($context)->validate(".to_vec();
+                    b"(0 === $context->getValidator()->inContext($context)->validate(".to_vec();
                 for (i, argument) in arguments.iter().enumerate() {
                     if i > 0 {
                         source.extend_from_slice(b", ");
                     }
                     source.extend_from_slice(argument.as_bytes());
                 }
-                source.extend_from_slice(b")->getViolations()->count()");
+                source.extend_from_slice(b")->getViolations()->count())");
                 Ok(PhpString::from(source))
             },
             |variables, arguments| {

@@ -5,13 +5,20 @@
 
 use std::sync::Arc;
 
+use php_date::object::DateTime;
+use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::object::{ArrayObject, GenericObject, StdClass};
+use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
 use php_value::{PhpArray, Value};
+use symfony_clock::DatePoint;
+use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::constraints::unique::{
     Unique, UniqueOptions, UniqueValidator, ValueNormalizer,
 };
 use symfony_validator::exception::{Class, Error};
 use symfony_validator::test::ConstraintValidatorTestCase;
+
+use crate::class_def::{ClassDef, getter};
 
 const DUMMY_CLASS_ONE: &str = "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassOne";
 const MESSAGE: &str = "This collection should contain only unique elements.";
@@ -87,6 +94,87 @@ fn lowercase() -> ValueNormalizer {
     })
 }
 
+/// `fields: $fields`.
+fn fields(names: &[&str]) -> UniqueOptions {
+    UniqueOptions {
+        fields: Some(strings(names)),
+        ..UniqueOptions::default()
+    }
+}
+
+/// `new class { ... }`: an anonymous class with public properties.
+fn public_object(properties: &[(&str, Value)]) -> Value {
+    let Value::Array(properties) = assoc(properties) else {
+        unreachable!("assoc() gives an array");
+    };
+    Value::new_object(GenericObject::new("class@anonymous", properties))
+}
+
+/// `new class { public $fieldA = $value; }`.
+fn field_a(value: Value) -> Value {
+    public_object(&[("fieldA", value)])
+}
+
+/// `['fieldB' => $value]`.
+fn nested_b(value: i64) -> Value {
+    assoc(&[("fieldB", Value::Int(value))])
+}
+
+/// An anonymous class with the private property `name`, with a getter when
+/// `getter` names one, and with other public properties.
+fn private_object(
+    class: &str,
+    name: &'static str,
+    value: i64,
+    getter_name: Option<&str>,
+    public: &[(&str, Value)],
+) -> Value {
+    let mut info = ClassInfo::new(class);
+    let property = |name: &str, visibility| PropertyInfo {
+        class: class.to_owned(),
+        visibility,
+        ..PropertyInfo::new(name)
+    };
+    info.properties.push(property(name, Visibility::Private));
+    for (public, _) in public {
+        info.properties.push(property(public, Visibility::Public));
+    }
+    if let Some(getter_name) = getter_name {
+        info.methods.push(MethodInfo {
+            class: class.to_owned(),
+            ..MethodInfo::new(getter_name)
+        });
+    }
+    class_table::declare(info, ClassKind::Class);
+
+    let mut definition = ClassDef::of(class);
+    if let Some(getter_name) = getter_name {
+        definition = definition.body(getter_name, getter(name));
+    }
+    let object = match definition.new_object(&[]) {
+        Ok(object) => object,
+        Err(error) => panic!("{error:?}"),
+    };
+    if let Some(store) = object.property_store() {
+        store.set(name, Value::Int(value));
+        for (public, value) in public {
+            store.set(public, value.clone());
+        }
+    }
+    Value::Object(object)
+}
+
+/// `new class { private int $fieldB = $value; public function getFieldB() }`.
+fn private_field_b(value: i64) -> Value {
+    private_object(
+        "class@anonymous-field-b",
+        "fieldB",
+        value,
+        Some("getFieldB"),
+        &[],
+    )
+}
+
 fn unique(options: UniqueOptions) -> Unique {
     Unique::new(options)
 }
@@ -109,6 +197,7 @@ fn testExpectsUniqueConstraintCompatibleType() {
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "upstream's data provider")]
 fn testValidValues() -> Result<(), Error> {
     let values = [
         // null
@@ -203,6 +292,35 @@ fn testValidValues() -> Result<(), Error> {
     for value in values {
         let mut test = test_case();
         test.validate(&value, &unique(UniqueOptions::default()))?;
+        test.assert_no_violation();
+    }
+
+    let with_fields = [
+        // unique objects public field
+        (
+            [field_a(Value::Int(1)), field_a(Value::Int(2))].to_vec(),
+            "fieldA",
+        ),
+        // unique objects private field
+        (vec![private_field_b(1), private_field_b(2)], "fieldB"),
+        // unique objects property path field
+        (
+            vec![field_a(nested_b(1)), field_a(nested_b(2))],
+            "fieldA[fieldB]",
+        ),
+        // mixed objects and arrays
+        (
+            vec![
+                private_field_b(1),
+                public_object(&[("fieldB", Value::Int(2))]),
+                assoc(&[("fieldB", Value::Int(3))]),
+            ],
+            "fieldB",
+        ),
+    ];
+    for (values, field) in with_fields {
+        let mut test = test_case();
+        test.validate(&list(values), &unique(fields(&[field])))?;
         test.assert_no_violation();
     }
     Ok(())
@@ -588,6 +706,43 @@ fn testInvalidCollectionValues() -> Result<(), Error> {
             strings(&["nullField"]),
             "array",
         ),
+        // unique object string
+        (
+            list([
+                std_class(&[("lang", "eng".into()), ("translation", "hi".into())]),
+                std_class(&[("lang", "eng".into()), ("translation", "hello".into())]),
+            ]),
+            strings(&["lang"]),
+            "array",
+        ),
+        // unique objects public field
+        (
+            list([field_a(Value::Int(1)), field_a(Value::Int(1))]),
+            strings(&["fieldA"]),
+            "array",
+        ),
+        // unique objects property path field
+        (
+            list([field_a(nested_b(1)), field_a(nested_b(1))]),
+            strings(&["fieldA[fieldB]"]),
+            "array",
+        ),
+        // unique objects private field
+        (
+            list([private_field_b(1), private_field_b(1)]),
+            strings(&["fieldB"]),
+            "array",
+        ),
+        // mixed objects and arrays
+        (
+            list([
+                private_field_b(1),
+                public_object(&[("fieldB", Value::Int(1))]),
+                nested_b(1),
+            ]),
+            strings(&["fieldB"]),
+            "array",
+        ),
     ];
     for (value, fields, expected_message_param) in cases {
         let mut test = test_case();
@@ -721,5 +876,217 @@ fn testWithoutStopOnFirstErrorWithErrorPath() -> Result<(), Error> {
         .set_code(Unique::IS_NOT_UNIQUE)
         .at_path("property.path[4].code")
         .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testCollectionObjectFieldsAreOptional() -> Result<(), Error> {
+    let mut test = test_case();
+    test.validate(
+        &list([
+            public_object(&[("value", Value::Int(5))]),
+            public_object(&[("id", Value::Int(1)), ("value", Value::Int(5))]),
+        ]),
+        &unique(UniqueOptions {
+            fields: Some(Value::from("id")),
+            ..UniqueOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testCollectionObjectPrivateFieldsAreOptional() -> Result<(), Error> {
+    let public = [("value", Value::Int(5))];
+    let mut test = test_case();
+    test.validate(
+        &list([
+            private_object("class@anonymous-id", "id", 2, None, &public),
+            private_object("class@anonymous-id-getter", "id", 2, Some("getId"), &public),
+        ]),
+        &unique(UniqueOptions {
+            fields: Some(Value::from("id")),
+            ..UniqueOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+fn zone(name: &str) -> DateTimeZone {
+    match DateTimeZone::new(name) {
+        Ok(zone) => zone,
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+/// `new \DateTimeImmutable($text, new \DateTimeZone($zone))`.
+fn date_in(text: &str, zone_name: Option<&str>) -> DateTimeImmutable {
+    match DateTimeImmutable::new(text, zone_name.map(zone).as_ref()) {
+        Ok(date) => date,
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+fn immutable(text: &str) -> Value {
+    Value::new_object(date_in(text, None))
+}
+
+/// `new DatePoint($text, new \DateTimeZone($zone))`.
+fn date_point(text: &str, zone_name: Option<&str>) -> Value {
+    match DatePoint::new(text, zone_name.map(zone).as_ref(), None) {
+        Ok(date) => Value::new_object(date),
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+/// `getEqualDateTimes()`.
+fn equal_date_times() -> [(Value, Value); 3] {
+    [
+        // same class
+        (
+            immutable("2026-05-04 10:00:00"),
+            immutable("2026-05-04 10:00:00"),
+        ),
+        // different classes
+        (
+            DateTime::object(date_in("2026-05-04 10:00:00 UTC", None)),
+            date_point("2026-05-04 10:00:00 UTC", None),
+        ),
+        // different timezones
+        (
+            Value::new_object(date_in("2026-05-04 10:00:00", Some("UTC"))),
+            date_point("2026-05-04 12:00:00", Some("Europe/Paris")),
+        ),
+    ]
+}
+
+/// Validates `[$wrap($date1), $wrap($date2)]` for each pair of equal dates
+/// and asserts the violation.
+fn assert_equal_dates_are_not_unique(
+    wrap: impl Fn(Value) -> Value,
+    options: &UniqueOptions,
+    formatted: &str,
+) -> Result<(), Error> {
+    for (date1, date2) in equal_date_times() {
+        let mut test = test_case();
+        test.validate(
+            &list([wrap(date1), wrap(date2)]),
+            &my_message(options.clone()),
+        )?;
+        test.build_violation("myMessage")
+            .set_parameter("{{ value }}", formatted)
+            .set_code(Unique::IS_NOT_UNIQUE)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+/// `['room' => 'A', 'startsAt' => $date]`.
+fn booking(date: Value) -> [(&'static str, Value); 2] {
+    [("room", Value::from("A")), ("startsAt", date)]
+}
+
+#[test]
+fn testEqualDateTimesAreNotUnique() -> Result<(), Error> {
+    assert_equal_dates_are_not_unique(|date| date, &UniqueOptions::default(), "object")
+}
+
+#[test]
+fn testEqualDateTimesInArrayFieldsAreNotUnique() -> Result<(), Error> {
+    assert_equal_dates_are_not_unique(
+        |date| assoc(&booking(date)),
+        &fields(&["room", "startsAt"]),
+        "array",
+    )
+}
+
+#[test]
+fn testEqualDateTimesInNestedArraysAreNotUnique() -> Result<(), Error> {
+    assert_equal_dates_are_not_unique(
+        |date| list([Value::from("A"), assoc(&[("startsAt", date)])]),
+        &UniqueOptions::default(),
+        "array",
+    )
+}
+
+#[test]
+fn testEqualDateTimesInObjectFieldsAreNotUnique() -> Result<(), Error> {
+    assert_equal_dates_are_not_unique(
+        |date| std_class(&booking(date)),
+        &fields(&["room", "startsAt"]),
+        "array",
+    )
+}
+
+/// `getDistinctDateTimes()`.
+fn distinct_date_times() -> [(Value, Value); 5] {
+    [
+        // different seconds
+        (
+            immutable("2026-05-04 10:00:00 UTC"),
+            immutable("2026-05-04 10:00:01 UTC"),
+        ),
+        // different microseconds
+        (
+            immutable("2026-05-04 10:00:00 UTC"),
+            immutable("2026-05-04 10:00:00.000001 UTC"),
+        ),
+        // same wall time in different timezones
+        (
+            Value::new_object(date_in("2026-05-04 10:00:00", Some("UTC"))),
+            Value::new_object(date_in("2026-05-04 10:00:00", Some("Europe/Paris"))),
+        ),
+        // date and integer (DateTimeImmutable::createFromTimestamp(1))
+        (immutable("@1"), Value::Int(1)),
+        // integer and date
+        (Value::Int(1), immutable("@1")),
+    ]
+}
+
+#[test]
+fn testDistinctDateTimesAreUnique() -> Result<(), Error> {
+    for pair in distinct_date_times() {
+        let mut test = test_case();
+        test.validate(
+            &list(<[Value; 2]>::from(pair)),
+            &unique(UniqueOptions::default()),
+        )?;
+        test.assert_no_violation();
+    }
+    Ok(())
+}
+
+#[test]
+fn testDistinctDateTimesInFieldsAreUnique() -> Result<(), Error> {
+    for (value1, value2) in distinct_date_times() {
+        let mut test = test_case();
+        test.validate(
+            &list([assoc(&booking(value1)), std_class(&booking(value2))]),
+            &unique(fields(&["room", "startsAt"])),
+        )?;
+        test.assert_no_violation();
+    }
+    Ok(())
+}
+
+#[test]
+fn testFieldsBesideEqualDateTimesAreComparedStrictly() -> Result<(), Error> {
+    let mut test = test_case();
+    test.validate(
+        &list([
+            assoc(&[
+                ("room", Value::Int(1)),
+                ("startsAt", immutable("2026-05-04 10:00:00 UTC")),
+            ]),
+            assoc(&[
+                ("room", Value::from("1")),
+                ("startsAt", date_point("2026-05-04 10:00:00 UTC", None)),
+            ]),
+        ]),
+        &unique(fields(&["room", "startsAt"])),
+    )?;
+    test.assert_no_violation();
     Ok(())
 }

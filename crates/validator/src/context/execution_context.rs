@@ -16,6 +16,7 @@ use crate::constraint::ConstraintRef;
 use crate::constraint_violation::{ConstraintViolation, Message};
 use crate::constraint_violation_list::ConstraintViolationList;
 use crate::exception::Error;
+use crate::groups::Group;
 use crate::mapping::MetadataRef;
 use crate::util::property_path;
 use crate::validator::{LazyProperty, ValidatorInterface};
@@ -66,6 +67,9 @@ pub struct ExecutionContext {
     metadata: Option<MetadataRef>,
     group: Option<String>,
     constraint: Option<ConstraintRef>,
+    /// `$cascadedGroups`: the groups that nested objects are validated
+    /// against.
+    cascaded_groups: Option<Vec<Group>>,
     validated_objects: HashMap<String, HashSet<String>>,
     validated_constraints: HashSet<String>,
     initialized_objects: HashSet<String>,
@@ -106,6 +110,7 @@ impl ExecutionContext {
             metadata: None,
             group: None,
             constraint: None,
+            cascaded_groups: None,
             validated_objects: HashMap::new(),
             validated_constraints: HashSet::new(),
             initialized_objects: HashSet::new(),
@@ -135,6 +140,16 @@ impl ExecutionContext {
     /// `setConstraint($constraint)`.
     pub fn set_constraint(&mut self, constraint: ConstraintRef) {
         self.constraint = Some(constraint);
+    }
+
+    /// `setCascadedGroups($cascadedGroups)`.
+    pub fn set_cascaded_groups(&mut self, cascaded_groups: Option<Vec<Group>>) {
+        self.cascaded_groups = cascaded_groups;
+    }
+
+    /// `getCascadedGroups()`.
+    pub fn get_cascaded_groups(&self) -> Option<&[Group]> {
+        self.cascaded_groups.as_deref()
     }
 
     /// `addViolation($message, $parameters)`.
@@ -337,6 +352,7 @@ impl Clone for ExecutionContext {
             metadata: self.metadata.clone(),
             group: self.group.clone(),
             constraint: self.constraint.clone(),
+            cascaded_groups: self.cascaded_groups.clone(),
             validated_objects: self.validated_objects.clone(),
             validated_constraints: self.validated_constraints.clone(),
             initialized_objects: self.initialized_objects.clone(),

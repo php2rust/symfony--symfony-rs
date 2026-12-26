@@ -553,14 +553,14 @@ pub fn uninitialized(class: &str, property: &str) -> Thrown {
 }
 
 /// A `GroupSequence` from `unserialize()` data: `public array $groups`
-/// and `public string|GroupSequence $cascadedGroup` (a string here).
+/// and `public bool $cascadeCurrentGroup = false`.
 #[cfg(feature = "validator")]
 fn group_sequence(properties: &PhpArray) -> Result<Object, Thrown> {
     use symfony_validator::constraints::group_sequence::GroupSequence;
 
     let class = GroupSequence::CLASS;
     let mut sequence = None;
-    let mut cascaded_group = None;
+    let mut cascade_current_group = false;
     for (name, value) in declared(properties, class) {
         match name.as_str() {
             "groups" => {
@@ -569,21 +569,17 @@ fn group_sequence(properties: &PhpArray) -> Result<Object, Thrown> {
                         .ok_or_else(|| type_error(class, "groups", "array", &value))?,
                 );
             }
-            "cascadedGroup" => match &value {
-                Value::String(s) => cascaded_group = Some(s.to_string_lossy().into_owned()),
+            "cascadeCurrentGroup" => match &value {
+                Value::Bool(flag) => cascade_current_group = *flag,
                 other => {
-                    return Err(type_error(
-                        class,
-                        "cascadedGroup",
-                        "Symfony\\Component\\Validator\\Constraints\\GroupSequence|string",
-                        other,
-                    ));
+                    return Err(type_error(class, "cascadeCurrentGroup", "bool", other));
                 }
             },
             _ => {}
         }
     }
-    let mut sequence = sequence.ok_or_else(|| uninitialized(class, "groups"))?;
-    sequence.cascaded_group = cascaded_group;
-    Ok(Arc::new(sequence))
+    let sequence: GroupSequence = sequence.ok_or_else(|| uninitialized(class, "groups"))?;
+    Ok(Arc::new(
+        sequence.with_cascade_current_group(cascade_current_group),
+    ))
 }

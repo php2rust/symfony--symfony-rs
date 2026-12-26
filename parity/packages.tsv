@@ -2,10 +2,10 @@
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts (v3.8.1)
 # moved: symfony/asset-mapper symfony/doctrine-bridge symfony/runtime symfony/twig-bridge symfony/twig-bundle (v8.1.14)
-# moved: symfony/form symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/form symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
 # moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/stopwatch (v8.2.0)
 # moved: symfony/css-selector symfony/event-dispatcher symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/yaml (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/validator symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -182,7 +182,7 @@ symfony/twitter-notifier	v8.1.0	a6866856331c261ecedf342ed31aa68de99b288c	https:/
 symfony/type-info	v8.2.1	4fa285725e6920c2e86600018b34f78770759839	https://github.com/symfony/type-info.git
 symfony/uid	v8.2.1	980a866e9a9c5259235525251f1a427d102e4359	https://github.com/symfony/uid.git
 symfony/unifonic-notifier	v8.1.0	9affe0b98aa188048fec00d70ad193b8b7da8ea6	https://github.com/symfony/unifonic-notifier.git
-symfony/validator	v8.1.15	52f1475934438a00dce8a6b9748efab9e8423a04	https://github.com/symfony/validator.git
+symfony/validator	v8.2.2	e0271cb307ba3914c1019ddc09352027ab47db5b	https://github.com/symfony/validator.git
 symfony/var-dumper	v8.2.1	83dab7c8b27fd78a4394c5ae91411003bf9a5252	https://github.com/symfony/var-dumper.git
 symfony/var-exporter	v8.1.15	b46ac404b583dff14b422810d5e824ac3077e925	https://github.com/symfony/var-exporter.git
 symfony/vonage-notifier	v8.1.7	620038b48debc682c1000488dc81a2fefc33bbb8	https://github.com/symfony/vonage-notifier.git

@@ -385,6 +385,10 @@ impl MetadataInterface for MemberMetadata {
         self.generic.get_traversal_strategy()
     }
 
+    fn get_cascade_groups(&self) -> Option<&[String]> {
+        self.generic.get_cascade_groups()
+    }
+
     fn get_constraints(&self) -> Vec<ConstraintRef> {
         self.generic.get_constraints()
     }

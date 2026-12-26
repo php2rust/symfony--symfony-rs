@@ -14574,6 +14574,7 @@ symfony/unifonic-notifier/UnifonicTransport.php	Symfony\Component\Notifier\Bridg
 symfony/unifonic-notifier/UnifonicTransportFactory.php	Symfony\Component\Notifier\Bridge\Unifonic\UnifonicTransportFactory
 symfony/validator/Attribute/ExtendsValidationFor.php	Symfony\Component\Validator\Attribute\ExtendsValidationFor
 symfony/validator/Attribute/HasNamedArguments.php	Symfony\Component\Validator\Attribute\HasNamedArguments
+symfony/validator/CacheWarmer/ValidatorCacheWarmer.php	Symfony\Component\Validator\CacheWarmer\ValidatorCacheWarmer
 symfony/validator/Command/DebugCommand.php	Symfony\Component\Validator\Command\DebugCommand
 symfony/validator/Constraint.php	Symfony\Component\Validator\Constraint
 symfony/validator/ConstraintValidator.php	Symfony\Component\Validator\ConstraintValidator
@@ -14590,6 +14591,9 @@ symfony/validator/Constraints/All.php	Symfony\Component\Validator\Constraints\Al
 symfony/validator/Constraints/AllValidator.php	Symfony\Component\Validator\Constraints\AllValidator
 symfony/validator/Constraints/AtLeastOneOf.php	Symfony\Component\Validator\Constraints\AtLeastOneOf
 symfony/validator/Constraints/AtLeastOneOfValidator.php	Symfony\Component\Validator\Constraints\AtLeastOneOfValidator
+symfony/validator/Constraints/Audio.php	Symfony\Component\Validator\Constraints\Audio
+symfony/validator/Constraints/AudioValidator.php	Symfony\Component\Validator\Constraints\AudioValidator
+symfony/validator/Constraints/BcMathNumberTrait.php	false
 symfony/validator/Constraints/Bic.php	Symfony\Component\Validator\Constraints\Bic
 symfony/validator/Constraints/BicValidator.php	Symfony\Component\Validator\Constraints\BicValidator
 symfony/validator/Constraints/Blank.php	Symfony\Component\Validator\Constraints\Blank
@@ -14615,6 +14619,8 @@ symfony/validator/Constraints/Count.php	Symfony\Component\Validator\Constraints\
 symfony/validator/Constraints/CountValidator.php	Symfony\Component\Validator\Constraints\CountValidator
 symfony/validator/Constraints/Country.php	Symfony\Component\Validator\Constraints\Country
 symfony/validator/Constraints/CountryValidator.php	Symfony\Component\Validator\Constraints\CountryValidator
+symfony/validator/Constraints/Cron.php	Symfony\Component\Validator\Constraints\Cron
+symfony/validator/Constraints/CronValidator.php	Symfony\Component\Validator\Constraints\CronValidator
 symfony/validator/Constraints/CssColor.php	Symfony\Component\Validator\Constraints\CssColor
 symfony/validator/Constraints/CssColorValidator.php	Symfony\Component\Validator\Constraints\CssColorValidator
 symfony/validator/Constraints/Currency.php	Symfony\Component\Validator\Constraints\Currency
@@ -14748,7 +14754,9 @@ symfony/validator/DataCollector/ValidatorDataCollector.php	Symfony\Component\Val
 symfony/validator/DependencyInjection/AddAutoMappingConfigurationPass.php	Symfony\Component\Validator\DependencyInjection\AddAutoMappingConfigurationPass
 symfony/validator/DependencyInjection/AddConstraintValidatorsPass.php	Symfony\Component\Validator\DependencyInjection\AddConstraintValidatorsPass
 symfony/validator/DependencyInjection/AddValidatorInitializersPass.php	Symfony\Component\Validator\DependencyInjection\AddValidatorInitializersPass
+symfony/validator/DependencyInjection/AddValidatorSecurityExpressionLanguageProviderPass.php	Symfony\Component\Validator\DependencyInjection\AddValidatorSecurityExpressionLanguageProviderPass
 symfony/validator/DependencyInjection/AttributeMetadataPass.php	Symfony\Component\Validator\DependencyInjection\AttributeMetadataPass
+symfony/validator/DependencyInjection/RemoveMissingDependenciesPass.php	Symfony\Component\Validator\DependencyInjection\RemoveMissingDependenciesPass
 symfony/validator/Exception/BadMethodCallException.php	Symfony\Component\Validator\Exception\BadMethodCallException
 symfony/validator/Exception/ConstraintDefinitionException.php	Symfony\Component\Validator\Exception\ConstraintDefinitionException
 symfony/validator/Exception/ExceptionInterface.php	false
@@ -14775,6 +14783,7 @@ symfony/validator/Mapping/ClassMetadataInterface.php	false
 symfony/validator/Mapping/Factory/BlackHoleMetadataFactory.php	Symfony\Component\Validator\Mapping\Factory\BlackHoleMetadataFactory
 symfony/validator/Mapping/Factory/LazyLoadingMetadataFactory.php	Symfony\Component\Validator\Mapping\Factory\LazyLoadingMetadataFactory
 symfony/validator/Mapping/Factory/MetadataFactoryInterface.php	false
+symfony/validator/Mapping/Factory/SharedMetadataFactory.php	Symfony\Component\Validator\Mapping\Factory\SharedMetadataFactory
 symfony/validator/Mapping/GenericMetadata.php	Symfony\Component\Validator\Mapping\GenericMetadata
 symfony/validator/Mapping/GetterMetadata.php	Symfony\Component\Validator\Mapping\GetterMetadata
 symfony/validator/Mapping/Loader/AbstractLoader.php	Symfony\Component\Validator\Mapping\Loader\AbstractLoader
@@ -14797,8 +14806,11 @@ symfony/validator/Mapping/PropertyMetadataInterface.php	false
 symfony/validator/Mapping/TraversalStrategy.php	Symfony\Component\Validator\Mapping\TraversalStrategy
 symfony/validator/ObjectInitializerInterface.php	false
 symfony/validator/Resources/bin/sync-iban-formats.php	\SwiftRegistryIbanProvider
+symfony/validator/Resources/config/validator.php	false
+symfony/validator/Resources/config/validator_debug.php	false
 symfony/validator/Test/CompoundConstraintTestCase.php	Symfony\Component\Validator\Test\CompoundConstraintTestCase
 symfony/validator/Test/ConstraintValidatorTestCase.php	Symfony\Component\Validator\Test\ConstraintValidatorTestCase
+symfony/validator/Tests/CacheWarmer/ValidatorCacheWarmerTest.php	Symfony\Component\Validator\Tests\CacheWarmer\ValidatorCacheWarmerTest
 symfony/validator/Tests/Command/DebugCommandTest.php	Symfony\Component\Validator\Tests\Command\DebugCommandTest
 symfony/validator/Tests/ConstraintTest.php	Symfony\Component\Validator\Tests\ConstraintTest
 symfony/validator/Tests/ConstraintValidatorFactoryTest.php	Symfony\Component\Validator\Tests\ConstraintValidatorFactoryTest
@@ -14810,6 +14822,8 @@ symfony/validator/Tests/Constraints/AllTest.php	Symfony\Component\Validator\Test
 symfony/validator/Tests/Constraints/AllValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\AllValidatorTest
 symfony/validator/Tests/Constraints/AtLeastOneOfTest.php	Symfony\Component\Validator\Tests\Constraints\AtLeastOneOfTest
 symfony/validator/Tests/Constraints/AtLeastOneOfValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\AtLeastOneOfValidatorTest
+symfony/validator/Tests/Constraints/AudioTest.php	Symfony\Component\Validator\Tests\Constraints\AudioTest
+symfony/validator/Tests/Constraints/AudioValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\AudioValidatorTest
 symfony/validator/Tests/Constraints/BicValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\BicValidatorTest
 symfony/validator/Tests/Constraints/BlankValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\BlankValidatorTest
 symfony/validator/Tests/Constraints/CallbackValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\CallbackValidatorTest_Class
@@ -14837,6 +14851,8 @@ symfony/validator/Tests/Constraints/CountValidatorCountableTest.php	Symfony\Comp
 symfony/validator/Tests/Constraints/CountValidatorTestCase.php	Symfony\Component\Validator\Tests\Constraints\CountValidatorTestCase
 symfony/validator/Tests/Constraints/CountryTest.php	Symfony\Component\Validator\Tests\Constraints\CountryTest
 symfony/validator/Tests/Constraints/CountryValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\CountryValidatorTest
+symfony/validator/Tests/Constraints/CronTest.php	Symfony\Component\Validator\Tests\Constraints\CronTest
+symfony/validator/Tests/Constraints/CronValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\CronValidatorTest
 symfony/validator/Tests/Constraints/CssColorTest.php	Symfony\Component\Validator\Tests\Constraints\CssColorTest
 symfony/validator/Tests/Constraints/CssColorValidatorTest.php	Symfony\Component\Validator\Tests\Constraints\CssColorValidatorTest
 symfony/validator/Tests/Constraints/CurrencyTest.php	Symfony\Component\Validator\Tests\Constraints\CurrencyTest
@@ -14862,6 +14878,7 @@ symfony/validator/Tests/Constraints/FileValidatorObjectTest.php	Symfony\Componen
 symfony/validator/Tests/Constraints/FileValidatorPathTest.php	Symfony\Component\Validator\Tests\Constraints\FileValidatorPathTest
 symfony/validator/Tests/Constraints/FileValidatorTestCase.php	Symfony\Component\Validator\Tests\Constraints\FileValidatorTestCase
 symfony/validator/Tests/Constraints/Fixtures/BicTypedDummy.php	Symfony\Component\Validator\Tests\Constraints\Fixtures\BicTypedDummy
+symfony/validator/Tests/Constraints/Fixtures/CallbackTestWithClosure.php	Symfony\Component\Validator\Tests\Constraints\Fixtures\CallbackTestWithClosure
 symfony/validator/Tests/Constraints/Fixtures/ChildA.php	Symfony\Component\Validator\Tests\Constraints\Fixtures\ChildA
 symfony/validator/Tests/Constraints/Fixtures/ChildB.php	Symfony\Component\Validator\Tests\Constraints\Fixtures\ChildB
 symfony/validator/Tests/Constraints/Fixtures/MinMaxTyped.php	Symfony\Component\Validator\Tests\Constraints\Fixtures\MinMaxTyped
@@ -14974,15 +14991,21 @@ symfony/validator/Tests/DataCollector/ValidatorDataCollectorTest.php	Symfony\Com
 symfony/validator/Tests/DependencyInjection/AddAutoMappingConfigurationPassTest.php	Symfony\Component\Validator\Tests\DependencyInjection\AddAutoMappingConfigurationPassTest
 symfony/validator/Tests/DependencyInjection/AddConstraintValidatorsPassTest.php	Symfony\Component\Validator\Tests\DependencyInjection\AddConstraintValidatorsPassTest
 symfony/validator/Tests/DependencyInjection/AddValidatorInitializersPassTest.php	Symfony\Component\Validator\Tests\DependencyInjection\AddValidatorInitializersPassTest
+symfony/validator/Tests/DependencyInjection/AddValidatorSecurityExpressionLanguageProviderPassTest.php	Symfony\Component\Validator\Tests\DependencyInjection\AddValidatorSecurityExpressionLanguageProviderPassTest
 symfony/validator/Tests/DependencyInjection/AttributeMetadataPassTest.php	Symfony\Component\Validator\Tests\DependencyInjection\AttributeMetadataPassTest
+symfony/validator/Tests/DependencyInjection/RemoveMissingDependenciesPassTest.php	Symfony\Component\Validator\Tests\DependencyInjection\RemoveMissingDependenciesPassTest
 symfony/validator/Tests/Dummy/DummyChildGroupProvider.php	Symfony\Component\Validator\Tests\Dummy\DummyChildGroupProvider
 symfony/validator/Tests/Dummy/DummyClassOne.php	Symfony\Component\Validator\Tests\Dummy\DummyClassOne
 symfony/validator/Tests/Dummy/DummyClassTwo.php	Symfony\Component\Validator\Tests\Dummy\DummyClassTwo
 symfony/validator/Tests/Dummy/DummyGroupProvider.php	Symfony\Component\Validator\Tests\Dummy\DummyGroupProvider
 symfony/validator/Tests/Dummy/TraitPass.php	false
+symfony/validator/Tests/Exception/ValidationFailedExceptionTest.php	Symfony\Component\Validator\Tests\Exception\ValidationFailedExceptionTest
 symfony/validator/Tests/Fixtures/AbstractPropertyGetter.php	Symfony\Component\Validator\Tests\Fixtures\AbstractPropertyGetter
 symfony/validator/Tests/Fixtures/Attribute/GroupProviderChildDto.php	Symfony\Component\Validator\Tests\Fixtures\Attribute\GroupProviderChildDto
 symfony/validator/Tests/Fixtures/Attribute/GroupProviderDto.php	Symfony\Component\Validator\Tests\Fixtures\Attribute\GroupProviderDto
+symfony/validator/Tests/Fixtures/Attribute/GroupSequenceCascadeEntity.php	Symfony\Component\Validator\Tests\Fixtures\Attribute\GroupSequenceCascadeEntity
+symfony/validator/Tests/Fixtures/Attribute/GroupSequenceProviderCascadeChildEntity.php	Symfony\Component\Validator\Tests\Fixtures\Attribute\GroupSequenceProviderCascadeChildEntity
+symfony/validator/Tests/Fixtures/Attribute/GroupSequenceProviderCascadeEntity.php	Symfony\Component\Validator\Tests\Fixtures\Attribute\GroupSequenceProviderCascadeEntity
 symfony/validator/Tests/Fixtures/CallbackClass.php	Symfony\Component\Validator\Tests\Fixtures\CallbackClass
 symfony/validator/Tests/Fixtures/CascadedChild.php	Symfony\Component\Validator\Tests\Fixtures\CascadedChild
 symfony/validator/Tests/Fixtures/CascadingEntity.php	Symfony\Component\Validator\Tests\Fixtures\CascadingEntity
@@ -15016,6 +15039,7 @@ symfony/validator/Tests/Fixtures/FailingConstraint.php	Symfony\Component\Validat
 symfony/validator/Tests/Fixtures/FailingConstraintValidator.php	Symfony\Component\Validator\Tests\Fixtures\FailingConstraintValidator
 symfony/validator/Tests/Fixtures/FakeMetadataFactory.php	Symfony\Component\Validator\Tests\Fixtures\FakeMetadataFactory
 symfony/validator/Tests/Fixtures/FilesLoader.php	Symfony\Component\Validator\Tests\Fixtures\FilesLoader
+symfony/validator/Tests/Fixtures/GroupSequenceCascadeEntity.php	Symfony\Component\Validator\Tests\Fixtures\GroupSequenceCascadeEntity
 symfony/validator/Tests/Fixtures/GroupSequenceProviderChildEntity.php	Symfony\Component\Validator\Tests\Fixtures\GroupSequenceProviderChildEntity
 symfony/validator/Tests/Fixtures/InvalidConstraint.php	Symfony\Component\Validator\Tests\Fixtures\InvalidConstraint
 symfony/validator/Tests/Fixtures/NestedAttribute/Entity.php	Symfony\Component\Validator\Tests\Fixtures\NestedAttribute\Entity
@@ -15032,11 +15056,17 @@ symfony/validator/Tests/Fixtures/Reference.php	Symfony\Component\Validator\Tests
 symfony/validator/Tests/Fixtures/TestEnum.php	false
 symfony/validator/Tests/Fixtures/ToString.php	Symfony\Component\Validator\Tests\Fixtures\ToString
 symfony/validator/Tests/Fixtures/TraitWithPrivateProperty.php	false
+symfony/validator/Tests/Fixtures/Validation/Article.php	Symfony\Component\Validator\Tests\Fixtures\Validation\Article
+symfony/validator/Tests/Fixtures/Validation/Author.php	Symfony\Component\Validator\Tests\Fixtures\Validation\Author
+symfony/validator/Tests/Fixtures/Validation/Category.php	Symfony\Component\Validator\Tests\Fixtures\Validation\Category
+symfony/validator/Tests/Fixtures/Validation/Person.php	Symfony\Component\Validator\Tests\Fixtures\Validation\Person
+symfony/validator/Tests/Fixtures/Validation/SubCategory.php	Symfony\Component\Validator\Tests\Fixtures\Validation\SubCategory
 symfony/validator/Tests/Fixtures/WriteOnlyVirtualPropertyEntity.php	Symfony\Component\Validator\Tests\Fixtures\WriteOnlyVirtualPropertyEntity
 symfony/validator/Tests/IcuCompatibilityTrait.php	false
 symfony/validator/Tests/Mapping/ClassMetadataTest.php	Symfony\Component\Validator\Tests\Mapping\ClassMetadataTest
 symfony/validator/Tests/Mapping/Factory/BlackHoleMetadataFactoryTest.php	Symfony\Component\Validator\Tests\Mapping\Factory\BlackHoleMetadataFactoryTest
 symfony/validator/Tests/Mapping/Factory/LazyLoadingMetadataFactoryTest.php	Symfony\Component\Validator\Tests\Mapping\Factory\LazyLoadingMetadataFactoryTest
+symfony/validator/Tests/Mapping/Factory/SharedMetadataFactoryTest.php	Symfony\Component\Validator\Tests\Mapping\Factory\SharedMetadataFactoryTest
 symfony/validator/Tests/Mapping/GetterMetadataTest.php	Symfony\Component\Validator\Tests\Mapping\GetterMetadataTest
 symfony/validator/Tests/Mapping/Loader/AbstractStaticMethodLoader.php	Symfony\Component\Validator\Tests\Mapping\Loader\AbstractStaticMethodLoader
 symfony/validator/Tests/Mapping/Loader/AttributeLoaderTest.php	Symfony\Component\Validator\Tests\Mapping\Loader\AttributeLoaderTest
@@ -15054,6 +15084,7 @@ symfony/validator/Tests/Resources/TranslationFilesTest.php	Symfony\Component\Val
 symfony/validator/Tests/Test/CompoundConstraintTestCaseTest.php	Symfony\Component\Validator\Tests\Test\CompoundConstraintTestCaseTest
 symfony/validator/Tests/Test/ConstraintValidatorTestCaseTest.php	Symfony\Component\Validator\Tests\Test\TestCustomValidator
 symfony/validator/Tests/Util/PropertyPathTest.php	Symfony\Component\Validator\Tests\Util\PropertyPathTest
+symfony/validator/Tests/ValidationBundleTest.php	Symfony\Component\Validator\Tests\ValidationBundleTest
 symfony/validator/Tests/ValidationTest.php	Symfony\Component\Validator\Tests\ValidationTest
 symfony/validator/Tests/Validator/RecursiveValidatorTest.php	Symfony\Component\Validator\Tests\Validator\RecursiveValidatorTest
 symfony/validator/Tests/Validator/TraceableValidatorTest.php	Symfony\Component\Validator\Tests\Validator\TraceableValidatorTest
@@ -15061,6 +15092,7 @@ symfony/validator/Tests/ValidatorBuilderTest.php	Symfony\Component\Validator\Tes
 symfony/validator/Tests/Violation/ConstraintViolationBuilderTest.php	Symfony\Component\Validator\Tests\Violation\ConstraintViolationBuilderTest
 symfony/validator/Util/PropertyPath.php	Symfony\Component\Validator\Util\PropertyPath
 symfony/validator/Validation.php	Symfony\Component\Validator\Validation
+symfony/validator/ValidationBundle.php	Symfony\Component\Validator\ValidationBundle
 symfony/validator/Validator/ContextualValidatorInterface.php	false
 symfony/validator/Validator/LazyProperty.php	Symfony\Component\Validator\Validator\LazyProperty
 symfony/validator/Validator/RecursiveContextualValidator.php	Symfony\Component\Validator\Validator\RecursiveContextualValidator

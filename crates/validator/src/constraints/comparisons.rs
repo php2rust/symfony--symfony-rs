@@ -10,12 +10,12 @@
 
 use std::cmp::Ordering;
 
-use php_value::compare::loose_equals;
 use php_value::{Value, ops};
 
 use crate::constraints::abstract_comparison::{
     comparison_constraint, comparison_validator, zero_comparison_constraint,
 };
+use crate::constraints::bc_math_number::{self, equal};
 use crate::constraints::comparable_values::can_be_compared;
 
 comparison_constraint!(
@@ -116,12 +116,14 @@ zero_comparison_constraint!(
 
 /// `$value1 < $value2`.
 fn less(value1: &Value, value2: &Value) -> bool {
-    ops::compare(value1, value2) == Ordering::Less
+    bc_math_number::less(value1, value2)
+        .unwrap_or_else(|| ops::compare(value1, value2) == Ordering::Less)
 }
 
 /// `$value1 <= $value2` (an uncomparable pair is not).
 fn less_or_equal(value1: &Value, value2: &Value) -> bool {
-    ops::compare(value1, value2) != Ordering::Greater
+    bc_math_number::less_or_equal(value1, value2)
+        .unwrap_or_else(|| ops::compare(value1, value2) != Ordering::Greater)
 }
 
 comparison_validator!(
@@ -161,14 +163,14 @@ comparison_validator!(
     /// `EqualToValidator`.
     EqualToValidator,
     EqualTo::NOT_EQUAL_ERROR,
-    |value1, value2| Ok(loose_equals(value1, value2))
+    |value1, value2| Ok(equal(value1, value2))
 );
 
 comparison_validator!(
     /// `NotEqualToValidator`.
     NotEqualToValidator,
     NotEqualTo::IS_EQUAL_ERROR,
-    |value1, value2| Ok(!loose_equals(value1, value2))
+    |value1, value2| Ok(!equal(value1, value2))
 );
 
 comparison_validator!(

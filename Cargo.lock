@@ -9108,6 +9108,7 @@ dependencies = [
  "icu_segmenter",
  "opis-json-schema",
  "php2rs-php-fig-container",
+ "php2rs-php-fig-log",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-console",
  "php2rs-rustfony-finder",

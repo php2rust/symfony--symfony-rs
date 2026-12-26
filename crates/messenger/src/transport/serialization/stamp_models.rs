@@ -223,12 +223,9 @@ fn group_sequence() -> ClassModel {
     const CLASS: &str = symfony_validator::constraints::group_sequence::GroupSequence::CLASS;
     ClassModel::new(CLASS)
         .property(Visibility::Public, "array", "groups")
-        .property(
-            Visibility::Public,
-            &format!("{CLASS}|string"),
-            "cascadedGroup",
-        )
+        .property(Visibility::Public, "bool", "cascadeCurrentGroup")
         .parameter("array", "groups", None)
+        .parameter("bool", "cascadeCurrentGroup", Some(Value::Bool(false)))
 }
 
 /// Declares messenger's stamp classes (once).

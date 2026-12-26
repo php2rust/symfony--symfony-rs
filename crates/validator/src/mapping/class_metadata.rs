@@ -38,6 +38,7 @@ pub struct MemberId(pub(crate) usize);
 
 /// `ClassMetadata`.
 #[derive(Debug, Clone)]
+#[expect(clippy::struct_excessive_bools, reason = "upstream's flags")]
 pub struct ClassMetadata {
     pub(crate) generic: GenericMetadata,
     pub(crate) name: String,
@@ -49,6 +50,7 @@ pub struct ClassMetadata {
     pub(crate) group_sequence: Option<GroupSequence>,
     pub(crate) group_sequence_provider: bool,
     pub(crate) group_provider: Option<String>,
+    pub(crate) cascade_current_group: bool,
     pub(crate) cascading_strategy: CascadingStrategy,
     pub(crate) traversal_strategy: TraversalStrategy,
 }
@@ -79,6 +81,7 @@ impl ClassMetadata {
             group_sequence: None,
             group_sequence_provider: false,
             group_provider: None,
+            cascade_current_group: false,
             cascading_strategy: CascadingStrategy::None,
             traversal_strategy: TraversalStrategy::IMPLICIT,
         }
@@ -304,6 +307,7 @@ impl ClassMetadata {
     pub fn merge_constraints(&mut self, source: &Self) -> Result<(), Error> {
         if !self.is_group_sequence_provider() && source.is_group_sequence_provider() {
             self.set_group_provider(source.get_group_provider().map(str::to_owned));
+            self.set_cascade_current_group(source.get_cascade_current_group());
             self.set_group_sequence_provider(true)?;
         }
 
@@ -418,6 +422,21 @@ impl ClassMetadata {
                 "Defining a static group sequence is not allowed with a group sequence provider.",
             ));
         }
+
+        // the ::class constant of the annotated class is an alias of its group name
+        let is_alias = |step: &Step| matches!(step, Step::Group(group) if group.trim_start_matches('\\') == self.name && *group != self.default_group);
+        let group_sequence = if group_sequence.groups.iter().any(is_alias) {
+            GroupSequence::new(group_sequence.groups.into_iter().map(|step| {
+                if is_alias(&step) {
+                    Step::Group(self.default_group.clone())
+                } else {
+                    step
+                }
+            }))
+        } else {
+            group_sequence
+        };
+
         let contains = |group: &str| {
             group_sequence
                 .groups
@@ -494,6 +513,18 @@ impl ClassMetadata {
     /// `getGroupProvider()`.
     pub fn get_group_provider(&self) -> Option<&str> {
         self.group_provider.as_deref()
+    }
+
+    /// `setCascadeCurrentGroup($cascadeCurrentGroup)`: whether the group
+    /// being stepped through is cascaded to referenced objects, for a
+    /// sequence that the group sequence provider returns as an array.
+    pub const fn set_cascade_current_group(&mut self, cascade_current_group: bool) {
+        self.cascade_current_group = cascade_current_group;
+    }
+
+    /// `getCascadeCurrentGroup()`.
+    pub const fn get_cascade_current_group(&self) -> bool {
+        self.cascade_current_group
     }
 
     /// `getReflectionClass()`: the declaration of the class, `None` when
@@ -642,6 +673,7 @@ impl PartialEq for ClassMetadata {
             && self.group_sequence == other.group_sequence
             && self.group_sequence_provider == other.group_sequence_provider
             && self.group_provider == other.group_provider
+            && self.cascade_current_group == other.cascade_current_group
             && self.cascading_strategy == other.cascading_strategy
             && self.traversal_strategy == other.traversal_strategy
     }

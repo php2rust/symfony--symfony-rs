@@ -16,6 +16,7 @@ use crate::ConstraintRef;
 use crate::constraint::{Constraint, ConstraintBase, DEFAULT_GROUP, constraints_eq};
 use crate::constraint_validator::ConstraintValidatorInterface;
 use crate::constraints::composite::{self, Nested};
+use crate::constraints::sequentially::Sequentially;
 use crate::constraints::{ClassName, Common, expect_constraint};
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::Error;
@@ -63,7 +64,7 @@ impl Compound {
         let constraints = options.pop().unwrap_or_default();
 
         if common.groups.is_some() {
-            propagate_groups_to_nested_constraints(&constraints, &base.groups());
+            propagate_groups_to_nested_constraints(&constraints, &base.groups(), false);
         }
 
         Ok(Self {
@@ -97,14 +98,25 @@ fn reset_nested_constraints_groups(constraints: &[ConstraintRef]) {
 }
 
 /// `Compound::propagateGroupsToNestedConstraints()`.
-fn propagate_groups_to_nested_constraints(constraints: &[ConstraintRef], groups: &[String]) {
+fn propagate_groups_to_nested_constraints(
+    constraints: &[ConstraintRef],
+    groups: &[String],
+    preserve_ungrouped_valid: bool,
+) {
     for constraint in constraints {
+        if preserve_ungrouped_valid && composite::is_implicitly_grouped_valid(constraint) {
+            continue;
+        }
         if constraint.is_composite() && constraint.groups() != groups {
             continue;
         }
         constraint.base().set_groups(groups.to_vec());
         if constraint.is_composite() {
-            propagate_groups_to_nested_constraints(&constraint.nested_constraints(), groups);
+            propagate_groups_to_nested_constraints(
+                &constraint.nested_constraints(),
+                groups,
+                constraint.downcast_ref::<Sequentially>().is_some(),
+            );
         }
     }
 }

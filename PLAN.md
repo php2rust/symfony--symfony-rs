@@ -1056,7 +1056,10 @@ the PSR-7 bridge, and Notifier bridges nobody asks for.
     matching time; the 27 cases are pinned in
     `crates/scheduler/tests/trigger/cron_expression_test.rs`.
     Recommended: keep croner. Port dragonmantank's algorithm only if an
-    application depends on these answers.
+    application depends on these answers. The validator's `Cron`
+    constraint asks if an expression is valid, where croner accepts
+    another language (six fields): `constraints/cron.rs` has the package's
+    own rules.
 28. **Transliteration data from CLDR 49, not ICU 72's CLDR 42 (string,
     December 14).** `crates/icu-transliterator` runs CLDR's transform
     rules on ICU4X. ICU4X's data generator compiles CLDR's rules from

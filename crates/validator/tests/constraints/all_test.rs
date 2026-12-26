@@ -35,8 +35,9 @@ fn testRejectValidConstraint() {
         result,
         Err(Error {
             class: Class::ConstraintDefinition,
+            ref message,
             ..
-        })
+        }) if message.contains("The constraint Valid cannot be nested inside constraint \"Symfony\\Component\\Validator\\Constraints\\All\". You can only declare the Valid constraint directly on a field or method or within the Sequentially constraint.")
     ));
 }
 
