@@ -1,6 +1,6 @@
 //! Replays `tests/data/lint_command.json`: lint:yaml's exact output and exit
 //! code recorded from PHP 8.4.27 with symfony/yaml and symfony/console
-//! v8.1.15 (`oracle/recorders/yaml_lint.php`, `scripts/record.sh yaml`). The
+//! v8.2.2 (`oracle/recorders/yaml_lint.php`, `scripts/record.sh yaml`). The
 //! files are written to the same relative directory the recorder used,
 //! from this crate's directory, with COLUMNS=80 as there.
 //!
@@ -18,7 +18,7 @@ use symfony_yaml::command::lint_command::LintCommand;
 
 const BASE: &str = "../../target/yl";
 
-const CONTENTS: [(&str, &str); 11] = [
+const CONTENTS: [(&str, &str); 17] = [
     ("valid", "foo: bar\n"),
     ("empty", ""),
     ("incorrect", "\nfoo:\nbar"),
@@ -30,13 +30,31 @@ const CONTENTS: [(&str, &str); 11] = [
     ("unknown_constant", "foo: !php/const NOT_A_CONSTANT\n"),
     ("slash_path", "a/b: {c: d\n"),
     ("sequence_in_mapping", "foo: bar\n- baz\n"),
+    (
+        "schema_valid",
+        "# $schema: schema.json\nname: Symfony\nversion: 8\n",
+    ),
+    (
+        "schema_violations",
+        "# yaml-language-server: $schema=schema.json\nname: 8\nlist:\n    - 1\n    - a: b\nversion: x\n",
+    ),
+    ("schema_missing", "# $schema: missing.json\nversion: x\n"),
+    ("schema_none", "# $schema: none\nversion: x\n"),
+    (
+        "schema_remote",
+        "# $schema: https://example.com/schema.json\nversion: x\n",
+    ),
+    ("schema_date", "# $schema: schema.json\nname: 2026-06-15\n"),
 ];
+
+const SCHEMA: &str = r#"{"type":"object","properties":{"name":{"type":"string"},"version":{"type":"integer"},"list":{"items":{"type":"integer"}}}}"#;
 
 fn write_files() -> std::io::Result<()> {
     std::fs::create_dir_all(format!("{BASE}/dir"))?;
     for (name, content) in CONTENTS {
         std::fs::write(format!("{BASE}/{name}.yaml"), content)?;
     }
+    std::fs::write(format!("{BASE}/schema.json"), SCHEMA)?;
     std::fs::write(format!("{BASE}/dir/only.yml"), "a: b\n")?;
     std::fs::write(format!("{BASE}/dir/skipped.txt"), "not: [yaml\n")
 }
@@ -54,6 +72,7 @@ fn value(json: &Json) -> Value {
 fn lint_output_matches_php() -> Result<(), Box<dyn std::error::Error>> {
     write_files()?;
     putenv("GITHUB_ACTIONS", None);
+    putenv("CI_PROJECT_DIR", None);
     putenv("COLUMNS", Some("80"));
     let cases: Vec<Json> = serde_json::from_str(include_str!("data/lint_command.json"))?;
     let mut failures = Vec::new();

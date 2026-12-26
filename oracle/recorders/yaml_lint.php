@@ -2,7 +2,7 @@
 
 // lint:yaml's exact output and exit code (scripts/record.sh yaml), for
 // what LintCommandTest checks only in part: each YAML content in each
-// format (txt, verbose txt, json, github), several files, --exclude,
+// format (txt, verbose txt, json, github, gitlab), JSON Schemas, several files, --exclude,
 // --parse-tags and a directory with one YAML file and one other file.
 // Files are written under the relative directory ../../target/yl, which
 // the Rust replay uses too (its tests run in crates/yaml), so paths and
@@ -30,6 +30,12 @@ $contents = [
     'unknown_constant' => "foo: !php/const NOT_A_CONSTANT\n",
     'slash_path' => "a/b: {c: d\n",
     'sequence_in_mapping' => "foo: bar\n- baz\n",
+    'schema_valid' => "# \$schema: schema.json\nname: Symfony\nversion: 8\n",
+    'schema_violations' => "# yaml-language-server: \$schema=schema.json\nname: 8\nlist:\n    - 1\n    - a: b\nversion: x\n",
+    'schema_missing' => "# \$schema: missing.json\nversion: x\n",
+    'schema_none' => "# \$schema: none\nversion: x\n",
+    'schema_remote' => "# \$schema: https://example.com/schema.json\nversion: x\n",
+    'schema_date' => "# \$schema: schema.json\nname: 2026-06-15\n",
 ];
 @mkdir(sys_get_temp_dir().'/a/b', 0777, true);
 chdir(sys_get_temp_dir().'/a/b');
@@ -39,6 +45,7 @@ foreach ($contents as $name => $content) {
     file_put_contents("$base/$name.yaml", $content);
 }
 @mkdir("$base/dir");
+file_put_contents("$base/schema.json", '{"type":"object","properties":{"name":{"type":"string"},"version":{"type":"integer"},"list":{"items":{"type":"integer"}}}}');
 file_put_contents("$base/dir/only.yml", "a: b\n");
 file_put_contents("$base/dir/skipped.txt", "not: [yaml\n");
 
@@ -57,10 +64,11 @@ $run = static function (array $input, int $verbosity) use ($base): array {
 };
 
 putenv('GITHUB_ACTIONS');
+putenv('CI_PROJECT_DIR');
 putenv('COLUMNS=80'); // the width SymfonyStyle pads to; the replay sets it too
 $cases = [];
 foreach (array_keys($contents) as $name) {
-    foreach (['txt', 'json', 'github'] as $format) {
+    foreach (['txt', 'json', 'github', 'gitlab'] as $format) {
         foreach ([OutputInterface::VERBOSITY_NORMAL, OutputInterface::VERBOSITY_VERBOSE] as $verbosity) {
             foreach ([false, true] as $parseTags) {
                 $input = ['filename' => "BASE/$name.yaml", '--format' => $format];
@@ -82,6 +90,12 @@ $more = [
     ['filename' => []],
     ['filename' => ['BASE/valid.yaml'], '--format' => 'xml'],
     ['filename' => ['BASE/custom_tag.yaml', 'BASE/valid.yaml'], '--no-parse-tags' => true],
+    ['filename' => ['BASE/valid.yaml', 'BASE/schema_violations.yaml'], '--schema' => 'BASE/schema.json'],
+    ['filename' => ['BASE/schema_none.yaml', 'BASE/empty.yaml', 'BASE/schema_date.yaml'], '--schema' => 'BASE/schema.json', '--format' => 'json'],
+    ['filename' => ['BASE/schema_valid.yaml', 'BASE/schema_violations.yaml'], '--no-check-schema' => true],
+    ['filename' => ['BASE/schema_valid.yaml', 'BASE/schema_none.yaml', 'BASE/schema_remote.yaml', 'BASE/schema_missing.yaml'], '--check-schema' => true],
+    ['filename' => ['BASE/schema_valid.yaml'], '--schema' => 'none'],
+    ['filename' => ['BASE/schema_valid.yaml'], '--schema' => 'BASE/schema.json', '--no-check-schema' => true],
 ];
 foreach ($more as $input) {
     foreach ([OutputInterface::VERBOSITY_NORMAL, OutputInterface::VERBOSITY_VERBOSE] as $verbosity) {

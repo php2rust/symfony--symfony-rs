@@ -1,4 +1,4 @@
-//! MessageConverterTest.php at symfony/mime v8.1.10. `assertSame()` of
+//! MessageConverterTest.php at symfony/mime v8.2.2. `assertSame()` of
 //! the e-mail given back compares values; `$cachedBody` is not compared
 //! by `Email`'s `PartialEq` (the test sets it to null on both sides).
 //!

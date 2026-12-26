@@ -16,16 +16,21 @@ path = "tests/main.rs"
 [features]
 # The lint:yaml command (Command/LintCommand.php), on symfony-console.
 console = ["dep:symfony-console"]
+# Schema/SchemaValidator.php, on opis/json-schema: without it the validator
+# says that it is not supported, as PHP does when the package is not
+# installed.
+json-schema = ["dep:opis-json-schema"]
 
 [dependencies]
 php-date = { workspace = true }
 php-value = { workspace = true }
 regex = "1.13.2"
+opis-json-schema = { workspace = true, optional = true }
 symfony-console = { workspace = true, optional = true }
 
 [dev-dependencies]
-# The tests cover the lint:yaml command too.
-symfony-yaml = { path = ".", features = ["console"] }
+# The tests cover the lint:yaml command and the schema validator too.
+symfony-yaml = { path = ".", features = ["console", "json-schema"] }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = { version = "1.0.154", features = ["unbounded_depth"] }
 

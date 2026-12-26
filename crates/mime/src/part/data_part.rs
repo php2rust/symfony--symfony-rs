@@ -91,13 +91,24 @@ impl DataPart {
         self.cid.get().map(String::as_str)
     }
 
-    /// `DataPart::fromPath($path, $name, $contentType)`.
+    /// `DataPart::fromPath($path, $name, $contentType)`: a `base64` part,
+    /// `8bit` in a `FormDataPart`.
     pub fn from_path(
         path: impl AsRef<[u8]>,
         name: Option<&[u8]>,
         content_type: Option<&str>,
     ) -> Result<Self> {
-        Self::new(File::new(path, None), name, content_type, None)
+        Self::from_path_with_encoding(path, name, content_type, None)
+    }
+
+    /// `DataPart::fromPath($path, $name, $contentType, $encoding)`.
+    pub fn from_path_with_encoding(
+        path: impl AsRef<[u8]>,
+        name: Option<&[u8]>,
+        content_type: Option<&str>,
+        encoding: Option<&str>,
+    ) -> Result<Self> {
+        Self::new(File::new(path, None), name, content_type, encoding)
     }
 
     /// The `TextPart` this part is.

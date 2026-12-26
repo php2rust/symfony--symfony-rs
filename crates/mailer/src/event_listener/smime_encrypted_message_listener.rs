@@ -150,7 +150,7 @@ fn disclosed_bcc_recipients(
             _ => None,
         })
         .flatten()
-        .map(lowercase)
+        .map(|address| lowercase(&address))
         .collect();
     others
         .into_iter()

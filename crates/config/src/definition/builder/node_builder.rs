@@ -304,6 +304,16 @@ impl<P: Clone> NodeBuilder<P> {
         self.clone()
     }
 
+    /// `appendFromCallback($callback)`: the callback gets this builder and
+    /// appends child nodes with its methods.
+    pub fn append_from_callback<E>(
+        &self,
+        callback: impl FnOnce(&Self) -> Result<(), E>,
+    ) -> Result<Self, E> {
+        callback(self)?;
+        Ok(self.clone())
+    }
+
     fn append_def(&self, node: &Def) {
         if node.is_array() {
             let builder = self.builder.clone_object();

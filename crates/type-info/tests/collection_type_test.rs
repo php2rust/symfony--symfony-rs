@@ -62,6 +62,14 @@ fn testGetCollectionKeyType() -> TestResult {
     assert_eq!(t.get_collection_key_type(), Type::int());
     let t = CollectionType::new(array_of(vec![Type::string(), Type::bool()]), IsList::No)?;
     assert_eq!(t.get_collection_key_type(), Type::string());
+    let t = CollectionType::new(
+        Type::Generic(GenericType::new(
+            Type::builtin(TypeIdentifier::Iterable),
+            Vec::new(),
+        )?),
+        IsList::No,
+    )?;
+    assert_eq!(t.get_collection_key_type(), Type::array_key());
     Ok(())
 }
 
@@ -79,6 +87,14 @@ fn testGetCollectionValueType() -> TestResult {
         IsList::No,
     )?;
     assert_eq!(t.get_collection_value_type(), Type::bool());
+    let t = CollectionType::new(
+        Type::Generic(GenericType::new(
+            Type::builtin(TypeIdentifier::Iterable),
+            Vec::new(),
+        )?),
+        IsList::No,
+    )?;
+    assert_eq!(t.get_collection_value_type(), Type::mixed());
     Ok(())
 }
 

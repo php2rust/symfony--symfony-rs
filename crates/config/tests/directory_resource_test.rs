@@ -1,12 +1,12 @@
-//! DirectoryResourceTest.php at symfony/config v8.1.15. Names and
+//! DirectoryResourceTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's. `sys_get_temp_dir()` is a private temporary
 //! directory; `usleep(1500000)` is a sleep of 1.5 s.
 //!
 //! Upstream: symfony/config Tests/Resource/DirectoryResourceTest.php
 
-#[cfg(unix)]
-use common::fs::os;
-use common::fs::{TempDir, mkdir, remove_directory, text, time, touch, unlink};
+use common::fs::{
+    SourceDateEpoch, TempDir, mkdir, os, remove_directory, text, time, touch, unlink,
+};
 use common::{TestResult, expect_class};
 use symfony_config::Class;
 use symfony_config::resource::{
@@ -292,6 +292,136 @@ fn testIsFreshWithUnreadableSubdirectory() -> TestResult {
     if !skip {
         assert!(fresh?);
         assert!(!stale?);
+    }
+    Ok(())
+}
+
+/// `unserialize(serialize(new DirectoryResource($directory)))`.
+fn unserialized_resource(directory: &[u8]) -> Result<DirectoryResource, symfony_config::Error> {
+    DirectoryResource::from_serialized(&DirectoryResource::new(directory, None)?.serialize()?)
+}
+
+#[test]
+fn testIsFreshUpdateFileInSameSecond() -> TestResult {
+    let t = set_up();
+    let resource = DirectoryResource::new(&t.directory, None)?;
+    std::fs::write(os(&t.join("/tmp.xml")), "changed")?;
+    let time = time() + 20;
+    touch(&t.join("/tmp.xml"), Some(time));
+    assert!(
+        !resource.is_fresh(time)?,
+        "->isFresh() returns false if an existing file is modified in the same second"
+    );
+    assert!(
+        resource.is_fresh(time + 1)?,
+        "->isFresh() returns true if no file is modified since the previous second"
+    );
+    Ok(())
+}
+
+#[test]
+fn testIsFreshModifyDirectoryInSameSecond() -> TestResult {
+    let t = set_up();
+    let resource = DirectoryResource::new(&t.directory, None)?;
+    touch(&t.join("/new.xml"), None);
+    let time = time() + 20;
+    touch(&t.directory, Some(time));
+    assert!(
+        !resource.is_fresh(time)?,
+        "->isFresh() returns false if the directory is modified in the same second"
+    );
+    assert!(
+        resource.is_fresh(time + 1)?,
+        "->isFresh() returns true if the directory is not modified since the previous second"
+    );
+    Ok(())
+}
+
+#[test]
+fn testIsFreshComparesContentWhenModifiedInSameSecondAsLoaded() -> TestResult {
+    let t = set_up();
+    let file = t.join("/tmp.xml");
+    std::fs::write(os(&file), "v1")?;
+    let time = time() + 20;
+    touch(&file, Some(time));
+    let resource = unserialized_resource(&t.directory)?;
+
+    assert!(
+        resource.is_fresh(time)?,
+        "->isFresh() returns true if no file has changed since the resource was loaded"
+    );
+
+    std::fs::write(os(&file), "v2")?;
+    touch(&file, Some(time));
+
+    assert!(
+        !resource.is_fresh(time)?,
+        "->isFresh() returns false if a file has changed in the same second"
+    );
+    Ok(())
+}
+
+#[test]
+fn testIsFreshComparesEntriesWhenModifiedInSameSecondAsLoaded() -> TestResult {
+    let t = set_up();
+    touch(&t.join("/new.xml"), None);
+    let time = time() + 20;
+    touch(&t.directory, Some(time));
+    let resource = unserialized_resource(&t.directory)?;
+
+    assert!(
+        resource.is_fresh(time)?,
+        "->isFresh() returns true if no entry has been added or removed since the resource was loaded"
+    );
+
+    unlink(&t.join("/new.xml"));
+    touch(&t.directory, Some(time));
+
+    assert!(
+        !resource.is_fresh(time)?,
+        "->isFresh() returns false if an entry has been removed in the same second"
+    );
+    Ok(())
+}
+
+#[test]
+fn testSerializedFormDoesNotDependOnModificationTimeWhenSourceDateEpochIsSet() -> TestResult {
+    let t = set_up();
+    let _epoch = SourceDateEpoch::set();
+
+    let serialized = DirectoryResource::new(&t.directory, None)?.serialize()?;
+    touch(&t.join("/tmp.xml"), Some(time() - 10));
+
+    assert_eq!(
+        serialized,
+        DirectoryResource::new(&t.directory, None)?.serialize()?
+    );
+    Ok(())
+}
+
+// chmod() cannot make a directory unreadable on Windows.
+#[cfg(unix)]
+#[test]
+fn testUnreadableSubdirectoryDoesNotPreventLoading() -> TestResult {
+    use std::fs::{Permissions, read_dir, set_permissions};
+    use std::os::unix::fs::PermissionsExt;
+
+    let t = set_up();
+    let subdirectory = t.join("/subdirectory");
+    mkdir(&subdirectory);
+    let path = os(&subdirectory);
+    set_permissions(&path, Permissions::from_mode(0o0))?;
+
+    // This process can read directories without the read permission.
+    let skip = read_dir(&path).is_ok();
+    let resource = DirectoryResource::new(&t.directory, None);
+    set_permissions(&path, Permissions::from_mode(0o755))?;
+
+    if !skip {
+        assert_eq!(
+            realpath(&t.directory),
+            Some(resource?.get_resource().to_vec())
+        );
     }
     Ok(())
 }

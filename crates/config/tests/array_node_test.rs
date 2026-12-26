@@ -1,4 +1,4 @@
-//! ArrayNodeTest.php at symfony/config v8.1.15. Names and assertions are
+//! ArrayNodeTest.php at symfony/config v8.2.2. Names and assertions are
 //! PHPUnit's; the provider rows are upstream's, written as literals. The
 //! protected methods upstream calls through `ReflectionMethod` are public
 //! here. The deprecation handler is [`symfony_deprecation_contracts`]'s.
@@ -9,6 +9,7 @@ use common::{TestResult, expect_class, expect_exception};
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
 use symfony_config::Class;
+use symfony_config::definition::base_node::{reset_placeholders, set_placeholder_unique_prefix};
 use symfony_config::definition::{ArrayNode, ScalarNode};
 use symfony_deprecation_contracts::collect;
 
@@ -297,5 +298,32 @@ fn testMergeWithIgnoringExtraKeys() -> TestResult {
         let result = node.merge_values(left.into(), right.into())?;
         assert!(phpunit_equals(&Value::Array(merged), &result), "{result:?}");
     }
+    Ok(())
+}
+
+#[test]
+fn testNormalizeRejectsEnvPlaceholderOfUnknownType() -> TestResult {
+    let node = ArrayNode::new("root", None)?;
+    set_placeholder_unique_prefix(b"env_1234");
+
+    let result = node.normalize(Value::from("env_1234_bool_FOO_5678"));
+    reset_placeholders();
+
+    expect_exception(
+        result,
+        Class::InvalidType,
+        "A dynamic value is not compatible with a \"Symfony\\Component\\Config\\Definition\\ArrayNode\" node type at path \"root\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testIsNullable() -> TestResult {
+    let node = ArrayNode::new("root", None)?;
+    assert!(!node.is_nullable()?);
+
+    let node = ArrayNode::new("root", None)?;
+    node.add_equivalent_value(Value::Null, Value::Array(PhpArray::new()));
+    assert!(node.is_nullable()?);
     Ok(())
 }

@@ -1,4 +1,4 @@
-//! NodeDefinitionTest.php at symfony/config v8.1.15. Names and assertions
+//! NodeDefinitionTest.php at symfony/config v8.2.2. Names and assertions
 //! are PHPUnit's; provider rows are upstream's, written as literals.
 //! The mock of testSetPathSeparatorChangesChildren is a
 //! [`CustomDefinition`] that overrides `setParent()` and
@@ -15,6 +15,7 @@ use php_value::{Key, PhpArray, Value};
 use symfony_config::definition::builder::node_definition::NODE_DEFINITION;
 use symfony_config::definition::builder::{
     ArrayNodeDefinition, Builtin, Call, CustomDefinition, NodeClass, NodeDefinition, Parent,
+    VariableNodeDefinition,
 };
 use symfony_config::{Class, Error, Node, composer};
 
@@ -165,5 +166,17 @@ fn testIncoherentDefaultValueAndRequired() -> TestResult {
             "The node \"foo\" cannot be required and have a default value.",
         );
     }
+    Ok(())
+}
+
+#[test]
+fn testAliasOf() -> TestResult {
+    let node = VariableNodeDefinition::new("foo").alias_of("bar");
+
+    assert_eq!(
+        Value::from("bar"),
+        node.get_node(false)?
+            .get_attribute(b"alias_of", Value::Null)
+    );
     Ok(())
 }

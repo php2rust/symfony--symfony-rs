@@ -1,4 +1,4 @@
-//! SMimePartTest.php at symfony/mime v8.1.10: its `unserialize()` tests,
+//! SMimePartTest.php at symfony/mime v8.2.2: its `unserialize()` tests,
 //! through `symfony_mime::serialization`. The `...ToStringGadget` class
 //! does not exist in Rust, so a gadget `body` reads as an object of an
 //! unknown class: PHP refuses such a body with a `TypeError` (it is not

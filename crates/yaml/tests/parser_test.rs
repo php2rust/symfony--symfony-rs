@@ -1,4 +1,4 @@
-//! ParserTest.php at symfony/yaml 803d7c676f713d9ab1b6f2f2c7bde84213b0e33a.
+//! ParserTest.php at symfony/yaml 0125834befd5ec35e087c7b4df9d4181a4837149.
 //!
 //! Each test has its upstream name and replays every call the upstream
 //! test makes to the parser (through `$this->parser`, `new Parser(...)`,
@@ -47,6 +47,8 @@ const REPLAYED: &[&str] = &[
     "testBlockLiteralWithLeadingNewlines",
     "testBlockMappingOnTheDocumentStartMarkerLine",
     "testBlockScalarArray",
+    "testBlockScalarAsRootNode",
+    "testBlockScalarAsRootNodeFollowedByContent",
     "testBlockScalarKeepsTrailingNewlineAfterLeadingComments",
     "testBlockScalarKeepsTrailingNewlineWhenNestedInMergeKey",
     "testBlockScalarKeepsTrailingNewlineWhenNestedInSequenceItem",
@@ -66,12 +68,15 @@ const REPLAYED: &[&str] = &[
     "testComplexMappingThrowsParseException",
     "testContentOnTheDocumentStartMarkerLine",
     "testCoreTagsOnBlockScalars",
+    "testCoreTagsOnBlockScalarsResolveLikeOnInlineScalars",
+    "testCustomTagOnBlockScalarRequiresCustomTagsFlag",
     "testCustomTagSupport",
     "testCustomTagsDisabled",
     "testDetectCircularReferences",
     "testDocumentEndMarkerFollowedByAnotherDocument",
     "testDocumentEndMarkerIsAWholeLine",
     "testDuplicateYamlDirective",
+    "testEmptyBlockScalarAsRootNodeFollowedByContent",
     "testEmptyLinesBeforeTheDocumentStartMarker",
     "testEmptyMappingKeyWithCustomTag",
     "testEmptyMappingKeyWithTag",
@@ -91,6 +96,8 @@ const REPLAYED: &[&str] = &[
     "testInlineMappingFollowedByMoreContentIsInvalid",
     "testInlineNotationSpanningMultipleLines",
     "testInlineSequenceFollowedByMoreContentIsInvalid",
+    "testInvalidBinaryBlockScalarAsRootNode",
+    "testInvalidCoreTagValueOnBlockScalar",
     "testInvalidInlineSequenceContainingStringWithEscapedQuotationCharacter",
     "testKeyStartingWithNulByteThrowsParseExceptionWhenMappingsAreParsedAsObjects",
     "testLeadingCommentBlockIsIgnored",
@@ -108,6 +115,7 @@ const REPLAYED: &[&str] = &[
     "testMultiLineStringLastResortParsing",
     "testMultipleDocumentsNotSupportedException",
     "testNestedFoldedStringBlockWithComments",
+    "testNonBreakingSpaceIsNotAWhitespaceSeparator",
     "testNonSpecificTagSupport",
     "testNonStringFollowedByCommentEmbeddedInMapping",
     "testNonUtf8Exception",
@@ -174,6 +182,7 @@ const REPLAYED: &[&str] = &[
     "testParseStripsByteOrderMarkAtStartOfStream",
     "testParseUnindentedSequenceAfterBlankLines",
     "testParseUnindentedValueAfterBlankLineThrows",
+    "testParseUnterminatedQuotedStringException",
     "testParseValueWithModifiers",
     "testParseValueWithNegativeModifiers",
     "testParserCleansUpReferencesBetweenRuns",
@@ -224,6 +233,7 @@ const REPLAYED: &[&str] = &[
     "testUnquotedMultilineScalarStartingOnTheKeyLineWithEmptyLines",
     "testUnquotedMultilineScalarThrowsOnOrphanedLineAfterComment",
     "testUnquotedMultilineScalarWithBlankLines",
+    "testUnsupportedBuiltInTagOnBlockScalar",
     "testUnsupportedBuiltInTagWithScalar",
     "testUnsupportedTagWithScalar",
     "testUppercaseHexadecimalPrefixKeys",
@@ -1536,4 +1546,54 @@ fn testParseNestedSequencesOnOneLineWithManyLines() -> TestResult {
     assert_eq!(item(&data, "a9999"), Some(Value::Int(9999)));
     assert_memory_usage_recorder(item(&data, "b").as_ref());
     replay_built("testParseNestedSequencesOnOneLineWithManyLines", &[&yaml])
+}
+
+#[test]
+fn testBlockScalarAsRootNode() -> TestResult {
+    replay("testBlockScalarAsRootNode")
+}
+
+#[test]
+fn testBlockScalarAsRootNodeFollowedByContent() -> TestResult {
+    replay("testBlockScalarAsRootNodeFollowedByContent")
+}
+
+#[test]
+fn testEmptyBlockScalarAsRootNodeFollowedByContent() -> TestResult {
+    replay("testEmptyBlockScalarAsRootNodeFollowedByContent")
+}
+
+#[test]
+fn testInvalidBinaryBlockScalarAsRootNode() -> TestResult {
+    replay("testInvalidBinaryBlockScalarAsRootNode")
+}
+
+#[test]
+fn testCustomTagOnBlockScalarRequiresCustomTagsFlag() -> TestResult {
+    replay("testCustomTagOnBlockScalarRequiresCustomTagsFlag")
+}
+
+#[test]
+fn testCoreTagsOnBlockScalarsResolveLikeOnInlineScalars() -> TestResult {
+    replay("testCoreTagsOnBlockScalarsResolveLikeOnInlineScalars")
+}
+
+#[test]
+fn testInvalidCoreTagValueOnBlockScalar() -> TestResult {
+    replay("testInvalidCoreTagValueOnBlockScalar")
+}
+
+#[test]
+fn testUnsupportedBuiltInTagOnBlockScalar() -> TestResult {
+    replay("testUnsupportedBuiltInTagOnBlockScalar")
+}
+
+#[test]
+fn testNonBreakingSpaceIsNotAWhitespaceSeparator() -> TestResult {
+    replay("testNonBreakingSpaceIsNotAWhitespaceSeparator")
+}
+
+#[test]
+fn testParseUnterminatedQuotedStringException() -> TestResult {
+    replay("testParseUnterminatedQuotedStringException")
 }

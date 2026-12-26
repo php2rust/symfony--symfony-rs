@@ -81,7 +81,7 @@ psr-cache = { workspace = true }
 symfony-type-info = { path = "../type-info", features = ["dependency-injection"] }
 # The mime_types service and AddMimeTypeGuesserPass (FrameworkBundle::boot()
 # gets mime_types when symfony/mime is installed).
-symfony-mime = { path = "../mime", features = ["dependency-injection"] }
+symfony-mime = { path = "../mime", features = ["clock", "dependency-injection"] }
 # The constructors of the property-access services (`property_accessor`).
 symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
 php-pcre = { workspace = true }

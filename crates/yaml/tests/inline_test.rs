@@ -1,4 +1,4 @@
-//! InlineTest.php at symfony/yaml 803d7c676f713d9ab1b6f2f2c7bde84213b0e33a.
+//! InlineTest.php at symfony/yaml 0125834befd5ec35e087c7b4df9d4181a4837149.
 //! Names and assertions are PHPUnit's. Data-provider tests read the
 //! provider rows recorded from upstream (`tests/data/inline_test.json`,
 //! `scripts/record.sh yaml`), so they run on upstream's own data.
@@ -410,7 +410,10 @@ fn testParseInvalidTaggedSequenceShouldThrowException() {
 fn testParseScalarWithCorrectlyQuotedStringShouldReturnString() -> TestResult {
     let value = "'don''t do somthin'' like that'";
     let expect = Value::from("don't do somthin' like that");
-    assert_eq!(expect, inline().parse_scalar_value(value.as_bytes())?);
+    assert_eq!(
+        expect,
+        inline().parse_scalar_value(value.as_bytes(), Flags::NONE)?
+    );
     Ok(())
 }
 
@@ -946,14 +949,26 @@ fn testParseIdeographicSpace() -> TestResult {
 }
 
 #[test]
-fn testParseSingleQuotedTaggedString() -> TestResult {
-    assert_eq!(Value::from("foo"), parse("!!str 'foo'", Flags::NONE)?);
+fn testParseYaml() -> TestResult {
+    for (name, args) in provider("testParseYaml")? {
+        let actual = parse(&text(&args[0]), Flags::NONE)?;
+        assert_eq!(serialize(&args[1]), serialize(&actual), "[{name}]");
+    }
     Ok(())
 }
 
 #[test]
-fn testParseDoubleQuotedTaggedString() -> TestResult {
-    assert_eq!(Value::from("foo"), parse(r#"!!str "foo""#, Flags::NONE)?);
+fn testParseInvalidTaggedValue() -> TestResult {
+    for (_, args) in provider("testParseInvalidTaggedValue")? {
+        expect_message(parse(&text(&args[0]), Flags::NONE), &text(&args[1]));
+    }
+    Ok(())
+}
+
+#[test]
+fn testParseNanTaggedValue() -> TestResult {
+    let actual = parse("!!float .NaN", Flags::NONE)?;
+    assert!(matches!(actual, Value::Float(f) if f.is_nan()));
     Ok(())
 }
 

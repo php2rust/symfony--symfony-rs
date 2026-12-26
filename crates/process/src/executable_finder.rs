@@ -33,7 +33,7 @@ fn is_dir(path: &[u8]) -> bool {
 
 /// `is_executable($file)`: `access(X_OK)`, as PHP asks it.
 #[cfg(unix)]
-pub(crate) fn is_executable(path: &[u8]) -> bool {
+pub fn is_executable(path: &[u8]) -> bool {
     to_path(path)
         .is_some_and(|p| p.exists() && rustix::fs::access(&p, rustix::fs::Access::EXEC_OK).is_ok())
 }
@@ -41,7 +41,7 @@ pub(crate) fn is_executable(path: &[u8]) -> bool {
 /// `is_executable($file)` on Windows: a file whose extension is `exe`,
 /// `com`, `bat` or `cmd`, as PHP decides it there.
 #[cfg(not(unix))]
-pub(crate) fn is_executable(path: &[u8]) -> bool {
+pub fn is_executable(path: &[u8]) -> bool {
     let extension = pathinfo_extension(path).to_ascii_lowercase();
     is_file(path) && [&b"exe"[..], b"com", b"bat", b"cmd"].contains(&extension.as_slice())
 }

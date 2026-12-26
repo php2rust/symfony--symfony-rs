@@ -25,7 +25,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/valid.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/valid.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -35,7 +35,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/valid.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/valid.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -44,7 +44,7 @@
         },
         "verbosity": 32,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -54,7 +54,7 @@
         },
         "verbosity": 32,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -63,7 +63,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -73,7 +73,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -101,7 +101,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/valid.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/valid.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -111,7 +111,45 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/valid.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/valid.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/valid.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/valid.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/valid.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/valid.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
     },
     {
         "input": {
@@ -139,7 +177,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/empty.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/empty.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -149,7 +187,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/empty.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/empty.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -158,7 +196,7 @@
         },
         "verbosity": 32,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -168,7 +206,7 @@
         },
         "verbosity": 32,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -177,7 +215,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -187,7 +225,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -215,7 +253,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/empty.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/empty.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -225,7 +263,45 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/empty.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/empty.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/empty.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/empty.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/empty.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/empty.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
     },
     {
         "input": {
@@ -343,6 +419,44 @@
     },
     {
         "input": {
+            "filename": "BASE/incorrect.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Unable to parse at line 3 (near \\\"bar\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"c0b579aed1347c35\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/incorrect.yaml\",\n            \"lines\": {\n                \"begin\": 3\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/incorrect.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Unable to parse at line 3 (near \\\"bar\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"c0b579aed1347c35\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/incorrect.yaml\",\n            \"lines\": {\n                \"begin\": 3\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/incorrect.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Unable to parse at line 3 (near \\\"bar\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"c0b579aed1347c35\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/incorrect.yaml\",\n            \"lines\": {\n                \"begin\": 3\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/incorrect.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Unable to parse at line 3 (near \\\"bar\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"c0b579aed1347c35\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/incorrect.yaml\",\n            \"lines\": {\n                \"begin\": 3\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
             "filename": "BASE/tabs.yaml",
             "--format": "txt"
         },
@@ -454,6 +568,44 @@
         "verbosity": 64,
         "status": 1,
         "display": "  ERROR  in ../../target/yl/tabs.yaml\n  >> A YAML file cannot contain tabs as indentation at line 2 (near \"\tbar: baz\").\n::error file=../../target/yl/tabs.yaml,line=2,col=0::A YAML file cannot contain tabs as indentation at line 2 (near \"\tbar: baz\").\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/tabs.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"A YAML file cannot contain tabs as indentation at line 2 (near \\\"\\tbar: baz\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"39c0ade8fc316e95\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/tabs.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/tabs.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"A YAML file cannot contain tabs as indentation at line 2 (near \\\"\\tbar: baz\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"39c0ade8fc316e95\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/tabs.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/tabs.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"A YAML file cannot contain tabs as indentation at line 2 (near \\\"\\tbar: baz\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"39c0ade8fc316e95\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/tabs.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/tabs.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"A YAML file cannot contain tabs as indentation at line 2 (near \\\"\\tbar: baz\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"39c0ade8fc316e95\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/tabs.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
     },
     {
         "input": {
@@ -491,7 +643,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/custom_tag.yaml                                       \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/custom_tag.yaml (no schema)                           \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -510,7 +662,7 @@
         },
         "verbosity": 32,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/custom_tag.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/custom_tag.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -529,7 +681,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/custom_tag.yaml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/custom_tag.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -567,7 +719,45 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/custom_tag.yaml                                       \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/custom_tag.yaml (no schema)                           \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/custom_tag.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Tags support is not enabled. Enable the \\\"Yaml::PARSE_CUSTOM_TAGS\\\" flag to use \\\"!my_tag\\\" at line 1 (near \\\"foo: !my_tag {foo: bar}\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"d82be11c3677fe38\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/custom_tag.yaml\",\n            \"lines\": {\n                \"begin\": 1\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/custom_tag.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/custom_tag.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Tags support is not enabled. Enable the \\\"Yaml::PARSE_CUSTOM_TAGS\\\" flag to use \\\"!my_tag\\\" at line 1 (near \\\"foo: !my_tag {foo: bar}\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"d82be11c3677fe38\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/custom_tag.yaml\",\n            \"lines\": {\n                \"begin\": 1\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/custom_tag.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
     },
     {
         "input": {
@@ -685,12 +875,50 @@
     },
     {
         "input": {
+            "filename": "BASE/duplicate_key.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Duplicate key \\\"foo\\\" detected at line 2 (near \\\"foo: 2\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"f7e58816ffb04bd2\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/duplicate_key.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/duplicate_key.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Duplicate key \\\"foo\\\" detected at line 2 (near \\\"foo: 2\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"f7e58816ffb04bd2\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/duplicate_key.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/duplicate_key.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Duplicate key \\\"foo\\\" detected at line 2 (near \\\"foo: 2\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"f7e58816ffb04bd2\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/duplicate_key.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/duplicate_key.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Duplicate key \\\"foo\\\" detected at line 2 (near \\\"foo: 2\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"f7e58816ffb04bd2\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/duplicate_key.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
             "filename": "BASE/unterminated.yaml",
             "--format": "txt"
         },
         "verbosity": 32,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Malformed inline YAML string at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
     },
     {
         "input": {
@@ -700,7 +928,7 @@
         },
         "verbosity": 32,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Malformed inline YAML string at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
     },
     {
         "input": {
@@ -709,7 +937,7 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Malformed inline YAML string at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
     },
     {
         "input": {
@@ -719,7 +947,7 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Malformed inline YAML string at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
     },
     {
         "input": {
@@ -728,7 +956,7 @@
         },
         "verbosity": 32,
         "status": 1,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/unterminated.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"Malformed inline YAML string at line 2.\"\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/unterminated.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\"\n    }\n]\n"
     },
     {
         "input": {
@@ -738,7 +966,7 @@
         },
         "verbosity": 32,
         "status": 1,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/unterminated.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"Malformed inline YAML string at line 2.\"\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/unterminated.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\"\n    }\n]\n"
     },
     {
         "input": {
@@ -747,7 +975,7 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/unterminated.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"Malformed inline YAML string at line 2.\"\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/unterminated.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\"\n    }\n]\n"
     },
     {
         "input": {
@@ -757,7 +985,7 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/unterminated.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"Malformed inline YAML string at line 2.\"\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/unterminated.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\"\n    }\n]\n"
     },
     {
         "input": {
@@ -766,7 +994,7 @@
         },
         "verbosity": 32,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Malformed inline YAML string at line 2.\n::error file=../../target/yl/unterminated.yaml,line=2,col=0::Malformed inline YAML string at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n::error file=../../target/yl/unterminated.yaml,line=2,col=0::Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
     },
     {
         "input": {
@@ -776,7 +1004,7 @@
         },
         "verbosity": 32,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Malformed inline YAML string at line 2.\n::error file=../../target/yl/unterminated.yaml,line=2,col=0::Malformed inline YAML string at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n::error file=../../target/yl/unterminated.yaml,line=2,col=0::Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
     },
     {
         "input": {
@@ -785,7 +1013,7 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Malformed inline YAML string at line 2.\n::error file=../../target/yl/unterminated.yaml,line=2,col=0::Malformed inline YAML string at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n::error file=../../target/yl/unterminated.yaml,line=2,col=0::Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
     },
     {
         "input": {
@@ -795,7 +1023,45 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Malformed inline YAML string at line 2.\n::error file=../../target/yl/unterminated.yaml,line=2,col=0::Malformed inline YAML string at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+        "display": "  ERROR  in ../../target/yl/unterminated.yaml\n  >> Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n::error file=../../target/yl/unterminated.yaml,line=2,col=0::Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unterminated.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"aa251233413cdf94\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unterminated.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unterminated.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"aa251233413cdf94\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unterminated.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unterminated.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"aa251233413cdf94\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unterminated.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unterminated.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"aa251233413cdf94\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unterminated.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
     },
     {
         "input": {
@@ -913,6 +1179,44 @@
     },
     {
         "input": {
+            "filename": "BASE/unicode.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Malformed inline YAML string at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"376dac2205abc7ea\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unicode.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unicode.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Malformed inline YAML string at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"376dac2205abc7ea\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unicode.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unicode.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Malformed inline YAML string at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"376dac2205abc7ea\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unicode.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unicode.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Malformed inline YAML string at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"376dac2205abc7ea\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unicode.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
             "filename": "BASE/unknown_constant.yaml",
             "--format": "txt"
         },
@@ -1024,6 +1328,44 @@
         "verbosity": 64,
         "status": 1,
         "display": "  ERROR  in ../../target/yl/unknown_constant.yaml\n  >> The constant \"NOT_A_CONSTANT\" is not defined at line 1 (near \"foo: !php/const NOT_A_CONSTANT\").\n::error file=../../target/yl/unknown_constant.yaml,line=1,col=0::The constant \"NOT_A_CONSTANT\" is not defined at line 1 (near \"foo: !php/const NOT_A_CONSTANT\").\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unknown_constant.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"The constant \\\"NOT_A_CONSTANT\\\" is not defined at line 1 (near \\\"foo: !php/const NOT_A_CONSTANT\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"bb541ac3634987ec\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unknown_constant.yaml\",\n            \"lines\": {\n                \"begin\": 1\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unknown_constant.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"The constant \\\"NOT_A_CONSTANT\\\" is not defined at line 1 (near \\\"foo: !php/const NOT_A_CONSTANT\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"bb541ac3634987ec\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unknown_constant.yaml\",\n            \"lines\": {\n                \"begin\": 1\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unknown_constant.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"The constant \\\"NOT_A_CONSTANT\\\" is not defined at line 1 (near \\\"foo: !php/const NOT_A_CONSTANT\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"bb541ac3634987ec\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unknown_constant.yaml\",\n            \"lines\": {\n                \"begin\": 1\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/unknown_constant.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"The constant \\\"NOT_A_CONSTANT\\\" is not defined at line 1 (near \\\"foo: !php/const NOT_A_CONSTANT\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"bb541ac3634987ec\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/unknown_constant.yaml\",\n            \"lines\": {\n                \"begin\": 1\n            }\n        }\n    }\n]\n"
     },
     {
         "input": {
@@ -1141,6 +1483,44 @@
     },
     {
         "input": {
+            "filename": "BASE/slash_path.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Malformed inline YAML string at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"434a24d4ea9dd500\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/slash_path.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/slash_path.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Malformed inline YAML string at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"434a24d4ea9dd500\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/slash_path.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/slash_path.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Malformed inline YAML string at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"434a24d4ea9dd500\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/slash_path.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/slash_path.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"Malformed inline YAML string at line 2.\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"434a24d4ea9dd500\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/slash_path.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
             "filename": "BASE/sequence_in_mapping.yaml",
             "--format": "txt"
         },
@@ -1252,6 +1632,956 @@
         "verbosity": 64,
         "status": 1,
         "display": "  ERROR  in ../../target/yl/sequence_in_mapping.yaml\n  >> You cannot define a sequence item when in a mapping at line 2 (near \"- baz\").\n::error file=../../target/yl/sequence_in_mapping.yaml,line=2,col=0::You cannot define a sequence item when in a mapping at line 2 (near \"- baz\").\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/sequence_in_mapping.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"You cannot define a sequence item when in a mapping at line 2 (near \\\"- baz\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"8d4f1d8122936331\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/sequence_in_mapping.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/sequence_in_mapping.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"You cannot define a sequence item when in a mapping at line 2 (near \\\"- baz\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"8d4f1d8122936331\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/sequence_in_mapping.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/sequence_in_mapping.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"You cannot define a sequence item when in a mapping at line 2 (near \\\"- baz\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"8d4f1d8122936331\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/sequence_in_mapping.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/sequence_in_mapping.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"You cannot define a sequence item when in a mapping at line 2 (near \\\"- baz\\\").\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"8d4f1d8122936331\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/sequence_in_mapping.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_valid.yaml (validated against                  \n // ../../target/yl/schema.json)                                                \n\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_valid.yaml (validated against                  \n // ../../target/yl/schema.json)                                                \n\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "json"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_valid.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_valid.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "json"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_valid.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_valid.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "github"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "github"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_valid.yaml (validated against                  \n // ../../target/yl/schema.json)                                                \n\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_valid.yaml (validated against                  \n // ../../target/yl/schema.json)                                                \n\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_valid.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml (validated against ../../target/yl/schema.json)\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml (validated against ../../target/yl/schema.json)\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "json"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_violations.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"name: The data (integer) must match the type: string\\nversion: The data (string) must match the type: integer\\nlist.1: The data (object) must match the type: integer\",\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_violations.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"name: The data (integer) must match the type: string\\nversion: The data (string) must match the type: integer\\nlist.1: The data (object) must match the type: integer\",\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "json"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_violations.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"name: The data (integer) must match the type: string\\nversion: The data (string) must match the type: integer\\nlist.1: The data (object) must match the type: integer\",\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_violations.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"name: The data (integer) must match the type: string\\nversion: The data (string) must match the type: integer\\nlist.1: The data (object) must match the type: integer\",\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "github"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n::error file=../../target/yl/schema_violations.yaml,line=2,col=0::name: The data (integer) must match the type: string%0Aversion: The data (string) must match the type: integer%0Alist.1: The data (object) must match the type: integer\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n::error file=../../target/yl/schema_violations.yaml,line=2,col=0::name: The data (integer) must match the type: string%0Aversion: The data (string) must match the type: integer%0Alist.1: The data (object) must match the type: integer\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "github"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml (validated against ../../target/yl/schema.json)\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n::error file=../../target/yl/schema_violations.yaml,line=2,col=0::name: The data (integer) must match the type: string%0Aversion: The data (string) must match the type: integer%0Alist.1: The data (object) must match the type: integer\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml (validated against ../../target/yl/schema.json)\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n::error file=../../target/yl/schema_violations.yaml,line=2,col=0::name: The data (integer) must match the type: string%0Aversion: The data (string) must match the type: integer%0Alist.1: The data (object) must match the type: integer\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"name: The data (integer) must match the type: string\\nversion: The data (string) must match the type: integer\\nlist.1: The data (object) must match the type: integer\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"d3fe03bf39d1e715\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/schema_violations.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"name: The data (integer) must match the type: string\\nversion: The data (string) must match the type: integer\\nlist.1: The data (object) must match the type: integer\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"d3fe03bf39d1e715\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/schema_violations.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"name: The data (integer) must match the type: string\\nversion: The data (string) must match the type: integer\\nlist.1: The data (object) must match the type: integer\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"d3fe03bf39d1e715\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/schema_violations.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_violations.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"description\": \"name: The data (integer) must match the type: string\\nversion: The data (string) must match the type: integer\\nlist.1: The data (object) must match the type: integer\",\n        \"check_name\": \"yaml-lint\",\n        \"fingerprint\": \"d3fe03bf39d1e715\",\n        \"severity\": \"major\",\n        \"location\": {\n            \"path\": \"../../target/yl/schema_violations.yaml\",\n            \"lines\": {\n                \"begin\": 2\n            }\n        }\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_missing.yaml (schema                           \n // ../../target/yl/missing.json not available)                                 \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_missing.yaml (schema                           \n // ../../target/yl/missing.json not available)                                 \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "json"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_missing.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_missing.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "json"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_missing.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_missing.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "github"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "github"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_missing.yaml (schema                           \n // ../../target/yl/missing.json not available)                                 \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_missing.yaml (schema                           \n // ../../target/yl/missing.json not available)                                 \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_missing.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_none.yaml (no schema)                          \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_none.yaml (no schema)                          \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "json"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_none.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_none.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "json"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_none.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_none.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "github"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "github"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_none.yaml (no schema)                          \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_none.yaml (no schema)                          \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_none.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_remote.yaml (schema                            \n // https://example.com/schema.json not available)                              \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_remote.yaml (schema                            \n // https://example.com/schema.json not available)                              \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "json"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_remote.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_remote.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "json"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_remote.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_remote.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "github"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "github"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_remote.yaml (schema                            \n // https://example.com/schema.json not available)                              \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_remote.yaml (schema                            \n // https://example.com/schema.json not available)                              \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_remote.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "txt"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_date.yaml (validated against                   \n // ../../target/yl/schema.json)                                                \n\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "txt",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_date.yaml (validated against                   \n // ../../target/yl/schema.json)                                                \n\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "json"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_date.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_date.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "json"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_date.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "json",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_date.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "github"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "github"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_date.yaml (validated against                   \n // ../../target/yl/schema.json)                                                \n\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "github",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_date.yaml (validated against                   \n // ../../target/yl/schema.json)                                                \n\n [OK] All 1 YAML files contain valid syntax and conform to the schema.          \n\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "gitlab"
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
+    },
+    {
+        "input": {
+            "filename": "BASE/schema_date.yaml",
+            "--format": "gitlab",
+            "--parse-tags": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "[]\n"
     },
     {
         "input": {
@@ -1275,7 +2605,7 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "\n // OK in ../../target/yl/valid.yaml                                            \n\n  ERROR  in ../../target/yl/incorrect.yaml\n  >> Unable to parse at line 3 (near \"bar\").\n  ERROR  in ../../target/yl/tabs.yaml\n  >> A YAML file cannot contain tabs as indentation at line 2 (near \"\tbar: baz\").\n\n [WARNING] 1 YAML files have valid syntax and 2 contain errors.                 \n\n"
+        "display": "\n // OK in ../../target/yl/valid.yaml (no schema)                                \n\n  ERROR  in ../../target/yl/incorrect.yaml\n  >> Unable to parse at line 3 (near \"bar\").\n  ERROR  in ../../target/yl/tabs.yaml\n  >> A YAML file cannot contain tabs as indentation at line 2 (near \"\tbar: baz\").\n\n [WARNING] 1 YAML files have valid syntax and 2 contain errors.                 \n\n"
     },
     {
         "input": {
@@ -1287,7 +2617,7 @@
         },
         "verbosity": 32,
         "status": 1,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true\n    },\n    {\n        \"file\": \"../../target/yl/incorrect.yaml\",\n        \"line\": 3,\n        \"valid\": false,\n        \"message\": \"Unable to parse at line 3 (near \\\"bar\\\").\"\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    },\n    {\n        \"file\": \"../../target/yl/incorrect.yaml\",\n        \"line\": 3,\n        \"valid\": false,\n        \"message\": \"Unable to parse at line 3 (near \\\"bar\\\").\"\n    }\n]\n"
     },
     {
         "input": {
@@ -1299,7 +2629,7 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true\n    },\n    {\n        \"file\": \"../../target/yl/incorrect.yaml\",\n        \"line\": 3,\n        \"valid\": false,\n        \"message\": \"Unable to parse at line 3 (near \\\"bar\\\").\"\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/valid.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    },\n    {\n        \"file\": \"../../target/yl/incorrect.yaml\",\n        \"line\": 3,\n        \"valid\": false,\n        \"message\": \"Unable to parse at line 3 (near \\\"bar\\\").\"\n    }\n]\n"
     },
     {
         "input": {
@@ -1327,7 +2657,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/valid.yaml                                            \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/valid.yaml (no schema)                                \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -1347,7 +2677,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "\n // OK in ../../target/yl/dir/only.yml                                          \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
+        "display": "\n // OK in ../../target/yl/dir/only.yml (no schema)                              \n\n [OK] All 1 YAML files contain valid syntax.                                    \n\n"
     },
     {
         "input": {
@@ -1358,7 +2688,7 @@
         },
         "verbosity": 32,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/dir/only.yml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/dir/only.yml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -1369,7 +2699,7 @@
         },
         "verbosity": 64,
         "status": 0,
-        "display": "[\n    {\n        \"file\": \"../../target/yl/dir/only.yml\",\n        \"valid\": true\n    }\n]\n"
+        "display": "[\n    {\n        \"file\": \"../../target/yl/dir/only.yml\",\n        \"valid\": true,\n        \"schema\": null\n    }\n]\n"
     },
     {
         "input": {
@@ -1416,7 +2746,7 @@
         },
         "verbosity": 32,
         "throws": "Symfony\\Component\\Console\\Exception\\InvalidArgumentException",
-        "message": "Supported formats are \"txt\", \"json\", \"github\"."
+        "message": "Supported formats are \"txt\", \"json\", \"github\", \"gitlab\"."
     },
     {
         "input": {
@@ -1427,7 +2757,7 @@
         },
         "verbosity": 64,
         "throws": "Symfony\\Component\\Console\\Exception\\InvalidArgumentException",
-        "message": "Supported formats are \"txt\", \"json\", \"github\"."
+        "message": "Supported formats are \"txt\", \"json\", \"github\", \"gitlab\"."
     },
     {
         "input": {
@@ -1451,6 +2781,156 @@
         },
         "verbosity": 64,
         "status": 1,
-        "display": "  ERROR  in ../../target/yl/custom_tag.yaml\n  >> Tags support is not enabled. Enable the \"Yaml::PARSE_CUSTOM_TAGS\" flag to use \"!my_tag\" at line 1 (near \"foo: !my_tag {foo: bar}\").\n\n // OK in ../../target/yl/valid.yaml                                            \n\n [WARNING] 1 YAML files have valid syntax and 1 contain errors. Use the         \n           --parse-tags option if you want parse custom tags.                   \n\n"
+        "display": "  ERROR  in ../../target/yl/custom_tag.yaml\n  >> Tags support is not enabled. Enable the \"Yaml::PARSE_CUSTOM_TAGS\" flag to use \"!my_tag\" at line 1 (near \"foo: !my_tag {foo: bar}\").\n\n // OK in ../../target/yl/valid.yaml (no schema)                                \n\n [WARNING] 1 YAML files have valid syntax and 1 contain errors. Use the         \n           --parse-tags option if you want parse custom tags.                   \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/valid.yaml",
+                "BASE/schema_violations.yaml"
+            ],
+            "--schema": "BASE/schema.json"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_violations.yaml\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n\n [WARNING] 1 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/valid.yaml",
+                "BASE/schema_violations.yaml"
+            ],
+            "--schema": "BASE/schema.json"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "\n // OK in ../../target/yl/valid.yaml (validated against                         \n // ../../target/yl/schema.json)                                                \n\n  ERROR  in ../../target/yl/schema_violations.yaml (validated against ../../target/yl/schema.json)\n  >> name: The data (integer) must match the type: string\nversion: The data (string) must match the type: integer\nlist.1: The data (object) must match the type: integer\n\n [WARNING] 1 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_none.yaml",
+                "BASE/empty.yaml",
+                "BASE/schema_date.yaml"
+            ],
+            "--schema": "BASE/schema.json",
+            "--format": "json"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_none.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"version: The data (string) must match the type: integer\",\n        \"schema\": \"../../target/yl/schema.json\"\n    },\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    },\n    {\n        \"file\": \"../../target/yl/schema_date.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_none.yaml",
+                "BASE/empty.yaml",
+                "BASE/schema_date.yaml"
+            ],
+            "--schema": "BASE/schema.json",
+            "--format": "json"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "[\n    {\n        \"file\": \"../../target/yl/schema_none.yaml\",\n        \"line\": 2,\n        \"valid\": false,\n        \"message\": \"version: The data (string) must match the type: integer\",\n        \"schema\": \"../../target/yl/schema.json\"\n    },\n    {\n        \"file\": \"../../target/yl/empty.yaml\",\n        \"valid\": true,\n        \"schema\": null\n    },\n    {\n        \"file\": \"../../target/yl/schema_date.yaml\",\n        \"valid\": true,\n        \"schema\": \"../../target/yl/schema.json\"\n    }\n]\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_valid.yaml",
+                "BASE/schema_violations.yaml"
+            ],
+            "--no-check-schema": true
+        },
+        "verbosity": 32,
+        "status": 0,
+        "display": "\n [OK] All 2 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_valid.yaml",
+                "BASE/schema_violations.yaml"
+            ],
+            "--no-check-schema": true
+        },
+        "verbosity": 64,
+        "status": 0,
+        "display": "\n // OK in ../../target/yl/schema_valid.yaml                                     \n\n // OK in ../../target/yl/schema_violations.yaml                                \n\n [OK] All 2 YAML files contain valid syntax.                                    \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_valid.yaml",
+                "BASE/schema_none.yaml",
+                "BASE/schema_remote.yaml",
+                "BASE/schema_missing.yaml"
+            ],
+            "--check-schema": true
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_remote.yaml\n  >> Cannot validate against remote schema \"https://example.com/schema.json\": only local schema files are supported.\n  ERROR  in ../../target/yl/schema_missing.yaml\n  >> Unable to validate against schema \"../../target/yl/missing.json\": Schema not found: ../../target/yl/missing.json#\n\n [WARNING] 2 YAML files have valid syntax and 2 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_valid.yaml",
+                "BASE/schema_none.yaml",
+                "BASE/schema_remote.yaml",
+                "BASE/schema_missing.yaml"
+            ],
+            "--check-schema": true
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "\n // OK in ../../target/yl/schema_valid.yaml (validated against                  \n // ../../target/yl/schema.json)                                                \n\n // OK in ../../target/yl/schema_none.yaml (no schema)                          \n\n  ERROR  in ../../target/yl/schema_remote.yaml (validated against https://example.com/schema.json)\n  >> Cannot validate against remote schema \"https://example.com/schema.json\": only local schema files are supported.\n  ERROR  in ../../target/yl/schema_missing.yaml (validated against ../../target/yl/missing.json)\n  >> Unable to validate against schema \"../../target/yl/missing.json\": Schema not found: ../../target/yl/missing.json#\n\n [WARNING] 2 YAML files have valid syntax and 2 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_valid.yaml"
+            ],
+            "--schema": "none"
+        },
+        "verbosity": 32,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_valid.yaml\n  >> Unable to validate against schema \"none\": Schema not found: none#\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_valid.yaml"
+            ],
+            "--schema": "none"
+        },
+        "verbosity": 64,
+        "status": 1,
+        "display": "  ERROR  in ../../target/yl/schema_valid.yaml (validated against none)\n  >> Unable to validate against schema \"none\": Schema not found: none#\n\n [WARNING] 0 YAML files have valid syntax and 1 contain errors.                 \n\n"
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_valid.yaml"
+            ],
+            "--schema": "BASE/schema.json",
+            "--no-check-schema": true
+        },
+        "verbosity": 32,
+        "throws": "Symfony\\Component\\Console\\Exception\\InvalidArgumentException",
+        "message": "The \"--schema\" option cannot be used with \"--no-check-schema\"."
+    },
+    {
+        "input": {
+            "filename": [
+                "BASE/schema_valid.yaml"
+            ],
+            "--schema": "BASE/schema.json",
+            "--no-check-schema": true
+        },
+        "verbosity": 64,
+        "throws": "Symfony\\Component\\Console\\Exception\\InvalidArgumentException",
+        "message": "The \"--schema\" option cannot be used with \"--no-check-schema\"."
     }
 ]

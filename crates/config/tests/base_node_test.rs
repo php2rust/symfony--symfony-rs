@@ -1,4 +1,4 @@
-//! BaseNodeTest.php at symfony/config v8.1.15. The anonymous `BaseNode`
+//! BaseNodeTest.php at symfony/config v8.2.2. The anonymous `BaseNode`
 //! subclass is a [`CustomNode`]; the stubbed parent `NodeInterface` is a
 //! custom node whose `getPath()` returns the stubbed path.
 //!
@@ -7,9 +7,13 @@
 use std::sync::Arc;
 
 use common::TestResult;
-use php_value::{PhpString, Value};
+use php_value::{PhpArray, PhpString, Value, php_array};
+use symfony_config::definition::base_node::{
+    reset_placeholders, set_placeholder, set_placeholder_resolver, set_placeholder_unique_prefix,
+};
+use symfony_config::definition::builder::TreeBuilder;
 use symfony_config::definition::{CustomNode, DEFAULT_PATH_SEPARATOR};
-use symfony_config::{Error, Node};
+use symfony_config::{Class, Error, Node, Processor};
 
 use crate::common;
 
@@ -104,5 +108,172 @@ fn testGetPathForChildNode() -> TestResult {
         )?;
         assert_eq!(node.get_path(), PhpString::from(expected));
     }
+    Ok(())
+}
+
+/// `BaseNode::resetPlaceholders()` in a `finally` block.
+struct ResetPlaceholders;
+
+impl Drop for ResetPlaceholders {
+    fn drop(&mut self) {
+        reset_placeholders();
+    }
+}
+
+/// `BaseNode::setPlaceholderResolver()` with a resolver that gives
+/// `resolved` for `env_test_FOO` and the value itself for others.
+fn resolve_foo_to(resolved: Result<Value, Error>) {
+    set_placeholder_resolver(Some(Arc::new(move |value, _| {
+        if value == Value::from("env_test_FOO") {
+            resolved.clone()
+        } else {
+            Ok(value)
+        }
+    })));
+}
+
+#[test]
+fn testEnvVarsAreInlined() -> TestResult {
+    let tree = TreeBuilder::new("root")?
+        .get_root_node()
+        .children()
+        .scalar_node("static")?
+        .resolves_at_compile_time(true)
+        .end()
+        .scalar_node("dynamic")?
+        .end()
+        .end()
+        .end()
+        .build_tree()?;
+
+    let _reset = ResetPlaceholders;
+    set_placeholder_unique_prefix(b"env_test");
+    resolve_foo_to(Ok(Value::from("resolved")));
+
+    let normalized = tree.normalize(Value::Array(
+        php_array!["static" => "env_test_FOO", "dynamic" => "env_test_FOO"],
+    ))?;
+    assert_eq!(
+        Value::Array(php_array!["static" => "resolved", "dynamic" => "env_test_FOO"]),
+        tree.finalize(normalized)?
+    );
+    Ok(())
+}
+
+/// The tree "root" with the scalar "static", resolved at compile time.
+fn static_tree() -> Result<Node, Error> {
+    TreeBuilder::new("root")?
+        .get_root_node()
+        .children()
+        .scalar_node("static")?
+        .resolves_at_compile_time(true)
+        .end()
+        .end()
+        .end()
+        .build_tree()
+}
+
+#[test]
+fn testInlinedEnvVarsAreResolvedOnceConfigsAreMerged() -> TestResult {
+    let tree = static_tree()?;
+
+    let _reset = ResetPlaceholders;
+    set_placeholder_unique_prefix(b"env_test");
+    resolve_foo_to(Err(Error::new(Class::Runtime, "FOO is not defined.")));
+
+    let config = Processor::new().process(
+        &tree,
+        &PhpArray::list([
+            Value::Array(php_array!["static" => "env_test_FOO"]),
+            Value::Array(php_array!["static" => "bar"]),
+        ]),
+    )?;
+    assert_eq!(php_array!["static" => "bar"], config);
+    Ok(())
+}
+
+#[test]
+fn testInlinedEnvVarsAreNotValidatedAsPlaceholders() -> TestResult {
+    let tree = TreeBuilder::new("root")?
+        .get_root_node()
+        .children()
+        .enum_node("mode")?
+        .values(vec![Value::from("fast"), Value::from("safe")])?
+        .resolves_at_compile_time(true)
+        .end()
+        .end()
+        .end()
+        .build_tree()?;
+
+    let _reset = ResetPlaceholders;
+    set_placeholder(b"env_test_FOO", php_array!["string" => ""])?;
+
+    let config = Value::Array(php_array!["mode" => "env_test_FOO"]);
+    assert_eq!(config, tree.finalize(tree.normalize(config.clone())?)?);
+    Ok(())
+}
+
+#[test]
+fn testInlinedEnvVarsInsideAStringAreNotValidatedAsPlaceholders() -> TestResult {
+    let tree = TreeBuilder::new("root")?
+        .get_root_node()
+        .children()
+        .scalar_node("url")?
+        .resolves_at_compile_time(true)
+        .validate()
+        .if_true_with(
+            |v| !matches!(v, Value::String(s) if s.as_bytes().starts_with(b"http://localhost/")),
+        )
+        .then_invalid("Not a local URL.")
+        .end()?
+        .end()
+        .end()
+        .end()
+        .build_tree()?;
+
+    let _reset = ResetPlaceholders;
+    set_placeholder(b"env_test_HOST", php_array!["string" => ""])?;
+
+    let config = Value::Array(php_array!["url" => "http://env_test_HOST/api"]);
+    assert_eq!(config, tree.finalize(tree.normalize(config.clone())?)?);
+    Ok(())
+}
+
+#[test]
+fn testInlinedEnvVarsCanBeArrays() -> TestResult {
+    let tree = TreeBuilder::new("root")?
+        .get_root_node()
+        .children()
+        .array_node("locales", None)?
+        .resolves_at_compile_time(true)
+        .scalar_prototype()?
+        .end()
+        .end()
+        .end()
+        .end()
+        .build_tree()?;
+    let locales = Value::Array(PhpArray::list([Value::from("en"), Value::from("fr")]));
+
+    let _reset = ResetPlaceholders;
+    set_placeholder_unique_prefix(b"env_test");
+    resolve_foo_to(Ok(locales.clone()));
+
+    assert_eq!(
+        Value::Array(php_array!["locales" => locales]),
+        tree.normalize(Value::Array(php_array!["locales" => "env_test_FOO"]))?
+    );
+    Ok(())
+}
+
+#[test]
+fn testResetPlaceholdersDropsTheResolver() -> TestResult {
+    let tree = static_tree()?;
+
+    set_placeholder_unique_prefix(b"env_test");
+    set_placeholder_resolver(Some(Arc::new(|_, _| Ok(Value::from("resolved")))));
+    reset_placeholders();
+
+    let config = Value::Array(php_array!["static" => "env_test_FOO"]);
+    assert_eq!(config, tree.finalize(tree.normalize(config.clone())?)?);
     Ok(())
 }

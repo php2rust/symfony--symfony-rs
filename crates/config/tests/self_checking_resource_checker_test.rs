@@ -1,4 +1,4 @@
-//! SelfCheckingResourceCheckerTest.php at symfony/config v8.1.15. Names and
+//! SelfCheckingResourceCheckerTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's. `serialize()` and `unserialize()` are
 //! `serialize()` and `from_serialized()`.
 //!

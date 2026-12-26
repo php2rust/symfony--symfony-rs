@@ -117,7 +117,7 @@ impl PhpObject for HeadersObject {
             Some(Value::Array(addresses)) => HeaderArg::Array(
                 addresses
                     .values()
-                    .map(|address| AddressArg::from(text(address)))
+                    .map(|address| AddressArg::from(text(address)).into())
                     .collect(),
             ),
             other => HeaderArg::from(other.map_or_default(text).as_str()),

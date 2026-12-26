@@ -1,4 +1,8 @@
-# symfony/type-info at b9a6dad93c9b3bc61fe3f0324250f842ffc30b42: upstream test	method	status	rust test
+# symfony/type-info at 4fa285725e6920c2e86600018b34f78770759839: upstream test	method	status	rust test
+Tests/DependencyInjection/TypeInfoBundleExtensionTest.php	TypeInfoBundleExtensionTest::testTypeAliasesArePassedToTheContextFactory	pending	
+Tests/DependencyInjection/TypeInfoBundleExtensionTest.php	TypeInfoBundleExtensionTest::testTypeInfoDisabled	pending	
+Tests/DependencyInjection/TypeInfoBundleExtensionTest.php	TypeInfoBundleExtensionTest::testTypeInfoEnabled	pending	
+Tests/DependencyInjection/TypeInfoBundleExtensionTest.php	TypeInfoBundleExtensionTest::testTypeInfoEnabledWithoutConfiguration	pending	
 Tests/Type/ArrayShapeTypeTest.php	ArrayShapeTypeTest::testAccepts	ported	crates/type-info/tests/array_shape_type_test.rs::testAccepts
 Tests/Type/ArrayShapeTypeTest.php	ArrayShapeTypeTest::testCannotConstructWithInvalidExtra	ported	crates/type-info/tests/array_shape_type_test.rs::testCannotConstructWithInvalidExtra
 Tests/Type/ArrayShapeTypeTest.php	ArrayShapeTypeTest::testGetCollectionKeyType	ported	crates/type-info/tests/array_shape_type_test.rs::testGetCollectionKeyType
@@ -32,6 +36,8 @@ Tests/Type/EnumTypeTest.php	EnumTypeTest::testAccepts	ported	crates/type-info/te
 Tests/Type/EnumTypeTest.php	EnumTypeTest::testToString	ported	crates/type-info/tests/enum_type_test.rs::testToString
 Tests/Type/GenericTypeTest.php	GenericTypeTest::testAccepts	ported	crates/type-info/tests/generic_type_test.rs::testAccepts
 Tests/Type/GenericTypeTest.php	GenericTypeTest::testCannotCreateInvalidBuiltinType	ported	crates/type-info/tests/generic_type_test.rs::testCannotCreateInvalidBuiltinType
+Tests/Type/GenericTypeTest.php	GenericTypeTest::testIsIdentifiedBy	ported	crates/type-info/tests/generic_type_test.rs::testIsIdentifiedBy
+Tests/Type/GenericTypeTest.php	GenericTypeTest::testIsIdentifiedByWithWrappingMainType	n/a: the types are a closed enum: no type extends ObjectType and wraps another one	
 Tests/Type/GenericTypeTest.php	GenericTypeTest::testToString	ported	crates/type-info/tests/generic_type_test.rs::testToString
 Tests/Type/GenericTypeTest.php	GenericTypeTest::testWrappedTypeIsSatisfiedBy	ported	crates/type-info/tests/generic_type_test.rs::testWrappedTypeIsSatisfiedBy
 Tests/Type/IntersectionTypeTest.php	IntersectionTypeTest::testAccepts	ported	crates/type-info/tests/intersection_type_test.rs::testAccepts
@@ -85,11 +91,15 @@ Tests/Type/UnionTypeTest.php	UnionTypeTest::testToString	ported	crates/type-info
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCacheResultWhenToStringTypeResolver	ported	crates/type-info/tests/type_context_factory_test.rs::testCacheResultWhenToStringTypeResolver
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testClassUsesWinOverTraitUses	ported	crates/type-info/tests/type_context_factory_test.rs::testClassUsesWinOverTraitUses
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectClassNames	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectClassNames
+Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectInheritedTemplateTypes	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectInheritedTemplateTypes
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectNamespace	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectNamespace
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectTemplates	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectTemplates
+Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectTemplatesInDeclarationOrder	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectTemplatesInDeclarationOrder
+Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectTemplatesOfCalledClassAndTypeAliasesOfDeclaringClass	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectTemplatesOfCalledClassAndTypeAliasesOfDeclaringClass
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectTemplatesWithInvalidBound	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectTemplatesWithInvalidBound
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectTemplatesWithParent	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectTemplatesWithParent
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectTypeAliases	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectTypeAliases
+Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectTypeAliasesOfClassFromReflection	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectTypeAliasesOfClassFromReflection
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectTypeAliasesWithExtraTypeAliases	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectTypeAliasesWithExtraTypeAliases
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectUses	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectUses
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testCollectUsesWindowsLineEndings	ported	crates/type-info/tests/type_context_factory_test.rs::testCollectUsesWindowsLineEndings
@@ -98,7 +108,9 @@ Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testDoNotCo
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testExtraTypeAliasesThatCannotBeResolvedAreLeftOut	ported	crates/type-info/tests/type_context_factory_test.rs::testExtraTypeAliasesThatCannotBeResolvedAreLeftOut
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testLeaveOutRecursiveTypeAliases	ported	crates/type-info/tests/type_context_factory_test.rs::testLeaveOutRecursiveTypeAliases
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testLeaveOutTypeAliasThatCannotBeResolved	ported	crates/type-info/tests/type_context_factory_test.rs::testLeaveOutTypeAliasThatCannotBeResolved
+Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testResolveInheritedTemplateTypes	ported	crates/type-info/tests/type_context_factory_test.rs::testResolveInheritedTemplateTypes
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testResolveTemplateOfUntaggedParent	ported	crates/type-info/tests/type_context_factory_test.rs::testResolveTemplateOfUntaggedParent
+Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testTemplatesOfTheDeclaringClassWinOverTheSameNamedTemplatesOfAnUntaggedChild	ported	crates/type-info/tests/type_context_factory_test.rs::testTemplatesOfTheDeclaringClassWinOverTheSameNamedTemplatesOfAnUntaggedChild
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testThrowWhenImportingInvalidAlias	ported	crates/type-info/tests/type_context_factory_test.rs::testThrowWhenImportingInvalidAlias
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testThrowWhenImportingTypeAliasesCyclically	ported	crates/type-info/tests/type_context_factory_test.rs::testThrowWhenImportingTypeAliasesCyclically
 Tests/TypeContext/TypeContextFactoryTest.php	TypeContextFactoryTest::testThrowWhenImportingTypeAliasesCyclicallyWithAnotherCase	ported	crates/type-info/tests/type_context_factory_test.rs::testThrowWhenImportingTypeAliasesCyclicallyWithAnotherCase
@@ -132,6 +144,8 @@ Tests/TypeFactoryTest.php	TypeFactoryTest::testCreateTemplate	ported	crates/type
 Tests/TypeFactoryTest.php	TypeFactoryTest::testCreateUnion	ported	crates/type-info/tests/type_factory_test.rs::testCreateUnion
 Tests/TypeFactoryTest.php	TypeFactoryTest::testDepthIsResetAfterException	ported	crates/type-info/tests/type_factory_test.rs::testDepthIsResetAfterException
 Tests/TypeFactoryTest.php	TypeFactoryTest::testUnionWithNestedNullTypeIsProperlyNullable	ported	crates/type-info/tests/type_factory_test.rs::testUnionWithNestedNullTypeIsProperlyNullable
+Tests/TypeInfoBundleTest.php	TypeInfoBundleTest::testResolverIsRegistered	pending	
+Tests/TypeInfoBundleTest.php	TypeInfoBundleTest::testTypeAliasesAreResolved	pending	
 Tests/TypeResolver/PhpDocAwareReflectionTypeResolverTest.php	PhpDocAwareReflectionTypeResolverTest::testConditionalReturnType	ported	crates/type-info/tests/php_doc_aware_reflection_type_resolver_test.rs::testConditionalReturnType
 Tests/TypeResolver/PhpDocAwareReflectionTypeResolverTest.php	PhpDocAwareReflectionTypeResolverTest::testFallbackWhenNoPhpDoc	ported	crates/type-info/tests/php_doc_aware_reflection_type_resolver_test.rs::testFallbackWhenNoPhpDoc
 Tests/TypeResolver/PhpDocAwareReflectionTypeResolverTest.php	PhpDocAwareReflectionTypeResolverTest::testReadPhpDoc	ported	crates/type-info/tests/php_doc_aware_reflection_type_resolver_test.rs::testReadPhpDoc
@@ -199,7 +213,14 @@ Tests/TypeResolver/StringTypeResolverTest.php	StringTypeResolverTest::testUnknow
 Tests/TypeResolver/TypeResolverTest.php	TypeResolverTest::testCannotFindResolver	ported	crates/type-info/tests/type_resolver_test.rs::testCannotFindResolver
 Tests/TypeResolver/TypeResolverTest.php	TypeResolverTest::testResolve	ported	crates/type-info/tests/type_resolver_test.rs::testResolve
 Tests/TypeResolver/TypeResolverTest.php	TypeResolverTest::testUseProperResolver	ported	crates/type-info/tests/type_resolver_test.rs::testUseProperResolver
+Tests/TypeTest.php	TypeTest::testGetMismatches	ported	crates/type-info/tests/type_test.rs::testGetMismatches
 Tests/TypeTest.php	TypeTest::testIsIdentifiedBy	ported	crates/type-info/tests/type_test.rs::testIsIdentifiedBy
 Tests/TypeTest.php	TypeTest::testIsNullable	ported	crates/type-info/tests/type_test.rs::testIsNullable
 Tests/TypeTest.php	TypeTest::testIsSatisfiedBy	ported	crates/type-info/tests/type_test.rs::testIsSatisfiedBy
+Tests/TypeTest.php	TypeTest::testMap	ported	crates/type-info/tests/type_test.rs::testMap
+Tests/TypeTest.php	TypeTest::testMapGivesRebuiltTypesToMapper	ported	crates/type-info/tests/type_test.rs::testMapGivesRebuiltTypesToMapper
+Tests/TypeTest.php	TypeTest::testMapPreservesTypesWithTheSameStringRepresentation	ported	crates/type-info/tests/type_test.rs::testMapPreservesTypesWithTheSameStringRepresentation
+Tests/TypeTest.php	TypeTest::testMapReducesComposedTypes	ported	crates/type-info/tests/type_test.rs::testMapReducesComposedTypes
+Tests/TypeTest.php	TypeTest::testMapThrowsOnInvalidComposedType	ported	crates/type-info/tests/type_test.rs::testMapThrowsOnInvalidComposedType
+Tests/TypeTest.php	TypeTest::testMapVisitsTypesBottomUp	ported	crates/type-info/tests/type_test.rs::testMapVisitsTypesBottomUp
 Tests/TypeTest.php	TypeTest::testTraverse	ported	crates/type-info/tests/type_test.rs::testTraverse

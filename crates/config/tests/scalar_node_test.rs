@@ -1,4 +1,4 @@
-//! ScalarNodeTest.php at symfony/config v8.1.15. Names and assertions are
+//! ScalarNodeTest.php at symfony/config v8.2.2. Names and assertions are
 //! PHPUnit's; provider rows are upstream's, written as literals. The
 //! deprecation handler is [`symfony_deprecation_contracts`]'s.
 //!
@@ -157,5 +157,16 @@ fn testNotAllowedEmptyValuesThrowException() -> TestResult {
         node.set_allow_empty_value(false)?;
         expect_class(node.finalize(value), Class::InvalidConfiguration);
     }
+    Ok(())
+}
+
+#[test]
+fn testIsNullable() -> TestResult {
+    let node = ScalarNode::new("root", None)?;
+    assert!(!node.is_nullable()?);
+
+    let node = ScalarNode::new("root", None)?;
+    node.add_equivalent_value(Value::Null, Value::from("null"));
+    assert!(node.is_nullable()?);
     Ok(())
 }

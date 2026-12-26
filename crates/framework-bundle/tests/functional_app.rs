@@ -445,9 +445,22 @@ fn copy_dir(from: &Path, to: &Path) {
         if entry.file_type().expect("file type").is_dir() {
             copy_dir(&entry.path(), &target);
         } else {
-            std::fs::copy(entry.path(), target).expect("copy");
+            std::fs::copy(entry.path(), &target).expect("copy");
+            installed_earlier(&target);
         }
     }
+}
+
+/// Dates a file one minute back, as an installed file is older than the
+/// containers built from it: a resource changed in the second a cache is
+/// built in is not fresh (symfony/config 8.2).
+fn installed_earlier(file: &Path) {
+    let earlier = std::time::SystemTime::now() - std::time::Duration::from_secs(60);
+    std::fs::File::options()
+        .write(true)
+        .open(file)
+        .and_then(|file| file.set_modified(earlier))
+        .expect("modification time");
 }
 
 /// `ROOT/project`, the kernel's project directory, if upstream is fetched.
@@ -457,14 +470,23 @@ pub fn project_dir() -> Option<String> {
 
 /// The files of symfony/validator's constraint validators, empty:
 /// `validator.php` loads `{validators_dir}/*Validator.php` as services,
-/// which globs the directory.
+/// which globs the directory. Each file is written one time only: the
+/// containers of the tests that run at the same time watch it.
 fn validator_files(root: &str, data: &Json) {
+    static WRITING: Mutex<()> = Mutex::new(());
     const DIR: &str = "ROOT/vendor/symfony/validator/Constraints/";
+
+    let _writing = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
     std::fs::create_dir_all(DIR.replace("ROOT", root)).expect("validator dir");
     let classes = data["classes"].as_array().expect("classes");
     for file in classes.iter().filter_map(|c| c["file"].as_str()) {
         if file.starts_with(DIR) && !file[DIR.len()..].contains('/') {
-            std::fs::write(file.replace("ROOT", root), b"").expect("validator file");
+            let file = file.replace("ROOT", root);
+            if Path::new(&file).exists() {
+                continue;
+            }
+            std::fs::write(&file, b"").expect("validator file");
+            installed_earlier(Path::new(&file));
         }
     }
 }

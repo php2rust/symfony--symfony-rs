@@ -1,4 +1,4 @@
-//! MailboxHeaderTest.php at symfony/mime v8.1.10.
+//! MailboxHeaderTest.php at symfony/mime v8.2.2.
 //!
 //! Upstream: symfony/mime Tests/Header/MailboxHeaderTest.php
 

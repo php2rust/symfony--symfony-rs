@@ -512,6 +512,10 @@ impl StringTypeResolver {
             return Ok(Type::object_of(&class_name));
         }
 
+        if let Some(ty) = type_context.and_then(|c| c.inherited_template_type(identifier)) {
+            return Ok(ty.clone());
+        }
+
         if let Some(bound) = type_context.and_then(|c| c.template(identifier)) {
             return Ok(Type::template(identifier, Some(bound.clone())));
         }

@@ -1,4 +1,4 @@
-//! IdentificationHeaderTest.php at symfony/mime v8.1.10.
+//! IdentificationHeaderTest.php at symfony/mime v8.2.2.
 //!
 //! Upstream: symfony/mime Tests/Header/IdentificationHeaderTest.php
 
@@ -74,7 +74,7 @@ fn testIdLeftCanBeDotAtom() {
 #[test]
 fn testInvalidIdLeftThrowsException() {
     assert_eq!(
-        "Email \"a b c@d\" does not comply with addr-spec of RFC 2822.",
+        "Email \"a b c@d\" does not comply with addr-spec of RFC 5322.",
         invalid("a b c@d")
     );
 }
@@ -103,7 +103,7 @@ fn testIdRigthIsIdnEncoded() {
 #[test]
 fn testInvalidIdRightThrowsException() {
     assert_eq!(
-        "Email \"a@b c d\" does not comply with addr-spec of RFC 2822.",
+        "Email \"a@b c d\" does not comply with addr-spec of RFC 5322.",
         invalid("a@b c d")
     );
 }
@@ -111,7 +111,7 @@ fn testInvalidIdRightThrowsException() {
 #[test]
 fn testMissingAtSignThrowsException() {
     assert_eq!(
-        "Email \"abc\" does not comply with addr-spec of RFC 2822.",
+        "Email \"abc\" does not comply with addr-spec of RFC 5322.",
         invalid("abc")
     );
 }

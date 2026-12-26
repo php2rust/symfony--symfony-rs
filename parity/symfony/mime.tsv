@@ -1,4 +1,4 @@
-# symfony/mime at ca9fd32aa7db6c4040516e7162e7fb9cb60d92e1: upstream test	method	status	rust test
+# symfony/mime at 22111da90250ee557ebd67161ae7e66cb7b95f90: upstream test	method	status	rust test
 Tests/AddressTest.php	AddressTest::testConstructor	ported	crates/mime/tests/address_test.rs::testConstructor
 Tests/AddressTest.php	AddressTest::testConstructorKeepsTheOnlyControlCharacterLegalInAPhrase	ported	crates/mime/tests/address_test.rs::testConstructorKeepsTheOnlyControlCharacterLegalInAPhrase
 Tests/AddressTest.php	AddressTest::testConstructorRejectsControlCharactersInAddress	ported	crates/mime/tests/address_test.rs::testConstructorRejectsControlCharactersInAddress
@@ -6,12 +6,14 @@ Tests/AddressTest.php	AddressTest::testConstructorStripsControlCharactersFromNam
 Tests/AddressTest.php	AddressTest::testConstructorWithAnAtSignInACommentInTheDomain	ported	crates/mime/tests/address_test.rs::testConstructorWithAnAtSignInACommentInTheDomain
 Tests/AddressTest.php	AddressTest::testConstructorWithAtSignInDomainLiteral	ported	crates/mime/tests/address_test.rs::testConstructorWithAtSignInDomainLiteral
 Tests/AddressTest.php	AddressTest::testConstructorWithInvalidAddress	ported	crates/mime/tests/address_test.rs::testConstructorWithInvalidAddress
+Tests/AddressTest.php	AddressTest::testConstructorWithInvalidAddresses	ported	crates/mime/tests/address_test.rs::testConstructorWithInvalidAddresses
 Tests/AddressTest.php	AddressTest::testConstructorWithMoreThanOneAddrSpec	ported	crates/mime/tests/address_test.rs::testConstructorWithMoreThanOneAddrSpec
 Tests/AddressTest.php	AddressTest::testConstructorWithQuotedAtSignInLocalPart	ported	crates/mime/tests/address_test.rs::testConstructorWithQuotedAtSignInLocalPart
 Tests/AddressTest.php	AddressTest::testConstructorWithQuotedAtSignInLocalPartAndDomainLiteral	ported	crates/mime/tests/address_test.rs::testConstructorWithQuotedAtSignInLocalPartAndDomainLiteral
 Tests/AddressTest.php	AddressTest::testConstructorWithSpecialsInQuotedStringsCommentsAndDomainLiterals	ported	crates/mime/tests/address_test.rs::testConstructorWithSpecialsInQuotedStringsCommentsAndDomainLiterals
 Tests/AddressTest.php	AddressTest::testConstructorWithUnquotedAtSignInLocalPart	ported	crates/mime/tests/address_test.rs::testConstructorWithUnquotedAtSignInLocalPart
 Tests/AddressTest.php	AddressTest::testConstructorWithUnquotedAtSignInLocalPartAndDomainLiteral	ported	crates/mime/tests/address_test.rs::testConstructorWithUnquotedAtSignInLocalPartAndDomainLiteral
+Tests/AddressTest.php	AddressTest::testConstructorWithValidAddress	ported	crates/mime/tests/address_test.rs::testConstructorWithValidAddress
 Tests/AddressTest.php	AddressTest::testCreate	ported	crates/mime/tests/address_test.rs::testCreate
 Tests/AddressTest.php	AddressTest::testCreateArray	ported	crates/mime/tests/address_test.rs::testCreateArray
 Tests/AddressTest.php	AddressTest::testCreateArrayWrongArg	n/a: Rust types refuse a stdClass argument before the call	
@@ -40,6 +42,28 @@ Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSign	ported	crates/mime/test
 Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSignHeadersOfAMultipartBody	ported	crates/mime/tests/crypto/dkim_signer_test.rs::testSignHeadersOfAMultipartBody
 Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSignHeadersOfTheBody	ported	crates/mime/tests/crypto/dkim_signer_test.rs::testSignHeadersOfTheBody
 Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSignWithUnsupportedAlgorithm	ported	crates/mime/tests/crypto/dkim_signer_test.rs::testSignWithUnsupportedAlgorithm
+Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSignatureExpirationFollowsTheClock	ported	crates/mime/tests/crypto/dkim_signer_test.rs::testSignatureExpirationFollowsTheClock
+Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSignatureTimeFollowsClockMockWithoutTheClockComponent	n/a: ClassExistsMock hides the Clock component at run time; here the clock is a feature of the crate, chosen at build time	
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testBccRecipientKeyIdIsHiddenByDefault	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testBccRecipientKeyIdIsHiddenByDefault
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testBccRecipientKeyIdIsHiddenWhenTheMessageWasSignedFirst	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testBccRecipientKeyIdIsHiddenWhenTheMessageWasSignedFirst
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testBccRecipientSharingAToRecipientKeyLeavesItsKeyIdVisible	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testBccRecipientSharingAToRecipientKeyLeavesItsKeyIdVisible
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testEachRecipientIsEncryptedToTheKeyOfItsOwnFile	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testEachRecipientIsEncryptedToTheKeyOfItsOwnFile
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testEncrypting	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testEncrypting
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testEncryptingAPreviouslySignedMessage	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testEncryptingAPreviouslySignedMessage
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testEncryptingAndSigning	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testEncryptingAndSigning
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testHideRecipientsOptionHidesToRecipients	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testHideRecipientsOptionHidesToRecipients
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testKeyFileWithSeveralKeysIsRejected	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testKeyFileWithSeveralKeysIsRejected
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testKeyPathIsNeverParsedAsAGpgOption	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testKeyPathIsNeverParsedAsAGpgOption
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testKeyWithoutAUserIdForTheRecipientIsRejected	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testKeyWithoutAUserIdForTheRecipientIsRejected
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testPgpProcessCanEncryptCorrectly	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testPgpProcessCanEncryptCorrectly
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testRevokedUserIdIsNotAUserIdForTheRecipient	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testRevokedUserIdIsNotAUserIdForTheRecipient
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testTimeoutThrowsAMimeException	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testTimeoutThrowsAMimeException
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testToRecipientKeyIdIsVisibleByDefault	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testToRecipientKeyIdIsVisibleByDefault
+Tests/Crypto/PgpEncrypterTest.php	PgpEncrypterTest::testUserIdWithACommentAfterTheAddressMatchesTheRecipient	ported	crates/mime/tests/crypto/pgp_encrypter_test.rs::testUserIdWithACommentAfterTheAddressMatchesTheRecipient
+Tests/Crypto/PgpSignerTest.php	PgpSignerTest::testPgpProcessCanSignCorrectly	ported	crates/mime/tests/crypto/pgp_signer_test.rs::testPgpProcessCanSignCorrectly
+Tests/Crypto/PgpSignerTest.php	PgpSignerTest::testSignatureVerifiesAgainstTransmittedBytes	ported	crates/mime/tests/crypto/pgp_signer_test.rs::testSignatureVerifiesAgainstTransmittedBytes
+Tests/Crypto/PgpSignerTest.php	PgpSignerTest::testSigningWithPublicKey	ported	crates/mime/tests/crypto/pgp_signer_test.rs::testSigningWithPublicKey
+Tests/Crypto/PgpSignerTest.php	PgpSignerTest::testSigningWithoutPublicKey	ported	crates/mime/tests/crypto/pgp_signer_test.rs::testSigningWithoutPublicKey
 Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptMessage	ported	crates/mime/tests/crypto/smime_encrypter_test.rs::testEncryptMessage
 Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptMessageWithMultipleCerts	ported	crates/mime/tests/crypto/smime_encrypter_test.rs::testEncryptMessageWithMultipleCerts
 Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptSignedMessage	ported	crates/mime/tests/crypto/smime_encrypter_test.rs::testEncryptSignedMessage
@@ -98,6 +122,7 @@ Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlNotUtf8	ported	cra
 Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextContentAndAttachedFile	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextContentAndAttachedFile
 Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextOnly	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextOnly
 Tests/EmailTest.php	EmailTest::testGetBody	ported	crates/mime/tests/email_test.rs::testGetBody
+Tests/EmailTest.php	EmailTest::testGetToFlattensTheGroups	ported	crates/mime/tests/email_test.rs::testGetToFlattensTheGroups
 Tests/EmailTest.php	EmailTest::testHtmlBodyAcceptedTypes	ported	crates/mime/tests/email_test.rs::testHtmlBodyAcceptedTypes
 Tests/EmailTest.php	EmailTest::testHtmlBodyExpectStringOrResourceOrNull	n/a: Rust types refuse a bool body before the call	
 Tests/EmailTest.php	EmailTest::testInlinedPartReferencedViaCidPreservesFilename	ported	crates/mime/tests/email_test.rs::testInlinedPartReferencedViaCidPreservesFilename
@@ -111,10 +136,13 @@ Tests/EmailTest.php	EmailTest::testSender	ported	crates/mime/tests/email_test.rs
 Tests/EmailTest.php	EmailTest::testSerialize	ported	crates/mime/tests/email_test.rs::testSerialize
 Tests/EmailTest.php	EmailTest::testSetBodyIsValid	ported	crates/mime/tests/email_test.rs::testSetBodyIsValid
 Tests/EmailTest.php	EmailTest::testSubject	ported	crates/mime/tests/email_test.rs::testSubject
+Tests/EmailTest.php	EmailTest::testSymfonyDeserializeKeepsEncodingOfPayloadNormalizedBeforeSymfony82	ported	crates/serializer/tests/mime_component/email_test.rs::testSymfonyDeserializeKeepsEncodingOfPayloadNormalizedBeforeSymfony82
 Tests/EmailTest.php	EmailTest::testSymfonySerialize	ported	crates/serializer/tests/mime_component/email_test.rs::testSymfonySerialize
+Tests/EmailTest.php	EmailTest::testSymfonySerializeKeepsDefaultEncodingInForms	ported	crates/serializer/tests/mime_component/email_test.rs::testSymfonySerializeKeepsDefaultEncodingInForms
 Tests/EmailTest.php	EmailTest::testTextBodyAcceptedTypes	ported	crates/mime/tests/email_test.rs::testTextBodyAcceptedTypes
 Tests/EmailTest.php	EmailTest::testTextBodyExpectStringOrResourceOrNull	n/a: Rust types refuse a bool body before the call	
 Tests/EmailTest.php	EmailTest::testTo	ported	crates/mime/tests/email_test.rs::testTo
+Tests/EmailTest.php	EmailTest::testToWithAnEmptyGroup	ported	crates/mime/tests/email_test.rs::testToWithAnEmptyGroup
 Tests/EmailTest.php	EmailTest::testUnserializeRejectsNonStringCharset	ported	crates/mime/tests/email_test.rs::testUnserializeRejectsNonStringCharset
 Tests/EmailTest.php	EmailTest::testUnserializeRejectsObjectInTypedCharsetProperty	ported	crates/mime/tests/email_test.rs::testUnserializeRejectsObjectInTypedCharsetProperty
 Tests/Encoder/Base64EncoderTest.php	Base64EncoderTest::testFirstLineLengthCanBeDifferent	ported	crates/mime/tests/encoder/base64_encoder_test.rs::testFirstLineLengthCanBeDifferent
@@ -125,6 +153,7 @@ Tests/Encoder/Base64EncoderTest.php	Base64EncoderTest::testPadLength	ported	crat
 Tests/Encoder/Base64MimeHeaderEncoderTest.php	Base64MimeHeaderEncoderTest::testNameIsB	ported	crates/mime/tests/encoder/base64_mime_header_encoder_test.rs::testNameIsB
 Tests/Encoder/IdnAddressEncoderTest.php	IdnAddressEncoderTest::testEncodeString	ported	crates/mime/tests/encoder/idn_address_encoder_test.rs::testEncodeString
 Tests/Encoder/IdnAddressEncoderTest.php	IdnAddressEncoderTest::testThrowsOnInvalidAddress	ported	crates/mime/tests/encoder/idn_address_encoder_test.rs::testThrowsOnInvalidAddress
+Tests/Encoder/QpContentEncoderTest.php	QpContentEncoderTest::testLineBreaksAreTransformedIntoCrlf	ported	crates/mime/tests/encoder/qp_content_encoder_test.rs::testLineBreaksAreTransformedIntoCrlf
 Tests/Encoder/QpContentEncoderTest.php	QpContentEncoderTest::testReplaceLastChar	ported	crates/mime/tests/encoder/qp_content_encoder_test.rs::testReplaceLastChar
 Tests/Encoder/QpEncoderTest.php	QpEncoderTest::testBytesAbovePermittedRangeAreEncoded	ported	crates/mime/tests/encoder/qp_encoder_test.rs::testBytesAbovePermittedRangeAreEncoded
 Tests/Encoder/QpEncoderTest.php	QpEncoderTest::testBytesBelowPermittedRangeAreEncoded	ported	crates/mime/tests/encoder/qp_encoder_test.rs::testBytesBelowPermittedRangeAreEncoded
@@ -166,6 +195,12 @@ Tests/FileinfoMimeTypeGuesserTest.php	FileinfoMimeTypeGuesserTest::testGuessWith
 Tests/FileinfoMimeTypeGuesserTest.php	FileinfoMimeTypeGuesserTest::testGuessWithIncorrectPath	ported	crates/mime/tests/fileinfo_mime_type_guesser_test.rs::testGuessWithIncorrectPath
 Tests/FileinfoMimeTypeGuesserTest.php	FileinfoMimeTypeGuesserTest::testGuessWithLeadingDash	ported	crates/mime/tests/fileinfo_mime_type_guesser_test.rs::testGuessWithLeadingDash
 Tests/FileinfoMimeTypeGuesserTest.php	FileinfoMimeTypeGuesserTest::testGuessWithNonReadablePath	ported	crates/mime/tests/fileinfo_mime_type_guesser_test.rs::testGuessWithNonReadablePath
+Tests/GroupTest.php	GroupTest::testConstructor	ported	crates/mime/tests/group_test.rs::testConstructor
+Tests/GroupTest.php	GroupTest::testConstructorStripsControlCharactersFromName	ported	crates/mime/tests/group_test.rs::testConstructorStripsControlCharactersFromName
+Tests/GroupTest.php	GroupTest::testConstructorWithDisplayNameString	ported	crates/mime/tests/group_test.rs::testConstructorWithDisplayNameString
+Tests/GroupTest.php	GroupTest::testConstructorWithEmptyName	ported	crates/mime/tests/group_test.rs::testConstructorWithEmptyName
+Tests/GroupTest.php	GroupTest::testConstructorWithInvalidAddress	ported	crates/mime/tests/group_test.rs::testConstructorWithInvalidAddress
+Tests/GroupTest.php	GroupTest::testConstructorWithNoAddress	ported	crates/mime/tests/group_test.rs::testConstructorWithNoAddress
 Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeCanBeSetBySetter	ported	crates/mime/tests/header/date_header_test.rs::testDateTimeCanBeSetBySetter
 Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeIsConvertedToImmutable	ported	crates/mime/tests/header/date_header_test.rs::testDateTimeIsConvertedToImmutable
 Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeIsConvertedToRfc2822Date	ported	crates/mime/tests/header/date_header_test.rs::testDateTimeIsConvertedToRfc2822Date
@@ -177,8 +212,10 @@ Tests/Header/DateHeaderTest.php	DateHeaderTest::testToString	ported	crates/mime/
 Tests/Header/HeadersTest.php	HeadersTest::testAddDateHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddDateHeaderDelegatesToFactory
 Tests/Header/HeadersTest.php	HeadersTest::testAddHeader	ported	crates/mime/tests/header/headers_test.rs::testAddHeader
 Tests/Header/HeadersTest.php	HeadersTest::testAddHeaderIsNotCaseSensitive	ported	crates/mime/tests/header/headers_test.rs::testAddHeaderIsNotCaseSensitive
+Tests/Header/HeadersTest.php	HeadersTest::testAddHeaderTakesAGroup	ported	crates/mime/tests/header/headers_test.rs::testAddHeaderTakesAGroup
 Tests/Header/HeadersTest.php	HeadersTest::testAddIdHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddIdHeaderDelegatesToFactory
 Tests/Header/HeadersTest.php	HeadersTest::testAddMailboxListHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddMailboxListHeaderDelegatesToFactory
+Tests/Header/HeadersTest.php	HeadersTest::testAddMailboxListHeaderTakesGroupsAndStrings	ported	crates/mime/tests/header/headers_test.rs::testAddMailboxListHeaderTakesGroupsAndStrings
 Tests/Header/HeadersTest.php	HeadersTest::testAddParameterizedHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddParameterizedHeaderDelegatesToFactory
 Tests/Header/HeadersTest.php	HeadersTest::testAddPathHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddPathHeaderDelegatesToFactory
 Tests/Header/HeadersTest.php	HeadersTest::testAddTextHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddTextHeaderDelegatesToFactory
@@ -240,14 +277,19 @@ Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testToString	ported	crates
 Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testUtf8CharsInLocalPart	ported	crates/mime/tests/header/mailbox_header_test.rs::testUtf8CharsInLocalPart
 Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testZeroDisplayName	ported	crates/mime/tests/header/mailbox_header_test.rs::testZeroDisplayName
 Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testgetBodyAsString	ported	crates/mime/tests/header/mailbox_header_test.rs::testgetBodyAsString
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testAddAddressAcceptsAGroup	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testAddAddressAcceptsAGroup
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testAddressCanBeReturnedForAddress	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testAddressCanBeReturnedForAddress
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testBackslashIsEncodedInNonAsciiName	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testBackslashIsEncodedInNonAsciiName
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testCreateAddressList	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testCreateAddressList
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testEncodingLineLengthCalculations	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testEncodingLineLengthCalculations
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testEscapeCharsInNameAreQuoted	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testEscapeCharsInNameAreQuoted
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetAddressesFlattensGroups	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetAddressesFlattensGroups
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetBody	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetBody
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetMailboxesReturnsNameValuePairs	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetMailboxesReturnsNameValuePairs
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetValueReturnsMailboxStringValue	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetValueReturnsMailboxStringValue
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetValueReturnsMailboxStringValueForMultipleMailboxes	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetValueReturnsMailboxStringValueForMultipleMailboxes
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGroupNameIsEncodedIfNonAscii	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGroupNameIsEncodedIfNonAscii
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGroupNameIsQuotedIfItHasSpecials	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGroupNameIsQuotedIfItHasSpecials
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMailboxIsRenderedForNameAddress	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testMailboxIsRenderedForNameAddress
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMailboxIsSetForAddress	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testMailboxIsSetForAddress
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMultipleAddressesAsMailboxStrings	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testMultipleAddressesAsMailboxStrings
@@ -257,6 +299,9 @@ Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testQuotesInNameAr
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testSetBody	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testSetBody
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToString	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testToString
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToStringNeverEmitsControlCharactersFromTheName	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testToStringNeverEmitsControlCharactersFromTheName
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToStringWithAGroup	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testToStringWithAGroup
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToStringWithAGroupAndAMailbox	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testToStringWithAGroupAndAMailbox
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToStringWithAnEmptyGroup	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testToStringWithAnEmptyGroup
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testUtf8CharsInDomainAreIdnEncoded	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testUtf8CharsInDomainAreIdnEncoded
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testUtf8CharsInLocalPart	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testUtf8CharsInLocalPart
 Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testZeroDisplayName	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testZeroDisplayName
@@ -320,17 +365,26 @@ Tests/HtmlToTextConverter/LeagueHtmlToMarkdownConverterTest.php	LeagueHtmlToMark
 Tests/MessageConverterTest.php	MessageConverterTest::testToEmail	ported	crates/mime/tests/message_converter_test.rs::testToEmail
 Tests/MessageTest.php	MessageTest::testConstruct	ported	crates/mime/tests/message_test.rs::testConstruct
 Tests/MessageTest.php	MessageTest::testEnsureValidity	ported	crates/mime/tests/message_test.rs::testEnsureValidity
+Tests/MessageTest.php	MessageTest::testGenerateMessageIdThrowsWhenFromOnlyHasAnEmptyGroup	ported	crates/mime/tests/message_test.rs::testGenerateMessageIdThrowsWhenFromOnlyHasAnEmptyGroup
 Tests/MessageTest.php	MessageTest::testGenerateMessageIdThrowsWhenHasFromButNoAddresses	ported	crates/mime/tests/message_test.rs::testGenerateMessageIdThrowsWhenHasFromButNoAddresses
 Tests/MessageTest.php	MessageTest::testGenerateMessageIdThrowsWhenNeitherFromNorSenderIsPresent	ported	crates/mime/tests/message_test.rs::testGenerateMessageIdThrowsWhenNeitherFromNorSenderIsPresent
+Tests/MessageTest.php	MessageTest::testGenerateMessageIdWithAGroupInFrom	ported	crates/mime/tests/message_test.rs::testGenerateMessageIdWithAGroupInFrom
 Tests/MessageTest.php	MessageTest::testGetPreparedHeaders	ported	crates/mime/tests/message_test.rs::testGetPreparedHeaders
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersCloneHeaders	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersCloneHeaders
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersCountsTheMailboxesOfAGroupInFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersCountsTheMailboxesOfAGroupInFrom
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersDateFollowsClockMockWithoutTheClockComponent	n/a: ClassExistsMock hides the Clock component at run time; here the clock is a feature of the crate, chosen at build time	
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersDateFollowsTheClock	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersDateFollowsTheClock
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersHasSenderWhenNeeded	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersHasSenderWhenNeeded
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersSetRequiredHeaders	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersSetRequiredHeaders
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersThrowsWhenNoFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersThrowsWhenNoFrom
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithAnEmptyGroupInFromAndASender	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersWithAnEmptyGroupInFromAndASender
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNamedFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersWithNamedFrom
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNoFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersWithNoFrom
 Tests/MessageTest.php	MessageTest::testSymfonySerialize	ported	crates/serializer/tests/mime_component/message_test.rs::testSymfonySerialize
 Tests/MessageTest.php	MessageTest::testToString	ported	crates/mime/tests/message_test.rs::testToString
+Tests/MimeBundleTest.php	MimeBundleTest::testBootRegistersTheContainerInstanceAsDefault	pending	
+Tests/MimeBundleTest.php	MimeBundleTest::testCustomGuessersAreRegistered	pending	
+Tests/MimeBundleTest.php	MimeBundleTest::testMimeTypesServiceIsRegistered	pending	
 Tests/MimeTypesTest.php	MimeTypesTest::testCsvExtension	ported	crates/mime/tests/mime_types_test.rs::testCsvExtension
 Tests/MimeTypesTest.php	MimeTypesTest::testCustomMimeTypes	ported	crates/mime/tests/mime_types_test.rs::testCustomMimeTypes
 Tests/MimeTypesTest.php	MimeTypesTest::testGetExtensions	ported	crates/mime/tests/mime_types_test.rs::testGetExtensions
@@ -351,11 +405,14 @@ Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeRejectsObjectIn
 Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeRejectsPropertiesOfOtherClasses	n/a: tests PHP subclasses of AbstractPart that the test file declares; Rust parts are a closed set of the mime classes	
 Tests/Part/DataPartTest.php	DataPartTest::testAsInline	ported	crates/mime/tests/part/data_part_test.rs::testAsInline
 Tests/Part/DataPartTest.php	DataPartTest::testAsInlineWithCID	ported	crates/mime/tests/part/data_part_test.rs::testAsInlineWithCID
+Tests/Part/DataPartTest.php	DataPartTest::testBinaryEncodingPreservesRawBytes	ported	crates/mime/tests/part/data_part_test.rs::testBinaryEncodingPreservesRawBytes
 Tests/Part/DataPartTest.php	DataPartTest::testConstructor	ported	crates/mime/tests/part/data_part_test.rs::testConstructor
 Tests/Part/DataPartTest.php	DataPartTest::testConstructorWithNonStringOrResource	n/a: Rust types refuse a stdClass body before the call	
 Tests/Part/DataPartTest.php	DataPartTest::testConstructorWithResource	ported	crates/mime/tests/part/data_part_test.rs::testConstructorWithResource
 Tests/Part/DataPartTest.php	DataPartTest::testExplicitZeroFilename	ported	crates/mime/tests/part/data_part_test.rs::testExplicitZeroFilename
 Tests/Part/DataPartTest.php	DataPartTest::testFromPath	ported	crates/mime/tests/part/data_part_test.rs::testFromPath
+Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithEncoding	ported	crates/mime/tests/part/data_part_test.rs::testFromPathWithEncoding
+Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithInvalidEncoding	ported	crates/mime/tests/part/data_part_test.rs::testFromPathWithInvalidEncoding
 Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithMeta	ported	crates/mime/tests/part/data_part_test.rs::testFromPathWithMeta
 Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithNotAFile	ported	crates/mime/tests/part/data_part_test.rs::testFromPathWithNotAFile
 Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithUrl	n/a: a File is a local path (no http:// stream wrapper, no PHP built-in server)	
@@ -375,14 +432,20 @@ Tests/Part/MessagePartTest.php	MessagePartTest::testHeaders	ported	crates/mime/t
 Tests/Part/MessagePartTest.php	MessagePartTest::testSerialize	ported	crates/mime/tests/part/message_part_test.rs::testSerialize
 Tests/Part/Multipart/AlternativePartTest.php	AlternativePartTest::testConstructor	ported	crates/mime/tests/part/alternative_part_test.rs::testConstructor
 Tests/Part/Multipart/DigestPartTest.php	DigestPartTest::testConstructor	ported	crates/mime/tests/part/digest_part_test.rs::testConstructor
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testBinaryEncodingIsKept	ported	crates/mime/tests/part/form_data_part_test.rs::testBinaryEncodingIsKept
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testBoundaryContentTypeHeader	ported	crates/mime/tests/part/form_data_part_test.rs::testBoundaryContentTypeHeader
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testConstructor	ported	crates/mime/tests/part/form_data_part_test.rs::testConstructor
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testContentLineLength	ported	crates/mime/tests/part/form_data_part_test.rs::testContentLineLength
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testDefaultEncodingIsRestoredOutsideTheForm	ported	crates/mime/tests/part/form_data_part_test.rs::testDefaultEncodingIsRestoredOutsideTheForm
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExceptionOnFormFieldsWithDisallowedTypesInsideArray	n/a: Rust types refuse an int field value before the call	
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExceptionOnFormFieldsWithIntegerKeysAndMultipleValues	ported	crates/mime/tests/part/form_data_part_test.rs::testExceptionOnFormFieldsWithIntegerKeysAndMultipleValues
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExplicitEncodingIsKept	ported	crates/mime/tests/part/form_data_part_test.rs::testExplicitEncodingIsKept
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExplicitEncodingSurvivesSerialization	ported	crates/mime/tests/part/form_data_part_test.rs::testExplicitEncodingSurvivesSerialization
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testFromPathWithExplicitEncodingIsKept	ported	crates/mime/tests/part/form_data_part_test.rs::testFromPathWithExplicitEncodingIsKept
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testGetPartsThrowsOnUnexpectedFieldType	n/a: Rust types refuse a stdClass field value before the call	
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testGivenPartsAreNotModified	ported	crates/mime/tests/part/form_data_part_test.rs::testGivenPartsAreNotModified
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testNestedArrayParts	ported	crates/mime/tests/part/form_data_part_test.rs::testNestedArrayParts
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testPayloadSerializedBeforeSymfony82IsStillForcedTo8bit	ported	crates/mime/tests/part/form_data_part_test.rs::testPayloadSerializedBeforeSymfony82IsStillForcedTo8bit
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testReusedDataPartKeepsBothFieldNames	ported	crates/mime/tests/part/form_data_part_test.rs::testReusedDataPartKeepsBothFieldNames
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testSerialize	ported	crates/mime/tests/part/form_data_part_test.rs::testSerialize
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testToString	ported	crates/mime/tests/part/form_data_part_test.rs::testToString
@@ -391,11 +454,22 @@ Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testConstructor	ported	cra
 Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testSerialize	ported	crates/mime/tests/part/mixed_part_test.rs::testSerialize
 Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testUnserializeNativePayload	ported	crates/mime/tests/part/mixed_part_test.rs::testUnserializeNativePayload
 Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testUnserializeRejectsObjectInBoundary	ported	crates/mime/tests/part/mixed_part_test.rs::testUnserializeRejectsObjectInBoundary
+Tests/Part/Multipart/PgpEncryptedPartTest.php	PgpEncryptedPartTest::testPGPEncryptedPart	ported	crates/mime/tests/part/pgp_part_test.rs::testPGPEncryptedPart
+Tests/Part/Multipart/PgpSignedPartTest.php	PgpSignedPartTest::testPGPSignedPart	ported	crates/mime/tests/part/pgp_part_test.rs::testPGPSignedPart
 Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testConstructor	ported	crates/mime/tests/part/related_part_test.rs::testConstructor
 Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testSerialize	ported	crates/mime/tests/part/related_part_test.rs::testSerialize
 Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testUnserializeNativePayload	ported	crates/mime/tests/part/related_part_test.rs::testUnserializeNativePayload
+Tests/Part/PgpEncryptedInitializationPartTest.php	PgpEncryptedInitializationPartTest::testPGPEncryptedInitializationPart	ported	crates/mime/tests/part/pgp_part_test.rs::testPGPEncryptedInitializationPart
+Tests/Part/PgpEncryptedMessagePartTest.php	PgpEncryptedMessagePartTest::testPGPEncryptedMessagePart	ported	crates/mime/tests/part/pgp_part_test.rs::testPGPEncryptedMessagePart
+Tests/Part/PgpKeyPartTest.php	PgpKeyPartTest::testPGPKeyPartWithCustomKeyName	ported	crates/mime/tests/part/pgp_part_test.rs::testPGPKeyPartWithCustomKeyName
+Tests/Part/PgpKeyPartTest.php	PgpKeyPartTest::testPGPKeyPartWithStandardKeyName	ported	crates/mime/tests/part/pgp_part_test.rs::testPGPKeyPartWithStandardKeyName
+Tests/Part/PgpSignaturePartTest.php	PgpSignaturePartTest::testPGPSignaturePart	ported	crates/mime/tests/part/pgp_part_test.rs::testPGPSignaturePart
+Tests/Part/PgpSignaturePartTest.php	PgpSignaturePartTest::testSerialize	ported	crates/mime/tests/part/pgp_part_test.rs::testSerialize
+Tests/Part/PgpSignaturePartTest.php	PgpSignaturePartTest::testUnserializeRejectsObjectInBody	ported	crates/mime/tests/part/pgp_part_test.rs::testUnserializeRejectsObjectInBody
 Tests/Part/SMimePartTest.php	SMimePartTest::testUnserializeRejectsNonStringValue	ported	crates/mime/tests/part/smime_part_test.rs::testUnserializeRejectsNonStringValue
 Tests/Part/SMimePartTest.php	SMimePartTest::testUnserializeRejectsObjectInTypedStringProperty	ported	crates/mime/tests/part/smime_part_test.rs::testUnserializeRejectsObjectInTypedStringProperty
+Tests/Part/TextPartTest.php	TextPartTest::testBinaryEncoding	ported	crates/mime/tests/part/text_part_test.rs::testBinaryEncoding
+Tests/Part/TextPartTest.php	TextPartTest::testBinaryEncodingWithResourceContainingHighBytes	ported	crates/mime/tests/part/text_part_test.rs::testBinaryEncodingWithResourceContainingHighBytes
 Tests/Part/TextPartTest.php	TextPartTest::testConstructor	ported	crates/mime/tests/part/text_part_test.rs::testConstructor
 Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithFile	ported	crates/mime/tests/part/text_part_test.rs::testConstructorWithFile
 Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithNonStringOrResource	n/a: Rust types refuse a stdClass body before the call	
@@ -408,6 +482,9 @@ Tests/Part/TextPartTest.php	TextPartTest::testHeaders	ported	crates/mime/tests/p
 Tests/Part/TextPartTest.php	TextPartTest::testOverwriteDefaultEncoder	ported	crates/mime/tests/part/text_part_test.rs::testOverwriteDefaultEncoder
 Tests/Part/TextPartTest.php	TextPartTest::testResourceBody	ported	crates/mime/tests/part/text_part_test.rs::testResourceBody
 Tests/Part/TextPartTest.php	TextPartTest::testSerialize	ported	crates/mime/tests/part/text_part_test.rs::testSerialize
+Tests/Part/TextPartTest.php	TextPartTest::testSetContentTypeParameter	ported	crates/mime/tests/part/text_part_test.rs::testSetContentTypeParameter
+Tests/Part/TextPartTest.php	TextPartTest::testSetContentTypeParameterOverwritesAndSurvivesSerialization	ported	crates/mime/tests/part/text_part_test.rs::testSetContentTypeParameterOverwritesAndSurvivesSerialization
+Tests/Part/TextPartTest.php	TextPartTest::testUnserializePayloadWithoutExplicitEncodingKeepsEncoding	ported	crates/mime/tests/part/text_part_test.rs::testUnserializePayloadWithoutExplicitEncodingKeepsEncoding
 Tests/Part/TextPartTest.php	TextPartTest::testUnserializeRejectsNonStringValue	ported	crates/mime/tests/part/text_part_test.rs::testUnserializeRejectsNonStringValue
 Tests/Part/TextPartTest.php	TextPartTest::testUnserializeRejectsObjectInTypedStringProperty	ported	crates/mime/tests/part/text_part_test.rs::testUnserializeRejectsObjectInTypedStringProperty
 Tests/Part/TextPartTest.php	TextPartTest::testZeroName	ported	crates/mime/tests/part/text_part_test.rs::testZeroName

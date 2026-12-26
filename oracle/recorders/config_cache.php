@@ -9,8 +9,8 @@
 //   a Probe resource whose __serialize() returns any array (nested
 //   arrays and objects, mangled and NUL-holding names, ';O:' inside
 //   strings, invalid UTF-8, INF, U+2028...);
-// - isFresh() after a write, with the cache file's modification time
-//   moved, resources changed, and the meta file replaced by other bytes,
+// - isFresh() after a write, with the modification times of the cache and
+//   meta files moved, resources changed, and the meta file replaced by other bytes,
 //   for ResourceCheckerConfigCache with no, self-checking, skipping and
 //   test checkers, and ConfigCache in and out of debug: true, false or
 //   the throwable [class, message] (a TypeError's ", called in" suffix,
@@ -244,11 +244,13 @@ foreach ($probes as $p) {
 }
 $writes[] = ['metadata' => array_map(fn ($p) => ['probe', $p], array_slice($probes, 0, 6))];
 
+// the serialized directories of a GlobResource hold no times and inodes
+$_SERVER['SOURCE_DATE_EPOCH'] = '1';
 foreach ($writes as $w) {
     reset_base();
     $metadata = null === $w['metadata'] ? null : array_map('resource', $w['metadata']);
     $content = $w['content'] ?? 'content';
-    $cache = new ResourceCheckerConfigCache("$base/cache.php");
+    $cache = new ResourceCheckerConfigCache("$base/cache.php", [new SelfCheckingResourceChecker()]);
     set_error_handler(fn () => true);
     try {
         $cache->write($content, $metadata);
@@ -266,6 +268,7 @@ foreach ($writes as $w) {
         'json' => file_state("$base/cache.php.meta.json"),
     ];
 }
+unset($_SERVER['SOURCE_DATE_EPOCH']);
 
 // --- isFresh() ---------------------------------------------------------
 
@@ -298,14 +301,16 @@ $resourceSets = [
 $changes = [
     'none' => fn () => null,
     'cache older' => fn () => touch("$base/cache.php", T - 10),
-    'cache same time' => fn () => touch("$base/cache.php", T),
+    'meta older' => fn () => is_file("$base/cache.php.meta") && touch("$base/cache.php.meta", T - 10),
+    'meta same time' => fn () => is_file("$base/cache.php.meta") && touch("$base/cache.php.meta", T),
     'touch a.txt' => fn () => touch("$base/a.txt", T + 100),
     'remove a.txt' => fn () => unlink("$base/a.txt"),
     'create missing' => fn () => touch("$base/missing", T),
     'add sub/d.txt' => function () use (&$base) { file_put_contents("$base/sub/d.txt", 'd'); touch("$base/sub/d.txt", T); touch("$base/sub", T); },
+    'add sub/d.txt later' => function () use (&$base) { file_put_contents("$base/sub/d.txt", 'd'); touch("$base/sub/d.txt", T); touch("$base/sub", T + 100); },
     'remove cache' => fn () => unlink("$base/cache.php"),
-    'remove meta' => fn () => unlink("$base/cache.php.meta"),
-    'meta is a directory' => function () use (&$base) { unlink("$base/cache.php.meta"); mkdir("$base/cache.php.meta"); },
+    'remove meta' => fn () => @unlink("$base/cache.php.meta"),
+    'meta is a directory' => function () use (&$base) { @unlink("$base/cache.php.meta"); mkdir("$base/cache.php.meta"); },
 ];
 
 // meta files written by hand, in place of write()'s
@@ -349,6 +354,10 @@ function run_fresh(string $set, array $resources, ?callable $change, ?string $me
     (new \ReflectionClass(SelfCheckingResourceChecker::class))->getProperty('cache')->setValue(null, []);
     $make()->write('content', $metadata);
     touch("$base/cache.php", T);
+    // the meta file is newer than the resources
+    if (is_file("$base/cache.php.meta")) {
+        touch("$base/cache.php.meta", T + 1);
+    }
     foreach (['a.txt', 'b.txt', 'sub/c.txt'] as $f) {
         touch("$base/$f", T);
     }
@@ -357,6 +366,7 @@ function run_fresh(string $set, array $resources, ?callable $change, ?string $me
         $len = strlen("$base/a.txt");
         $lenm = strlen("$base/missing");
         file_put_contents("$base/cache.php.meta", strtr($meta, ['@LEN@' => $len, '@LENM@' => $lenm, '@BASE@' => $base]));
+        touch("$base/cache.php.meta", T + 1);
     }
     if (null !== $change) {
         $change();

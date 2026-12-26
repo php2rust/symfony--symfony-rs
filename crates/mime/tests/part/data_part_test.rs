@@ -1,4 +1,4 @@
-//! DataPartTest.php at symfony/mime v8.1.10. testConstructorWithNonStringOrResource
+//! DataPartTest.php at symfony/mime v8.2.2. testConstructorWithNonStringOrResource
 //! is `n/a` (Rust's types refuse a `stdClass` body); testFromPathWithUrl
 //! is `n/a` (a `File` is a local path: no `http://` stream wrapper). The
 //! `serialize()` tests use `symfony_mime::serialization`.
@@ -329,4 +329,64 @@ fn testExplicitZeroFilename() {
         part(Some(&b""[..])).get_filename()
     );
     assert_eq!(Some(&b"content.txt"[..]), part(None).get_filename());
+}
+
+#[test]
+fn testFromPathWithEncoding() {
+    let file = fixture("mimetypes/test.gif");
+    let p = DataPart::from_path_with_encoding(&file, None, None, Some("8bit")).unwrap();
+    let content = std::fs::read(String::from_utf8(file).unwrap()).unwrap();
+    assert_eq!(content, p.body_to_string().unwrap());
+    assert_eq!(
+        headers(vec![
+            parameterized("Content-Type", "image/gif", &[("name", "test.gif")]),
+            unstructured("Content-Transfer-Encoding", "8bit"),
+            parameterized(
+                "Content-Disposition",
+                "attachment",
+                &[("name", "test.gif"), ("filename", "test.gif")]
+            ),
+        ]),
+        p.get_prepared_headers().unwrap()
+    );
+}
+
+#[test]
+fn testFromPathWithInvalidEncoding() {
+    let error =
+        DataPart::from_path_with_encoding(fixture("mimetypes/test.gif"), None, None, Some("foo"))
+            .unwrap_err();
+    assert_eq!(Class::InvalidArgument, error.class());
+    assert!(error.message().contains("(\"foo\" given)"), "{error}");
+}
+
+#[test]
+fn testBinaryEncodingPreservesRawBytes() {
+    let body = b"\xFF\xFE\x80\x00\x7F\xC3\xA9raw\x01payload".to_vec();
+    let p = DataPart::new(
+        body.clone(),
+        Some(b"blob.bin"),
+        Some("application/octet-stream"),
+        Some("binary"),
+    )
+    .unwrap();
+
+    assert_eq!(body, p.body_to_string().unwrap());
+    assert_eq!(body, join(p.body_to_iterable().unwrap()));
+    assert_eq!(
+        headers(vec![
+            parameterized(
+                "Content-Type",
+                "application/octet-stream",
+                &[("name", "blob.bin")]
+            ),
+            unstructured("Content-Transfer-Encoding", "binary"),
+            parameterized(
+                "Content-Disposition",
+                "attachment",
+                &[("name", "blob.bin"), ("filename", "blob.bin")]
+            ),
+        ]),
+        p.get_prepared_headers().unwrap()
+    );
 }

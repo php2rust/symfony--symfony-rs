@@ -1,16 +1,20 @@
-//! MessageTest.php at symfony/mime v8.1.10. `assertSame()` of a body or
+//! MessageTest.php at symfony/mime v8.2.2. `assertSame()` of a body or
 //! headers compares values (a `Message` holds its own copy).
 //! testSymfonySerialize is in the serializer crate
 //! (`crates/serializer/tests/mime_component/message_test.rs`): it needs
 //! symfony/serializer's `MimeMessageNormalizer`.
 //!
+//! testGetPreparedHeadersDateFollowsClockMockWithoutTheClockComponent is
+//! `n/a`: the clock is a feature of the crate, chosen at build time.
+//!
 //! Upstream: symfony/mime Tests/MessageTest.php
 
 use php_date::DateTimeImmutable;
-use symfony_mime::Address;
+use php2rs_rustfony_clock::test::ClockSensitiveTrait;
 use symfony_mime::header::{Header, HeaderBody, Headers, MailboxListHeader, UnstructuredHeader};
 use symfony_mime::message::Message;
 use symfony_mime::part::{Part, TextPart};
+use symfony_mime::{Address, Group};
 
 use crate::common::assert_matches_format;
 
@@ -115,6 +119,19 @@ fn testGetPreparedHeaders() {
 }
 
 #[test]
+fn testGetPreparedHeadersDateFollowsTheClock() {
+    let _clock = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time("2005-10-15 12:34:56").unwrap();
+    let message = from(&["fabien@symfony.com"]);
+
+    let headers = message.get_prepared_headers().unwrap();
+    assert_eq!(
+        HeaderBody::Date(clock.now()),
+        headers.get("Date").unwrap().get_body()
+    );
+}
+
+#[test]
 fn testGetPreparedHeadersWithNoFrom() {
     let error = Message::default().get_prepared_headers().unwrap_err();
     assert!(is_logic_exception(&error));
@@ -164,6 +181,70 @@ fn testGetPreparedHeadersHasSenderWhenNeeded() {
         .add_mailbox_header("Sender", "thomas@symfony.com")
         .unwrap();
     assert_eq!(Some("thomas@symfony.com".to_owned()), sender(&message));
+}
+
+/// A message whose `From` has a group with these addresses.
+fn from_group(name: &str, addresses: &[&str]) -> Message {
+    let group = Group::new(name, addresses.iter().copied()).unwrap();
+    let mut message = Message::default();
+    message
+        .get_headers_mut()
+        .add_mailbox_list_header("From", [group])
+        .unwrap();
+    message
+}
+
+#[test]
+fn testGetPreparedHeadersCountsTheMailboxesOfAGroupInFrom() {
+    let message = from_group("Friends", &["fabien@symfony.com"]);
+    assert!(!message.get_prepared_headers().unwrap().has("Sender"));
+
+    let message = from_group("Friends", &["fabien@symfony.com", "lucas@symfony.com"]);
+    let headers = message.get_prepared_headers().unwrap();
+    assert_eq!(
+        HeaderBody::Address(Address::new("fabien@symfony.com", "").unwrap()),
+        headers.get("Sender").unwrap().get_body()
+    );
+}
+
+#[test]
+fn testGetPreparedHeadersWithAnEmptyGroupInFromAndASender() {
+    let mut message = from_group("Automated System", &[]);
+    message
+        .get_headers_mut()
+        .add_mailbox_header("Sender", "robot@symfony.com")
+        .unwrap();
+
+    let headers = message.get_prepared_headers().unwrap();
+    let string =
+        |name: &str| String::from_utf8(headers.get(name).unwrap().to_string().unwrap()).unwrap();
+
+    assert_eq!("From: Automated System:;", string("From"));
+    assert_eq!("Sender: robot@symfony.com", string("Sender"));
+    assert!(string("Message-ID").ends_with("@symfony.com>"));
+}
+
+#[test]
+fn testGenerateMessageIdWithAGroupInFrom() {
+    let message = from_group("Friends", &["fabien@symfony.com"]);
+    assert!(
+        message
+            .generate_message_id()
+            .unwrap()
+            .ends_with("@symfony.com")
+    );
+}
+
+#[test]
+fn testGenerateMessageIdThrowsWhenFromOnlyHasAnEmptyGroup() {
+    let error = from_group("undisclosed-recipients", &[])
+        .generate_message_id()
+        .unwrap_err();
+    assert!(is_logic_exception(&error));
+    assert_eq!(
+        "A \"From\" header must have at least one email address.",
+        error.message()
+    );
 }
 
 #[test]

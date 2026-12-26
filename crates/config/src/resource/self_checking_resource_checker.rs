@@ -9,12 +9,11 @@
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use php_value::Value;
 use php_value::serialize::serialize;
 
-use super::{GlobResource, ResourceInterface, SelfCheckingResourceInterface, xxh128};
+use super::{GlobResource, ResourceInterface, SelfCheckingResourceInterface, time, xxh128};
 use crate::Error;
 use crate::config_cache::ResourceCheckerInterface;
 
@@ -34,13 +33,6 @@ fn cache() -> MutexGuard<'static, Cache> {
     CACHE.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `time()`.
-fn now() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
-}
-
 /// A `GlobResource` compares hashes, not timestamps: a fresh result is
 /// valid for any cache written before the scan.
 fn is_glob_fresh(glob: &GlobResource, timestamp: i64) -> Result<bool, Error> {
@@ -49,7 +41,7 @@ fn is_glob_fresh(glob: &GlobResource, timestamp: i64) -> Result<bool, Error> {
         return Ok(true);
     }
 
-    let time = now();
+    let time = time();
     let fresh = glob.is_fresh(timestamp)?;
     if fresh {
         cache().scanned.insert(key, time);

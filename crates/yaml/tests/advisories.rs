@@ -4,7 +4,7 @@
 //! left in place), on the pin they do not. The fix's own tests
 //! (testParseHandlesLarge*) pass on both, so these pin the difference.
 //! Expected values are the pin's answers on the oracle (PHP 8.4.27,
-//! symfony/yaml v8.1.15); parity/advisories.tsv has the triage.
+//! symfony/yaml v8.2.2); parity/advisories.tsv has the triage.
 //!
 //! Upstream: none
 

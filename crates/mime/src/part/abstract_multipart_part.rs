@@ -4,7 +4,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/mime Part/AbstractMultipartPart.php Part/Multipart/AlternativePart.php Part/Multipart/MixedPart.php Part/Multipart/DigestPart.php Part/Multipart/RelatedPart.php
+//! Upstream: symfony/mime Part/AbstractMultipartPart.php Part/Multipart/AlternativePart.php Part/Multipart/MixedPart.php Part/Multipart/DigestPart.php Part/Multipart/RelatedPart.php Part/Multipart/PgpEncryptedPart.php Part/Multipart/PgpSignedPart.php
 
 use std::sync::OnceLock;
 
@@ -40,6 +40,10 @@ pub enum Multipart {
     Digest,
     /// `RelatedPart`: the main part comes first.
     Related { main: Box<Part> },
+    /// `PgpEncryptedPart`.
+    PgpEncrypted,
+    /// `PgpSignedPart`.
+    PgpSigned,
     /// `FormDataPart`: the parts are made from the fields.
     FormData { fields: Vec<(FormKey, FormValue)> },
 }
@@ -80,6 +84,35 @@ impl MultipartPart {
             Multipart::Digest,
             parts.into_iter().map(Part::Message).collect(),
         )
+    }
+
+    /// `new PgpEncryptedPart(...$parts)`.
+    pub fn pgp_encrypted(parts: impl IntoIterator<Item = Part>) -> Result<Self> {
+        let mut part = Self::with(Multipart::PgpEncrypted, parts.into_iter().collect());
+        part.headers.add_parameterized_header(
+            "Content-Type",
+            "multipart/encrypted",
+            [("protocol", Some("application/pgp-encrypted"))],
+        )?;
+        Ok(part)
+    }
+
+    /// `new PgpSignedPart($digestAlgorithm, ...$parts)`.
+    pub fn pgp_signed(
+        digest_algorithm: &str,
+        parts: impl IntoIterator<Item = Part>,
+    ) -> Result<Self> {
+        let mut part = Self::with(Multipart::PgpSigned, parts.into_iter().collect());
+        let micalg = format!("pgp-{}", digest_algorithm.to_ascii_lowercase());
+        part.headers.add_parameterized_header(
+            "Content-Type",
+            "multipart/signed",
+            [
+                ("micalg", Some(micalg.as_str())),
+                ("protocol", Some("application/pgp-signature")),
+            ],
+        )?;
+        Ok(part)
     }
 
     /// `new RelatedPart($mainPart, $part, ...$parts)`: each related part
@@ -152,6 +185,10 @@ impl MultipartPart {
             Multipart::Mixed => "Symfony\\Component\\Mime\\Part\\Multipart\\MixedPart",
             Multipart::Digest => "Symfony\\Component\\Mime\\Part\\Multipart\\DigestPart",
             Multipart::Related { .. } => "Symfony\\Component\\Mime\\Part\\Multipart\\RelatedPart",
+            Multipart::PgpEncrypted => {
+                "Symfony\\Component\\Mime\\Part\\Multipart\\PgpEncryptedPart"
+            }
+            Multipart::PgpSigned => "Symfony\\Component\\Mime\\Part\\Multipart\\PgpSignedPart",
             Multipart::FormData { .. } => form_data_part::CLASS,
         }
     }
@@ -207,6 +244,8 @@ impl MultipartPart {
             Multipart::Mixed => "mixed",
             Multipart::Digest => "digest",
             Multipart::Related { .. } => "related",
+            Multipart::PgpEncrypted => "encrypted",
+            Multipart::PgpSigned => "signed",
             Multipart::FormData { .. } => "form-data",
         }
     }

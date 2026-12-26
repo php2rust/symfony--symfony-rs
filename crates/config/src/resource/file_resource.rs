@@ -1,5 +1,6 @@
 //! Port of Symfony\Component\Config\Resource\FileResource.php: a file,
-//! fresh while its modification time is not after the timestamp.
+//! fresh while its modification time is before the timestamp, or the same
+//! with the content the file had when the resource was created.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -8,7 +9,10 @@
 use php_value::{PhpArray, Value, php_array};
 use symfony_finder::fs;
 
-use super::{ResourceInterface, SelfCheckingResourceInterface, resolve, string_property};
+use super::{
+    ResourceInterface, SelfCheckingResourceInterface, hash_file, is_reproducible_build,
+    optional_string_property, resolve, string_property, time,
+};
 use crate::{Class, Error};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Resource\\FileResource";
@@ -16,6 +20,7 @@ pub const CLASS: &str = "Symfony\\Component\\Config\\Resource\\FileResource";
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileResource {
     resource: Vec<u8>,
+    hash: Option<Vec<u8>>,
 }
 
 impl FileResource {
@@ -28,13 +33,24 @@ impl FileResource {
             message.extend_from_slice(b"\" does not exist.");
             return Err(Error::new(Class::InvalidArgument, message));
         };
-        Ok(Self { resource: resolved })
+
+        // mtimes have a one-second resolution: remember the content of recently modified files to tell if they change again in the same second
+        // Reproducible builds skip this: whether a file is recent depends on when the build runs
+        let recent =
+            !is_reproducible_build() && time() - 1 <= fs::stat(&resolved).map_or(0, |s| s.mtime);
+        let hash = if recent { hash_file(&resolved) } else { None };
+
+        Ok(Self {
+            resource: resolved,
+            hash,
+        })
     }
 
     /// The resource `unserialize()` restores from [`ResourceInterface::serialize`].
     pub fn from_serialized(data: &PhpArray) -> Result<Self, Error> {
         Ok(Self {
             resource: string_property(data, CLASS, "resource")?,
+            hash: optional_string_property(data, CLASS, "hash")?,
         })
     }
 
@@ -58,7 +74,13 @@ impl ResourceInterface for FileResource {
     }
 
     fn serialize(&self) -> Result<PhpArray, Error> {
-        Ok(php_array!["resource" => Value::string(self.resource.clone())])
+        let mut data = php_array!["resource" => Value::string(self.resource.clone())];
+
+        if let Some(hash) = &self.hash {
+            data.insert("hash", Value::string(hash.clone()));
+        }
+
+        Ok(data)
     }
 
     fn as_self_checking(&self) -> Option<&dyn SelfCheckingResourceInterface> {
@@ -68,6 +90,15 @@ impl ResourceInterface for FileResource {
 
 impl SelfCheckingResourceInterface for FileResource {
     fn is_fresh(&self, timestamp: i64) -> Result<bool, Error> {
-        Ok(fs::stat(&self.resource).is_some_and(|s| s.mtime <= timestamp))
+        let Some(stat) = fs::stat(&self.resource) else {
+            return Ok(false);
+        };
+
+        if stat.mtime != timestamp {
+            return Ok(stat.mtime < timestamp);
+        }
+
+        // mtimes have a one-second resolution: a file modified in the same second as $timestamp may have changed after being loaded
+        Ok(self.hash.is_some() && self.hash == hash_file(&self.resource))
     }
 }

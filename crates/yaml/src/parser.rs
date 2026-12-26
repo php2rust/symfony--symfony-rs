@@ -12,9 +12,8 @@
 //! which never hold a newline). The few whose possessive quantifiers or
 //! lookarounds change what they match (the mapping-key line, the
 //! document markers and directives) are written as matchers with PCRE's
-//! semantics, each next to the pattern it implements. Patterns with `/u`
-//! see Unicode `\s` as PHP's PCRE does (`php_value::pcre`), and fail with
-//! PCRE's message on bytes that are not UTF-8.
+//! semantics, each next to the pattern it implements. They match bytes,
+//! without `/u`, so that only ASCII blanks separate the tokens.
 //!
 //! Upstream reads a nested block in place when it is long or has a long
 //! run of empty or comment lines, and copies the others. Here every nested
@@ -29,7 +28,7 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::numeric::{string_to_float, string_to_int};
+use php_value::numeric::string_to_int;
 use php_value::object::{StdClass, to_array};
 use php_value::{Key, PhpArray, PhpString, Value};
 use regex::bytes::Regex;
@@ -47,40 +46,31 @@ pub const TAG_PATTERN: &str = r"(?P<tag>![\w!.\/:-]+)";
 pub const BLOCK_SCALAR_HEADER_PATTERN: &str =
     r"(?P<separator>\||>)(?P<modifiers>\+|\-|\d+|\+\d+|\-\d+|\d+\+|\d+\-)?(?P<comments>[ \t]+#.*)?";
 /// `Parser::REFERENCE_PATTERN`, as upstream writes it.
-pub const REFERENCE_PATTERN: &str = r"#^&(?P<ref>[^ ]++) *+(?P<value>.*)#u";
+pub const REFERENCE_PATTERN: &str = r"#^&(?P<ref>[^ ]++) *+(?P<value>.*)#";
 
 /// `Parser::MAX_COPIED_EMPTY_LINES`: a longer run of empty or comment lines
 /// is skipped at once.
 const MAX_READ_EMPTY_LINES: i64 = 8;
 
-/// PCRE's message when a `/u` pattern meets bytes that are not UTF-8.
-const MALFORMED_UTF8: &str = "Malformed UTF-8 characters, possibly incorrectly encoded";
-
 fn regex(pattern: &str) -> Regex {
     Regex::new(pattern).unwrap_or_else(|e| unreachable!("constant pattern {pattern}: {e}"))
 }
 
-/// `\s` under `/u` (`php_value::pcre::is_space_u`), as a class body.
-const SPACE_U: &str =
-    r"\t-\r \x{85}\x{A0}\x{1680}\x{180E}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}";
 /// `TAG_PATTERN` without `/u` (`\w` is ASCII there).
 const TAG: &str = r"(?P<tag>![\w!./:-]+)";
 /// `BLOCK_SCALAR_HEADER_PATTERN` without `/u`.
 const HEADER: &str =
     r"(?P<separator>\||>)(?P<modifiers>\+|-|\d+|\+\d+|-\d+|\d+\+|\d+-)?(?P<comments>[ \t]+#.*)?";
 
-/// `#^\-((?P<leadspaces>\s+)(?P<value>.+))?$#u`
-static SEQUENCE_ITEM: LazyLock<Regex> = LazyLock::new(|| {
-    regex(&format!(
-        r"^-(?:(?P<leadspaces>[{SPACE_U}]+)(?P<value>.+))?\z"
-    ))
-});
-/// `#^(?P<key>REGEX_QUOTED_STRING|[^ '"\{\[](?:[^ :]++| ++(?!:(?:\s|$))|:(?!\s|$))*+) *+\:(\s++(?P<value>(?:\s*+\S)++))?\s*+$#u`:
+/// `#^\-((?P<leadspaces>\s+)(?P<value>.+))?$#`
+static SEQUENCE_ITEM: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?-u)^-(?:(?P<leadspaces>[\t-\r ]+)(?P<value>.+))?\z"));
+/// `#^(?P<key>REGEX_QUOTED_STRING|[^ '"\{\[](?:[^ :]++| ++(?!:(?:\s|$))|:(?!\s|$))*+) *+\:(\s++(?P<value>(?:\s*+\S)++))?\s*+$#`:
 /// the possessive quantifiers only limit backtracking.
 static SEQUENCE_MAPPING: LazyLock<Regex> = LazyLock::new(|| {
-    regex(&format!(
-        r#"^(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^']*(?:''[^']*)*'|[^ '"\{{\[].*?) *:(?:[{SPACE_U}]+.+?)?[{SPACE_U}]*\z"#
-    ))
+    regex(
+        r#"(?-u)^(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^']*(?:''[^']*)*'|[^ '"\{\[].*?) *:(?:[\t-\r ]+.+?)?[\t-\r ]*\z"#,
+    )
 });
 /// `/^TAG_PATTERN[ \t]+BLOCK_SCALAR_HEADER_PATTERN$/`
 static TAGGED_BLOCK_SCALAR: LazyLock<Regex> =
@@ -94,25 +84,20 @@ static ENDS_WITH_BLOCK_SCALAR: LazyLock<Regex> =
 /// `/^TAG_PATTERN(?: ++(?:#.*+)?+)?+$/`
 static LINE_TAG: LazyLock<Regex> =
     LazyLock::new(|| regex(&format!(r"(?-u)^{TAG} *(?: +#.*)?\n?\z")));
-/// `#^TAG_PATTERN ++(&[^ ]++)#u`: the spaces and the anchor are maximal
+/// `#^TAG_PATTERN ++(&[^ ]++)#`: the spaces and the anchor are maximal
 /// either way, as what follows each is not a space.
 static TAG_THEN_ANCHOR: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"^(?P<tag>![\w!./:-]+) +(?P<anchor>&[^ ]+)"));
+    LazyLock::new(|| regex(r"(?-u)^(?P<tag>![\w!./:-]+) +(?P<anchor>&[^ ]+)"));
 /// `REFERENCE_PATTERN`: `[^ ]++ *+` keeps the same split when greedy.
-static REFERENCE: LazyLock<Regex> = LazyLock::new(|| regex(r"^&(?P<ref>[^ ]+) *(?P<value>.*)"));
-/// `#^&(?P<ref>[^ ]+)#u`
-static MERGE_REFERENCE: LazyLock<Regex> = LazyLock::new(|| regex(r"^&(?P<ref>[^ ]+)"));
+static REFERENCE: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?-u)^&(?P<ref>[^ ]+) *(?P<value>.*)"));
+/// `#^&(?P<ref>[^ ]+)#`
+static MERGE_REFERENCE: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)^&(?P<ref>[^ ]+)"));
 /// `/(?<![ \t])[ \t]++#/`
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)[ \t]+#"));
-/// `REGEX_QUOTED_STRING`, anchored, with `/u`.
+/// `REGEX_QUOTED_STRING`, anchored.
 static QUOTED: LazyLock<Regex> =
-    LazyLock::new(|| regex(r#"^(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^']*(?:''[^']*)*')"#));
-
-/// `self::preg_match()` with a `/u` pattern: PCRE's error on bytes that
-/// are not UTF-8.
-fn utf8(subject: &[u8]) -> Result<&str, ParseException> {
-    std::str::from_utf8(subject).map_err(|_| ParseException::message_only(MALFORMED_UTF8))
-}
+    LazyLock::new(|| regex(r#"(?-u)^(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^']*(?:''[^']*)*')"#));
 
 /// PHP's default `trim()` characters.
 fn is_trim(b: u8) -> bool {
@@ -266,7 +251,7 @@ fn followed_by_comment_or_eol(s: &[u8], i: usize) -> bool {
     }
 }
 
-/// `#^---(?:[ \t]++(?:%[^\n]*+|(?:(?:[!&][^ \t\n]*+|[|>][-+0-9]*+)[ \t]*+)++(?=(?:\#[^\n]*+)?+(?:\n|\z)))?+|(?=\n)|\z)#`:
+/// `#^---(?:[ \t]++(?:%[^\n]*+|(?:[!&][^ \t\n]*+[ \t]*+)++(?=(?:\#[^\n]*+)?+(?:\n|\z)))?+|(?=\n)|\z)#`:
 /// the end of the document start marker with what upstream removes
 /// after it, if the document starts with one.
 fn start_marker(s: &[u8]) -> Option<usize> {
@@ -281,25 +266,14 @@ fn start_marker(s: &[u8]) -> Option<usize> {
     if s.get(i) == Some(&b'%') {
         return Some(i + s[i..].iter().take_while(|&&b| b != b'\n').count());
     }
-    // node properties and block scalar headers, each with its blanks
+    // node properties, each with its blanks
     let mut j = i;
     let mut properties = 0;
-    loop {
-        match s.get(j) {
-            Some(b'!' | b'&') => {
-                j += 1 + s[j + 1..]
-                    .iter()
-                    .take_while(|b| !matches!(b, b' ' | b'\t' | b'\n'))
-                    .count();
-            }
-            Some(b'|' | b'>') => {
-                j += 1 + s[j + 1..]
-                    .iter()
-                    .take_while(|b| matches!(b, b'-' | b'+' | b'0'..=b'9'))
-                    .count();
-            }
-            _ => break,
-        }
+    while matches!(s.get(j), Some(b'!' | b'&')) {
+        j += 1 + s[j + 1..]
+            .iter()
+            .take_while(|b| !matches!(b, b' ' | b'\t' | b'\n'))
+            .count();
         j += strspn(s, b" \t", j);
         properties += 1;
     }
@@ -390,41 +364,32 @@ fn other_document(s: &[u8]) -> Option<(usize, usize)> {
     })
 }
 
-/// `#^(?P<key>(?:![^\s]++\s++)?(?:REGEX_QUOTED_STRING|[^ '"\[\{!](?:[^ :]++| ++(?!:(?:[ \t]|$))|:(?![ \t]|$))*+)|![^\s]++(?= +\:)) *+\:(( |\t)++(?P<value>.+))?$#u`
+/// `#^(?P<key>(?:![^\s]++\s++)?(?:REGEX_QUOTED_STRING|[^ '"\[\{!](?:[^ :]++| ++(?!:(?:[ \t]|$))|:(?![ \t]|$))*+)|![^\s]++(?= +\:)) *+\:(( |\t)++(?P<value>.+))?$#`
 /// on a right-trimmed line: the key and the value, as PCRE splits them.
-fn mapping_line(s: &str) -> Option<(&str, Option<&str>)> {
-    let space = php_value::pcre::is_space_u;
+fn mapping_line(s: &[u8]) -> Option<(&[u8], Option<&[u8]>)> {
     // ` *\:(( |\t)++(?P<value>.+))?$` from `e`: where the value starts.
     let tail = |e: usize| -> Option<Option<usize>> {
-        let b = s.as_bytes();
-        let j = e + strspn(b, b" ", e);
-        if b.get(j) != Some(&b':') {
+        let j = e + strspn(s, b" ", e);
+        if s.get(j) != Some(&b':') {
             return None;
         }
         let j = j + 1;
-        if j == b.len() {
+        if j == s.len() {
             return Some(None);
         }
-        let v = j + strspn(b, b" \t", j);
-        (v > j && v < b.len()).then_some(Some(v))
+        let v = j + strspn(s, b" \t", j);
+        (v > j && v < s.len()).then_some(Some(v))
     };
     let split = |e: usize, value: Option<usize>| (&s[..e], value.map(|v| &s[v..]));
     // `![^\s]++`: the end of the tag at the start.
-    let tag_end = s.strip_prefix('!').map(|rest| {
-        1 + rest
-            .char_indices()
-            .find(|(_, c)| space(*c))
-            .map_or(rest.len(), |(i, _)| i)
-    });
+    let tag_end = s
+        .strip_prefix(b"!")
+        .map(|rest| 1 + rest.iter().take_while(|&&b| !is_space(b)).count());
 
     let mut starts = Vec::new();
     if let Some(t) = tag_end.filter(|&t| t > 1) {
         // `\s++` after the tag
-        let blanks: usize = s[t..]
-            .chars()
-            .take_while(|c| space(*c))
-            .map(char::len_utf8)
-            .sum();
+        let blanks = s[t..].iter().take_while(|&&b| is_space(b)).count();
         if blanks > 0 {
             starts.push(t + blanks);
         }
@@ -432,27 +397,27 @@ fn mapping_line(s: &str) -> Option<(&str, Option<&str>)> {
     starts.push(0);
     for k in starts {
         let rest = &s[k..];
-        if let Some(m) = QUOTED.find(rest.as_bytes()) {
+        if let Some(m) = QUOTED.find(rest) {
             if let Some(value) = tail(k + m.end()) {
                 return Some(split(k + m.end(), value));
             }
             continue;
         }
-        let Some(first) = rest.chars().next() else {
+        let Some(first) = rest.first() else {
             continue;
         };
-        if matches!(first, ' ' | '\'' | '"' | '[' | '{' | '!') {
+        if matches!(first, b' ' | b'\'' | b'"' | b'[' | b'{' | b'!') {
             continue;
         }
-        let e = plain_key_end(s.as_bytes(), k + first.len_utf8());
+        let e = plain_key_end(s, k + 1);
         if let Some(value) = tail(e) {
             return Some(split(e, value));
         }
     }
     // `![^\s]++(?= +\:)`
     let t = tag_end.filter(|&t| t > 1)?;
-    let spaces = strspn(s.as_bytes(), b" ", t);
-    if spaces == 0 || s.as_bytes().get(t + spaces) != Some(&b':') {
+    let spaces = strspn(s, b" ", t);
+    if spaces == 0 || s.get(t + spaces) != Some(&b':') {
         return None;
     }
     tail(t).map(|value| split(t, value))
@@ -772,6 +737,7 @@ fn is_space(b: u8) -> bool {
 #[derive(Debug)]
 struct Block<'a> {
     text: &'a Text<'a>,
+    is_root: bool,
     lines: BlockLines,
     filename: Option<String>,
     offset: i64,
@@ -824,6 +790,7 @@ impl<'a> Block<'a> {
         let count = text.lines.len();
         Self {
             text,
+            is_root: true,
             lines: BlockLines {
                 offset: 0,
                 count,
@@ -959,6 +926,19 @@ impl<'a> Block<'a> {
             }
         }
 
+        if self.is_root
+            && BLOCK_SCALAR.is_match(rtrim(&self.current_line))
+            && (self.is_next_line_indented()
+                || !(self.current_line_nb + 1..self.number_of_parsed_lines()).any(|number| {
+                    // `/^ *+[^ #]/`
+                    ltrim_chars(&self.get_line(number), b" ")
+                        .first()
+                        .is_some_and(|&first| first != b'#')
+                }))
+        {
+            return self.parse_root_block_scalar(sh, flags);
+        }
+
         // Resolves the tag and returns if end of the document
         let line = self.current_line.clone();
         let mut doc = Document {
@@ -1030,24 +1010,17 @@ impl<'a> Block<'a> {
             self.filename.clone(),
         );
 
-        if line[0] == b'-' {
-            let subject = rtrim(&line);
-            utf8(subject)?;
-            if let Some(captures) = SEQUENCE_ITEM.captures(subject) {
-                let leadspaces = captures.name("leadspaces").map(|m| m.as_bytes().to_vec());
-                let value = captures.name("value").map(|m| m.as_bytes().to_vec());
-                self.sequence_item(sh, doc, flags, leadspaces, value)?;
-                return Ok(None);
-            }
+        if let Some(captures) = SEQUENCE_ITEM.captures(rtrim(&line)) {
+            let leadspaces = captures.name("leadspaces").map(|m| m.as_bytes().to_vec());
+            let value = captures.name("value").map(|m| m.as_bytes().to_vec());
+            self.sequence_item(sh, doc, flags, leadspaces, value)?;
+            return Ok(None);
         }
 
-        let subject = rtrim(&line);
-        if let Some((key, value)) = mapping_line(utf8(subject)?)
-            && (!key.contains(" #") || matches!(key.as_bytes()[0], b'"' | b'\''))
+        if let Some((key, value)) = mapping_line(rtrim(&line))
+            && (!contains(key, b" #") || matches!(key[0], b'"' | b'\''))
         {
-            let key = key.as_bytes().to_vec();
-            let value = value.map(|v| v.as_bytes().to_vec());
-            self.mapping_item(sh, doc, flags, &key, value)?;
+            self.mapping_item(sh, doc, flags, key, value.map(<[u8]>::to_vec))?;
             return Ok(None);
         }
 
@@ -1122,7 +1095,7 @@ impl<'a> Block<'a> {
         }
 
         let mut is_ref = None;
-        if let Some((name, rest)) = reference(value.as_deref())? {
+        if let Some((name, rest)) = reference(value.as_deref()) {
             self.refs_being_parsed.push(name.clone());
             is_ref = Some(name);
             value = Some(rest);
@@ -1171,7 +1144,7 @@ impl<'a> Block<'a> {
                 } else if TAGGED_BLOCK_SCALAR.is_match(v) {
                     self.parse_value(sh, v, flags, Context::Sequence)?
                 } else if leadspaces.is_some()
-                    && (v[0] == b'!' || SEQUENCE_MAPPING.is_match(utf8(trim_tag(v))?.as_bytes()))
+                    && (v[0] == b'!' || SEQUENCE_MAPPING.is_match(trim_tag(v)))
                 {
                     let current_line_number = self.get_real_current_line_nb();
                     let block =
@@ -1260,7 +1233,8 @@ impl<'a> Block<'a> {
         let key = if raw_key.starts_with(b"*") {
             self.parse_value(sh, raw_key, flags, Context::Mapping)
         } else {
-            sh.inline.parse_scalar_value(raw_key)
+            sh.inline
+                .parse_scalar_value(raw_key, flags & Inline::PARSE_DATETIME_AS_STRING)
         }
         .map_err(|e| self.relocate(e))?;
 
@@ -1306,9 +1280,9 @@ impl<'a> Block<'a> {
         let mut merge_node = false;
         let mut is_ref = None;
         let merge_ref = match &value {
-            Some(v) if is_merge_key && v.first() == Some(&b'&') => MERGE_REFERENCE
-                .captures(utf8(v)?.as_bytes())
-                .map(|c| c["ref"].to_vec()),
+            Some(v) if is_merge_key && v.first() == Some(&b'&') => {
+                MERGE_REFERENCE.captures(v).map(|c| c["ref"].to_vec())
+            }
             _ => None,
         };
         if is_merge_key && merge_ref.is_none() {
@@ -1380,7 +1354,7 @@ impl<'a> Block<'a> {
                     }
                 }
             }
-        } else if !is_merge_key && let Some((name, rest)) = reference(value.as_deref())? {
+        } else if !is_merge_key && let Some((name, rest)) = reference(value.as_deref()) {
             self.refs_being_parsed.push(name.clone());
             is_ref = Some(name);
             value = Some(rest);
@@ -1594,6 +1568,7 @@ impl<'a> Block<'a> {
 
         let mut parser = Block {
             text: self.text,
+            is_root: false,
             lines: yaml,
             filename: None,
             offset,
@@ -1841,6 +1816,10 @@ impl<'a> Block<'a> {
         if matches!(value.first(), Some(b'!' | b'|' | b'>'))
             && let Some(captures) = BLOCK_SCALAR.captures(value)
         {
+            let tag = captures
+                .name("tag")
+                .map_or_default(|m| lossy(m.as_bytes()).into_owned());
+            self.check_block_scalar_tag(&tag, flags)?;
             let modifiers = captures
                 .name("modifiers")
                 .map_or(&b""[..], |m| m.as_bytes());
@@ -1853,21 +1832,59 @@ impl<'a> Block<'a> {
             let separator = captures["separator"][0];
             let data = self.parse_block_scalar(separator, &chomping, indentation)?;
 
-            let tag = captures.name("tag").map_or(&b""[..], |m| m.as_bytes());
-            if !tag.is_empty() && tag != b"!" {
-                return Ok(match tag {
-                    b"!!binary" => Value::String(sh.inline.evaluate_binary_scalar(&data)?),
-                    b"!!str" => string(&data),
-                    b"!!float" => Value::Float(string_to_float(&data)),
-                    _ => tagged(&lossy(&tag[1..]), string(&data)),
-                });
-            }
-
-            return Ok(string(&data));
+            return Self::resolve_block_scalar_tag(sh, &tag, &data);
         }
 
         let result = self.parse_plain_value(sh, value, flags, context);
         result.map_err(|e| self.relocate(e))
+    }
+
+    /// `parseRootBlockScalar()`: a block scalar, optionally tagged, that is
+    /// the root node of the document.
+    fn parse_root_block_scalar(
+        &mut self,
+        sh: &mut Shared<'_>,
+        flags: Flags,
+    ) -> Result<Value, ParseException> {
+        sh.inline.initialize(
+            flags,
+            Some(self.get_real_current_line_nb()),
+            self.filename.clone(),
+        );
+        let header = rtrim(&self.current_line).to_vec();
+        // the context only matters to plain values
+        let data = self.parse_value(sh, &header, flags, Context::Sequence)?;
+
+        while self.move_to_next_line() {
+            if !self.is_current_line_empty() {
+                return Err(self.here("Unable to parse."));
+            }
+        }
+
+        Ok(data)
+    }
+
+    /// `checkBlockScalarTag()`.
+    fn check_block_scalar_tag(&self, tag: &str, flags: Flags) -> Result<(), ParseException> {
+        if !tag.is_empty() && !tag.starts_with("!!") && !flags.contains(Flags::PARSE_CUSTOM_TAGS) {
+            return Err(self.here(format!(
+                "Tags support is not enabled. Enable the \"Yaml::PARSE_CUSTOM_TAGS\" flag to use \"{tag}\"."
+            )));
+        }
+        Ok(())
+    }
+
+    /// `resolveBlockScalarTag()`.
+    fn resolve_block_scalar_tag(
+        sh: &mut Shared<'_>,
+        tag: &str,
+        data: &[u8],
+    ) -> Result<Value, ParseException> {
+        match tag {
+            "" | "!" => Ok(string(data)),
+            _ if tag.starts_with("!!") => sh.inline.evaluate_tag(tag, data),
+            _ => Ok(tagged(&tag[1..], string(data))),
+        }
     }
 
     /// The `try` part of `parseValue()`.
@@ -2372,7 +2389,7 @@ impl<'a> Block<'a> {
         }
 
         Err(ParseException::message_only(
-            "Malformed inline YAML string.",
+            "Unterminated quoted string. If it spans multiple lines, its continuation lines must be indented at least as deeply as where it starts.",
         ))
     }
 
@@ -2542,7 +2559,7 @@ fn cleanup(value: &[u8], filename: Option<&str>) -> Result<CleanDocument, ParseE
 
     // document markers and the properties of the root node are only found at the top level, not in nested blocks
 
-    // remove start of the document marker (---), with the YAML 1.0 directives, or the node properties and block scalar header that can follow it alone, as they were always ignored
+    // remove start of the document marker (---), with the YAML 1.0 directives, or the node properties that can follow it alone, as they were always ignored
     let marker = start_marker(&value);
     if let Some(end) = marker {
         value.drain(..end);
@@ -2645,13 +2662,10 @@ type Anchored = (Vec<u8>, Vec<u8>);
 
 /// `'&' === $value[0] && self::preg_match(self::REFERENCE_PATTERN, $value, $matches)`:
 /// the anchor's name and the value after it.
-fn reference(value: Option<&[u8]>) -> Result<Option<Anchored>, ParseException> {
-    let Some(value) = value.filter(|v| v.first() == Some(&b'&')) else {
-        return Ok(None);
-    };
-    Ok(REFERENCE
-        .captures(utf8(value)?.as_bytes())
-        .map(|c| (c["ref"].to_vec(), c["value"].to_vec())))
+fn reference(value: Option<&[u8]>) -> Option<Anchored> {
+    REFERENCE
+        .captures(value?)
+        .map(|c| (c["ref"].to_vec(), c["value"].to_vec()))
 }
 
 /// Turns "!tag &anchor value" into "&anchor !tag value", as both orders are allowed.
@@ -2695,17 +2709,35 @@ mod tests {
 
     #[test]
     fn mapping_line_splits_as_pcre() {
-        assert_eq!(mapping_line("a: b"), Some(("a", Some("b"))));
-        assert_eq!(mapping_line("a b:  c"), Some(("a b", Some("c"))));
-        assert_eq!(mapping_line("a:b"), None);
-        assert_eq!(mapping_line("a:"), Some(("a", None)));
-        assert_eq!(mapping_line("'a': b"), Some(("'a'", Some("b"))));
-        assert_eq!(mapping_line("!foo : v"), Some(("!foo", Some("v"))));
-        assert_eq!(mapping_line("!!str : v"), Some(("!!str", Some("v"))));
-        assert_eq!(mapping_line("!t key: v"), Some(("!t key", Some("v"))));
-        assert_eq!(mapping_line("a::b: c"), Some(("a::b", Some("c"))));
-        assert_eq!(mapping_line("- a"), None);
-        assert_eq!(mapping_line("{a: b}"), None);
+        assert_eq!(mapping_line(b"a: b"), Some((&b"a"[..], Some(&b"b"[..]))));
+        assert_eq!(
+            mapping_line(b"a b:  c"),
+            Some((&b"a b"[..], Some(&b"c"[..])))
+        );
+        assert_eq!(mapping_line(b"a:b"), None);
+        assert_eq!(mapping_line(b"a:"), Some((&b"a"[..], None)));
+        assert_eq!(
+            mapping_line(b"'a': b"),
+            Some((&b"'a'"[..], Some(&b"b"[..])))
+        );
+        assert_eq!(
+            mapping_line(b"!foo : v"),
+            Some((&b"!foo"[..], Some(&b"v"[..])))
+        );
+        assert_eq!(
+            mapping_line(b"!!str : v"),
+            Some((&b"!!str"[..], Some(&b"v"[..])))
+        );
+        assert_eq!(
+            mapping_line(b"!t key: v"),
+            Some((&b"!t key"[..], Some(&b"v"[..])))
+        );
+        assert_eq!(
+            mapping_line(b"a::b: c"),
+            Some((&b"a::b"[..], Some(&b"c"[..])))
+        );
+        assert_eq!(mapping_line(b"- a"), None);
+        assert_eq!(mapping_line(b"{a: b}"), None);
     }
 
     #[test]
@@ -2715,7 +2747,8 @@ mod tests {
         assert_eq!(start_marker(b"---foo"), None);
         assert_eq!(start_marker(b"--- foo"), Some(4));
         assert_eq!(start_marker(b"--- %YAML:1.0\nfoo"), Some(13));
-        assert_eq!(start_marker(b"--- !tag &a |\nfoo"), Some(13));
+        assert_eq!(start_marker(b"--- !tag &a\nfoo"), Some(11));
+        assert_eq!(start_marker(b"--- !tag &a |\nfoo"), Some(4));
         assert_eq!(start_marker(b"--- |2x"), Some(4));
         assert_eq!(root_anchor(b"&a foo"), Some((0, 3)));
         assert_eq!(root_anchor(b"!t &a foo"), Some((3, 6)));

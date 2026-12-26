@@ -21,6 +21,12 @@ dependency-injection = ["dep:symfony-dependency-injection"]
 # LeagueHtmlToMarkdownConverter (league/html-to-markdown is a suggested
 # package upstream).
 html-to-markdown = ["dep:php2rust-html-to-markdown"]
+# PgpSigner and PgpEncrypter, which run the `gpg` program
+# (symfony/process is a suggested package upstream).
+pgp = ["dep:php2rs-rustfony-process"]
+# The dates of messages and DKIM signatures follow the global clock
+# (upstream's `class_exists(Clock::class)`).
+clock = ["dep:php2rs-rustfony-clock"]
 
 [dependencies]
 # PHP's view of the filesystem (is_file(), is_readable()).
@@ -47,6 +53,8 @@ entities = "1.0.1"
 encoding_rs = "0.8.44"
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 php2rust-html-to-markdown = { workspace = true, optional = true }
+php2rs-rustfony-clock = { path = "../clock", optional = true }
+php2rs-rustfony-process = { path = "../process", optional = true }
 # The Crypto namespace (PLAN.md row "Mime crypto"): RSA keys (PKCS #8,
 # encrypted PKCS #8, PKCS #1) and PKCS #1 v1.5 signatures and encryption
 # for openssl_sign(), openssl_pkcs7_sign() and openssl_pkcs7_encrypt();
@@ -72,7 +80,14 @@ serde_json = "1.0.154"
 # The DependencyInjection tests.
 php-value = { workspace = true }
 symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-mime = { path = ".", features = ["dependency-injection", "html-to-markdown"] }
+symfony-mime = { path = ".", features = [
+    "clock",
+    "dependency-injection",
+    "html-to-markdown",
+    "pgp",
+] }
+php2rs-rustfony-clock = { path = "../clock" }
+php2rs-rustfony-process = { path = "../process" }
 
 [lints]
 workspace = true

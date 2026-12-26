@@ -8,6 +8,7 @@ mod digest_part_test;
 mod form_data_part_test;
 mod message_part_test;
 mod mixed_part_test;
+mod pgp_part_test;
 mod related_part_test;
 mod smime_part_test;
 mod text_part_test;

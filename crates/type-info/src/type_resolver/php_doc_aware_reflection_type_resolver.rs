@@ -12,14 +12,16 @@ use phpdoc_parser::lexer::Lexer;
 use phpdoc_parser::parser::{ConstExprParser, PhpDocParser, TokenIterator, TypeParser};
 
 use super::TypeResolverInterface;
+use super::overridden_members::{Member, Source};
 use super::string_type_resolver::parser_exception;
 use crate::reflection::{Function, Subject};
 use crate::type_context::TypeContext;
-use crate::type_context_factory::TypeContextFactory;
+use crate::type_context_factory::{TypeContextFactory, is_component_exception};
 use crate::{Exception, Type, class_table};
 
 /// Resolves the type of a property, a parameter or a function from its
-/// `@var`, `@param` or `@return` tag, else from its declared type.
+/// `@var`, `@param` or `@return` tag, else from the tag of a member that it
+/// overrides or implements, else from its declared type.
 pub struct PhpDocAwareReflectionTypeResolver {
     reflection_type_resolver: Arc<dyn TypeResolverInterface>,
     string_type_resolver: Arc<dyn TypeResolverInterface>,
@@ -59,65 +61,46 @@ fn function_doc_comment(function: Function<'_>) -> Option<String> {
         .and_then(|e| e.source.method_doc_comment(&method.name).map(str::to_owned))
 }
 
-impl TypeResolverInterface for PhpDocAwareReflectionTypeResolver {
-    fn resolve(
-        &self,
-        subject: &Subject<'_>,
-        type_context: Option<&TypeContext>,
-    ) -> Result<Type, Exception> {
-        let (doc_comments, name): (Vec<(&str, Option<String>)>, &str) = match subject {
-            Subject::Property(property) => {
-                let entry = class_table::get(&property.class);
-                let doc = entry.as_ref().and_then(|e| {
-                    e.source
-                        .property_doc_comment(&property.name)
-                        .map(str::to_owned)
-                });
-                let promoted = entry
-                    .as_ref()
-                    .is_some_and(|e| e.source.promoted_properties.contains(&property.name));
-                let mut docs = vec![("@var", doc)];
-                if promoted {
-                    let constructor_doc = entry.as_ref().and_then(|e| {
-                        e.source
-                            .method_doc_comment("__construct")
-                            .map(str::to_owned)
-                    });
-                    docs.push(("@param", constructor_doc));
-                }
-                (docs, &property.name)
-            }
-            Subject::Parameter {
-                function,
-                parameter,
-            } => (
-                vec![("@param", function_doc_comment(*function))],
-                &parameter.name,
-            ),
-            Subject::Function(function) => (
-                vec![("@return", function_doc_comment(*function))],
-                &function.info().name,
-            ),
-            _ => {
-                return Err(Exception::unsupported(
-                    format!(
-                        "Expected subject to be a \"ReflectionProperty\", a \"ReflectionParameter\" or a \"ReflectionFunctionAbstract\", \"{}\" given.",
-                        subject.debug_type()
-                    ),
-                    subject.debug_type(),
-                    None,
-                ));
-            }
-        };
+/// The name of a tag, and the doc comment that can hold it.
+type TagComment = (&'static str, Option<String>);
 
-        let created;
-        let type_context = if type_context.is_some() {
-            type_context
-        } else {
-            created = self.type_context_factory.create_from_reflection(subject)?;
-            created.as_ref()
-        };
+/// The doc comments that can hold the tag of a subject, with the names of
+/// their tags, and the name of the subject; `None` for a subject that has
+/// no doc comment.
+fn doc_comments<'a>(subject: &Subject<'a>) -> Option<(Vec<TagComment>, &'a str)> {
+    match subject {
+        Subject::Property(property) => {
+            let entry = class_table::get(&property.class);
+            let source = entry.as_ref().map(|e| &e.source);
+            let doc = source.and_then(|s| s.property_doc_comment(&property.name));
+            let mut docs = vec![("@var", doc.map(str::to_owned))];
+            if source.is_some_and(|s| s.promoted_properties.contains(&property.name)) {
+                let constructor_doc = source.and_then(|s| s.method_doc_comment("__construct"));
+                docs.push(("@param", constructor_doc.map(str::to_owned)));
+            }
+            Some((docs, &property.name))
+        }
+        Subject::Parameter {
+            function,
+            parameter,
+        } => Some((
+            vec![("@param", function_doc_comment(*function))],
+            &parameter.name,
+        )),
+        Subject::Function(function) => Some((
+            vec![("@return", function_doc_comment(*function))],
+            &function.info().name,
+        )),
+        _ => None,
+    }
+}
 
+impl PhpDocAwareReflectionTypeResolver {
+    /// `getTagValue()`: the type in the subject's own tag.
+    fn tag_value(&self, subject: &Subject<'_>) -> Result<Option<String>, Exception> {
+        let Some((doc_comments, name)) = doc_comments(subject) else {
+            return Ok(None);
+        };
         for (tag_name, doc_comment) in doc_comments {
             let Some(doc_comment) = doc_comment.filter(|d| !d.is_empty()) else {
                 continue;
@@ -140,12 +123,108 @@ impl TypeResolverInterface for PhpDocAwareReflectionTypeResolver {
                     (PhpDocTagValueNode::Return(value), "@return") => value.to_string(),
                     _ => continue,
                 };
-                return self
-                    .string_type_resolver
-                    .resolve(&Subject::String(&type_string), type_context);
+                return Ok(Some(type_string));
             }
         }
+        Ok(None)
+    }
 
+    /// `resolveInheritedType()`: the `PHPDoc` type that a member without a tag
+    /// of its own inherits from the members that it overrides or implements,
+    /// like `PHPStan` does.
+    ///
+    /// The type is read where its doc comment is written, and it applies
+    /// only when the member has the same native type as the member it comes
+    /// from, or when that member has no native type.
+    fn resolve_inherited_type(
+        &self,
+        subject: &Subject<'_>,
+        type_context: Option<&TypeContext>,
+    ) -> Result<Option<Type>, Exception> {
+        let Some(member) = Member::of(subject) else {
+            return Ok(None);
+        };
+        for source in member.overridden_members() {
+            let Some(tag_value) = self.tag_value(&source.member.as_subject())? else {
+                continue;
+            };
+            if !member.has_same_native_type(&source.member, &source.self_class) {
+                return Ok(None);
+            }
+            let called_class =
+                type_context.map_or_else(|| member.declaring_class(), |c| &c.called_class_name);
+            return match self.resolve_in_source(&tag_value, &source, called_class) {
+                Ok(ty) => Ok(Some(ty)),
+                // unlike an own tag, an inherited tag that cannot be
+                // resolved falls back to the native type
+                Err(e) if is_component_exception(&e) => Ok(None),
+                Err(e) => Err(e),
+            };
+        }
+        Ok(None)
+    }
+
+    /// The type of a tag, in the context of the member that has it.
+    fn resolve_in_source(
+        &self,
+        tag_value: &str,
+        source: &Source,
+        called_class: &str,
+    ) -> Result<Type, Exception> {
+        let source_type_context = self
+            .type_context_factory
+            .create_from_reflection(&source.member.as_subject())?
+            .unwrap_or_else(|| TypeContext::new(called_class, &source.self_class));
+        let inherited = self
+            .type_context_factory
+            .create_from_class_name(called_class, Some(&source.doc_class))?;
+        let type_context = TypeContext {
+            called_class_name: called_class.to_owned(),
+            declaring_class_name: source.self_class.clone(),
+            inherited_template_types: inherited.inherited_template_types.clone(),
+            ..source_type_context
+        };
+        self.string_type_resolver
+            .resolve(&Subject::String(tag_value), Some(&type_context))
+    }
+}
+
+impl TypeResolverInterface for PhpDocAwareReflectionTypeResolver {
+    fn resolve(
+        &self,
+        subject: &Subject<'_>,
+        type_context: Option<&TypeContext>,
+    ) -> Result<Type, Exception> {
+        if !matches!(
+            subject,
+            Subject::Property(_) | Subject::Parameter { .. } | Subject::Function(_)
+        ) {
+            return Err(Exception::unsupported(
+                format!(
+                    "Expected subject to be a \"ReflectionProperty\", a \"ReflectionParameter\" or a \"ReflectionFunctionAbstract\", \"{}\" given.",
+                    subject.debug_type()
+                ),
+                subject.debug_type(),
+                None,
+            ));
+        }
+
+        let created;
+        let type_context = if type_context.is_some() {
+            type_context
+        } else {
+            created = self.type_context_factory.create_from_reflection(subject)?;
+            created.as_ref()
+        };
+
+        if let Some(tag_value) = self.tag_value(subject)? {
+            return self
+                .string_type_resolver
+                .resolve(&Subject::String(&tag_value), type_context);
+        }
+        if let Some(ty) = self.resolve_inherited_type(subject, type_context)? {
+            return Ok(ty);
+        }
         self.reflection_type_resolver.resolve(subject, None)
     }
 }

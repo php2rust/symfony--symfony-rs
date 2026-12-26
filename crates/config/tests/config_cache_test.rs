@@ -1,4 +1,4 @@
-//! ConfigCacheTest.php at symfony/config v8.1.15. Names and assertions
+//! ConfigCacheTest.php at symfony/config v8.2.2. Names and assertions
 //! are PHPUnit's; a data provider's rows run in one Rust test. The tests
 //! that reset `SelfCheckingResourceChecker`'s shared answers (upstream does
 //! it through reflection) hold a lock, since Rust runs tests in parallel.
@@ -86,12 +86,27 @@ fn testStaleResourceInDebug() -> TestResult {
 fn testCacheWithCustomMetaFile() -> TestResult {
     let files = set_up();
     assert_eq!(read(&files.meta_file), b"");
-    let mut cache = ConfigCache::new(&files.cache_file, false, Some(&files.meta_file), None);
+    let mut cache = ConfigCache::new(&files.cache_file, true, Some(&files.meta_file), None);
     let resource = FileResource::new(&this_file("config_cache_test.rs"))?;
     cache.write(
         b"foo",
         Some(&[Arc::new(resource) as Arc<dyn ResourceInterface>]),
     )?;
     assert_ne!(read(&files.meta_file), b"");
+    Ok(())
+}
+
+#[test]
+fn testMetaFileIsNotWrittenInProduction() -> TestResult {
+    let files = set_up();
+    let mut cache = ConfigCache::new(&files.cache_file, false, None, None);
+    let resource = FileResource::new(&this_file("config_cache_test.rs"))?;
+    cache.write(
+        b"foo",
+        Some(&[Arc::new(resource) as Arc<dyn ResourceInterface>]),
+    )?;
+
+    assert!(!common::fs::os(&files.dir.join("/config_cache.meta")).exists());
+    assert!(cache.is_fresh()?);
     Ok(())
 }

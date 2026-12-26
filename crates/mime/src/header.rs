@@ -74,6 +74,7 @@ pub use unstructured_header::UnstructuredHeader;
 
 use crate::address::Address;
 use crate::exception::{Class, Error, Result};
+use crate::group::AddressListEntry;
 
 /// A header's body (`getBody()`'s value).
 #[derive(Debug, Clone, PartialEq)]
@@ -84,8 +85,10 @@ pub enum HeaderBody {
     Date(php_date::DateTimeImmutable),
     /// `MailboxHeader`, `PathHeader`.
     Address(Address),
-    /// `MailboxListHeader`.
+    /// `MailboxListHeader`: its mailboxes.
     Addresses(Vec<Address>),
+    /// `MailboxListHeader`, to set it: mailboxes and groups.
+    AddressList(Vec<AddressListEntry>),
     /// `IdentificationHeader`: the ids.
     Ids(Vec<Vec<u8>>),
 }
@@ -97,7 +100,7 @@ impl HeaderBody {
             Self::Text(_) => "string",
             Self::Date(_) => "DateTimeImmutable",
             Self::Address(_) => crate::address::CLASS,
-            Self::Addresses(_) | Self::Ids(_) => "array",
+            Self::Addresses(_) | Self::AddressList(_) | Self::Ids(_) => "array",
         }
     }
 }

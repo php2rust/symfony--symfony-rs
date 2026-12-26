@@ -379,6 +379,11 @@ impl<T: Clone> ExprBuilder<T> {
         self.expr.lock().if_part = Some(condition(closure));
     }
 
+    /// Sets the public `$allowedTypes`.
+    pub fn set_allowed_types(&self, allowed: ExprType) {
+        self.expr.lock().allowed_types = Some(allowed);
+    }
+
     /// The public `$allowedTypes`, unset until an if part is chosen.
     pub fn allowed_types(&self) -> Option<ExprType> {
         self.expr.allowed_types()

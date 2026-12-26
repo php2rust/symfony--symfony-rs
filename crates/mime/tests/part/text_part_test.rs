@@ -1,4 +1,4 @@
-//! TextPartTest.php at symfony/mime v8.1.10. A resource is a
+//! TextPartTest.php at symfony/mime v8.2.2. A resource is a
 //! `symfony_mime::stream::Stream`. testConstructorWithNonStringOrResource
 //! is `n/a` (Rust's types refuse a `stdClass` body). The `serialize()`
 //! tests use `symfony_mime::serialization`.
@@ -179,7 +179,7 @@ fn testCustomEncoderNeedsToRegisterFirst() {
     .unwrap_err();
     assert!(error.is_a("Symfony\\Component\\Mime\\Exception\\InvalidArgumentException"));
     assert_eq!(
-        "The encoding must be one of \"quoted-printable\", \"base64\", \"8bit\", \"upper_encoder\" (\"this_encoding_does_not_exist\" given).",
+        "The encoding must be one of \"quoted-printable\", \"base64\", \"8bit\", \"binary\", \"upper_encoder\" (\"this_encoding_does_not_exist\" given).",
         error.message()
     );
 }
@@ -297,4 +297,99 @@ fn testZeroName() {
 
     p.set_disposition("form-data");
     assert_eq!([Some(Vec::new()), Some(b"0".to_vec())], names(&p));
+}
+
+#[rstest]
+#[case::default(None, "quoted-printable")]
+#[case::explicit_default(Some("quoted-printable"), "quoted-printable")]
+#[case::explicit_other(Some("base64"), "base64")]
+fn testUnserializePayloadWithoutExplicitEncodingKeepsEncoding(
+    #[case] encoding: Option<&str>,
+    #[case] expected: &str,
+) {
+    // payloads serialized before Symfony 8.2 have no "explicitEncoding" key
+    let original = TextPart::new("content", Some("utf-8"), "plain", encoding).unwrap();
+    let mut data = serialize_part_data(&mut original.clone().into()).unwrap();
+    assert!(data.remove(&"explicitEncoding".into()).is_some());
+
+    let Some(Part::Text(p)) = unserialize_part(&serialize_payload(TextPart::CLASS, &data)).unwrap()
+    else {
+        panic!("not a TextPart");
+    };
+    assert_eq!(expected, transfer_encoding(&p));
+    assert_eq!(
+        original.body_to_string().unwrap(),
+        p.body_to_string().unwrap()
+    );
+}
+
+/// The `Content-Transfer-Encoding` of the prepared headers.
+fn transfer_encoding(p: &TextPart) -> String {
+    let headers = p.get_prepared_headers().unwrap();
+    let encoding = headers.get("Content-Transfer-Encoding").unwrap();
+    String::from_utf8(encoding.get_body_as_string().unwrap()).unwrap()
+}
+
+#[test]
+fn testBinaryEncoding() {
+    let body = b"raw\x00binary\x01payload".to_vec();
+    let p = TextPart::new(body.clone(), None, "plain", Some("binary")).unwrap();
+
+    assert_eq!(body, p.body_to_string().unwrap());
+    assert_eq!(body, join(p.body_to_iterable().unwrap()));
+    assert_eq!(
+        headers(vec![
+            parameterized("Content-Type", "text/plain", &[]),
+            unstructured("Content-Transfer-Encoding", "binary"),
+        ]),
+        p.get_prepared_headers().unwrap()
+    );
+}
+
+#[test]
+fn testBinaryEncodingWithResourceContainingHighBytes() {
+    let body = b"\xFF\xFE\x80\x00\x7F\xC3\xA9".to_vec();
+    let f = Stream::memory(body.clone());
+    f.rewind().unwrap();
+    let p = TextPart::new(f.clone(), None, "plain", Some("binary")).unwrap();
+
+    assert_eq!(body, p.body_to_string().unwrap());
+    assert_eq!(body, join(p.body_to_iterable().unwrap()));
+    f.close();
+}
+
+/// The prepared `Content-Type` header as a string.
+fn content_type(p: &TextPart) -> String {
+    let headers = p.get_prepared_headers().unwrap();
+    let content_type = headers.get("Content-Type").unwrap();
+    String::from_utf8(content_type.to_string().unwrap()).unwrap()
+}
+
+#[test]
+fn testSetContentTypeParameter() {
+    let mut p = TextPart::new("BEGIN:VCALENDAR", Some("utf-8"), "calendar", Some("8bit")).unwrap();
+    p.set_content_type_parameter("method", "REQUEST")
+        .unwrap()
+        .set_content_type_parameter("component", "VEVENT")
+        .unwrap();
+
+    assert_eq!("calendar", p.get_media_subtype());
+    assert_eq!(
+        "Content-Type: text/calendar; method=REQUEST; component=VEVENT; charset=utf-8",
+        content_type(&p)
+    );
+}
+
+#[test]
+fn testSetContentTypeParameterOverwritesAndSurvivesSerialization() {
+    let mut p = TextPart::plain("content").unwrap();
+    p.set_content_type_parameter("method", "PUBLISH").unwrap();
+    p.set_content_type_parameter("method", "REQUEST").unwrap();
+
+    let serialized = serialize_part(&mut Part::Text(p)).unwrap();
+    let Some(Part::Text(n)) = unserialize_part(&serialized).unwrap() else {
+        panic!("not a TextPart");
+    };
+    assert!(content_type(&n).contains("method=REQUEST"));
+    assert!(!content_type(&n).contains("PUBLISH"));
 }

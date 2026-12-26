@@ -699,6 +699,14 @@ fn resolve_data_provider() -> Vec<(Type, String, Option<TypeContext>)> {
             s("Number"),
             Some(context(&[], &[("Number", Type::string())], &[])),
         ),
+        (
+            Type::list(Some(Type::int())).unwrap(),
+            s("list<Number>"),
+            Some(TypeContext {
+                inherited_template_types: vec![("Number".to_owned(), Type::int())],
+                ..context(&[("Number", Type::bool())], &[], &[])
+            }),
+        ),
         // type aliases
         (
             Type::int(),

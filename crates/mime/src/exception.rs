@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Mime\Exception\ExceptionInterface.php,
 //! LogicException.php, InvalidArgumentException.php, RuntimeException.php,
-//! RfcComplianceException.php and AddressEncoderException.php: the
+//! KeyNotFoundException.php, RfcComplianceException.php and AddressEncoderException.php: the
 //! exceptions of the component.
 //!
 //! One error type carries the class PHP would throw, so callers can test
@@ -9,7 +9,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/mime Exception/ExceptionInterface.php Exception/LogicException.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/RfcComplianceException.php Exception/AddressEncoderException.php
+//! Upstream: symfony/mime Exception/ExceptionInterface.php Exception/LogicException.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/KeyNotFoundException.php Exception/RfcComplianceException.php Exception/AddressEncoderException.php
 
 /// The exception classes this crate throws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,6 +23,8 @@ pub enum Class {
     InvalidArgument,
     /// `Symfony\Component\Mime\Exception\RuntimeException`.
     Runtime,
+    /// `Symfony\Component\Mime\Exception\KeyNotFoundException`.
+    KeyNotFound,
     /// `Symfony\Component\Mime\Exception\RfcComplianceException`.
     RfcCompliance,
     /// `Symfony\Component\Mime\Exception\AddressEncoderException`.
@@ -67,6 +69,14 @@ impl Class {
                 "Throwable",
             ],
             Self::Runtime => &[
+                "Symfony\\Component\\Mime\\Exception\\RuntimeException",
+                "Symfony\\Component\\Mime\\Exception\\ExceptionInterface",
+                "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::KeyNotFound => &[
+                "Symfony\\Component\\Mime\\Exception\\KeyNotFoundException",
                 "Symfony\\Component\\Mime\\Exception\\RuntimeException",
                 "Symfony\\Component\\Mime\\Exception\\ExceptionInterface",
                 "RuntimeException",

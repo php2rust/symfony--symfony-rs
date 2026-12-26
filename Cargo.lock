@@ -7829,7 +7829,9 @@ dependencies = [
  "getrandom 0.4.4",
  "idna",
  "magic-db",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-finder",
+ "php2rs-rustfony-process",
  "php2rust-date",
  "php2rust-html-to-markdown",
  "php2rust-regex",
@@ -9268,6 +9270,7 @@ dependencies = [
 name = "symfony-yaml"
 version = "0.1.0"
 dependencies = [
+ "opis-json-schema",
  "php2rs-rustfony-console",
  "php2rust-date",
  "php2rust-value",

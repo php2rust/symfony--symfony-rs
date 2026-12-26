@@ -257,7 +257,7 @@ fn recipients_from_headers(headers: &Headers) -> Vec<Address> {
     for name in ["to", "cc", "bcc"] {
         for header in headers.all_named(name) {
             if let Header::MailboxList(header) = header {
-                recipients.extend(header.get_addresses().iter().cloned());
+                recipients.extend(header.get_addresses());
             }
         }
     }
@@ -274,9 +274,9 @@ fn sender_from_headers(headers: &Headers) -> Result<Address> {
         }
     }
     if let Some(Header::MailboxList(from)) = headers.get("From")
-        && let Some(address) = from.get_addresses().first()
+        && let Some(address) = from.get_addresses().into_iter().next()
     {
-        return Ok(address.clone());
+        return Ok(address);
     }
     Err(Error::logic(
         "Unable to determine the sender of the message.",

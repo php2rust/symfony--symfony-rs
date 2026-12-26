@@ -1,4 +1,4 @@
-//! XmlUtilsTest.php at symfony/config v8.1.15. Names and assertions are
+//! XmlUtilsTest.php at symfony/config v8.2.2. Names and assertions are
 //! PHPUnit's; provider rows are upstream's, written as literals. The
 //! fixtures are upstream's Tests/Fixtures, copied to tests/fixtures.
 //!

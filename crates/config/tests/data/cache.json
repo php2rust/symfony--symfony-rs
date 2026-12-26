@@ -156,12 +156,12 @@
                 "link": null
             },
             "meta": {
-                "content": "YToyOntpOjA7Tzo0NjoiU3ltZm9ueVxDb21wb25lbnRcQ29uZmlnXFJlc291cmNlXEdsb2JSZXNvdXJjZSI6Njp7czo2OiJwcmVmaXgiO3M6MjA6Ii90bXAvY2MtMDAwMDAwMDAvc3ViIjtzOjc6InBhdHRlcm4iO3M6NjoiLyoudHh0IjtzOjk6InJlY3Vyc2l2ZSI7YjoxO3M6NDoiaGFzaCI7czozMjoiYmFmY2FmOWU5MTgzOWM4MjMxNGRjMmI1NWIxOGIwMzkiO3M6MTI6ImZvckV4Y2x1c2lvbiI7YjowO3M6MTY6ImV4Y2x1ZGVkUHJlZml4ZXMiO2E6MDp7fX1pOjE7Tzo0NjoiU3ltZm9ueVxDb21wb25lbnRcQ29uZmlnXFJlc291cmNlXEdsb2JSZXNvdXJjZSI6Njp7czo2OiJwcmVmaXgiO3M6MTY6Ii90bXAvY2MtMDAwMDAwMDAiO3M6NzoicGF0dGVybiI7czo2OiIvKi50eHQiO3M6OToicmVjdXJzaXZlIjtiOjA7czo0OiJoYXNoIjtzOjMyOiI3NmNlM2RkZmExOTNkMzRkMjRhYzE0NTcyNzExMTI5OCI7czoxMjoiZm9yRXhjbHVzaW9uIjtiOjE7czoxNjoiZXhjbHVkZWRQcmVmaXhlcyI7YTowOnt9fX0=",
+                "content": "YToyOntpOjA7Tzo0NjoiU3ltZm9ueVxDb21wb25lbnRcQ29uZmlnXFJlc291cmNlXEdsb2JSZXNvdXJjZSI6Nzp7czo2OiJwcmVmaXgiO3M6MjA6Ii90bXAvY2MtMDAwMDAwMDAvc3ViIjtzOjc6InBhdHRlcm4iO3M6NjoiLyoudHh0IjtzOjk6InJlY3Vyc2l2ZSI7YjoxO3M6NDoiaGFzaCI7czozMjoiYmFmY2FmOWU5MTgzOWM4MjMxNGRjMmI1NWIxOGIwMzkiO3M6MTI6ImZvckV4Y2x1c2lvbiI7YjowO3M6MTY6ImV4Y2x1ZGVkUHJlZml4ZXMiO2E6MDp7fXM6MTE6ImRpcmVjdG9yaWVzIjtOO31pOjE7Tzo0NjoiU3ltZm9ueVxDb21wb25lbnRcQ29uZmlnXFJlc291cmNlXEdsb2JSZXNvdXJjZSI6Nzp7czo2OiJwcmVmaXgiO3M6MTY6Ii90bXAvY2MtMDAwMDAwMDAiO3M6NzoicGF0dGVybiI7czo2OiIvKi50eHQiO3M6OToicmVjdXJzaXZlIjtiOjA7czo0OiJoYXNoIjtzOjMyOiI3NmNlM2RkZmExOTNkMzRkMjRhYzE0NTcyNzExMTI5OCI7czoxMjoiZm9yRXhjbHVzaW9uIjtiOjE7czoxNjoiZXhjbHVkZWRQcmVmaXhlcyI7YTowOnt9czoxMToiZGlyZWN0b3JpZXMiO047fX0=",
                 "mode": "644",
                 "link": null
             },
             "json": {
-                "content": "eyJyZXNvdXJjZXMiOlt7IkB0eXBlIjoiU3ltZm9ueVxcQ29tcG9uZW50XFxDb25maWdcXFJlc291cmNlXFxHbG9iUmVzb3VyY2UiLCJwcmVmaXgiOiIvdG1wL2NjLTAwMDAwMDAwL3N1YiIsInBhdHRlcm4iOiIvKi50eHQiLCJyZWN1cnNpdmUiOnRydWUsImhhc2giOiJiYWZjYWY5ZTkxODM5YzgyMzE0ZGMyYjU1YjE4YjAzOSIsImZvckV4Y2x1c2lvbiI6ZmFsc2UsImV4Y2x1ZGVkUHJlZml4ZXMiOltdfSx7IkB0eXBlIjoiU3ltZm9ueVxcQ29tcG9uZW50XFxDb25maWdcXFJlc291cmNlXFxHbG9iUmVzb3VyY2UiLCJwcmVmaXgiOiIvdG1wL2NjLTAwMDAwMDAwIiwicGF0dGVybiI6Ii8qLnR4dCIsInJlY3Vyc2l2ZSI6ZmFsc2UsImhhc2giOiI3NmNlM2RkZmExOTNkMzRkMjRhYzE0NTcyNzExMTI5OCIsImZvckV4Y2x1c2lvbiI6dHJ1ZSwiZXhjbHVkZWRQcmVmaXhlcyI6W119XX0=",
+                "content": "eyJyZXNvdXJjZXMiOlt7IkB0eXBlIjoiU3ltZm9ueVxcQ29tcG9uZW50XFxDb25maWdcXFJlc291cmNlXFxHbG9iUmVzb3VyY2UiLCJwcmVmaXgiOiIvdG1wL2NjLTAwMDAwMDAwL3N1YiIsInBhdHRlcm4iOiIvKi50eHQiLCJyZWN1cnNpdmUiOnRydWUsImhhc2giOiJiYWZjYWY5ZTkxODM5YzgyMzE0ZGMyYjU1YjE4YjAzOSIsImZvckV4Y2x1c2lvbiI6ZmFsc2UsImV4Y2x1ZGVkUHJlZml4ZXMiOltdLCJkaXJlY3RvcmllcyI6bnVsbH0seyJAdHlwZSI6IlN5bWZvbnlcXENvbXBvbmVudFxcQ29uZmlnXFxSZXNvdXJjZVxcR2xvYlJlc291cmNlIiwicHJlZml4IjoiL3RtcC9jYy0wMDAwMDAwMCIsInBhdHRlcm4iOiIvKi50eHQiLCJyZWN1cnNpdmUiOmZhbHNlLCJoYXNoIjoiNzZjZTNkZGZhMTkzZDM0ZDI0YWMxNDU3MjcxMTEyOTgiLCJmb3JFeGNsdXNpb24iOnRydWUsImV4Y2x1ZGVkUHJlZml4ZXMiOltdLCJkaXJlY3RvcmllcyI6bnVsbH1dfQ==",
                 "mode": "644",
                 "link": null
             }
@@ -1598,7 +1598,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -1659,6 +1674,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -1760,7 +1790,26 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -1837,6 +1886,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -1950,7 +2018,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -2027,6 +2114,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -2131,7 +2237,23 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -2196,6 +2318,22 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -2297,7 +2435,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -2370,6 +2526,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -2480,7 +2654,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -2557,6 +2750,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -2658,7 +2870,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -2719,6 +2946,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -2850,7 +3092,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -2967,6 +3238,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "none",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -3642,6 +3942,21 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -3653,11 +3968,11 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
-                true
+                false
             ]
         },
         {
@@ -3714,6 +4029,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -3800,6 +4130,25 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -3815,11 +4164,11 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
-                true
+                false
             ]
         },
         {
@@ -3892,6 +4241,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -4005,7 +4373,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -4082,6 +4469,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -4174,6 +4580,22 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -4186,7 +4608,7 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -4255,6 +4677,22 @@
             "result": [
                 "bool",
                 true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
+            "meta": null,
+            "result": [
+                "bool",
+                false
             ]
         },
         {
@@ -4352,7 +4790,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -4425,6 +4881,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -4535,7 +5009,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -4612,6 +5105,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -4713,7 +5225,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -4774,6 +5301,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -4905,7 +5447,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -5022,6 +5593,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "self",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -5722,7 +6322,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -5783,6 +6398,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -5884,7 +6514,26 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -5961,6 +6610,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -6074,7 +6742,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -6151,6 +6838,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -6255,7 +6961,23 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -6320,6 +7042,22 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -6421,7 +7159,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -6494,6 +7250,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -6604,7 +7378,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -6681,6 +7474,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -6782,7 +7594,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -6843,6 +7670,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -6974,7 +7816,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -7091,6 +7962,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-all",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -7790,7 +8690,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -7851,6 +8766,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -7952,7 +8882,26 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -8029,6 +8978,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -8142,7 +9110,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -8219,6 +9206,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -8311,6 +9317,22 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -8323,7 +9345,7 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -8392,6 +9414,22 @@
             "result": [
                 "bool",
                 true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
+            "meta": null,
+            "result": [
+                "bool",
+                false
             ]
         },
         {
@@ -8489,7 +9527,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -8562,6 +9618,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -8672,7 +9746,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -8749,6 +9842,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -8850,7 +9962,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -8911,6 +10038,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -9042,7 +10184,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -9159,6 +10330,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "skip-file",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -9847,6 +11047,21 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -9858,11 +11073,11 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
-                true
+                false
             ]
         },
         {
@@ -9919,6 +11134,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -10005,6 +11235,25 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -10020,11 +11269,11 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
-                true
+                false
             ]
         },
         {
@@ -10097,6 +11346,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -10210,7 +11478,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -10287,6 +11574,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -10379,6 +11685,22 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -10391,7 +11713,7 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -10460,6 +11782,22 @@
             "result": [
                 "bool",
                 true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
+            "meta": null,
+            "result": [
+                "bool",
+                false
             ]
         },
         {
@@ -10557,7 +11895,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -10630,6 +11986,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -10740,7 +12114,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -10817,6 +12210,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -10918,7 +12330,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -10979,6 +12406,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -11110,7 +12552,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -11227,6 +12698,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-other-then-self",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -11927,7 +13427,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -11988,6 +13503,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -12089,7 +13619,26 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -12166,6 +13715,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -12279,7 +13847,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -12356,6 +13943,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -12460,7 +14066,23 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -12525,6 +14147,22 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -12626,7 +14264,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -12699,6 +14355,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -12809,7 +14483,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -12886,6 +14579,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -12987,7 +14699,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -13048,6 +14775,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -13179,7 +14921,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -13296,6 +15067,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "checkers": "test-stale",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -13995,7 +15795,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -14056,6 +15871,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -14157,7 +15987,26 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -14234,6 +16083,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -14347,7 +16215,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -14424,6 +16311,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -14528,7 +16434,23 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -14593,6 +16515,22 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -14694,7 +16632,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -14767,6 +16723,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -14877,7 +16851,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -14954,6 +16947,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -15055,7 +17067,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -15116,6 +17143,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -15247,7 +17289,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -15364,6 +17435,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "test-fresh",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -16052,6 +18152,21 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -16063,11 +18178,11 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
-                true
+                false
             ]
         },
         {
@@ -16124,6 +18239,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -16210,6 +18340,25 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -16225,11 +18374,11 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
-                true
+                false
             ]
         },
         {
@@ -16302,6 +18451,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -16415,7 +18583,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -16492,6 +18679,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -16584,6 +18790,22 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -16596,7 +18818,7 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -16665,6 +18887,22 @@
             "result": [
                 "bool",
                 true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
+            "meta": null,
+            "result": [
+                "bool",
+                false
             ]
         },
         {
@@ -16762,7 +19000,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -16835,6 +19091,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -16945,7 +19219,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -17022,6 +19315,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -17123,7 +19435,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -17184,6 +19511,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -17315,7 +19657,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -17432,6 +19803,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -18132,7 +20532,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -18193,6 +20608,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -18294,7 +20724,26 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -18371,6 +20820,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -18484,7 +20952,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -18561,6 +21048,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -18665,7 +21171,23 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -18730,6 +21252,22 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -18831,7 +21369,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -18904,6 +21460,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -19014,7 +21588,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -19091,6 +21684,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -19192,7 +21804,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -19253,6 +21880,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -19384,7 +22026,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -19501,6 +22172,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-prod",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -20187,7 +22887,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -20248,6 +22963,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -20349,7 +23079,26 @@
                     "c3ViL2MudHh0"
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -20426,6 +23175,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "file",
+                    "YS50eHQ="
+                ],
+                [
+                    "file",
+                    "c3ViL2MudHh0"
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -20539,7 +23307,26 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -20616,6 +23403,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "existence",
+                    "bWlzc2luZw=="
+                ],
+                [
+                    "existence",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -20708,6 +23514,22 @@
             "meta": null,
             "result": [
                 "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
                 false
             ]
         },
@@ -20720,7 +23542,7 @@
                     null
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -20789,6 +23611,22 @@
             "result": [
                 "bool",
                 true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "directory",
+                    "c3Vi",
+                    null
+                ]
+            ],
+            "change": "add sub/d.txt later",
+            "meta": null,
+            "result": [
+                "bool",
+                false
             ]
         },
         {
@@ -20886,7 +23724,25 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -20959,6 +23815,24 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "glob",
+                    "c3Vi",
+                    "LyoudHh0",
+                    true,
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -21069,7 +23943,26 @@
                     false
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -21146,6 +24039,25 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "stub",
+                    true
+                ],
+                [
+                    "stub",
+                    false
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -21247,7 +24159,22 @@
                     "YS50eHQ="
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -21308,6 +24235,21 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "long",
+                    "YS50eHQ="
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",
@@ -21439,7 +24381,36 @@
                     ]
                 ]
             ],
-            "change": "cache same time",
+            "change": "meta older",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "meta same time",
             "meta": null,
             "result": [
                 "bool",
@@ -21556,6 +24527,35 @@
                 ]
             ],
             "change": "add sub/d.txt",
+            "meta": null,
+            "result": [
+                "bool",
+                true
+            ]
+        },
+        {
+            "checkers": "config-debug-skip-file",
+            "resources": [
+                [
+                    "probe",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "change": "add sub/d.txt later",
             "meta": null,
             "result": [
                 "bool",

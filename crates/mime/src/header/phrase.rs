@@ -1,4 +1,4 @@
-//! `AbstractHeader::PHRASE_REGEX` (RFC 2822's `phrase`) as a matcher. The
+//! `AbstractHeader::PHRASE_REGEX` (RFC 5322's `phrase`) as a matcher. The
 //! pattern has possessive quantifiers only, so each rule has one end, and
 //! a rule is a function that gives it.
 //!

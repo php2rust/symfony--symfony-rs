@@ -160,7 +160,7 @@ impl SelfCheckingResourceInterface for ReflectionClassResource {
             let Some(stat) = fs::stat(file) else {
                 return Ok(false);
             };
-            if stat.mtime > timestamp {
+            if stat.mtime >= timestamp {
                 return Ok(self.unchanged());
             }
         }

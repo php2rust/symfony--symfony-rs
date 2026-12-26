@@ -1,4 +1,4 @@
-//! DigestPartTest.php at symfony/mime v8.1.10.
+//! DigestPartTest.php at symfony/mime v8.2.2.
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/DigestPartTest.php
 

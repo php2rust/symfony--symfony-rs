@@ -1,4 +1,4 @@
-//! ArrayNodeDefinitionTest.php at symfony/config v8.1.15. Names and
+//! ArrayNodeDefinitionTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's; provider rows are upstream's, written as
 //! literals. `getField()` (`ReflectionProperty`) is `property()`, and
 //! the `children` property `getChildNodeDefinitions()`. `assertEquals()`
@@ -15,7 +15,7 @@ use common::{TestResult, expect_class, expect_exception};
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::definition::builder::{
-    ArrayNodeDefinition, Builtin, NodeDefinition, ScalarNodeDefinition, class,
+    ArrayNodeDefinition, Builtin, ExprType, NodeDefinition, ScalarNodeDefinition, class,
 };
 use symfony_config::definition::prototyped_array_node;
 use symfony_config::{Class, Error, Processor};
@@ -816,5 +816,422 @@ fn testNullIsNormalizedToAnEmptyArrayWhenTheDefaultIsChangedFromNull() -> TestRe
     let node = ArrayNodeDefinition::new("root");
     node.default_null()?.default_value(baz)?;
     assert!(Value::Array(PhpArray::new()).identical(&normalize_null(&node)?));
+    Ok(())
+}
+
+/// `(new Processor())->process($node->getNode(), [$config])`.
+fn process(node: &ArrayNodeDefinition, config: PhpArray) -> Result<PhpArray, Error> {
+    Processor::new().process(&node.get_node(false)?, &PhpArray::list([array(config)]))
+}
+
+fn list(items: &[&str]) -> Value {
+    array(PhpArray::list(items.iter().map(|i| Value::from(*i))))
+}
+
+#[test]
+fn testAcceptAndWrapArraysIntoAChild() -> TestResult {
+    for (name, config, expected) in provide_arrays_wrapped_into_a_child() {
+        let node = ArrayNodeDefinition::new("root")
+            .can_be_disabled(None)?
+            .accept_and_wrap(&[ExprType::Array], Some(b"items"))?
+            .children()
+            .array_node("options", Some("option"))?
+            .scalar_prototype()?
+            .end()
+            .end()
+            .array_node("items", Some("item"))?
+            .use_attribute_as_key("name", true)
+            .scalar_prototype()?
+            .end()
+            .end()
+            .end();
+
+        let actual = process(&node, config)?;
+        assert!(
+            phpunit_equals(&array(expected), &array(actual.clone())),
+            "{name}: {actual:?}"
+        );
+    }
+    Ok(())
+}
+
+fn provide_arrays_wrapped_into_a_child() -> Vec<(&'static str, PhpArray, PhpArray)> {
+    let config = |enabled: bool, options: Value, items: PhpArray| php_array!["enabled" => enabled, "options" => options, "items" => array(items)];
+    let item = || php_array!["foo" => "a"];
+    vec![
+        (
+            "the entries go into the child",
+            php_array!["foo" => "a", "bar" => "b"],
+            config(true, list(&[]), php_array!["foo" => "a", "bar" => "b"]),
+        ),
+        (
+            "the other children stay",
+            php_array!["enabled" => false, "options" => list(&["x"]), "foo" => "a"],
+            config(false, list(&["x"]), item()),
+        ),
+        (
+            "the singular of another child stays",
+            php_array!["option" => "x", "foo" => "a"],
+            config(true, list(&["x"]), item()),
+        ),
+        (
+            "an array setting the child is not wrapped",
+            php_array!["items" => array(item()), "options" => list(&["x"])],
+            config(true, list(&["x"]), item()),
+        ),
+        (
+            "an array setting the singular of the child is not wrapped",
+            php_array!["item" => array(PhpArray::list([array(
+                php_array!["name" => "foo", "value" => "a"],
+            )]))],
+            config(true, list(&[]), item()),
+        ),
+    ]
+}
+
+#[test]
+fn testAcceptAndWrapArraysRequiresTheChildToWrapThemInto() {
+    expect_exception(
+        ArrayNodeDefinition::new("root")
+            .accept_and_wrap(&[ExprType::Array], None)
+            .map(|_| ()),
+        Class::InvalidArgument,
+        "Wrapping arrays requires the name of the child to wrap them into.",
+    );
+}
+
+/// `$node->getNode()` throws an `InvalidDefinitionException`.
+#[track_caller]
+fn expect_invalid_definition(node: &ArrayNodeDefinition, message: &str) {
+    expect_exception(
+        node.get_node(false).map(|_| ()),
+        Class::InvalidDefinition,
+        message,
+    );
+}
+
+#[test]
+fn testAcceptAndWrapArraysIntoAMissingChild() -> TestResult {
+    let node = ArrayNodeDefinition::new("root")
+        .accept_and_wrap(&[ExprType::Array], Some(b"items"))?
+        .children()
+        .scalar_node("item")?
+        .end()
+        .end();
+
+    expect_invalid_definition(
+        &node,
+        "->acceptAndWrap() cannot wrap arrays into \"items\" as it is not a child of the node at path \"root\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptAndWrapMapsIntoTheItemsOfAList() -> TestResult {
+    for (name, config, expected) in provide_maps_wrapped_into_the_items_of_a_list() {
+        let node = ArrayNodeDefinition::new("root")
+            .accept_and_wrap(&[ExprType::Array], Some(b"name"))?
+            .array_prototype()?
+            .children()
+            .scalar_node("name")?
+            .is_required()?
+            .end()
+            .scalar_node("label")?
+            .end()
+            .end()
+            .end();
+
+        let actual = process(&node, config)?;
+        assert!(
+            phpunit_equals(&array(expected), &array(actual.clone())),
+            "{name}: {actual:?}"
+        );
+    }
+    Ok(())
+}
+
+fn provide_maps_wrapped_into_the_items_of_a_list() -> Vec<(&'static str, PhpArray, PhpArray)> {
+    let items = || {
+        PhpArray::list([
+            array(php_array!["name" => "foo"]),
+            array(php_array!["name" => "foo", "label" => "Foo"]),
+        ])
+    };
+    vec![
+        (
+            "the keys of a map go into the items",
+            php_array![
+                "foo" => array(php_array!["label" => "Foo"]),
+                "bar" => array(PhpArray::new()),
+            ],
+            php_array![
+                "foo" => array(php_array!["name" => "foo", "label" => "Foo"]),
+                "bar" => array(php_array!["name" => "bar"]),
+            ],
+        ),
+        (
+            "an item setting the child keeps it",
+            php_array!["foo" => array(php_array!["name" => "bar"])],
+            php_array!["foo" => array(php_array!["name" => "bar"])],
+        ),
+        ("a list is not changed", items(), items()),
+    ]
+}
+
+#[test]
+fn testAcceptAndWrapArraysIntoAMissingChildOfTheItemsOfAList() -> TestResult {
+    let node = ArrayNodeDefinition::new("root")
+        .accept_and_wrap(&[ExprType::Array], Some(b"name"))?
+        .array_prototype()?
+        .children()
+        .scalar_node("label")?
+        .end()
+        .end()
+        .end();
+
+    expect_invalid_definition(
+        &node,
+        "->acceptAndWrap() cannot wrap arrays into \"name\" as it is not a child of the items of the node at path \"root\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptAndWrapArraysIsNotApplicableToMaps() -> TestResult {
+    let node = ArrayNodeDefinition::new("root")
+        .accept_and_wrap(&[ExprType::Array], Some(b"items"))?
+        .use_attribute_as_key("name", true)
+        .scalar_prototype()?
+        .end();
+
+    expect_invalid_definition(
+        &node,
+        "->acceptAndWrap() cannot wrap arrays into a prototype node that uses ->useAttributeAsKey() at path \"root\".",
+    );
+    Ok(())
+}
+
+/// `$node->getNode()->getNormalizedTypes()`.
+fn normalized_types(node: &ArrayNodeDefinition) -> Result<Vec<String>, Error> {
+    Ok(node
+        .get_node(false)?
+        .get_normalized_types()
+        .iter()
+        .map(|t| String::from_utf8_lossy(t.as_bytes()).into_owned())
+        .collect())
+}
+
+#[test]
+fn testAcceptAndWrapArraysKeepsTheTypesDeclaredByTheClosures() -> TestResult {
+    let node = ArrayNodeDefinition::new("root")
+        .accept_and_wrap(&[ExprType::Array], Some(b"name"))?
+        .before_normalization()
+        .if_string()
+        .then(|v| Ok(array(PhpArray::list([array(php_array!["name" => v])]))))
+        .end()?
+        .array_prototype()?
+        .children()
+        .scalar_node("name")?
+        .end()
+        .end()
+        .end();
+
+    assert_eq!(vec!["string", "array"], normalized_types(&node)?);
+    Ok(())
+}
+
+#[test]
+fn testAcceptAndWrapDoesNotHideTheClosuresThatAcceptAnyValue() -> TestResult {
+    let node = ArrayNodeDefinition::new("root")
+        .accept_and_wrap(&[ExprType::String], None)?
+        .before_normalization()
+        .if_null()
+        .then(|_| Ok(list(&["null"])))
+        .end()?
+        .before_normalization()
+        .if_true_with(
+            |v| matches!(v, Value::Array(a) if a.get(&Key::from("id")).is_some_and(|id| !id.is_null())),
+        )
+        .then(|v| Ok(array(PhpArray::list([v]))))
+        .end()?
+        .variable_prototype()?
+        .end();
+
+    assert_eq!(vec!["string", "any", "array"], normalized_types(&node)?);
+    Ok(())
+}
+
+/// `createElementsAtParentLevelNode()`.
+fn create_elements_at_parent_level_node() -> Result<ArrayNodeDefinition, Error> {
+    Ok(ArrayNodeDefinition::new("stores")
+        .use_attribute_as_key("name", true)
+        .accept_elements_at_parent_level()
+        .array_prototype()?
+        .children()
+        .scalar_node("host")?
+        .end()
+        .end()
+        .end())
+}
+
+/// The node "root" whose closure rewrites the elements of its children,
+/// with the scalar `name` when it is given.
+fn root_with_closure(name: Option<&str>) -> Result<ArrayNodeDefinition, Error> {
+    let root = ArrayNodeDefinition::new("root")
+        .before_normalization()
+        .if_array()
+        .then(Ok)
+        .end()?;
+    if let Some(name) = name {
+        root.children().scalar_node(name)?.end();
+    }
+    Ok(root)
+}
+
+#[test]
+fn testAcceptElementsAtParentLevel() -> TestResult {
+    let node = root_with_closure(Some("name"))?.append(&create_elements_at_parent_level_node()?);
+
+    let children = node.get_node(false)?.get_children()?;
+    let (_, stores) = children
+        .iter()
+        .find(|(name, _)| *name == Key::from("stores"))
+        .ok_or("no stores")?;
+
+    assert!(stores.is_instance_of(prototyped_array_node::CLASS));
+    assert_eq!(
+        Value::Bool(true),
+        stores.get_attribute(b"elements_at_parent_level", Value::Null)
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptElementsAtParentLevelRequiresANormalizationClosureOnTheParent() -> TestResult {
+    let node = ArrayNodeDefinition::new("root")
+        .children()
+        .scalar_node("name")?
+        .end()
+        .end()
+        .append(&create_elements_at_parent_level_node()?);
+
+    expect_invalid_definition(
+        &node,
+        "The node \"root\" accepts the elements of \"stores\" at its level but has no beforeNormalization() closure to rewrite them.",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptElementsAtParentLevelRejectsAKeyDeclaredByTheParentAndTheElements() -> TestResult {
+    let node = root_with_closure(Some("host"))?.append(&create_elements_at_parent_level_node()?);
+
+    expect_invalid_definition(
+        &node,
+        "The node \"root\" and the elements of \"stores\" both declare the key(s) \"host\", so they cannot be told apart when they are given at the level of the node.",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptElementsAtParentLevelRejectsAKeyDeclaredByTheParentAndTheSingularOfTheElements()
+-> TestResult {
+    let stores = ArrayNodeDefinition::new("stores")
+        .use_attribute_as_key("name", true)
+        .accept_elements_at_parent_level()
+        .array_prototype()?
+        .fix_xml_config("address", None)
+        .children()
+        .scalar_node("addresses")?
+        .end()
+        .end()
+        .end();
+    let node = root_with_closure(Some("address"))?.append(&stores);
+
+    expect_invalid_definition(
+        &node,
+        "The node \"root\" and the elements of \"stores\" both declare the key(s) \"address\", so they cannot be told apart when they are given at the level of the node.",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptElementsAtParentLevelIsNotApplicableToConcreteNodes() -> TestResult {
+    let node = ArrayNodeDefinition::new("root")
+        .accept_elements_at_parent_level()
+        .children()
+        .scalar_node("name")?
+        .end()
+        .end();
+
+    expect_invalid_definition(
+        &node,
+        "->acceptElementsAtParentLevel() is not applicable to concrete nodes at path \"root\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptElementsAtParentLevelRequiresAnArrayPrototypeWithChildren() -> TestResult {
+    let root = || {
+        ArrayNodeDefinition::new("root")
+            .accept_elements_at_parent_level()
+            .use_attribute_as_key("name", true)
+    };
+    for node in [
+        // a scalar prototype
+        root().scalar_prototype()?.end(),
+        // a prototyped array prototype
+        root().array_prototype()?.scalar_prototype()?.end().end(),
+        // an array prototype without children
+        root().array_prototype()?.end(),
+    ] {
+        expect_invalid_definition(
+            &node,
+            "->acceptElementsAtParentLevel() requires the prototype of the node at path \"root\" to be an array with children.",
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testAcceptElementsAtParentLevelRejectsSeveralChildrenOfTheSameNode() -> TestResult {
+    let caches = ArrayNodeDefinition::new("caches")
+        .accept_elements_at_parent_level()
+        .array_prototype()?
+        .children()
+        .integer_node("ttl")?
+        .end()
+        .end()
+        .end();
+    let node = root_with_closure(None)?
+        .append(&create_elements_at_parent_level_node()?)
+        .append(&caches);
+
+    expect_invalid_definition(
+        &node,
+        "Only one child of the node \"root\" can declare ->acceptElementsAtParentLevel(), found \"stores\", \"caches\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptElementsAtParentLevelCannotBeCombinedWithWrappingArrays() -> TestResult {
+    let node = root_with_closure(None)?
+        .accept_and_wrap(&[ExprType::Array], Some(b"options"))?
+        .children()
+        .array_node("options", None)?
+        .children()
+        .scalar_node("timeout")?
+        .end()
+        .end()
+        .end()
+        .end()
+        .append(&create_elements_at_parent_level_node()?);
+
+    expect_invalid_definition(
+        &node,
+        "The node \"root\" cannot both wrap arrays into \"options\" with ->acceptAndWrap() and accept the elements of \"stores\" at its level.",
+    );
     Ok(())
 }

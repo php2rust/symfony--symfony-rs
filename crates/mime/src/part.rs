@@ -11,6 +11,7 @@ mod data_part;
 mod file;
 mod message_part;
 pub mod multipart;
+mod pgp_part;
 mod smime_part;
 mod text_part;
 
@@ -19,11 +20,50 @@ pub use abstract_multipart_part::{Multipart, MultipartPart};
 pub use data_part::DataPart;
 pub use file::File;
 pub use message_part::MessagePart;
+pub use pgp_part::{Pgp, PgpPart};
 pub use smime_part::SMimePart;
 pub use text_part::{Body, SharedContentEncoder, TextPart};
 
 use crate::exception::{Class, Error, Result};
-use crate::header::Headers;
+use crate::header::{HeaderBody, HeaderType, Headers};
+
+/// `AbstractPart::setContentTypeParameter()` on the part classes.
+macro_rules! content_type_parameter {
+    ($($ty:ty),*) => {$(
+        impl $ty {
+            /// `setContentTypeParameter($name, $value)`: a parameter of the
+            /// `Content-Type` header, such as `method` for `text/calendar`.
+            pub fn set_content_type_parameter(
+                &mut self,
+                name: &str,
+                value: impl AsRef<[u8]>,
+            ) -> Result<&mut Self> {
+                let content_type =
+                    format!("{}/{}", self.get_media_type(), self.get_media_subtype());
+                let headers = self.get_headers_mut();
+                if !headers.has("Content-Type") {
+                    headers.set_header_body(
+                        HeaderType::Parameterized,
+                        "Content-Type",
+                        HeaderBody::Text(content_type.into_bytes()),
+                    )?;
+                }
+                headers.set_header_parameter("Content-Type", name, Some(value.as_ref()))?;
+                Ok(self)
+            }
+        }
+    )*};
+}
+
+content_type_parameter!(
+    Part,
+    TextPart,
+    DataPart,
+    MessagePart,
+    SMimePart,
+    PgpPart,
+    MultipartPart
+);
 
 /// `random_bytes($length)`.
 pub(crate) fn random_bytes(length: usize) -> Result<Vec<u8>> {
@@ -52,6 +92,7 @@ pub enum Part {
     Data(DataPart),
     Message(MessagePart),
     SMime(SMimePart),
+    Pgp(PgpPart),
     Multipart(MultipartPart),
 }
 
@@ -63,6 +104,7 @@ impl Part {
             Self::Data(_) => DataPart::CLASS,
             Self::Message(_) => MessagePart::CLASS,
             Self::SMime(_) => SMimePart::CLASS,
+            Self::Pgp(p) => p.class(),
             Self::Multipart(p) => p.class(),
         }
     }
@@ -74,6 +116,7 @@ impl Part {
             Self::Data(p) => p.get_headers(),
             Self::Message(p) => p.get_headers(),
             Self::SMime(p) => p.get_headers(),
+            Self::Pgp(p) => p.get_headers(),
             Self::Multipart(p) => p.get_headers(),
         }
     }
@@ -85,6 +128,7 @@ impl Part {
             Self::Data(p) => p.get_headers_mut(),
             Self::Message(p) => p.get_headers_mut(),
             Self::SMime(p) => p.get_headers_mut(),
+            Self::Pgp(p) => p.get_headers_mut(),
             Self::Multipart(p) => p.get_headers_mut(),
         }
     }
@@ -96,6 +140,7 @@ impl Part {
             Self::Data(p) => p.get_media_type(),
             Self::Message(p) => p.get_media_type(),
             Self::SMime(p) => p.get_media_type(),
+            Self::Pgp(p) => p.get_media_type(),
             Self::Multipart(p) => p.get_media_type(),
         }
     }
@@ -107,6 +152,7 @@ impl Part {
             Self::Data(p) => p.get_media_subtype(),
             Self::Message(p) => p.get_media_subtype(),
             Self::SMime(p) => p.get_media_subtype(),
+            Self::Pgp(p) => p.get_media_subtype(),
             Self::Multipart(p) => p.get_media_subtype(),
         }
     }
@@ -118,6 +164,7 @@ impl Part {
             Self::Data(p) => p.get_prepared_headers(),
             Self::Message(p) => p.get_prepared_headers(),
             Self::SMime(p) => p.get_prepared_headers(),
+            Self::Pgp(p) => p.get_prepared_headers(),
             Self::Multipart(p) => p.get_prepared_headers(),
         }
     }
@@ -129,6 +176,7 @@ impl Part {
             Self::Data(p) => p.body_to_string(),
             Self::Message(p) => p.body_to_string(),
             Self::SMime(p) => Ok(p.body_to_string()),
+            Self::Pgp(p) => Ok(p.body_to_string()),
             Self::Multipart(p) => p.body_to_string(),
         }
     }
@@ -140,6 +188,7 @@ impl Part {
             Self::Data(p) => p.body_to_iterable(),
             Self::Message(p) => p.body_to_iterable(),
             Self::SMime(p) => Ok(p.body_to_iterable()),
+            Self::Pgp(p) => Ok(p.body_to_iterable()),
             Self::Multipart(p) => p.body_to_iterable(),
         }
     }
@@ -151,6 +200,7 @@ impl Part {
             Self::Data(p) => p.to_string(),
             Self::Message(p) => p.to_string(),
             Self::SMime(p) => p.to_string(),
+            Self::Pgp(p) => p.to_string(),
             Self::Multipart(p) => p.to_string(),
         }
     }
@@ -162,6 +212,7 @@ impl Part {
             Self::Data(p) => p.to_iterable(),
             Self::Message(p) => p.to_iterable(),
             Self::SMime(p) => p.to_iterable(),
+            Self::Pgp(p) => p.to_iterable(),
             Self::Multipart(p) => p.to_iterable(),
         }
     }
@@ -173,6 +224,7 @@ impl Part {
             Self::Data(p) => Ok(p.as_debug_string()),
             Self::Message(p) => Ok(p.as_debug_string()),
             Self::SMime(p) => Ok(p.as_debug_string()),
+            Self::Pgp(p) => Ok(p.as_debug_string()),
             Self::Multipart(p) => p.as_debug_string(),
         }
     }
@@ -193,5 +245,6 @@ from_part!(
     Data(DataPart),
     Message(MessagePart),
     SMime(SMimePart),
+    Pgp(PgpPart),
     Multipart(MultipartPart)
 );

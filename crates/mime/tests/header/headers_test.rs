@@ -1,14 +1,15 @@
-//! HeadersTest.php at symfony/mime v8.1.10. `assertInstanceOf()` is a
+//! HeadersTest.php at symfony/mime v8.2.2. `assertInstanceOf()` is a
 //! match on the `Header` variant.
 //!
 //! Upstream: symfony/mime Tests/Header/HeadersTest.php
 
 use php_date::DateTimeImmutable;
-use symfony_mime::Address;
+use symfony_mime::group::AddressListArg;
 use symfony_mime::header::{
     Header, HeaderBody, HeaderType, Headers, IdentificationHeader, MailboxListHeader,
     UnstructuredHeader,
 };
+use symfony_mime::{Address, AddressListEntry, Group};
 
 use super::{text, to_string};
 
@@ -37,6 +38,48 @@ fn testAddMailboxListHeaderDelegatesToFactory() {
         .add_mailbox_list_header("From", ["person@domain"])
         .unwrap();
     assert!(headers.get("From").is_some());
+}
+
+fn address_list(headers: &Headers, name: &str) -> Vec<AddressListEntry> {
+    let Some(Header::MailboxList(header)) = headers.get(name) else {
+        panic!("no MailboxListHeader {name}");
+    };
+    header.get_address_list().to_vec()
+}
+
+#[test]
+fn testAddMailboxListHeaderTakesGroupsAndStrings() {
+    let board = Group::new("Board", ["chair@example.com"]).unwrap();
+    let mut headers = Headers::default();
+    headers
+        .add_mailbox_list_header(
+            "To",
+            [
+                AddressListArg::from(board.clone()),
+                "observer@example.com".into(),
+            ],
+        )
+        .unwrap();
+
+    let expected: Vec<AddressListEntry> =
+        vec![board.into(), address("observer@example.com").into()];
+    assert_eq!(expected, address_list(&headers, "To"));
+    assert_eq!(
+        "To: Board: chair@example.com;, observer@example.com",
+        text(headers.get("To").unwrap().to_string().unwrap())
+    );
+}
+
+#[test]
+fn testAddHeaderTakesAGroup() {
+    let group = Group::empty("undisclosed-recipients").unwrap();
+    let mut headers = Headers::default();
+    headers.add_header("To", group.clone()).unwrap();
+
+    assert_eq!(
+        vec![AddressListEntry::from(group)],
+        address_list(&headers, "To")
+    );
 }
 
 #[test]

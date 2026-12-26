@@ -134,6 +134,16 @@ impl Node {
     }
 }
 
+impl Node {
+    /// `getAllowEmptyValue()`, which `VariableNode` and its subclasses have.
+    pub fn get_allow_empty_value(&self) -> Result<bool, Error> {
+        match self.kind() {
+            Kind::Variable { data, .. } => Ok(data.allow_empty_value),
+            _ => Err(undefined_method(&self.class(), "getAllowEmptyValue")),
+        }
+    }
+}
+
 impl From<Value> for DefaultValue {
     fn from(v: Value) -> Self {
         Self::Value(v)

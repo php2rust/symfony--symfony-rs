@@ -36,7 +36,8 @@ pub use array_node::ArrayNode;
 pub use array_shape_generator::ArrayShapeGenerator;
 pub use base_node::{
     Closure, CustomNode, DEFAULT_DEPRECATION_MESSAGE, DEFAULT_PATH_SEPARATOR, Deprecation, Node,
-    reset_placeholders, set_placeholder, set_placeholder_unique_prefix,
+    PlaceholderResolver, reset_placeholders, set_placeholder, set_placeholder_resolver,
+    set_placeholder_unique_prefix,
 };
 pub use boolean_node::BooleanNode;
 pub use configurable_interface::ConfigurableInterface;

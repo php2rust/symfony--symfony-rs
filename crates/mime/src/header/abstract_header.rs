@@ -19,7 +19,7 @@ pub(crate) enum NeedsEncoding {
     /// `AbstractHeader`: a control character (but HT) or a byte above
     /// 0x7E.
     Text,
-    /// `MailboxHeader`, `MailboxListHeader`: the RFC 2822 specials too.
+    /// `MailboxHeader`, `MailboxListHeader`: the RFC 5322 specials too.
     Address,
 }
 

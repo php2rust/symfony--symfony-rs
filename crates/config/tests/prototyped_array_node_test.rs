@@ -1,4 +1,4 @@
-//! PrototypedArrayNodeTest.php at symfony/config v8.1.15. Names and
+//! PrototypedArrayNodeTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's; the provider rows are upstream's, written as
 //! literals (their node objects created once, as PHPUnit's providers are).
 //!

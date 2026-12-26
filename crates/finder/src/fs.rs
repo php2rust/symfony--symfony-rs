@@ -525,7 +525,7 @@ fn glob_one(pattern: &[u8], dirs_only: bool, out: &mut Vec<Vec<u8>>) {
 }
 
 /// `fnmatch($pattern, $name, FNM_PERIOD)` for one path segment.
-fn fnmatch(pattern: &[u8], name: &[u8]) -> bool {
+pub fn fnmatch(pattern: &[u8], name: &[u8]) -> bool {
     if name.first() == Some(&b'.') && pattern.first() != Some(&b'.') {
         return false;
     }

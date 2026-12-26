@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\Yaml\Exception\ParseException.php,
-//! DumpException.php and RuntimeException.php.
+//! DumpException.php, RuntimeException.php and LogicException.php.
 //!
 //! The message is built as PHP builds it: the raw message without its
 //! final dot, then ` in "<file>"` (the file name through `json_encode()`
@@ -9,7 +9,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/yaml Exception/ParseException.php Exception/DumpException.php Exception/RuntimeException.php Exception/ExceptionInterface.php
+//! Upstream: symfony/yaml Exception/ParseException.php Exception/DumpException.php Exception/RuntimeException.php Exception/LogicException.php Exception/ExceptionInterface.php
 
 use std::fmt;
 
@@ -252,3 +252,38 @@ impl From<InvalidArgumentException> for DumpError {
         Self::InvalidArgument(e)
     }
 }
+
+/// What a schema validator throws ([`crate::schema`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SchemaError {
+    /// `LogicException`: a programming error, such as a missing
+    /// dependency.
+    Logic(String),
+    /// `RuntimeException`: an error that only the run can show, such as a
+    /// schema that does not exist.
+    Runtime(String),
+}
+
+impl SchemaError {
+    /// The PHP exception class.
+    pub fn class(&self) -> &'static str {
+        match self {
+            Self::Logic(_) => r"Symfony\Component\Yaml\Exception\LogicException",
+            Self::Runtime(_) => r"Symfony\Component\Yaml\Exception\RuntimeException",
+        }
+    }
+
+    pub fn message(&self) -> &str {
+        match self {
+            Self::Logic(message) | Self::Runtime(message) => message,
+        }
+    }
+}
+
+impl fmt::Display for SchemaError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.message())
+    }
+}
+
+impl std::error::Error for SchemaError {}

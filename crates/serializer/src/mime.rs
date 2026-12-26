@@ -16,19 +16,18 @@ mod convert;
 use std::fmt;
 use std::sync::{Arc, Weak};
 
-pub use classes::{ABSTRACT_HEADER, ABSTRACT_PART, ADDRESS, HEADER_INTERFACE, declare};
+pub use classes::{ABSTRACT_HEADER, ABSTRACT_PART, ADDRESS, GROUP, HEADER_INTERFACE, declare};
 pub use convert::{
     DeclaredProperty, EmailSubclassClass, PropertyValues, ReadEmail, address_from_value,
     address_to_value, header_from_value, header_to_value, headers_from_value, headers_to_value,
     message_from_value, message_to_value, part_from_value, part_to_value, register_email_subclass,
 };
 use convert::{
-    array_of, bytes, new_object, optional_string_of, string_of, thrown, write_data_part,
-    write_header, write_text,
+    address_list_entry_of, address_list_of, address_list_value, array_of, bytes, new_object,
+    optional_string_of, string_of, thrown, write_data_part, write_header, write_text,
 };
 use php_value::reflection::{ClassInfo, PropertyStore, engine};
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
-use symfony_mime::Message;
 use symfony_mime::address::Address;
 use symfony_mime::header::{
     DateHeader, Header, HeaderBody, Headers, IdentificationHeader, MailboxHeader,
@@ -36,6 +35,7 @@ use symfony_mime::header::{
 };
 use symfony_mime::part::{Body, DataPart, TextPart};
 use symfony_mime::raw_message::RawMessage;
+use symfony_mime::{Group, Message};
 
 use crate::php::date_child::DateChild;
 
@@ -109,6 +109,12 @@ impl MimeObject {
                     .to_string()
                     .map(|s| bytes(&s))
                     .map_err(|e| thrown(&e)),
+                _ => Err(undefined(&self.info.name, name)),
+            }
+        } else if self.is(GROUP) {
+            match name.to_ascii_lowercase().as_str() {
+                "getname" => Ok(self.get("name")),
+                "getaddresses" => Ok(self.get("addresses")),
                 _ => Err(undefined(&self.info.name, name)),
             }
         } else if self.info.is_a(ABSTRACT_PART) {
@@ -219,6 +225,26 @@ impl MimeObject {
             .map_err(e)?;
             self.set("address", bytes(address.get_address()));
             self.set("name", bytes(address.get_name()));
+        } else if class == GROUP {
+            let addresses = match arguments.get(1) {
+                None => Vec::new(),
+                Some(addresses) => {
+                    array_of(addresses, &self.argument("__construct", 1, "addresses"))?
+                        .values()
+                        .map(|address| match address {
+                            Value::String(s) => {
+                                Address::create(String::from_utf8_lossy(s.as_bytes()).as_ref())
+                                    .map_err(e)
+                            }
+                            other => address_from_value(other),
+                        })
+                        .collect::<Result<Vec<_>, _>>()?
+                }
+            };
+            let group = Group::new(string(0, "name")?, addresses).map_err(e)?;
+            self.set("name", bytes(group.get_name()));
+            let addresses = group.get_addresses().iter().map(address_to_value);
+            self.set("addresses", Value::Array(PhpArray::list(addresses)));
         } else if self.info.is_a(HEADER_INTERFACE) {
             self.construct_header(&class, arguments)?;
         }
@@ -317,10 +343,8 @@ impl MimeObject {
         } else if class == PathHeader::CLASS {
             Header::Path(PathHeader::new(&name(0)?, address_from_value(&arg(1))?).map_err(e)?)
         } else if class == MailboxListHeader::CLASS {
-            let addresses = array_of(&arg(1), &self.argument("__construct", 1, "addresses"))?
-                .values()
-                .map(address_from_value)
-                .collect::<Result<Vec<_>, _>>()?;
+            let addresses =
+                address_list_of(&arg(1), &self.argument("__construct", 1, "addresses"))?;
             Header::MailboxList(MailboxListHeader::new(&name(0)?, addresses).map_err(e)?)
         } else if class == IdentificationHeader::CLASS {
             Header::Identification(
@@ -503,15 +527,21 @@ impl MimeObject {
                 Value::Null
             }
             ("setaddresses", Header::MailboxList(h)) => {
-                h.set_addresses(addresses_of(&arg(0), &self.argument(name, 0, "addresses"))?);
+                h.set_addresses(address_list_of(
+                    &arg(0),
+                    &self.argument(name, 0, "addresses"),
+                )?);
                 Value::Null
             }
             ("addaddresses", Header::MailboxList(h)) => {
-                h.add_addresses(addresses_of(&arg(0), &self.argument(name, 0, "addresses"))?);
+                h.add_addresses(address_list_of(
+                    &arg(0),
+                    &self.argument(name, 0, "addresses"),
+                )?);
                 Value::Null
             }
             ("addaddress", Header::MailboxList(h)) => {
-                h.add_address(address_from_value(&arg(0))?);
+                h.add_address(address_list_entry_of(&arg(0))?);
                 Value::Null
             }
             ("getid", Header::Identification(h)) => h.get_id().map_or(Value::Null, bytes),
@@ -631,6 +661,7 @@ fn body_value(body: &HeaderBody) -> Value {
         HeaderBody::Addresses(addresses) => {
             Value::Array(PhpArray::list(addresses.iter().map(address_to_value)))
         }
+        HeaderBody::AddressList(entries) => address_list_value(entries),
         HeaderBody::Ids(ids) => Value::Array(PhpArray::list(ids.iter().map(|id| bytes(id)))),
     }
 }
@@ -646,16 +677,9 @@ fn body_of(header: &Header, value: &Value) -> Result<HeaderBody, Thrown> {
                 .ok_or_else(|| type_error("The body", "DateTimeInterface", value))?,
         ),
         Header::Mailbox(_) | Header::Path(_) => HeaderBody::Address(address_from_value(value)?),
-        Header::MailboxList(_) => HeaderBody::Addresses(addresses_of(value, "The body")?),
+        Header::MailboxList(_) => HeaderBody::AddressList(address_list_of(value, "The body")?),
         Header::Identification(_) => HeaderBody::Ids(ids_of(value)?),
     })
-}
-
-fn addresses_of(value: &Value, what: &str) -> Result<Vec<Address>, Thrown> {
-    array_of(value, what)?
-        .values()
-        .map(address_from_value)
-        .collect()
 }
 
 /// `string|array $ids`.

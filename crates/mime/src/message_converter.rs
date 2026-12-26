@@ -37,7 +37,7 @@ fn multipart(part: &Part) -> Option<&MultipartPart> {
 fn is_text_part(part: &Part) -> bool {
     match part {
         Part::Text(_) | Part::Data(_) | Part::Message(_) => true,
-        Part::SMime(_) | Part::Multipart(_) => false,
+        Part::SMime(_) | Part::Pgp(_) | Part::Multipart(_) => false,
     }
 }
 
@@ -47,7 +47,7 @@ fn text_part_body(part: &Part) -> Result<Vec<u8>> {
         Part::Text(p) => p.get_body(),
         Part::Data(p) => p.get_body(),
         Part::Message(p) => p.get_body(),
-        Part::SMime(_) | Part::Multipart(_) => Err(Error::new(
+        Part::SMime(_) | Part::Pgp(_) | Part::Multipart(_) => Err(Error::new(
             Class::Type,
             "the part is not a Symfony\\Component\\Mime\\Part\\TextPart",
         )),

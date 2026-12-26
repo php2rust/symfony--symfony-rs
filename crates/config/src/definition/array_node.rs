@@ -190,13 +190,59 @@ impl Node {
 
 /// `preNormalize()`: "foo-bar" becomes "`foo_bar`" when the key has no
 /// underscore and "`foo_bar`" is not a key already.
-pub(crate) fn pre_normalize(data: &ArrayData, value: Value) -> Value {
-    let Value::Array(array) = &value else {
+///
+/// An array that does not set the child declared by the
+/// "`wraps_arrays_into`" attribute is then wrapped into it, except for its
+/// keys that name other children.
+pub(crate) fn pre_normalize(node: &Node, data: &ArrayData, value: Value) -> Value {
+    let Value::Array(array) = value else {
         return value;
     };
-    if !data.normalize_keys {
-        return value;
+    let array = if data.normalize_keys {
+        normalize_dashes(&array)
+    } else {
+        array
+    };
+
+    let wrap_into = node.get_attribute(b"wraps_arrays_into", Value::Null);
+    let Some(key) =
+        Key::from_value(&wrap_into).filter(|key| !wrap_into.is_null() && data.child(key).is_some())
+    else {
+        return Value::Array(array);
+    };
+
+    let mut siblings: Vec<Key> = data.children.iter().map(|(k, _)| k.clone()).collect();
+    for (singular, plural) in &data.xml_remappings {
+        let singular = Key::from(singular.clone());
+        if key != Key::from(plural.clone()) {
+            siblings.push(singular);
+        } else if array.contains_key(&singular) {
+            return Value::Array(array);
+        }
     }
+
+    if array.contains_key(&key) {
+        return Value::Array(array);
+    }
+
+    let mut wrapped = PhpArray::new();
+    let mut named = PhpArray::new();
+    for (k, v) in array.iter() {
+        if siblings.contains(k) {
+            named.insert(k.clone(), v.clone());
+        } else {
+            wrapped.insert(k.clone(), v.clone());
+        }
+    }
+    let mut result = PhpArray::new();
+    result.insert(key, Value::Array(wrapped));
+    for (k, v) in named.iter() {
+        result.insert(k.clone(), v.clone());
+    }
+    Value::Array(result)
+}
+
+fn normalize_dashes(array: &PhpArray) -> PhpArray {
     let mut normalized = PhpArray::new();
     for (k, v) in array.iter() {
         let text = k.bytes();
@@ -213,7 +259,7 @@ pub(crate) fn pre_normalize(data: &ArrayData, value: Value) -> Value {
         }
         normalized.insert(k.clone(), v.clone());
     }
-    Value::Array(normalized)
+    normalized
 }
 
 /// `ArrayNode`'s `getDefaultValue()`.

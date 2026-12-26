@@ -55,6 +55,26 @@ impl PhpObject for Suggestion {
 pub struct CompletionSuggestions {
     value_suggestions: Vec<Suggestion>,
     option_suggestions: Vec<InputOption>,
+    path_suggestion: Option<PathSuggestion>,
+}
+
+/// The kind of paths the shell should complete.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PathSuggestion {
+    /// `paths`
+    Paths,
+    /// `directories`
+    Directories,
+}
+
+impl PathSuggestion {
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Paths => "paths",
+            Self::Directories => "directories",
+        }
+    }
 }
 
 impl CompletionSuggestions {
@@ -92,6 +112,28 @@ impl CompletionSuggestions {
     pub fn suggest_options(&mut self, options: Vec<InputOption>) -> &mut Self {
         self.option_suggestions.extend(options);
         self
+    }
+
+    /// `suggestPaths()`: lets the shell complete file system paths, in
+    /// addition to the suggested values. Completion scripts installed by
+    /// older versions of Symfony ignore it.
+    pub fn suggest_paths(&mut self) -> &mut Self {
+        self.path_suggestion = Some(PathSuggestion::Paths);
+        self
+    }
+
+    /// `suggestDirectories()`: lets the shell complete directory paths, in
+    /// addition to the suggested values.
+    pub fn suggest_directories(&mut self) -> &mut Self {
+        self.path_suggestion
+            .get_or_insert(PathSuggestion::Directories);
+        self
+    }
+
+    /// `getPathSuggestion()`: the kind of paths the shell should complete,
+    /// if any.
+    pub fn get_path_suggestion(&self) -> Option<PathSuggestion> {
+        self.path_suggestion
     }
 
     pub fn get_option_suggestions(&self) -> &[InputOption] {

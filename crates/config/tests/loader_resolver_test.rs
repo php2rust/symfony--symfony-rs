@@ -1,4 +1,4 @@
-//! LoaderResolverTest.php at symfony/config v8.1.15. Names and
+//! LoaderResolverTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's; `assertEquals()` on loaders compares
 //! identity, and the resource closure is a PHP `Closure` object.
 //!

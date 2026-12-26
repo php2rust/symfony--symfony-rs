@@ -1,4 +1,4 @@
-//! ArrayShapeGeneratorTest.php at symfony/config v8.1.15. Names and
+//! ArrayShapeGeneratorTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's; data providers are lists of cases, and
 //! `assertStringMatchesFormat()` is written for the `%s` and `%A` it uses.
 //!
@@ -366,7 +366,7 @@ fn testCanBeEnabled() -> TestResult {
 
     assert_eq!(
         "bool|array{
- *     enabled?: bool|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator, // Default: false
+ *     enabled?: bool|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator, // Resolved at compile time // Default: false
  * }",
         generate(&root.get_node(false)?)?
     );
@@ -380,7 +380,7 @@ fn testCanBeDisabled() -> TestResult {
 
     assert_eq!(
         "bool|array{
- *     enabled?: bool|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator, // Default: true
+ *     enabled?: bool|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator, // Resolved at compile time // Default: true
  * }",
         generate(&root.get_node(false)?)?
     );
@@ -432,5 +432,193 @@ fn testPhpdocQuoteNodeName() -> TestResult {
 
         assert_string_contains_string(expected, &generate(&array_node)?);
     }
+    Ok(())
+}
+
+#[test]
+fn testPhpDocTellsWhichNodesResolveTheirEnvVarsAtCompileTime() -> TestResult {
+    let root = ArrayNodeDefinition::new("root");
+    root.children()
+        .boolean_node("static")?
+        .info("Read by the extension.")
+        .default_false()?
+        .resolves_at_compile_time(true)
+        .end()
+        .boolean_node("dynamic")?
+        .default_false()?
+        .end()
+        .end();
+
+    assert_eq!(
+        "array{
+ *     static?: bool|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator, // Read by the extension. // Resolved at compile time // Default: false
+ *     dynamic?: bool|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator, // Default: false
+ * }",
+        generate(&root.get_node(false)?)?
+    );
+    Ok(())
+}
+
+fn generate_with_aliases(
+    node: &Node,
+    resolve_alias: &dyn Fn(&[u8]) -> Option<Vec<u8>>,
+) -> Result<String, symfony_config::Error> {
+    let shape = ArrayShapeGenerator::generate_with_aliases(node, Some(resolve_alias))?;
+    Ok(String::from_utf8_lossy(&shape).into_owned())
+}
+
+#[test]
+fn testAliasReferencesTheTypeOfTheAliasedConfiguration() -> TestResult {
+    let root = ArrayNodeDefinition::new("root");
+    root.children()
+        .variable_node("foo")?
+        .alias_of("foo_extension")
+        .set_deprecated(
+            b"symfony/test",
+            b"1.0",
+            "The child node \"%node%\" at path \"%path%\" is deprecated.",
+        )
+        .end()
+        .end();
+
+    let resolve_alias =
+        |alias: &[u8]| (alias == b"foo_extension").then(|| b"FooExtensionConfig".to_vec());
+
+    assert_eq!(
+        "array{
+ *     foo?: FooExtensionConfig, // Deprecated: The child node \"foo\" at path \"root.foo\" is deprecated.
+ * }",
+        generate_with_aliases(&root.get_node(false)?, &resolve_alias)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testUnresolvedAliasIsDumpedAsMixed() -> TestResult {
+    let root = ArrayNodeDefinition::new("root");
+    root.children()
+        .variable_node("foo")?
+        .alias_of("foo_extension")
+        .end()
+        .end();
+
+    let expected = "array{
+ *     foo?: mixed,
+ * }";
+
+    let node = root.get_node(false)?;
+    assert_eq!(expected, generate(&node)?);
+    assert_eq!(expected, generate_with_aliases(&node, &|_| None)?);
+    Ok(())
+}
+
+/// The node "stores", whose elements its parent accepts, with the scalars
+/// `names` in them.
+fn stores(names: &[&str]) -> Result<ArrayNodeDefinition, symfony_config::Error> {
+    let stores = ArrayNodeDefinition::new("stores")
+        .use_attribute_as_key("name", true)
+        .accept_elements_at_parent_level();
+    let children = stores.array_prototype()?.children();
+    for name in names {
+        children.scalar_node(name)?.end();
+    }
+    Ok(stores)
+}
+
+/// `beforeNormalization()` of a parent that rewrites the elements into
+/// `stores`.
+fn root_rewriting_stores() -> Result<ArrayNodeDefinition, symfony_config::Error> {
+    ArrayNodeDefinition::new("root")
+        .before_normalization()
+        .if_true_with(|v| {
+            v.as_array().is_some_and(|a| {
+                a.get(&php_value::Key::from("stores"))
+                    .is_none_or(Value::is_null)
+            })
+        })
+        .then(|v| {
+            Ok(Value::Array(php_value::php_array![
+                "stores" => Value::Array(php_value::PhpArray::list([v])),
+            ]))
+        })
+        .end()
+}
+
+#[test]
+fn testElementsAtParentLevelAddsTheShapeOfTheElements() -> TestResult {
+    let root = root_rewriting_stores()?
+        .children()
+        .scalar_node("name")?
+        .end()
+        .end()
+        .append(&stores(&["host"])?);
+
+    let shape = generate(&root.get_node(false)?)?;
+
+    assert_string_contains_string(
+        "array{
+ *     name?: scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null,
+ *     stores?: array<array{ // Default: []
+ *         host?: scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null,
+ *     }>,
+ * }|array{
+ *     name?: scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null,
+ *     host?: scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null,
+ * }",
+        &shape,
+    );
+    assert!(!shape.contains("...<string, mixed>"));
+    Ok(())
+}
+
+#[test]
+fn testElementsAtParentLevelKeepsTheExtraKeysAcceptedByTheElements() -> TestResult {
+    let stores = ArrayNodeDefinition::new("stores")
+        .use_attribute_as_key("name", true)
+        .accept_elements_at_parent_level();
+    stores
+        .array_prototype()?
+        .ignore_extra_keys(true)
+        .children()
+        .scalar_node("host")?
+        .end();
+
+    let root = ArrayNodeDefinition::new("root")
+        .before_normalization()
+        .if_true_with(|v| matches!(v, Value::Array(_)))
+        .then(Ok)
+        .end()?
+        .children()
+        .scalar_node("name")?
+        .end()
+        .end()
+        .append(&stores);
+
+    let shape = generate(&root.get_node(false)?)?;
+
+    assert_string_contains_string(
+        "}|array{
+ *     name?: scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null,
+ *     host?: scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null,
+ *     ...<string, mixed>
+ * }",
+        &shape,
+    );
+    Ok(())
+}
+
+#[test]
+fn testElementsAtParentLevelLeavesTheKeyAttributeToTheChild() -> TestResult {
+    let root = root_rewriting_stores()?.append(&stores(&["name", "host"])?);
+
+    let shape = generate(&root.get_node(false)?)?;
+
+    // the "name" of the elements names them, so the flat shape does not provide it
+    assert_string_contains_string(
+        "}|array{
+ *     host?: scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null,
+ * }",
+        &shape,
+    );
     Ok(())
 }

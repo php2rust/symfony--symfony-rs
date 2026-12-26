@@ -1,4 +1,4 @@
-//! Base64MimeHeaderEncoderTest.php at symfony/mime v8.1.10.
+//! Base64MimeHeaderEncoderTest.php at symfony/mime v8.2.2.
 //!
 //! Upstream: symfony/mime Tests/Encoder/Base64MimeHeaderEncoderTest.php
 
