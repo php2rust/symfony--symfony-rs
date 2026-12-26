@@ -13,6 +13,7 @@ pub const EXCEPTION_INTERFACE: &str =
     "Symfony\\Component\\ExpressionLanguage\\Exception\\ExceptionInterface";
 
 /// An exception class of the component.
+#[expect(clippy::enum_variant_names, reason = "the names of the PHP classes")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Exception {
     /// `Exception\BadMethodCallException`.

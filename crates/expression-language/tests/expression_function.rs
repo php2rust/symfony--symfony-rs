@@ -23,7 +23,10 @@ fn php_functions() -> PhpFunctions {
 fn testFunctionDoesNotExist() {
     let error =
         ExpressionFunction::from_php("fn_does_not_exist", None, &php_functions()).unwrap_err();
-    assert_eq!(error.class(), &Class::Component(Exception::InvalidArgumentException));
+    assert_eq!(
+        error.class(),
+        &Class::Component(Exception::InvalidArgumentException)
+    );
     assert_eq!(
         error.message().to_string_lossy(),
         "PHP function \"fn_does_not_exist\" does not exist."
@@ -38,7 +41,10 @@ fn testFunctionNamespaced() {
         &php_functions(),
     )
     .unwrap_err();
-    assert_eq!(error.class(), &Class::Component(Exception::InvalidArgumentException));
+    assert_eq!(
+        error.class(),
+        &Class::Component(Exception::InvalidArgumentException)
+    );
     assert_eq!(
         error.message().to_string_lossy(),
         "An expression function name must be defined when PHP function \"Symfony\\Component\\ExpressionLanguage\\Tests\\fn_namespaced\" is namespaced."

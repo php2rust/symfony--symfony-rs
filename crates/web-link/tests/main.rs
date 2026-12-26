@@ -4,6 +4,10 @@
 //! Upstream: none
 
 #![allow(non_snake_case, reason = "the test names are PHPUnit's")]
+#![allow(
+    clippy::unwrap_used,
+    reason = "a helper of the tests stops the test that calls it"
+)]
 
 mod event_listener;
 mod generic_link_provider_test;

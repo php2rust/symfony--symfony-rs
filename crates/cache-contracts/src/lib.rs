@@ -174,8 +174,7 @@ where
     *metadata = item.get_metadata();
     if !item.is_hit()
         || f64::INFINITY == beta
-        || !metadata.is_empty()
-            && elect_early_recomputation(&mut item, metadata, beta, logger)?
+        || !metadata.is_empty() && elect_early_recomputation(&mut item, metadata, beta, logger)?
     {
         let mut save = true;
         let value = callback(&mut item, &mut save)?;

@@ -2,6 +2,11 @@
 //!
 //! Upstream: symfony/intl ResourceBundle.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the cached index is shared with its readers"
+)]
+
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;

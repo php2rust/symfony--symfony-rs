@@ -156,10 +156,8 @@ impl Cursor<'_> {
             b'?' => self.boolean().map(Value::Bool),
             b'-' | b'0'..=b'9' => self.number(),
             b'*' | b'a'..=b'z' | b'A'..=b'Z' => Some(string(
-                self.take_while(|b| {
-                    b.is_ascii_alphanumeric() || b":/!#$%&'*+.^_`|~-".contains(&b)
-                })
-                .to_vec(),
+                self.take_while(|b| b.is_ascii_alphanumeric() || b":/!#$%&'*+.^_`|~-".contains(&b))
+                    .to_vec(),
             )),
             _ => None,
         }

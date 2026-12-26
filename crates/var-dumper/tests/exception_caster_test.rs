@@ -181,6 +181,7 @@ fn options(
         slice_offset,
         slice_length,
         numbering_offset,
+        src_context: None,
     }
 }
 
@@ -1210,7 +1211,7 @@ fn testTraceStubSrcContext() {
     %sExceptionCasterTest.php:%d
     %s:%d
 %A"#,
-        &Value::Object(php_value::object::StdClass::object(data)),
+        &php_value::object::StdClass::object(data),
         0,
     );
 }
@@ -1229,11 +1230,11 @@ fn testHtmlDumpLinksFramesWithoutSrcContext() {
     ));
     without_source(|| {
         let dump = html_dump(&e, false);
-        let link = format!(
+        let anchor = format!(
             r#"<a href="file://{}#L{line}" rel="noopener noreferrer"><span class="sf-dump-meta"#,
             String::from_utf8_lossy(&file)
         );
-        assert!(dump.contains(&link), "{dump}");
+        assert!(dump.contains(&anchor), "{dump}");
         assert!(!dump.contains("&#8250;"), "{dump}");
     });
 }
@@ -1293,11 +1294,11 @@ fn testFrameWithTwigWithoutSrcContext() {
     );
 
     let dump = html_dump(&f, true);
-    let link = format!(
+    let anchor = format!(
         r#"<a href="file://{}#L2" rel="noopener noreferrer">"#,
         String::from_utf8_lossy(&test_file)
     );
-    assert!(dump.contains(&link), "{dump}");
+    assert!(dump.contains(&anchor), "{dump}");
 }
 
 /// `getChainedException()` called by `test` at `call_line`: a
@@ -1325,9 +1326,9 @@ fn chained_exception(file: &[u8], test: &str, call_line: i64) -> (ExceptionObjec
 }
 
 /// `$this->getDump($data, $key)`.
-fn get_dump(data: &Value, key: Option<Key>) -> String {
+fn get_dump(data: &Value, key: Option<&Key>) -> String {
     VarDumperTestTrait::new()
-        .get_dump(data, key.as_ref(), 0)
+        .get_dump(data, key, 0)
         .unwrap()
         .to_string_lossy()
         .into_owned()
@@ -1381,7 +1382,8 @@ fn testPreviousExceptionWithoutTheFramesItSharesWithItsWrapper() {
 
 #[test]
 fn testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn() {
-    let Some(file) = upstream_test_file("testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn")
+    let Some(file) =
+        upstream_test_file("testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn")
     else {
         return;
     };
@@ -1392,27 +1394,26 @@ fn testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn() {
     );
     let e = object(e);
     let nested = list([list([previous.clone()])]);
-    let key = |i: i64| Some(Key::Int(i));
 
     assert_eq!(
         get_dump(&previous, None),
-        get_dump(&list([e.clone(), previous.clone()]), key(1))
+        get_dump(&list([e.clone(), previous.clone()]), Some(&Key::Int(1)))
     );
     assert_eq!(
         get_dump(&previous, None),
-        get_dump(&list([previous.clone(), e.clone()]), key(0))
+        get_dump(&list([previous.clone(), e.clone()]), Some(&Key::Int(0)))
     );
     assert_eq!(
         get_dump(&e, None),
-        get_dump(&list([previous, e.clone()]), key(1))
+        get_dump(&list([previous, e.clone()]), Some(&Key::Int(1)))
     );
     assert_eq!(
         get_dump(&nested, None),
-        get_dump(&list([e.clone(), nested.clone()]), key(1))
+        get_dump(&list([e.clone(), nested.clone()]), Some(&Key::Int(1)))
     );
     assert_eq!(
         get_dump(&e, None),
-        get_dump(&list([list([nested]), e.clone()]), key(1))
+        get_dump(&list([list([nested]), e.clone()]), Some(&Key::Int(1)))
     );
 }
 
@@ -1433,7 +1434,7 @@ fn testPreviousExceptionKeepsItsTraceWhenItSharesNoFrameWithItsWrapper() {
 
     assert_eq!(
         get_dump(&previous, None),
-        get_dump(&object(e), Some(previous_key()))
+        get_dump(&object(e), Some(&previous_key()))
     );
 }
 

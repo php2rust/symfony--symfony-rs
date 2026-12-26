@@ -24,6 +24,45 @@ use symfony_lock::store::{
     pdo_store, postgre_sql_store, redis_store,
 };
 
+/// The rows of `testCreateStore()` for `class_exists(Connection::class)`.
+fn create_dbal_stores() {
+    let valid_connections = [
+        ("mysql://server.com/test", doctrine_dbal_store::CLASS),
+        ("mysql2://server.com/test", doctrine_dbal_store::CLASS),
+        ("pgsql://server.com/test", doctrine_dbal_store::CLASS),
+        ("postgres://server.com/test", doctrine_dbal_store::CLASS),
+        ("postgresql://server.com/test", doctrine_dbal_store::CLASS),
+        ("sqlite:///tmp/test", doctrine_dbal_store::CLASS),
+        ("sqlite3:///tmp/test", doctrine_dbal_store::CLASS),
+        ("oci8://server.com/test", doctrine_dbal_store::CLASS),
+        ("mssql://server.com/test", doctrine_dbal_store::CLASS),
+        (
+            "mysql+advisory://server.com/test",
+            doctrine_dbal_mysql_store::CLASS,
+        ),
+        (
+            "mysql2+advisory://server.com/test",
+            doctrine_dbal_mysql_store::CLASS,
+        ),
+        (
+            "pgsql+advisory://server.com/test",
+            doctrine_dbal_postgre_sql_store::CLASS,
+        ),
+        (
+            "postgres+advisory://server.com/test",
+            doctrine_dbal_postgre_sql_store::CLASS,
+        ),
+        (
+            "postgresql+advisory://server.com/test",
+            doctrine_dbal_postgre_sql_store::CLASS,
+        ),
+    ];
+    for (connection, expected_store_class) in valid_connections {
+        let store = StoreFactory::create_store(connection).unwrap();
+        assert_eq!(expected_store_class, store.debug_type(), "{connection}");
+    }
+}
+
 #[test]
 fn testCreateStore() {
     let valid_connections = [
@@ -90,42 +129,7 @@ fn testCreateStore() {
         assert_eq!(expected_store_class, store.debug_type(), "{connection}");
     }
 
-    // `class_exists(Connection::class)`.
-    let valid_connections = [
-        ("mysql://server.com/test", doctrine_dbal_store::CLASS),
-        ("mysql2://server.com/test", doctrine_dbal_store::CLASS),
-        ("pgsql://server.com/test", doctrine_dbal_store::CLASS),
-        ("postgres://server.com/test", doctrine_dbal_store::CLASS),
-        ("postgresql://server.com/test", doctrine_dbal_store::CLASS),
-        ("sqlite:///tmp/test", doctrine_dbal_store::CLASS),
-        ("sqlite3:///tmp/test", doctrine_dbal_store::CLASS),
-        ("oci8://server.com/test", doctrine_dbal_store::CLASS),
-        ("mssql://server.com/test", doctrine_dbal_store::CLASS),
-        (
-            "mysql+advisory://server.com/test",
-            doctrine_dbal_mysql_store::CLASS,
-        ),
-        (
-            "mysql2+advisory://server.com/test",
-            doctrine_dbal_mysql_store::CLASS,
-        ),
-        (
-            "pgsql+advisory://server.com/test",
-            doctrine_dbal_postgre_sql_store::CLASS,
-        ),
-        (
-            "postgres+advisory://server.com/test",
-            doctrine_dbal_postgre_sql_store::CLASS,
-        ),
-        (
-            "postgresql+advisory://server.com/test",
-            doctrine_dbal_postgre_sql_store::CLASS,
-        ),
-    ];
-    for (connection, expected_store_class) in valid_connections {
-        let store = StoreFactory::create_store(connection).unwrap();
-        assert_eq!(expected_store_class, store.debug_type(), "{connection}");
-    }
+    create_dbal_stores();
 
     // The connection objects: `new \Redis()` and `new \Predis\Client()`.
     let predis = predis::Client::new(&Value::Null, &Value::Array(PhpArray::new())).unwrap();

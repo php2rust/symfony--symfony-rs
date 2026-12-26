@@ -575,10 +575,12 @@ fn trace_of(exception: &php_value::Object) -> PhpArray {
     let properties = exception.properties();
     ["\0Exception\0trace", "\0Error\0trace"]
         .iter()
-        .find_map(|name| match properties.get(&Key::from_bytes(name.as_bytes())) {
-            Some(Value::Array(trace)) => Some(trace.clone()),
-            _ => None,
-        })
+        .find_map(
+            |name| match properties.get(&Key::from_bytes(name.as_bytes())) {
+                Some(Value::Array(trace)) => Some(trace.clone()),
+                _ => None,
+            },
+        )
         .unwrap_or_default()
 }
 

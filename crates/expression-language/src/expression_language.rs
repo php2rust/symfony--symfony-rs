@@ -55,18 +55,12 @@ impl ArrayCache {
 
 impl CacheItemPool for ArrayCache {
     fn get_item(&self, key: &[u8]) -> Option<Arc<ParsedExpression>> {
-        let items = self
-            .items
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let items = self.items.lock().unwrap_or_else(PoisonError::into_inner);
         items.get(key).map(|p| Arc::new(p.clone()))
     }
 
     fn save(&self, key: &[u8], value: Arc<ParsedExpression>) -> bool {
-        let mut items = self
-            .items
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let mut items = self.items.lock().unwrap_or_else(PoisonError::into_inner);
         items.insert(key.to_vec(), (*value).clone());
         true
     }
@@ -259,7 +253,8 @@ impl ExpressionLanguage {
             key.extend_from_slice(format!("//{flags}").as_bytes());
         }
 
-        if let Some(parsed) = self.parsed_expressions().get(&key) {
+        let parsed = self.parsed_expressions().get(&key);
+        if let Some(parsed) = parsed {
             return Ok(parsed);
         }
 

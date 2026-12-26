@@ -1628,11 +1628,14 @@ fn testMaxInputLengthDoesNotCutAMultibyteCharacter() -> Result<(), Box<dyn std::
 fn testSanitizeInvalidUtf8() {
     let sanitize = |config, input: &[u8]| HtmlSanitizer::new(config).sanitize(input);
 
-    assert_eq!("", sanitize(HtmlSanitizerConfig::new(), b"Invalid \xFF byte"));
+    assert_eq!(
+        "",
+        sanitize(HtmlSanitizerConfig::new(), b"Invalid \xFF byte")
+    );
     assert_eq!(
         "Hello ",
         sanitize(
-            HtmlSanitizerConfig::new().with_max_input_length(7),
+            HtmlSanitizerConfig::new().with_max_input_length(7).unwrap(),
             "Hello é".as_bytes()
         )
     );
@@ -1643,7 +1646,10 @@ fn testSanitizePlainTextForOtherContexts() {
     let sanitizer = HtmlSanitizer::new(HtmlSanitizerConfig::new().allow_element("pre", Vec::new()));
 
     assert_eq!("", sanitizer.sanitize_for("head", "Hello world"));
-    assert_eq!("Hello world", sanitizer.sanitize_for("pre", "\nHello world"));
+    assert_eq!(
+        "Hello world",
+        sanitizer.sanitize_for("pre", "\nHello world")
+    );
 }
 
 /// The anonymous parser of `testSanitizePlainTextWithCustomParser`.
@@ -1658,7 +1664,8 @@ impl Parser for UpperCaseParser {
 
 #[test]
 fn testSanitizePlainTextWithCustomParser() {
-    let sanitizer = HtmlSanitizer::with_parser(HtmlSanitizerConfig::new(), Arc::new(UpperCaseParser));
+    let sanitizer =
+        HtmlSanitizer::with_parser(HtmlSanitizerConfig::new(), Arc::new(UpperCaseParser));
 
     assert_eq!("HELLO WORLD", sanitizer.sanitize("Hello world"));
 }

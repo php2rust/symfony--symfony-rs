@@ -502,7 +502,9 @@ fn inherit_stdio_process(args: &[String]) -> php2rs_rustfony_process::Result<()>
     use php2rs_rustfony_process::Process;
 
     let values = |name: &str| -> Vec<&String> {
-        args.chunks_exact(2)
+        args.as_chunks::<2>()
+            .0
+            .iter()
             .filter(|pair| pair[0] == name)
             .map(|pair| &pair[1])
             .collect()

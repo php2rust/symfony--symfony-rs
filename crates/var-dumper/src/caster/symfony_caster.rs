@@ -74,7 +74,8 @@ pub fn cast_ulid(ulid: &Value, mut a: PhpArray) -> Result<PhpArray, Thrown> {
 }
 
 /// `ErrorDetailsStamp::class`.
-pub(crate) const ERROR_DETAILS_STAMP: &str = "Symfony\\Component\\Messenger\\Stamp\\ErrorDetailsStamp";
+pub(crate) const ERROR_DETAILS_STAMP: &str =
+    "Symfony\\Component\\Messenger\\Stamp\\ErrorDetailsStamp";
 /// `HandledStamp::class`.
 pub(crate) const HANDLED_STAMP: &str = "Symfony\\Component\\Messenger\\Stamp\\HandledStamp";
 /// `SentStamp::class`.

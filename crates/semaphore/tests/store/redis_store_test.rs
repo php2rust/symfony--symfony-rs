@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use rstest::{fixture, rstest};
 use symfony_cache::redis_trait::{RedisConnection, create_connection};
-use symfony_semaphore::Key;
 use symfony_semaphore::store::redis_store::RedisStore;
+use symfony_semaphore::{Key, PersistingStoreInterface as _};
 
 use crate::store::abstract_redis_store_test_case::{self as redis, Case};
 use crate::store::abstract_store_test_case as base;

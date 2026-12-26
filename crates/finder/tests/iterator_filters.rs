@@ -305,7 +305,10 @@ fn ExcludeDirectoryFilterIteratorTest_testAccept() -> TestResult {
     };
     let root_foo = without("foo");
     let root_toto_foo = without("toto/foo");
-    let rows: Vec<(&str, &[&str])> = vec![("foo", &foo), ("fo", &fo), ("toto/", &toto),
+    let rows: Vec<(&str, &[&str])> = vec![
+        ("foo", &foo),
+        ("fo", &fo),
+        ("toto/", &toto),
         ("/foo", &root_foo),
         ("/toto/foo", &root_toto_foo),
     ];
@@ -343,7 +346,15 @@ fn FileTypeFilterIteratorTest_testAccept() {
         "qux_12_0.php",
         "qux_2_0.php",
     ];
-    let only_directories = [".git", "foo", "qux", "toto", "toto/foo", "toto/.git", ".foo"];
+    let only_directories = [
+        ".git",
+        "foo",
+        "qux",
+        "toto",
+        "toto/foo",
+        "toto/.git",
+        ".foo",
+    ];
     for (mode, expected) in [
         (Mode::OnlyFiles, &only_files[..]),
         (Mode::OnlyDirectories, &only_directories[..]),

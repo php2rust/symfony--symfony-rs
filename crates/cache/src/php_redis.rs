@@ -286,7 +286,8 @@ impl Redis {
             return;
         }
         let mut initializer = lock(&self.initializer);
-        if let Some(init) = lock(&self.used_initializer).take() {
+        let used_initializer = lock(&self.used_initializer).take();
+        if let Some(init) = used_initializer {
             *lock(&self.state) = State::new();
             *initializer = Some(init);
         }

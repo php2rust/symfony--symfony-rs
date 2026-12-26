@@ -600,7 +600,7 @@ fn testTrimPrefixGraphemeClusters() {
         ] {
             let trimmed = match prefix {
                 [one] => string.trim_prefix(*one),
-                many => string.trim_prefix(*many),
+                many => string.trim_prefix(many),
             };
             assert_eq!(expected, trimmed.unwrap().as_str(), "{prefix:?}");
         }
@@ -636,7 +636,7 @@ fn testTrimSuffixGraphemeClusters() {
         ] {
             let trimmed = match suffix {
                 [one] => string.trim_suffix(*one),
-                many => string.trim_suffix(*many),
+                many => string.trim_suffix(many),
             };
             assert_eq!(expected, trimmed.unwrap().as_str(), "{suffix:?}");
         }

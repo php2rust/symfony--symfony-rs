@@ -199,10 +199,7 @@ fn testLdapUpdateSameEntryTwice() {
     };
     let em = case.adapter.entry_manager().unwrap();
     let dn = case.first().get_dn().to_owned();
-    let entry = Entry::new(
-        dn.as_str(),
-        [("description", vec!["Written by the app"])],
-    );
+    let entry = Entry::new(dn.as_str(), [("description", vec!["Written by the app"])]);
 
     em.update(&entry).unwrap();
     change_elsewhere(&em, &dn, "description");
@@ -234,7 +231,11 @@ fn testLdapUpdateAfterAdd() {
     let updated = em.update(&entry);
     let result = case
         .adapter
-        .query("dc=symfony,dc=com", "(cn=Charles Sarrazin)", &PhpArray::new())
+        .query(
+            "dc=symfony,dc=com",
+            "(cn=Charles Sarrazin)",
+            &PhpArray::new(),
+        )
         .unwrap()
         .execute_collection()
         .unwrap()

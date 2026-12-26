@@ -15,7 +15,7 @@ use super::custom_filter_iterator::Filter;
 use super::vcs_ignored_filter_iterator::VcsIgnoredFilter;
 use crate::exception::Error;
 use crate::pcre::{Pcre, preg_quote};
-use crate::spl_file_info::{FileInfo, SplFileInfo};
+use crate::spl_file_info::SplFileInfo;
 
 /// A directory to exclude, a prune callback, or the files git ignores
 /// (upstream's `acceptFile(...)` callback, which can throw).

@@ -199,15 +199,15 @@ impl FlockStore {
     )]
     fn lock(&self, key: &Key, read: bool, blocking: bool) -> Result<()> {
         // The lock is maybe already acquired.
-        let mut handle = None;
-        if let Some((state_read, state_handle)) = state(key) {
+        let previous = state(key);
+        if let Some((state_read, _)) = &previous {
             // Check for promotion or demotion.
-            if state_read == read {
+            if *state_read == read {
                 return Ok(());
             }
             key.remove_state(CLASS);
-            handle = Some(state_handle);
         }
+        let mut handle = previous.map(|(_, handle)| handle);
         let mut held = handle.is_some();
         let file_name = self.file_name(key);
 

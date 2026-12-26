@@ -162,13 +162,19 @@ impl BinaryNode {
             "*" => php::mul(&left, &right),
             "/" => {
                 if php::equals(&Value::Int(0), &right) {
-                    return Err(Error::component(Exception::DivisionByZeroError, "Division by zero."));
+                    return Err(Error::component(
+                        Exception::DivisionByZeroError,
+                        "Division by zero.",
+                    ));
                 }
                 php::div(&left, &right)
             }
             "%" => {
                 if php::equals(&Value::Int(0), &right) {
-                    return Err(Error::component(Exception::DivisionByZeroError, "Modulo by zero."));
+                    return Err(Error::component(
+                        Exception::DivisionByZeroError,
+                        "Modulo by zero.",
+                    ));
                 }
                 php::modulo(&left, &right)
             }

@@ -115,12 +115,12 @@ Tests/Data/Bundle/Reader/JsonBundleReaderTest.php	JsonBundleReaderTest::testRead
 Tests/Data/Bundle/Reader/JsonBundleReaderTest.php	JsonBundleReaderTest::testReadFailsIfNotAFile	ported	crates/intl/tests/json_bundle_reader_test.rs::testReadFailsIfNotAFile
 Tests/Data/Bundle/Reader/JsonBundleReaderTest.php	JsonBundleReaderTest::testReadReturnsArray	ported	crates/intl/tests/json_bundle_reader_test.rs::testReadReturnsArray
 Tests/Data/Bundle/Reader/JsonBundleReaderTest.php	JsonBundleReaderTest::testReaderDoesNotBreakOutOfGivenPath	ported	crates/intl/tests/json_bundle_reader_test.rs::testReaderDoesNotBreakOutOfGivenPath
-Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadCompressedFile	n/a	reads .php.gz bundles with GzipStreamWrapper; the port's data are JSON files without compression
+Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadCompressedFile	n/a: reads .php.gz bundles with GzipStreamWrapper; the port's data are JSON files without compression	
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadFailsIfNonExistingDirectory	ported	crates/intl/tests/php_bundle_reader_test.rs::testReadFailsIfNonExistingDirectory
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadFailsIfNonExistingLocale	ported	crates/intl/tests/php_bundle_reader_test.rs::testReadFailsIfNonExistingLocale
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadFailsIfNotAFile	ported	crates/intl/tests/php_bundle_reader_test.rs::testReadFailsIfNotAFile
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadReturnsArray	ported	crates/intl/tests/php_bundle_reader_test.rs::testReadReturnsArray
-Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadWhenBothPlainAndCompressedFilesExist	n/a	reads .php.gz bundles with GzipStreamWrapper; the port's data are JSON files without compression
+Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReadWhenBothPlainAndCompressedFilesExist	n/a: reads .php.gz bundles with GzipStreamWrapper; the port's data are JSON files without compression	
 Tests/Data/Bundle/Reader/PhpBundleReaderTest.php	PhpBundleReaderTest::testReaderDoesNotBreakOutOfGivenPath	ported	crates/intl/tests/php_bundle_reader_test.rs::testReaderDoesNotBreakOutOfGivenPath
 Tests/Data/Bundle/Writer/JsonBundleWriterTest.php	JsonBundleWriterTest::testWrite	n/a: the bundle writers are for the data update only; not ported	
 Tests/Data/Bundle/Writer/JsonBundleWriterTest.php	JsonBundleWriterTest::testWriteResourceBundle	n/a: the bundle writers are for the data update only; not ported	
@@ -182,12 +182,12 @@ Tests/LocalesTest.php	LocalesTest::testGetNameWithScriptAndRegion	ported	crates/
 Tests/LocalesTest.php	LocalesTest::testGetNames	ported	crates/intl/tests/locales_test.rs::testGetNames
 Tests/LocalesTest.php	LocalesTest::testGetNamesDefaultLocale	ported	crates/intl/tests/locales_test.rs::testGetNamesDefaultLocale
 Tests/LocalesTest.php	LocalesTest::testGetNamesSupportsAliases	ported	crates/intl/tests/locales_test.rs::testGetNamesSupportsAliases
-Tests/PruneScriptTest.php	PruneScriptTest::testPrune	n/a	tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package
-Tests/PruneScriptTest.php	PruneScriptTest::testPruneFailsOnUnknownLocales	n/a	tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package
-Tests/PruneScriptTest.php	PruneScriptTest::testPruneFailsWithoutLocales	n/a	tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package
-Tests/PruneScriptTest.php	PruneScriptTest::testPruneKeepsCompressedFiles	n/a	tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package
-Tests/PruneScriptTest.php	PruneScriptTest::testPruneKeepsRegionalVariantsAndTheirParents	n/a	tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package
-Tests/PruneScriptTest.php	PruneScriptTest::testPruneResolvesAliases	n/a	tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package
+Tests/PruneScriptTest.php	PruneScriptTest::testPrune	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneFailsOnUnknownLocales	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneFailsWithoutLocales	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneKeepsCompressedFiles	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneKeepsRegionalVariantsAndTheirParents	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
+Tests/PruneScriptTest.php	PruneScriptTest::testPruneResolvesAliases	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
 Tests/ScriptsTest.php	ScriptsTest::testExists	ported	crates/intl/tests/scripts_test.rs::testExists
 Tests/ScriptsTest.php	ScriptsTest::testGetName	ported	crates/intl/tests/scripts_test.rs::testGetName
 Tests/ScriptsTest.php	ScriptsTest::testGetNameDefaultLocale	ported	crates/intl/tests/scripts_test.rs::testGetNameDefaultLocale

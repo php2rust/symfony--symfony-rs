@@ -6,11 +6,14 @@ use std::sync::Arc;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
-use symfony_clock::clock_interface::SharedClock;
-use symfony_clock::mock_clock::MockClock;
+use symfony_clock::{MockClock, SharedClock};
 use symfony_webhook::hash::{hash_hmac, hash_hmac_binary};
 
 /// `new MockClock('@'.$now)`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the optional clock argument of the constructors"
+)]
 pub fn clock(now: i64) -> Option<SharedClock> {
     let clock = MockClock::new(format!("@{now}").as_str(), None).expect("a clock");
     Some(Arc::new(clock))

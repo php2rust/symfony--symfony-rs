@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Caster/SymfonyCasterTest.php
 
-use php2rs_compatibility_tools::value::reflection::MethodInfo;
-use php2rs_compatibility_tools::value::object::StdClass;
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php_value::object::StdClass;
+use php_value::reflection::MethodInfo;
+use php_value::{PhpArray, Value};
 use symfony_messenger::envelope::Envelope;
 use symfony_messenger::stamp::{ErrorDetailsStamp, HandledStamp, SentStamp};
 use symfony_var_dumper::HtmlDumper;
@@ -33,14 +33,17 @@ fn testCastMessengerStamps() {
     declare_fixture();
     let anonymous = format!("{FIXTURE}@anonymous\0{FILE}:75$0");
     reflection::register_class(&anonymous, FILE.as_bytes(), 75);
-    let envelope = Envelope::new(Value::Object(StdClass::object(PhpArray::new())))
-        .with(HandledStamp::new(
+    let Value::Object(message) = StdClass::object(PhpArray::new()) else {
+        unreachable!("an object")
+    };
+    let envelope = Envelope::new(message, Vec::new())
+        .with_stamp(HandledStamp::new(
             Value::Null,
             format!("{anonymous}::__invoke@my_alias"),
         ))
-        .with(HandledStamp::new(Value::Null, "Closure"))
-        .with(HandledStamp::new(Value::Null, "App\\NotExisting::__invoke"))
-        .with(SentStamp::new(FIXTURE, Some("async".to_owned())));
+        .with_stamp(HandledStamp::new(Value::Null, "Closure"))
+        .with_stamp(HandledStamp::new(Value::Null, "App\\NotExisting::__invoke"))
+        .with_stamp(SentStamp::new(FIXTURE, Some("async".to_owned())));
 
     VarDumperTestTrait::new().assert_dump_equals(
         &Value::from(
@@ -83,7 +86,11 @@ fn testMessengerCastersLinkToSource() {
         Value::new_object(HandledStamp::new(Value::Null, format!("{FIXTURE}{suffix}")))
     };
     let rows = [
-        (handled("::__invoke"), 16, "MessengerHandlerFixture::__invoke"),
+        (
+            handled("::__invoke"),
+            16,
+            "MessengerHandlerFixture::__invoke",
+        ),
         (
             handled("::__invoke@my_alias"),
             16,
@@ -118,7 +125,10 @@ fn testMessengerCastersLinkToSource() {
             .unwrap();
         let dump = dump.to_string_lossy();
 
-        assert!(dump.contains(&format!(r#"<a href="{FILE}:{line}""#)), "{dump}");
+        assert!(
+            dump.contains(&format!(r#"<a href="{FILE}:{line}""#)),
+            "{dump}"
+        );
         assert!(
             dump.contains(&format!(
                 r#"<span class="sf-dump-ellipsis-tail">{tail}</span>"#

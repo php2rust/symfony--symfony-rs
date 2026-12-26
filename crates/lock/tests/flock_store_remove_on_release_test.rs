@@ -155,7 +155,7 @@ fn testLockFileIsRemovedOnRelease() {
     store.save(&key).unwrap();
     assert_eq!(1, path.lock_files().len());
     store.delete(&key).unwrap();
-    assert!(path.lock_files().is_empty());
+    assert_eq!(path.lock_files(), [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -223,7 +223,7 @@ fn testWaitingProcessWaitsForTheLockFileToBeOpenable() {
     let file = path.lock_files().remove(0);
 
     // Stands for a removed file that another process still holds open on Windows, which cannot be opened either
-    fs::set_permissions(&file, fs::Permissions::from_mode(0)).unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o0)).unwrap();
     if fs::File::open(&file).is_ok() {
         // markTestSkipped('The permissions of a file do not apply to root.')
         return;

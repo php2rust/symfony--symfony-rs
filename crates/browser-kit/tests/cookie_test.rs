@@ -481,9 +481,8 @@ fn testGetDomain() {
 
 #[test]
 fn testIsHostOnly() {
-    let is_host_only = |cookie: &str, url: Option<&str>| {
-        Cookie::from_string(cookie, url).unwrap().is_host_only()
-    };
+    let is_host_only =
+        |cookie: &str, url: Option<&str>| Cookie::from_string(cookie, url).unwrap().is_host_only();
     let url = Some("http://example.com/");
     assert!(is_host_only("foo=bar", url));
     assert!(is_host_only("foo=bar; Domain=", url));

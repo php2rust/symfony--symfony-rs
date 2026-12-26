@@ -14,8 +14,8 @@ use symfony_password_hasher::{
     Class, HasherConfig, HasherSubject, MessageDigestPasswordHasher, MigratingPasswordHasher,
     NativePasswordHasher, PASSWORD_BCRYPT, PasswordAuthenticatedUserInterface,
     PasswordHasherAwareInterface, PasswordHasherFactory, PasswordHasherFactoryInterface,
-    PasswordHasherInterface, Pbkdf2PasswordHasher, PhpClass, PlaintextPasswordHasher, SODIUM_CRYPTO_PWHASH_STRPREFIX, SodiumPasswordHasher,
-    UserObject,
+    PasswordHasherInterface, Pbkdf2PasswordHasher, PhpClass, PlaintextPasswordHasher,
+    SODIUM_CRYPTO_PWHASH_STRPREFIX, SodiumPasswordHasher, UserObject,
 };
 
 const PASSWORD_AUTHENTICATED_USER_INTERFACE: &str =
@@ -517,7 +517,7 @@ fn testLegacyTargetWithoutMigrationSources() {
         factory.get_password_hasher(some_user_class()).unwrap()
     });
 
-    assert!(deprecations.is_empty());
+    assert_eq!(deprecations.len(), 0);
     assert!(
         hasher
             .verify(&target.hash("password", None).unwrap(), "password", None)
@@ -544,7 +544,7 @@ fn testMigrateFromWithAutoHasher() {
         factory.get_password_hasher(some_user_class()).unwrap()
     });
 
-    assert!(deprecations.is_empty());
+    assert_eq!(deprecations.len(), 0);
     assert!(
         hasher
             .verify(&legacy.hash("password", None).unwrap(), "password", None)
@@ -607,7 +607,7 @@ fn testMigrationToCustomLegacyHasher() {
         factory.get_password_hasher(some_user_class()).unwrap()
     });
 
-    assert!(deprecations.is_empty());
+    assert_eq!(deprecations.len(), 0);
     assert!(
         hasher
             .verify(&legacy.hash("password", None).unwrap(), "password", None)

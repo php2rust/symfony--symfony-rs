@@ -9,7 +9,7 @@ use base64::alphabet::STANDARD as ALPHABET;
 use base64::engine::general_purpose::STANDARD;
 use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
 use php_value::Thrown;
-use symfony_clock::clock_interface::SharedClock;
+use symfony_clock::SharedClock;
 
 use crate::hash::hash_hmac_binary;
 

@@ -55,10 +55,11 @@ fn testSerializeTemplatedAnchor() {
 fn testSerializeVarBase() {
     assert_serialized(
         r#""/widgets/{widget_id}"; rel="https://example.org/rel/widget"; var-base="https://example.org/vars/""#,
-        &[
-            Link::new(Some("https://example.org/rel/widget"), "/widgets/{widget_id}")
-                .with_attribute("var-base", "https://example.org/vars/"),
-        ],
+        &[Link::new(
+            Some("https://example.org/rel/widget"),
+            "/widgets/{widget_id}",
+        )
+        .with_attribute("var-base", "https://example.org/vars/")],
     );
 }
 

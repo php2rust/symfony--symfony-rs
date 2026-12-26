@@ -999,7 +999,14 @@ impl PropertyAccessor {
         ignore_invalid_indices: bool,
         root: Option<&mut Value>,
     ) -> Result<Vec<Zval>, Error> {
-        self.read_branch(zval, path, 0..last_index, ignore_invalid_indices, false, root)
+        self.read_branch(
+            zval,
+            path,
+            0..last_index,
+            ignore_invalid_indices,
+            false,
+            root,
+        )
     }
 
     /// `readPropertiesUntil()` with its `$expandWildcards` and

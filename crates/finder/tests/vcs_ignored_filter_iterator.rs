@@ -14,6 +14,7 @@
 )]
 
 use std::fs;
+use std::sync::{Arc, Mutex};
 
 use common::fixture::{
     assert_iterator, can_symlink, infos, remove_dir, symlink, temp_root, touch, upstream_tests,

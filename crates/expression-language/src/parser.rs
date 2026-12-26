@@ -59,6 +59,11 @@ fn binary_operator(operator: &[u8]) -> Option<(i32, Associativity)> {
     })
 }
 
+/// The variables that an expression reads, in reading order, with the
+/// position of the first read without `??` (`None` when `??` guards every
+/// read).
+pub type Variables = Vec<(PhpString, Option<usize>)>;
+
 /// Parses token streams.
 #[derive(Debug, Clone, Default)]
 pub struct Parser {
@@ -87,7 +92,7 @@ impl Parser {
         stream: TokenStream,
         names: &PhpArray,
         flags: u32,
-    ) -> Result<(Node, Vec<(PhpString, Option<usize>)>), Error> {
+    ) -> Result<(Node, Variables), Error> {
         self.do_parse(stream, names, flags)
     }
 
@@ -101,7 +106,7 @@ impl Parser {
         stream: TokenStream,
         names: &PhpArray,
         flags: u32,
-    ) -> Result<(Node, Vec<(PhpString, Option<usize>)>), Error> {
+    ) -> Result<(Node, Variables), Error> {
         let mut state = State {
             functions: &self.functions,
             stream,
@@ -145,7 +150,7 @@ struct State<'a> {
     names: &'a PhpArray,
     flags: u32,
     nesting_level: usize,
-    variables: Vec<(PhpString, Option<usize>)>,
+    variables: Variables,
 }
 
 impl State<'_> {

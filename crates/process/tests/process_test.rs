@@ -13,6 +13,7 @@
 //! testMsysEscapingOnWindows and testPathResolutionOnWindows run on
 //! Windows only, as upstream's.
 
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -694,9 +695,7 @@ fn testInheritStdio() {
     process.run().unwrap();
 
     assert_eq!(
-        format!(
-            "out: stdin of the parent{PHP_EOL}exit code: 3{PHP_EOL}captured output: \"\""
-        ),
+        format!("out: stdin of the parent{PHP_EOL}exit code: 3{PHP_EOL}captured output: \"\""),
         process.get_output().unwrap()
     );
     assert_eq!("err", process.get_error_output().unwrap());
@@ -742,13 +741,17 @@ fn testInheritStdioKeepsTheTerminal() {
 }
 
 /// Runs a shell command line with the `php`, `script` and `file` values.
-fn run_inherit_stdio_shell(commandline: &str, file: &str) -> Process {
+fn run_inherit_stdio_shell(commandline: &str, file: &Path) -> Process {
     let script = format!("{}/InheritStdioProcess.php", tests_dir());
     let process = get_process(commandline);
     process
         .run_with(
             None,
-            env([("php", php_bin()), ("script", &script), ("file", file)]),
+            env([
+                ("php", php_bin()),
+                ("script", &script),
+                ("file", file.to_str().unwrap()),
+            ]),
         )
         .unwrap();
     process

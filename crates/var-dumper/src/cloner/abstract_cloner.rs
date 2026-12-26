@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value as php_value;
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 
 use super::data::Data;
 use super::stub::{Kind, Stub, StubObject};
@@ -498,23 +498,21 @@ impl AbstractCloner {
     /// `castObject()`: the object in `stub.value` as an array, run through
     /// the casters of its types (`*` first, its class last).
     pub(crate) fn cast_object(&mut self, stub: &mut Stub, is_nested: bool) -> PhpArray {
-        let mut obj = match &stub.value {
+        let obj = match &stub.value {
             Value::Object(o) => o.clone(),
             _ => return PhpArray::new(),
         };
-        if let Some(previous) = StubObject::from_value(&stub.value)
-            && let Kind::PreviousExceptionStub(shared_frames) = *previous.kind()
-            && let Value::Object(exception) = previous.get().value
-        {
-            let key = (object_id(&exception), shared_frames);
+        let previous = previous_exception(&stub.value);
+        if let Some((exception, shared_frames)) = &previous {
+            let key = (object_id(exception), *shared_frames);
             if let Some(seen) = self.previous_exceptions.get(&key) {
                 stub.value = seen.clone();
                 return PhpArray::new();
             }
             self.previous_exceptions.insert(key, stub.value.clone());
             stub.class = Value::from(exception.class());
-            obj = exception;
         }
+        let obj = previous.map_or(obj, |(exception, _)| exception);
         let class = stub.class_str();
         if class.contains("@anonymous\0") {
             stub.class = Value::from(php_value::value::debug_class_name(&class));
@@ -575,4 +573,17 @@ fn thrown(stub: &Stub, e: &Thrown, a: &PhpArray) -> PhpArray {
         }
     }
     out
+}
+
+/// The exception that a `PreviousExceptionStub` stands for, with the
+/// number of frames it shares with the exception it is previous to.
+fn previous_exception(value: &Value) -> Option<(Object, i64)> {
+    let previous = StubObject::from_value(value)?;
+    let Kind::PreviousExceptionStub(shared_frames) = *previous.kind() else {
+        return None;
+    };
+    match previous.get().value {
+        Value::Object(exception) => Some((exception, shared_frames)),
+        _ => None,
+    }
 }

@@ -289,23 +289,7 @@ impl Cookie {
             }
         }
 
-        let expires = match max_age {
-            Some(max_age) => {
-                let now = php_value::clock::time();
-                // 1 is the earliest expiration time, 0 means a session cookie
-                Some(Expires::Int(if 0 < max_age {
-                    if i64::MAX - now > max_age {
-                        now + max_age
-                    } else {
-                        i64::MAX
-                    }
-                } else {
-                    1
-                }))
-            }
-            None if values.expires.as_deref() == Some("0") => Some(Expires::Int(1)),
-            None => values.expires.map(Expires::String),
-        };
+        let expires = expiration(max_age, values.expires);
         let mut cookie = Self::with(
             &values.name,
             Some(&values.value),
@@ -410,6 +394,19 @@ struct Values {
     secure: bool,
     httponly: bool,
     samesite: Option<String>,
+}
+
+/// The expiration time of a cookie: `max-age` goes before `expires`.
+fn expiration(max_age: Option<i64>, expires: Option<String>) -> Option<Expires> {
+    match max_age {
+        // 1 is the earliest expiration time, 0 means a session cookie
+        Some(max_age) if 0 < max_age => Some(Expires::Int(
+            php_value::clock::time().saturating_add(max_age),
+        )),
+        Some(_) => Some(Expires::Int(1)),
+        None if expires.as_deref() == Some("0") => Some(Expires::Int(1)),
+        None => expires.map(Expires::String),
+    }
 }
 
 /// `parseDate()`: the Unix timestamp of an `expires` value, as a string.

@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, PhpString, Value};
-use symfony_clock::clock_interface::SharedClock;
+use symfony_clock::SharedClock;
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::header_bag::HeaderBag;
 use symfony_http_foundation::request::{ContentValue, Request};

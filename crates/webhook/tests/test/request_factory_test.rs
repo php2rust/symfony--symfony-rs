@@ -62,8 +62,11 @@ fn test_the_request_parser_accepts_the_request(#[case] format: SignatureFormat) 
         .expect("a request");
     let event = parser.parse(&mut request, SECRET).expect("the event");
 
-    assert_eq!("POST", request.get_method());
-    assert_eq!("/webhook/payments", request.get_path_info());
+    assert_eq!("POST", request.get_method().unwrap().to_string_lossy());
+    assert_eq!(
+        "/webhook/payments",
+        request.get_path_info().unwrap().to_string_lossy()
+    );
     let Some(Parsed::Event(Event::Remote(event))) = event else {
         panic!("a RemoteEvent, got {event:?}");
     };

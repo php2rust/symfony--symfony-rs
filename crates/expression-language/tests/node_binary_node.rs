@@ -241,7 +241,11 @@ fn testEvaluateMatchesWhenPcreFails() {
         );
         php_pcre::ini_set("pcre.backtrack_limit", &previous);
         let error = result.unwrap_err();
-        assert_eq!(error.class(), &Class::Component(Exception::RuntimeException), "{error}");
+        assert_eq!(
+            error.class(),
+            &Class::Component(Exception::RuntimeException),
+            "{error}"
+        );
         assert_eq!(message(&error), expected);
     }
 }
@@ -340,7 +344,10 @@ fn testDivisionByZero() {
     let error = b("/", 1, 0)
         .evaluate(&Functions::new(), &no_values())
         .unwrap_err();
-    assert_eq!(error.class(), &Class::Component(Exception::DivisionByZeroError));
+    assert_eq!(
+        error.class(),
+        &Class::Component(Exception::DivisionByZeroError)
+    );
     assert!(message(&error).contains("Division by zero."));
 }
 
@@ -349,7 +356,10 @@ fn testModuloByZero() {
     let error = b("%", 1, 0)
         .evaluate(&Functions::new(), &no_values())
         .unwrap_err();
-    assert_eq!(error.class(), &Class::Component(Exception::DivisionByZeroError));
+    assert_eq!(
+        error.class(),
+        &Class::Component(Exception::DivisionByZeroError)
+    );
     assert!(message(&error).contains("Modulo by zero."));
 }
 

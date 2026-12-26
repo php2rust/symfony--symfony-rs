@@ -70,13 +70,10 @@ fn outcome(result: &Result<Value, Error>) -> Json {
     match result {
         Ok(Value::Object(object)) => {
             let case = object.downcast_ref::<EnumCase>().unwrap();
-            json!(["returns", ["case", case.class(), case.name()]])
+            json!(["returns", ["case", object.class(), case.name()]])
         }
         Ok(Value::Bool(value)) => json!(["returns", value]),
-        Ok(value) => json!([
-            "returns",
-            value.to_php_string().unwrap().to_string_lossy()
-        ]),
+        Ok(value) => json!(["returns", value.to_php_string().unwrap().to_string_lossy()]),
         Err(error) => json!([
             "throws",
             error.class().name(),
@@ -119,7 +116,9 @@ fn assert_calls(allowed_constants: &[&str], function: &str, name: &str, expected
     let names = PhpArray::list([Value::from("name")]);
     let compiled = language.compile(variable.as_str(), &names).unwrap();
     assert_eq!(row[3], compiled.to_string_lossy().as_ref());
-    let compiled = language.compile(literal.as_str(), &PhpArray::new()).unwrap();
+    let compiled = language
+        .compile(literal.as_str(), &PhpArray::new())
+        .unwrap();
     assert_eq!(row[5], compiled.to_string_lossy().as_ref());
 
     let variable = language.evaluate(variable.as_str(), &values(&[("name", name)]));

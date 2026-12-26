@@ -2,6 +2,11 @@
 //!
 //! Upstream: symfony/intl Locales.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the cached subtags and patterns are shared with their readers"
+)]
+
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;

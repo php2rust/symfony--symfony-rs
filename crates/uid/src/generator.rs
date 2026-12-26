@@ -438,12 +438,12 @@ fn ulid_next(state: &mut UlidState, time: i64, dated: bool) -> Result<String> {
     let part = |n: u32| zero_pad(&base_convert(&n.to_string(), 10, 32), 4);
     let ulid = timestamp_to_base32(time)
         + &to_crockford(&format!(
-        "{}{}{}{}",
-        part(state.rand[0]),
-        part(state.rand[1]),
-        part(state.rand[2]),
-        part(state.rand[3])
-    ));
+            "{}{}{}{}",
+            part(state.rand[0]),
+            part(state.rand[1]),
+            part(state.rand[2]),
+            part(state.rand[3])
+        ));
     Ok(ulid)
 }
 

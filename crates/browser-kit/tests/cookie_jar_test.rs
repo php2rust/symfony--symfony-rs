@@ -750,8 +750,7 @@ fn testCookiesWithDifferentlyCasedDomainsOverwriteEachOther() {
 
 #[test]
 fn testCookieStringKeepsTheHostOfHostOnlyCookies() {
-    let cookie =
-        Cookie::from_string("sid=value; Path=/", Some("https://example.com/")).unwrap();
+    let cookie = Cookie::from_string("sid=value; Path=/", Some("https://example.com/")).unwrap();
     let mut jar = CookieJar::new();
     jar.set(Cookie::from_string(&cookie.to_string(), None).unwrap());
 

@@ -166,6 +166,7 @@ fn testReadNonExistingEntry() {
         "root",
         &keys(&["Entries", "NonExisting"]),
         true,
+        true,
     ));
     series.verify();
 }

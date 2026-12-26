@@ -470,11 +470,16 @@ fn testExclude() -> TestResult {
 
 /// The tree of the two tests that exclude a path.
 fn nested_paths() -> VfsScheme {
-    let foo = |file| dir(vec![("foo", dir(vec![("bar", dir(vec![(file, Node::File)]))]))]);
-    let Node::Dir(mut entries) = foo("a.php") else {
+    let foo_dir = |file| {
+        dir(vec![(
+            "foo",
+            dir(vec![("bar", dir(vec![(file, Node::File)]))]),
+        )])
+    };
+    let Node::Dir(mut entries) = foo_dir("a.php") else {
         unreachable!()
     };
-    entries.push(("nested", foo("b.php")));
+    entries.push(("nested", foo_dir("b.php")));
     VfsScheme::setup(dir(vec![("x", Node::Dir(entries))]))
 }
 

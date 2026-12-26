@@ -24,8 +24,9 @@ use php_value::object::{EnumCase, StdClass};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use serde_json::Value as Json;
 use symfony_expression_language::{
-    ArrayCache, CacheItemPool, Class, ConstantFunctionProvider, Error, Exception, ExpressionFunction, ExpressionFunctionProvider,
-    ExpressionLanguage, IGNORE_UNKNOWN_VARIABLES, MethodObject, ParsedExpression, PhpFunctions,
+    ArrayCache, CacheItemPool, Class, ConstantFunctionProvider, Error, Exception,
+    ExpressionFunction, ExpressionFunctionProvider, ExpressionLanguage, IGNORE_UNKNOWN_VARIABLES,
+    MethodObject, ParsedExpression, PhpFunctions,
 };
 
 use crate::common;
@@ -368,7 +369,9 @@ fn testBackedEnumFunction() {
 
 #[test]
 fn testCompiledEnumFunctionWithBackedEnum() {
-    let (outcome, _) = deprecated("enum", || php_eval("enum(\"ElBacked::Bar\")", &none(), None));
+    let (outcome, _) = deprecated("enum", || {
+        php_eval("enum(\"ElBacked::Bar\")", &none(), None)
+    });
     let bar = common::vectors::registry()
         .constant("ElBacked::Bar")
         .unwrap()
@@ -638,7 +641,11 @@ fn testRegisterAfterParse() {
     for register_callback in get_register_callbacks() {
         let mut el = language();
         el.parse("1 + 1", &none(), 0).unwrap();
-        expect_error(register_callback(&mut el), &Class::Component(Exception::LogicException), "");
+        expect_error(
+            register_callback(&mut el),
+            &Class::Component(Exception::LogicException),
+            "",
+        );
     }
 }
 
@@ -647,7 +654,11 @@ fn testRegisterAfterEval() {
     for register_callback in get_register_callbacks() {
         let mut el = language();
         el.evaluate("1 + 1", &none()).unwrap();
-        expect_error(register_callback(&mut el), &Class::Component(Exception::LogicException), "");
+        expect_error(
+            register_callback(&mut el),
+            &Class::Component(Exception::LogicException),
+            "",
+        );
     }
 }
 
@@ -656,7 +667,11 @@ fn testRegisterAfterCompile() {
     for register_callback in get_register_callbacks() {
         let mut el = language();
         el.compile("1 + 1", &none()).unwrap();
-        expect_error(register_callback(&mut el), &Class::Component(Exception::LogicException), "");
+        expect_error(
+            register_callback(&mut el),
+            &Class::Component(Exception::LogicException),
+            "",
+        );
     }
 }
 

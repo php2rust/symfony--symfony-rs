@@ -67,6 +67,10 @@ impl<R: BundleReader> BundleEntryReader<R> {
     /// `MissingResourceException` when no locale has the entry, with the
     /// last read error as its previous exception; what the reader throws
     /// besides a missing bundle.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "the parameters of `readEntry()`"
+    )]
     pub fn read_entry(
         &mut self,
         path: &str,

@@ -121,7 +121,10 @@ fn testEvaluateNullSafeArrayOnNonArrayThrows() {
     let error = node
         .evaluate(&Functions::new(), &php_array!["foo" => 42])
         .unwrap_err();
-    assert_eq!(error.class(), &Class::Component(Exception::RuntimeException));
+    assert_eq!(
+        error.class(),
+        &Class::Component(Exception::RuntimeException)
+    );
     assert!(message(&error).contains("Unable to get an item of non-array \"foo\"."));
 }
 

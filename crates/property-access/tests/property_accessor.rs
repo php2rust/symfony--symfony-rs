@@ -1308,7 +1308,9 @@ fn testArrayNotBeeingOverwritten() {
 #[test]
 fn testSetValueUpdatesArrayPropertiesInPlace() {
     let info = ClassInfo::new(&anonymous("class", 752))
-        .property(property("items", Visibility::Public).default_value(array(&[("a", Value::Int(1))])))
+        .property(
+            property("items", Visibility::Public).default_value(array(&[("a", Value::Int(1))])),
+        )
         .property(property("setterCalls", Visibility::Public).default_value(Value::Int(0)))
         .method(method("setItems(array items): void"));
     let mut object = ClassDef::new(info)
@@ -1333,11 +1335,10 @@ fn testSetValueUpdatesArrayPropertiesInPlace() {
 
 #[test]
 fn testReadInfoIsCachedPerClass() {
-    let getter_object = ClassDef::new(
-        ClassInfo::new(&anonymous("class", 801)).method(method("getFoo()")),
-    )
-    .body("getFoo", |_, _| Ok(s("getter")))
-    .value(&[]);
+    let getter_object =
+        ClassDef::new(ClassInfo::new(&anonymous("class", 801)).method(method("getFoo()")))
+            .body("getFoo", |_, _| Ok(s("getter")))
+            .value(&[]);
     let property_object = ClassDef::new(
         ClassInfo::new(&anonymous("class", 807))
             .property(property("foo", Visibility::Public).default_value(s("property"))),

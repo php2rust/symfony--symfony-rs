@@ -167,10 +167,11 @@ fn testGetValueFromArrayObject() {
 
 #[test]
 fn testGetValueFromTraversableWithoutArrayAccess() {
-    let info = ClassInfo::new("IteratorAggregate@anonymous\0PropertyAccessorWildcardTest.php:129$0")
-        .implements("IteratorAggregate")
-        .implements("Traversable")
-        .method(method("getIterator(): \\Iterator"));
+    let info =
+        ClassInfo::new("IteratorAggregate@anonymous\0PropertyAccessorWildcardTest.php:129$0")
+            .implements("IteratorAggregate")
+            .implements("Traversable")
+            .method(method("getIterator(): \\Iterator"));
     let people = ClassDef::new(info)
         .body("getIterator", |_, _| {
             Ok(Value::new_object(php_value::object::ArrayIterator::new(
@@ -204,10 +205,7 @@ fn testGetValueFromEmptyCollection() {
 }
 
 fn people_with_a_missing_name() -> Value {
-    list(&[
-        name("Ada"),
-        array(&[("nickname", s("Amazing Grace"))]),
-    ])
+    list(&[name("Ada"), array(&[("nickname", s("Amazing Grace"))])])
 }
 
 #[test]

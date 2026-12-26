@@ -1575,10 +1575,7 @@ fn assert_finds_twice(crawler: &mut JsonCrawler, query: &str, expected: &str) {
 fn test_selectors_preserve_order_and_duplicates_across_nodes() {
     for (query, expected) in [
         ("$.items[*].id", "[0,null,false,0]"),
-        (
-            "$.items[*]['id','id']",
-            "[0,0,null,null,false,false,0,0]",
-        ),
+        ("$.items[*]['id','id']", "[0,0,null,null,false,false,0,0]"),
         (r#"$..["id","id"]"#, "[0,0,null,null,false,false,0,0]"),
         ("$.items[*].missing", "[]"),
     ] {
@@ -1596,6 +1593,6 @@ fn test_recursive_queries_preserve_order_across_nodes_and_calls() {
             r#"[{"id":0,"children":[{"id":null}]},{"id":false,"children":[{"id":0}]}]"#,
         );
         assert_finds_twice(&mut crawler, query, "[0,null,false,0]");
-        assert!(crawler.find("$..missing").unwrap().is_empty());
+        assert_eq!(crawler.find("$..missing").unwrap().len(), 0);
     }
 }

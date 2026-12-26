@@ -11,16 +11,16 @@ use symfony_web_link::{Link, LinkTemplateHeaderParser, LinkTemplateHeaderSeriali
 use crate::assert_time_grows_linearly;
 
 fn parse(header: &str) -> Vec<Arc<Link>> {
-    LinkTemplateHeaderParser::new()
-        .parse(&[header])
-        .get_links()
-        .to_vec()
+    LinkTemplateHeaderParser::new().parse(&[header]).get_links()
 }
 
 #[test]
 fn testParseEmpty() {
-    assert!(parse("").is_empty());
-    assert!(parse("   ").is_empty());
+    assert_eq!(parse(""), [] as [std::sync::Arc<symfony_web_link::Link>; 0]);
+    assert_eq!(
+        parse("   "),
+        [] as [std::sync::Arc<symfony_web_link::Link>; 0]
+    );
 }
 
 #[test]
@@ -64,7 +64,7 @@ fn testParseWithoutRelation() {
     let links = parse(r#""/{username}""#);
 
     assert_eq!(1, links.len());
-    assert!(links[0].get_rels().is_empty());
+    assert_eq!(links[0].get_rels(), [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -127,12 +127,18 @@ fn testParseParameterTypes(#[case] header: &str, #[case] expected_attributes: Ph
 #[case::decimal_with_a_4_digit_fraction(r#""/{id}"; pr=2.5000"#)]
 #[case::sixteen_digit_integer(r#""/{id}"; weight=1234567890123456"#)]
 fn testParseInvalidHeaderIsIgnored(#[case] header: &str) {
-    assert!(parse(header).is_empty());
+    assert_eq!(
+        parse(header),
+        [] as [std::sync::Arc<symfony_web_link::Link>; 0]
+    );
 }
 
 #[test]
 fn testParseIgnoresTheWholeHeaderWhenOneMemberIsInvalid() {
-    assert!(parse(r#""/{id}"; rel="item", nope"#).is_empty());
+    assert_eq!(
+        parse(r#""/{id}"; rel="item", nope"#),
+        [] as [std::sync::Arc<symfony_web_link::Link>; 0]
+    );
 }
 
 #[test]
@@ -140,7 +146,7 @@ fn testParseIgnoresARelParameterThatIsNotAString() {
     let links = parse(r#""/{id}"; rel=42; title="Hello""#);
 
     assert_eq!(1, links.len());
-    assert!(links[0].get_rels().is_empty());
+    assert_eq!(links[0].get_rels(), [] as [std::string::String; 0]);
     assert_eq!(&php_array!["title" => "Hello"], links[0].get_attributes());
 }
 
@@ -168,7 +174,9 @@ fn links(count: usize) -> String {
 }
 
 fn parameters(count: usize) -> String {
-    let parameters: String = (1..=count).map(|i| format!(";p{i}")).collect();
+    let parameters = (1..=count).fold(String::new(), |parameters, i| {
+        parameters + &format!(";p{i}")
+    });
     vec![format!("\"/a\"{parameters}"); 20].join(", ")
 }
 

@@ -2,6 +2,11 @@
 //!
 //! Upstream: none
 
+#![allow(
+    clippy::expect_used,
+    reason = "a helper of the tests stops the test that calls it"
+)]
+
 mod client;
 mod controller;
 mod server;

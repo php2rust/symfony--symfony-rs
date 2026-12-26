@@ -4,10 +4,10 @@
 
 use std::sync::{Arc, Mutex};
 
+use php_value::PhpArray;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
-use php_value::PhpArray;
 use symfony_ldap::exception::Class;
 use symfony_ldap::ldap_interface::ESCAPE_FILTER;
 use symfony_ldap::security::check_ldap_credentials_listener::{LdapFactory, ServiceLocator};
@@ -332,7 +332,7 @@ fn create_ldap_user_event(password: &str, ldap_badge: LdapBadge) -> CheckPasspor
     )
 }
 
-fn password_is_resolved(event: &CheckPassportEvent) -> bool {
+fn password_is_resolved(event: &mut CheckPassportEvent) -> bool {
     event
         .get_passport()
         .badge::<PasswordCredentials>(password_credentials::CLASS)
@@ -357,7 +357,7 @@ fn testLdapUsersOnlySkipsTheBindForAUserFromAnotherProvider() {
     // CheckCredentialsListener rather than silently accepted here
     let badge = event.get_passport().badge::<LdapBadge>(ldap_badge::CLASS);
     assert!(badge.unwrap().is_resolved());
-    assert!(!password_is_resolved(&event));
+    assert!(!password_is_resolved(&mut event));
 }
 
 #[test]
@@ -369,7 +369,7 @@ fn testLdapUsersOnlyStillBindsForAnLdapUser() {
         .unwrap();
 
     assert!(bound_as_wouter(&ldap));
-    assert!(password_is_resolved(&event));
+    assert!(password_is_resolved(&mut event));
 }
 
 #[test]
@@ -393,7 +393,7 @@ fn testBindsAUserFromAnotherProviderWhenTheBadgeDoesNotRestrictToLdapUsers() {
         .unwrap();
 
     assert!(bound_as_wouter(&ldap));
-    assert!(password_is_resolved(&event));
+    assert!(password_is_resolved(&mut event));
 }
 
 /// A `PasswordHasherInterface` mock: records the passwords it hashes.
@@ -502,7 +502,7 @@ fn testLdapUsersOnlyHashesNoPasswordWhenTheLdapLoginSucceeds() {
         .on_check_passport(&mut event)
         .unwrap();
 
-    assert!(password_is_resolved(&event));
+    assert!(password_is_resolved(&mut event));
     assert!(lock(&hasher.hashed).is_empty());
 }
 

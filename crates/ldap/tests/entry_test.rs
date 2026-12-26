@@ -69,10 +69,7 @@ fn testChangedAttributes() {
     entry.remove_attribute("givenName");
 
     let sn = ("sn", "potencier".to_owned());
-    assert_eq!(
-        vec![sn.clone()],
-        attributes(entry.get_changed_attributes())
-    );
+    assert_eq!(vec![sn.clone()], attributes(entry.get_changed_attributes()));
     assert_eq!(vec![mail, sn], attributes(entry.get_attributes()));
 
     // Not upstream: the unchanged attributes stay after `serialize()`.

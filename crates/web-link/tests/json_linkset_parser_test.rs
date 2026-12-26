@@ -16,7 +16,6 @@ fn parse(document: &str) -> Vec<Arc<Link>> {
         .parse(document)
         .unwrap()
         .get_links()
-        .to_vec()
 }
 
 fn list(values: &[&str]) -> PhpArray {
@@ -25,7 +24,10 @@ fn list(values: &[&str]) -> PhpArray {
 
 #[test]
 fn testParseEmptyLinkset() {
-    assert!(parse(r#"{"linkset": []}"#).is_empty());
+    assert_eq!(
+        parse(r#"{"linkset": []}"#),
+        [] as [std::sync::Arc<symfony_web_link::Link>; 0]
+    );
 }
 
 #[test]
@@ -210,7 +212,9 @@ fn targets(count: usize) -> String {
 }
 
 fn attributes(count: usize) -> String {
-    let attributes: String = (1..=count).map(|i| format!(r#","a{i}":"b""#)).collect();
+    let attributes = (1..=count).fold(String::new(), |attributes, i| {
+        attributes + &format!(r#","a{i}":"b""#)
+    });
     document(&format!(r#"{{"href":"\/a"{attributes}}}"#), 20)
 }
 

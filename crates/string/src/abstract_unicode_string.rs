@@ -760,11 +760,12 @@ pub(crate) fn code_points_at<S: AbstractString>(s: &S, offset: i64) -> Vec<u32> 
 
 /// `folded($compat)`.
 pub(crate) fn folded<S: AbstractString>(s: &S, compat: bool) -> S {
+    static MAP: LazyLock<HashMap<char, &'static str>> = LazyLock::new(|| char_map(&FOLD));
+
     let t = text(s);
     if compat {
         return s.with_string(intl::normalize(t, Form::NfkcCf).into_bytes());
     }
-    static MAP: LazyLock<HashMap<char, &'static str>> = LazyLock::new(|| char_map(&FOLD));
     let string = strtr(&intl::normalize(t, Form::Nfc), &MAP);
     s.with_string(mb::strtolower(&string).into_bytes())
 }

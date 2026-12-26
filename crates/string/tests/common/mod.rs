@@ -532,7 +532,7 @@ macro_rules! ascii_tests {
 
         fn run_case_with_regexp(
             test: &str,
-            convert: impl Fn(&S, &[u8]) -> php2rs_rustfony_string::Result<S>,
+            convert: impl Fn(&S, &[u8]) -> Result<S, php2rs_rustfony_string::Error>,
         ) {
             for (name, a) in rows(test) {
                 // assertNotSame(): a new value always
@@ -558,14 +558,23 @@ macro_rules! ascii_tests {
         /// not take it.
         pub(crate) fn run_testTitleWithRegexpIgnoresAllWords() {
             let s = c("hello world");
-            assert_eq!(b"Hello World", s.title_matches(br"/\b./").unwrap().as_bytes());
+            assert_eq!(
+                b"Hello World",
+                s.title_matches(br"/\b./").unwrap().as_bytes()
+            );
             assert_eq!(b"Hello world", s.title_matches(b"/^./").unwrap().as_bytes());
         }
 
         pub(crate) fn run_testCaseWithInvalidRegexp() {
             let s = c("hello world");
-            assert!(s.lower_matches(b"/[/").is_err_and(|e| e.is_invalid_argument()));
-            assert!(s.upper_matches(b"/[/").is_err_and(|e| e.is_invalid_argument()));
+            assert!(
+                s.lower_matches(b"/[/")
+                    .is_err_and(|e| e.is_invalid_argument())
+            );
+            assert!(
+                s.upper_matches(b"/[/")
+                    .is_err_and(|e| e.is_invalid_argument())
+            );
         }
 
         pub(crate) fn run_testSlice() {
@@ -1135,8 +1144,7 @@ macro_rules! unicode_tests {
         fn run_locale_case_with_regexp(test: &str, case: &str) {
             for (name, a) in rows(test) {
                 let locale = String::from_utf8(a[0].bytes()).expect("a UTF-8 locale");
-                let instance =
-                    c(a[2].bytes()).locale_case_matches(case, &locale, &a[3].bytes());
+                let instance = c(a[2].bytes()).locale_case_matches(case, &locale, &a[3].bytes());
                 assert_eq!(a[1].bytes(), instance.as_bytes(), "{name}");
             }
         }

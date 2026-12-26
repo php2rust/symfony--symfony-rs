@@ -336,16 +336,6 @@ impl DynamoDbStore {
         let mut options = array_union(&array_union(&query, options), defaults);
         let option = |name: &str| get(&options, name);
 
-        // rawurldecode($params['user'] ?? '') ?: null
-        let credential = |part: Option<&[u8]>| {
-            let decoded =
-                Value::String(PhpString::from(url::rawurldecode(part.unwrap_or_default())));
-            if decoded.is_truthy() {
-                decoded
-            } else {
-                Value::Null
-            }
-        };
         let mut configuration = PhpArray::new();
         configuration.insert("region", option("region"));
         configuration.insert("accessKeyId", credential(params.user.as_deref()));
@@ -669,5 +659,15 @@ impl PersistingStoreInterface for DynamoDbStore {
         }
 
         check_not_expired(self, key)
+    }
+}
+
+/// `rawurldecode($part ?? '') ?: null`: the user or the password of a DSN.
+fn credential(part: Option<&[u8]>) -> Value {
+    let decoded = Value::String(PhpString::from(url::rawurldecode(part.unwrap_or_default())));
+    if decoded.is_truthy() {
+        decoded
+    } else {
+        Value::Null
     }
 }

@@ -87,7 +87,10 @@ impl LinkTemplateHeaderSerializer {
             let mut parts = vec![serialize_string(link.get_href().as_bytes())?];
             let rels = link.get_rels();
             if !rels.is_empty() {
-                parts.push(format!("rel={}", serialize_string(rels.join(" ").as_bytes())?));
+                parts.push(format!(
+                    "rel={}",
+                    serialize_string(rels.join(" ").as_bytes())?
+                ));
             }
 
             for (key, value) in link.get_attributes().iter() {

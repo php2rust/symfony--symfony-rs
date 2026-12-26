@@ -196,10 +196,13 @@ impl UnicodeString {
 
         // Printable ASCII edges that are not listed: nothing to trim.
         let stays = |b: Option<&u8>| {
-            b.is_some_and(|&b| (0x20..0x7F).contains(&b) && !list.contains(char::from(b).encode_utf8(&mut [0; 4])))
+            b.is_some_and(|&b| {
+                (0x20..0x7f).contains(&b) && !list.contains(char::from(b).encode_utf8(&mut [0; 4]))
+            })
         };
         let next = s.as_bytes().get(1).is_none_or(u8::is_ascii);
-        if (!start || (next && stays(s.as_bytes().first()))) && (!end || stays(s.as_bytes().last())) {
+        if (!start || (next && stays(s.as_bytes().first()))) && (!end || stays(s.as_bytes().last()))
+        {
             return Ok(self.cloned());
         }
 

@@ -5,7 +5,7 @@
 use std::fmt;
 
 use php_value::{PhpArray, PhpString, Thrown, Value};
-use symfony_clock::clock_interface::SharedClock;
+use symfony_clock::SharedClock;
 use symfony_http_foundation::request::{Content, Create, Request};
 
 use crate::exception::{Exception, ExceptionClass, Result};

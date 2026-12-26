@@ -46,7 +46,7 @@ pub use self::unary_node::UnaryNode;
 use crate::compiler::Compiler;
 use crate::expression_function::Functions;
 use crate::php;
-use crate::syntax_error::{Class, Error};
+use crate::syntax_error::Error;
 
 /// A node of the AST.
 #[derive(Debug, Clone, PartialEq)]
@@ -266,7 +266,7 @@ impl Node {
     pub(crate) fn dump_into(&self, out: &mut Vec<u8>) -> Result<(), Error> {
         match self {
             Self::Node(_) => Err(Error::component(
-                Exception::BadMethodCallException,
+                crate::Exception::BadMethodCallException,
                 format!(
                     "Dumping a \"{}\" instance is not supported yet.",
                     self.class()

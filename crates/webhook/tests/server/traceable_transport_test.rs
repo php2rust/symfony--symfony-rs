@@ -85,5 +85,5 @@ fn test_reset_forgets_the_sent_webhooks() {
 
     transport.reset();
 
-    assert!(transport.get_sent_webhooks().is_empty());
+    assert_eq!(transport.get_sent_webhooks().len(), 0);
 }

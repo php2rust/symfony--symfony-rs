@@ -139,6 +139,7 @@ impl RateLimiterBuilder {
     }
 
     /// `compound(...$factories)`.
+    #[expect(clippy::unused_self, reason = "a method of the builder, as in PHP")]
     pub fn compound(
         &self,
         factories: Vec<Arc<dyn RateLimiterFactoryInterface>>,

@@ -1054,10 +1054,7 @@ fn select_with_labels(
     ChoiceFormField::new(node).unwrap()
 }
 
-const OK_KO: [(&str, &str, bool); 2] = [
-    ("ok", "This is ok", false),
-    ("ko", "This is ko", false),
-];
+const OK_KO: [(&str, &str, bool); 2] = [("ok", "This is ok", false), ("ko", "This is ko", false)];
 
 fn assert_invalid_contains(result: Result<(), Error>, expected: &str) -> String {
     match result {
@@ -1167,9 +1164,8 @@ fn ChoiceFormFieldTest_testSelectByTextWithEmptyText() {
 
 #[test]
 fn ChoiceFormFieldTest_testSelectByTextWithHtmlEntities() {
-    let mut field = html_select(
-        "<select name=\"name\"><option value=\"tj\">Tom &amp; Jerry</option></select>",
-    );
+    let mut field =
+        html_select("<select name=\"name\"><option value=\"tj\">Tom &amp; Jerry</option></select>");
     field.select_by_text(&s("Tom & Jerry")).unwrap();
     assert_eq!(*field.get_value(), s("tj"));
 }
