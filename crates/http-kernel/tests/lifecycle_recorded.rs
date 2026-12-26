@@ -1,5 +1,5 @@
 //! `HttpKernel` against PHP 8.4.27 running the pinned symfony/http-kernel
-//! (v8.1.15), recorded by `oracle/recorders/http_kernel_lifecycle.php`
+//! (v8.2.2), recorded by `oracle/recorders/http_kernel_lifecycle.php`
 //! (`scripts/record.sh http-kernel-lifecycle`): 1,500 generated scripts,
 //! each a controller (a response, another value, a throwable or none), an
 //! argument resolver, `$catch` and `$handleAllThrowables`, and up to six

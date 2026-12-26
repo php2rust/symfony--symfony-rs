@@ -3,14 +3,15 @@
 //! The dispatchers are [`EventDispatcherEntry`]s: a `TraceableEventDispatcher`
 //! (whose listeners are collected and which is a `ResetInterface`) or any
 //! other dispatcher (skipped). A request is given to the dispatcher by its
-//! identity, [`request_id`]. A listener's `stub` is the string the
-//! event-dispatcher port keeps, not a `ClassStub` object.
+//! identity, [`request_id`]. `getData()` does not change the collector: it
+//! keeps the `Data` it makes until the data changes. The `ClassStub` of a
+//! closure is `closure()`: its parameters are not known.
 //!
 //! Upstream: symfony/http-kernel DataCollector/EventDataCollector.php
 
 use std::any::Any;
 use std::num::NonZeroU64;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use php_value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::EventDispatcherInterface;
@@ -21,6 +22,7 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
 use symfony_var_dumper::Data;
+use symfony_var_dumper::caster::class_stub;
 
 use super::{DataCollector, DataCollectorInterface, LateDataCollectorInterface};
 use crate::exception::Throwable;
@@ -109,6 +111,8 @@ impl std::fmt::Debug for Lazy {
 #[derive(Debug, Clone)]
 pub struct EventDataCollector {
     base: DataCollector,
+    /// What `getData()` made of an array `$data`.
+    view: OnceLock<Value>,
     dispatchers: Vec<(String, EventDispatcherEntry)>,
     lazy_dispatchers: Option<Lazy>,
     request_stack: Option<RequestStack>,
@@ -133,6 +137,7 @@ impl EventDataCollector {
     ) -> Self {
         Self {
             base: DataCollector::new(),
+            view: OnceLock::new(),
             dispatchers,
             lazy_dispatchers: None,
             request_stack,
@@ -191,15 +196,48 @@ impl EventDataCollector {
             }
             _ => None,
         };
-        self.base.data = Value::Array(PhpArray::new());
+        self.clear();
     }
 
-    /// `getData()`.
+    /// `$this->data = []`.
+    fn clear(&mut self) {
+        self.base.reset();
+        self.view = OnceLock::new();
+    }
+
+    /// `getData()`: a `Data`. The stubs that `lateCollect()` removed are
+    /// built back from the callables.
     pub fn get_data(&self) -> &Value {
-        &self.base.data
+        let Value::Array(data) = &self.base.data else {
+            return &self.base.data;
+        };
+        self.view.get_or_init(|| {
+            let mut data = data.clone();
+            let dispatchers: Vec<Key> = data.keys().cloned().collect();
+            for dispatcher in &dispatchers {
+                let Some(Value::Array(dispatcher)) = data.get_mut(dispatcher) else {
+                    continue;
+                };
+                for key in ["called_listeners", "not_called_listeners"] {
+                    let Some(Value::Array(listeners)) = dispatcher.get_mut(&Key::from(key)) else {
+                        continue;
+                    };
+                    let names: Vec<Key> = listeners.keys().cloned().collect();
+                    for name in &names {
+                        if let Some(Value::Array(listener)) = listeners.get_mut(name) {
+                            add_stub(listener);
+                        }
+                    }
+                }
+            }
+            DataCollector::new()
+                .clone_var(&Value::Array(data))
+                .to_value()
+        })
     }
 
     fn set(&mut self, dispatcher: Option<&str>, key: &str, value: Value) {
+        self.view = OnceLock::new();
         let name = dispatcher.unwrap_or(&self.default_dispatcher).to_owned();
         if !matches!(self.base.data, Value::Array(_)) {
             self.base.data = Value::Array(PhpArray::new());
@@ -217,7 +255,7 @@ impl EventDataCollector {
     fn get(&self, dispatcher: Option<&str>, key: &str) -> Value {
         let name = Key::from(dispatcher.unwrap_or(&self.default_dispatcher));
         let key = Key::from(key);
-        let entry = match &self.base.data {
+        let entry = match self.get_data() {
             Value::Array(data) => data.get(&name).cloned(),
             other => Data::from_value(other)
                 .filter(|d| d.isset(&name))
@@ -240,8 +278,7 @@ impl EventDataCollector {
         self.set(dispatcher, "called_listeners", Value::Array(listeners));
     }
 
-    /// `getCalledListeners($dispatcher)`: an array, or a `Data` after
-    /// `lateCollect()`.
+    /// `getCalledListeners($dispatcher)`: a `Data`, or an empty array.
     pub fn get_called_listeners(&self, dispatcher: Option<&str>) -> Value {
         self.get(dispatcher, "called_listeners")
     }
@@ -274,9 +311,38 @@ fn listeners(infos: Vec<ListenerInfo>) -> PhpArray {
         array.insert("event", Value::from(info.event));
         array.insert("priority", info.priority.map_or(Value::Null, Value::Int));
         array.insert("pretty", Value::from(info.pretty));
-        array.insert("stub", Value::from(info.stub));
+        // `removeStubs()`: the stub of a listener with a callable is made
+        // when the data is read
+        if info.callable.is_none() {
+            array.insert("stub", class_stub::new(&info.stub).to_value());
+        }
+        array.insert("callable", info.callable.map_or(Value::Null, Value::from));
         Value::Array(array)
     }))
+}
+
+/// `$listener['stub'] ??= new ClassStub($listener['pretty'].'()',
+/// $listener['callable'] ?? null)`.
+fn add_stub(listener: &mut PhpArray) {
+    if listener
+        .get(&Key::from("stub"))
+        .is_some_and(|stub| !stub.is_null())
+    {
+        return;
+    }
+    let text = |key: &str| {
+        listener
+            .get(&Key::from(key))
+            .and_then(Value::to_php_string)
+            .map(|text| text.to_string_lossy().into_owned())
+    };
+    let identifier = format!("{}()", text("pretty").unwrap_or_default());
+    let callable = text("callable");
+    let stub = match callable.as_deref().and_then(|c| c.split_once("::")) {
+        Some((class, method)) => class_stub::with_method(&identifier, class, method),
+        None => class_stub::new(&identifier),
+    };
+    listener.insert("stub", stub.to_value());
 }
 
 impl DataCollectorInterface for EventDataCollector {
@@ -289,7 +355,7 @@ impl DataCollectorInterface for EventDataCollector {
         _exception: Option<&Throwable>,
     ) {
         self.current_request = None;
-        self.base.data = Value::Array(PhpArray::new());
+        self.clear();
     }
 
     fn collect_handle(
@@ -306,7 +372,7 @@ impl DataCollectorInterface for EventDataCollector {
     }
 
     fn reset(&mut self) {
-        self.base.reset();
+        self.clear();
         self.current_request = None;
 
         for (_, dispatcher) in &self.dispatchers() {
@@ -340,8 +406,6 @@ impl LateDataCollectorInterface for EventDataCollector {
             );
         }
 
-        let data = self.base.data.clone();
-        self.base.data = self.base.clone_var(&data).to_value();
         self.current_request = None;
     }
 }

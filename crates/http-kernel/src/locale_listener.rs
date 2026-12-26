@@ -15,7 +15,8 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{
-    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
+    Subscription, UndefinedMethod,
 };
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 
@@ -150,7 +151,20 @@ impl LocaleListener {
         vec![
             (
                 KernelEvents::REQUEST,
-                Subscription::Methods(vec![("setDefaultLocale", 100), ("onKernelRequest", 16)]),
+                Subscription::KeyedMethods(vec![
+                    SubscribedMethod {
+                        method: "setDefaultLocale",
+                        priority: Some(100),
+                        ..SubscribedMethod::default()
+                    },
+                    // needs the _locale attribute set by the router
+                    SubscribedMethod {
+                        method: "onKernelRequest",
+                        priority: Some(16),
+                        after: vec![crate::router_listener::CLASS],
+                        ..SubscribedMethod::default()
+                    },
+                ]),
             ),
             (
                 KernelEvents::FINISH_REQUEST,

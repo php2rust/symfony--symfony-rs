@@ -1,4 +1,4 @@
-//! HttpKernelTest.php at symfony/http-kernel v8.1.15, on `HttpKernel`.
+//! HttpKernelTest.php at symfony/http-kernel v8.2.2, on `HttpKernel`.
 //! Names and assertions are PHPUnit's; `assertSame()` on objects is handle
 //! identity.
 //!
@@ -470,6 +470,81 @@ fn testHandleWhenTheControllerIsAClosure() {
     let kernel = kernel_with(&dispatcher, returns(response.clone()));
 
     assert!(response.same(&kernel.handle(&new_request(), MAIN_REQUEST, true).unwrap()));
+}
+
+/// A controller whose return type is `void`. PHP's closures, invokables,
+/// methods and functions are one kind of controller here.
+fn void_controller() -> Controller {
+    Controller::new(|_| Ok(ControllerResult::Value(Value::Null))).returning_void()
+}
+
+#[test]
+fn testHandleWhenTheControllerReturnsVoid() {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let is_filtered = Arc::new(Mutex::new(false));
+    let seen = is_filtered.clone();
+    listen(
+        &dispatcher,
+        KernelEvents::RESPONSE,
+        move |_: &mut ResponseEvent| {
+            *seen.lock().unwrap() = true;
+            Ok(())
+        },
+    );
+    let kernel = kernel_with(&dispatcher, void_controller());
+
+    let response = kernel.handle(&new_request(), MAIN_REQUEST, true).unwrap();
+
+    assert_eq!(204, status(&response));
+    assert_eq!("", content(&response));
+    assert!(*is_filtered.lock().unwrap());
+}
+
+#[test]
+fn testHandleWhenTheControllerIsReplacedWithAVoidController() {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    listen(
+        &dispatcher,
+        KernelEvents::CONTROLLER,
+        |event: &mut ControllerEvent| {
+            event.set_controller(void_controller(), None);
+            Ok(())
+        },
+    );
+    let kernel = get_http_kernel(&dispatcher, Ctl::Default, None, Vec::new(), false);
+    let response = kernel.handle(&new_request(), MAIN_REQUEST, true).unwrap();
+    assert_eq!(204, status(&response));
+
+    let dispatcher = Arc::new(EventDispatcher::new());
+    listen(
+        &dispatcher,
+        KernelEvents::CONTROLLER_ARGUMENTS,
+        |event: &mut ControllerArgumentsEvent| {
+            event.set_controller(void_controller(), None);
+            Ok(())
+        },
+    );
+    let kernel = get_http_kernel(&dispatcher, Ctl::Default, None, Vec::new(), false);
+    let response = kernel.handle(&new_request(), MAIN_REQUEST, true).unwrap();
+    assert_eq!(204, status(&response));
+}
+
+#[test]
+fn testHandleWhenTheControllerReturnsVoidButAViewIsRegistered() {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let expected = response("foo");
+    let given = expected.clone();
+    listen(
+        &dispatcher,
+        KernelEvents::VIEW,
+        move |event: &mut ViewEvent| {
+            event.set_response(given.clone());
+            Ok(())
+        },
+    );
+    let kernel = kernel_with(&dispatcher, void_controller());
+
+    assert!(expected.same(&kernel.handle(&new_request(), MAIN_REQUEST, true).unwrap()));
 }
 
 #[test]

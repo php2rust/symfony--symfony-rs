@@ -306,6 +306,10 @@ impl FileProfilerStorage {
             .filter(|v| !matches!(v, Value::Null))
             .is_some_and(Value::is_truthy);
         profile.set_has_errors(has_errors);
+        let has_dump = data
+            .get(&Key::from("has_dump"))
+            .is_some_and(Value::is_truthy);
+        profile.set_has_dump(has_dump);
         profile.set_collectors(self.collectors(&field("data"))?);
 
         let mut parent = parent;
@@ -481,6 +485,7 @@ impl FileProfilerStorage {
         let status_code = next().unwrap_or_default();
         let virtual_type = next();
         let has_errors = next();
+        let has_dump = next();
 
         let mut profile = PhpArray::new();
         profile.insert("token", string(token));
@@ -501,6 +506,10 @@ impl FileProfilerStorage {
         profile.insert(
             "has_errors",
             Value::Bool(has_errors.is_some_and(|e| truthy(&e))),
+        );
+        profile.insert(
+            "has_dump",
+            Value::Bool(has_dump.is_some_and(|e| truthy(&e))),
         );
         profile
     }
@@ -582,6 +591,7 @@ impl FileProfilerStorage {
             .unwrap_or_else(|| PhpString::from("request"));
         data.insert("virtual_type", Value::String(virtual_type));
         data.insert("has_errors", Value::Bool(profile.has_errors()));
+        data.insert("has_dump", Value::Bool(profile.has_dump()));
 
         data
     }
@@ -609,6 +619,11 @@ impl FileProfilerStorage {
                     .unwrap_or_else(|| PhpString::from("request")),
             )),
             if profile.has_errors() {
+                b"1".to_vec()
+            } else {
+                b"0".to_vec()
+            },
+            if profile.has_dump() {
                 b"1".to_vec()
             } else {
                 b"0".to_vec()
@@ -728,7 +743,7 @@ impl ProfilerStorageInterface for FileProfilerStorage {
 
         let data = Self::profile_data(profile);
         let data = serialize(&Value::Array(data));
-        let mut encoder = GzEncoder::new(Vec::new(), Compression::new(3));
+        let mut encoder = GzEncoder::new(Vec::new(), Compression::new(1));
         let data = encoder
             .write_all(data.as_bytes())
             .and_then(|()| encoder.finish())

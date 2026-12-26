@@ -16,9 +16,12 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::bundle::BundleAdapter;
 use symfony_http_kernel::data_collector::config_data_collector::{KernelInfo, Runtime};
-use symfony_http_kernel::data_collector::{ConfigDataCollector, DataCollectorInterface};
+use symfony_http_kernel::data_collector::{
+    ConfigDataCollector, DataCollectorInterface, LateDataCollectorInterface,
+};
 use symfony_http_kernel::kernel::{END_OF_LIFE, END_OF_MAINTENANCE, MAJOR_VERSION, MINOR_VERSION};
-use symfony_var_dumper::StubObject;
+use symfony_http_kernel::profiler::ProfiledCollector as _;
+use symfony_var_dumper::Data;
 
 /// `new KernelForTest('test', true)`.
 struct KernelForTest;
@@ -92,6 +95,7 @@ fn testCollect() {
     let mut c = ConfigDataCollector::new();
     c.set_kernel(Arc::new(KernelForTest));
     c.collect(&Request::default(), &Response::default(), None);
+    LateDataCollectorInterface::late_collect(&mut c);
 
     assert_eq!("test", c.get_env());
     assert_eq!(Value::Bool(true), c.is_debug());
@@ -102,6 +106,7 @@ fn testCollect() {
 fn testCollectWithoutKernel() {
     let mut c = ConfigDataCollector::new();
     c.collect(&Request::default(), &Response::default(), None);
+    LateDataCollectorInterface::late_collect(&mut c);
 
     assert_eq!("n/a", c.get_env());
     assert_eq!(Value::from("n/a"), c.is_debug());
@@ -118,13 +123,53 @@ fn testCollectListsTheInnerClassOfAdaptedBundles() {
     let mut c = ConfigDataCollector::new();
     c.set_kernel(kernel);
     c.collect(&Request::default(), &Response::default(), None);
+    LateDataCollectorInterface::late_collect(&mut c);
 
-    let Value::Array(bundles) = c.get_bundles() else {
-        panic!("no bundles")
-    };
-    let class = bundles
-        .get(&Key::from("ServicesBundle"))
-        .and_then(Value::as_object)
-        .and_then(|stub| stub.downcast_ref::<StubObject>().map(|s| s.get().value));
-    assert_eq!(Some(Value::from(SERVICES_BUNDLE)), class);
+    let bundles = c.get_bundles();
+    let class = Data::from_value(&bundles)
+        .and_then(|bundles| bundles.seek(&Key::from("ServicesBundle")))
+        .unwrap()
+        .get_value(false);
+    assert_eq!(Value::from(SERVICES_BUNDLE), class);
+}
+
+#[test]
+fn testCollectKeepsRequestStateUntilLateCollect() {
+    let mut response = Response::default();
+    response
+        .headers_mut()
+        .set(b"X-Debug-Token", "abc123", true)
+        .unwrap();
+    let timezone = php_date::date_default_timezone_get().get_name();
+
+    let mut c = ConfigDataCollector::new();
+    c.collect(&Request::default(), &response, None);
+
+    php_date::date_default_timezone_set(if timezone == "Asia/Tokyo" {
+        "Europe/Paris"
+    } else {
+        "Asia/Tokyo"
+    });
+    LateDataCollectorInterface::late_collect(&mut c);
+    php_date::date_default_timezone_set(&timezone);
+
+    assert_eq!(Some("abc123".to_owned()), c.get_token());
+    assert_eq!(timezone, c.get_php_timezone());
+}
+
+#[test]
+fn testLateCollectAfterUnserialize() {
+    let mut c = ConfigDataCollector::new();
+    c.set_kernel(Arc::new(KernelForTest));
+    c.collect(&Request::default(), &Response::default(), None);
+    LateDataCollectorInterface::late_collect(&mut c);
+
+    let mut c = ConfigDataCollector::from_serialized(&c.serialize());
+    LateDataCollectorInterface::late_collect(&mut c);
+
+    assert_eq!("test", c.get_env());
+    assert_eq!(
+        Runtime::default().php_int_size * 8,
+        c.get_php_architecture()
+    );
 }

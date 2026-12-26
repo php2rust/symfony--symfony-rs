@@ -1211,7 +1211,7 @@ fn console_application_runs_list_on_a_booted_kernel() {
 
     let display = output.fetch();
     assert!(
-        display.starts_with("Symfony 8.1 (env: test, debug: false)\n"),
+        display.starts_with("Symfony 8.2 (env: test, debug: false)\n"),
         "{display}"
     );
     for line in [

@@ -18,6 +18,7 @@
 //!
 //! Upstream: symfony/http-kernel HttpCache/HttpCache.php HttpCache/CacheWasLockedException.php
 
+use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
@@ -65,6 +66,18 @@ impl fmt::Display for CacheWasLockedException {
 
 impl std::error::Error for CacheWasLockedException {}
 
+/// Whether a cache name is an RFC 9651 token:
+/// a letter or `*`, then token characters, `:` or `/`. The `$` of PHP's
+/// pattern accepts a last newline.
+fn is_token(name: &[u8]) -> bool {
+    let name = name.strip_suffix(b"\n").unwrap_or(name);
+    name.first()
+        .is_some_and(|b| b.is_ascii_alphabetic() || *b == b'*')
+        && name
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || b":/!#$%&'*+-.^_`|~".contains(b))
+}
+
 /// `trace_level`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TraceLevel {
@@ -85,6 +98,11 @@ pub struct Options {
     pub trace_level: Option<TraceLevel>,
     /// Header name to use for traces.
     pub trace_header: PhpString,
+    /// Enables the RFC 9211 `Cache-Status` response header and names this
+    /// cache in it: `Symfony` reports `Cache-Status: Symfony; hit;
+    /// ttl=60`. The member is appended to any `Cache-Status` header
+    /// received from the backend. No header is added when it is `None`.
+    pub cache_status: Option<PhpString>,
     /// The number of seconds that a cache entry should be considered fresh
     /// when no explicit freshness information is provided in a response.
     pub default_ttl: i64,
@@ -112,6 +130,7 @@ impl Default for Options {
             debug: false,
             trace_level: None,
             trace_header: PhpString::from("X-Symfony-Cache"),
+            cache_status: None,
             default_ttl: 0,
             private_headers: vec![PhpString::from("Authorization"), PhpString::from("Cookie")],
             skip_response_headers: vec![PhpString::from("Set-Cookie")],
@@ -129,6 +148,9 @@ struct State {
     surrogate_cache_strategy: Option<Box<dyn ResponseCacheStrategyInterface>>,
     /// `$this->traces`: events by request, in order.
     traces: Vec<(PhpString, Vec<&'static str>)>,
+    /// `$this->forwardedStatuses`: the status code received from the
+    /// backend, by trace key.
+    forwarded_statuses: HashMap<PhpString, i64>,
     forwarded_request: Option<RequestHandle>,
     backend_request: Option<RequestHandle>,
 }
@@ -271,6 +293,7 @@ impl HttpCache {
         if request_type == MAIN_REQUEST {
             let mut state = self.state();
             state.traces.clear();
+            state.forwarded_statuses.clear();
             state.forwarded_request = None;
             state.backend_request = None;
             // Keep a clone of the original request for surrogates so they can access it.
@@ -338,6 +361,7 @@ impl HttpCache {
 
         if request_type == MAIN_REQUEST {
             self.add_traces(&response)?;
+            self.add_cache_status(request, &response)?;
         }
 
         if self.surrogate.is_some() {
@@ -650,7 +674,14 @@ impl HttpCache {
         // always a "master" request (as the real master request can be in cache)
         let response =
             sub_request_handler::handle(self.kernel.as_ref(), request, MAIN_REQUEST, catch)?;
-        self.state().forwarded_request = Some(request.clone());
+        let key = Self::get_trace_key(request);
+        {
+            let mut state = self.state();
+            state.forwarded_request = Some(request.clone());
+            state
+                .forwarded_statuses
+                .insert(key, response.with(Response::get_status_code));
+        }
 
         // These headers drive how the body is restored before sending the response.
         // Only the store and the surrogate may set them, never the backend.
@@ -1015,6 +1046,119 @@ impl HttpCache {
                 }
             })
         })
+    }
+
+    /// `addCacheStatus($request, $response)`: reports how the main request
+    /// was handled in the RFC 9211 `Cache-Status` response header.
+    fn add_cache_status(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+    ) -> Result<(), Throwable> {
+        let Some(cache) = &self.options.cache_status else {
+            return Ok(());
+        };
+
+        let key = Self::get_trace_key(request);
+        let traces = self
+            .state()
+            .traces
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map_or_default(|(_, traces)| traces.clone());
+        let has = |event: &str| traces.contains(&event);
+        let status = response.with(Response::get_status_code);
+
+        // the cache builds this response on its own when the backend stays locked, the RFC asks not to report those
+        if has("waiting") && status == 503 {
+            return Ok(());
+        }
+
+        let params = if has("fresh") || has("stale-while-revalidate") {
+            let mut params = vec!["hit".to_owned()];
+            let (max_age, age) = response
+                .with(|r| {
+                    Ok::<_, symfony_http_foundation::exception::Error>((
+                        r.get_max_age()?,
+                        r.get_age()?,
+                    ))
+                })
+                .map_err(foundation)?;
+            if let Some(max_age) = max_age {
+                params.push(format!("ttl={}", max_age.saturating_sub(age)));
+            }
+            params
+        } else {
+            let (method, cacheable) = request
+                .with_mut(|r| {
+                    Ok::<_, symfony_http_foundation::exception::Error>((
+                        r.get_method(),
+                        r.is_method_cacheable()?,
+                    ))
+                })
+                .map_err(foundation)?;
+            let mut params = vec![
+                if has("pass") {
+                    if cacheable {
+                        "fwd=bypass"
+                    } else {
+                        "fwd=method"
+                    }
+                } else if has("reload") {
+                    "fwd=request"
+                } else if has("valid") || has("invalid") || has("stale-if-error") {
+                    "fwd=stale"
+                } else if has("miss") {
+                    "fwd=miss"
+                } else {
+                    return Ok(());
+                }
+                .to_owned(),
+            ];
+
+            let forwarded_key = if method.map_err(foundation)?.as_bytes() == b"HEAD" {
+                // fetch() and validate() send HEAD requests to the backend as GET
+                let forwarded_request = request.deep_clone();
+                forwarded_request.with_mut(|r| r.set_method("GET"));
+                Self::get_trace_key(&forwarded_request)
+            } else {
+                key
+            };
+            if let Some(forwarded) = self.state().forwarded_statuses.get(&forwarded_key)
+                && *forwarded != status
+            {
+                params.push(format!("fwd-status={forwarded}"));
+            }
+
+            if has("store") {
+                params.push("stored".to_owned());
+            }
+            params
+        };
+
+        let mut member = if is_token(cache.as_bytes()) {
+            cache.as_bytes().to_vec()
+        } else {
+            let mut quoted = vec![b'"'];
+            for &b in cache.as_bytes() {
+                if matches!(b, b'"' | b'\\') {
+                    quoted.push(b'\\');
+                }
+                quoted.push(b);
+            }
+            quoted.push(b'"');
+            quoted
+        };
+        member.extend_from_slice(b"; ");
+        member.extend_from_slice(params.join("; ").as_bytes());
+
+        // the RFC asks each cache to append its own member, keeping the ones added closer to the origin
+        response
+            .with_mut(|r| {
+                r.headers_mut()
+                    .set(b"Cache-Status", PhpString::from(member), false)
+            })
+            .map_err(foundation)
     }
 
     /// `record($request, $event)`: records that an event took place.

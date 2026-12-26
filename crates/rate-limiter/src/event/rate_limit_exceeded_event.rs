@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/rate-limiter Event/RateLimitExceededEvent.php
 
+use symfony_event_dispatcher_contracts::EventObject;
+
 use crate::rate_limit::RateLimit;
 
 /// Dispatched when a caller rejects a hit that a rate limiter denied.
@@ -45,5 +47,15 @@ impl RateLimitExceededEvent {
     /// caller.
     pub fn get_key(&self) -> Option<&str> {
         self.key.as_deref()
+    }
+}
+
+impl EventObject for RateLimitExceededEvent {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn is_propagation_stopped(&self) -> bool {
+        false
     }
 }

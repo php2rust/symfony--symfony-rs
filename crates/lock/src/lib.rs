@@ -27,6 +27,8 @@ pub mod no_lock;
 /// PHP's `\PDO` (feature `pdo`): the workspace's `symfony-php-pdo`.
 #[cfg(feature = "pdo")]
 pub use symfony_php_pdo as pdo;
+#[cfg(feature = "http-kernel")]
+mod http_kernel;
 pub mod persisting_store_interface;
 pub mod php;
 #[cfg(feature = "rate-limiter")]

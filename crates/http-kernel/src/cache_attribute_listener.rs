@@ -19,10 +19,12 @@ use sha2::{Digest, Sha256};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
+use symfony_expression_language::ConstantFunctionProvider;
 use symfony_expression_language::expression_language::ExpressionLanguage;
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_foundation::targeted_cache_control::TargetedCacheControl;
 
 use crate::cache_attribute::{self, Cache, CacheObject, Dynamic, Time};
 use crate::controller::{Controller, ControllerResult, ResponseHandle};
@@ -49,7 +51,7 @@ static CONTROLLER_ARGUMENTS_EVENT: LazyLock<String> = LazyLock::new(|| {
 static RESPONSE_EVENT: LazyLock<String> =
     LazyLock::new(|| format!("{}.{}", KernelEvents::RESPONSE, cache_attribute::CLASS));
 
-const CACHEABLE_STATUSES: [i64; 8] = [200, 203, 300, 301, 302, 304, 404, 410];
+const CACHEABLE_STATUSES: [i64; 9] = [200, 203, 300, 301, 302, 304, 308, 404, 410];
 
 fn error(e: impl std::error::Error + Send + Sync + 'static) -> Throwable {
     Arc::new(e)
@@ -59,6 +61,10 @@ fn type_error(message: String) -> Throwable {
     PhpException::new(PhpClass::TypeError, message).throwable()
 }
 
+/// The targeted fields that copy `Cache-Control`, for a response that the
+/// controller made private or no-store; `None` (`false`) for the others.
+type RestrictedFields = Option<Vec<String>>;
+
 /// `CacheAttributeListener`.
 #[derive(Default)]
 pub struct CacheAttributeListener {
@@ -67,6 +73,7 @@ pub struct CacheAttributeListener {
     /// private directive of a response was set by the controller or by a
     /// more specific attribute.
     has_visibility: Mutex<Vec<(WeakHandle<Response>, bool)>>,
+    restricted_targeted_fields: Mutex<Vec<(WeakHandle<Response>, RestrictedFields)>>,
 }
 
 impl CacheAttributeListener {
@@ -149,9 +156,20 @@ impl CacheAttributeListener {
             cache.set_evaluated(true);
         }
 
-        if let Some(response) = not_modified_response {
-            answer(event, response);
+        let Some(response) = not_modified_response else {
+            return Ok(());
+        };
+
+        // The failure of a recoverable attribute, like an invalid signature, was passed to the controller, which has to handle it
+        if event
+            .get_arguments()
+            .iter()
+            .any(|argument| matches!(argument, Value::Object(o) if o.instance_of("Throwable")))
+        {
+            return Ok(());
         }
+
+        answer(event, response);
         Ok(())
     }
 
@@ -330,6 +348,65 @@ impl CacheAttributeListener {
         has
     }
 
+    fn restricted_fields(&self) -> MutexGuard<'_, Vec<(WeakHandle<Response>, RestrictedFields)>> {
+        self.restricted_targeted_fields
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `$this->restrictedTargetedFields[$response] ??= $default`.
+    fn restricted_fields_of(
+        &self,
+        response: &ResponseHandle,
+        default: RestrictedFields,
+    ) -> RestrictedFields {
+        let mut known = self.restricted_fields();
+        known.retain(|(known, _)| known.upgrade().is_some());
+        if let Some((_, fields)) = known.iter().find(|(known, _)| known.is(response)) {
+            return fields.clone();
+        }
+        known.push((response.downgrade(), default.clone()));
+        default
+    }
+
+    /// The part of `processAttributeAfterController()` for an attribute
+    /// with a `$target`.
+    fn process_targets(
+        &self,
+        cache: &Cache,
+        response: &ResponseHandle,
+        mut restricted: RestrictedFields,
+    ) -> Result<(), Throwable> {
+        for target in &cache.target {
+            let name = format!("{target}-Cache-Control");
+            response.with_mut(|r| {
+                let has_field = r.headers().has(&name);
+                let mut cache_control = r.cache_control(target).map_err(error)?;
+                match &mut restricted {
+                    // The attribute applies as usual to a field that the controller set itself
+                    Some(names)
+                        if !has_field || names.iter().any(|n| n.eq_ignore_ascii_case(&name)) =>
+                    {
+                        names.retain(|n| !n.eq_ignore_ascii_case(&name));
+                        names.push(name);
+                        Ok(())
+                    }
+                    _ => process_targeted(cache, &mut cache_control),
+                }
+            })?;
+        }
+
+        if let Some(names) = restricted.filter(|names| !names.is_empty()) {
+            restrict_targeted_fields(response, &names)?;
+            for (known, fields) in self.restricted_fields().iter_mut() {
+                if known.is(response) {
+                    *fields = Some(names.clone());
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn visibilities(&self) -> MutexGuard<'_, Vec<(WeakHandle<Response>, bool)>> {
         self.has_visibility
             .lock()
@@ -355,21 +432,18 @@ impl CacheAttributeListener {
             has_directive("public") || has_directive("private")
         });
 
-        response.with_mut(|r| -> Result<(), Throwable> {
-            if let Some(last_modified) = &cache.last_modified
-                && !r.headers().has("Last-Modified")
-            {
-                set_last_modified(r, &given_value(last_modified))?;
-            }
+        // Fields like CDN-Cache-Control replace Cache-Control for the caches they target (RFC 9213).
+        // They copy Cache-Control if the controller made the response private or no-store, as checked before any attribute is applied.
+        let restricted = self.restricted_fields_of(
+            response,
+            (has_directive("private") || has_directive("no-store")).then(Vec::new),
+        );
 
-            if let Some(etag) = &cache.etag
-                && !r.headers().has("ETag")
-            {
-                let etag = etag_string(etag)?;
-                r.set_etag(Some(etag.as_bytes()), false).map_err(error)?;
-            }
-            Ok(())
-        })?;
+        if !cache.target.is_empty() {
+            return self.process_targets(cache, response, restricted);
+        }
+
+        add_validators(cache, response)?;
 
         if let Some(smaxage) = &cache.smaxage
             && !has_directive("s-maxage")
@@ -449,6 +523,10 @@ impl CacheAttributeListener {
                 .with_mut(|r| r.headers_mut().remove_cache_control_directive("no-store"))
                 .map_err(error)?;
         }
+
+        if let Some(names) = restricted {
+            restrict_targeted_fields(response, &names)?;
+        }
         Ok(())
     }
 
@@ -514,22 +592,114 @@ impl CacheAttributeListener {
                 closure(&arguments, &request, &this).map_err(error)
             }
             Dynamic::Expression(expression) => self
-                .expression_language()
+                .expression_language()?
                 .evaluate(expression, variables)
                 .map_err(error),
             Dynamic::Value(value) => {
                 let source = value.to_php_string().unwrap_or_default();
-                self.expression_language()
+                self.expression_language()?
                     .evaluate(source, variables)
                     .map_err(error)
             }
         }
     }
 
-    fn expression_language(&self) -> &ExpressionLanguage {
-        self.expression_language
-            .get_or_init(ExpressionLanguage::new)
+    /// `getExpressionLanguage()`: with `constant()` and `enum()` of all the
+    /// constants that [`symfony_routing::condition_constants`] knows.
+    fn expression_language(&self) -> Result<&ExpressionLanguage, Throwable> {
+        if let Some(language) = self.expression_language.get() {
+            return Ok(language);
+        }
+        let constants = ConstantFunctionProvider::new(
+            &["*", "*::*"],
+            Arc::new(symfony_routing::condition_constants::current()),
+        )
+        .map_err(error)?;
+        let language = ExpressionLanguage::with(None, &[&constants]).map_err(error)?;
+        Ok(self.expression_language.get_or_init(|| language))
     }
+}
+
+/// `Last-Modified` and `ETag`, when the response has none.
+fn add_validators(cache: &Cache, response: &ResponseHandle) -> Result<(), Throwable> {
+    response.with_mut(|r| -> Result<(), Throwable> {
+        if let Some(last_modified) = &cache.last_modified
+            && !r.headers().has("Last-Modified")
+        {
+            set_last_modified(r, &given_value(last_modified))?;
+        }
+
+        if let Some(etag) = &cache.etag
+            && !r.headers().has("ETag")
+        {
+            let etag = etag_string(etag)?;
+            r.set_etag(Some(etag.as_bytes()), false).map_err(error)?;
+        }
+        Ok(())
+    })
+}
+
+/// `restrictTargetedFields($response, $names)`: called after each
+/// attribute, so that the fields get the final `Cache-Control` of the
+/// response.
+fn restrict_targeted_fields(response: &ResponseHandle, names: &[String]) -> Result<(), Throwable> {
+    response
+        .with_mut(|r| {
+            let cache_control = r.headers().get("Cache-Control", None).unwrap_or_default();
+            for name in names {
+                r.headers_mut()
+                    .set(name.as_bytes(), cache_control.clone(), true)?;
+            }
+            Ok(())
+        })
+        .map_err(|e: symfony_http_foundation::exception::Error| error(e))
+}
+
+/// `processTargetedAttributeAfterController($cache, $cacheControl)`.
+fn process_targeted(
+    cache: &Cache,
+    cache_control: &mut TargetedCacheControl<'_>,
+) -> Result<(), Throwable> {
+    let mut process = || -> symfony_http_foundation::exception::Result<()> {
+        if cache.must_revalidate {
+            cache_control.set("must-revalidate", true)?;
+        }
+
+        if let Some(maxage) = &cache.maxage
+            && !cache_control.has("max-age")?
+        {
+            cache_control.set_max_age(to_seconds(maxage))?;
+        }
+
+        if let Some(time) = &cache.stale_while_revalidate
+            && !cache_control.has("stale-while-revalidate")?
+        {
+            cache_control.set_stale_while_revalidate(to_seconds(time))?;
+        }
+
+        if let Some(time) = &cache.stale_if_error
+            && !cache_control.has("stale-if-error")?
+        {
+            cache_control.set_stale_if_error(to_seconds(time))?;
+        }
+
+        if let Some(public) = cache.public
+            && !cache_control.has("public")?
+            && !cache_control.has("private")?
+        {
+            if public {
+                cache_control.set_public()?;
+            } else {
+                cache_control.set_private()?;
+            }
+        }
+
+        if let Some(no_store) = cache.no_store {
+            cache_control.set_no_store(no_store)?;
+        }
+        Ok(())
+    };
+    process().map_err(error)
 }
 
 /// `$response->setVary($vary, false)` of the names of `$cache->vary` that

@@ -35,6 +35,8 @@ use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
 use symfony_http_kernel::dependency_injection::RegisterControllerArgumentLocatorsPass;
+use symfony_http_kernel::map_payload_attribute::{MapQueryString, MapRequestPayload};
+use symfony_http_kernel::request_payload_value_resolver::RequestPayloadValueResolver;
 
 const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\";
 const SUIT: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Suit";
@@ -364,7 +366,127 @@ fn registry() -> Arc<ClassRegistry> {
             )],
         )],
     ));
+    register_composite_types(&mut registry);
+    register_mapped_dto_controller(&mut registry);
     Arc::new(registry)
+}
+
+/// `CombinedTypeA&CombinedTypeB`.
+fn intersection() -> String {
+    format!("{}&{}", c("CombinedTypeA"), c("CombinedTypeB"))
+}
+
+/// `CombinedTypeA|CombinedTypeB`.
+fn union() -> String {
+    format!("{}|{}", c("CombinedTypeA"), c("CombinedTypeB"))
+}
+
+/// `(CombinedTypeA&CombinedTypeB)|ControllerDummy`.
+fn dnf() -> String {
+    format!("({})|{}", intersection(), c("ControllerDummy"))
+}
+
+fn register_composite_types(registry: &mut ClassRegistry) {
+    registry.add_class(ClassMetadata::interface(&c("CombinedTypeA")));
+    registry.add_class(ClassMetadata::interface(&c("CombinedTypeB")));
+    registry.add_class(
+        ClassMetadata::class(&c("CombinedTypeService"))
+            .with_interfaces(&[&c("CombinedTypeA"), &c("CombinedTypeB")]),
+    );
+    let action = |name: &str, type_: &str| method(name, vec![p("service", type_)]);
+    registry.add_class(class(
+        "WithCompositeTypes",
+        vec![
+            action("intersectionAction", &intersection()),
+            action("unionAction", &union()),
+            action("nullableUnionAction", &format!("{}|null", union())),
+            action(
+                "nullableIntersectionAction",
+                &format!("({})|null", intersection()),
+            ),
+            action("dnfAction", &dnf()),
+        ],
+    ));
+    registry.add_class(class(
+        "WithTargetedIntersection",
+        vec![method(
+            "fooAction",
+            vec![with(
+                p("service", &intersection()),
+                TARGET,
+                php_array!["some.service"],
+            )],
+        )],
+    ));
+    registry.add_class(class(
+        "WithUnionWithBuiltinType",
+        vec![action(
+            "fooAction",
+            &format!("{}|string", c("ControllerDummy")),
+        )],
+    ));
+}
+
+fn register_mapped_dto_controller(registry: &mut ClassRegistry) {
+    registry.add_class(ClassMetadata::class("DateTimeImmutable"));
+    registry.add_class(ClassMetadata::class(MapRequestPayload::CLASS));
+    registry.add_class(ClassMetadata::class(MapQueryString::CLASS));
+    for dto in [
+        "PayloadDto",
+        "QueryDto",
+        "ArrayItemDto",
+        "PositionalItemDto",
+    ] {
+        registry.add_class(ClassMetadata::class(&c(dto)));
+    }
+    registry.add_class(class(
+        "MappedDtoController",
+        vec![
+            method(
+                "payload",
+                vec![
+                    with(
+                        p("payload", &format!("?{}", c("PayloadDto"))),
+                        MapRequestPayload::CLASS,
+                        PhpArray::new(),
+                    ),
+                    p("service", &format!("?{}", c("ControllerDummy"))).with_default(Value::Null),
+                ],
+            ),
+            method(
+                "query",
+                vec![with(
+                    p("query", &c("QueryDto")),
+                    MapQueryString::CLASS,
+                    PhpArray::new(),
+                )],
+            ),
+            method(
+                "list",
+                vec![with(
+                    p("items", "array"),
+                    MapRequestPayload::CLASS,
+                    php_array!["type" => c("ArrayItemDto")],
+                )],
+            ),
+            method(
+                "positionalList",
+                vec![with(
+                    p("items", "array"),
+                    MapRequestPayload::CLASS,
+                    php_array![
+                        Value::Null,
+                        Value::Array(PhpArray::new()),
+                        Value::Null,
+                        RequestPayloadValueResolver::CLASS,
+                        422,
+                        c("PositionalItemDto")
+                    ],
+                )],
+            ),
+            method("unrelated", vec![p("service", &c("ControllerDummy"))]),
+        ],
+    ));
 }
 
 /// `new ContainerBuilder()` with the fixture classes, and
@@ -578,6 +700,82 @@ fn testAllActions() {
         )),
     ];
     assert_equals(&expected, &locator.argument(0).unwrap());
+}
+
+/// `property_info.cache_warmer` with `[null, $classes, null]`.
+fn property_info_cache_warmer(container: &mut ContainerBuilder, classes: PhpArray) -> Definition {
+    let warmer = container
+        .register("property_info.cache_warmer", None)
+        .unwrap();
+    warmer.set_arguments(PhpArray::list([
+        Value::Null,
+        Value::Array(classes),
+        Value::Null,
+    ]));
+    warmer
+}
+
+#[test]
+fn testMappedControllerArgumentClassesAreAddedToPropertyInfoCacheWarmer() {
+    let mut container = container();
+    let warmer = property_info_cache_warmer(&mut container, php_array!["DateTimeImmutable"]);
+    tagged(&mut container, "controller", "MappedDtoController");
+
+    process(&mut container).unwrap();
+
+    let mut expected = vec![
+        "DateTimeImmutable".to_owned(),
+        c("PayloadDto"),
+        c("QueryDto"),
+        c("ArrayItemDto"),
+        c("PositionalItemDto"),
+    ];
+    expected.sort();
+    assert_eq!(
+        Value::Array(PhpArray::list(expected.into_iter().map(Value::from))),
+        warmer.argument(1).unwrap()
+    );
+}
+
+#[test]
+fn testExplicitArgumentsArePreservedWithMapRequestPayloadAndPropertyInfoCacheWarmer() {
+    let mut container = container();
+    property_info_cache_warmer(&mut container, PhpArray::new());
+    let controller = container
+        .register("controller", Some(&c("MappedDtoController")))
+        .unwrap();
+    for (action, id) in [
+        ("payload", "explicit_payload_service"),
+        ("unrelated", "explicit_unrelated_service"),
+    ] {
+        controller.add_tag(
+            "controller.service_arguments",
+            php_array!["action" => action, "argument" => "service", "id" => id],
+        );
+    }
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        vec!["controller::payload", "controller::unrelated"],
+        keys(&controllers(&container))
+    );
+    for (key, id) in [
+        ("controller::payload", "explicit_payload_service"),
+        ("controller::unrelated", "explicit_unrelated_service"),
+    ] {
+        let expected = php_array![
+            "service" => closure(Reference::typed(
+                id,
+                c("ControllerDummy"),
+                InvalidBehavior::RuntimeException,
+                None,
+                PhpArray::new(),
+            )),
+        ];
+        let locator = action_locator(&container, key);
+        assert_equals(&expected, &locator.argument(0).unwrap());
+    }
 }
 
 #[test]
@@ -1286,5 +1484,205 @@ fn testAutowireIteratorAndAutowireLocatorAttributes() {
             (true, 2, true, true),
             (true, 1, true, Value::from("bar")),
         )
+    );
+}
+
+#[test]
+fn testTaggedControllersAreGivenToTheSerializeControllerResultCacheWarmer() {
+    let mut container = container();
+    let cache_warmer = container
+        .register("serialize_controller_result_listener.cache_warmer", None)
+        .unwrap();
+    cache_warmer.add_argument(Value::Array(PhpArray::new()));
+    tagged(&mut container, "foo", "RegisterTestController");
+    tagged(&mut container, "bar", "RegisterTestController");
+    container
+        .register("baz", Some(&c("ControllerDummy")))
+        .unwrap();
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        Value::Array(php_array![c("RegisterTestController")]),
+        cache_warmer.argument(0).unwrap()
+    );
+}
+
+#[test]
+fn testCompositeTypeArguments() {
+    let mut container = container();
+    tagged(&mut container, "foo", "WithCompositeTypes");
+
+    process(&mut container).unwrap();
+
+    let nullable_union = format!("{}|null", union());
+    let nullable_intersection = format!("({})|null", intersection());
+    for (key, type_, behavior) in [
+        (
+            "foo::intersectionAction",
+            intersection(),
+            InvalidBehavior::RuntimeException,
+        ),
+        (
+            "foo::unionAction",
+            union(),
+            InvalidBehavior::RuntimeException,
+        ),
+        (
+            "foo::nullableUnionAction",
+            nullable_union,
+            InvalidBehavior::Ignore,
+        ),
+        (
+            "foo::nullableIntersectionAction",
+            nullable_intersection,
+            InvalidBehavior::Ignore,
+        ),
+        ("foo::dnfAction", dnf(), InvalidBehavior::RuntimeException),
+    ] {
+        let expected = php_array![
+            "service" => closure(Reference::typed(
+                &type_,
+                type_.clone(),
+                behavior,
+                Some("service".to_owned()),
+                PhpArray::new(),
+            )),
+        ];
+        assert_equals(
+            &expected,
+            &action_locator(&container, key).argument(0).unwrap(),
+        );
+    }
+}
+
+/// The compiled container of a controller `foo` of the class `short`, with
+/// the service `combined` and its aliases.
+fn compiled_with_combined(short: &str, aliases: &[&str]) -> (Arc<Mutex<ContainerBuilder>>, String) {
+    let mut container = container();
+    container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .set_class(Some("stdClass"));
+    container
+        .register("combined", Some(&c("CombinedTypeService")))
+        .unwrap();
+    for alias in aliases {
+        container.set_alias(alias, "combined").unwrap();
+    }
+    tagged(&mut container, "foo", short);
+
+    process(&mut container).unwrap();
+    compiled(container)
+}
+
+/// `$locator->get($key)->get('service')`.
+fn service_of(
+    (container, locator_id): &(Arc<Mutex<ContainerBuilder>>, String),
+    key: &str,
+) -> Result<Value> {
+    locator_of(&action_service_locator(container, locator_id, key)).get("service")
+}
+
+#[track_caller]
+fn assert_instance_of(short: &str, service: Result<Value>) {
+    let service = service.unwrap();
+    assert_eq!(c(short), service.as_object().unwrap().class());
+}
+
+#[track_caller]
+fn assert_cannot_autowire(service: Result<Value>, action: &str, type_: &str) {
+    let e = service.unwrap_err();
+    assert!(e.is(&ErrorKind::Runtime), "{e:?}");
+    let message = format!(
+        "Cannot autowire service \"service\" required by \"foo::{action}()\": it has type \"{type_}\" but this class was not found."
+    );
+    assert!(e.message().contains(&message), "{}", e.message());
+}
+
+#[test]
+fn testCompositeTypesAreAutowired() {
+    let compiled = compiled_with_combined(
+        "WithCompositeTypes",
+        &[&c("CombinedTypeA"), &c("CombinedTypeB")],
+    );
+
+    for key in [
+        "foo::intersectionAction",
+        "foo::unionAction",
+        "foo::nullableUnionAction",
+        "foo::nullableIntersectionAction",
+    ] {
+        assert_instance_of("CombinedTypeService", service_of(&compiled, key));
+    }
+}
+
+#[test]
+fn testMixedDnfTypeIsNotAutowired() {
+    let compiled = compiled_with_combined(
+        "WithCompositeTypes",
+        &[&c("CombinedTypeA"), &c("CombinedTypeB")],
+    );
+
+    assert_cannot_autowire(service_of(&compiled, "foo::dnfAction"), "dnfAction", &dnf());
+}
+
+#[test]
+fn testCompositeTypeWithoutMatchingAlias() {
+    let (container, locator_id) =
+        compiled_with_combined("WithCompositeTypes", &[&c("CombinedTypeA")]);
+
+    for key in [
+        "foo::nullableUnionAction",
+        "foo::nullableIntersectionAction",
+    ] {
+        let locator = action_service_locator(&container, &locator_id, key);
+        assert!(!locator_of(&locator).has("service"), "{key}");
+    }
+}
+
+#[test]
+fn testIntersectionTypeWithoutMatchingAliasThrows() {
+    let compiled = compiled_with_combined("WithCompositeTypes", &[&c("CombinedTypeA")]);
+
+    assert_cannot_autowire(
+        service_of(&compiled, "foo::intersectionAction"),
+        "intersectionAction",
+        &intersection(),
+    );
+}
+
+#[test]
+fn testTargetedCompositeTypeIsAutowired() {
+    let compiled = compiled_with_combined(
+        "WithTargetedIntersection",
+        &[
+            &format!(".{} $some.service", c("CombinedTypeA")),
+            &format!(".{} $some.service", c("CombinedTypeB")),
+        ],
+    );
+
+    assert_instance_of(
+        "CombinedTypeService",
+        service_of(&compiled, "foo::fooAction"),
+    );
+}
+
+#[test]
+fn testUnionTypeWithBuiltinIsAutowired() {
+    let mut container = container();
+    container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .set_class(Some("stdClass"));
+    let dummy = c("ControllerDummy");
+    container.register(&dummy, Some(&dummy)).unwrap();
+    tagged(&mut container, "foo", "WithUnionWithBuiltinType");
+
+    process(&mut container).unwrap();
+
+    assert_instance_of(
+        "ControllerDummy",
+        service_of(&compiled(container), "foo::fooAction"),
     );
 }

@@ -39,6 +39,7 @@ use crate::error_enhancer::{
 use crate::error_renderer::ErrorRendererInterface as _;
 use crate::error_renderer::cli_error_renderer::CliErrorRenderer;
 use crate::error_renderer::html_error_renderer::{Debug, HtmlErrorRenderer};
+use crate::exception::flatten_exception::{has_anonymous_class, parse_anonymous_class};
 use crate::exception::silenced_error_context::SilencedErrorContext;
 
 /// `Symfony\Component\ErrorHandler\ErrorHandler`.
@@ -672,7 +673,7 @@ impl ErrorHandler {
             }
             context.map(Logged::Silenced)
         } else {
-            if contains(&message, b"@anonymous\0") {
+            if has_anonymous_class(&message) {
                 message = parse_anonymous_class(&message);
                 log_message = [level_name(r#type).as_bytes(), b": ", &message].concat();
             }
@@ -769,7 +770,7 @@ impl ErrorHandler {
 
         if logged_errors & r#type != 0 {
             let mut message = exception.message.as_bytes().to_vec();
-            if contains(&message, b"@anonymous\0") {
+            if has_anonymous_class(&message) {
                 message = parse_anonymous_class(&message);
             }
             let prefix: &[u8] = if error::instance_of(&exception, FATAL_ERROR) {
@@ -1158,29 +1159,6 @@ fn clean_trace(
         }
     }
     light_trace
-}
-
-/// `parseAnonymousClass($message)`: an anonymous class's name becomes its
-/// parent's (or first interface's) followed by `@anonymous`.
-fn parse_anonymous_class(message: &[u8]) -> Vec<u8> {
-    let Ok(pattern) = php_pcre::Pcre::new(
-        br"/[a-zA-Z_\x7f-\xff][\\a-zA-Z0-9_\x7f-\xff]*+@anonymous\x00.*?\.php(?:0x?|:[0-9]++\$)?[0-9a-fA-F]++/",
-    ) else {
-        return message.to_vec();
-    };
-    pattern
-        .replace_callback(message, |groups| {
-            let name = groups.first().copied().flatten().unwrap_or_default();
-            let class = String::from_utf8_lossy(name);
-            if engine::class(&class).is_none() {
-                return name.to_vec();
-            }
-            let base = engine::get_parent_class(&class)
-                .or_else(|| engine::class_implements(&class).into_iter().next())
-                .unwrap_or_else(|| "class".to_owned());
-            format!("{base}@anonymous").into_bytes()
-        })
-        .unwrap_or_else(|_| message.to_vec())
 }
 
 /// `str_replace('{exception}', '{ exception }', $message)`: a

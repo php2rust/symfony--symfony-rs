@@ -21,6 +21,7 @@
 use std::fmt;
 use std::sync::Arc;
 
+use php_value::reflection::MethodInfo;
 use php_value::{Handle, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
@@ -56,6 +57,9 @@ pub struct Parameter {
     pub type_name: Option<String>,
     /// A nullable type: `?T`, `T|null`, or a `null` default.
     pub nullable: bool,
+    /// The type names a class that does not exist (`class_exists()` and
+    /// `interface_exists()` say no); a declared class is taken to exist.
+    pub missing_class: bool,
     /// The parameter's attributes, as objects (`getAttributes()` then
     /// `newInstance()`).
     pub attributes: Vec<Value>,
@@ -70,6 +74,7 @@ impl Parameter {
             default: None,
             type_name: None,
             nullable: false,
+            missing_class: false,
             attributes: Vec::new(),
         }
     }
@@ -85,6 +90,13 @@ impl Parameter {
     #[must_use]
     pub fn nullable(mut self) -> Self {
         self.nullable = true;
+        self
+    }
+
+    /// With a type that names a class that does not exist.
+    #[must_use]
+    pub fn with_missing_class(mut self) -> Self {
+        self.missing_class = true;
         self
     }
 
@@ -133,8 +145,11 @@ impl php_value::PhpObject for RequestObject {
         REQUEST_CLASS
     }
 
+    /// Its public bags (`attributes`, `query`, `headers`, ...).
     fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+        symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
+            .as_object()
+            .map_or_else(php_value::PhpArray::new, |o| o.properties())
     }
 
     /// http-foundation's `RequestObject` getters (`getClientIp()`,
@@ -179,6 +194,8 @@ pub struct Controller {
     attributes: Arc<[Value]>,
     name: Arc<str>,
     callable: Option<Value>,
+    returns_void: bool,
+    reflection: Option<Arc<MethodInfo>>,
 }
 
 impl Controller {
@@ -192,7 +209,36 @@ impl Controller {
             attributes: Arc::from(Vec::new()),
             name: Arc::from(CLOSURE_NAME),
             callable: None,
+            returns_void: false,
+            reflection: None,
         }
+    }
+
+    /// With its declaration (`getControllerReflector()`), whose return type
+    /// `#[Serialize(stream: true)]` reads: a method when it has a class,
+    /// else a function.
+    #[must_use]
+    pub fn with_reflection(mut self, reflection: MethodInfo) -> Self {
+        self.reflection = Some(Arc::new(reflection));
+        self
+    }
+
+    /// The declaration, when it is known.
+    pub fn reflection(&self) -> Option<&MethodInfo> {
+        self.reflection.as_deref()
+    }
+
+    /// With the return type `void`: the kernel answers with an empty 204
+    /// response when no `kernel.view` listener makes another one.
+    #[must_use]
+    pub fn returning_void(mut self) -> Self {
+        self.returns_void = true;
+        self
+    }
+
+    /// Whether the return type of the controller is `void`.
+    pub const fn returns_void(&self) -> bool {
+        self.returns_void
     }
 
     /// With the PHP callable it was made from (`[$object, 'method']`,

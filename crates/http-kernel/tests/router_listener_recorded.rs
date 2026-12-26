@@ -1,5 +1,5 @@
 //! `RouterListener` against PHP 8.4.27 running the pinned
-//! symfony/http-kernel (v8.1.15), recorded by
+//! symfony/http-kernel (v8.2.2), recorded by
 //! `oracle/recorders/http_kernel_router_listener.php`
 //! (`scripts/record.sh http-kernel-router-listener`): 2,000 generated
 //! scripts. Each builds a listener on a URL matcher, a request matcher or

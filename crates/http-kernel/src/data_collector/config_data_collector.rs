@@ -23,7 +23,7 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_var_dumper::caster::class_stub;
 
-use super::{DataCollector, DataCollectorInterface};
+use super::{DataCollector, DataCollectorInterface, LateDataCollectorInterface};
 use crate::bundle::BundleAdapter;
 use crate::exception::Throwable;
 use crate::kernel::{END_OF_LIFE, END_OF_MAINTENANCE, EXTRA_VERSION, MAJOR_VERSION, MINOR_VERSION};
@@ -373,8 +373,14 @@ fn split_php_version(version: &str) -> Option<(&str, &str)> {
     (numeric_end < version.len()).then(|| (&version[..numeric_end], &version[numeric_end..]))
 }
 
-impl DataCollectorInterface for ConfigDataCollector {
-    fn collect(&mut self, _request: &Request, response: &Response, _exception: Option<&Throwable>) {
+impl LateDataCollectorInterface for ConfigDataCollector {
+    /// `lateCollect()`: what does not depend on the request, then the data
+    /// as a `Data` clone.
+    fn late_collect(&mut self) {
+        // `$this->data += [...]`; data that is a `Data` is complete
+        let Value::Array(mut data) = self.base.data.clone() else {
+            return;
+        };
         let runtime = &self.runtime;
         let xdebug_status = match &runtime.xdebug_mode {
             None => "Not installed".to_owned(),
@@ -382,14 +388,6 @@ impl DataCollectorInterface for ConfigDataCollector {
             Some(_) => "Not enabled".to_owned(),
         };
 
-        let mut data = PhpArray::new();
-        data.insert(
-            "token",
-            response
-                .headers()
-                .get("X-Debug-Token", None)
-                .map_or(Value::Null, Value::String),
-        );
         data.insert("symfony_version", symfony_version());
         data.insert(
             "symfony_minor_version",
@@ -416,20 +414,6 @@ impl DataCollectorInterface for ConfigDataCollector {
         );
         data.insert("php_version", Value::from(runtime.php_version.as_str()));
         data.insert("php_architecture", Value::Int(runtime.php_int_size * 8));
-        data.insert(
-            "php_intl_locale",
-            Value::from(
-                runtime
-                    .intl_locale
-                    .as_deref()
-                    .filter(|l| !l.is_empty())
-                    .unwrap_or("n/a"),
-            ),
-        );
-        data.insert(
-            "php_timezone",
-            Value::from(php_date::date_default_timezone_get().get_name()),
-        );
         data.insert("xdebug_enabled", Value::Bool(runtime.xdebug_mode.is_some()));
         data.insert("xdebug_status", Value::from(xdebug_status));
         data.insert(
@@ -460,6 +444,35 @@ impl DataCollectorInterface for ConfigDataCollector {
             data.insert("php_version_extra", Value::from(extra));
         }
 
+        self.base.data = self.base.clone_var(&Value::Array(data)).to_value();
+    }
+}
+
+impl DataCollectorInterface for ConfigDataCollector {
+    fn collect(&mut self, _request: &Request, response: &Response, _exception: Option<&Throwable>) {
+        let runtime = &self.runtime;
+        let mut data = PhpArray::new();
+        data.insert(
+            "token",
+            response
+                .headers()
+                .get("X-Debug-Token", None)
+                .map_or(Value::Null, Value::String),
+        );
+        data.insert(
+            "php_intl_locale",
+            Value::from(
+                runtime
+                    .intl_locale
+                    .as_deref()
+                    .filter(|l| !l.is_empty())
+                    .unwrap_or("n/a"),
+            ),
+        );
+        data.insert(
+            "php_timezone",
+            Value::from(php_date::date_default_timezone_get().get_name()),
+        );
         self.base.data = Value::Array(data);
     }
 
@@ -513,10 +526,8 @@ impl ProfiledCollector for ConfigDataCollector {
         Box::new(self.clone())
     }
 
-    /// `lateCollect()`: `$this->data = $this->cloneVar($this->data)`.
     fn late_collect(&mut self) -> bool {
-        let data = self.base.data.clone();
-        self.base.data = self.base.clone_var(&data).to_value();
+        LateDataCollectorInterface::late_collect(self);
         true
     }
 

@@ -40,6 +40,7 @@ pub struct ArgumentMetadata {
     has_default_value: bool,
     default_value: Value,
     is_nullable: bool,
+    missing_class: bool,
     attributes: Vec<Value>,
     controller_name: String,
 }
@@ -77,9 +78,36 @@ impl ArgumentMetadata {
             has_default_value,
             default_value,
             is_nullable,
+            missing_class: false,
             attributes,
             controller_name: controller_name.into(),
         }
+    }
+
+    /// With a type that names a class that does not exist.
+    #[must_use]
+    pub fn with_missing_class(mut self, missing: bool) -> Self {
+        self.missing_class = missing;
+        self
+    }
+
+    /// `class_exists($type) || interface_exists($type)`: Rust cannot look
+    /// for the classes of an application, so a type that is not a built-in
+    /// one counts as an existing class unless the controller declares that
+    /// it is missing ([`Parameter::with_missing_class`]).
+    pub fn has_class_type(&self) -> bool {
+        const BUILTIN: [&str; 17] = [
+            "array", "bool", "callable", "false", "float", "int", "iterable", "mixed", "never",
+            "null", "object", "parent", "self", "static", "string", "true", "void",
+        ];
+        !self.missing_class
+            && self.type_name.as_deref().is_some_and(|name| {
+                !name.is_empty()
+                    && !name.contains(['|', '&'])
+                    && !BUILTIN
+                        .iter()
+                        .any(|builtin| name.eq_ignore_ascii_case(builtin))
+            })
     }
 
     /// The five required arguments, with upstream's defaults for the rest.
@@ -180,6 +208,21 @@ impl ArgumentMetadata {
     }
 }
 
+/// An `ArgumentMetadata` as a PHP object: a value resolver gives it for an
+/// argument that its `kernel.controller_arguments` listener replaces.
+#[derive(Debug)]
+pub(crate) struct MetadataObject(pub ArgumentMetadata);
+
+impl php_value::PhpObject for MetadataObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+}
+
 /// `ArgumentMetadataFactoryInterface`: builds method argument data.
 pub trait ArgumentMetadataFactoryInterface: Send + Sync {
     /// `createArgumentMetadata($controller, $reflector)`; `reflector` is
@@ -215,6 +258,7 @@ impl ArgumentMetadataFactoryInterface for ArgumentMetadataFactory {
                     param.attributes.clone(),
                     controller.name(),
                 )
+                .with_missing_class(param.missing_class)
             })
             .collect()
     }

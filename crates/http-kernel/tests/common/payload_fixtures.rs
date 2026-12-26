@@ -433,6 +433,14 @@ pub fn declare() {
             .promoted(Visibility::Public, true, "float", "page", None, vec![])
             .declare();
 
+        Builder::new("NestedQueryPayload")
+            .promoted(Visibility::Public, true, "int", "poo", None, vec![])
+            .declare();
+
+        Builder::new("QueryPayloadWithStringProperty")
+            .promoted(Visibility::Public, true, "string", "foo", None, vec![])
+            .declare();
+
         Builder::new("User")
             .promoted(
                 Visibility::Private,

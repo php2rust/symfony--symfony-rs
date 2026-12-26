@@ -12,13 +12,15 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::datetime::{self, DateTimeImmutable, TimeZone};
-use php_value::{Handle, Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_expression_language::expression::Expression;
+use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_foundation::uri_signer::UriSigner;
 use symfony_http_kernel::argument_resolver::ArgumentResolver;
 use symfony_http_kernel::cache_attribute::{self, Cache, Dynamic};
 use symfony_http_kernel::cache_attribute_listener::CacheAttributeListener;
@@ -29,6 +31,9 @@ use symfony_http_kernel::event::{ControllerArgumentsEvent, ExceptionEvent, Respo
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_http_kernel::http_kernel::{
     HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options,
+};
+use symfony_http_kernel::is_signature_valid_attribute_listener::{
+    IsSignatureValid, IsSignatureValidAttributeListener,
 };
 
 use crate::event_fixtures::{BAZ, baz};
@@ -297,6 +302,51 @@ fn testWontReassignResponseWhenResponseIsUnsuccessful() {
     f.listener.on_kernel_response(&f.event).unwrap();
 
     assert!(response.same(f.event.get_response()));
+}
+
+/// `new Response('', $statusCode)`.
+fn response_with_status(status_code: i64) -> Response {
+    let mut response = Response::default();
+    response.set_status_code(status_code, None).unwrap();
+    response
+}
+
+fn public_3600() -> Cache {
+    Cache {
+        public: Some(true),
+        maxage: Some(3600.into()),
+        ..Cache::default()
+    }
+}
+
+#[rstest]
+#[case::moved_permanently(301)]
+#[case::permanent_redirect(308)]
+fn testCacheAttributeIsAppliedToPermanentRedirect(#[case] status_code: i64) {
+    let request = create_request(vec![public_3600()]);
+    let response = Handle::new(response_with_status(status_code));
+
+    CacheAttributeListener::new()
+        .on_kernel_response(&create_event_mock(&request, &response))
+        .unwrap();
+
+    assert!(has_directive(&response, "public"));
+    assert_eq!(Value::from("3600"), directive(&response, "max-age"));
+}
+
+#[rstest]
+#[case::moved_permanently(|| response_with_status(301))]
+#[case::permanent_redirect(|| response_with_status(308))]
+fn testCacheAttributeEventIsAppliedToPermanentRedirect(#[case] response: fn() -> Response) {
+    let response = handle_with(
+        EventDispatcher::new(),
+        &Handle::new(Request::default()),
+        vec![public_3600().value()],
+        response,
+    );
+
+    assert!(has_directive(&response, "public"));
+    assert_eq!(Value::from("3600"), directive(&response, "max-age"));
 }
 
 #[test]
@@ -1046,6 +1096,14 @@ fn controller_cache(controller: &Value) -> bool {
     true,
     true
 )]
+#[case::expression_using_a_constant(
+    "constant(\"PHP_INT_SIZE\") <= 0".into(),
+    "constant(\"PHP_INT_SIZE\") > 0".into(),
+    false,
+    false,
+    true,
+    true
+)]
 #[case::expression_accessing_controller(
     "this.cache".into(),
     "not this.cache".into(),
@@ -1134,13 +1192,385 @@ fn testErrorIsThrownWhenIfEvaluatesToNonBool() {
     );
 }
 
+/// `respond()` with several attributes and a prepared response.
+fn respond_to(caches: Vec<Cache>, prepare: impl FnOnce(&mut Response)) -> ResponseHandle {
+    let f = Fixture::new();
+    f.response.with_mut(prepare);
+    f.listener
+        .on_kernel_response(&create_event_mock(&create_request(caches), &f.response))
+        .unwrap();
+    f.response
+}
+
+/// `new Cache(maxage: $maxage, target: ...)`.
+fn maxage(seconds: i64) -> Cache {
+    Cache {
+        maxage: Some(seconds.into()),
+        ..Cache::default()
+    }
+}
+
+fn target(cache: Cache, target: &[&str]) -> Cache {
+    cache.with_target(target).unwrap()
+}
+
+#[test]
+fn testTargetedAttributeSetsTargetedCacheControl() {
+    let response = respond_to(
+        vec![
+            Cache {
+                public: Some(true),
+                ..maxage(300)
+            },
+            target(
+                Cache {
+                    maxage: Some("1 hour".into()),
+                    public: Some(true),
+                    must_revalidate: true,
+                    stale_while_revalidate: Some(60.into()),
+                    stale_if_error: Some("1 day".into()),
+                    ..Cache::default()
+                },
+                &["CDN"],
+            ),
+        ],
+        |_| {},
+    );
+
+    assert_eq!(
+        Some("max-age=300, public"),
+        header(&response, "Cache-Control").as_deref()
+    );
+    assert_eq!(
+        Some(
+            "max-age=3600, must-revalidate, public, stale-if-error=86400, stale-while-revalidate=60"
+        ),
+        header(&response, "CDN-Cache-Control").as_deref()
+    );
+}
+
+#[test]
+fn testTargetedAttributeEventSetsTargetedCacheControl() {
+    let attribute = Cache {
+        public: Some(false),
+        no_store: Some(true),
+        ..maxage(3600)
+    };
+    let response = handle_with(
+        EventDispatcher::new(),
+        &Handle::new(Request::default()),
+        vec![target(attribute, &["CDN"]).value()],
+        Response::default,
+    );
+
+    assert_eq!(
+        Some("max-age=3600, no-store, private"),
+        header(&response, "CDN-Cache-Control").as_deref()
+    );
+    assert!(!has_directive(&response, "max-age"));
+    assert!(!has_directive(&response, "no-store"));
+}
+
+#[test]
+fn testTargetedAttributeDoesNotOverrideDirectivesAlreadySet() {
+    let response = respond_to(
+        vec![
+            target(
+                Cache {
+                    public: Some(true),
+                    stale_while_revalidate: Some(60.into()),
+                    stale_if_error: Some(60.into()),
+                    ..maxage(3600)
+                },
+                &["CDN"],
+            ),
+            target(
+                Cache {
+                    stale_while_revalidate: Some(30.into()),
+                    ..Cache::default()
+                },
+                &["CDN"],
+            ),
+        ],
+        |response| {
+            response
+                .cache_control("CDN")
+                .unwrap()
+                .set_max_age(600)
+                .unwrap()
+                .set_private()
+                .unwrap();
+        },
+    );
+
+    assert_eq!(
+        Some("max-age=600, private, stale-if-error=60, stale-while-revalidate=30"),
+        header(&response, "CDN-Cache-Control").as_deref()
+    );
+}
+
+#[test]
+fn testTargetedAttributeSetsEachTarget() {
+    let response = respond_to(
+        vec![target(
+            Cache {
+                stale_if_error: Some(60.into()),
+                ..maxage(3600)
+            },
+            &["CDN", "Fastly"],
+        )],
+        |_| {},
+    );
+
+    assert!(!has_directive(&response, "max-age"));
+    assert_eq!(
+        Some("max-age=3600, stale-if-error=60"),
+        header(&response, "CDN-Cache-Control").as_deref()
+    );
+    assert_eq!(
+        Some("max-age=3600, stale-if-error=60"),
+        header(&response, "Fastly-Cache-Control").as_deref()
+    );
+}
+
+#[test]
+fn testTargetedAttributeDoesNotOverrideDirectivesAlreadySetPerTarget() {
+    let response = respond_to(
+        vec![
+            target(
+                Cache {
+                    stale_if_error: Some(60.into()),
+                    ..maxage(3600)
+                },
+                &["CDN", "Fastly"],
+            ),
+            target(maxage(60), &["Fastly"]),
+        ],
+        |response| {
+            response
+                .cache_control("CDN")
+                .unwrap()
+                .set_max_age(600)
+                .unwrap();
+        },
+    );
+
+    assert_eq!(
+        Some("max-age=600, stale-if-error=60"),
+        header(&response, "CDN-Cache-Control").as_deref()
+    );
+    assert_eq!(
+        Some("max-age=60, stale-if-error=60"),
+        header(&response, "Fastly-Cache-Control").as_deref()
+    );
+}
+
+#[test]
+fn testTargetedAttributeIsIgnoredWhenIfIsFalse() {
+    let response = respond_to(
+        vec![target(
+            Cache {
+                r#if: false.into(),
+                ..maxage(3600)
+            },
+            &["CDN"],
+        )],
+        |_| {},
+    );
+
+    assert_eq!(None, header(&response, "CDN-Cache-Control"));
+}
+
+#[rstest]
+#[case::private("private", "max-age=60, private")]
+#[case::no_store("no-store", "max-age=60, no-store, private")]
+fn testTargetedAttributeDoesNotMakeCacheableAResponseThatIsNotStorableBySharedCaches(
+    #[case] directive: &str,
+    #[case] expected: &str,
+) {
+    let response = respond_to(
+        vec![
+            maxage(60),
+            target(
+                Cache {
+                    public: Some(true),
+                    no_store: Some(false),
+                    ..maxage(3600)
+                },
+                &["CDN", "Fastly"],
+            ),
+        ],
+        |response| {
+            response
+                .headers_mut()
+                .add_cache_control_directive(directive, Value::Bool(true))
+                .unwrap();
+        },
+    );
+
+    for name in ["Cache-Control", "CDN-Cache-Control", "Fastly-Cache-Control"] {
+        assert_eq!(Some(expected), header(&response, name).as_deref(), "{name}");
+    }
+}
+
+/// `new Response('', 200, ['Cache-Control' => 'no-store'])`.
+fn no_store_response() -> Response {
+    let headers = ResponseHeaderBag::new([(
+        b"Cache-Control".to_vec(),
+        HeaderValues::from(PhpString::from("no-store")),
+    )])
+    .unwrap();
+    Response::new(Some(""), 200, headers).unwrap()
+}
+
+/// `target: 'CDN'` with `maxage: 3600`.
+fn cdn_3600() -> Cache {
+    target(maxage(3600), &["CDN"])
+}
+
+fn stale_if_error_60() -> Cache {
+    Cache {
+        stale_if_error: Some(60.into()),
+        ..Cache::default()
+    }
+}
+
+#[rstest]
+#[case::private(vec![cdn_3600()], private_response, "private")]
+#[case::private_and_public_target(
+    vec![Cache { public: Some(true), ..cdn_3600() }], private_response, "private"
+)]
+#[case::no_store(vec![cdn_3600()], no_store_response, "no-store, private")]
+#[case::no_store_and_no_store_false_target(
+    vec![Cache { no_store: Some(false), ..cdn_3600() }], no_store_response, "no-store, private"
+)]
+#[case::target_declared_last(
+    vec![maxage(60), cdn_3600()], private_response, "max-age=60, private"
+)]
+#[case::target_declared_first(
+    vec![cdn_3600(), maxage(60)], private_response, "max-age=60, private"
+)]
+#[case::same_target_twice(
+    vec![cdn_3600(), target(stale_if_error_60(), &["CDN"])], private_response, "private"
+)]
+#[case::target_with_if_expression(
+    vec![Cache { r#if: "true".into(), ..cdn_3600() }], private_response, "private"
+)]
+#[case::target_and_etag(vec![etag_12345(), cdn_3600()], private_response, "private")]
+fn testKernelDoesNotLetTargetedAttributesMakeCacheableAResponseThatIsNotStorableBySharedCaches(
+    #[case] attributes: Vec<Cache>,
+    #[case] response: fn() -> Response,
+    #[case] expected: &str,
+) {
+    let response = handle_with(
+        EventDispatcher::new(),
+        &Handle::new(Request::default()),
+        attributes.into_iter().map(Cache::value).collect(),
+        response,
+    );
+
+    assert_eq!(
+        Some(expected),
+        header(&response, "Cache-Control").as_deref()
+    );
+    assert_eq!(
+        Some(expected),
+        header(&response, "CDN-Cache-Control").as_deref()
+    );
+}
+
+/// A private response with `CDN-Cache-Control: max-age=600`.
+fn private_response_with_target() -> Response {
+    let mut response = private_response();
+    response
+        .cache_control("CDN")
+        .unwrap()
+        .set_max_age(600)
+        .unwrap();
+    response
+}
+
+#[rstest]
+#[case::public_false_declared_first(
+    vec![Cache { public: Some(false), ..maxage(60) }, cdn_3600()],
+    Response::default, "max-age=60, private", "max-age=3600"
+)]
+#[case::public_false_declared_last(
+    vec![cdn_3600(), Cache { public: Some(false), ..maxage(60) }],
+    Response::default, "max-age=60, private", "max-age=3600"
+)]
+#[case::no_store_true(
+    vec![Cache { no_store: Some(true), ..Cache::default() }, cdn_3600()],
+    Response::default, "no-store, private", "max-age=3600"
+)]
+#[case::targeted_field_set_by_the_controller(
+    vec![target(stale_if_error_60(), &["CDN"])],
+    private_response_with_target, "private", "max-age=600, stale-if-error=60"
+)]
+fn testKernelAppliesTargetedAttributesWhenTheControllerLetsSharedCachesStoreTheResponse(
+    #[case] attributes: Vec<Cache>,
+    #[case] response: fn() -> Response,
+    #[case] expected_cache_control: &str,
+    #[case] expected_cdn_cache_control: &str,
+) {
+    let response = handle_with(
+        EventDispatcher::new(),
+        &Handle::new(Request::default()),
+        attributes.into_iter().map(Cache::value).collect(),
+        response,
+    );
+
+    assert_eq!(
+        Some(expected_cache_control),
+        header(&response, "Cache-Control").as_deref()
+    );
+    assert_eq!(
+        Some(expected_cdn_cache_control),
+        header(&response, "CDN-Cache-Control").as_deref()
+    );
+}
+
+#[test]
+fn testKernelEvaluatesTheAttributeForEachRequest() {
+    let kernel = create_kernel(Arc::new(EventDispatcher::new()));
+    let attribute = Cache {
+        etag: Some("id".into()),
+        ..Cache::default()
+    };
+    let controller =
+        Controller::new(|_| Ok(ControllerResult::Response(Handle::new(Response::default()))))
+            .with_attributes([attribute.value()]);
+    let controller = Value::new_object(ClosureObject::anonymous(controller, Vec::<String>::new()));
+
+    let etags = ["1", "2"].map(|id| {
+        let request = Handle::new(Request::default());
+        set_attribute(&request, "_controller", controller.clone());
+        set_attribute(&request, "id", Value::from(id));
+        let response = kernel.handle(&request, MAIN_REQUEST, true).unwrap();
+        header(&response, "Etag").unwrap()
+    });
+
+    // `hash('sha256', '1')` and `hash('sha256', '2')`
+    assert_eq!(
+        [
+            "\"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\"",
+            "\"d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35\"",
+        ],
+        etags.each_ref().map(String::as_str)
+    );
+}
+
 /// `createKernel($dispatcher)`.
 fn create_kernel(dispatcher: Arc<EventDispatcher>) -> Arc<HttpKernel> {
     dispatcher
         .add_subscriber(Arc::new(ControllerAttributesListener::new(vec![
             (
                 KernelEvents::CONTROLLER_ARGUMENTS.to_owned(),
-                vec![cache_attribute::CLASS.to_owned(), BAZ.to_owned()],
+                vec![
+                    cache_attribute::CLASS.to_owned(),
+                    BAZ.to_owned(),
+                    IsSignatureValid::CLASS.to_owned(),
+                ],
             ),
             (
                 KernelEvents::RESPONSE.to_owned(),
@@ -1150,6 +1580,11 @@ fn create_kernel(dispatcher: Arc<EventDispatcher>) -> Arc<HttpKernel> {
         .unwrap();
     dispatcher
         .add_subscriber(Arc::new(CacheAttributeListener::new()))
+        .unwrap();
+    dispatcher
+        .add_subscriber(Arc::new(IsSignatureValidAttributeListener::new(Arc::new(
+            UriSigner::new("foobar", None, None, None).unwrap(),
+        ))))
         .unwrap();
 
     HttpKernel::new(
@@ -1414,4 +1849,43 @@ fn testKernelEvaluatesAllTheAttributesBeforeAnsweringNotModified() {
         header(&response, "Last-Modified").as_deref(),
         Some("Fri, 23 Aug 2013 00:00:00 GMT")
     );
+}
+
+/// The attributes of `provideControllersThatHandleTheFailureOfAnAttribute()`.
+#[rstest]
+#[case::cache_first(true)]
+#[case::cache_last(false)]
+fn testKernelCallsTheControllerThatHandlesTheFailureOfAnAttributeInsteadOfAnsweringNotModified(
+    #[case] cache_first: bool,
+) {
+    let mut attributes = vec![etag_12345().value(), IsSignatureValid::new(&[]).object()];
+    if !cache_first {
+        attributes.reverse();
+    }
+    // `static fn (?SignedUriException $e = null) => new Response('', $e ? 403 : 200)`
+    let controller = Controller::new(|arguments| {
+        let status = if arguments[0].is_null() { 200 } else { 403 };
+        let headers = ResponseHeaderBag::new(Vec::<(&str, HeaderValues)>::new()).unwrap();
+        Ok(ControllerResult::Response(Handle::new(
+            Response::new(Some(PhpString::from("")), status, headers).unwrap(),
+        )))
+    })
+    .with_attributes(attributes)
+    .with_parameters([Parameter::new("e")
+        .typed("Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException")
+        .nullable()
+        .with_default(Value::Null)]);
+    let request = Handle::new(Request::default());
+    set_header(&request, "If-None-Match", "*");
+    set_attribute(
+        &request,
+        "_controller",
+        Value::new_object(ClosureObject::anonymous(controller, Vec::<String>::new())),
+    );
+
+    let response = create_kernel(Arc::new(EventDispatcher::new()))
+        .handle(&request, MAIN_REQUEST, true)
+        .unwrap();
+
+    assert_eq!(403, response.with(Response::get_status_code));
 }

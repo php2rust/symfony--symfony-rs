@@ -218,6 +218,43 @@ fn count_values(params: &PhpArray) -> usize {
         .sum()
 }
 
+/// `$date->add($interval)`. A date whose timestamp does not fit in 64 bits
+/// gives the timestamp that is left when its higher bits are cut off, as in
+/// PHP.
+///
+/// # Errors
+///
+/// A date that PHP cannot represent (`\DateRangeError`).
+pub fn add_interval(
+    date: &DateTimeImmutable,
+    interval: &DateInterval,
+) -> Result<DateTimeImmutable> {
+    /// The Gregorian calendar repeats after 400 years, in seconds.
+    const CYCLE: i64 = 146_097 * 86_400;
+
+    let e = match date.modify(&interval_modifier(interval)) {
+        Ok(date) => return Ok(date),
+        Err(e) => Error::new(Class::PhpError, e.to_string()),
+    };
+    let cycles = interval.y / 400;
+    if cycles == 0 {
+        return Err(e);
+    }
+    let rest = DateInterval {
+        y: interval.y % 400,
+        ..*interval
+    };
+    let date = date
+        .modify(&interval_modifier(&rest))
+        .map_err(|e| Error::new(Class::PhpError, e.to_string()))?;
+    let seconds = cycles.wrapping_mul(CYCLE);
+    Ok(date.set_timestamp(if interval.invert {
+        date.get_timestamp().wrapping_sub(seconds)
+    } else {
+        date.get_timestamp().wrapping_add(seconds)
+    }))
+}
+
 fn interval_modifier(interval: &DateInterval) -> String {
     let signed = |value: i64| {
         if interval.invert {
@@ -393,10 +430,7 @@ impl UriSigner {
     fn get_expiration_time(&self, expiration: &Expiration) -> Result<String> {
         Ok(match expiration {
             Expiration::Date(date) => date.get_timestamp().to_string(),
-            Expiration::Interval(interval) => self
-                .now()?
-                .modify(&interval_modifier(interval))
-                .map_err(|e| Error::new(Class::PhpError, e.to_string()))?
+            Expiration::Interval(interval) => add_interval(&self.now()?, interval)?
                 .get_timestamp()
                 .to_string(),
             Expiration::Timestamp(timestamp) => timestamp.to_string(),

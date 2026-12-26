@@ -786,6 +786,11 @@ fn testValidationNotPassed() {
     let error = run(&resolver, &request, &argument).unwrap_err();
 
     assert_eq!(
+        Some("title: This value should be of type string.".to_owned()),
+        http_exception(&error).map(|(_, message)| message)
+    );
+
+    assert_eq!(
         (
             Some(422),
             Some("This value should be of type string.".to_owned())
@@ -895,6 +900,11 @@ fn testValidationNotPerformedWhenPartialDenormalizationReturnsViolation() {
     let request = post_json(Some(r#"{"password": "abc"}"#));
 
     let error = run(&resolver, &request, &argument).unwrap_err();
+
+    assert_eq!(
+        Some("email: This value should be of type string.".to_owned()),
+        http_exception(&error).map(|(_, message)| message)
+    );
 
     assert_eq!(
         Some("This value should be of type string.".to_owned()),
@@ -1049,6 +1059,11 @@ fn type_mismatch(attribute: Value, method: &str) {
     let error = run(&resolver, &request, &argument).unwrap_err();
 
     assert_eq!(
+        Some("price: This value should be of type float.".to_owned()),
+        http_exception(&error).map(|(_, message)| message)
+    );
+
+    assert_eq!(
         Some("This value should be of type float.".to_owned()),
         first_message(&error)
     );
@@ -1057,6 +1072,94 @@ fn type_mismatch(attribute: Value, method: &str) {
 #[test]
 fn testQueryStringParameterTypeMismatch() {
     type_mismatch(query_attribute(), "GET");
+}
+
+/// Resolves `$dto $valid` with `#[MapQueryString(key: $key)]` from the
+/// query `['foo' => $foo]`.
+fn query_string_argument(
+    dto: &str,
+    key: Option<&str>,
+    parameter: Value,
+) -> Result<Vec<Value>, Throwable> {
+    let resolver = resolver(
+        serializer(vec![object_normalizer(true)], vec![json()]),
+        None,
+    );
+    let attribute = MapQueryString {
+        key: key.map(str::to_owned),
+        ..MapQueryString::default()
+    };
+    let argument = class_argument("valid", dto, attribute.object());
+    let request = create(
+        "/",
+        "GET",
+        php_array! { "foo" => parameter },
+        PhpArray::new(),
+        PhpArray::new(),
+        None,
+    );
+    run(&resolver, &request, &argument)
+}
+
+#[test]
+fn testQueryStringKeyDeserializesJsonPayload() {
+    let arguments = query_string_argument(
+        "NestedQueryPayload",
+        Some("foo"),
+        Value::string(r#"{"poo":1}"#),
+    )
+    .unwrap();
+
+    assert!(
+        arguments[0]
+            .as_object()
+            .is_some_and(|o| o.instance_of(&class("NestedQueryPayload")))
+    );
+    assert_eq!(Value::Int(1), get(&arguments[0], "poo"));
+}
+
+#[test]
+fn testQueryStringKeyJsonAndBracketNotationAreEquivalent() {
+    let resolve =
+        |parameter| query_string_argument("NestedQueryPayload", Some("foo"), parameter).unwrap();
+    let brackets = resolve(Value::Array(php_array! { "poo" => "1" }));
+    let json = resolve(Value::string(r#"{"poo":1}"#));
+
+    assert!(equal_lists(&brackets, &json), "{brackets:?} {json:?}");
+}
+
+#[test]
+fn testQueryStringKeyWithInvalidJson() {
+    let error = query_string_argument(
+        "NestedQueryPayload",
+        Some("foo"),
+        Value::string(r#"{"poo":1"#),
+    )
+    .unwrap_err();
+
+    assert!(instance_of(
+        &*error,
+        "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException"
+    ));
+    assert_eq!(
+        Some((
+            400,
+            "Query parameter \"foo\" contains invalid \"json\" data.".to_owned()
+        )),
+        http_exception(&error)
+    );
+}
+
+#[test]
+fn testQueryStringWithoutKeyIgnoresJsonLookingValues() {
+    let arguments = query_string_argument(
+        "QueryPayloadWithStringProperty",
+        None,
+        Value::string(r#"{"poo":1}"#),
+    )
+    .unwrap();
+
+    assert_eq!(Value::string(r#"{"poo":1}"#), get(&arguments[0], "foo"));
 }
 
 #[test]
@@ -1342,6 +1445,55 @@ fn testAcceptFormatPassed(
     );
 }
 
+/// `provideStructuredSuffixContext()`.
+#[rstest]
+#[case::registered_json_alias_uses_the_json_encoder(
+    Value::Null,
+    "application/vnd.api+json",
+    JSON_CONTENT
+)]
+#[case::unregistered_json_media_type_uses_the_json_encoder(
+    Value::Null,
+    "application/vnd.acme.error+json",
+    JSON_CONTENT
+)]
+#[case::registered_xml_alias_uses_the_xml_encoder(Value::Null, "application/hal+xml", XML_CONTENT)]
+#[case::accept_format_matches_the_alias_before_normalization(
+    Value::string("jsonapi"),
+    "application/vnd.api+json",
+    JSON_CONTENT
+)]
+fn testPayloadWithStructuredSuffixMediaTypeUsesSuffixFormat(
+    #[case] accept_format: Value,
+    #[case] content_type_header: &str,
+    #[case] content: &str,
+) {
+    let resolver = resolver(
+        serializer(vec![object_normalizer(false)], vec![json(), xml()]),
+        Some(validator(false)),
+    );
+    let request = create(
+        "/",
+        "POST",
+        PhpArray::new(),
+        PhpArray::new(),
+        content_type(content_type_header),
+        Some(content),
+    );
+    let attribute = MapRequestPayload {
+        accept_format,
+        ..MapRequestPayload::default()
+    };
+    let argument = class_argument("valid", "RequestPayload", attribute.object());
+
+    let arguments = run(&resolver, &request, &argument).unwrap();
+
+    assert!(
+        equal_lists(&[request_payload(50)], &arguments),
+        "{arguments:?}"
+    );
+}
+
 /// `provideMismatchedFormatContext()`.
 #[rstest]
 #[case::configure_with_json_as_string_sends_xml(
@@ -1503,6 +1655,11 @@ fn testValidationGroupsNotPassed(#[case] method: &str, #[case] query: bool, #[ca
 
     let error = run(&resolver, &request, &argument).unwrap_err();
 
+    assert_eq!(
+        Some("title: This value is too short. It should have 10 characters or more.".to_owned()),
+        http_exception(&error).map(|(_, message)| message)
+    );
+
     let first = validation_failed(&error)
         .and_then(|(_, violations)| violations)
         .and_then(|v| v.first().cloned());
@@ -1549,6 +1706,11 @@ fn testQueryValidationErrorCustomStatusCode() {
     let error = run(&resolver, &request, &argument).unwrap_err();
 
     assert_eq!(
+        Some("Page is invalid".to_owned()),
+        http_exception(&error).map(|(_, message)| message)
+    );
+
+    assert_eq!(
         (Some(400), Some("Page is invalid".to_owned()), 1),
         (
             validation_failed(&error).map(|(status, _)| status),
@@ -1569,6 +1731,11 @@ fn testRequestPayloadValidationErrorCustomStatusCode() {
     let request = post_json(Some(r#"{"price": 50, "title": ["not a string"]}"#));
 
     let error = run(&resolver, &request, &argument).unwrap_err();
+
+    assert_eq!(
+        Some("title: This value should be of type string.".to_owned()),
+        http_exception(&error).map(|(_, message)| message)
+    );
 
     assert_eq!(
         (

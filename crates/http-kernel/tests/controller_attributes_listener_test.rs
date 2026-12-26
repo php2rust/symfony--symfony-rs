@@ -9,12 +9,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, PhpObject, Value};
+use php_value::object::GenericObject;
+use php_value::{Handle, PhpArray, PhpObject, Value, php_array};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
+use symfony_expression_language::expression::Expression;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, ResponseHandle};
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
@@ -24,12 +26,23 @@ use symfony_http_kernel::controller_attributes_listener::{
 use symfony_http_kernel::event::{
     ControllerArgumentsEvent, ControllerArgumentsMetadata, ControllerEvent, ResponseEvent,
 };
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, from_box};
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents, KernelRef};
+use symfony_http_kernel::recoverable_attribute::declare_recoverable;
+use symfony_http_kernel::throwable_object::throwable_of;
+use symfony_http_kernel::user_exception::{ExceptionClass, ParentClass, UserException};
+use symfony_routing::condition_constants;
 
 const BUZ: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Attribute\\Buz";
 const QUX: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Attribute\\Qux";
 const SUB_BUZ: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Attribute\\SubBuz";
+
+const BAR: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Attribute\\Bar";
+const RECOVERABLE_GUARD: &str =
+    "Symfony\\Component\\HttpKernel\\Tests\\EventListener\\RecoverableGuard";
+const CHILD_RECOVERABLE_GUARD: &str =
+    "Symfony\\Component\\HttpKernel\\Tests\\EventListener\\ChildRecoverableGuard";
+const GUARD: &str = "Symfony\\Component\\HttpKernel\\Tests\\EventListener\\Guard";
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 
@@ -68,7 +81,11 @@ impl PhpObject for Attribute {
 }
 
 fn attribute(class: &'static str) -> Value {
-    let parents: &'static [&'static str] = if class == SUB_BUZ { &[BUZ] } else { &[] };
+    let parents: &'static [&'static str] = match class {
+        SUB_BUZ => &[BUZ],
+        CHILD_RECOVERABLE_GUARD => &[RECOVERABLE_GUARD],
+        _ => &[],
+    };
     Value::Object(Arc::new(Attribute { class, parents }))
 }
 
@@ -484,4 +501,365 @@ fn testOnKernelControllerArgumentsHandlesControllerChanges() {
         .unwrap();
 
     assert!(names(&dispatched_events).contains(&name(KernelEvents::CONTROLLER_ARGUMENTS, QUX)));
+}
+
+/// `new ControllerEvent($kernel, $controller, new Request(),
+/// HttpKernelInterface::MAIN_REQUEST)`.
+fn controller_event(controller: Controller, request: &RequestHandle) -> BeforeControllerEvent {
+    BeforeControllerEvent::Controller(ControllerEvent::new(
+        kernel(),
+        controller,
+        request.clone(),
+        Some(MAIN_REQUEST),
+    ))
+}
+
+#[test]
+fn testDefaultExpressionLanguageAllowsAnyConstant() {
+    // Rust has no PHP_VERSION: an application defines its constants
+    condition_constants::define(|constants| {
+        constants.define("PHP_VERSION", Value::string("8.4.27"));
+    });
+    let result = Arc::new(Mutex::new(Value::Null));
+    let evaluated = Arc::clone(&result);
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_listener(
+            &name(KernelEvents::CONTROLLER, BUZ),
+            Listener::closure(move |event, _, _| {
+                let event = event
+                    .downcast_ref::<ControllerAttributeEvent>()
+                    .ok_or("not a ControllerAttributeEvent")?;
+                *evaluated.lock().unwrap() =
+                    event.evaluate(&Expression::object("constant(\"PHP_VERSION\")"), None)?;
+                Ok(())
+            }),
+            0,
+        )
+        .unwrap();
+
+    let event = controller_event(controller("buzAction"), &Handle::new(Request::default()));
+    create_listener(None)
+        .before_controller(&event, KernelEvents::CONTROLLER, &dispatcher)
+        .unwrap();
+
+    assert_eq!(Value::string("8.4.27"), *result.lock().unwrap());
+}
+
+#[test]
+fn testClosuresGetTheirOwnAttributes() {
+    let listener = create_listener(Some(AttributesByEvent::new()));
+    let bar =
+        |value: &str| Value::new_object(GenericObject::new(BAR, php_array! { "foo" => value }));
+    let mut attributes = Vec::new();
+
+    for value in ["a", "b"] {
+        let closure = Controller::new(|_| Ok(ControllerResult::Value(Value::Null)))
+            .with_attributes([bar(value)]);
+        // `$closure` and `[$closure, '__invoke']`
+        for controller in [closure.clone(), closure] {
+            let event = ControllerEvent::new(
+                kernel(),
+                controller,
+                Handle::new(Request::default()),
+                Some(MAIN_REQUEST),
+            );
+            listener
+                .before_controller(
+                    &BeforeControllerEvent::Controller(event.clone()),
+                    KernelEvents::CONTROLLER,
+                    &EventDispatcher::new(),
+                )
+                .unwrap();
+            attributes.push(Value::Array(event.get_attributes(Some("*"))));
+        }
+    }
+
+    let expected = ["a", "a", "b", "b"].map(|value| Value::Array(PhpArray::list([bar(value)])));
+    assert!(php_value::compare::loose_equals(
+        &Value::Array(PhpArray::list(expected)),
+        &Value::Array(PhpArray::list(attributes))
+    ));
+}
+
+#[test]
+fn testAttributesPassedWithTheControllerDoNotReplaceTheDeclaredOnes() {
+    let dispatched_events = Names::default();
+    let dispatcher = EventDispatcher::new();
+    for class in [BUZ, QUX] {
+        record(
+            &dispatcher,
+            &name(KernelEvents::CONTROLLER, class),
+            &dispatched_events,
+        );
+    }
+    let listener = create_listener(None);
+
+    let event = ControllerEvent::new(
+        kernel(),
+        Controller::new(|_| Ok(ControllerResult::Value(Value::Null))),
+        Handle::new(Request::default()),
+        Some(MAIN_REQUEST),
+    );
+    event.set_controller(
+        controller("buzAction"),
+        Some(PhpArray::list([attribute(QUX)])),
+    );
+    for event in [
+        BeforeControllerEvent::Controller(event),
+        controller_event(controller("buzAction"), &Handle::new(Request::default())),
+    ] {
+        listener
+            .before_controller(&event, KernelEvents::CONTROLLER, &dispatcher)
+            .unwrap();
+    }
+
+    assert_eq!(
+        [QUX, BUZ, BUZ].map(|class| name(KernelEvents::CONTROLLER, class)),
+        names(&dispatched_events).as_slice()
+    );
+}
+
+// --- Recoverable attributes ---
+
+/// `new \\DomainException()`, or `new \\RangeException()`.
+fn exception(class: &'static str, parent: PhpClass) -> Throwable {
+    let class = ExceptionClass::new(class).extends(ParentClass::Builtin(parent));
+    UserException::new(Arc::new(class), "").throwable()
+}
+
+fn domain_exception() -> Throwable {
+    exception("DomainException", PhpClass::LogicException)
+}
+
+/// `#[$attributes] static fn ($type $exception = null) => null`.
+fn guarded(attributes: &[&'static str], type_name: &str) -> Controller {
+    Controller::new(|_| Ok(ControllerResult::Value(Value::Null)))
+        .with_attributes(attributes.iter().map(|class| attribute(class)))
+        .with_parameters([Parameter::new("exception")
+            .typed(type_name)
+            .nullable()
+            .with_default(Value::Null)])
+}
+
+/// `createGuardedArgumentsEvent($controller)`.
+fn guarded_arguments_event(controller: Controller) -> ControllerArgumentsEvent {
+    ControllerArgumentsEvent::with_controller(
+        kernel(),
+        controller,
+        vec![Value::Null],
+        Handle::new(Request::default()),
+        Some(MAIN_REQUEST),
+    )
+}
+
+/// `createGuardListener()`.
+fn guard_listener() -> ControllerAttributesListener {
+    declare_recoverable(RECOVERABLE_GUARD, &["DomainException"]);
+    let guards = || vec![RECOVERABLE_GUARD.to_owned(), GUARD.to_owned()];
+    ControllerAttributesListener::new(vec![
+        (KernelEvents::CONTROLLER.to_owned(), guards()),
+        (KernelEvents::CONTROLLER_ARGUMENTS.to_owned(), guards()),
+    ])
+}
+
+/// `createFailingDispatcher($eventName, ...$failures)`: each guard
+/// dispatched throws the next failure.
+fn failing_dispatcher(event_name: &str, failures: &[&Throwable]) -> EventDispatcher {
+    let failures: Arc<Mutex<Vec<Throwable>>> = Arc::new(Mutex::new(
+        failures.iter().rev().map(|f| Arc::clone(f)).collect(),
+    ));
+    let dispatcher = EventDispatcher::new();
+    for class in [RECOVERABLE_GUARD, GUARD] {
+        let failures = Arc::clone(&failures);
+        dispatcher
+            .add_listener(
+                &name(event_name, class),
+                Listener::closure(move |_, _, _| {
+                    let failure = failures.lock().unwrap().pop().ok_or("no failure left")?;
+                    Err(Box::new(failure))
+                }),
+                0,
+            )
+            .unwrap();
+    }
+    dispatcher
+}
+
+/// Runs the guard listener on a `kernel.controller_arguments` event whose
+/// guards throw `failures`: the arguments, or what the listener throws.
+fn guard_arguments(
+    attributes: &[&'static str],
+    type_name: &str,
+    failures: &[&Throwable],
+) -> Result<Vec<Value>, Throwable> {
+    let event = guarded_arguments_event(guarded(attributes, type_name));
+    guard_listener()
+        .before_controller(
+            &BeforeControllerEvent::ControllerArguments(event.clone()),
+            KernelEvents::CONTROLLER_ARGUMENTS,
+            &failing_dispatcher(KernelEvents::CONTROLLER_ARGUMENTS, failures),
+        )
+        .map_err(from_box)?;
+    Ok(event.get_arguments())
+}
+
+/// The same on a `kernel.controller` event.
+fn guard_controller(
+    listener: &ControllerAttributesListener,
+    controller: Controller,
+    request: &RequestHandle,
+    failure: &Throwable,
+) -> Result<(), Throwable> {
+    listener
+        .before_controller(
+            &controller_event(controller, request),
+            KernelEvents::CONTROLLER,
+            &failing_dispatcher(KernelEvents::CONTROLLER, &[failure]),
+        )
+        .map_err(from_box)
+}
+
+/// `assertSame([$failure], $event->getArguments())`.
+#[track_caller]
+fn assert_passed(failure: &Throwable, arguments: &[Value]) {
+    assert_eq!(1, arguments.len());
+    let passed = throwable_of(&arguments[0]).unwrap();
+    assert!(Arc::ptr_eq(failure, &passed), "{passed:?}");
+}
+
+/// `$this->expectExceptionObject($failure)`.
+#[track_caller]
+fn assert_thrown<T: std::fmt::Debug>(failure: &Throwable, result: Result<T, Throwable>) {
+    let thrown = result.unwrap_err();
+    assert!(Arc::ptr_eq(failure, &thrown), "{thrown:?}");
+}
+
+#[test]
+fn testFailureOfARecoverableAttributeIsPassedToTheControllerParameterTypedToReceiveIt() {
+    let failure = domain_exception();
+    let arguments = guard_arguments(
+        &[RECOVERABLE_GUARD],
+        "RangeException|DomainException|null",
+        &[&failure],
+    );
+    assert_passed(&failure, &arguments.unwrap());
+}
+
+#[test]
+fn testFirstRecoverableExceptionOfTheChainIsPassed() {
+    let previous = domain_exception();
+    let failure = PhpException::new(PhpClass::RuntimeException, "")
+        .with_previous(Arc::clone(&previous))
+        .throwable();
+    let arguments = guard_arguments(&[RECOVERABLE_GUARD], "DomainException", &[&failure]);
+    assert_passed(&previous, &arguments.unwrap());
+}
+
+#[test]
+fn testFailureIsThrownWhenTheParameterTypeIsBroaderThanTheRecoverableExceptions() {
+    let failure = domain_exception();
+    assert_thrown(
+        &failure,
+        guard_arguments(&[RECOVERABLE_GUARD], "Exception", &[&failure]),
+    );
+}
+
+#[test]
+fn testFailureBeforeTheArgumentsAreResolvedIsThrownWhenTheParameterTypeIsBroaderThanTheRecoverableExceptions()
+ {
+    let failure = domain_exception();
+    let result = guard_controller(
+        &guard_listener(),
+        guarded(&[RECOVERABLE_GUARD], "Exception"),
+        &Handle::new(Request::default()),
+        &failure,
+    );
+    assert_thrown(&failure, result);
+}
+
+#[test]
+fn testFailureIsThrownWhenNoParameterIsTypedToReceiveIt() {
+    let failure = domain_exception();
+    assert_thrown(
+        &failure,
+        guard_arguments(&[RECOVERABLE_GUARD], "RangeException", &[&failure]),
+    );
+}
+
+#[test]
+fn testAttributeExtendingARecoverableOneIsRecoverable() {
+    let failure = domain_exception();
+    let arguments = guard_arguments(&[CHILD_RECOVERABLE_GUARD], "DomainException", &[&failure]);
+    assert_passed(&failure, &arguments.unwrap());
+}
+
+#[test]
+fn testFailureOfANonRecoverableAttributeIsThrown() {
+    let failure = domain_exception();
+    assert_thrown(
+        &failure,
+        guard_arguments(&[GUARD], "DomainException", &[&failure]),
+    );
+}
+
+#[test]
+fn testFailureNotDeclaredAsRecoverableIsThrown() {
+    let failure = PhpException::new(PhpClass::RuntimeException, "").throwable();
+    assert_thrown(
+        &failure,
+        guard_arguments(&[RECOVERABLE_GUARD], "Throwable", &[&failure]),
+    );
+}
+
+#[test]
+fn testFailureIsThrownOnceTheParameterReceivedAnotherOne() {
+    let second = domain_exception();
+    assert_thrown(
+        &second,
+        guard_arguments(
+            &[RECOVERABLE_GUARD, RECOVERABLE_GUARD],
+            "DomainException",
+            &[&domain_exception(), &second],
+        ),
+    );
+}
+
+#[test]
+fn testFailureBeforeTheArgumentsAreResolvedIsPassedOnceTheyAre() {
+    let failure = domain_exception();
+    let controller = guarded(&[RECOVERABLE_GUARD], "DomainException");
+    let request = Handle::new(Request::default());
+    let listener = guard_listener();
+
+    guard_controller(&listener, controller.clone(), &request, &failure).unwrap();
+
+    let event = ControllerArgumentsEvent::with_controller(
+        kernel(),
+        controller,
+        vec![Value::Null],
+        request,
+        Some(MAIN_REQUEST),
+    );
+    listener
+        .before_controller(
+            &BeforeControllerEvent::ControllerArguments(event.clone()),
+            KernelEvents::CONTROLLER_ARGUMENTS,
+            &EventDispatcher::new(),
+        )
+        .unwrap();
+
+    assert_passed(&failure, &event.get_arguments());
+}
+
+#[test]
+fn testFailureBeforeTheArgumentsAreResolvedIsThrownWhenNoParameterIsTypedToReceiveIt() {
+    let failure = domain_exception();
+    let result = guard_controller(
+        &guard_listener(),
+        guarded(&[RECOVERABLE_GUARD], "RangeException"),
+        &Handle::new(Request::default()),
+        &failure,
+    );
+    assert_thrown(&failure, result);
 }

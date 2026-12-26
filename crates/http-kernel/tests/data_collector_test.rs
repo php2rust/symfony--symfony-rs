@@ -14,7 +14,8 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{DataCollector, DataCollectorInterface};
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::throwable_object::throwable_value;
 use symfony_var_dumper::{Data, VarCloner};
 
 /// `CloneVarDataCollector`.
@@ -145,4 +146,43 @@ fn testClassPublicObjectProperty() {
         c.get_data().get(&Key::from("parent")),
         Value::Null
     ));
+}
+
+#[test]
+fn testCloneVarKeepsPreviousExceptions() {
+    let logic = PhpException::new(PhpClass::LogicException, "baz").throwable();
+    let type_error = PhpException::new(PhpClass::TypeError, "bar")
+        .with_previous(logic)
+        .throwable();
+    let exception = PhpException::new(PhpClass::RuntimeException, "foo")
+        .with_previous(type_error)
+        .throwable();
+    let parent = WithPublicObjectProperty::new();
+    parent
+        .0
+        .set("parent", Value::Object(WithPublicObjectProperty::new()));
+    let object = WithPublicObjectProperty::new();
+    object.0.set("parent", Value::Object(parent));
+
+    let mut c = CloneVarDataCollector::new(Value::Array(PhpArray::list([
+        throwable_value(&exception),
+        Value::Object(object),
+    ])));
+    collect(&mut c);
+
+    let data = c.get_data();
+    let seek = |data: &Data, key: &[u8]| {
+        data.seek(&Key::from_bytes(key))
+            .unwrap_or_else(|| panic!("no {}", String::from_utf8_lossy(key)))
+    };
+    let exception = data.seek(&Key::Int(0)).unwrap();
+    let previous = seek(&exception, b"\0Exception\0previous");
+
+    assert_eq!(Value::from("bar"), previous.get(&Key::from("message")));
+    assert_eq!(
+        Value::from("baz"),
+        seek(&previous, b"\0Error\0previous").get(&Key::from("message"))
+    );
+    let object = data.seek(&Key::Int(1)).unwrap();
+    assert!(!seek(&object, b"parent").isset(&Key::from("parent")));
 }

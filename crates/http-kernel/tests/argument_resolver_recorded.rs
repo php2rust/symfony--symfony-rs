@@ -1,5 +1,5 @@
 //! `ArgumentResolver` against PHP 8.4.27 running the pinned
-//! symfony/http-kernel (v8.1.15), recorded by
+//! symfony/http-kernel (v8.2.2), recorded by
 //! `oracle/recorders/http_kernel_argument_resolver.php`
 //! (`scripts/record.sh http-kernel-argument-resolver`): 4,000 generated
 //! scripts, each a closure with a generated signature (types, nullable and
@@ -165,6 +165,10 @@ fn parameters(metadata: &[Json]) -> (String, Vec<Parameter>) {
             let mut p = Parameter::new(m[0].as_str().unwrap());
             if let Some(t) = m[1].as_str() {
                 p = p.typed(t);
+                if t == "Foo\\Request" {
+                    // the recorder declares no such class
+                    p = p.with_missing_class();
+                }
             }
             if m[2].as_bool().unwrap() {
                 p = p.variadic();

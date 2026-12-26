@@ -59,6 +59,11 @@ resolver!(SessionValueResolver, "SessionValueResolver");
 resolver!(DefaultValueResolver, "DefaultValueResolver");
 resolver!(VariadicValueResolver, "VariadicValueResolver");
 
+/// `new NearMissValueResolverException($message)`.
+pub(crate) fn near_miss(message: String) -> Throwable {
+    PhpException::new(PhpClass::NearMissValueResolverException, message).throwable()
+}
+
 fn invalid(name: &str) -> Throwable {
     HttpException::not_found(HttpArgs::message(format!(
         "The value for the \"{name}\" route parameter is invalid."
@@ -68,7 +73,7 @@ fn invalid(name: &str) -> Throwable {
 
 /// A value passed to an `int` parameter in coercive mode; `None` where
 /// PHP throws a `TypeError`.
-fn int_parameter(value: &Value) -> Option<i64> {
+pub(crate) fn int_parameter(value: &Value) -> Option<i64> {
     const LIMIT: f64 = 9_223_372_036_854_775_808.0; // 2^63
     match value {
         Value::Int(i) => Some(*i),
@@ -86,7 +91,7 @@ fn int_parameter(value: &Value) -> Option<i64> {
 }
 
 /// A value passed to a `float` parameter in coercive mode.
-fn float_parameter(value: &Value) -> Option<f64> {
+pub(crate) fn float_parameter(value: &Value) -> Option<f64> {
     match value {
         Value::Float(f) => Some(*f),
         #[allow(clippy::cast_precision_loss, reason = "PHP converts an int to float")]
@@ -182,6 +187,18 @@ impl ValueResolverInterface for RequestAttributeValueResolver {
             "int" if has_fraction(&value) => return Err(invalid(name)),
             "int" => Value::Int(int_parameter(&value).ok_or_else(|| invalid(name))?),
             "float" => Value::Float(float_parameter(&value).ok_or_else(|| invalid(name))?),
+            // A non-object can never satisfy a class-typed parameter; abstain
+            // so that the failure is reported as an unresolvable argument
+            // instead of a TypeError in the controller. Mismatching objects
+            // are passed through: a listener on kernel.controller_arguments
+            // may still replace them, as ErrorListener does for
+            // FlattenException.
+            _ if !matches!(value, Value::Null | Value::Object(_)) && argument.has_class_type() => {
+                return Err(near_miss(format!(
+                    "The \"{name}\" request attribute holds a \"{}\", which cannot be passed to a parameter typed \"{type_name}\".",
+                    value.debug_type()
+                )));
+            }
             _ => value,
         };
 

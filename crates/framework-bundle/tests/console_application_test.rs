@@ -624,7 +624,7 @@ fn long_version_has_the_kernel_environment() {
     let (kernel, _) = get_kernel(Vec::new(), false);
     let application = Application::new(kernel as Arc<dyn KernelInterface>).unwrap();
     assert_eq!(
-        "Symfony <info>8.1</info> (env: <comment></>, debug: <comment>false</>)",
+        "Symfony <info>8.2</info> (env: <comment></>, debug: <comment>false</>)",
         application.get_long_version()
     );
 }

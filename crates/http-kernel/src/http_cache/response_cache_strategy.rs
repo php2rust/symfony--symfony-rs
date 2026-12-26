@@ -10,7 +10,8 @@ use std::sync::Arc;
 
 use php_value::datetime::DateTimeImmutable;
 use php_value::numeric::int_cast;
-use php_value::{PhpString, Value};
+use php_value::{Key, PhpString, Value};
+use symfony_http_foundation::header_bag::HeaderValues;
 use symfony_http_foundation::response::Response;
 
 use super::response_cache_strategy_interface::ResponseCacheStrategyInterface;
@@ -126,9 +127,34 @@ impl ResponseCacheStrategy {
         }
     }
 
+    /// `restrictTargetedFields($response)`: fields like
+    /// `CDN-Cache-Control` replace `Cache-Control` for the caches they
+    /// target (RFC 9213). They are overwritten instead of removed, so that
+    /// a 304 also updates the copy a CDN may have stored before.
+    fn restrict_targeted_fields(response: &mut Response) -> Result<(), Throwable> {
+        let cache_control = response.headers().get("Cache-Control", None);
+        let names: Vec<Vec<u8>> = response
+            .headers()
+            .all_preserve_case()
+            .iter()
+            .map(|(name, _)| match name {
+                Key::Int(i) => i.to_string().into_bytes(),
+                Key::Str(name) => name.as_bytes().to_vec(),
+            })
+            .filter(|name| name.to_ascii_lowercase().ends_with(b"-cache-control"))
+            .collect();
+        for name in names {
+            response
+                .headers_mut()
+                .set(&name, HeaderValues::One(cache_control.clone()), true)
+                .map_err(foundation)?;
+        }
+        Ok(())
+    }
+
     /// `willMakeFinalResponseUncacheable($response)`: RFC2616, Section 13.4.
     fn will_make_final_response_uncacheable(response: &Response) -> bool {
-        // RFC2616: A response received with a status code of 200, 203, 300, 301 or 410
+        // RFC2616: A response received with a status code of 200, 203, 300, 301 or 410 (RFC 9110 adds 308)
         // MAY be stored by a cache […] unless a cache-control directive prohibits caching.
         if response.headers().has_cache_control_directive("no-cache")
             || response.headers().has_cache_control_directive("no-store")
@@ -139,7 +165,7 @@ impl ResponseCacheStrategy {
         // Etag headers cannot be merged, they render the response uncacheable
         // by default (except if the response also has max-age etc.).
         if response.get_etag().is_none()
-            && [200, 203, 300, 301, 410].contains(&response.get_status_code())
+            && [200, 203, 300, 301, 308, 410].contains(&response.get_status_code())
         {
             return false;
         }
@@ -273,6 +299,7 @@ impl ResponseCacheStrategyInterface for ResponseCacheStrategy {
         Ok(())
     }
 
+    #[expect(clippy::too_many_lines, reason = "one PHP method, kept in its order")]
     fn update(&mut self, response: &mut Response) -> Result<(), Throwable> {
         // if we have no embedded Response, do nothing
         if self.embedded_responses == 0 {
@@ -281,6 +308,11 @@ impl ResponseCacheStrategyInterface for ResponseCacheStrategy {
 
         // Remove Etag since it cannot be merged from embedded responses.
         response.set_etag(None, false).map_err(foundation)?;
+
+        // Fields like CDN-Cache-Control may be less restrictive than the Cache-Control of the main response, but not than
+        // the embedded responses: check these before the main response is added.
+        let restrict_targeted_fields =
+            self.is_not_cacheable_response_embedded || *self.flag("private") == Some(true);
 
         self.add(response)?;
 
@@ -322,6 +354,10 @@ impl ResponseCacheStrategyInterface for ResponseCacheStrategy {
                 .headers_mut()
                 .set(b"Cache-Control", value, true)
                 .map_err(foundation)?;
+
+            if restrict_targeted_fields {
+                Self::restrict_targeted_fields(response)?;
+            }
             return Ok(());
         }
 
@@ -383,6 +419,10 @@ impl ResponseCacheStrategyInterface for ResponseCacheStrategy {
                 );
                 response.set_expires(Some(&expires)).map_err(foundation)?;
             }
+        }
+
+        if restrict_targeted_fields {
+            Self::restrict_targeted_fields(response)?;
         }
         Ok(())
     }

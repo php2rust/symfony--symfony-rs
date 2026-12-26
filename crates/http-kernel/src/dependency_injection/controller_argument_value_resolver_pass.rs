@@ -17,9 +17,11 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
 
+use crate::traceable_value_resolver;
+
 const STOPWATCH: &str = "Symfony\\Component\\Stopwatch\\Stopwatch";
-const TRACEABLE_VALUE_RESOLVER: &str =
-    "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\TraceableValueResolver";
+const VALUE_RESOLVER_INTERFACE: &str =
+    "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface";
 
 /// `class ControllerArgumentValueResolverPass implements CompilerPassInterface`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -52,14 +54,19 @@ fn id_of(reference: &Value) -> String {
     Reference::from_value(reference).map_or_else(String::new, ToString::to_string)
 }
 
-/// Each resolver replaced by a `TraceableValueResolver` around it.
+/// Each resolver replaced by a `TraceableValueResolver`, or a
+/// `TraceableSourceValueResolver`, around it.
 fn traced(container: &mut ContainerBuilder, resolvers: &PhpArray) -> Result<PhpArray> {
     let mut out = PhpArray::new();
     for (name, resolver) in resolvers.iter() {
         let id = format!(".debug.value_resolver.{}", id_of(resolver));
         out.insert(name.clone(), Value::from(Reference::new(&id)));
         container
-            .register(&id, Some(TRACEABLE_VALUE_RESOLVER))?
+            .register(&id, Some(VALUE_RESOLVER_INTERFACE))?
+            .set_factory(Value::Array(PhpArray::list([
+                Value::from(traceable_value_resolver::SOURCE_CLASS),
+                Value::from("wrap"),
+            ])))
             .set_arguments(PhpArray::list([
                 resolver.clone(),
                 Value::from(Reference::new("debug.stopwatch")),

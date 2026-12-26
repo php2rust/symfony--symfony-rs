@@ -1,4 +1,4 @@
-//! ArgumentResolverTest.php at symfony/http-kernel v8.1.15. Names and
+//! ArgumentResolverTest.php at symfony/http-kernel v8.2.2. Names and
 //! assertions are PHPUnit's.
 //!
 //! PHP reflects a controller callable for its parameters; here each test
@@ -13,6 +13,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use php_date::object::date_of;
+use php_value::constants::Registry;
 use php_value::object::{GenericObject, StdClass};
 use php_value::{Handle, PhpArray, Value, php_array};
 use symfony_http_foundation::request::Request;
@@ -24,8 +26,19 @@ use symfony_http_kernel::argument_resolver::{
 };
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
 use symfony_http_kernel::controller_metadata::{ArgumentMetadata, ArgumentMetadataFactory};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
+use symfony_http_kernel::date_time_value_resolver::{DateTimeValueResolver, MapDateTime};
+use symfony_http_kernel::exception::{
+    HttpException, PhpClass, PhpException, Throwable, instance_of, message_of,
+};
+use symfony_http_kernel::query_parameter_value_resolver::{
+    MapQueryParameter, QueryParameterValueResolver,
+};
+use symfony_http_kernel::request_header_value_resolver::{
+    MapRequestHeader, RequestHeaderValueResolver,
+};
+use symfony_http_kernel::traceable_value_resolver::TraceableValueResolver;
 use symfony_http_kernel::value_resolver::{DefaultValueResolver, RequestAttributeValueResolver};
+use symfony_stopwatch::Stopwatch;
 
 use crate::sessions::{self, EXTENDING_SESSION, ExtendingSession, is_same_session};
 
@@ -662,6 +675,227 @@ fn testDisabledResolver() {
     assert_eq!(
         vec![Value::Int(1)],
         arguments(&resolver, &request, &controller)
+    );
+}
+
+// --- Source resolvers ---
+
+type NamedResolver = (&'static str, Arc<dyn ValueResolverInterface>);
+
+fn query_resolver() -> NamedResolver {
+    (
+        QueryParameterValueResolver::CLASS,
+        Arc::new(QueryParameterValueResolver::new(Arc::new(
+            Registry::default(),
+        ))),
+    )
+}
+
+fn header_resolver() -> NamedResolver {
+    (
+        RequestHeaderValueResolver::CLASS,
+        Arc::new(RequestHeaderValueResolver),
+    )
+}
+
+fn date_time_resolver() -> NamedResolver {
+    (
+        DateTimeValueResolver::CLASS,
+        Arc::new(DateTimeValueResolver::new(None)),
+    )
+}
+
+/// `getResolver([new DateTimeValueResolver(), new
+/// RequestAttributeValueResolver(), new DefaultValueResolver()],
+/// $namedResolvers)`, or without the first one.
+fn source_resolver(with_date_time: bool, named_resolvers: Vec<NamedResolver>) -> ArgumentResolver {
+    let mut resolvers: Resolvers = Vec::new();
+    if with_date_time {
+        resolvers.push((None, date_time_resolver().1));
+    }
+    resolvers.push((None, Arc::new(RequestAttributeValueResolver)));
+    resolvers.push((None, Arc::new(DefaultValueResolver)));
+    get_resolver(resolvers, named(named_resolvers))
+}
+
+/// `controllerWith...(#[$attributes] \DateTimeImmutable $name)`.
+fn date_time_controller(name: &str, attributes: impl IntoIterator<Item = Value>) -> Controller {
+    method(
+        "controllerWithDateTime",
+        vec![
+            p(name)
+                .typed("DateTimeImmutable")
+                .with_attributes(attributes),
+        ],
+    )
+}
+
+fn map_query_parameter() -> Value {
+    MapQueryParameter::new().object()
+}
+
+/// `$arguments[0]->format('Y-m-d')`, for one `\DateTimeImmutable`.
+#[track_caller]
+fn assert_date(arguments: &[Value]) {
+    assert_eq!(1, arguments.len());
+    let object = arguments[0].as_object().unwrap();
+    assert!(object.instance_of("DateTimeImmutable"));
+    let date = date_of(&arguments[0]).unwrap();
+    assert_eq!("2026-01-15", date.format("Y-m-d"));
+}
+
+#[test]
+fn testSourceResolverStagesTheValueForATypeResolver() {
+    let resolver = source_resolver(true, vec![query_resolver()]);
+    let controller = date_time_controller("from", [map_query_parameter()]);
+
+    assert_date(&arguments(
+        &resolver,
+        &create("/?from=2026-01-15"),
+        &controller,
+    ));
+}
+
+#[test]
+fn testTracedSourceResolverStagesTheValueForATypeResolver() {
+    let (name, inner) = query_resolver();
+    let traced = TraceableValueResolver::wrap(inner, Arc::new(Stopwatch::new(false)));
+    let resolver = source_resolver(true, vec![(name, traced)]);
+    let controller = date_time_controller("from", [map_query_parameter()]);
+
+    assert_date(&arguments(
+        &resolver,
+        &create("/?from=2026-01-15"),
+        &controller,
+    ));
+}
+
+#[test]
+fn testSourceResolverStagesTheValueUnderTheArgumentName() {
+    let resolver = source_resolver(true, vec![query_resolver()]);
+    let renamed = MapQueryParameter {
+        name: Some("d".into()),
+        ..MapQueryParameter::new()
+    };
+    let controller = date_time_controller("from", [renamed.object()]);
+
+    assert_date(&arguments(
+        &resolver,
+        &create("/?d=2026-01-15"),
+        &controller,
+    ));
+}
+
+#[test]
+fn testHeaderSourceResolverStagesTheValueForATypeResolver() {
+    let resolver = source_resolver(true, vec![header_resolver()]);
+    let request = create("/");
+    request
+        .with_mut(|r| r.headers_mut().set(b"x-since", "2026-01-15", true))
+        .unwrap();
+    let controller =
+        date_time_controller("since", [MapRequestHeader::new(Some("x-since")).object()]);
+
+    assert_date(&arguments(&resolver, &request, &controller));
+}
+
+#[test]
+fn testSourceResolverStillReportsWhenNothingTypesTheValue() {
+    let resolver = source_resolver(false, vec![query_resolver()]);
+    let controller = date_time_controller("from", [map_query_parameter()]);
+
+    let e = error(&resolver, &create("/?from=2026-01-15"), &controller);
+
+    assert!(instance_of(e.as_ref(), "RuntimeException"));
+    let message = message_of(e.as_ref()).to_string_lossy().into_owned();
+    assert!(
+        message.contains("no resolver converted the staged value"),
+        "{message}"
+    );
+}
+
+#[test]
+fn testSourceResolverRunsFirstWhenPinnedTogetherWithATypeResolver() {
+    let resolver = source_resolver(false, vec![query_resolver(), date_time_resolver()]);
+    let controller = date_time_controller(
+        "to",
+        [
+            MapDateTime::new(Some("d/m/Y")).object(),
+            map_query_parameter(),
+        ],
+    );
+
+    assert_date(&arguments(
+        &resolver,
+        &create("/?to=15/01/2026"),
+        &controller,
+    ));
+}
+
+/// The `\LogicException` for two pinned resolvers.
+#[track_caller]
+fn assert_only_one_can_be_pinned(resolver: &ArgumentResolver, uri: &str, controller: &Controller) {
+    let e = error(resolver, &create(uri), controller);
+    assert!(instance_of(e.as_ref(), "LogicException"));
+    let message = message_of(e.as_ref()).to_string_lossy().into_owned();
+    assert!(
+        message.contains("You can only pin one resolver per argument"),
+        "{message}"
+    );
+}
+
+#[test]
+fn testPinningTwoSourceResolversIsRejected() {
+    let resolver = get_resolver(
+        vec![(None, Arc::new(DefaultValueResolver))],
+        named(vec![query_resolver(), header_resolver()]),
+    );
+    let controller = date_time_controller(
+        "from",
+        [map_query_parameter(), MapRequestHeader::new(None).object()],
+    );
+
+    assert_only_one_can_be_pinned(&resolver, "/?from=2026-01-15", &controller);
+}
+
+#[test]
+fn testPinningTwoNonSourceResolversIsRejected() {
+    let resolver = get_resolver(
+        vec![(None, Arc::new(DefaultValueResolver))],
+        named(vec![
+            date_time_resolver(),
+            (
+                TestEntityValueResolver.class(),
+                Arc::new(TestEntityValueResolver),
+            ),
+        ]),
+    );
+    let controller = date_time_controller(
+        "from",
+        [
+            MapDateTime::new(None).object(),
+            targeting(TestEntityValueResolver.class(), false),
+        ],
+    );
+
+    assert_only_one_can_be_pinned(&resolver, "/", &controller);
+}
+
+#[test]
+fn testSourceResolverRejectsAnArrayForASingleValueArgument() {
+    let resolver = source_resolver(true, vec![query_resolver()]);
+    let controller = date_time_controller("from", [map_query_parameter()]);
+
+    let e = error(&resolver, &create("/?from[]=2026-01-15"), &controller);
+
+    assert_eq!(
+        Some(404),
+        e.downcast_ref::<HttpException>()
+            .map(HttpException::get_status_code)
+    );
+    assert_eq!(
+        "Invalid query parameter \"from\".",
+        message_of(e.as_ref()).to_string_lossy()
     );
 }
 

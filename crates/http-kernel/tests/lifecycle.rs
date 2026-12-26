@@ -1,6 +1,6 @@
 //! The typed Axum lifecycle subset (`Kernel<C>`), which request-lab and the
 //! converter fixture use: selected HttpKernelTest.php assertions at the
-//! pinned (v8.1.15) Symfony commit 460658504e26a2794aa614b4fbe6cf9bac2076fe,
+//! pinned (v8.2.2) Symfony commit 460658504e26a2794aa614b4fbe6cf9bac2076fe,
 //! names kept from PHPUnit, plus priority, propagation and Rust error
 //! boundary tests. The port of HttpKernelTest.php itself, on `HttpKernel`,
 //! is `http_kernel_test.rs`.

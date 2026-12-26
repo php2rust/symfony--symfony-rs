@@ -1,4 +1,4 @@
-//! InlineFragmentRendererTest.php at symfony/http-kernel v8.1.15, on
+//! InlineFragmentRendererTest.php at symfony/http-kernel v8.2.2, on
 //! `InlineFragmentRenderer`. Names and assertions are PHPUnit's.
 //!
 //! Adapted where PHP has something Rust has not:
@@ -22,6 +22,7 @@ use std::sync::{Arc, Mutex};
 
 use php_value::object::GenericObject;
 use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::{
@@ -302,11 +303,15 @@ fn recording_dispatcher() -> (Arc<EventDispatcher>, Recorded) {
 fn testRenderExceptionNoIgnoreErrors() {
     let (dispatcher, events) = recording_dispatcher();
 
+    let logger = Arc::new(TestLogger::default());
+
     let strategy =
-        InlineFragmentRenderer::new(get_throwing_kernel(runtime("foo")), Some(dispatcher));
+        InlineFragmentRenderer::new(get_throwing_kernel(runtime("foo")), Some(dispatcher))
+            .with_logger(Some(logger.clone()));
 
     let e = render(&strategy, "/", &create("/"), &PhpArray::new()).unwrap_err();
     assert!(instance_of(e.as_ref(), "RuntimeException"));
+    assert!(logger.0.lock().unwrap().is_empty());
     assert!(events.lock().unwrap().is_empty());
 }
 
@@ -369,6 +374,159 @@ fn testRenderExceptionIgnoreErrorsWithAlt() {
             .unwrap()
         )
     );
+}
+
+/// A mock of `LoggerInterface`: keeps its calls.
+#[derive(Default)]
+struct TestLogger(Mutex<Vec<(LogLevel, String, Context)>>);
+
+impl LoggerInterface for TestLogger {
+    fn log(&self, level: LogLevel, message: &str, context: Context) {
+        self.0
+            .lock()
+            .unwrap()
+            .push((level, message.to_owned(), context));
+    }
+}
+
+/// A kernel that answers `bar` to `/foo` and throws for other paths.
+fn get_kernel_throwing_but_for_foo(exception: Throwable) -> Arc<Kernel> {
+    Kernel::new(move |request| {
+        if request.with_mut(|r| r.get_path_info().unwrap()).as_bytes() == b"/foo" {
+            Ok(response("bar"))
+        } else {
+            Err(exception.clone())
+        }
+    })
+}
+
+/// `new \RuntimeException($message)`, created in this file at the line 12.
+fn located(message: &str) -> Throwable {
+    PhpException::new(PhpClass::RuntimeException, message)
+        .with_location(file!(), 12)
+        .throwable()
+}
+
+/// Expects one warning with the exception in its context.
+fn assert_logged(logger: &TestLogger, message: &str) {
+    let calls = logger.0.lock().unwrap();
+    let [(LogLevel::Warning, actual, context)] = calls.as_slice() else {
+        panic!("{calls:?}")
+    };
+    assert_eq!(message, actual);
+    assert!(matches!(
+        context.as_slice(),
+        [(key, ContextValue::Value(Value::Object(_)))] if key == "exception"
+    ));
+}
+
+fn render_with_alt(
+    exception: Throwable,
+    dispatcher: Option<Arc<EventDispatcher>>,
+    uri: impl Into<FragmentUri>,
+    logger: &Arc<TestLogger>,
+) -> String {
+    let strategy = InlineFragmentRenderer::new(
+        get_kernel_throwing_but_for_foo(exception),
+        dispatcher.map(|dispatcher| dispatcher as _),
+    )
+    .with_logger(Some(logger.clone()));
+    content(
+        &render(
+            &strategy,
+            uri,
+            &create("/"),
+            &php_array! { "alt" => "/foo" },
+        )
+        .unwrap(),
+    )
+}
+
+#[test]
+fn testRenderExceptionWithAltIsLogged() {
+    let (dispatcher, events) = recording_dispatcher();
+    let logger = Arc::new(TestLogger::default());
+
+    assert_eq!(
+        "bar",
+        render_with_alt(located("foo"), Some(dispatcher), "/", &logger)
+    );
+
+    assert!(events.lock().unwrap().is_empty());
+    assert_logged(
+        &logger,
+        "Exception thrown when rendering the \"/\" fragment, using its \"alt\" URI instead (RuntimeException: foo at inline_fragment_renderer_test.rs line 12)",
+    );
+}
+
+#[test]
+fn testRenderExceptionWithAltIsLoggedWithoutPlaceholderForTheException() {
+    let logger = Arc::new(TestLogger::default());
+
+    assert_eq!(
+        "bar",
+        render_with_alt(located("Invalid \"{exception}\"."), None, "/", &logger)
+    );
+
+    assert_logged(
+        &logger,
+        "Exception thrown when rendering the \"/\" fragment, using its \"alt\" URI instead (RuntimeException: Invalid \"{ exception }\". at inline_fragment_renderer_test.rs line 12)",
+    );
+}
+
+#[test]
+fn testRenderControllerReferenceExceptionWithAltIsLogged() {
+    let logger = Arc::new(TestLogger::default());
+
+    assert_eq!(
+        "bar",
+        render_with_alt(
+            located("foo"),
+            None,
+            ControllerReference::new("main_controller", PhpArray::new(), PhpArray::new()),
+            &logger
+        )
+    );
+
+    assert_logged(
+        &logger,
+        "Exception thrown when rendering the \"main_controller\" fragment, using its \"alt\" URI instead (RuntimeException: foo at inline_fragment_renderer_test.rs line 12)",
+    );
+}
+
+#[test]
+fn testRenderExceptionIgnoreErrorsWithAltIsDispatchedButNotLogged() {
+    let exception = runtime("foo");
+    let request = create("/");
+    let (dispatcher, events) = recording_dispatcher();
+    let logger = Arc::new(TestLogger::default());
+
+    let strategy = InlineFragmentRenderer::new(
+        get_kernel_throwing_but_for_foo(exception.clone()),
+        Some(dispatcher),
+    )
+    .with_logger(Some(logger.clone()));
+
+    assert_eq!(
+        "bar",
+        content(
+            &render(
+                &strategy,
+                "/",
+                &request,
+                &php_array! { "ignore_errors" => true, "alt" => "/foo" }
+            )
+            .unwrap()
+        )
+    );
+
+    let events = events.lock().unwrap();
+    assert_eq!(1, events.len());
+    let (event_request, request_type, throwable) = &events[0];
+    assert!(event_request.same(&request));
+    assert_eq!(Some(SUB_REQUEST), *request_type);
+    assert!(same(&exception, throwable));
+    assert!(logger.0.lock().unwrap().is_empty());
 }
 
 /// `$this->createMock(ControllerResolverInterface::class)` returning

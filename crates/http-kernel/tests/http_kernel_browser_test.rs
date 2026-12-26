@@ -1,4 +1,4 @@
-//! HttpKernelBrowserTest.php at symfony/http-kernel v8.1.15, on
+//! HttpKernelBrowserTest.php at symfony/http-kernel v8.2.2, on
 //! `HttpKernelBrowser`. Names and assertions are PHPUnit's.
 //!
 //! Adapted where PHP has something Rust has not:

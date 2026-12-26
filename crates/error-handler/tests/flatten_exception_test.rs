@@ -11,6 +11,7 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use symfony_error_handler::engine::{self, ClassEntry};
 use symfony_error_handler::{FlattenException, Throwable};
 
 fn thrown(class: &str, message: &str, code: i64) -> Thrown {
@@ -266,4 +267,29 @@ fn testFlattenArgsOverLimit() {
     let trace = flattened.get_trace();
     assert_eq!(Some(&skipped), trace[1].get(&Key::from("args")));
     assert_eq!(Some(&skipped), trace[2].get(&Key::from("args")));
+}
+
+#[test]
+fn testAnonymousClass() {
+    const HTTP: &str = "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException";
+    let class = |parent: &str, line: u32| {
+        let name = format!("{parent}@anonymous\0/app/tests/FlattenExceptionTest.php:{line}$0");
+        engine::declare_class(ClassEntry::class(&name).extends(parent));
+        name
+    };
+    let runtime = class("RuntimeException", 235);
+    let http = class(HTTP, 240);
+
+    let mut flattened = flatten(&thrown(&runtime, "", 0));
+    assert_eq!("RuntimeException@anonymous", flattened.get_class());
+
+    flattened.set_class(http);
+    assert_eq!(format!("{HTTP}@anonymous"), flattened.get_class());
+
+    let message = format!("Class \"{}\" blah.", class("RuntimeException", 245));
+    let flattened = flatten(&thrown("Exception", &message, 0));
+    assert_eq!(
+        "Class \"RuntimeException@anonymous\" blah.",
+        flattened.get_message().to_string_lossy()
+    );
 }

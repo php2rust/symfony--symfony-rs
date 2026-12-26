@@ -160,6 +160,7 @@ fn redirect_class() -> Class {
                         is_true(arguments, 5),
                     )
                     .map(Response::from)
+                    .map_err(Error::from)
             },
         },
         Action {
@@ -185,6 +186,7 @@ fn redirect_class() -> Class {
                         is_true(arguments, 6),
                     )
                     .map(Response::from)
+                    .map_err(Error::from)
             },
         },
         Action {
@@ -194,6 +196,7 @@ fn redirect_class() -> Class {
                 controller
                     .invoke(&request_of(arguments)?)
                     .map(Response::from)
+                    .map_err(Error::from)
             },
         },
     ];

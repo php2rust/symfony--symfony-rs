@@ -23,7 +23,7 @@
 //! Upstream: symfony/http-kernel EventListener/DebugHandlersListener.php
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use php_value::array::Key;
 use php_value::object::Closure;
@@ -70,11 +70,46 @@ pub struct DebugHandlersListener {
     /// `$earlyHandler` when it is an `ErrorHandler` (the only use).
     early_handler: Option<Arc<ErrorHandler>>,
     exception_handler: Mutex<Option<ExceptionCallable>>,
-    web_mode: bool,
+    web_mode: WebMode,
     first_call: AtomicBool,
     /// `$hasTerminatedWithException`, shared with the kernel's handler
     /// (PHP's reference).
     has_terminated_with_exception: Arc<AtomicBool>,
+    /// `$configuredErrorHandler`.
+    configured_error_handler: Mutex<Weak<ErrorHandler>>,
+    /// `$installedExceptionHandler`.
+    installed_exception_handler: Mutex<Option<Installed>>,
+}
+
+/// `bool|\Closure $webMode`.
+#[derive(Clone)]
+pub enum WebMode {
+    Bool(bool),
+    /// Called only when a console event needs the value.
+    Closure(Arc<dyn Fn() -> Result<bool, Thrown> + Send + Sync>),
+}
+
+impl From<bool> for WebMode {
+    fn from(web_mode: bool) -> Self {
+        Self::Bool(web_mode)
+    }
+}
+
+impl WebMode {
+    fn get(&self) -> Result<bool, Thrown> {
+        match self {
+            Self::Bool(web_mode) => Ok(*web_mode),
+            Self::Closure(closure) => closure(),
+        }
+    }
+}
+
+/// The exception handler that was set for the main request: the error
+/// handler, its exception handler, and the one that it replaced.
+struct Installed {
+    handler: Arc<ErrorHandler>,
+    exception_handler: ExceptionHandler,
+    previous: Option<ExceptionHandler>,
 }
 
 /// What a kernel event gives the listener: `isMainRequest()`,
@@ -196,7 +231,6 @@ fn console_output(event: &ConsoleEvent) -> SharedOutputRef {
 impl std::fmt::Debug for DebugHandlersListener {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("DebugHandlersListener")
-            .field("web_mode", &self.web_mode)
             .field("first_call", &self.first_call)
             .finish_non_exhaustive()
     }
@@ -205,13 +239,34 @@ impl std::fmt::Debug for DebugHandlersListener {
 impl DebugHandlersListener {
     /// `new DebugHandlersListener($exceptionHandler, $webMode)`; a
     /// `null` web mode is PHP's CLI SAPI: `false`.
-    pub fn new(exception_handler: Option<ExceptionCallable>, web_mode: Option<bool>) -> Self {
+    pub fn new(exception_handler: Option<ExceptionCallable>, web_mode: Option<WebMode>) -> Self {
         Self {
             early_handler: current_error_handler(),
             exception_handler: Mutex::new(exception_handler),
-            web_mode: web_mode.unwrap_or(false),
+            web_mode: web_mode.unwrap_or(WebMode::Bool(false)),
             first_call: AtomicBool::new(true),
             has_terminated_with_exception: Arc::new(AtomicBool::new(false)),
+            configured_error_handler: Mutex::new(Weak::new()),
+            installed_exception_handler: Mutex::new(None),
+        }
+    }
+
+    fn installed(&self) -> std::sync::MutexGuard<'_, Option<Installed>> {
+        self.installed_exception_handler
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `reset()`: restores the exception handler replaced for the main
+    /// request, so that the error handler doesn't keep the kernel and the
+    /// request alive.
+    pub fn reset(&self) {
+        let Some(installed) = self.installed().take() else {
+            return;
+        };
+        let current = installed.handler.set_exception_handler(installed.previous);
+        if current.as_ref() != Some(&installed.exception_handler) {
+            installed.handler.set_exception_handler(current);
         }
     }
 
@@ -228,7 +283,7 @@ impl DebugHandlersListener {
     /// What `ErrorHandler::setLoggers()` throws.
     pub fn configure(&self, event: Option<&dyn EventObject>) -> Result<(), Thrown> {
         let console = event.and_then(console_event);
-        if console.is_some() && self.web_mode {
+        if console.is_some() && self.web_mode.get()? {
             return Ok(());
         }
         let kernel = event.and_then(kernel_event);
@@ -272,8 +327,35 @@ impl DebugHandlersListener {
         let Some(handler) = current_error_handler().or_else(|| self.early_handler.clone()) else {
             return Ok(());
         };
-        handler.set_exception_handler(Some(ExceptionHandler::Callable(callable)));
+        let exception_handler = ExceptionHandler::Callable(callable);
+        let mut previous = handler.set_exception_handler(Some(exception_handler.clone()));
         if has_run {
+            let mut installed = self.installed();
+            if let Some(installed) = &*installed
+                && previous.as_ref() == Some(&installed.exception_handler)
+            {
+                previous.clone_from(&installed.previous);
+            }
+            *installed = Some(Installed {
+                handler: Arc::clone(&handler),
+                exception_handler,
+                previous,
+            });
+        }
+        let is_configured = {
+            let mut configured = self
+                .configured_error_handler
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            let is_configured = configured
+                .upgrade()
+                .is_some_and(|configured| Arc::ptr_eq(&configured, &handler));
+            if has_run {
+                *configured = Arc::downgrade(&handler);
+            }
+            is_configured
+        };
+        if has_run && !is_configured {
             let throw_at = handler.throw_at(0, false)
                 | E_ERROR
                 | E_CORE_ERROR
@@ -405,10 +487,25 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                     })?;
                 let web_mode = match argument(1, "webMode") {
                     Value::Null => None,
-                    value => Some(value.is_truthy()),
+                    Value::Object(object) if object.downcast_ref::<Closure>().is_some() => {
+                        Some(WebMode::Closure(Arc::new(move || {
+                            object
+                                .downcast_ref::<Closure>()
+                                .map_or(Ok(false), |closure| {
+                                    closure.call(&[]).map(|value| value.is_truthy())
+                                })
+                        })))
+                    }
+                    value => Some(WebMode::Bool(value.is_truthy())),
                 };
-                let listener = DebugHandlersListener::new(exception_handler, web_mode);
-                Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
+                let listener = Arc::new(DebugHandlersListener::new(exception_handler, web_mode));
+                let reset = Arc::clone(&listener);
+                Ok(CallableObject::subscriber(listener)
+                    .with_methods(&["reset"], move |_, _| {
+                        reset.reset();
+                        Some(Ok(Value::Null))
+                    })
+                    .into_value())
             }),
     );
 }

@@ -1,4 +1,4 @@
-//! RouterListenerTest.php at symfony/http-kernel v8.1.15. Names and
+//! RouterListenerTest.php at symfony/http-kernel v8.2.2. Names and
 //! assertions are PHPUnit's; a data provider's sets run in one test.
 //! PHPUnit's stubs and mocks are small structs that count their calls.
 //!
@@ -16,6 +16,7 @@ use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
+use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
@@ -757,7 +758,7 @@ fn welcome_page_is_filled() {
     assert!(
         page.contains("<code translate=\"no\" class=\"notranslate project_dir_path\">/app/</code>")
     );
-    assert!(page.contains("You are using Symfony <strong>8.1</strong> version"));
+    assert!(page.contains("You are using Symfony <strong>8.2</strong> version"));
     assert!(!page.contains("@@"));
 }
 
@@ -822,5 +823,317 @@ fn testParentContextOfAnUnfinishedSubRequestIsNotRestoredForAnotherRequest() {
     assert_eq!(
         "example.org",
         context.with(|c| c.host().to_string_lossy().into_owned())
+    );
+}
+
+const URL_REDIRECT_ACTION: &str =
+    "Symfony\\Component\\Routing\\Controller\\RedirectController::urlRedirectAction";
+
+/// Handles a main request for `uri` with a URL matcher that gives
+/// `parameters`.
+fn match_url(uri: &str, parameters: PhpArray) -> (RequestHandle, RequestEvent) {
+    let request = create(uri);
+    let mut event = RequestEvent::new(
+        stub_kernel(),
+        request.clone(),
+        Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+    );
+    let url_matcher = Arc::new(UrlStub {
+        context: Handle::new(RequestContext::default()),
+        result: Ok(parameters),
+    });
+    RouterListener::new(
+        Matcher::Url(url_matcher),
+        RequestStack::default(),
+        with_context(RequestContext::default()),
+    )
+    .unwrap()
+    .on_kernel_request(&mut event)
+    .unwrap();
+    (request, event)
+}
+
+fn attribute(request: &RequestHandle, name: &str) -> Value {
+    request.with(|r| r.attributes().get(name, Value::Null))
+}
+
+#[test]
+fn testSchemeRedirectIsPerformedBeforeOtherListenersRun() {
+    let (request, event) = match_url(
+        "http://localhost/foo?bar=baz",
+        php_array! {
+            "_controller" => URL_REDIRECT_ACTION,
+            "path" => "/foo",
+            "permanent" => true,
+            "scheme" => "https",
+            "httpPort" => 80,
+            "httpsPort" => 443,
+            "_route" => "foo",
+            "_scheme_redirect" => true,
+        },
+    );
+
+    let response = event.get_response().expect("a response");
+    assert_eq!(301, response.with(Response::get_status_code));
+    assert_eq!(
+        Some("https://localhost/foo?bar=baz".to_owned()),
+        response
+            .with(|r| r.headers().get("Location", None))
+            .map(|v| v.to_string_lossy().into_owned())
+    );
+
+    // nothing downstream, the firewall included, may act on a request that is not served here
+    assert!(!request.with(|r| r.attributes().has("_route")));
+    assert!(!request.with(|r| r.attributes().has("_controller")));
+    assert!(event.is_propagation_stopped());
+}
+
+#[test]
+fn testSchemeRedirectIsLeftAloneWhenTheMatcherBuildsItsOwnPayload() {
+    let (request, event) = match_url(
+        "http://localhost/foo",
+        php_array! {
+            "_scheme_redirect" => true,
+            "_controller" => "app.custom_redirect_controller",
+            "_route" => "foo",
+        },
+    );
+
+    assert!(event.get_response().is_none());
+    assert_eq!(
+        Value::from("app.custom_redirect_controller"),
+        attribute(&request, "_controller")
+    );
+}
+
+#[test]
+fn testSlashRedirectStillGoesThroughTheController() {
+    let (request, event) = match_url(
+        "http://localhost/foo",
+        php_array! {
+            "_controller" => URL_REDIRECT_ACTION,
+            "path" => "/foo/",
+            "permanent" => true,
+            "scheme" => Value::Null,
+            "httpPort" => 80,
+            "httpsPort" => 443,
+            "_route" => "foo",
+        },
+    );
+
+    assert!(event.get_response().is_none());
+    assert_eq!(Value::from("foo"), attribute(&request, "_route"));
+}
+
+/// `Request::create($uri, 'GET', [], [], [], $server)`.
+fn create_with_server(uri: &str, server: PhpArray) -> RequestHandle {
+    Handle::new(
+        Request::create_with(
+            uri,
+            symfony_http_foundation::request::Create {
+                method: Some(PhpString::from("GET")),
+                server,
+                ..Default::default()
+            },
+        )
+        .unwrap(),
+    )
+}
+
+/// A request from `remote_addr` with the forwarded headers.
+fn forwarded(remote_addr: &str, headers: &[(&str, &str)]) -> RequestHandle {
+    let request = create_with_server(
+        "http://localhost/foo",
+        php_array! { "REMOTE_ADDR" => remote_addr },
+    );
+    for (name, value) in headers {
+        set_header(&request, name, value);
+    }
+    request
+}
+
+fn logged_uri(context: &Context) -> Option<&ContextValue> {
+    context
+        .iter()
+        .find(|(name, _)| name == "request_uri")
+        .map(|(_, value)| value)
+}
+
+#[rstest]
+#[case::http(create("http://localhost/foo"), &[])]
+#[case::https(create("https://Example.COM/foo"), &[])]
+#[case::http_on_a_custom_port(create("http://localhost:8080/foo"), &[])]
+#[case::https_on_a_custom_port(create("https://localhost:8443/foo"), &[])]
+#[case::http_on_port_443(create("http://localhost:443/foo"), &[])]
+#[case::https_on_port_80(create("https://localhost:80/foo"), &[])]
+#[case::ipv6_host(create("http://[::1]:8080/foo"), &[])]
+#[case::query_string(create("http://localhost/foo?b=2&a=1&c"), &[])]
+#[case::encoded_path(create("http://localhost/f%20o%2Fo"), &[])]
+#[case::base_url(
+    create_with_server("http://localhost/app.php/foo", php_array! {
+        "SCRIPT_FILENAME" => "/var/www/app.php",
+        "SCRIPT_NAME" => "/app.php",
+        "PHP_SELF" => "/app.php/foo",
+    }),
+    &[]
+)]
+#[case::trusted_proxy(
+    forwarded("10.0.0.1", &[
+        ("X-Forwarded-Proto", "https"),
+        ("X-Forwarded-Host", "example.com"),
+        ("X-Forwarded-Port", "8443"),
+    ]),
+    &["10.0.0.1"]
+)]
+#[case::trusted_proxy_without_forwarded_port(
+    forwarded("10.0.0.1", &[("X-Forwarded-Proto", "https")]),
+    &["10.0.0.1"]
+)]
+#[case::untrusted_proxy(
+    forwarded("10.0.0.2", &[("X-Forwarded-Host", "example.com")]),
+    &["10.0.0.1"]
+)]
+fn testLoggedRequestUriIsTheUriOfTheRequest(
+    #[case] request: RequestHandle,
+    #[case] trusted_proxies: &[&str],
+) {
+    let logger = Arc::new(Logger::default());
+    let listener = RouterListener::new(
+        Matcher::Request(RequestStub::new(Ok(php_array! { "_route" => "foo" }))),
+        RequestStack::default(),
+        Options {
+            logger: Some(logger.clone()),
+            ..with_context(RequestContext::default())
+        },
+    )
+    .unwrap();
+
+    Request::set_trusted_proxies(
+        trusted_proxies.iter().copied(),
+        Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_HOST
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO,
+    )
+    .unwrap();
+    let result = listener.on_kernel_request(&mut RequestEvent::new(
+        stub_kernel(),
+        request.clone(),
+        Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+    ));
+    let uri = request.with_mut(Request::get_uri);
+    Request::set_trusted_proxies(Vec::<String>::new(), -1).unwrap();
+    result.unwrap();
+
+    let logs = logger.0.lock().unwrap();
+    let Some(ContextValue::Value(logged)) = logged_uri(&logs[0].2) else {
+        panic!("no request_uri");
+    };
+    assert_eq!(&Value::String(uri.unwrap()), logged);
+}
+
+/// `dispatchWithMatchedParameters($uri, $parameters)`.
+fn dispatch_with_matched_parameters(
+    uri: &str,
+    parameters: PhpArray,
+) -> Result<RequestHandle, Throwable> {
+    let request = create(uri);
+    let mut event = RequestEvent::new(
+        stub_kernel(),
+        request.clone(),
+        Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+    );
+    RouterListener::new(
+        Matcher::Request(RequestStub::new(Ok(parameters))),
+        RequestStack::default(),
+        with_context(RequestContext::default()),
+    )?
+    .on_kernel_request(&mut event)?;
+    Ok(request)
+}
+
+/// `['_route' => 'user', '_query' => ['page' => 1, 'sort' => 'name']]`.
+fn user_route() -> PhpArray {
+    php_array! {
+        "_route" => "user",
+        "_query" => Value::Array(php_array! { "page" => 1, "sort" => "name" }),
+    }
+}
+
+/// `$request->query->get('page')` and `$request->query->get('sort')`.
+fn page_and_sort(request: &RequestHandle) -> (Value, Value) {
+    request.with(|r| {
+        (
+            r.query().get("page", Value::Null).unwrap(),
+            r.query().get("sort", Value::Null).unwrap(),
+        )
+    })
+}
+
+#[test]
+fn testDefaultQueryParametersSeedTheQueryBag() {
+    let request = dispatch_with_matched_parameters("http://localhost/user", user_route()).unwrap();
+
+    assert_eq!(
+        (Value::from("1"), Value::from("name")),
+        page_and_sort(&request)
+    );
+}
+
+#[test]
+fn testDefaultQueryParametersDoNotOverrideTheRequestQueryString() {
+    let request =
+        dispatch_with_matched_parameters("http://localhost/user?page=2", user_route()).unwrap();
+
+    assert_eq!(
+        (Value::from("2"), Value::from("name")),
+        page_and_sort(&request)
+    );
+}
+
+#[test]
+fn testDefaultQueryParametersDoNotConflictWithAQueryParameterNamedQuery() {
+    let request =
+        dispatch_with_matched_parameters("http://localhost/user?_query[page]=2", user_route())
+            .unwrap();
+
+    assert_eq!(
+        php_array! { "page" => "2" },
+        request.with(|r| r.query().all_of("_query").unwrap())
+    );
+    assert_eq!(
+        (Value::from("1"), Value::from("name")),
+        page_and_sort(&request)
+    );
+}
+
+#[test]
+fn testDefaultQueryParametersAreNotExposedAsRouteParams() {
+    let request = dispatch_with_matched_parameters(
+        "http://localhost/user",
+        php_array! { "_route" => "user", "_query" => Value::Array(php_array! { "page" => 1 }) },
+    )
+    .unwrap();
+
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        attribute(&request, "_route_params")
+    );
+}
+
+#[test]
+fn testDefaultQueryParametersMustBeAnArray() {
+    let Err(e) = dispatch_with_matched_parameters(
+        "http://localhost/user",
+        php_array! { "_route" => "user", "_query" => "page=1" },
+    ) else {
+        panic!("an InvalidParameterException");
+    };
+
+    let e = e.downcast_ref::<RoutingError>().expect("a routing error");
+    assert_eq!(Class::InvalidParameter, e.class());
+    assert_eq!(
+        "Default \"_query\" must be an array of query parameters for route \"user\".",
+        e.message().to_string_lossy()
     );
 }

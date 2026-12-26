@@ -152,6 +152,17 @@ impl Profiler {
             profile.set_has_errors(true);
         }
 
+        if !profile.has_dump()
+            && let Ok(dump) = profile.get_collector("dump")
+            && dump
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .dumps_count()
+                .is_some_and(|dumps| dumps > 0)
+        {
+            profile.set_has_dump(true);
+        }
+
         let ret = self.storage.write(profile)?;
         if !ret && let Some(logger) = &self.logger {
             logger.warning(

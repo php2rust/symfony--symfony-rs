@@ -67,7 +67,7 @@ pub const CONTROLLER_RESOLVER: &str =
 pub const DEFAULT_SOURCE_FILE: &str =
     "vendor/symfony/http-kernel/Controller/ControllerResolver.php";
 
-/// The line of `ControllerResolver.php` (v8.1.15) that runs `new $class()`.
+/// The line of `ControllerResolver.php` (v8.2.2) that runs `new $class()`.
 const NEW_LINE: i64 = 152;
 
 /// `stdClass`, declared in every registry.

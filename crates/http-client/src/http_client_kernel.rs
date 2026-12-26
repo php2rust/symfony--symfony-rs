@@ -9,16 +9,18 @@
 //! kernel makes one with [`HttpClient::create`]; the `LogicException`s for
 //! missing components cannot happen here. A generator body
 //! (`bodyToIterable()`) is a [`BodyCallback`] that gives its pieces in
-//! order. PHP's fallback for Symfony < 8.1 (a `TypeError` from `new
-//! Response()`) does not apply.
+//! order. An
+//! incremental response (RFC 10036) is a streamed response whose callback
+//! reads the client's stream.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/http-kernel HttpClientKernel.php
 
 use std::collections::VecDeque;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
+use php_pcre::Pcre;
 use php_value::handle::Handle;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::file_bag;
@@ -26,15 +28,76 @@ use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_foundation::streamed_response::{self, CallbackOrChunks, echo};
 use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{
+    Throwable, ThrowableConversion, register_throwable_conversion,
+};
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_mime::part::multipart::form_data_part::{FormKey, FormValue};
 use symfony_mime::part::{DataPart, MultipartPart, TextPart};
 
-use crate::contracts::HttpClientInterface;
+use crate::callback::Callback;
+use crate::contracts::{HttpClientInterface, Response as ClientResponse};
+use crate::exception::Exception;
 use crate::http_client::HttpClient;
 use crate::http_client_trait::BodyCallback;
+
+/// `SF_BARE_ITEM`: RFC 9651 bare items (decimal, integer, string, token,
+/// byte sequence, boolean, date and display string).
+const SF_BARE_ITEM: &str = r#"-?\d{1,12}\.\d{1,3}|-?\d{1,15}|"(?:[\x20\x21\x23-\x5B\x5D-\x7E]|\\["\\])*"|[A-Za-z*][-!#$%&'*+.^_`|~0-9A-Za-z:/]*|:[A-Za-z0-9+/=]*:|\?[01]|@-?\d{1,15}|%"(?:[\x20\x21\x23\x24\x26-\x7E]|%[0-9a-f]{2})*""#;
+
+static INCREMENTAL: LazyLock<Option<Pcre>> = LazyLock::new(|| {
+    Pcre::new(
+        format!(r"{{^ *\?1(?:; *[a-z*][-a-z0-9_.*]*(?:=(?:{SF_BARE_ITEM}))?)* *$}}D").as_bytes(),
+    )
+    .ok()
+});
+
+/// `isIncremental($values)`: RFC 10036 makes the field a Boolean Item; true
+/// is `?1` with optional parameters, and any other value is ignored.
+fn is_incremental(values: &[PhpString]) -> bool {
+    match values {
+        [value] => INCREMENTAL
+            .as_ref()
+            .is_some_and(|pattern| pattern.is_match(value.as_bytes()).unwrap_or(false)),
+        _ => false,
+    }
+}
+
+/// The `buffer` option's default: buffers all but incremental responses.
+fn buffer_unless_incremental() -> Value {
+    Callback::object(|arguments| {
+        let values = match arguments.first() {
+            Some(Value::Array(headers)) => match headers.get(&Key::from("incremental")) {
+                Some(Value::Array(values)) => {
+                    values.values().filter_map(Value::to_php_string).collect()
+                }
+                _ => Vec::new(),
+            },
+            _ => Vec::new(),
+        };
+        Ok(Value::Bool(!is_incremental(&values)))
+    })
+}
+
+/// `streamContent($response)`: writes each chunk as it arrives.
+fn stream_content(
+    client: &dyn HttpClientInterface,
+    response: &ClientResponse,
+) -> Result<(), Throwable> {
+    'stream: loop {
+        for item in client.stream(vec![Arc::clone(response)], None) {
+            let (_, chunk) = item.map_err(throwable)?;
+            if chunk.is_timeout().map_err(throwable)? {
+                // stream() stops watching a response after its timeout chunk.
+                continue 'stream;
+            }
+            echo(chunk.get_content().map_err(throwable)?);
+        }
+        return Ok(());
+    }
+}
 
 /// `HttpClientKernel`.
 pub struct HttpClientKernel {
@@ -62,6 +125,14 @@ impl HttpClientKernel {
             Some(client) => client,
             None => Arc::new(HttpClient::create(PhpArray::new(), 6, 50)?),
         };
+        register_throwable_conversion(ThrowableConversion {
+            to_thrown: |e| {
+                e.downcast_ref::<Exception>()
+                    .map(|e| e.clone().into_thrown())
+            },
+            instance_of: |e, class| e.downcast_ref::<Exception>().is_some_and(|e| e.is_a(class)),
+            http_status: |_| None,
+        });
         Ok(Self { client })
     }
 
@@ -211,6 +282,9 @@ impl HttpKernelInterface for HttpClientKernel {
                 }
             }
         }
+        if options.get(&Key::from("buffer")).is_none() {
+            options.insert("buffer", buffer_unless_incremental());
+        }
 
         let method = String::from_utf8_lossy(method.as_bytes()).into_owned();
         let response = self
@@ -243,6 +317,21 @@ impl HttpKernelInterface for HttpClientKernel {
         headers.remove("X-Body-File");
         headers.remove("X-Body-Eval");
         headers.remove("X-Content-Digest");
+
+        let incremental: Vec<PhpString> = headers
+            .all_of("incremental")
+            .into_iter()
+            .flatten()
+            .collect();
+        if is_incremental(&incremental) {
+            let status = response.get_status_code().map_err(throwable)?;
+            let client = Arc::clone(&self.client);
+            let callback = Arc::new(move || stream_content(client.as_ref(), &response));
+            let response =
+                streamed_response::new(CallbackOrChunks::Callback(callback), status, headers)
+                    .map_err(throwable)?;
+            return Ok(Handle::new(response));
+        }
 
         let content = response.get_content(!catch).map_err(throwable)?;
         let status = response.get_status_code().map_err(throwable)?;

@@ -14,6 +14,8 @@ pub mod condition_callable_interface;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
+#[cfg(feature = "http-kernel")]
+pub mod http_kernel;
 pub mod metadata;
 pub mod object_mapper;
 pub mod object_mapper_aware_interface;

@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{Handle, PhpArray, Value, php_array};
-use symfony_event_dispatcher::{EventSubscriber, Subscription};
+use symfony_event_dispatcher::{EventSubscriber, SubscribedMethod, Subscription};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
@@ -136,7 +136,19 @@ fn testRegisteredEvent() {
         vec![
             (
                 KernelEvents::REQUEST,
-                Subscription::Methods(vec![("setDefaultLocale", 100), ("onKernelRequest", 16)])
+                Subscription::KeyedMethods(vec![
+                    SubscribedMethod {
+                        method: "setDefaultLocale",
+                        priority: Some(100),
+                        ..SubscribedMethod::default()
+                    },
+                    SubscribedMethod {
+                        method: "onKernelRequest",
+                        priority: Some(16),
+                        after: vec![symfony_http_kernel::router_listener::CLASS],
+                        ..SubscribedMethod::default()
+                    },
+                ])
             ),
             (
                 KernelEvents::FINISH_REQUEST,

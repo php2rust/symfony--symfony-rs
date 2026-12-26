@@ -1,4 +1,4 @@
-//! QueryParameterValueResolverTest.php at symfony/http-kernel v8.1.15, on
+//! QueryParameterValueResolverTest.php at symfony/http-kernel v8.2.2, on
 //! `QueryParameterValueResolver`, with the `Suit` and `IntEnum` fixtures declared in an
 //! enum registry. Names, cases and assertions are PHPUnit's.
 //!
@@ -26,6 +26,7 @@ use symfony_uid::{Ulid, UlidClass, ulid};
 
 const SUIT: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Suit";
 const INT_ENUM: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\IntEnum";
+const NEAR_MISS: &str = "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException";
 const ULID: &str = "01E439TP9XJZ9RPFH3T1PYBCR8";
 
 /// The `Suit` fixture.
@@ -371,29 +372,61 @@ fn testResolvingSuccessfully(
 }
 
 #[rstest]
-#[case::unsupported_type(
-    metadata("standardClass", "stdClass", false, false, false, attr()),
-    "#[MapQueryParameter] cannot be used on controller argument \"$standardClass\" of type \"stdClass\"; one of array, string, int, float, bool, uid or \\BackedEnum should be used."
-)]
-#[case::unsupported_type_variadic(
-    metadata("standardClass", "stdClass", true, false, false, attr()),
-    "#[MapQueryParameter] cannot be used on controller argument \"...$standardClass\" of type \"stdClass\"; one of array, string, int, float, bool, uid or \\BackedEnum should be used."
-)]
-fn testResolvingWithInvalidArgumentType(
-    resolver: QueryParameterValueResolver,
-    #[case] metadata: ArgumentMetadata,
-    #[case] exception_message: &str,
-) {
-    let e = resolver
-        .resolve(&request(vec![("standardClass", s("test"))]), &metadata)
-        .unwrap_err();
+fn testStagingArgumentTypesItCannotBuild(resolver: QueryParameterValueResolver) {
+    let request = request(vec![("standardClass", s("test"))]);
+    let metadata = metadata("standardClass", "stdClass", false, false, false, attr());
+
+    let e = resolver.resolve(&request, &metadata).unwrap_err();
+
+    assert_eq!(
+        (
+            instance_of(e.as_ref(), NEAR_MISS),
+            message_of(e.as_ref())
+        ),
+        (
+            true,
+            "#[MapQueryParameter] cannot build controller argument \"$standardClass\" of type \"stdClass\" by itself; no resolver converted the staged value.".into()
+        )
+    );
+    // the raw value is left in the attributes for a type-aware resolver
+    // further down the chain
+    assert_eq!(
+        s("test"),
+        request.with(|r| r.attributes().get("standardClass", Value::Null))
+    );
+}
+
+#[rstest]
+fn testStagingRejectsAnArrayValue(resolver: QueryParameterValueResolver) {
+    let request = request(vec![("standardClass", strings(&["test"]))]);
+    let metadata = metadata("standardClass", "stdClass", false, false, false, attr());
+
+    let e = resolver.resolve(&request, &metadata).unwrap_err();
+    let exception = e.downcast_ref::<HttpException>().unwrap();
+
+    assert_eq!(
+        (exception.get_status_code(), message_of(e.as_ref())),
+        (404, "Invalid query parameter \"standardClass\".".into())
+    );
+    assert!(!request.with(|r| r.attributes().has("standardClass")));
+}
+
+#[rstest]
+fn testResolvingVariadicOfUnsupportedType(resolver: QueryParameterValueResolver) {
+    let request = request(vec![("standardClass", s("test"))]);
+    let metadata = metadata("standardClass", "stdClass", true, false, false, attr());
+
+    let e = resolver.resolve(&request, &metadata).unwrap_err();
 
     assert_eq!(
         (
             instance_of(e.as_ref(), "LogicException"),
             message_of(e.as_ref())
         ),
-        (true, exception_message.into())
+        (
+            true,
+            "#[MapQueryParameter] cannot be used on controller argument \"...$standardClass\" of type \"stdClass\"; one of array, string, int, float, bool, uid or \\BackedEnum should be used.".into()
+        )
     );
 }
 

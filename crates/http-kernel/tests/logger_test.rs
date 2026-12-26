@@ -10,11 +10,13 @@
 
 use std::sync::Arc;
 
+use php_date::DateTimeImmutable;
 use php_value::object::StringableObject;
 use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface, context};
 use regex::Regex;
+use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_kernel::log::logger::{Output, format};
 use symfony_http_kernel::log::{Logger, logger_object};
 
@@ -273,6 +275,58 @@ fn testFormatter() {
         ],
         file.get_logs()
     );
+}
+
+#[test]
+fn testRecordedTimestampsHaveMillisecondPrecision() {
+    let file = TmpFile::new("milliseconds");
+    let logger = Logger::new(
+        Some("debug"),
+        Output::Path(file.0.clone()),
+        None,
+        Some(RequestStack::new([])),
+        true,
+        0,
+    )
+    .unwrap();
+    let millis = || {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis()
+    };
+
+    // Log away from the second boundary: a time truncated to the second
+    // would then fall before the measured window.
+    while !(2..=900).contains(&(millis() % 1000)) {
+        std::thread::sleep(std::time::Duration::from_micros(100));
+    }
+
+    let before = millis();
+    logger.debug("test", Context::new());
+    let after = millis();
+
+    let log = logger.get_logs(None).remove(0);
+    let Some(Value::Int(timestamp)) = log.get(&Key::from("timestamp")) else {
+        panic!("no timestamp")
+    };
+    let rfc3339 = log
+        .get(&Key::from("timestamp_rfc3339"))
+        .and_then(Value::to_php_string)
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    let recorded =
+        DateTimeImmutable::create_from_format("Y-m-d\\TH:i:s.vP", &rfc3339, None).unwrap();
+
+    assert_eq!(*timestamp, recorded.get_timestamp());
+
+    // the recorded time is truncated to the millisecond
+    let recorded = u128::try_from(
+        recorded.get_timestamp() * 1000 + i64::from(recorded.get_microsecond()) / 1000,
+    )
+    .unwrap();
+    assert!((before..=after).contains(&recorded));
 }
 
 /// Not upstream's: `format()` without the date, as `error_log()` gets it.

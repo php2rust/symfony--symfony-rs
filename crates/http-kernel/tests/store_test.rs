@@ -159,6 +159,73 @@ fn testRemovesEntriesForKeyWithPurge(t: Test) {
     assert!(!t.store.purge(b"/bar").unwrap());
 }
 
+fn is_empty_dir(dir: &CacheDir) -> bool {
+    std::fs::read_dir(&dir.0).unwrap().next().is_none()
+}
+
+/// `assertStringEqualsFile($this->store->lookup($this->request)->headers->
+/// get('X-Body-File'), 'test')`.
+fn assert_simple_entry_is_stored(t: &Test) {
+    let response = t.store.lookup(&t.request).unwrap().unwrap();
+    let file = header(&response, "X-Body-File").unwrap();
+    assert_eq!("test", std::fs::read_to_string(file).unwrap());
+}
+
+#[rstest]
+fn testClearRemovesAllEntries(t: Test) {
+    let request1 = create("/foo");
+    let request2 = create("https://example.com/bar");
+    t.store
+        .write(&request1, &new_response("foo", 200, &[]))
+        .unwrap();
+    t.store
+        .write(&request2, &new_response("bar", 200, &[]))
+        .unwrap();
+
+    t.store.clear().unwrap();
+
+    assert!(t.store.lookup(&request1).unwrap().is_none());
+    assert!(t.store.lookup(&request2).unwrap().is_none());
+    assert!(is_empty_dir(&t.dir));
+}
+
+#[rstest]
+fn testStoreIsUsableAfterClear(mut t: Test) {
+    t.store_simple_entry(None, &[]);
+
+    t.store.clear().unwrap();
+
+    assert!(t.store.lookup(&t.request).unwrap().is_none());
+
+    t.store_simple_entry(None, &[]);
+
+    assert_simple_entry_is_stored(&t);
+}
+
+#[rstest]
+fn testClearReleasesLocks(mut t: Test) {
+    t.store_simple_entry(None, &[]);
+    assert!(matches!(t.store.lock(&t.request).unwrap(), Lock::Acquired));
+
+    t.store.clear().unwrap();
+
+    assert!(!t.store.is_locked(&t.request).unwrap());
+    assert!(!t.store.unlock(&t.request).unwrap());
+    let other = Store::new(t.dir.path(), None).unwrap();
+    assert!(matches!(other.lock(&t.request).unwrap(), Lock::Acquired));
+}
+
+#[rstest]
+fn testClearWhenTheRootDirectoryIsMissing(mut t: Test) {
+    std::fs::remove_dir_all(&t.dir.0).unwrap();
+
+    t.store.clear().unwrap();
+
+    t.store_simple_entry(None, &[]);
+
+    assert_simple_entry_is_stored(&t);
+}
+
 #[rstest]
 fn testStoresACacheEntry(mut t: Test) {
     let cache_key = t.store_simple_entry(None, &[]);

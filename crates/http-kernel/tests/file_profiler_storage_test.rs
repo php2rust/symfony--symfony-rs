@@ -227,6 +227,33 @@ fn testStoreTokenWithDash(storage: Storage) {
 }
 
 #[rstest]
+fn testWriteCompressesTheProfile(storage: Storage) {
+    use std::io::Read as _;
+
+    let long = format!("http://example.com/{}", "a".repeat(1000));
+    let profile = Profile::new("token");
+    profile.set_url(url(&long));
+    profile.set_ip(ip("127.0.0.1"));
+    profile.set_status_code(200);
+    profile.set_method("GET");
+
+    assert!(storage.store.write(&profile).unwrap());
+
+    let data = fs::read(storage.tmp_dir.join("en/ok/token")).unwrap();
+    assert!(data.len() < 500);
+    let mut plain = Vec::new();
+    flate2::read::GzDecoder::new(&data[..])
+        .read_to_end(&mut plain)
+        .unwrap();
+    assert!(
+        plain
+            .windows(long.len())
+            .any(|window| window == long.as_bytes())
+    );
+    assert_eq!(url(&long), read(&storage, "token").unwrap().get_url());
+}
+
+#[rstest]
 fn testReadDoesNotLeaveTheStorageFolder(storage: Storage) {
     let outside = storage
         .tmp_dir
@@ -605,6 +632,44 @@ fn testHasErrorsBackwardCompatibility(storage: Storage) {
         Some(&Value::Bool(false)),
         tokens[0].get(&Key::from("has_errors")),
         "->find() returns has_errors=false for old CSV lines without the field"
+    );
+}
+
+#[rstest]
+fn testHasDump(storage: Storage) {
+    for (token, has_dump) in [("token_with_dump", true), ("token_without_dump", false)] {
+        let profile = Profile::new(token);
+        profile.set_ip(ip("127.0.0.1"));
+        profile.set_url(url("http://example.net/"));
+        profile.set_method("GET");
+        profile.set_status_code(200);
+        profile.set_has_dump(has_dump);
+        storage.store.write(&profile).unwrap();
+    }
+
+    assert!(read(&storage, "token_with_dump").unwrap().has_dump());
+    assert!(!read(&storage, "token_without_dump").unwrap().has_dump());
+}
+
+#[rstest]
+fn testHasDumpBackwardCompatibility(storage: Storage) {
+    // Test backward compatibility with old CSV lines that don't have has_errors field
+    let file = storage.tmp_dir.join("index.csv");
+    let time = clock::time();
+
+    // Write an old-format CSV line (9 fields, no has_errors)
+    fs::write(
+        file,
+        format!("old_token,127.0.0.1,GET,http://foo.bar/old,{time},,200,request,,\n"),
+    )
+    .unwrap();
+
+    let tokens = find(&storage, "", "", 10, "");
+    assert_eq!(1, tokens.len());
+    assert_eq!(
+        Some(&Value::Bool(false)),
+        tokens[0].get(&Key::from("has_dump")),
+        "->find() returns has_dump=false for old CSV lines without the field"
     );
 }
 

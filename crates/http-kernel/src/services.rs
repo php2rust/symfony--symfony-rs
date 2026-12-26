@@ -19,13 +19,11 @@
 //! `DateTimeValueResolver` takes the `clock` service as a [`ValueClock`]
 //! when the object has a `now` method.
 //!
-//! Not ported, and refused only where they would act: the
-//! targeted resolvers (`RequestPayloadValueResolver`,
-//! `QueryParameterValueResolver`, `RequestHeaderValueResolver`: the
-//! locator fails when an argument names one), and output buffering
-//! (`HtmlErrorRenderer::getAndCleanOutputBuffer()` gives a closure that
-//! returns `''`, as PHP does when no buffer was started after the
-//! request's).
+//! Not here: `RequestPayloadValueResolver`, whose constructor the
+//! application gives (framework-bundle's `payload_services`), and output
+//! buffering (`HtmlErrorRenderer::getAndCleanOutputBuffer()` gives a
+//! closure that returns `''`, as PHP does when no buffer was started after
+//! the request's).
 //!
 //! Upstream: none
 
@@ -35,6 +33,7 @@ use php_value::date_interval::DateInterval;
 use php_value::value::{PhpObject, Thrown};
 use php_value::{Handle, Key, PhpArray, PhpString, Value};
 use psr_log::LoggerInterface;
+use symfony_clock::php::DateTimeImmutable;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::container_builder::ServiceContainer;
@@ -51,7 +50,7 @@ use symfony_event_dispatcher::EventSubscriber;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
-use symfony_http_foundation::uri_signer::{DefaultExpiration, Secrets, UriSigner};
+use symfony_http_foundation::uri_signer::{DefaultExpiration, Expiration, Secrets, UriSigner};
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
 
@@ -82,6 +81,8 @@ use crate::is_signature_valid_attribute_listener::{self, IsSignatureValidAttribu
 use crate::kernel::HttpKernelObject;
 use crate::locale_aware_listener::{self, LocaleAwareListener};
 use crate::locale_listener::{self, LocaleListener};
+use crate::query_parameter_value_resolver::QueryParameterValueResolver;
+use crate::request_header_value_resolver::RequestHeaderValueResolver;
 use crate::response_listener::{self, ResponseListener};
 use crate::router_listener::RequestContextAwareInterface;
 use crate::service_value_resolver::ServiceValueResolver;
@@ -1508,6 +1509,7 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_fragment_classes(registry);
     register_uri_signer_classes(registry);
+    crate::as_controller_attribute_listener::register_classes(registry);
     crate::config::file_locator::register_classes(registry);
     crate::dependency_injection::services_resetter::register_classes(registry);
     crate::dependency_injection::resettable_service_pass::register_classes(registry);
@@ -1591,6 +1593,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(ValueResolverObject::value(BackedEnumValueResolver::new(
             program::current().enums,
         )))
+    });
+    add(registry, QueryParameterValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(
+            QueryParameterValueResolver::new(program::current().enums),
+        ))
+    });
+    add(registry, RequestHeaderValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(RequestHeaderValueResolver))
     });
     if registry.class(REQUEST_PAYLOAD_VALUE_RESOLVER).is_none() {
         // the class's methods, which a lazy proxy of the service forwards
@@ -1919,12 +1929,18 @@ fn register_uri_signer_classes(registry: &mut ClassRegistry) {
                 .then(|| uri_signer_argument(arguments, class, 1, "signer"));
             let stack = argument(arguments, 2, "requestStack");
             let stack = (!stack.is_null()).then(|| request_stack(&stack));
+            let generator = crate::fragment::FragmentUriGenerator::with_lazy_signer(
+                string(&argument(arguments, 0, "fragmentPath")),
+                signer,
+                stack,
+            );
             Ok(crate::fragment::FragmentUriGeneratorObject::value(
-                Arc::new(crate::fragment::FragmentUriGenerator::with_lazy_signer(
-                    string(&argument(arguments, 0, "fragmentPath")),
-                    signer,
-                    stack,
-                )),
+                Arc::new(
+                    match expiration_argument(&argument(arguments, 3, "expiration")) {
+                        Some(expiration) => generator.with_expiration(expiration),
+                        None => generator,
+                    },
+                ),
             ))
         },
     );
@@ -1936,6 +1952,23 @@ fn register_uri_signer_classes(registry: &mut ClassRegistry) {
             crate::fragment_listener::FragmentListener::with_lazy_signer(signer, path.as_deref()),
         ))
     });
+}
+
+/// The `$expiration` of a signed URI (`\DateTimeInterface|\DateInterval|
+/// int`); `None` for the default.
+fn expiration_argument(value: &Value) -> Option<Expiration> {
+    match value {
+        Value::Null => None,
+        Value::Object(object) => object
+            .downcast_ref::<DateInterval>()
+            .map(|interval| Expiration::Interval(*interval))
+            .or_else(|| {
+                object
+                    .downcast_ref::<DateTimeImmutable>()
+                    .map(|date| Expiration::Date(date.clone()))
+            }),
+        value => Some(Expiration::Timestamp(php_value::ops::to_int(value))),
+    }
 }
 
 /// The constructors of the fragment services: `fragment.handler`
@@ -1979,7 +2012,8 @@ fn register_fragment_classes(registry: &mut ClassRegistry) {
             crate::fragment::InlineFragmentRenderer::new(
                 Arc::clone(kernel.http_kernel()),
                 dispatcher,
-            ),
+            )
+            .with_logger(logger(&argument(arguments, 2, "logger"))),
         )))
     });
 }
@@ -2044,6 +2078,28 @@ fn register_traceable_resolvers(registry: &mut ClassRegistry) {
         crate::traceable_value_resolver::TraceableValueResolver::CLASS,
         |arguments| {
             let class = crate::traceable_value_resolver::TraceableValueResolver::CLASS;
+            let value = initialize_lazy_object(&argument(arguments, 0, "inner"))?;
+            let inner = ValueResolverObject::of(&value).ok_or_else(|| {
+                type_error(
+                    class,
+                    0,
+                    "inner",
+                    "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
+                    &value,
+                )
+            })?;
+            let stopwatch = stopwatch_argument(class, arguments)?;
+            Ok(ValueResolverObject::value(
+                crate::traceable_value_resolver::TraceableValueResolver::new(inner, stopwatch),
+            ))
+        },
+    );
+    add_static(
+        registry,
+        crate::traceable_value_resolver::SOURCE_CLASS,
+        "wrap",
+        |arguments| {
+            let class = crate::traceable_value_resolver::SOURCE_CLASS;
             let value = initialize_lazy_object(&argument(arguments, 0, "inner"))?;
             let inner = ValueResolverObject::of(&value).ok_or_else(|| {
                 type_error(

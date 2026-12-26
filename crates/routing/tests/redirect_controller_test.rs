@@ -1,11 +1,11 @@
-//! Port of Symfony\Bundle\FrameworkBundle\Tests\Controller\RedirectControllerTest.php.
+//! Port of Symfony\Component\Routing\Tests\Controller\RedirectControllerTest.php.
 //!
 //! The URL generator mock is a service object whose `generate()` checks
 //! its arguments (`->with()`; `equalTo()` is loose, as PHPUnit's) and counts its calls (`->expects()`).
 //! `$controller($request)` is [`RedirectController::invoke`]. Data
 //! providers are `#[case]`s.
 //!
-//! Upstream: symfony/framework-bundle Tests/Controller/RedirectControllerTest.php
+//! Upstream: symfony/routing Tests/Controller/RedirectControllerTest.php
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -16,10 +16,12 @@ use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResult};
-use symfony_framework_bundle::controller::{Error, IgnoreAttributes, RedirectController};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_routing::controller::redirect_controller::{
+    Error, IgnoreAttributes, RedirectController,
+};
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::route::{Arguments, Route};
 use symfony_routing::route_collection::RouteCollection;
@@ -101,7 +103,7 @@ fn assert_redirect_url(response: &Response, expected_url: &str) {
 /// The status code of the `HttpException` a call fails with.
 fn http_status<T: std::fmt::Debug>(result: Result<T, Error>) -> i64 {
     match result {
-        Err(Error::Http(error)) => error.get_status_code(),
+        Err(Error::HttpStatus(status)) => status,
         other => panic!(
             "Expected Symfony\\Component\\HttpKernel\\Exception\\HttpException to be thrown, got {other:?}"
         ),
@@ -949,7 +951,7 @@ fn testKeptQueryParamsCannotFillAHostPlaceholderWithoutDefault() {
     let generator = UrlGenerator::new(routes, context(), None, None);
 
     match redirect_to_target(generator, "tenant=attacker", PhpArray::new()) {
-        Err(Error::DependencyInjection(e)) => assert_eq!(
+        Err(Error::Router(e)) => assert_eq!(
             "Symfony\\Component\\Routing\\Exception\\MissingMandatoryParametersException",
             e.class()
         ),

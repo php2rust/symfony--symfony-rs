@@ -201,6 +201,7 @@ fn the_memory_blocks_have_the_peak_usage() {
 fn the_config_panel_has_the_versions() {
     let mut collector = ConfigDataCollector::new();
     collector.collect(&Request::default(), &Response::default(), None);
+    ProfiledCollector::late_collect(&mut collector);
     let [_, _, panel] = render(
         "@WebProfiler/Collector/config.html.twig",
         Box::new(collector),

@@ -10,23 +10,38 @@
 //! class_implements()`) is its own class, then the configured classes it
 //! is an instance of, in the configuration's order: PHP lists parents
 //! before interfaces, which only matters for an attribute matching
-//! several configured classes. The `ExpressionLanguage` argument is not
-//! ported (`evaluate()` is not).
+//! several configured classes.
+//!
+//! The failure of an attribute that declares it as recoverable
+//! ([`crate::recoverable_attribute`]) goes to the controller's parameter
+//! typed to receive it. Rust has no reflection of the exception classes, so
+//! a parameter's type counts as a subclass of a recoverable exception when
+//! the thrown exception lists it before that one among its classes. The
+//! attributes are not cached: reading them does not use reflection here.
 
+use std::fmt;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::{PhpArray, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
+use symfony_expression_language::constant_function_provider::ConstantFunctionProvider;
+use symfony_expression_language::expression_language::ExpressionLanguage;
+use symfony_http_foundation::request::Request;
 
+use crate::controller::Parameter;
 use crate::controller_attribute_event::{AttributeKernelEvent, ControllerAttributeEvent};
 use crate::event::{
     ControllerArgumentsEvent, ControllerEvent, ExceptionEvent, FinishRequestEvent, ResponseEvent,
     ViewEvent,
 };
-use crate::exception::{PhpClass, PhpException, Throwable};
+use crate::exception::{PhpClass, PhpException, Throwable, ancestry, from_box, instance_of};
 use crate::http_kernel::KernelEvents;
+use crate::recoverable_attribute::recoverable_exceptions;
+use crate::throwable_object::{previous_of, throwable_value};
+use crate::weak_map::WeakMap;
 
 /// `Symfony\Component\HttpKernel\EventListener\ControllerAttributesListener`.
 pub const CLASS: &str =
@@ -121,9 +136,26 @@ after_controller_event!(ExceptionEvent, Exception);
 after_controller_event!(FinishRequestEvent, FinishRequest);
 
 /// `ControllerAttributesListener`.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct ControllerAttributesListener {
     attributes_with_listeners_by_event: AttributesByEvent,
+    expression_language: Arc<ExpressionLanguage>,
+    recovered_failures: Arc<WeakMap<Request, Vec<RecoveredFailure>>>,
+}
+
+/// The failure of a recoverable attribute handled before the arguments are
+/// resolved, with the exceptions its attribute declares.
+type RecoveredFailure = (Throwable, Vec<String>);
+
+impl fmt::Debug for ControllerAttributesListener {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ControllerAttributesListener")
+            .field(
+                "attributes_with_listeners_by_event",
+                &self.attributes_with_listeners_by_event,
+            )
+            .finish_non_exhaustive()
+    }
 }
 
 fn boxed(e: Throwable) -> symfony_event_dispatcher::Throwable {
@@ -149,9 +181,21 @@ impl Default for ControllerAttributesListener {
 impl ControllerAttributesListener {
     /// `new ControllerAttributesListener($attributesWithListenersByEvent)`.
     pub fn new(attributes_with_listeners_by_event: AttributesByEvent) -> Self {
+        Self::with_expression_language(attributes_with_listeners_by_event, None)
+    }
+
+    /// `new ControllerAttributesListener($attributesWithListenersByEvent,
+    /// $expressionLanguage)`.
+    pub fn with_expression_language(
+        attributes_with_listeners_by_event: AttributesByEvent,
+        expression_language: Option<Arc<ExpressionLanguage>>,
+    ) -> Self {
         LOADED.store(true, Ordering::Relaxed);
         Self {
             attributes_with_listeners_by_event,
+            expression_language: expression_language
+                .unwrap_or_else(|| Arc::new(default_expression_language())),
+            recovered_failures: Arc::default(),
         }
     }
 
@@ -173,6 +217,10 @@ impl ControllerAttributesListener {
         let mut attributes = event.get_attributes();
         let mut swap_budget = i64::try_from(attributes.len()).unwrap_or(i64::MAX) << 3;
 
+        if let BeforeControllerEvent::ControllerArguments(event) = event {
+            self.inject_recovered_failures(event).map_err(boxed)?;
+        }
+
         'dispatch_attributes: loop {
             let list: Vec<Value> = attributes.iter().map(|(_, a)| a.clone()).collect();
             for attribute in &list {
@@ -183,8 +231,14 @@ impl ControllerAttributesListener {
 
                 for attribute_event_name in &attribute_event_names {
                     let mut attribute_event =
-                        ControllerAttributeEvent::new(attribute.clone(), event.kernel_event());
-                    dispatcher.dispatch(&mut attribute_event, Some(attribute_event_name))?;
+                        ControllerAttributeEvent::new(attribute.clone(), event.kernel_event())
+                            .with_expression_language(self.expression_language.clone());
+                    if let Err(e) =
+                        dispatcher.dispatch(&mut attribute_event, Some(attribute_event_name))
+                    {
+                        self.recover(event, attribute, e)?;
+                        break;
+                    }
 
                     if event.is_propagation_stopped() {
                         return Ok(());
@@ -239,7 +293,8 @@ impl ControllerAttributesListener {
                 let mut attribute_event = ControllerAttributeEvent::new(
                     attribute.clone(),
                     event.clone().into_kernel_event(),
-                );
+                )
+                .with_expression_language(self.expression_language.clone());
                 let result = dispatcher.dispatch(&mut attribute_event, Some(attribute_event_name));
                 if let Some(changed) = E::from_kernel_event(attribute_event.kernel_event) {
                     *event = changed;
@@ -249,6 +304,62 @@ impl ControllerAttributesListener {
                 if event.propagation_stopped() {
                     return Ok(());
                 }
+            }
+        }
+        Ok(())
+    }
+
+    /// `recover($event, $attribute, $exception)`: passes the failure of a
+    /// recoverable attribute to the controller parameter typed to receive
+    /// it, once the arguments are resolved; gives the exception back when
+    /// there is none.
+    fn recover(
+        &self,
+        event: &BeforeControllerEvent,
+        attribute: &Value,
+        exception: symfony_event_dispatcher::Throwable,
+    ) -> Result<(), symfony_event_dispatcher::Throwable> {
+        let classes = recoverable_exceptions(attribute);
+        if classes.is_empty() {
+            return Err(exception);
+        }
+        let exception = from_box(exception);
+        let Some(recoverable) = find_recoverable_exception(&classes, &exception) else {
+            return Err(boxed(exception));
+        };
+
+        let recovered = match event {
+            BeforeControllerEvent::ControllerArguments(event) => {
+                inject(event, &recoverable, &classes)
+            }
+            BeforeControllerEvent::Controller(event) => {
+                let accepted = event
+                    .get_controller_reflector()
+                    .iter()
+                    .any(|parameter| accepts(parameter, &recoverable, &classes));
+                if accepted {
+                    self.recovered_failures
+                        .push(&event.get_request(), (recoverable, classes));
+                }
+                accepted
+            }
+        };
+        if recovered {
+            Ok(())
+        } else {
+            Err(boxed(exception))
+        }
+    }
+
+    /// `injectRecoveredFailures($event)`.
+    fn inject_recovered_failures(&self, event: &ControllerArgumentsEvent) -> Result<(), Throwable> {
+        let failures = self
+            .recovered_failures
+            .take(&event.get_request())
+            .unwrap_or_default();
+        for (failure, classes) in failures {
+            if !inject(event, &failure, &classes) {
+                return Err(failure);
             }
         }
         Ok(())
@@ -309,6 +420,79 @@ impl ControllerAttributesListener {
                 Subscription::Prioritized("afterController", 10000),
             ),
         ]
+    }
+}
+
+/// The default `ExpressionLanguage`, with `constant()` and `enum()` of all
+/// the constants that [`symfony_routing::condition_constants`] knows.
+pub(crate) fn default_expression_language() -> ExpressionLanguage {
+    ConstantFunctionProvider::new(
+        &["*", "*::*"],
+        Arc::new(symfony_routing::condition_constants::current()),
+    )
+    .and_then(|constants| ExpressionLanguage::with(None, &[&constants]))
+    .unwrap_or_default()
+}
+
+/// `inject($event, $exception, $recoverableExceptions)`: whether a
+/// parameter without a value took the exception.
+fn inject(event: &ControllerArgumentsEvent, exception: &Throwable, classes: &[String]) -> bool {
+    let mut arguments = event.get_arguments();
+    let reflector = event.get_controller_reflector();
+    let taker = arguments
+        .iter_mut()
+        .zip(reflector.iter())
+        .find(|(argument, parameter)| argument.is_null() && accepts(parameter, exception, classes));
+    let Some((argument, _)) = taker else {
+        return false;
+    };
+    *argument = throwable_value(exception);
+    event.set_arguments(arguments);
+    true
+}
+
+/// `findRecoverableException($classes, $exception)`: the exception, or the
+/// first of its previous ones, that is one of the recoverable exceptions.
+fn find_recoverable_exception(classes: &[String], exception: &Throwable) -> Option<Throwable> {
+    let mut current = Some(exception.clone());
+    while let Some(e) = current {
+        if classes.iter().any(|class| instance_of(&*e, class)) {
+            return Some(e);
+        }
+        current = previous_of(&*e);
+    }
+    None
+}
+
+/// `accepts($parameter, $exception, $recoverableExceptions)`.
+fn accepts(parameter: &Parameter, exception: &Throwable, classes: &[String]) -> bool {
+    if parameter.variadic {
+        return false;
+    }
+    let Some(type_) = parameter.type_name.as_deref() else {
+        return false;
+    };
+    type_
+        .trim_start_matches('?')
+        .split('|')
+        .map(|t| t.trim_start_matches('\\'))
+        // a broad type like \Exception would also receive failures the
+        // controller doesn't expect
+        .filter(|t| instance_of(&**exception, t))
+        .any(|t| classes.iter().any(|class| is_subclass(exception, t, class)))
+}
+
+/// `is_a($type, $class, true)` for two classes of `exception`: its classes
+/// are listed from its own one up.
+fn is_subclass(exception: &Throwable, type_: &str, class: &str) -> bool {
+    if type_ == class {
+        return true;
+    }
+    let ancestry = ancestry(&**exception);
+    let position = |name: &str| ancestry.iter().position(|a| *a == name);
+    match (position(type_), position(class)) {
+        (Some(type_), Some(class)) => type_ < class,
+        _ => false,
     }
 }
 

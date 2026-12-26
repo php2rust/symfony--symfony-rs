@@ -123,7 +123,7 @@ Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest:
 Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testSerializerContent	ported	crates/framework-bundle/tests/serializer_error_renderer_test.rs::testSerializerContent
 Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testVaryHeaderKeepsAcceptWhenTheExceptionSetsOne	ported	crates/framework-bundle/tests/serializer_error_renderer_test.rs::testVaryHeaderKeepsAcceptWhenTheExceptionSetsOne
 Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testXmlContentType	ported	crates/framework-bundle/tests/serializer_error_renderer_test.rs::testXmlContentType
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testAnonymousClass	n/a: anonymous PHP classes (@anonymous names); Rust has none	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testAnonymousClass	ported	crates/error-handler/tests/flatten_exception_test.rs::testAnonymousClass
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCode	ported	crates/error-handler/tests/flatten_exception_test.rs::testCode
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCreate	ported	crates/http-kernel/tests/flatten_exception_test.rs::testCreate
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFile	ported	crates/error-handler/tests/flatten_exception_test.rs::testFile

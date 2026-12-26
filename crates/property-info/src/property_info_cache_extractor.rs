@@ -18,13 +18,13 @@
 
 use std::collections::HashMap;
 use std::fmt;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Mutex, PoisonError};
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
 use php_value::serialize::serialize;
 use php_value::url::rawurlencode;
-use php_value::{Object, PhpArray, PhpObject, Value};
+use php_value::{PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+pub use symfony_type_info::TypeValue;
 use symfony_type_info::{Exception, Type};
 
 use crate::{
@@ -32,24 +32,6 @@ use crate::{
     PropertyInitializableExtractor, PropertyListExtractor, PropertyNameExtractor,
     PropertyTypeExtractor,
 };
-
-/// A [`Type`] as the PHP object a cache stores.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TypeValue(pub Type);
-
-impl PhpObject for TypeValue {
-    fn class(&self) -> &str {
-        self.0.php_class()
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn deep_clone(&self, _cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
-        Ok(Arc::new(self.clone()))
-    }
-}
 
 /// Adds a PSR-6 cache layer on top of an extractor.
 pub struct PropertyInfoCacheExtractor<E, P> {

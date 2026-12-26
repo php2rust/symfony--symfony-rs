@@ -11,10 +11,13 @@
 //!
 //! Upstream: symfony/http-kernel Fragment/FragmentUriGenerator.php Fragment/FragmentUriGeneratorInterface.php
 
+use php_value::date_interval::DateInterval;
 use php_value::url::http_build_query;
 use php_value::{Key, PhpArray, PhpString, Value};
+use symfony_clock::Clock;
+use symfony_clock::php::DateTimeImmutable;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
-use symfony_http_foundation::uri_signer::UriSigner;
+use symfony_http_foundation::uri_signer::{Expiration, UriSigner, add_interval};
 
 use crate::controller_reference::ControllerReference;
 use crate::exception::{PhpClass, PhpException, Throwable};
@@ -40,6 +43,7 @@ pub struct FragmentUriGenerator {
     fragment_path: PhpString,
     signer: Option<LazyUriSigner>,
     request_stack: Option<RequestStack>,
+    expiration: Expiration,
 }
 
 fn logic(message: impl Into<PhpString>) -> Throwable {
@@ -108,7 +112,42 @@ impl FragmentUriGenerator {
             fragment_path: fragment_path.into(),
             signer,
             request_stack,
+            expiration: Expiration::Interval(DateInterval {
+                y: 5,
+                ..DateInterval::default()
+            }),
         }
+    }
+
+    /// With the constructor's `$expiration` of the signed URIs, 5 years by
+    /// default.
+    #[must_use]
+    pub fn with_expiration(mut self, expiration: Expiration) -> Self {
+        self.expiration = expiration;
+        self
+    }
+
+    /// `getExpiration()`: rounds the expiration up to a multiple of the
+    /// interval. Reverse proxies cache fragments by URI, and an interval
+    /// added to the current time would change the URI every second.
+    fn get_expiration(&self) -> Expiration {
+        self.rounded_expiration()
+            .map_or_else(|| self.expiration.clone(), Expiration::Timestamp)
+    }
+
+    fn rounded_expiration(&self) -> Option<i64> {
+        let Expiration::Interval(interval) = &self.expiration else {
+            return None;
+        };
+        let epoch = DateTimeImmutable::create_from_timestamp(0).ok()?;
+        let step = add_interval(&epoch, interval).ok()?.get_timestamp();
+        let now = Clock::get().now();
+        let expiration = add_interval(&now, interval).ok()?.get_timestamp();
+
+        if step <= 0 || expiration <= now.get_timestamp() || expiration > i64::MAX - step {
+            return None;
+        }
+        Some(((expiration - 1) / step + 1) * step)
     }
 }
 
@@ -190,7 +229,7 @@ impl FragmentUriGeneratorInterface for FragmentUriGenerator {
 
             let fragment_uri = signer
                 .get()?
-                .sign(fragment_uri.as_bytes(), None, None)
+                .sign(fragment_uri.as_bytes(), Some(&self.get_expiration()), None)
                 .map_err(foundation)?;
 
             if absolute {

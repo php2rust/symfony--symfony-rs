@@ -20,7 +20,10 @@ use symfony_error_handler::exception::silenced_error_context::{self, SilencedErr
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_var_dumper::Data;
+use symfony_var_dumper::caster::caster::Caster;
+use symfony_var_dumper::caster::trace_stub;
+use symfony_var_dumper::cloner::stub::TraceOptions;
+use symfony_var_dumper::{CasterFn, Data, Kind, StubObject, caster};
 
 use super::{DataCollector, DataCollectorInterface, LateDataCollectorInterface};
 use crate::exception::Throwable;
@@ -348,13 +351,49 @@ impl LoggerDataCollector {
         self.count("scream_count")
     }
 
+    /// `getCasters()`: file and line are enough to locate a deprecation;
+    /// source excerpts would be costly to extract and to store.
+    fn get_casters() -> Vec<(String, CasterFn)> {
+        let skip_deprecation_source = || {
+            caster(|v, mut a, _stub, _is_nested, _filter| {
+                let is_deprecation = match v {
+                    Value::Object(e) => {
+                        DEPRECATIONS.contains(&int_of(e, "getSeverity", "\0*\0severity"))
+                    }
+                    _ => false,
+                };
+                let trace = Key::from_bytes(format!("{}trace", Caster::PREFIX_VIRTUAL).as_bytes());
+                if is_deprecation
+                    && let Some(stub) = a.get(&trace).and_then(StubObject::from_value)
+                    && let Kind::TraceStub(options) = *stub.kind()
+                    && let Value::Array(frames) = stub.get().value
+                {
+                    let options = TraceOptions {
+                        src_context: Some(-1),
+                        ..options
+                    };
+                    a.insert(trace, trace_stub::new(frames, options).to_value());
+                }
+                Ok(a)
+            })
+        };
+        let mut casters = DataCollector::get_casters();
+        casters.push(("ErrorException".to_owned(), skip_deprecation_source()));
+        casters.push((
+            silenced_error_context::CLASS.to_owned(),
+            skip_deprecation_source(),
+        ));
+        casters
+    }
+
     /// `getCompilerLogs()`: the `Compiler.log` lines by compiler pass.
     pub fn get_compiler_logs(&mut self) -> Data {
         let path = self
             .data("compiler_logs_filepath")
             .and_then(|v| v.to_php_string());
         let logs = Self::get_container_compiler_logs(path.as_ref());
-        self.base.clone_var(&Value::Array(logs))
+        self.base
+            .clone_var_with(&Value::Array(logs), Self::get_casters())
     }
 
     /// `getContainerDeprecationLogs()`: the `Deprecations.log` the
@@ -678,7 +717,10 @@ impl LateDataCollectorInterface for LoggerDataCollector {
             let mut logs = logger.get_logs(request.as_ref());
             logs.extend(container_deprecation_logs);
             data.insert("logs", Value::Array(Self::sanitize_logs(logs)));
-            self.base.data = self.base.clone_var(&Value::Array(data)).to_value();
+            self.base.data = self
+                .base
+                .clone_var_with(&Value::Array(data), Self::get_casters())
+                .to_value();
         }
         self.current_request = None;
         self.processed_logs = None;

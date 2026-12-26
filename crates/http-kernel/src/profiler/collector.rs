@@ -38,6 +38,12 @@ pub trait ProfiledCollector: DataCollectorInterface + Send + Any {
         None
     }
 
+    /// `getDumpsCount()` for a `DumpDataCollector`; `None` for another
+    /// collector.
+    fn dumps_count(&self) -> Option<i64> {
+        None
+    }
+
     /// The PHP methods that the profiler's templates call on the collector
     /// (`collector.calls`: `getCalls()`), beyond `getName()`.
     fn template_methods(&self) -> Vec<&'static str> {

@@ -19,6 +19,8 @@ php-value = { workspace = true }
 # CacheStorage stores the limiter states in a PSR-6 pool.
 psr-cache = { workspace = true }
 sha1 = "0.11.0"
+# RateLimitExceededEvent, which http-kernel's listener dispatches.
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-options-resolver = { path = "../options-resolver" }
 
 [dev-dependencies]

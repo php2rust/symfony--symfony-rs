@@ -1167,6 +1167,9 @@ fn testResponseIsStillPublicIfSessionStartedAndHeaderPresent() {
     listener.on_kernel_request(&request_event(&request, MAIN_REQUEST));
 
     let response = new_response();
+    response.with_mut(|r| {
+        r.cache_control("CDN").unwrap().set_max_age(3600).unwrap();
+    });
     set_no_auto_cache_control(&response);
 
     on_kernel_response(&listener, &request, &response).unwrap();
@@ -1176,6 +1179,10 @@ fn testResponseIsStillPublicIfSessionStartedAndHeaderPresent() {
     assert!(!has_directive(&response, "private"));
     assert!(!has_directive(&response, "must-revalidate"));
     assert_eq!(Value::string("60"), directive(&response, "s-maxage"));
+    assert_eq!(
+        Some("max-age=3600".to_owned()),
+        header(&response, "CDN-Cache-Control")
+    );
     assert!(!has_header(&response, NO_AUTO_CACHE_CONTROL_HEADER));
     assert_eq!(1, session.calls().get_usage_index);
 }
@@ -1332,6 +1339,33 @@ fn expires(response: &ResponseHandle) -> i64 {
 /// PHP sets the default time zone to `America/Los_Angeles`; the port makes
 /// the date from the timestamp and never reads a local time.
 #[test]
+fn testResponseExpiresIsComputedFromNowIfSessionStarted() {
+    let _clock = clock::mock(1_234_567_890);
+
+    let session = Arc::new(MockSession {
+        usage_indexes: vec![1],
+        ..MockSession::default()
+    });
+    let listener = listener(&container(Vec::new()), false);
+
+    let request = new_request();
+    set_session(&request, &session);
+    listener.on_kernel_request(&request_event(&request, MAIN_REQUEST));
+
+    let response = new_response();
+    response.with_mut(|r| {
+        r.set_private().unwrap();
+        r.set_max_age(600).unwrap();
+    });
+    on_kernel_response(&listener, &request, &response).unwrap();
+
+    assert_eq!(
+        Some("Fri, 13 Feb 2009 23:41:30 GMT".to_owned()),
+        header(&response, "Expires")
+    );
+}
+
+#[test]
 fn testResponseHeadersExpiresDuringTheRepeatedHourOfADaylightSavingTimeChange() {
     // 2026-11-01 01:38:00 PST, the second 01:38:00 of that day
     let _clock = clock::mock(1_793_525_880);
@@ -1386,6 +1420,51 @@ fn testPrivateResponseMaxAgeIsRespectedIfSessionStarted() {
     assert!(expires_is_not_after_now(&response));
     assert!(!has_header(&response, NO_AUTO_CACHE_CONTROL_HEADER));
     assert_eq!(1, session.calls().get_usage_index);
+}
+
+#[test]
+fn testTargetedCacheControlIsPrivateIfSessionStarted() {
+    const PRIVATE: &str = "max-age=0, must-revalidate, private";
+    let session = Arc::new(MockSession {
+        usage_indexes: vec![1],
+        ..MockSession::default()
+    });
+    let listener = listener(&container(Vec::new()), false);
+
+    let request = new_request();
+    set_session(&request, &session);
+
+    let response = new_response();
+    response.with_mut(|r| {
+        r.set_public().unwrap();
+        r.set_max_age(300).unwrap();
+        r.cache_control("CDN")
+            .unwrap()
+            .set_max_age(3600)
+            .unwrap()
+            .set_stale_if_error(86400)
+            .unwrap();
+        r.headers_mut()
+            .set(b"Cloudflare-CDN-Cache-Control", "max-age=7200", true)
+            .unwrap();
+    });
+    on_kernel_response(&listener, &request, &response).unwrap();
+
+    assert_eq!(Some(PRIVATE.to_owned()), header(&response, "Cache-Control"));
+    assert_eq!(
+        Some(PRIVATE.to_owned()),
+        header(&response, "CDN-Cache-Control")
+    );
+    let headers = response.with(|r| r.headers().all_preserve_case());
+    let values = headers
+        .iter()
+        .filter(|(name, _)| name.bytes().as_ref() == b"Cloudflare-CDN-Cache-Control");
+    assert_eq!(1, values.count());
+    assert_eq!(1, session.calls().get_usage_index);
+    assert_eq!(
+        Some(PRIVATE.to_owned()),
+        header(&response, "Cloudflare-CDN-Cache-Control")
+    );
 }
 
 #[test]

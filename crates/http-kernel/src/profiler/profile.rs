@@ -24,6 +24,7 @@ pub struct Profile {
     state: Mutex<State>,
 }
 
+#[expect(clippy::struct_excessive_bools, reason = "PHP's two flags")]
 #[derive(Default)]
 struct State {
     token: String,
@@ -36,6 +37,7 @@ struct State {
     parent: Option<ProfileRef>,
     virtual_type: Option<PhpString>,
     has_errors: bool,
+    has_dump: bool,
     children: Vec<ProfileRef>,
 }
 
@@ -162,6 +164,16 @@ impl Profile {
     /// `setHasErrors($hasErrors)`.
     pub fn set_has_errors(&self, has_errors: bool) {
         self.state().has_errors = has_errors;
+    }
+
+    /// `hasDump()`.
+    pub fn has_dump(&self) -> bool {
+        self.state().has_dump
+    }
+
+    /// `setHasDump($hasDump)`.
+    pub fn set_has_dump(&self, has_dump: bool) {
+        self.state().has_dump = has_dump;
     }
 
     /// `getChildren()`.

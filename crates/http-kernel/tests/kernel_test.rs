@@ -38,11 +38,12 @@
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use php_value::value::PhpObject;
 use php_value::{Handle, Key, PhpArray, PhpString, Value};
 use rstest::rstest;
+use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{
@@ -52,11 +53,13 @@ use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_dependency_injection::definition::Definition;
 use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::extension::{ConfigurableExtensionInterface, ExtensionInterface};
 use symfony_dependency_injection::kernel::{
-    AbstractKernel, BundleInterface as BaseBundleInterface, KernelInterface as _,
+    AbstractBundle, AbstractBundleSubclass, AbstractKernel, BundleClasses,
+    BundleInterface as BaseBundleInterface, KernelInterface as _,
 };
 use symfony_dependency_injection::loader::SharedContainer;
+use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::services_resetter::{self, SERVICES_RESETTER_CLASS};
 use symfony_dotenv::Globals;
@@ -64,7 +67,7 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::bundle::{BUNDLE_INTERFACE, Bundle, BundleSubclass};
+use symfony_http_kernel::bundle::{BUNDLE_INTERFACE, Bundle, BundleAdapter, BundleSubclass};
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_cache::http_cache::{HttpCache, Options};
@@ -405,7 +408,45 @@ enum Variant {
     CustomProjectDir,
     /// `KernelWithoutBundles`.
     WithoutBundles,
+    /// `LazyBundleKernel`, booted from its dumped container.
+    LazyBundle,
 }
+
+/// `LazyDiBundle::class`.
+const LAZY_DI_BUNDLE: &str = "Symfony\\Component\\HttpKernel\\Tests\\LazyDiBundle";
+
+/// `LazyDiBundle`, an `AbstractBundle` that overrides nothing.
+struct LazyDiBundle;
+
+impl ConfigurableInterface for LazyDiBundle {
+    fn configure(
+        &self,
+        _definition: &DefinitionConfigurator,
+    ) -> std::result::Result<(), symfony_config::Error> {
+        Ok(())
+    }
+
+    fn file_name(&self) -> Vec<u8> {
+        file!().as_bytes().to_vec()
+    }
+}
+
+impl ConfigurableExtensionInterface for LazyDiBundle {
+    fn prepend_extension(&self, _: &ContainerConfigurator, _: &SharedContainer) -> Result<()> {
+        Ok(())
+    }
+
+    fn load_extension(
+        &self,
+        _: &PhpArray,
+        _: &ContainerConfigurator,
+        _: &SharedContainer,
+    ) -> Result<()> {
+        Ok(())
+    }
+}
+
+impl AbstractBundleSubclass for LazyDiBundle {}
 
 struct TestKernel {
     variant: Variant,
@@ -503,6 +544,7 @@ impl KernelSubclass for TestKernel {
             Variant::WithoutBundles => {
                 "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\KernelWithoutBundles"
             }
+            Variant::LazyBundle => "Symfony\\Component\\HttpKernel\\Tests\\LazyBundleKernel",
         }
     }
 
@@ -550,6 +592,12 @@ impl KernelSubclass for TestKernel {
             self.calls.initialize_bundles.fetch_add(1, Ordering::SeqCst);
             return Ok(());
         }
+        if self.variant == Variant::LazyBundle {
+            let class = ("LazyDiBundle".to_owned(), LAZY_DI_BUNDLE.to_owned());
+            kernel.set_bundle_classes(vec![class]);
+            kernel.replace_bundles(Vec::new());
+            return Ok(());
+        }
         kernel.parent_initialize_bundles()
     }
 
@@ -558,7 +606,7 @@ impl KernelSubclass for TestKernel {
     fn initialize_container(&self, kernel: &AppKernel<Self>) -> Result<()> {
         if matches!(
             self.variant,
-            Variant::ForTest | Variant::ForTestWithLoadClassCache
+            Variant::ForTest | Variant::ForTestWithLoadClassCache | Variant::LazyBundle
         ) && self.fake_container
         {
             let container: Arc<dyn ContainerInterface> =
@@ -578,6 +626,15 @@ impl KernelSubclass for TestKernel {
             },
             _ => Ok(()),
         }
+    }
+
+    fn bundle_classes(&self) -> &BundleClasses {
+        static CLASSES: OnceLock<BundleClasses> = OnceLock::new();
+        CLASSES.get_or_init(|| {
+            BundleClasses::new().with(LAZY_DI_BUNDLE, Vec::new(), || {
+                Arc::new(AbstractBundle::new(LAZY_DI_BUNDLE, LazyDiBundle))
+            })
+        })
     }
 
     fn register_bundles(
@@ -796,23 +853,35 @@ fn testBootInitializesBundlesAndContainer() {
 #[test]
 fn testBootSetsTheContainerToTheBundles() {
     let bundle = MockBundle::named("Bundle", "");
-    let kernel = get_kernel(
-        Mocks {
-            initialize_bundles: true,
-            get_bundles: Some(vec![(
-                "0".to_owned(),
-                bundle.clone() as Arc<dyn BaseBundleInterface>,
-            )]),
-            ..Mocks::default()
-        },
-        false,
-        Variant::ForTest,
-    );
+    let kernel = kernel_for_test("test", false, true, vec![bundle.clone()]).unwrap();
 
     kernel.boot().unwrap();
 
-    assert_eq!(1, calls(&kernel).get_bundles.load(Ordering::SeqCst));
     assert_eq!(1, bundle.set_containers.lock().unwrap().len());
+}
+
+/// No bundle is lazy here: the kernel keeps every bundle it makes. Only a
+/// kernel that has the class of a bundle alone makes it on demand, which
+/// this kernel's `initializeBundles()` does as PHP's dumped container.
+#[test]
+fn testBundlesWithNothingToDoAtRuntimeAreInstantiatedOnDemand() {
+    let kernel = get_kernel(Mocks::default(), false, Variant::LazyBundle);
+    kernel.boot().unwrap();
+
+    assert_eq!(0, kernel.loaded_bundles().len());
+
+    let bundle = kernel.get_bundle("LazyDiBundle").unwrap();
+
+    assert!(bundle.instance_of(BUNDLE_INTERFACE));
+    let adapter = bundle
+        .as_any()
+        .and_then(|b| b.downcast_ref::<BundleAdapter>())
+        .unwrap();
+    assert_eq!(LAZY_DI_BUNDLE, adapter.get_inner_bundle().class());
+    let bundles = kernel.get_bundles();
+    assert_eq!(1, bundles.len());
+    assert_eq!("LazyDiBundle", bundles[0].0);
+    assert!(Arc::ptr_eq(&bundle, &bundles[0].1));
 }
 
 #[test]

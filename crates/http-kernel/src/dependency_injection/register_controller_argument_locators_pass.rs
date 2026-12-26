@@ -15,8 +15,8 @@ use php_value::{Key, PhpArray, Value};
 use symfony_dependency_injection::argument::BoundArgument;
 use symfony_dependency_injection::attribute::{self, autowire};
 use symfony_dependency_injection::class_metadata::{
-    ClassKind, ClassMetadata, ClassRegistry, FunctionReflector, MethodMetadata, ParameterMetadata,
-    Visibility,
+    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionReflector, MethodMetadata,
+    ParameterMetadata, Visibility,
 };
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, DeclaringClass, ServiceLocatorTagPass, allows_null, attribute_is_a,
@@ -27,6 +27,10 @@ use symfony_dependency_injection::{ContainerBuilder, Error, InvalidBehavior, Ref
 
 const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire";
 const TARGET: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Target";
+const MAP_QUERY_STRING: &str = "Symfony\\Component\\HttpKernel\\Attribute\\MapQueryString";
+const MAP_REQUEST_PAYLOAD: &str = "Symfony\\Component\\HttpKernel\\Attribute\\MapRequestPayload";
+const PROPERTY_INFO_WARMER: &str = "property_info.cache_warmer";
+const SERIALIZE_WARMER: &str = "serialize_controller_result_listener.cache_warmer";
 const REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Request";
 const RESPONSE: &str = "Symfony\\Component\\HttpFoundation\\Response";
 const SESSION_INTERFACE: &str = "Symfony\\Component\\HttpFoundation\\Session\\SessionInterface";
@@ -107,6 +111,58 @@ fn is_enum(registry: &ClassRegistry, name: &str) -> bool {
         .class(name)
         .is_some_and(|c| c.kind == ClassKind::Enum)
         || (!name.eq_ignore_ascii_case("UnitEnum") && registry.is_a(name, "UnitEnum"))
+}
+
+/// Whether the type names a class or an interface that does not exist: a
+/// union or an intersection type by each of its names.
+fn names_missing_class(registry: &ClassRegistry, type_: &str) -> bool {
+    const BUILTIN: [&str; 9] = [
+        "int", "string", "array", "bool", "float", "iterable", "object", "callable", "null",
+    ];
+    type_
+        .split(['(', ')', '|', '&'])
+        .filter(|name| !name.is_empty() && !BUILTIN.contains(name))
+        .any(|name| !class_exists(registry, name) && !interface_exists(registry, name))
+}
+
+/// The classes that `#[MapRequestPayload]` and `#[MapQueryString]` map the
+/// request to, for the cache warmer of symfony/property-info.
+fn payload_classes(
+    registry: &ClassRegistry,
+    parameter: &ParameterMetadata,
+    declaring: DeclaringClass<'_>,
+    classes: &mut Vec<String>,
+) {
+    let is = |attribute: &AttributeMetadata, class| {
+        attribute_is_a(registry, attribute.class.trim_start_matches('\\'), class)
+    };
+    let payload_attributes: Vec<_> = parameter
+        .attributes
+        .iter()
+        .filter(|a| is(a, MAP_REQUEST_PAYLOAD))
+        .collect();
+    if payload_attributes.is_empty()
+        && !parameter.attributes.iter().any(|a| is(a, MAP_QUERY_STRING))
+    {
+        return;
+    }
+
+    let mut add = |class: &str| {
+        if class_exists(registry, class) && !classes.iter().any(|known| known == class) {
+            classes.push(class.to_owned());
+        }
+    };
+    if let Some(class) = export_type(parameter, true, declaring) {
+        add(&class);
+    }
+    for attribute in payload_attributes {
+        let type_ = [Key::from("type"), Key::Int(5)]
+            .iter()
+            .find_map(|key| attribute.arguments.get(key).filter(|v| !v.is_null()));
+        if let Some(Value::String(class)) = type_ {
+            add(&class.to_string_lossy());
+        }
+    }
 }
 
 /// `strncmp($type, $class, strrpos($class, '\\'))`: the type is in the
@@ -242,6 +298,7 @@ impl RegisterControllerArgumentLocatorsPass {
         container: &mut ContainerBuilder,
         controller: &Controller<'_>,
         action: &Action,
+        mut property_info_classes: Option<&mut Vec<String>>,
     ) -> Result<(PhpArray, usize)> {
         let registry = container.class_registry();
         let class_metadata = registry.class(&action.declaring);
@@ -255,6 +312,10 @@ impl RegisterControllerArgumentLocatorsPass {
         let mut errored_ids = 0usize;
 
         for p in &action.method.parameters {
+            if let Some(classes) = property_info_classes.as_deref_mut() {
+                payload_classes(&registry, p, declaring, classes);
+            }
+
             let mut target = export_type(p, false, declaring)
                 .unwrap_or_default()
                 .trim_start_matches('?')
@@ -308,7 +369,9 @@ impl RegisterControllerArgumentLocatorsPass {
                     continue;
                 }
                 autowire_attrs = autowire_attributes(&registry, p);
-                if autowire_attrs.is_empty() && (type_.is_empty() || !target.starts_with('\\')) {
+                if autowire_attrs.is_empty()
+                    && (type_.is_empty() || !target.starts_with(['\\', '(']))
+                {
                     continue;
                 } else if autowire_attrs.is_empty() && is_enum(&registry, &type_) {
                     // do not attempt to register enum typed arguments if not already present in bindings
@@ -371,12 +434,7 @@ impl RegisterControllerArgumentLocatorsPass {
                 continue;
             }
 
-            if !type_.is_empty()
-                && !p.is_optional
-                && !p_allows_null
-                && !class_exists(&registry, &type_)
-                && !interface_exists(&registry, &type_)
-            {
+            if !p.is_optional && !p_allows_null && names_missing_class(&registry, &type_) {
                 let class = &controller.class;
                 let mut message = format!(
                     "Cannot determine controller argument for \"{class}::{r_name}()\": the ${} argument is type-hinted with the non-existent class or interface: \"{type_}\".",
@@ -475,6 +533,11 @@ impl CompilerPassInterface for RegisterControllerArgumentLocatorsPass {
 
         let mut controllers = PhpArray::new();
         let mut controller_classes: Vec<String> = Vec::new();
+        let property_info_warmer = container
+            .has_definition(PROPERTY_INFO_WARMER)
+            .then(|| container.get_definition(PROPERTY_INFO_WARMER))
+            .transpose()?;
+        let mut property_info_classes: Vec<String> = Vec::new();
 
         // `$publicAliases[(string) $alias][] = $id`.
         let mut public_aliases: Vec<(String, Vec<String>)> = Vec::new();
@@ -542,7 +605,14 @@ impl CompilerPassInterface for RegisterControllerArgumentLocatorsPass {
 
             for (_, action) in &controller.methods {
                 // create a per-method map of argument-names to service/type-references
-                let (args, errored_ids) = Self::action_arguments(container, &controller, action)?;
+                let (args, errored_ids) = Self::action_arguments(
+                    container,
+                    &controller,
+                    action,
+                    property_info_warmer
+                        .is_some()
+                        .then_some(&mut property_info_classes),
+                )?;
                 // register the maps as a per-method service-locators
                 if !args.is_empty() {
                     let key = format!("{id}::{}", action.method.name);
@@ -582,24 +652,47 @@ impl CompilerPassInterface for RegisterControllerArgumentLocatorsPass {
             controller_locator_ref.to_string().as_str(),
         )?;
 
-        if container.has_definition("controller_resolver") {
-            // `array_unique($controllerClasses)`: the first of each, keys kept.
-            let mut unique = PhpArray::new();
-            for (i, class) in controller_classes.iter().enumerate() {
-                if !controller_classes[..i].contains(class) {
-                    unique.insert(
-                        Key::Int(i64::try_from(i).unwrap_or(i64::MAX)),
-                        Value::from(class.as_str()),
-                    );
-                }
+        // `array_unique($controllerClasses)`: the first of each, keys kept.
+        let mut unique = PhpArray::new();
+        for (i, class) in controller_classes.iter().enumerate() {
+            if !controller_classes[..i].contains(class) {
+                unique.insert(
+                    Key::Int(i64::try_from(i).unwrap_or(i64::MAX)),
+                    Value::from(class.as_str()),
+                );
             }
+        }
+        if container.has_definition("controller_resolver") {
             container
                 .get_definition("controller_resolver")?
                 .add_method_call(
                     "allowControllers",
-                    PhpArray::list([Value::Array(unique)]),
+                    PhpArray::list([Value::Array(unique.clone())]),
                     false,
                 )?;
+        }
+
+        if container.has_definition(SERIALIZE_WARMER) {
+            container
+                .get_definition(SERIALIZE_WARMER)?
+                .replace_argument(0, Value::Array(PhpArray::list(unique.values().cloned())))?;
+        }
+
+        if let Some(warmer) = property_info_warmer.filter(|_| !property_info_classes.is_empty()) {
+            let known = warmer.argument(1)?;
+            let mut classes: Vec<String> = known
+                .as_array()
+                .into_iter()
+                .flat_map(PhpArray::values)
+                .map(string)
+                .chain(property_info_classes)
+                .collect();
+            classes.sort_unstable();
+            classes.dedup();
+            warmer.replace_argument(
+                1,
+                Value::Array(PhpArray::list(classes.into_iter().map(Value::from))),
+            )?;
         }
         Ok(())
     }
