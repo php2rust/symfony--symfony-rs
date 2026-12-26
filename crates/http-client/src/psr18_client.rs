@@ -133,13 +133,13 @@ impl<C, R: UriFactoryInterface, S> UriFactoryInterface for Psr18Client<C, R, S> 
 
 impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for Psr18Client<C, R, S> {
     /// `createStream($content)`: rewound when it can seek.
-    fn create_stream(&self, content: &[u8]) -> std::result::Result<Stream, Thrown> {
-        let stream = self.stream_factory.create_stream(content)?;
+    fn create_stream(&self, content: &[u8]) -> Stream {
+        let stream = self.stream_factory.create_stream(content);
         if stream.is_seekable() {
             // A \RuntimeException is ignored.
             let _ = stream.seek(0, Whence::Set);
         }
-        Ok(stream)
+        stream
     }
 
     fn create_stream_from_file(
@@ -150,10 +150,7 @@ impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for Psr18Client<C, 
         self.stream_factory.create_stream_from_file(filename, mode)
     }
 
-    fn create_stream_from_resource(
-        &self,
-        resource: php_value::stream::Resource,
-    ) -> std::result::Result<Stream, Thrown> {
+    fn create_stream_from_resource(&self, resource: php_value::stream::Resource) -> Stream {
         self.stream_factory.create_stream_from_resource(resource)
     }
 }
@@ -188,7 +185,7 @@ pub(crate) fn request_body(
         .next()
         .map_or(Value::Int(-1), Value::String);
     if less(&size, &zero) {
-        size = Value::Int(body.get_size().map_err(Exception::from)?.unwrap_or(-1));
+        size = Value::Int(body.get_size().unwrap_or(-1));
         if less(&zero, &size) {
             headers.insert(
                 "Content-Length",

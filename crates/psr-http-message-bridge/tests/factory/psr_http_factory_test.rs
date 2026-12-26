@@ -73,10 +73,8 @@ fn uploaded(
     let (_, entry) = files.iter().find(|(key, _)| *key == Key::from(*first))?;
     match entry {
         UploadedFileEntry::File(file) if rest.is_empty() => Some((
-            file.get_stream().map_or_else(
-                |_| String::new(),
-                |s| s.to_php_string().unwrap().to_string(),
-            ),
+            file.get_stream()
+                .map_or_else(|_| String::new(), |s| s.to_php_string().to_string()),
             file.get_client_filename(),
             file.get_client_media_type(),
             file.get_error(),
@@ -181,7 +179,7 @@ fn test_create_request(#[case] factory: PsrHttpFactory) {
             text("bar"),
         ),
         (
-            psr_request.get_body().to_php_string().unwrap().to_string(),
+            psr_request.get_body().to_php_string().to_string(),
             at(&query_params, "foo").cloned(),
             nested(at(&query_params, "bar"), "baz").cloned(),
             String::from_utf8_lossy(&target).into_owned(),
@@ -294,10 +292,7 @@ fn test_get_content_can_be_called_after_request_creation() {
     };
     assert_eq!(
         ("Content".to_owned(), "Content".to_owned()),
-        (
-            psr_request.get_body().to_php_string().unwrap().to_string(),
-            content
-        )
+        (psr_request.get_body().to_php_string().to_string(), content)
     );
 }
 
@@ -357,7 +352,7 @@ fn test_create_response(#[case] factory: PsrHttpFactory) {
             true
         ),
         (
-            psr_response.get_body().to_php_string().unwrap().to_string(),
+            psr_response.get_body().to_php_string().to_string(),
             psr_response.get_status_code(),
             psr_response.get_header(b"x-symfony"),
             psr_response.has_header(b" X-Broken-Header"),
@@ -390,7 +385,7 @@ fn test_create_response_from_streamed() {
 
     assert_eq!(
         "Line 1\nLine 2\n",
-        psr_response.get_body().to_php_string().unwrap().to_string()
+        psr_response.get_body().to_php_string().to_string()
     );
 }
 
@@ -414,7 +409,7 @@ fn test_create_response_from_binary_file() {
 
     assert_eq!(
         "Binary",
-        psr_response.get_body().to_php_string().unwrap().to_string()
+        psr_response.get_body().to_php_string().to_string()
     );
 }
 
@@ -445,7 +440,7 @@ fn test_create_response_from_binary_file_with_range() {
     assert_eq!(
         ("inar".to_owned(), PhpString::from("bytes 1-4/6")),
         (
-            psr_response.get_body().to_php_string().unwrap().to_string(),
+            psr_response.get_body().to_php_string().to_string(),
             psr_response.get_header_line(b"Content-Range")
         )
     );

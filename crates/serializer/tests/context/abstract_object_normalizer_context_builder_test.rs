@@ -2,7 +2,6 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/AbstractObjectNormalizerContextBuilderTest.php
 
-use php_value::object::Closure;
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_serializer::context::normalizer::{
@@ -14,6 +13,7 @@ use symfony_serializer::normalizer::abstract_object_normalizer::{
     ENABLE_TYPE_CONVERSION, EXCLUDE_FROM_CACHE_KEY, MAX_DEPTH_HANDLER, PRESERVE_EMPTY_OBJECTS,
     SKIP_NULL_VALUES, SKIP_UNINITIALIZED_VALUES,
 };
+use symfony_serializer::php::Callback;
 
 /// `new class extends AbstractObjectNormalizerContextBuilder {}`.
 #[derive(Debug, Default)]
@@ -39,7 +39,7 @@ impl AbstractObjectNormalizerContextBuilder for ContextBuilder {}
 #[case::with_values(true)]
 #[case::with_null_values(false)]
 fn testWithers(#[case] with_values: bool) {
-    let handler = Value::new_object(Closure::throwing(|_| Ok(Value::Null)));
+    let handler = Value::new_object(Callback::new(|_| Ok(Value::Null)));
     let values = if with_values {
         php_array![
             ENABLE_MAX_DEPTH => true,

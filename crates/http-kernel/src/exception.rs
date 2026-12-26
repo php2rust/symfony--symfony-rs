@@ -120,18 +120,6 @@ pub fn to_thrown(e: &(dyn std::error::Error + 'static)) -> php_value::Thrown {
     thrown
 }
 
-/// What a closure threw, as a throwable: the one its exception object
-/// holds, so a rethrown exception stays the same object, or the `Thrown`
-/// itself.
-pub fn from_thrown(thrown: php_value::Thrown) -> Throwable {
-    let held = thrown
-        .object
-        .as_ref()
-        .and_then(|object| object.downcast_ref::<crate::throwable_object::ThrowableObject>())
-        .map(|object| Arc::clone(&object.0));
-    held.unwrap_or_else(|| Arc::new(thrown))
-}
-
 /// An error of the container (a service whose creation threw) as the
 /// PHP throwable it is, with its previous ones.
 fn container_thrown(e: &symfony_dependency_injection::exception::Error) -> php_value::Thrown {

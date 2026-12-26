@@ -13,7 +13,6 @@ mod abstract_extension_test;
 mod abstract_request_handler_test_case;
 mod button_builder_test;
 mod button_test;
-mod callable;
 mod callback_transformer_test;
 mod choice_list;
 mod command;

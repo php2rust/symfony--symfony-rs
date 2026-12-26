@@ -10,7 +10,7 @@
 use std::sync::Arc;
 
 use php_value::object::Closure;
-use php_value::{PhpArray, Thrown, Value};
+use php_value::{PhpArray, Value};
 use rstest::{fixture, rstest};
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_expression_language::ExpressionLanguage;
@@ -53,14 +53,6 @@ fn set_up() -> SetUp {
             _ => Value::Null,
         }),
         entry("foo", |_| Value::from("bar")),
-        (
-            "fail".to_owned(),
-            LocatorEntry::new(|_| {
-                Ok(Closure::throwing_object(|_| {
-                    Err(Thrown::new("DomainException", "from the function", 0))
-                }))
-            }),
-        ),
     ]));
 
     let mut context = RequestContext::default();
@@ -108,19 +100,4 @@ fn testEvaluate(set_up: SetUp, #[case] expression: &str, #[case] expected: Value
         set_up.expression_language.evaluate(expression, &values)?
     );
     Ok(())
-}
-
-/// Not an upstream test.
-#[rstest]
-fn what_a_function_throws_is_passed_on(set_up: SetUp) {
-    let mut values = PhpArray::new();
-    values.insert("context", RequestContextObject::value(set_up.context));
-
-    let error = set_up
-        .expression_language
-        .evaluate("fail()", &values)
-        .unwrap_err();
-
-    assert_eq!("DomainException", error.class().name());
-    assert_eq!(b"from the function".as_slice(), error.message().as_bytes());
 }

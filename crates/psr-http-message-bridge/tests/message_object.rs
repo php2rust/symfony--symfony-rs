@@ -17,7 +17,7 @@ fn message_objects_have_the_class_of_their_implementation() {
             php_value::PhpArray::new(),
         )
         .unwrap();
-    let response = Psr17Factory.create_response(200, None).unwrap();
+    let response = Psr17Factory.create_response(200, None);
     let request = ServerRequestObject::new(request);
     let response = ResponseObject::new(response);
 

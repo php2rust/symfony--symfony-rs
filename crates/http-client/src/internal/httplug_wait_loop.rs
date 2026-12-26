@@ -132,9 +132,7 @@ where
         ));
     }
 
-    let empty_response = response_factory
-        .create_response(status, reason.as_deref())
-        .map_err(Exception::from)?;
+    let empty_response = response_factory.create_response(status, reason.as_deref());
     let mut with_headers = None;
 
     // Header values are validated one by one on the response that has no header yet,
@@ -169,9 +167,7 @@ where
     let psr_response = with_headers.unwrap_or(empty_response);
 
     let body = if buffer {
-        stream_factory
-            .create_stream(response.get_content(false)?.as_bytes())
-            .map_err(Exception::from)?
+        stream_factory.create_stream(response.get_content(false)?.as_bytes())
     } else {
         let resource = StreamWrapper::create_resource(response, Some(client))?;
         BodyStream::create(resource)
@@ -495,6 +491,18 @@ impl BodyStream {
     fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
+
+    /// `__toString()`, with what it throws.
+    ///
+    /// # Errors
+    ///
+    /// What `seek()` or `getContents()` throws.
+    pub fn try_to_string(&self) -> std::result::Result<PhpString, Thrown> {
+        if self.is_seekable() {
+            self.seek(0, Whence::Set)?;
+        }
+        self.get_contents()
+    }
 }
 
 fn detached() -> Thrown {
@@ -502,16 +510,12 @@ fn detached() -> Thrown {
 }
 
 impl StreamInterface for BodyStream {
-    fn to_php_string(&self) -> std::result::Result<PhpString, Thrown> {
-        if self.is_seekable() {
-            self.seek(0, Whence::Set)?;
-        }
-        self.get_contents()
+    fn to_php_string(&self) -> PhpString {
+        self.try_to_string().unwrap_or_default()
     }
 
-    fn close(&self) -> std::result::Result<(), Thrown> {
+    fn close(&self) {
         self.detach();
-        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
@@ -523,24 +527,18 @@ impl StreamInterface for BodyStream {
         None
     }
 
-    /// `fstat($stream)['size']`: the wrapper's `stream_stat()`, with what
-    /// it throws.
-    fn get_size(&self) -> std::result::Result<Option<i64>, Thrown> {
+    /// `fstat($stream)['size']`: the wrapper's `stream_stat()`.
+    fn get_size(&self) -> Option<i64> {
         let mut state = self.lock();
         if state.size.is_some() {
-            return Ok(state.size);
+            return state.size;
         }
-        let Some(stream) = state.stream.as_mut() else {
-            return Ok(None);
-        };
-        let Some(stat) = stream.wrapper_mut().stream_stat().map_err(|e| thrown(&e))? else {
-            return Ok(None);
-        };
+        let stat = state.stream.as_mut()?.wrapper_mut().stream_stat().ok()??;
         let size = stat
             .get(&Key::from("size"))
-            .map(php_value::numeric::int_cast);
-        state.size = size;
-        Ok(size)
+            .map(php_value::numeric::int_cast)?;
+        state.size = Some(size);
+        Some(size)
     }
 
     fn tell(&self) -> std::result::Result<i64, Thrown> {

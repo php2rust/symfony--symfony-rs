@@ -138,7 +138,7 @@ impl VoterInterface for ClosureVoter {
 
             result = ACCESS_DENIED;
             if closure
-                .call(&[context.clone(), subject.clone()])?
+                .call(&[context.clone(), subject.clone()])
                 .is_truthy()
             {
                 add_reason(

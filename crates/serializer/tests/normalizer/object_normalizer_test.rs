@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::object::{Closure, StdClass};
+use php_value::object::StdClass;
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_property_info::PropertyInfoExtractor;
@@ -16,6 +16,7 @@ use symfony_serializer::normalizer::{
     ArrayDenormalizer, DenormalizerInterface, NormalizerInterface, ObjectNormalizer,
     ObjectNormalizerArgs, SupportedTypes, SupportedTypesInterface,
 };
+use symfony_serializer::php::Callback;
 use symfony_serializer::{Component, Context, Result, Serializer, SerializerComponent};
 
 use crate::declared::{self, assert_equals};
@@ -1702,7 +1703,7 @@ fn testNormalizeNotSerializableContext() {
         "bar" => Value::Null,
         "go" => Value::Null,
     ];
-    let context = php_array!["not_serializable" => php_value::object::Closure::throwing_object(|_| Ok(Value::Null))];
+    let context = php_array!["not_serializable" => symfony_serializer::php::Callback::object(|_| Ok(Value::Null))];
     assert_equals(
         expected,
         &norm(
@@ -1991,7 +1992,7 @@ fn testObjectClassResolver() {
     declared::declare();
     let class = features("ObjectDummy");
     let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
-        object_class_resolver: Some(php_value::object::Closure::throwing_object(move |_| {
+        object_class_resolver: Some(symfony_serializer::php::Callback::object(move |_| {
             Ok(Value::from(class.as_str()))
         })),
         ..ObjectNormalizerArgs::default()
@@ -3868,7 +3869,7 @@ fn metadata_normalizer(default_context: PhpArray) -> Component {
 
 #[test]
 fn testMaxDepthHandlerInDefaultContext() {
-    let handler = Closure::throwing_object(|args| {
+    let handler = Callback::object(|args| {
         Ok(if args[2] == Value::from("bar") {
             Value::from("handler")
         } else {

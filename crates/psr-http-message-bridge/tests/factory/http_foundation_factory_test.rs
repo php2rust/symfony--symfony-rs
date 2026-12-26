@@ -12,7 +12,7 @@ use std::{env, fs};
 
 use nyholm_psr7::Psr17Factory;
 use php_value::object::StdClass;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 use psr_http_factory::{
     ServerRequestFactoryInterface, StreamFactoryInterface, UploadedFileFactoryInterface, UriArg,
 };
@@ -437,7 +437,7 @@ fn create_uploaded_file_with_error_does_not_read_the_stream(#[case] error: i64) 
     let psr17_factory = Psr17Factory;
     let uploaded_file = psr17_factory
         .create_uploaded_file(
-            psr17_factory.create_stream(b"").unwrap(),
+            psr17_factory.create_stream(b""),
             Some(0),
             error,
             Some(b"a.php"),
@@ -554,24 +554,4 @@ fn test_create_response() {
         ("The response body".to_owned(), 200),
         (echoed(), symfony_response.get_status_code())
     );
-}
-
-/// Not an upstream test: `(string) $stream` and `$stream->rewind()` throw.
-#[test]
-fn what_the_body_throws_is_passed_on() {
-    let thrown = Thrown::new("RuntimeException", "unreadable", 5);
-    let response = || Response::new("1.1", Vec::new(), Stream::failing(thrown.clone()), 200);
-
-    let request = server_request("1.1", vec![], Stream::failing(thrown.clone()));
-    let error = factory().create_request(&request, false).err().unwrap();
-    assert_eq!("RuntimeException: unreadable", error.to_string());
-
-    let error = factory().create_response(&response(), false).err().unwrap();
-    assert_eq!("RuntimeException: unreadable", error.to_string());
-
-    let mut streamed = factory().create_response(&response(), true).unwrap();
-    let Err(error) = streamed.send_content() else {
-        panic!("the stream's exception")
-    };
-    assert_eq!(Some(&thrown), error.downcast_ref::<Thrown>());
 }

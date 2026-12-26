@@ -92,7 +92,7 @@ impl Callable {
             return (closure.0)(arguments);
         }
         if let Some(closure) = object.downcast_ref::<Closure>() {
-            return closure.call(arguments).map_err(Error::php);
+            return Ok(closure.call(arguments));
         }
         match object.call_method("__invoke", arguments) {
             Some(result) => result.map_err(Error::php),

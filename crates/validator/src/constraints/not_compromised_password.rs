@@ -284,7 +284,7 @@ fn http_error(e: &symfony_http_client::exception::Exception) -> Error {
         .filter(|class| e.is_a(class))
         .map(|class| (*class).to_owned())
         .collect();
-    Error::new(Class::Foreign(Box::new(thrown), instance_of), message)
+    Error::new(Class::Foreign(thrown, instance_of), message)
 }
 
 impl ConstraintValidatorInterface for NotCompromisedPasswordValidator {

@@ -466,7 +466,7 @@ fn testAcceptsClosureFromNamedCallable() {
 fn testRejectsAnonymousClosureValueTransformer() {
     declare();
     let closure = Closure::from_callable(&php_value::Value::new_object(
-        php_value::object::Closure::throwing(|arguments| {
+        symfony_php_classes::Callback::new(|arguments| {
             Ok(php_value::Value::Int(
                 php_value::ops::to_int(arguments.first().unwrap_or(&php_value::Value::Null)) + 1,
             ))

@@ -232,7 +232,7 @@ impl GetAttrNode {
                     if let Some(closure) = o.downcast_ref::<Closure>()
                         && name.eq_ignore_ascii_case(b"__invoke")
                     {
-                        return Some(closure.call(arguments).map_err(Error::from));
+                        return Some(Ok(closure.call(arguments)));
                     }
                     let name = std::str::from_utf8(name).ok()?;
                     o.call_method(name, arguments)

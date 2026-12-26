@@ -277,7 +277,7 @@ impl ConstraintValidatorInterface for TestConstraintHashesDoNotCollideValidator 
             .is_none_or(|object| object.class() != entity_class())
         {
             return Err(Error::new(
-                Class::Php(Box::new(php_value::Thrown::new("LogicException", "", 0))),
+                Class::Php(php_value::Thrown::new("LogicException", "", 0)),
                 "",
             ));
         }

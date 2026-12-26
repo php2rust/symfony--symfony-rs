@@ -348,8 +348,8 @@ impl EventSubscriber for DebugHandlersListener {
 }
 
 /// A PHP callable argument as an exception handler: a `\Closure` is
-/// called with the throwable, and what it throws is passed on; another
-/// callable cannot be called from Rust, and is refused.
+/// called with the throwable; another callable cannot be called from
+/// Rust, and is refused.
 fn exception_callable(value: Value) -> Result<Option<ExceptionCallable>, Thrown> {
     if value.is_null() {
         return Ok(None);
@@ -365,11 +365,7 @@ fn exception_callable(value: Value) -> Result<Option<ExceptionCallable>, Thrown>
             if let Value::Object(object) = &value
                 && let Some(closure) = object.downcast_ref::<Closure>()
             {
-                let throwable = e
-                    .object
-                    .clone()
-                    .map_or_else(|| ThrowableObject::value(Arc::new(e)), Value::Object);
-                closure.call(&[throwable])?;
+                closure.call(&[ThrowableObject::value(Arc::new(e))]);
             }
             Ok(())
         },
@@ -420,28 +416,3 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 /// `EventSubscriberInterface::class`.
 const EVENT_SUBSCRIBER_INTERFACE: &str =
     "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn what_the_exception_handler_throws_is_passed_on() {
-        let handler = Closure::throwing_object(|arguments| {
-            let Some(Value::Object(e)) = arguments.first() else {
-                return Ok(Value::Null);
-            };
-            Err(Thrown::new(
-                "DomainException",
-                format!("after {}", e.class()),
-                5,
-            ))
-        });
-        let callable = exception_callable(handler).unwrap().unwrap();
-
-        assert_eq!(
-            Err(Thrown::new("DomainException", "after LogicException", 5)),
-            (callable.call())(Thrown::new("LogicException", "first", 0))
-        );
-    }
-}

@@ -360,7 +360,7 @@ impl<C, R: UriFactoryInterface, S> UriFactoryInterface for HttplugClient<C, R, S
 
 impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for HttplugClient<C, R, S> {
     /// `createStream($content)`.
-    fn create_stream(&self, content: &[u8]) -> std::result::Result<Stream, Thrown> {
+    fn create_stream(&self, content: &[u8]) -> Stream {
         self.wait_loop.stream_factory().create_stream(content)
     }
 
@@ -374,10 +374,7 @@ impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for HttplugClient<C
             .create_stream_from_file(filename, mode)
     }
 
-    fn create_stream_from_resource(
-        &self,
-        resource: php_value::stream::Resource,
-    ) -> std::result::Result<Stream, Thrown> {
+    fn create_stream_from_resource(&self, resource: php_value::stream::Resource) -> Stream {
         self.wait_loop
             .stream_factory()
             .create_stream_from_resource(resource)

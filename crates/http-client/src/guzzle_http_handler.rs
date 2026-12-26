@@ -1069,10 +1069,10 @@ fn apply_body(request: &Request, options: &mut PhpArray) -> Throws<()> {
     let (key, size) = if let Some(size) = first_header_value(options, "content-length") {
         ("content-length", size.clone())
     } else {
-        let size = match first_header_value(options, "Content-Length") {
-            Some(size) => size.clone(),
-            None => Value::Int(body.get_size().map_err(thrown)?.unwrap_or(-1)),
-        };
+        let size = first_header_value(options, "Content-Length")
+            .cloned()
+            .or_else(|| body.get_size().map(Value::Int))
+            .unwrap_or(Value::Int(-1));
         ("Content-Length", size)
     };
     if !size.is_truthy() {

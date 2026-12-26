@@ -90,14 +90,14 @@ impl Groups {
                 .map(|group| Some(Self::One(group)))
                 .ok_or_else(|| {
                     Error::new(
-                        Class::Php(Box::new(php_value::Thrown::new(
+                        Class::Php(php_value::Thrown::new(
                             "TypeError",
                             format!(
                                 "Symfony\\Component\\Validator\\Validator\\RecursiveContextualValidator::validate(): Argument #3 ($groups) must be of type Symfony\\Component\\Validator\\Constraints\\GroupSequence|array|string|null, {} given",
                                 other.value_name()
                             ),
                             0,
-                        ))),
+                        )),
                         "",
                     )
                 }),

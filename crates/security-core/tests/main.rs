@@ -14,7 +14,6 @@ mod access_decision_manager_test;
 mod authentication_trust_resolver_test;
 mod authorization_checker_test;
 mod chain_user_provider_test;
-mod closure_voter;
 mod common;
 #[cfg(feature = "expression-language")]
 mod expression_language_test;

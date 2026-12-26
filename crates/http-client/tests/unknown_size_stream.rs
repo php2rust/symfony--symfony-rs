@@ -17,8 +17,6 @@ pub struct UnknownSizeStream {
     inner: PsrStream,
     size: Option<i64>,
     seekable: bool,
-    /// What `getSize()` throws, if it does.
-    size_error: Option<Thrown>,
 }
 
 impl UnknownSizeStream {
@@ -27,17 +25,6 @@ impl UnknownSizeStream {
             inner: Stream::create(content),
             size: None,
             seekable,
-            size_error: None,
-        })
-    }
-
-    /// A stream whose `getSize()` throws `error`.
-    pub fn failing(error: Thrown) -> Arc<Self> {
-        Arc::new(Self {
-            inner: Stream::create("content"),
-            size: None,
-            seekable: true,
-            size_error: Some(error),
         })
     }
 
@@ -48,26 +35,25 @@ impl UnknownSizeStream {
             inner: Stream::create("-".repeat(length).as_str()),
             size: Some(size),
             seekable: true,
-            size_error: None,
         })
     }
 }
 
 impl StreamInterface for UnknownSizeStream {
-    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+    fn to_php_string(&self) -> PhpString {
         self.inner.to_php_string()
     }
 
-    fn close(&self) -> Result<(), Thrown> {
-        self.inner.close()
+    fn close(&self) {
+        self.inner.close();
     }
 
     fn detach(&self) -> Option<Resource> {
         self.inner.detach()
     }
 
-    fn get_size(&self) -> Result<Option<i64>, Thrown> {
-        self.size_error.clone().map_or(Ok(self.size), Err)
+    fn get_size(&self) -> Option<i64> {
+        self.size
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

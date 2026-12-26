@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use nyholm_psr7::Psr17Factory;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use psr_http_client::ClientInterface;
 use psr_http_factory::{RequestFactoryInterface, StreamFactoryInterface};
 use psr_http_message::{MessageInterface, ResponseInterface as _, StreamInterface};
@@ -63,7 +63,7 @@ fn testSendRequest() {
         response.get_header_line(b"content-type").as_bytes()
     );
 
-    let body = json(&response.get_body().to_php_string().unwrap());
+    let body = json(&response.get_body().to_php_string());
 
     assert_eq!("HTTP/1.1", body["SERVER_PROTOCOL"]);
 }
@@ -77,11 +77,11 @@ fn testPostRequest() {
     let request = factory
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(factory.create_stream(b"foo=0123456789").unwrap())
+        .with_body(factory.create_stream(b"foo=0123456789"))
         .unwrap();
 
     let response = client.send_request(&request).unwrap();
-    let body = json(&response.get_body().to_php_string().unwrap());
+    let body = json(&response.get_body().to_php_string());
 
     assert_eq!(
         serde_json::json!({"foo": "0123456789", "REQUEST_METHOD": "POST"}),
@@ -123,33 +123,6 @@ fn testRequestWithEmptyUnknownSizeBodyDoesNotPassAStreamingBody() {
         .unwrap();
     assert_eq!("TRACE", method);
     assert_eq!(Some(Value::from("")), sent);
-}
-
-/// Not an upstream test.
-#[test]
-fn what_the_body_size_throws_is_passed_on() {
-    let factory = Psr17Factory;
-    let body = UnknownSizeStream::failing(Thrown::new("DomainException", "no size", 5));
-    let client = Psr18Client::with_factories(
-        MockHttpClient::with_factory(ResponseFactory::callback(|_, _, _| {
-            Ok(Returned::from(MockResponse::new("", PhpArray::new())))
-        })),
-        factory,
-        factory,
-    );
-    let request = factory
-        .create_request(b"POST", "http://localhost".into())
-        .unwrap()
-        .with_body(body)
-        .unwrap();
-
-    let Err(Psr18Exception::Other(error)) = client.send_request(&request) else {
-        panic!("another outcome");
-    };
-
-    assert_eq!("DomainException", error.class());
-    assert_eq!(b"no size".as_slice(), error.message().as_bytes());
-    assert_eq!(5, error.code());
 }
 
 #[test]
@@ -276,7 +249,7 @@ fn testInvalidHeaderResponse() {
     let request = client
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(client.create_stream(b"foo=0123456789").unwrap())
+        .with_body(client.create_stream(b"foo=0123456789"))
         .unwrap();
 
     let result_response = client.send_request(&request).unwrap();
@@ -297,7 +270,7 @@ fn testResponseReasonPhrase() {
     let request = client
         .create_request(b"POST", "http://localhost:8057/post".into())
         .unwrap()
-        .with_body(client.create_stream(b"foo=0123456789").unwrap())
+        .with_body(client.create_stream(b"foo=0123456789"))
         .unwrap();
 
     let result_response = client.send_request(&request).unwrap();
@@ -337,12 +310,11 @@ fn testAutoUpgradeHttpVersion() {
         let request = client_without_option
             .create_request(b"GET", "http://localhost:8057".into())
             .unwrap()
-            .with_protocol_version(http_version.as_bytes())
+            .try_with_protocol_version(http_version.as_bytes())
             .unwrap();
 
         let response_without_option = client_without_option.send_request(&request).unwrap();
-        let body_without_option =
-            json(&response_without_option.get_body().to_php_string().unwrap());
+        let body_without_option = json(&response_without_option.get_body().to_php_string());
         if http_version == "1.0" {
             assert_eq!("HTTP/1.0", body_without_option["SERVER_PROTOCOL"]);
         } else {
@@ -350,12 +322,7 @@ fn testAutoUpgradeHttpVersion() {
         }
 
         let response_with_option_false = client_with_option_false.send_request(&request).unwrap();
-        let body_with_option_false = json(
-            &response_with_option_false
-                .get_body()
-                .to_php_string()
-                .unwrap(),
-        );
+        let body_with_option_false = json(&response_with_option_false.get_body().to_php_string());
         assert_eq!(
             format!("HTTP/{http_version}"),
             body_with_option_false["SERVER_PROTOCOL"]
@@ -373,7 +340,7 @@ fn testSendRequestWithTraceableClient() {
     let response = client.send_request(&get("http://localhost:8057")).unwrap();
 
     assert_eq!(200, response.get_status_code());
-    let body = json(&response.get_body().to_php_string().unwrap());
+    let body = json(&response.get_body().to_php_string());
     assert_eq!("HTTP/1.1", body["SERVER_PROTOCOL"]);
 }
 

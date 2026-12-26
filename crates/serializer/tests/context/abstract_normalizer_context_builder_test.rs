@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/AbstractNormalizerContextBuilderTest.php
 
-use php_value::object::{Closure, StdClass};
+use php_value::object::StdClass;
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_serializer::context::normalizer::AbstractNormalizerContextBuilder;
@@ -12,6 +12,7 @@ use symfony_serializer::normalizer::abstract_normalizer::{
     CIRCULAR_REFERENCE_LIMIT, DEFAULT_CONSTRUCTOR_ARGUMENTS, GROUPS, IGNORED_ATTRIBUTES,
     OBJECT_TO_POPULATE, REQUIRE_ALL_PROPERTIES,
 };
+use symfony_serializer::php::Callback;
 
 use crate::normalizer::support::expect_error;
 
@@ -35,7 +36,7 @@ impl AbstractNormalizerContextBuilder for ContextBuilder {}
 
 /// `static function (): void {}`.
 fn closure() -> Value {
-    Value::new_object(Closure::throwing(|_| Ok(Value::Null)))
+    Value::new_object(Callback::new(|_| Ok(Value::Null)))
 }
 
 /// `withersDataProvider()`.

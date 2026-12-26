@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::url::http_build_query;
 use php_value::vars::parse_str;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 use psr_http_message::{
     ResponseInterface, ServerRequestInterface, Stream as PsrStream, UploadedFileEntry,
     UploadedFiles,
@@ -108,16 +108,19 @@ impl HttpFoundationFactory {
         let length = self.response_buffer_max_length;
         Arc::new(move || {
             if body.is_seekable() {
-                body.rewind().map_err(throwable)?;
+                let _ = body.rewind();
             }
 
             if !body.is_readable() {
-                streamed_response::echo(body.to_php_string().map_err(throwable)?);
+                streamed_response::echo(body.to_php_string());
                 return Ok(());
             }
 
             while !body.eof() {
-                streamed_response::echo(body.read(length).map_err(throwable)?);
+                match body.read(length) {
+                    Ok(chunk) => streamed_response::echo(chunk),
+                    Err(e) => return Err(Arc::new(e)),
+                }
             }
             Ok(())
         })
@@ -216,7 +219,7 @@ impl HttpFoundationFactoryInterface for HttpFoundationFactory {
             };
             Content::Resource(Stream::new(bytes))
         } else {
-            Content::String(body.to_php_string()?)
+            Content::String(body.to_php_string())
         };
 
         let mut request = Request::new(Parameters {
@@ -260,7 +263,7 @@ impl HttpFoundationFactoryInterface for HttpFoundationFactory {
             )?
         } else {
             Response::new(
-                Some(psr_response.get_body().to_php_string()?),
+                Some(psr_response.get_body().to_php_string()),
                 psr_response.get_status_code(),
                 ResponseHeaderBag::new(headers)?,
             )?
@@ -276,11 +279,6 @@ impl HttpFoundationFactoryInterface for HttpFoundationFactory {
 
         Ok(response)
     }
-}
-
-/// What a stream threw, as a streamed response's callback throws it.
-fn throwable(thrown: Thrown) -> streamed_response::Throwable {
-    Arc::new(thrown)
 }
 
 /// A PSR-7 header's values as `HttpFoundation` takes them.

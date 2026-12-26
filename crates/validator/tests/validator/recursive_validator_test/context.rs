@@ -499,7 +499,7 @@ impl ObjectInitializerInterface for CountingInitializer {
         assert!(Value::Object(object.clone()).identical(&self.expected));
         if self.sets {
             engine::write_property(object, "initialized", Value::Bool(true))
-                .map_err(|thrown| Error::new(Class::Php(Box::new(thrown)), ""))?;
+                .map_err(|thrown| Error::new(Class::Php(thrown), ""))?;
         }
         Ok(())
     }

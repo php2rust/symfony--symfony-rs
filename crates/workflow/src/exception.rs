@@ -118,7 +118,7 @@ pub struct Error {
     class: Class,
     message: String,
     transition: Option<Box<TransitionData>>,
-    thrown: Option<Box<Thrown>>,
+    thrown: Option<Thrown>,
     listener: Option<Throwable>,
 }
 
@@ -212,7 +212,7 @@ impl Error {
     /// A PHP throwable from the subject's methods or properties.
     pub fn thrown(thrown: Thrown) -> Self {
         let mut error = Self::new(Class::Thrown, thrown.message.to_string_lossy());
-        error.thrown = Some(Box::new(thrown));
+        error.thrown = Some(thrown);
         error
     }
 
@@ -256,7 +256,7 @@ impl Error {
 
     /// The PHP throwable, for [`Class::Thrown`].
     pub fn thrown_value(&self) -> Option<&Thrown> {
-        self.thrown.as_deref()
+        self.thrown.as_ref()
     }
 
     /// The listener's throwable, for [`Class::Listener`].

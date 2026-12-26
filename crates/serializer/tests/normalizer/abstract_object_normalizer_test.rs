@@ -7,7 +7,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_date::DateTimeImmutable;
-use php_value::object::{ArrayObject, Closure, StdClass};
+use php_value::object::{ArrayObject, StdClass};
 use php_value::reflection::{ClassInfo, ParameterInfo, Visibility, engine};
 use php_value::{Key, Object, PhpArray, Value, php_array};
 use rstest::rstest;
@@ -3814,7 +3814,7 @@ fn testNotNormalizableValueExceptionCurrentTypeUsesAttributeValue() {
 #[test]
 fn testNotNormalizableValueExceptionCurrentTypeUsesSetterValueAfterCallbacks() {
     let serializer = property_access_serializer();
-    let callback = php_value::object::Closure::throwing_object(|_| Ok(Value::Null));
+    let callback = symfony_serializer::php::Callback::object(|_| Ok(Value::Null));
     let error = expect_error(
         serializer.denormalize(
             php_array!["field" => "123"].into(),
@@ -4024,7 +4024,7 @@ enum Provided {
 
 /// `$objectClassResolver` of `provideNormalizersWithObjectClassResolver()`.
 fn object_class_resolver() -> Value {
-    php_value::object::Closure::throwing_object(|args| {
+    symfony_serializer::php::Callback::object(|args| {
         let object = args[0].as_object().expect("an object");
         Ok(Value::from(
             if object.instance_of(&local("RestrictedDiscriminatorChildWithWritableRole")) {
@@ -4773,7 +4773,7 @@ fn testCallbacksApplyToOtherSpellingsOfTheAttribute(
         }
         _ => Arc::new(ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()),
     };
-    let lower = Closure::throwing_object(|args| {
+    let lower = symfony_serializer::php::Callback::object(|args| {
         let name = args[0].to_php_string().unwrap_or_default();
         Ok(Value::from(name.to_string_lossy().to_ascii_lowercase()))
     });

@@ -7,8 +7,8 @@
 use std::sync::Arc;
 
 use common::{assert_compile, assert_dump, assert_evaluate, c, message, no_functions};
-use php_value::object::{ArrayObject, Closure};
-use php_value::{PhpArray, Thrown, Value, php_array};
+use php_value::object::ArrayObject;
+use php_value::{PhpArray, Value, php_array};
 use symfony_expression_language::node::get_attr_node::convert_to_array_access;
 use symfony_expression_language::node::{
     ArrayNode, ConstantNode, GetAttrNode, GetAttrType, NameNode, Node,
@@ -315,26 +315,4 @@ fn convert_to_array_access_before_null_coalescing() {
     };
     let error = items.offset_unset(&0.into()).unwrap().unwrap_err();
     assert_eq!(error.class, "BadMethodCallException");
-}
-
-/// Not an upstream test: what a closure called with `__invoke()` throws.
-#[test]
-fn an_invoked_closure_can_throw() {
-    let closure =
-        Closure::throwing_object(|_| Err(Thrown::new("DomainException", "from the closure", 0)));
-    let node = attr(
-        name("foo"),
-        c("__invoke"),
-        ArrayNode::arguments(),
-        GetAttrType::Method,
-    );
-
-    let error = node
-        .evaluate(&no_functions(), &php_array!["foo" => closure])
-        .unwrap_err();
-
-    assert_eq!(
-        ("DomainException", "from the closure".to_owned()),
-        (error.class().name(), message(&error))
-    );
 }

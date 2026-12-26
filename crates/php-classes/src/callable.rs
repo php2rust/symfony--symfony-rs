@@ -7,17 +7,63 @@
 //! Upstream: none
 
 use std::collections::HashMap;
+use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::object::Closure;
 use php_value::reflection::types::{self, Mismatch, Scope};
 use php_value::reflection::{MethodInfo, ParameterKind, engine};
-use php_value::{Key, Object, Thrown, Value};
+use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::user_class::{run_body, undefined};
 
 /// A function: the arguments as passed.
 pub type Function = Arc<dyn Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync>;
+
+/// A closure (`\Closure`) that may throw. Copies of the value share the
+/// closure.
+#[derive(Clone)]
+pub struct Callback(Function);
+
+impl Callback {
+    pub fn new(f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static) -> Self {
+        Self(Arc::new(f))
+    }
+
+    /// The closure as a value.
+    pub fn value(f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static) -> Value {
+        Value::new_object(Self::new(f))
+    }
+
+    /// `$closure(...$arguments)`.
+    ///
+    /// # Errors
+    ///
+    /// What the closure throws.
+    pub fn call(&self, arguments: &[Value]) -> Result<Value, Thrown> {
+        (self.0)(arguments)
+    }
+}
+
+impl fmt::Debug for Callback {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Closure")
+    }
+}
+
+impl PhpObject for Callback {
+    fn class(&self) -> &'static str {
+        "Closure"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("__invoke")
+            .then(|| self.call(arguments))
+    }
+}
 
 fn string_argument(arguments: &[Value]) -> Vec<u8> {
     arguments
@@ -104,7 +150,11 @@ fn has_public_method(object: &Object, method: &str) -> bool {
 pub fn is_callable(value: &Value) -> bool {
     match value {
         Value::Object(object) => {
-            object.downcast_ref::<Closure>().is_some() || has_public_method(object, "__invoke")
+            object.downcast_ref::<Callback>().is_some()
+                || object
+                    .downcast_ref::<php_value::object::Closure>()
+                    .is_some()
+                || has_public_method(object, "__invoke")
         }
         Value::String(name) => {
             let name = name.to_string_lossy();
@@ -138,8 +188,11 @@ pub fn is_callable(value: &Value) -> bool {
 pub fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
     match callable {
         Value::Object(object) => {
-            if let Some(closure) = object.downcast_ref::<Closure>() {
-                return closure.call(arguments);
+            if let Some(callback) = object.downcast_ref::<Callback>() {
+                return callback.call(arguments);
+            }
+            if let Some(closure) = object.downcast_ref::<php_value::object::Closure>() {
+                return Ok(closure.call(arguments));
             }
             engine::call(object, "__invoke", arguments)
         }
@@ -280,20 +333,5 @@ pub fn call_static(class: &str, method: &str, arguments: &[Value]) -> Result<Val
                 0,
             )),
         },
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn what_a_closure_throws_is_passed_on() {
-        let thrown = Thrown::new("DomainException", "from the closure", 5);
-        let expected = thrown.clone();
-        let closure = Closure::throwing_object(move |_| Err(thrown.clone()));
-
-        assert!(is_callable(&closure));
-        assert_eq!(Err(expected), call(&closure, &[]));
     }
 }
