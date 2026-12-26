@@ -8,8 +8,9 @@ use std::sync::{Arc, MutexGuard};
 use php_value::{PhpArray, PhpString};
 use symfony_ldap::adapter::ext_ldap::update_operation::{
     LDAP_MODIFY_BATCH_ADD, LDAP_MODIFY_BATCH_REMOVE, LDAP_MODIFY_BATCH_REMOVE_ALL,
+    LDAP_MODIFY_BATCH_REPLACE,
 };
-use symfony_ldap::adapter::ext_ldap::{Adapter, Collection, UpdateOperation};
+use symfony_ldap::adapter::ext_ldap::{Adapter, Collection, EntryManager, UpdateOperation};
 use symfony_ldap::adapter::{AdapterInterface, CollectionInterface, EntryManagerInterface};
 use symfony_ldap::exception::Class;
 use symfony_ldap::{Entry, Error};
@@ -145,6 +146,108 @@ fn testLdapUpdate() {
 
     let entry = case.first();
     assert!(entry.get_attribute("email", true).is_none());
+}
+
+/// `$em->applyOperations($dn, [new UpdateOperation(REPLACE, ...)])`.
+fn change_elsewhere(em: &EntryManager, dn: &str, attribute: &str) {
+    let operation = UpdateOperation::new(
+        LDAP_MODIFY_BATCH_REPLACE,
+        attribute,
+        Some(values(&["Changed by someone else"])),
+    )
+    .unwrap();
+    em.apply_operations(dn, [operation]).unwrap();
+}
+
+#[test]
+fn testLdapUpdateSendsOnlyChangedAttributes() {
+    let Some(case) = set_up("testLdapUpdateSendsOnlyChangedAttributes") else {
+        return;
+    };
+    let em = case.adapter.entry_manager().unwrap();
+    let mut entry = case.first();
+    let dn = entry.get_dn().to_owned();
+    change_elsewhere(&em, &dn, "description");
+
+    entry.set_attribute("givenName", values(&["Fabien"]));
+    let updated = em.update(&entry);
+    let result = case.first();
+
+    em.update(&Entry::new(
+        dn,
+        [
+            ("givenName", vec!["Fabien Potencier"]),
+            ("description", vec!["Founder and project lead @Symfony"]),
+        ],
+    ))
+    .unwrap();
+    updated.unwrap();
+    assert_eq!(
+        result.get_attribute("givenName", false).unwrap(),
+        values(&["Fabien"])
+    );
+    assert_eq!(
+        result.get_attribute("description", false).unwrap(),
+        values(&["Changed by someone else"])
+    );
+}
+
+#[test]
+fn testLdapUpdateSameEntryTwice() {
+    let Some(case) = set_up("testLdapUpdateSameEntryTwice") else {
+        return;
+    };
+    let em = case.adapter.entry_manager().unwrap();
+    let dn = case.first().get_dn().to_owned();
+    let entry = Entry::new(
+        dn.as_str(),
+        [("description", vec!["Written by the app"])],
+    );
+
+    em.update(&entry).unwrap();
+    change_elsewhere(&em, &dn, "description");
+    let updated = em.update(&entry);
+    let result = case.first();
+
+    em.update(&Entry::new(
+        dn,
+        [("description", vec!["Founder and project lead @Symfony"])],
+    ))
+    .unwrap();
+    updated.unwrap();
+    assert_eq!(
+        result.get_attribute("description", false).unwrap(),
+        values(&["Written by the app"])
+    );
+}
+
+#[test]
+fn testLdapUpdateAfterAdd() {
+    let Some(case) = set_up("testLdapUpdateAfterAdd") else {
+        return;
+    };
+    let em = case.adapter.entry_manager().unwrap();
+    let entry = person("cn=Charles Sarrazin,dc=symfony,dc=com", Some("csarrazi"));
+    em.add(&entry).unwrap();
+
+    change_elsewhere(&em, entry.get_dn(), "sn");
+    let updated = em.update(&entry);
+    let result = case
+        .adapter
+        .query("dc=symfony,dc=com", "(cn=Charles Sarrazin)", &PhpArray::new())
+        .unwrap()
+        .execute_collection()
+        .unwrap()
+        .offset_get(0)
+        .unwrap()
+        .unwrap();
+
+    em.remove(&entry).unwrap();
+    updated.unwrap();
+    assert_eq!(
+        result.get_attribute("sn", false).unwrap(),
+        values(&["csarrazi"])
+    );
 }
 
 #[test]

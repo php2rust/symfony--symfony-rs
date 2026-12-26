@@ -7,19 +7,26 @@ use std::sync::{Arc, Mutex};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
+use php_value::PhpArray;
 use symfony_ldap::exception::Class;
 use symfony_ldap::ldap_interface::ESCAPE_FILTER;
 use symfony_ldap::security::check_ldap_credentials_listener::{LdapFactory, ServiceLocator};
-use symfony_ldap::security::{CheckLdapCredentialsListener, LdapBadge};
+use symfony_ldap::security::{CheckLdapCredentialsListener, LdapBadge, LdapUser, ldap_badge};
 use symfony_ldap::{Entry, Error as LdapError, LdapInterface};
+use symfony_password_hasher::{
+    Error as HasherError, HasherConfig, PasswordHasherFactory, PasswordHasherInterface,
+};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::exception::Class as SecurityClass;
 use symfony_security_core::user::InMemoryUser;
+use symfony_security_core::user::in_memory_user::IN_MEMORY_USER;
 use symfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;
 use symfony_security_http::authenticator::passport::Passport;
 use symfony_security_http::authenticator::passport::badge::{BadgeInterface, BadgeRef, UserBadge};
-use symfony_security_http::authenticator::passport::credentials::PasswordCredentials;
+use symfony_security_http::authenticator::passport::credentials::{
+    PasswordCredentials, password_credentials,
+};
 use symfony_security_http::event::CheckPassportEvent;
 
 use crate::support::{MockCollection, MockLdap, MockQuery, lock};
@@ -295,4 +302,223 @@ fn create_listener(ldap: Option<Arc<MockLdap>>) -> CheckLdapCredentialsListener 
         "app.ldap".to_owned(),
         factory,
     )])))
+}
+
+fn ldap_users_only() -> LdapBadge {
+    LdapBadge::new("app.ldap").with_ldap_users_only(true)
+}
+
+/// `createLdapUserEvent()`.
+fn create_ldap_user_event(password: &str, ldap_badge: LdapBadge) -> CheckPassportEvent {
+    CheckPassportEvent::new(
+        authenticator(),
+        Passport::new(
+            UserBadge::with_loader("Wouter", |_, _| {
+                Ok(Some(
+                    LdapUser::new(
+                        Entry::with_dn("Wouter"),
+                        "Wouter",
+                        None,
+                        vec!["ROLE_USER".to_owned()],
+                        PhpArray::new(),
+                    )?
+                    .into_ref(),
+                ))
+            })
+            .unwrap(),
+            PasswordCredentials::new(password),
+            vec![Arc::new(ldap_badge) as BadgeRef],
+        ),
+    )
+}
+
+fn password_is_resolved(event: &CheckPassportEvent) -> bool {
+    event
+        .get_passport()
+        .badge::<PasswordCredentials>(password_credentials::CLASS)
+        .unwrap()
+        .is_resolved()
+}
+
+fn bound_as_wouter(ldap: &MockLdap) -> bool {
+    *lock(&ldap.binds) == [(Some("Wouter".to_owned()), Some("s3cr3t".to_owned()))]
+}
+
+#[test]
+fn testLdapUsersOnlySkipsTheBindForAUserFromAnotherProvider() {
+    let ldap = Arc::new(MockLdap::default());
+    let mut event = create_event("s3cr3t", Some(ldap_users_only()));
+    create_listener(Some(Arc::clone(&ldap)))
+        .on_check_passport(&mut event)
+        .unwrap();
+
+    assert_eq!(0, ldap.bind_calls());
+    // resolved, so a missing listener still fails closed, but the password is left to
+    // CheckCredentialsListener rather than silently accepted here
+    let badge = event.get_passport().badge::<LdapBadge>(ldap_badge::CLASS);
+    assert!(badge.unwrap().is_resolved());
+    assert!(!password_is_resolved(&event));
+}
+
+#[test]
+fn testLdapUsersOnlyStillBindsForAnLdapUser() {
+    let ldap = Arc::new(MockLdap::default().escape_argument());
+    let mut event = create_ldap_user_event("s3cr3t", ldap_users_only());
+    create_listener(Some(Arc::clone(&ldap)))
+        .on_check_passport(&mut event)
+        .unwrap();
+
+    assert!(bound_as_wouter(&ldap));
+    assert!(password_is_resolved(&event));
+}
+
+#[test]
+fn testLdapUsersOnlyStillRejectsAnEmptyPasswordForAnLdapUser() {
+    let ldap = Arc::new(MockLdap::default());
+    let error = create_listener(Some(Arc::clone(&ldap)))
+        .on_check_passport(&mut create_ldap_user_event("", ldap_users_only()))
+        .unwrap_err();
+
+    assert!(matches!(error.class, SecurityClass::BadCredentials));
+    assert_eq!("The presented password cannot be empty.", error.message);
+    assert_eq!(0, ldap.bind_calls());
+}
+
+#[test]
+fn testBindsAUserFromAnotherProviderWhenTheBadgeDoesNotRestrictToLdapUsers() {
+    let ldap = Arc::new(MockLdap::default().escape_argument());
+    let mut event = create_event("s3cr3t", None);
+    create_listener(Some(Arc::clone(&ldap)))
+        .on_check_passport(&mut event)
+        .unwrap();
+
+    assert!(bound_as_wouter(&ldap));
+    assert!(password_is_resolved(&event));
+}
+
+/// A `PasswordHasherInterface` mock: records the passwords it hashes.
+#[derive(Debug, Default)]
+struct MockHasher {
+    hashed: Mutex<Vec<String>>,
+}
+
+impl PasswordHasherInterface for MockHasher {
+    fn hash(&self, plain_password: &str, _salt: Option<&str>) -> Result<String, HasherError> {
+        lock(&self.hashed).push(plain_password.to_owned());
+        Ok(String::new())
+    }
+
+    fn verify(
+        &self,
+        _hashed_password: &str,
+        _plain_password: &str,
+        _salt: Option<&str>,
+    ) -> Result<bool, HasherError> {
+        Ok(false)
+    }
+
+    fn needs_rehash(&self, _hashed_password: &str) -> bool {
+        false
+    }
+
+    fn class_name(&self) -> &'static str {
+        "PasswordHasherInterface@mock"
+    }
+}
+
+fn create_hashing_listener(
+    ldap: MockLdap,
+    hasher: &Arc<MockHasher>,
+) -> CheckLdapCredentialsListener {
+    let factory = PasswordHasherFactory::new([(
+        IN_MEMORY_USER,
+        HasherConfig::Hasher(Arc::clone(hasher) as Arc<dyn PasswordHasherInterface>),
+    )]);
+    create_listener(Some(Arc::new(ldap)))
+        .with_hasher_factory(Arc::new(factory), Some(IN_MEMORY_USER))
+}
+
+#[test]
+fn testLdapUsersOnlyHashesThePasswordWhenTheLdapLoginFails() {
+    let with_query = || {
+        LdapBadge::with_options(
+            "app.ldap",
+            "{user_identifier}",
+            "elsa",
+            "test1234A$",
+            Some("{user_identifier}_test"),
+        )
+        .with_ldap_users_only(true)
+    };
+    let no_entry = || MockCollection::new(0, Vec::new());
+    let one_entry = MockCollection::new(1, vec![Entry::with_dn("cn=Wouter")]);
+    let cases = [
+        // wrong password
+        (
+            ldap_users_only(),
+            no_entry(),
+            "The presented password is invalid.",
+        ),
+        // not found by the query
+        (
+            with_query(),
+            no_entry(),
+            "The presented user identifier is invalid.",
+        ),
+        // wrong password after the query
+        (
+            with_query(),
+            one_entry,
+            "The presented password is invalid.",
+        ),
+    ];
+    for (ldap_badge, query_result, message) in cases {
+        let mut ldap = MockLdap::default()
+            .escape_argument()
+            .query_returns(MockQuery::new(query_result) as _);
+        ldap.bind = Box::new(|_, password| {
+            if password == Some("s3cr3t") {
+                return Err(LdapError::empty(Class::InvalidCredentials));
+            }
+            Ok(())
+        });
+        let hasher = Arc::new(MockHasher::default());
+
+        let error = create_hashing_listener(ldap, &hasher)
+            .on_check_passport(&mut create_ldap_user_event("s3cr3t", ldap_badge))
+            .unwrap_err();
+
+        assert!(matches!(error.class, SecurityClass::BadCredentials));
+        assert_eq!(message, error.message);
+        assert_eq!(["s3cr3t"], lock(&hasher.hashed).as_slice());
+    }
+}
+
+#[test]
+fn testLdapUsersOnlyHashesNoPasswordWhenTheLdapLoginSucceeds() {
+    let hasher = Arc::new(MockHasher::default());
+    let mut event = create_ldap_user_event("s3cr3t", ldap_users_only());
+    create_hashing_listener(MockLdap::default().escape_argument(), &hasher)
+        .on_check_passport(&mut event)
+        .unwrap();
+
+    assert!(password_is_resolved(&event));
+    assert!(lock(&hasher.hashed).is_empty());
+}
+
+#[test]
+fn testHashesNoPasswordWithoutLdapUsersOnly() {
+    let mut ldap = MockLdap::default().escape_argument();
+    ldap.bind = Box::new(|_, _| Err(LdapError::empty(Class::InvalidCredentials)));
+    let hasher = Arc::new(MockHasher::default());
+
+    let error = create_hashing_listener(ldap, &hasher)
+        .on_check_passport(&mut create_ldap_user_event(
+            "s3cr3t",
+            LdapBadge::new("app.ldap"),
+        ))
+        .unwrap_err();
+
+    assert!(matches!(error.class, SecurityClass::BadCredentials));
+    assert!(lock(&hasher.hashed).is_empty());
 }

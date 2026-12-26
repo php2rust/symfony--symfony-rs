@@ -85,3 +85,22 @@ fn testAuthenticate() {
     assert!(badge.is_some());
     assert_eq!("serviceId", badge.unwrap().get_ldap_service_id());
 }
+
+#[test]
+fn testAuthenticatePassesLdapUsersOnlyToTheBadge() {
+    for ldap_users_only in [false, true] {
+        let decorated = Arc::new(DecoratedAuthenticator {
+            passport: Mutex::new(Some(Passport::new(
+                UserBadge::new("test", None, None, None).unwrap(),
+                PasswordCredentials::new("s3cret"),
+                Vec::new(),
+            ))),
+        });
+        let authenticator =
+            LdapAuthenticator::new(decorated, "serviceId").with_ldap_users_only(ldap_users_only);
+        let request: RequestHandle = Handle::new(Request::new(Parameters::default()).unwrap());
+        let passport = authenticator.authenticate(&request).unwrap();
+        let badge = passport.badge::<LdapBadge>(LDAP_BADGE).unwrap();
+        assert_eq!(ldap_users_only, badge.is_ldap_users_only());
+    }
+}

@@ -49,12 +49,20 @@ impl DatePoint {
             let clock = Clock::get();
 
             // copying the clock's date into $this goes through its local time, which is ambiguous during the DST fall-back hour
-            if datetime == "now" && clock.is::<NativeClock>() {
-                let zone = match timezone {
-                    Some(zone) => zone.clone(),
-                    None => clock.now().get_timezone(),
-                };
-                return Ok(Self(DateTimeImmutable::new("now", Some(&zone))?));
+            if let Some(clock) = clock
+                .downcast_ref::<NativeClock>()
+                .filter(|_| !datetime.is_empty())
+            {
+                let timezone = timezone.cloned().unwrap_or_else(|| clock.get_timezone());
+                let date = DateTimeImmutable::new(datetime, Some(&timezone))?;
+                let found = date.get_timezone();
+
+                // the current time is read in the timezone passed to the constructor, not in the one found in $datetime
+                if timezone.get_name() != found.get_name() {
+                    return Ok(Self(DateTimeImmutable::new(datetime, Some(&found))?));
+                }
+
+                return Ok(Self(date));
             }
 
             clock.now()

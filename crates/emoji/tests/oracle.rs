@@ -84,8 +84,6 @@ fn whole_strings_match_php() {
     }
 }
 
-/// The slices ICU 72 never returns from (`"hangs"`) give the port's
-/// `Error converting value to UTF-8` error.
 #[test]
 fn slices_match_php() {
     let tr =
@@ -94,12 +92,7 @@ fn slices_match_php() {
         let start = case["start"].as_i64().expect("start");
         let end = case["end"].as_i64().expect("end");
         let got = answer(&tr.transliterate(&hex(&case["input"]), start, end));
-        let want = if case["hangs"] == Value::Bool(true) {
-            serde_json::json!({ "result": false, "code": 10, "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND" })
-        } else {
-            expected(case)
-        };
-        assert_eq!(want, got, "{} {start} {end}", case["input"]);
+        assert_eq!(expected(case), got, "{} {start} {end}", case["input"]);
     }
 }
 

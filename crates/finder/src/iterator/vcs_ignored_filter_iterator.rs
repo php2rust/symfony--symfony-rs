@@ -1,11 +1,15 @@
 //! Port of Symfony\Component\Finder\Iterator\VcsIgnoredFilterIterator.php.
 //!
+//! [`VcsIgnoredFilter`] is the filter without an iterator: `Finder` gives
+//! one filter, with its caches, to the directory traversal and to the
+//! iterator of the files (upstream shares an `acceptFile(...)` closure).
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/finder Iterator/VcsIgnoredFilterIterator.php
 
 use std::collections::HashMap;
-use std::sync::{Arc, LazyLock};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use crate::exception::Error;
 use crate::fs;
@@ -33,6 +37,44 @@ type Rule = (Arc<Pcre>, bool, bool);
 /// Removes the files git ignores.
 pub struct VcsIgnoredFilterIterator<I> {
     iterator: I,
+    filter: VcsIgnoredFilter,
+}
+
+impl<I> VcsIgnoredFilterIterator<I> {
+    pub fn new(iterator: I, base_dir: &[u8]) -> Result<Self, Error> {
+        Ok(Self::with_filter(
+            iterator,
+            VcsIgnoredFilter::new(base_dir)?,
+        ))
+    }
+
+    /// The iterator with a filter that something else uses too.
+    pub fn with_filter(iterator: I, filter: VcsIgnoredFilter) -> Self {
+        Self { iterator, filter }
+    }
+}
+
+/// `acceptFile(...)`: tells whether git keeps a file. A clone shares the
+/// caches.
+#[derive(Clone)]
+pub struct VcsIgnoredFilter(Arc<Mutex<State>>);
+
+impl VcsIgnoredFilter {
+    pub fn new(base_dir: &[u8]) -> Result<Self, Error> {
+        Ok(Self(Arc::new(Mutex::new(State::new(base_dir)?))))
+    }
+
+    /// `acceptFile()` for a path name.
+    pub fn accept_path(&self, pathname: &[u8]) -> Result<bool, Error> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .accept_path(pathname)
+    }
+}
+
+/// The search directory and the caches.
+struct State {
     search_dir: Vec<u8>,
     real_search_dir: Vec<u8>,
     base_dir: Vec<u8>,
@@ -53,13 +95,12 @@ fn concat(parts: &[&[u8]]) -> Vec<u8> {
     parts.concat()
 }
 
-impl<I> VcsIgnoredFilterIterator<I> {
-    pub fn new(iterator: I, base_dir: &[u8]) -> Result<Self, Error> {
+impl State {
+    fn new(base_dir: &[u8]) -> Result<Self, Error> {
         let search_dir = concat(&[rtrim_slashes(&normalize_path(base_dir)), b"/"]);
         let base = normalize_path(&fs::realpath(base_dir).unwrap_or_else(|| base_dir.to_vec()));
         let real_search_dir = concat(&[rtrim_slashes(&base), b"/"]);
         let mut this = Self {
-            iterator,
             search_dir,
             real_search_dir,
             base_dir: base.clone(),
@@ -278,7 +319,7 @@ impl<I: Iterator<Item = Result<F, Error>>, F: FileInfo> Iterator for VcsIgnoredF
     fn next(&mut self) -> Option<Self::Item> {
         loop {
             match self.iterator.next()? {
-                Ok(f) => match self.accept_path(f.get_pathname()) {
+                Ok(f) => match self.filter.accept_path(f.get_pathname()) {
                     Ok(true) => return Some(Ok(f)),
                     Ok(false) => {}
                     Err(e) => return Some(Err(e)),

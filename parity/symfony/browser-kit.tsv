@@ -1,4 +1,4 @@
-# symfony/browser-kit at 25ad23e250f2f5d38c6826ab7a35abf21845b644: upstream test	method	status	rust test
+# symfony/browser-kit at e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80: upstream test	method	status	rust test
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testBack	ported	crates/browser-kit/tests/abstract_browser_test.rs::testBack
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testBackAndFrowardWithRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testBackAndFrowardWithRedirects
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testClick	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClick
@@ -77,16 +77,19 @@ Tests/CookieJarTest.php	CookieJarTest::testCookieGetWithWrongSubdomain	ported	cr
 Tests/CookieJarTest.php	CookieJarTest::testCookieIpv6DomainPrefixesStaySeparate	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookieIpv6DomainPrefixesStaySeparate
 Tests/CookieJarTest.php	CookieJarTest::testCookieIpv6DomainsStaySeparate	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookieIpv6DomainsStaySeparate
 Tests/CookieJarTest.php	CookieJarTest::testCookiePathMatchesAtSegmentBoundaries	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookiePathMatchesAtSegmentBoundaries
+Tests/CookieJarTest.php	CookieJarTest::testCookieStringKeepsTheHostOfHostOnlyCookies	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookieStringKeepsTheHostOfHostOnlyCookies
 Tests/CookieJarTest.php	CookieJarTest::testCookieWithSameNameButDifferentDomains	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookieWithSameNameButDifferentDomains
 Tests/CookieJarTest.php	CookieJarTest::testCookieWithSameNameButDifferentPaths	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookieWithSameNameButDifferentPaths
 Tests/CookieJarTest.php	CookieJarTest::testCookieWithWildcardDomain	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookieWithWildcardDomain
 Tests/CookieJarTest.php	CookieJarTest::testCookiesMatchEquivalentIpv6Hosts	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookiesMatchEquivalentIpv6Hosts
 Tests/CookieJarTest.php	CookieJarTest::testCookiesWithDifferentlyCasedDomainsOverwriteEachOther	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookiesWithDifferentlyCasedDomainsOverwriteEachOther
+Tests/CookieJarTest.php	CookieJarTest::testCookiesWithEquivalentIpv6DomainAttributes	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookiesWithEquivalentIpv6DomainAttributes
 Tests/CookieJarTest.php	CookieJarTest::testCookiesWithLeadingDotIpv6Domains	ported	crates/browser-kit/tests/cookie_jar_test.rs::testCookiesWithLeadingDotIpv6Domains
 Tests/CookieJarTest.php	CookieJarTest::testDomainAttributeIsCaseInsensitive	ported	crates/browser-kit/tests/cookie_jar_test.rs::testDomainAttributeIsCaseInsensitive
 Tests/CookieJarTest.php	CookieJarTest::testDomainFromTheUriIsCaseInsensitive	ported	crates/browser-kit/tests/cookie_jar_test.rs::testDomainFromTheUriIsCaseInsensitive
 Tests/CookieJarTest.php	CookieJarTest::testEncodedValues	ported	crates/browser-kit/tests/cookie_jar_test.rs::testEncodedValues
 Tests/CookieJarTest.php	CookieJarTest::testExpire	ported	crates/browser-kit/tests/cookie_jar_test.rs::testExpire
+Tests/CookieJarTest.php	CookieJarTest::testHostOnlyCookiesAreNotSentToSubdomains	ported	crates/browser-kit/tests/cookie_jar_test.rs::testHostOnlyCookiesAreNotSentToSubdomains
 Tests/CookieJarTest.php	CookieJarTest::testManuallySetCookiesMatchEquivalentIpv6Domains	ported	crates/browser-kit/tests/cookie_jar_test.rs::testManuallySetCookiesMatchEquivalentIpv6Domains
 Tests/CookieJarTest.php	CookieJarTest::testSetGet	ported	crates/browser-kit/tests/cookie_jar_test.rs::testSetGet
 Tests/CookieJarTest.php	CookieJarTest::testUpdateFromEmptySetCookie	ported	crates/browser-kit/tests/cookie_jar_test.rs::testUpdateFromEmptySetCookie
@@ -94,6 +97,8 @@ Tests/CookieJarTest.php	CookieJarTest::testUpdateFromResponse	ported	crates/brow
 Tests/CookieJarTest.php	CookieJarTest::testUpdateFromSetCookie	ported	crates/browser-kit/tests/cookie_jar_test.rs::testUpdateFromSetCookie
 Tests/CookieJarTest.php	CookieJarTest::testUpdateFromSetCookieDeletesCookiesAtTheUnixEpoch	ported	crates/browser-kit/tests/cookie_jar_test.rs::testUpdateFromSetCookieDeletesCookiesAtTheUnixEpoch
 Tests/CookieJarTest.php	CookieJarTest::testUpdateFromSetCookieIgnoresAnEmptyDomainAttribute	ported	crates/browser-kit/tests/cookie_jar_test.rs::testUpdateFromSetCookieIgnoresAnEmptyDomainAttribute
+Tests/CookieJarTest.php	CookieJarTest::testUpdateFromSetCookieIgnoresCookiesForAnotherDomain	ported	crates/browser-kit/tests/cookie_jar_test.rs::testUpdateFromSetCookieIgnoresCookiesForAnotherDomain
+Tests/CookieJarTest.php	CookieJarTest::testUpdateFromSetCookieIgnoresCookiesForTopLevelDomain	ported	crates/browser-kit/tests/cookie_jar_test.rs::testUpdateFromSetCookieIgnoresCookiesForTopLevelDomain
 Tests/CookieJarTest.php	CookieJarTest::testUpdateFromSetCookieWithMaxAge	ported	crates/browser-kit/tests/cookie_jar_test.rs::testUpdateFromSetCookieWithMaxAge
 Tests/CookieJarTest.php	CookieJarTest::testUpdateFromSetCookieWithMultipleCookies	ported	crates/browser-kit/tests/cookie_jar_test.rs::testUpdateFromSetCookieWithMultipleCookies
 Tests/CookieTest.php	CookieTest::testConstructException	ported	crates/browser-kit/tests/cookie_test.rs::testConstructException
@@ -119,6 +124,7 @@ Tests/CookieTest.php	CookieTest::testGetPath	ported	crates/browser-kit/tests/coo
 Tests/CookieTest.php	CookieTest::testGetRawValue	ported	crates/browser-kit/tests/cookie_test.rs::testGetRawValue
 Tests/CookieTest.php	CookieTest::testGetValue	ported	crates/browser-kit/tests/cookie_test.rs::testGetValue
 Tests/CookieTest.php	CookieTest::testIsExpired	ported	crates/browser-kit/tests/cookie_test.rs::testIsExpired
+Tests/CookieTest.php	CookieTest::testIsHostOnly	ported	crates/browser-kit/tests/cookie_test.rs::testIsHostOnly
 Tests/CookieTest.php	CookieTest::testIsHttponly	ported	crates/browser-kit/tests/cookie_test.rs::testIsHttponly
 Tests/CookieTest.php	CookieTest::testIsSecure	ported	crates/browser-kit/tests/cookie_test.rs::testIsSecure
 Tests/CookieTest.php	CookieTest::testSameSite	ported	crates/browser-kit/tests/cookie_test.rs::testSameSite

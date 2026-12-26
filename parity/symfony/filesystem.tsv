@@ -1,4 +1,4 @@
-# symfony/filesystem at b7c5246204a78326afd94d85e0b71eb0c28cb01e: upstream test	method	status	rust test
+# symfony/filesystem at 600ad97ef5c2c8eebc200f0e962b049b1a1df43a: upstream test	method	status	rust test
 Tests/ExceptionTest.php	ExceptionTest::testCustomMessage	ported	crates/filesystem/tests/exception_test.rs::testCustomMessage
 Tests/ExceptionTest.php	ExceptionTest::testGeneratedMessage	ported	crates/filesystem/tests/exception_test.rs::testGeneratedMessage
 Tests/ExceptionTest.php	ExceptionTest::testGeneratedMessageWithoutPath	ported	crates/filesystem/tests/exception_test.rs::testGeneratedMessageWithoutPath
@@ -142,6 +142,7 @@ Tests/FilesystemTest.php	FilesystemTest::testTouchFails	ported	crates/filesystem
 Tests/FilesystemTest.php	FilesystemTest::testTouchWithZeroTimestamp	ported	crates/filesystem/tests/filesystem_test.rs::testTouchWithZeroTimestamp
 Tests/PathTest.php	PathTest::testCanonicalize	ported	crates/filesystem/tests/path_test.rs::testCanonicalize
 Tests/PathTest.php	PathTest::testChangeExtension	ported	crates/filesystem/tests/path_test.rs::testChangeExtension
+Tests/PathTest.php	PathTest::testEmptyBasePathIsDeprecated	ported	crates/filesystem/tests/path_test.rs::testEmptyBasePathIsDeprecated
 Tests/PathTest.php	PathTest::testGetDirectory	ported	crates/filesystem/tests/path_test.rs::testGetDirectory
 Tests/PathTest.php	PathTest::testGetExtension	ported	crates/filesystem/tests/path_test.rs::testGetExtension
 Tests/PathTest.php	PathTest::testGetFilenameWithoutExtension	ported	crates/filesystem/tests/path_test.rs::testGetFilenameWithoutExtension
@@ -169,5 +170,6 @@ Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathEmpty
 Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute	ported	crates/filesystem/tests/path_test.rs::testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute
 Tests/PathTest.php	PathTest::testMakeRelativeFailsIfDifferentRoot	ported	crates/filesystem/tests/path_test.rs::testMakeRelativeFailsIfDifferentRoot
 Tests/PathTest.php	PathTest::testNormalize	ported	crates/filesystem/tests/path_test.rs::testNormalize
+Tests/PathTest.php	PathTest::testRootIsEquivalentToTheEmptyBasePath	ported	crates/filesystem/tests/path_test.rs::testRootIsEquivalentToTheEmptyBasePath
 Tests/PathTest.php	PathTest::testSingleLetterBeforeDoubleSlashIsNotAScheme	ported	crates/filesystem/tests/path_test.rs::testSingleLetterBeforeDoubleSlashIsNotAScheme
 Tests/PathTest.php	PathTest::testValidSchemeIsARoot	ported	crates/filesystem/tests/path_test.rs::testValidSchemeIsARoot

@@ -480,6 +480,30 @@ fn testGetDomain() {
 }
 
 #[test]
+fn testIsHostOnly() {
+    let is_host_only = |cookie: &str, url: Option<&str>| {
+        Cookie::from_string(cookie, url).unwrap().is_host_only()
+    };
+    let url = Some("http://example.com/");
+    assert!(is_host_only("foo=bar", url));
+    assert!(is_host_only("foo=bar; Domain=", url));
+    assert!(!is_host_only("foo=bar; Domain=example.com", url));
+    assert!(!is_host_only("foo=bar", None));
+    let c = cookie(
+        "foo",
+        Some("bar"),
+        None,
+        Some("/"),
+        "example.com",
+        false,
+        true,
+        false,
+        None,
+    );
+    assert!(!c.is_host_only());
+}
+
+#[test]
 fn testIsSecure() {
     assert!(
         !Cookie::new("foo", Some("bar")).is_secure(),

@@ -44,6 +44,12 @@ fn testSanitizeHead(sanitizer: HtmlSanitizer, #[case] input: &str, #[case] expec
 #[case::row_2("&lt;hello world&gt;", "&lt;hello world&gt;")]
 #[case::row_3("< Hello", "&lt; Hello")]
 #[case::row_4("Lorem & Ipsum", "Lorem &amp; Ipsum")]
+#[case::plain_text(
+    "Lorem \"ipsum\" 'dolor' > sit = amet + consectetur @ adipiscing `elit` ＜＞＋＝＠｀",
+    "Lorem &#34;ipsum&#34; &#039;dolor&#039; &gt; sit &#61; amet &#43; consectetur &#64; adipiscing &#96;elit&#96; &#xFF1C;&#xFF1E;&#xFF0B;&#xFF1D;&#xFF20;&#xFF40;"
+)]
+#[case::line_breaks("Lorem\r\nipsum\rdolor\nsit\r\n", "Lorem\nipsum\ndolor\nsit\n")]
+#[case::white_space(" \r\n\t", "")]
 #[case::row_5("<unknown>Lorem ipsum</unknown>", "")]
 #[case::row_6("<script>alert('ok');</script>", "")]
 #[case::row_7(

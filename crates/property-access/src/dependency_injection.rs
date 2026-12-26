@@ -103,7 +103,7 @@ fn cache_pool(value: Option<&Value>) -> Result<Option<Arc<dyn CachePool>>> {
 }
 
 /// `new PropertyAccessor($magicMethodsFlags, $throw, $cacheItemPool,
-/// $readInfoExtractor, $writeInfoExtractor)`: the extractors are
+/// $readInfoExtractor, $writeInfoExtractor, $wildcardReads)`: the extractors are
 /// `ReflectionExtractor` services.
 pub fn construct(arguments: &PhpArray) -> Result<Value> {
     let int = |position: i64, name: &str, default: i64| {
@@ -125,7 +125,8 @@ pub fn construct(arguments: &PhpArray) -> Result<Value> {
         cache_pool(argument(arguments, 2, "cacheItemPool"))?,
         read,
         write,
-    );
+    )
+    .with_wildcard_reads(argument(arguments, 5, "wildcardReads").is_some_and(Value::is_truthy));
     Ok(Value::new_object(PropertyAccessorObject(Arc::new(
         accessor,
     ))))

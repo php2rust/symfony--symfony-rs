@@ -1160,6 +1160,27 @@ fn testGet() {
 }
 
 #[test]
+fn testGetReportsUnreachablePath() {
+    for (name, path) in [
+        ("root[0]", "0"),
+        ("root[]", ""),
+        ("root[child][missing]", "missing"),
+        ("missing", "missing"),
+    ] {
+        let form = create_form(
+            "<form><input name=\"root[child]\" value=\"value\" /><input type=\"submit\" /></form>",
+            None,
+            None,
+        );
+        assert_eq!(
+            form.get(name).unwrap_err().message(),
+            format!("Unreachable field \"{path}\"."),
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn testAll() {
     let form = create_form(
         "<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",

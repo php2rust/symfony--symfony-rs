@@ -13,10 +13,13 @@ use crate::error::Error;
 use crate::field::FormFieldState;
 use crate::field::form_field::is_in_disabled_fieldset;
 
-/// An option: its value and whether it is disabled.
+/// An option: its value, its normalized text and whether it is disabled.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChoiceOption {
     pub value: String,
+    /// The text of an `<option>`, with ASCII whitespace stripped and
+    /// collapsed.
+    pub text: String,
     pub disabled: bool,
 }
 
@@ -247,6 +250,62 @@ impl ChoiceFormField {
         self.set_value(value)
     }
 
+    /// `selectByText()`: selects the first option (or, with an array, the
+    /// options) of this visible text. ASCII whitespace is collapsed in both
+    /// texts, the match is case-sensitive, and disabled options can be
+    /// selected.
+    ///
+    /// # Errors
+    ///
+    /// The field is not a select, no option has the text, or as
+    /// [`Self::set_value`].
+    pub fn select_by_text(&mut self, text: &Value) -> Result<(), Error> {
+        if self.r#type != "select" {
+            return Err(Error::logic(format!(
+                "You cannot call selectByText() on \"{}\" as it is not a select ({}).",
+                self.state.name, self.r#type
+            )));
+        }
+        let needles = match text {
+            Value::Array(texts) => texts.values().map(display).collect(),
+            text => vec![display(text)],
+        };
+        let selected = needles
+            .iter()
+            .map(|needle| self.resolve_text_to_option(needle))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut values = selected
+            .iter()
+            .map(|&i| Value::from(self.options[i].value.as_str()));
+        let value = match text {
+            Value::Array(_) => Value::from(PhpArray::list(values)),
+            _ => values.next().unwrap_or_default(),
+        };
+        self.set_value(&value)?;
+        if self.multiple {
+            self.selected_options = (0_i64..).map(Key::Int).zip(selected).collect();
+        } else {
+            self.selected_option = selected.last().copied();
+        }
+        Ok(())
+    }
+
+    /// `resolveTextToOption()`.
+    fn resolve_text_to_option(&self, text: &str) -> Result<usize, Error> {
+        let needle = normalize(text);
+        self.options
+            .iter()
+            .position(|option| option.text == needle)
+            .ok_or_else(|| {
+                let texts: Vec<&str> = self.options.iter().map(|o| o.text.as_str()).collect();
+                Error::invalid(format!(
+                    "Input \"{}\" has no option with text \"{text}\" (possible texts: \"{}\").",
+                    self.state.name,
+                    texts.join("\", \"")
+                ))
+            })
+    }
+
     /// `tick()`: checks a checkbox.
     ///
     /// # Errors
@@ -437,7 +496,7 @@ impl ChoiceFormField {
             "on"
         };
         let is_option = node.node_name() == "option";
-        let text = if is_option && !node.has_attribute("value") {
+        let text = if is_option {
             text_without_scripts(node)
         } else {
             node.node_value().unwrap_or_default()
@@ -447,7 +506,7 @@ impl ChoiceFormField {
         let default_value = if text.is_empty() {
             default_default_value.to_owned()
         } else {
-            text
+            text.clone()
         };
         ChoiceOption {
             value: if node.has_attribute("value") {
@@ -455,6 +514,7 @@ impl ChoiceFormField {
             } else {
                 default_value
             },
+            text,
             disabled: node.has_attribute("disabled")
                 || is_option
                     && node.parent_node().is_some_and(|parent| {

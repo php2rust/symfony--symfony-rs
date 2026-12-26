@@ -1,5 +1,5 @@
 //! The filter iterator tests of symfony/finder
-//! 2f4c0f26106520d82e1b71759d2fb8d32d8b7a43 (Tests/Iterator/*Test.php):
+//! 56d63a0e663c8369e06d3a53db022426afc9246a (Tests/Iterator/*Test.php):
 //! `CustomFilter`, `DateRange`, `DepthRange`, `ExcludeDirectory`, `FileType`,
 //! Filecontent, Filename, Lazy, `MultiplePcre`, Path and `SizeRange`. Names
 //! and assertions are PHPUnit's; each test is named
@@ -82,6 +82,7 @@ fn DateRangeFilterIteratorTest_testAccept() -> TestResult {
         "foo/bar.tmp",
         "test.php",
         "toto",
+        "toto/foo",
         "toto/.git",
         ".bar",
         ".foo",
@@ -105,6 +106,7 @@ fn DateRangeFilterIteratorTest_testAccept() -> TestResult {
         "test.py",
         "foo",
         "toto",
+        "toto/foo",
         "toto/.git",
         ".bar",
         ".foo",
@@ -169,6 +171,7 @@ fn DepthRangeFilterIteratorTest_testAccept() -> TestResult {
         "foo/bar.tmp",
         "test.php",
         "toto",
+        "toto/foo",
         "toto/.git",
         ".foo",
         ".foo/.bar",
@@ -189,6 +192,7 @@ fn DepthRangeFilterIteratorTest_testAccept() -> TestResult {
     ];
     let grater_than_or_equal_to_1 = [
         "toto/.git",
+        "toto/foo",
         "foo/bar.tmp",
         ".foo/.bar",
         ".foo/bar",
@@ -254,6 +258,7 @@ fn ExcludeDirectoryFilterIteratorTest_testAccept() -> TestResult {
         "foo/bar.tmp",
         "test.php",
         "toto",
+        "toto/foo",
         "toto/.git",
         "foo bar",
         "qux",
@@ -291,7 +296,19 @@ fn ExcludeDirectoryFilterIteratorTest_testAccept() -> TestResult {
         "qux_12_0.php",
         "qux_2_0.php",
     ];
-    let rows: Vec<(&str, &[&str])> = vec![("foo", &foo), ("fo", &fo), ("toto/", &toto)];
+    let without = |dir: &str| -> Vec<&str> {
+        common::fixture::FILES
+            .iter()
+            .map(|f| f.trim_end_matches('/'))
+            .filter(|f| *f != dir && !f.starts_with(&format!("{dir}/")))
+            .collect()
+    };
+    let root_foo = without("foo");
+    let root_toto_foo = without("toto/foo");
+    let rows: Vec<(&str, &[&str])> = vec![("foo", &foo), ("fo", &fo), ("toto/", &toto),
+        ("/foo", &root_foo),
+        ("/toto/foo", &root_toto_foo),
+    ];
     for (directory, expected) in rows {
         let inner = ExcludeDirectoryFilterIterator::new(
             RecursiveDirectoryIterator::new(tmp().as_bytes(), Flags::default(), false)?,
@@ -326,7 +343,7 @@ fn FileTypeFilterIteratorTest_testAccept() {
         "qux_12_0.php",
         "qux_2_0.php",
     ];
-    let only_directories = [".git", "foo", "qux", "toto", "toto/.git", ".foo"];
+    let only_directories = [".git", "foo", "qux", "toto", "toto/foo", "toto/.git", ".foo"];
     for (mode, expected) in [
         (Mode::OnlyFiles, &only_files[..]),
         (Mode::OnlyDirectories, &only_directories[..]),
@@ -661,6 +678,7 @@ fn SizeRangeFilterIteratorTest_testAccept() -> TestResult {
         "qux",
         "test.php",
         "toto",
+        "toto/foo",
         "toto/.git",
     ];
     let iterator = SizeRangeFilterIterator::new(

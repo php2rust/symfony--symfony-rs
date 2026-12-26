@@ -183,10 +183,10 @@ impl PasswordHasherFactory {
             if config.get("migrate_from").is_none() {
                 return Ok(instance.clone());
             }
-            self.get_migrating_password_config(config, depth)?
+            self.get_migrating_password_config(config, is_extra, depth)?
         } else if config.get("algorithm").is_some() {
             raw_config = Some(config.clone());
-            self.get_hasher_config_from_algorithm(config, depth)?
+            self.get_hasher_config_from_algorithm(config, is_extra, depth)?
         } else {
             Resolved::Array(config.options)
         };
@@ -266,6 +266,7 @@ impl PasswordHasherFactory {
     fn get_hasher_config_from_algorithm(
         &self,
         mut config: Config,
+        is_extra: bool,
         depth: usize,
     ) -> Result<Resolved, Error> {
         let algorithm = config.get("algorithm").cloned().unwrap_or_default();
@@ -291,7 +292,7 @@ impl PasswordHasherFactory {
         }
 
         if config.get("migrate_from").is_some_and(Value::is_truthy) {
-            return self.get_migrating_password_config(config, depth);
+            return self.get_migrating_password_config(config, is_extra, depth);
         }
 
         let is = |name: &str| loose_equals(&algorithm, &Value::string(name));
@@ -317,7 +318,7 @@ impl PasswordHasherFactory {
         if is("bcrypt") {
             config.set("algorithm", Value::string("native"));
             config.set("native_algorithm", Value::string(PASSWORD_BCRYPT));
-            return self.get_hasher_config_from_algorithm(config, depth);
+            return self.get_hasher_config_from_algorithm(config, is_extra, depth);
         }
         if is("native") {
             let mut arguments = PhpArray::list([
@@ -340,11 +341,11 @@ impl PasswordHasherFactory {
             // Sodium has Argon2id, so Argon2i comes from password_hash().
             config.set("algorithm", Value::string("native"));
             config.set("native_algorithm", Value::string(PASSWORD_ARGON2I));
-            return self.get_hasher_config_from_algorithm(config, depth);
+            return self.get_hasher_config_from_algorithm(config, is_extra, depth);
         }
         if is("argon2id") {
             config.set("algorithm", Value::string("sodium"));
-            return self.get_hasher_config_from_algorithm(config, depth);
+            return self.get_hasher_config_from_algorithm(config, is_extra, depth);
         }
 
         Ok(class_array(
@@ -360,6 +361,7 @@ impl PasswordHasherFactory {
     fn get_migrating_password_config(
         &self,
         mut config: Config,
+        is_extra: bool,
         depth: usize,
     ) -> Result<Resolved, Error> {
         let from_password_hashers = config
@@ -367,6 +369,19 @@ impl PasswordHasherFactory {
             .remove(&Key::from_bytes(b"migrate_from"))
             .unwrap_or_default();
         let mut hasher_chain = vec![self.create_hasher(config, true, depth + 1)?];
+
+        let class = hasher_chain[0].class_name();
+        if !is_extra
+            && from_password_hashers.is_truthy()
+            && [DIGEST, PBKDF2, PLAINTEXT].contains(&class)
+        {
+            symfony_deprecation_contracts::trigger_deprecation(
+                b"symfony/password-hasher",
+                b"8.2",
+                format!("Configuring \"migrate_from\" for a \"{class}\" hasher is deprecated because this hasher never needs rehashing, so the listed hashers are never used. Use \"auto\" or a custom hasher instead.").as_bytes(),
+            );
+        }
+
         // foreach over a value that is not an array iterates nothing.
         if let Value::Array(names) = from_password_hashers {
             for name in names.values() {

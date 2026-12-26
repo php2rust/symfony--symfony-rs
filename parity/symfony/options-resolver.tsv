@@ -1,4 +1,4 @@
-# symfony/options-resolver at 68cc43038d234c69d510c62f37bd0058b40d548a: upstream test	method	status	rust test
+# symfony/options-resolver at 0a2aa769aced59924bbf5a370aa3def83c836a0f: upstream test	method	status	rust test
 Tests/Debug/OptionsResolverIntrospectorTest.php	OptionsResolverIntrospectorTest::testGetAllowedTypes	ported	crates/options-resolver/tests/options_resolver_introspector.rs::testGetAllowedTypes
 Tests/Debug/OptionsResolverIntrospectorTest.php	OptionsResolverIntrospectorTest::testGetAllowedTypesThrowsOnNoConfiguredValue	ported	crates/options-resolver/tests/options_resolver_introspector.rs::testGetAllowedTypesThrowsOnNoConfiguredValue
 Tests/Debug/OptionsResolverIntrospectorTest.php	OptionsResolverIntrospectorTest::testGetAllowedTypesThrowsOnNotDefinedOption	ported	crates/options-resolver/tests/options_resolver_introspector.rs::testGetAllowedTypesThrowsOnNotDefinedOption
@@ -41,6 +41,7 @@ Tests/OptionsResolverTest.php	OptionsResolverTest::testArrayAccessExistsFailsOut
 Tests/OptionsResolverTest.php	OptionsResolverTest::testArrayAccessGetFailsOutsideResolve	ported	crates/options-resolver/tests/options_resolver.rs::testArrayAccessGetFailsOutsideResolve
 Tests/OptionsResolverTest.php	OptionsResolverTest::testArrayAccessSetNotSupported	ported	crates/options-resolver/tests/options_resolver.rs::testArrayAccessSetNotSupported
 Tests/OptionsResolverTest.php	OptionsResolverTest::testArrayAccessUnsetNotSupported	ported	crates/options-resolver/tests/options_resolver.rs::testArrayAccessUnsetNotSupported
+Tests/OptionsResolverTest.php	OptionsResolverTest::testCallableCanBecomeValidOnTheSecondAutoloadAttempt	n/a: a function name that a PHP class autoloader makes callable; only closures and objects with __invoke() are callables here	
 Tests/OptionsResolverTest.php	OptionsResolverTest::testCaughtExceptionFromLazyDoesNotCrashOptionResolver	ported	crates/options-resolver/tests/options_resolver.rs::testCaughtExceptionFromLazyDoesNotCrashOptionResolver
 Tests/OptionsResolverTest.php	OptionsResolverTest::testCaughtExceptionFromNormalizerDoesNotCrashOptionResolver	ported	crates/options-resolver/tests/options_resolver.rs::testCaughtExceptionFromNormalizerDoesNotCrashOptionResolver
 Tests/OptionsResolverTest.php	OptionsResolverTest::testClearAllowedTypes	ported	crates/options-resolver/tests/options_resolver.rs::testClearAllowedTypes

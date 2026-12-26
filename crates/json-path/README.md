@@ -1,7 +1,7 @@
 # symfony-json-path
 
-Port of [symfony/json-path](https://github.com/symfony/json-path) v8.1.15
-(`a2319855`): crawl a JSON document with an RFC 9535 JSONPath query.
+Port of [symfony/json-path](https://github.com/symfony/json-path) v8.2.2
+(`d75bd12f`): crawl a JSON document with an RFC 9535 JSONPath query.
 
 | PHP | Rust |
 | --- | --- |

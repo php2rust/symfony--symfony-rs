@@ -674,6 +674,230 @@ fn testTTYCommandExitCode() {
     assert!(process.is_successful());
 }
 
+/// The command that runs `InheritStdioProcess.php` with `arguments`.
+fn inherit_stdio_process(arguments: &[&str], input: Option<Input>) -> Process {
+    let script = format!("{}/InheritStdioProcess.php", tests_dir());
+    let mut commandline = vec![php_bin(), &script, "-e", php_bin()];
+    commandline.extend_from_slice(arguments);
+    get_process_array_with(&commandline, None, None, input, Some(60.0))
+}
+
+#[test]
+fn testInheritStdio() {
+    let process = inherit_stdio_process(
+        &[
+            "-c",
+            "echo \"out: \".stream_get_contents(STDIN); fwrite(STDERR, \"err\"); exit(3);",
+        ],
+        Some("stdin of the parent".into()),
+    );
+    process.run().unwrap();
+
+    assert_eq!(
+        format!(
+            "out: stdin of the parent{PHP_EOL}exit code: 3{PHP_EOL}captured output: \"\""
+        ),
+        process.get_output().unwrap()
+    );
+    assert_eq!("err", process.get_error_output().unwrap());
+}
+
+#[test]
+fn testInheritStdioWithInput() {
+    let process = inherit_stdio_process(
+        &[
+            "-c",
+            "echo \"out: \".stream_get_contents(STDIN);",
+            "-i",
+            "input of the child",
+        ],
+        Some("stdin of the parent".into()),
+    );
+    process.run().unwrap();
+
+    assert_eq!(
+        format!("out: input of the child{PHP_EOL}exit code: 0{PHP_EOL}captured output: \"\""),
+        process.get_output().unwrap()
+    );
+}
+
+#[test]
+fn testInheritStdioKeepsTheTerminal() {
+    if !Process::is_pty_supported() {
+        // markTestSkipped('PTY is not supported on this operating system.')
+        return;
+    }
+
+    let process = inherit_stdio_process(
+        &[
+            "-c",
+            "echo stream_isatty(STDOUT) ? \"STDOUT is a TTY\" : \"STDOUT is not a TTY\";",
+        ],
+        None,
+    );
+    process.set_pty(true);
+    process.run().unwrap();
+
+    assert!(process.get_output().unwrap().contains("STDOUT is a TTY"));
+}
+
+/// Runs a shell command line with the `php`, `script` and `file` values.
+fn run_inherit_stdio_shell(commandline: &str, file: &str) -> Process {
+    let script = format!("{}/InheritStdioProcess.php", tests_dir());
+    let process = get_process(commandline);
+    process
+        .run_with(
+            None,
+            env([("php", php_bin()), ("script", &script), ("file", file)]),
+        )
+        .unwrap();
+    process
+}
+
+#[test]
+fn testInheritStdioWritesAfterWhatTheCurrentProcessWroteToAFile() {
+    let file = temporary_name("sf_process_");
+    run_inherit_stdio_shell(
+        "\"${:php}\" \"${:script}\" -e \"${:php}\" -c \"echo 1;\" -c \"echo 2;\" > \"${:file}\"",
+        &file,
+    );
+
+    let content = std::fs::read_to_string(&file).unwrap();
+    std::fs::remove_file(&file).unwrap();
+    assert_eq!(
+        format!(
+            "1{PHP_EOL}exit code: 0{PHP_EOL}captured output: \"\"2{PHP_EOL}exit code: 0{PHP_EOL}captured output: \"\""
+        ),
+        content
+    );
+}
+
+#[test]
+fn testInheritStdioDoesNotReadAnInputFileTwice() {
+    let file = temporary_name("sf_process_");
+    std::fs::write(&file, "input file").unwrap();
+    let process = run_inherit_stdio_shell(
+        "\"${:php}\" \"${:script}\" -e \"${:php}\" -c \"echo stream_get_contents(STDIN);\" -c \"echo stream_get_contents(STDIN);\" < \"${:file}\"",
+        &file,
+    );
+    std::fs::remove_file(&file).unwrap();
+
+    assert_eq!(
+        format!(
+            "input file{PHP_EOL}exit code: 0{PHP_EOL}captured output: \"\"{PHP_EOL}exit code: 0{PHP_EOL}captured output: \"\""
+        ),
+        process.get_output().unwrap()
+    );
+}
+
+#[test]
+fn testStdioIsNotInheritedByDefault() {
+    let process = get_process("foo");
+    assert!(!process.is_stdio_inherited());
+    assert!(std::ptr::eq(
+        &raw const process,
+        process.inherit_stdio().unwrap()
+    ));
+    assert!(process.is_stdio_inherited());
+}
+
+#[test]
+fn testInheritStdioWhileRunning() {
+    let process = get_process_for_code("sleep(30);");
+    process.start().unwrap();
+
+    assert_error(
+        process.inherit_stdio().map(|_| ()),
+        Class::Runtime,
+        "Inheriting the standard streams while the process is running is not possible.",
+    );
+}
+
+#[test]
+fn testGetIteratorWhileStdioIsInherited() {
+    let process = get_process_for_code("sleep(30);");
+    process.inherit_stdio().unwrap();
+    process.start().unwrap();
+
+    assert_error(
+        process.get_iterator(0).next().unwrap(),
+        Class::Logic,
+        "The output cannot be read while the standard streams are inherited.",
+    );
+}
+
+#[test]
+fn testWaitUntilWhileStdioIsInherited() {
+    let process = get_process_for_code("sleep(30);");
+    process.inherit_stdio().unwrap();
+    process.start().unwrap();
+
+    assert_error(
+        process.wait_until(Box::new(|_, _| Ok(true))),
+        Class::Logic,
+        "The output cannot be read while the standard streams are inherited.",
+    );
+}
+
+#[test]
+fn testInheritStdioWhileTtyIsEnabled() {
+    if !Process::is_tty_supported() {
+        // markTestSkipped('There is no TTY support')
+        return;
+    }
+
+    let process = get_process("foo");
+    process.set_tty(true).unwrap();
+
+    assert_error(
+        process.inherit_stdio().map(|_| ()),
+        Class::Logic,
+        "The standard streams cannot be inherited while the TTY mode is enabled.",
+    );
+}
+
+// Upstream skips it on Windows: "Windows does not have /dev/tty support"
+#[cfg(unix)]
+#[test]
+fn testTtyWhileStdioIsInherited() {
+    let process = get_process("foo");
+    process.inherit_stdio().unwrap();
+
+    assert_error(
+        process.set_tty(true).map(|_| ()),
+        Class::Logic,
+        "TTY mode cannot be enabled while the standard streams are inherited.",
+    );
+}
+
+#[test]
+fn testInheritStdioWhileIdleTimeoutIsSet() {
+    let process = get_process("foo");
+    process.set_idle_timeout(Some(1.0)).unwrap();
+
+    assert_error(
+        process.inherit_stdio().map(|_| ()),
+        Class::Logic,
+        "The standard streams cannot be inherited while an idle timeout is set.",
+    );
+}
+
+#[test]
+fn testSetIdleTimeoutWhileStdioIsInherited() {
+    let process = get_process("foo");
+    process.inherit_stdio().unwrap();
+    assert!(std::ptr::eq(
+        &raw const process,
+        process.set_idle_timeout(None).unwrap()
+    ));
+
+    assert_error(
+        process.set_idle_timeout(Some(1.0)).map(|_| ()),
+        Class::Logic,
+        "Idle timeout cannot be set while the standard streams are inherited.",
+    );
+}
+
 #[test]
 fn testExitCodeTextIsNullWhenExitCodeIsNull() {
     let process = get_process("");

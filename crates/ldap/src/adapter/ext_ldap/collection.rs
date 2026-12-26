@@ -76,6 +76,7 @@ impl Collection {
         for (name, values) in &entry.attributes {
             single.set_attribute(name.clone(), values.clone());
         }
+        single.mark_as_unchanged();
         single
     }
 }

@@ -13,7 +13,7 @@
 //! Upstream: none
 
 use std::fmt::Write as _;
-use std::io::{Read, Write};
+use std::io::{IsTerminal, Read, Write};
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -177,6 +177,24 @@ fn run_code(code: &str, args: &[String]) -> ExitCode {
         "echo 'output';" => echo(b"output"),
         "echo 'foo';" => echo(b"foo"),
         "echo \"OK\";" => echo(b"OK"),
+        "echo 1;" => echo(b"1"),
+        "echo 2;" => echo(b"2"),
+        "echo stream_get_contents(STDIN);" => echo(&read_all_stdin()),
+        "echo \"out: \".stream_get_contents(STDIN);" => {
+            echo(&[b"out: ", read_all_stdin().as_slice()].concat());
+        }
+        "echo \"out: \".stream_get_contents(STDIN); fwrite(STDERR, \"err\"); exit(3);" => {
+            echo(&[b"out: ", read_all_stdin().as_slice()].concat());
+            echo_err(b"err");
+            return ExitCode::from(3);
+        }
+        "echo stream_isatty(STDOUT) ? \"STDOUT is a TTY\" : \"STDOUT is not a TTY\";" => {
+            echo(if std::io::stdout().is_terminal() {
+                b"STDOUT is a TTY"
+            } else {
+                b"STDOUT is not a TTY"
+            });
+        }
         "exit(0);" => {}
         "exit(123);" => return ExitCode::from(123),
         "echo getmypid();" => echo(std::process::id().to_string().as_bytes()),
@@ -430,6 +448,10 @@ fn run_script(script: &str, args: &[String]) -> ExitCode {
             ExitCode::SUCCESS
         }
         "ErrorProcessInitiator.php" => error_process_initiator(args),
+        "InheritStdioProcess.php" => match inherit_stdio_process(args) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => uncaught("Exception", error.message()),
+        },
         _ => {
             echo_err(format!("php stand-in: no behaviour for the script {script:?}\n").as_bytes());
             ExitCode::from(255)
@@ -471,6 +493,46 @@ fn error_process_initiator(args: &[String]) -> ExitCode {
         echo(format!("{}\n", error.message()).as_bytes());
     }
     ExitCode::SUCCESS
+}
+
+/// Tests/InheritStdioProcess.php, on this crate's `Process`: runs each
+/// `-c` code with the program of `-e`, with inherited standard streams and
+/// the input of `-i`, if any.
+fn inherit_stdio_process(args: &[String]) -> php2rs_rustfony_process::Result<()> {
+    use php2rs_rustfony_process::Process;
+
+    let values = |name: &str| -> Vec<&String> {
+        args.chunks_exact(2)
+            .filter(|pair| pair[0] == name)
+            .map(|pair| &pair[1])
+            .collect()
+    };
+    let php = values("-e").last().map_or("php", |php| php.as_str());
+    for code in values("-c") {
+        let process = Process::new([php, "-r", code]);
+        process.inherit_stdio()?;
+        if let Some(input) = values("-i").last() {
+            process.set_input(Some(input.as_str().into()))?;
+        }
+        process.run_with(
+            Some(Box::new(|_, _| {
+                echo(b"callback called");
+                Ok(false)
+            })),
+            PhpArray::new(),
+        )?;
+
+        let output = process.get_output()? + &process.get_error_output()?;
+        echo(
+            format!(
+                "{eol}exit code: {}{eol}captured output: {output:?}",
+                process.get_exit_code().unwrap_or(-1),
+                eol = if cfg!(windows) { "\r\n" } else { "\n" },
+            )
+            .as_bytes(),
+        );
+    }
+    Ok(())
 }
 
 fn main() -> ExitCode {

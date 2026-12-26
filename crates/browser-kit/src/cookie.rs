@@ -71,6 +71,7 @@ pub struct Cookie {
     httponly: bool,
     raw_value: String,
     samesite: Option<String>,
+    host_only: bool,
 }
 
 impl Cookie {
@@ -88,6 +89,7 @@ impl Cookie {
             httponly: true,
             raw_value: rawurlencode(value.unwrap_or_default().as_bytes()),
             samesite: None,
+            host_only: false,
         }
     }
 
@@ -152,6 +154,7 @@ impl Cookie {
             httponly,
             raw_value,
             samesite: samesite.map(str::to_owned),
+            host_only: false,
         })
     }
 
@@ -212,6 +215,7 @@ impl Cookie {
             httponly: false,
             samesite: None,
         };
+        let mut url_host = String::new();
         let scheme = if let Some(url) = url {
             let parsed = php::parse_url(url);
             let Some(host) = parsed.as_ref().and_then(|p| php::part(p.host.as_ref())) else {
@@ -219,7 +223,8 @@ impl Cookie {
                     "The URL \"{url}\" is not valid."
                 )));
             };
-            values.domain = host;
+            values.domain.clone_from(&host);
+            url_host = host;
             values.path = Some(
                 match parsed.as_ref().and_then(|p| php::part(p.path.as_ref())) {
                     Some(path) => path[..path.rfind('/').unwrap_or(0)].to_owned(),
@@ -231,6 +236,7 @@ impl Cookie {
             None
         };
 
+        let mut host_only = url.is_some();
         let mut max_age = None;
         for part in parts {
             let mut elements = part.splitn(2, '=');
@@ -263,10 +269,23 @@ impl Cookie {
                 }
                 "path" if !attribute_value.starts_with('/') => {}
                 "domain" if attribute_value.is_empty() => {}
-                "domain" => attribute_value.clone_into(&mut values.domain),
+                "domain" => {
+                    attribute_value.clone_into(&mut values.domain);
+                    host_only = false;
+                }
                 "path" => values.path = Some(attribute_value.to_owned()),
                 "samesite" => values.samesite = Some(attribute_value.to_owned()),
                 _ => {}
+            }
+        }
+
+        // a host can set a cookie for a public suffix that is its own name, but only for itself (RFC 6265 section 5.3)
+        if !host_only && url.is_some() {
+            let domain = values.domain.trim_matches('.').to_ascii_lowercase();
+            if !domain.contains('.') && url_host.trim_end_matches('.').eq_ignore_ascii_case(&domain)
+            {
+                host_only = true;
+                values.domain = url_host;
             }
         }
 
@@ -287,7 +306,7 @@ impl Cookie {
             None if values.expires.as_deref() == Some("0") => Some(Expires::Int(1)),
             None => values.expires.map(Expires::String),
         };
-        Self::with(
+        let mut cookie = Self::with(
             &values.name,
             Some(&values.value),
             expires,
@@ -297,7 +316,9 @@ impl Cookie {
             values.httponly,
             true,
             values.samesite.as_deref(),
-        )
+        )?;
+        cookie.host_only = host_only;
+        Ok(cookie)
     }
 
     /// `getName()`.
@@ -346,6 +367,13 @@ impl Cookie {
     #[must_use]
     pub fn is_http_only(&self) -> bool {
         self.httponly
+    }
+
+    /// `isHostOnly()`: whether the cookie is sent only to the host that set
+    /// it, not to its subdomains.
+    #[must_use]
+    pub fn is_host_only(&self) -> bool {
+        self.host_only
     }
 
     /// `isExpired()`: the expiration time is set, not `0`, and not in the

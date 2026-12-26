@@ -782,6 +782,60 @@ fn testIsBasePath(#[case] path: &[u8], #[case] of_path: &[u8], #[case] result: b
     Ok(())
 }
 
+fn provideEmptyBasePathTests() -> [(&'static str, bool); 12] {
+    [
+        ("/file", true),
+        ("/", true),
+        ("/base/path", true),
+        ("", true),
+        (".", true),
+        ("./", true),
+        ("a/..", true),
+        ("file", false),
+        ("./file", false),
+        ("../file", false),
+        ("base/path", false),
+        ("C:/file", false),
+    ]
+}
+
+#[test]
+fn testEmptyBasePathIsDeprecated() -> TestResult {
+    for (of_path, expected) in provideEmptyBasePathTests() {
+        let (result, deprecations) = symfony_deprecation_contracts::collect(|| {
+            Path::is_base_path_in(b"", of_path.as_bytes(), &env())
+        });
+
+        assert_eq!(expected, result?, "{of_path}");
+        let messages: Vec<String> = deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect();
+        assert_eq!(
+            vec![
+                "Since symfony/filesystem 8.2: Passing an empty string as the base path to \"Symfony\\Component\\Filesystem\\Path::isBasePath()\" is deprecated, pass \"/\" instead."
+            ],
+            messages,
+            "{of_path}"
+        );
+    }
+    Ok(())
+}
+
+/// "/" is offered as the replacement, so it has to answer exactly like the
+/// empty base path does.
+#[test]
+fn testRootIsEquivalentToTheEmptyBasePath() -> TestResult {
+    for (of_path, expected) in provideEmptyBasePathTests() {
+        assert_eq!(
+            expected,
+            Path::is_base_path_in(b"/", of_path.as_bytes(), &env())?,
+            "{of_path}"
+        );
+    }
+    Ok(())
+}
+
 #[test]
 fn testInvalidSchemeIsNotARoot() -> TestResult {
     let is_base_path =

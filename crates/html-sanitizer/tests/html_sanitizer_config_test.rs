@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use symfony_html_sanitizer::reference::{ATTRIBUTES, BODY_ELEMENTS, HEAD_ELEMENTS};
 use symfony_html_sanitizer::{AttributeSanitizer, HtmlSanitizerConfig};
 
 /// `getAllowedElements()` as `[element => [attribute, ...]]`.
@@ -130,6 +131,57 @@ fn testAllowBlockedElementUnblocksIt() {
 
     let config = config.allow_element("div", ["width"]);
     assert_eq!(elements(&[("div", &["width"])]), allowed(&config));
+    assert_eq!(Vec::<String>::new(), blocked(&config));
+}
+
+#[test]
+fn testAllowSafeElements() {
+    let config = HtmlSanitizerConfig::new()
+        .block_element("span")
+        .allow_safe_elements();
+
+    let safe = |names: &[(&str, bool)]| -> Vec<String> {
+        names
+            .iter()
+            .filter(|(_, safe)| *safe)
+            .map(|(name, _)| (*name).to_owned())
+            .collect()
+    };
+    let attributes = safe(ATTRIBUTES);
+    let expected: Vec<(String, Vec<String>)> = safe(HEAD_ELEMENTS)
+        .into_iter()
+        .chain(safe(BODY_ELEMENTS))
+        .filter(|element| !["html", "body"].contains(&element.as_str()))
+        .map(|element| {
+            let mut attributes = attributes.clone();
+            if element == "map" {
+                attributes.push("name".to_owned());
+            }
+            (element, attributes)
+        })
+        .collect();
+
+    assert_eq!(expected, allowed(&config));
+    assert_eq!(strings(&["html", "body"]), blocked(&config));
+}
+
+#[test]
+fn testAllowStaticElements() {
+    let config = HtmlSanitizerConfig::new()
+        .block_element("span")
+        .allow_static_elements();
+
+    let all = |names: &[(&str, bool)]| -> Vec<String> {
+        names.iter().map(|(name, _)| (*name).to_owned()).collect()
+    };
+    let attributes = all(ATTRIBUTES);
+    let expected: Vec<(String, Vec<String>)> = all(HEAD_ELEMENTS)
+        .into_iter()
+        .chain(all(BODY_ELEMENTS))
+        .map(|element| (element, attributes.clone()))
+        .collect();
+
+    assert_eq!(expected, allowed(&config));
     assert_eq!(Vec::<String>::new(), blocked(&config));
 }
 

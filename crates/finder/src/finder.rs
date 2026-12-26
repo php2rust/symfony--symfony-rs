@@ -22,7 +22,7 @@ use crate::iterator::{
     ExcludeDirectoryFilterIterator, Exclusion, FileTypeFilterIterator, FilecontentFilterIterator,
     FilenameFilterIterator, Filter, Flags, Mode, PathFilterIterator, RecursiveDirectoryIterator,
     RecursiveFileIterator, RecursiveIteratorIterator, SizeRangeFilterIterator, Sort,
-    SortableIterator, VcsIgnoredFilterIterator, files,
+    SortableIterator, VcsIgnoredFilter, VcsIgnoredFilterIterator, files,
 };
 use crate::spl_file_info::SplFileInfo;
 use crate::{Args, fs};
@@ -490,6 +490,15 @@ impl Finder {
             not_paths.push(br"#(^|/)\..+(/|$)#".to_vec());
         }
 
+        let vcs_ignored_filter = if self.ignore & IGNORE_VCS_IGNORED_FILES == 0 {
+            None
+        } else {
+            // Paths inside an ignored directory are ignored too, so ignored directories are not traversed
+            let filter = VcsIgnoredFilter::new(dir)?;
+            exclude.push(Exclusion::VcsIgnored(filter.clone()));
+            Some(filter)
+        };
+
         let mut min_depth: i64 = 0;
         let mut max_depth: i64 = i64::MAX;
         let mut excluded_depths = Vec::new();
@@ -553,8 +562,8 @@ impl Finder {
         if !self.paths.is_empty() || !not_paths.is_empty() {
             iterator = Box::new(PathFilterIterator::new(iterator, &self.paths, &not_paths)?);
         }
-        if self.ignore & IGNORE_VCS_IGNORED_FILES != 0 {
-            iterator = Box::new(VcsIgnoredFilterIterator::new(iterator, dir)?);
+        if let Some(filter) = vcs_ignored_filter {
+            iterator = Box::new(VcsIgnoredFilterIterator::with_filter(iterator, filter));
         }
         Ok(iterator)
     }

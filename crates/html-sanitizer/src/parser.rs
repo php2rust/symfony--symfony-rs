@@ -133,6 +133,11 @@ fn node_name(tree: &Tree, id: usize) -> String {
 pub trait Parser: std::fmt::Debug + Send + Sync {
     /// The context node, or `None` when it has no children.
     fn parse(&self, html: &str, context: &str) -> Option<ParsedNode>;
+
+    /// `$parser instanceof NativeParser`: plain text is then not parsed.
+    fn is_native(&self) -> bool {
+        false
+    }
 }
 
 /// `NativeParser`.
@@ -140,6 +145,10 @@ pub trait Parser: std::fmt::Debug + Send + Sync {
 pub struct NativeParser;
 
 impl Parser for NativeParser {
+    fn is_native(&self) -> bool {
+        true
+    }
+
     fn parse(&self, html: &str, context: &str) -> Option<ParsedNode> {
         let alias = FormattingAlias::new(html);
         let html = alias.apply(html);

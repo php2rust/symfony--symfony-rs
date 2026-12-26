@@ -1,6 +1,6 @@
 # Symfony Semaphore
 
-Private workspace crate: a port of `symfony/semaphore` v8.1.15 (`9af3febc`).
+Private workspace crate: a port of `symfony/semaphore` v8.2.2 (`bb182dc9`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

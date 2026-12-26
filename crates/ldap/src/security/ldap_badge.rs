@@ -21,6 +21,7 @@ pub struct LdapBadge {
     search_dn: String,
     search_password: String,
     query_string: String,
+    ldap_users_only: bool,
 }
 
 impl LdapBadge {
@@ -46,7 +47,16 @@ impl LdapBadge {
             search_dn: search_dn.to_owned(),
             search_password: search_password.to_owned(),
             query_string: query_string.unwrap_or_default().to_owned(),
+            ldap_users_only: false,
         }
+    }
+
+    /// The `$ldapUsersOnly` argument: whether only the passwords of
+    /// [`super::LdapUser`]s are checked with the directory.
+    #[must_use]
+    pub const fn with_ldap_users_only(mut self, ldap_users_only: bool) -> Self {
+        self.ldap_users_only = ldap_users_only;
+        self
     }
 
     /// `getLdapServiceId()`.
@@ -72,6 +82,11 @@ impl LdapBadge {
     /// `getQueryString()`.
     pub fn get_query_string(&self) -> &str {
         &self.query_string
+    }
+
+    /// `isLdapUsersOnly()`.
+    pub const fn is_ldap_users_only(&self) -> bool {
+        self.ldap_users_only
     }
 
     /// `markResolved()`.

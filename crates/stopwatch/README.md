@@ -1,6 +1,6 @@
 # Symfony Stopwatch
 
-A port of `symfony/stopwatch` v8.1.13 (`68b2fb16`),
+A port of `symfony/stopwatch` v8.2.0 (`b9fd34ed`),
 as installed by symfony/demo. MIT; Symfony source and tests copyright
 Fabien Potencier. No PHP source code is used: the PHP built-ins in
 `src/php.rs` are written from PHP's observed behaviour. Unofficial, not

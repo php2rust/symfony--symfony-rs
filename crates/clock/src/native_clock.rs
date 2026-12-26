@@ -40,6 +40,11 @@ impl NativeClock {
         ))
     }
 
+    /// `getTimezone()`.
+    pub fn get_timezone(&self) -> DateTimeZone {
+        self.timezone.clone()
+    }
+
     /// `sleep($seconds)`.
     #[expect(
         clippy::unused_self,

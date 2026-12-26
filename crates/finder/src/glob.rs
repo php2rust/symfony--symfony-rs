@@ -93,6 +93,7 @@ impl Glob {
                 Some(b'[') if !escaping => regex.extend(Self::bracket_expression_to_regex(
                     &glob,
                     &mut i,
+                    strict_wildcard_slash,
                     delimiter,
                     &mut bracket_scan_end,
                 )),
@@ -198,6 +199,7 @@ impl Glob {
     fn bracket_expression_to_regex(
         glob: &[u8],
         i: &mut usize,
+        strict_wildcard_slash: bool,
         delimiter: Option<u8>,
         scan_end: &mut usize,
     ) -> Vec<u8> {
@@ -206,10 +208,19 @@ impl Glob {
             return br"\[".to_vec();
         }
         let mut class = b"[".to_vec();
-        let mut j = *i + 1;
+        let mut start = *i + 1;
+        if matches!(glob.get(start), Some(b'!' | b'^')) {
+            class = match (strict_wildcard_slash, delimiter) {
+                (true, Some(b'/')) => br"(?!\/)[^".to_vec(),
+                (true, _) => b"(?!/)[^".to_vec(),
+                (false, _) => b"[^".to_vec(),
+            };
+            start += 1;
+        }
+        let mut j = start;
         while j < size {
             let car = glob[j];
-            if car == b']' && j > *i + 1 {
+            if car == b']' && j > start {
                 *i = j;
                 class.push(b']');
                 // PCRE rejects some bracket expressions that POSIX leaves undefined, such as a range whose endpoints are reversed: those match nothing

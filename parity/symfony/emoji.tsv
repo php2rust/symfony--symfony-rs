@@ -1,11 +1,15 @@
-# symfony/emoji at a9dad533b2b90593938c4db76874f50820cbdca8: upstream test	method	status	rust test
+# symfony/emoji at 69d4da340bbfbc399ad1e19b7af411e5455d1ea0: upstream test	method	status	rust test
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testAllTransliterator	ported	crates/emoji/tests/emoji_transliterator_test.rs::testAllTransliterator
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testBadOffsets	ported	crates/emoji/tests/emoji_transliterator_test.rs::testBadOffsets
+Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testEmptySlice	ported	crates/emoji/tests/emoji_transliterator_test.rs::testEmptySlice
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testGetErrorCodeWithUninitializedTransliterator	ported	crates/emoji/tests/emoji_transliterator_test.rs::testGetErrorCodeWithUninitializedTransliterator
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testGetErrorMessageWithUninitializedTransliterator	ported	crates/emoji/tests/emoji_transliterator_test.rs::testGetErrorMessageWithUninitializedTransliterator
+Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testKeysHaveTheExpectedStructure	n/a: reads private constants of upstream's search, which the port does not have (it finds each key in a hash map by its length)	
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testListIds	ported	crates/emoji/tests/emoji_transliterator_test.rs::testListIds
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testNotUtf8	ported	crates/emoji/tests/emoji_transliterator_test.rs::testNotUtf8
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testReverse	ported	crates/emoji/tests/emoji_transliterator_test.rs::testReverse
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testSlice	ported	crates/emoji/tests/emoji_transliterator_test.rs::testSlice
+Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testSliceEndingInsideASurrogatePair	ported	crates/emoji/tests/emoji_transliterator_test.rs::testSliceEndingInsideASurrogatePair
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testTransliterate	ported	crates/emoji/tests/emoji_transliterator_test.rs::testTransliterate
+Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testTransliterateGivesTheSameResultAsStrtr	ported	crates/emoji/tests/emoji_transliterator_test.rs::testTransliterateGivesTheSameResultAsStrtr
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testTransliterateWithInvalidLocale	ported	crates/emoji/tests/emoji_transliterator_test.rs::testTransliterateWithInvalidLocale

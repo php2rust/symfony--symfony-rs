@@ -1,6 +1,6 @@
 # Symfony Finder
 
-A port of `symfony/finder` v8.1.15 (`7879d2c6`),
+A port of `symfony/finder` v8.2.2 (`56d63a0e`),
 as installed by symfony/demo. MIT; Symfony source and tests copyright
 Fabien Potencier. No PHP or PCRE source code is used: the PHP built-ins
 (`src/php.rs`, `src/date.rs`, `src/fs.rs`) and the PCRE pattern

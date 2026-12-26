@@ -1,5 +1,5 @@
 //! RecursiveDirectoryIteratorTest.php at symfony/finder
-//! 2f4c0f26106520d82e1b71759d2fb8d32d8b7a43. Names and assertions are
+//! 56d63a0e663c8369e06d3a53db022426afc9246a. Names and assertions are
 //! PHPUnit's. testRewindOnFtp and testSeekOnFtp are network integration
 //! tests on PHP's ftp:// wrapper (`n/a` in the manifest).
 //!

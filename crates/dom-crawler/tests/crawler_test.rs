@@ -10,9 +10,9 @@ use php_value::{Key, PhpArray, Value};
 use symfony_dom_crawler::dom::{
     DomDocument, DomNode, XPathValue, libxml_clear_errors, libxml_get_errors,
 };
-use symfony_dom_crawler::field::FormField;
+use symfony_dom_crawler::field::{ChoiceFormField, FormField};
 use symfony_dom_crawler::{
-    Crawler, CrawlerInput, Error, Evaluation, Extracted, NodeType, UriElement,
+    Crawler, CrawlerInput, Error, Evaluation, Extracted, Form, NodeType, UriElement,
 };
 
 use crate::form_test::{json, json_value, list, numbered};
@@ -1697,6 +1697,105 @@ fn testForm() {
             .unwrap()
             .form(None, None),
     );
+}
+
+/// The form of a page with this select.
+fn form_with_select(select: &str) -> Form {
+    create_crawler(
+        content(&format!("{DOCTYPE}<form>{select}</form>")),
+        Some("http://example.com/"),
+        None,
+    )
+    .filter("form")
+    .unwrap()
+    .form(None, None)
+    .unwrap()
+}
+
+/// `$form['choice']`.
+fn choice(form: &mut Form) -> &mut ChoiceFormField {
+    form.get_mut("choice")
+        .unwrap()
+        .as_field_mut()
+        .and_then(FormField::as_choice_mut)
+        .unwrap()
+}
+
+const SAME_VALUE_OPTIONS: [&str; 2] = [
+    r#"<option value="same" disabled>Disabled</option><option value="same">Enabled</option>"#,
+    r#"<option value="same">Enabled</option><option value="same" disabled>Disabled</option>"#,
+];
+
+#[test]
+fn testSelectByTextKeepsDuplicateOptionIdentity() {
+    for options in SAME_VALUE_OPTIONS {
+        let mut form = form_with_select(&format!(r#"<select name="choice">{options}</select>"#));
+
+        choice(&mut form)
+            .select_by_text(&Value::from("Disabled"))
+            .unwrap();
+        assert!(choice(&mut form).is_disabled());
+        assert_eq!(json(&form.get_php_values()), "[]");
+
+        choice(&mut form)
+            .select_by_text(&Value::from("Enabled"))
+            .unwrap();
+        assert!(!choice(&mut form).is_disabled());
+        assert_eq!(json(&form.get_php_values()), r#"{"choice":"same"}"#);
+    }
+}
+
+#[test]
+fn testSelectByTextKeepsDuplicateOptionIdentityOfMultipleSelects() {
+    for options in SAME_VALUE_OPTIONS {
+        let mut form = form_with_select(&format!(
+            r#"<select name="choice[]" multiple>{options}</select>"#
+        ));
+
+        choice(&mut form)
+            .select_by_text(&list(&["Disabled"]))
+            .unwrap();
+        assert_eq!(json(&form.get_php_values()), "[]");
+
+        choice(&mut form)
+            .select_by_text(&list(&["Enabled"]))
+            .unwrap();
+        assert_eq!(json(&form.get_php_values()), r#"{"choice":["same"]}"#);
+    }
+}
+
+#[test]
+fn testSelectByTextKeepsFirstMatchingDisabledOption() {
+    let mut form = form_with_select(
+        r#"<select name="choice"><option value="same" disabled>Same text</option><option value="same" selected>Same text</option></select>"#,
+    );
+    assert_eq!(json(&form.get_php_values()), r#"{"choice":"same"}"#);
+
+    choice(&mut form)
+        .select_by_text(&Value::from("Same text"))
+        .unwrap();
+
+    assert!(choice(&mut form).is_disabled());
+    assert_eq!(json(&form.get_php_values()), "[]");
+}
+
+#[test]
+fn testSelectByTextExcludesScriptText() {
+    for (attributes, expected) in [("", "Foo Bar"), (r#" value=" raw 0 ""#, " raw 0 ")] {
+        let mut form = form_with_select(&format!(
+            "<select name=\"choice\"><option value=\"initial\" selected>Initial</option><option{attributes}> \tFoo<script>hidden</script>\n Bar \r</option></select>"
+        ));
+
+        choice(&mut form)
+            .select_by_text(&Value::from(" \tFoo\nBar "))
+            .unwrap();
+
+        assert_eq!(*choice(&mut form).get_value(), Value::from(expected));
+        assert_eq!(
+            json(&form.get_php_values()),
+            format!(r#"{{"choice":"{expected}"}}"#)
+        );
+    }
 }
 
 #[test]

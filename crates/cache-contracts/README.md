@@ -1,7 +1,7 @@
 # Symfony Cache Contracts
 
-Private workspace crate: a port of `symfony/cache-contracts` v3.7.1
-(`9789738b`). MIT; Symfony source copyright Fabien Potencier. Unofficial,
+Private workspace crate: a port of `symfony/cache-contracts` v3.8.1
+(`af26a912`). MIT; Symfony source copyright Fabien Potencier. Unofficial,
 not affiliated with or endorsed by Symfony.
 
 | Contract | Source | Evidence |

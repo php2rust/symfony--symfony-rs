@@ -194,14 +194,16 @@ impl EntryManagerInterface for EntryManager {
 
     fn update(&self, entry: &Entry) -> Result<(), Error> {
         let modifications: Vec<Modification> = entry
-            .get_attributes()
-            .iter()
+            .get_changed_attributes()
             .map(|(attribute, values)| Modification {
                 operation: ModOperation::Replace,
                 attribute: attribute.clone(),
                 values: values.clone(),
             })
             .collect();
+        if modifications.is_empty() {
+            return self.on_resource(|_| Ok(()));
+        }
         self.modify(
             entry.get_dn(),
             &modifications,

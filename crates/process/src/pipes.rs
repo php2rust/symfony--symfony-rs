@@ -199,6 +199,10 @@ pub(crate) struct Pipes {
     have_read_support: bool,
     tty_mode: bool,
     pty_mode: bool,
+    /// The child inherits the standard streams, except STDIN when an input
+    /// is set.
+    stdio_inherited: bool,
+    has_input: bool,
 }
 
 /// `Process::isPtySupported()`: whether a pseudo-terminal opens.
@@ -226,9 +230,10 @@ fn open_pty() -> std::io::Result<(File, std::path::PathBuf)> {
 }
 
 impl Pipes {
-    /// `new UnixPipes($ttyMode, $ptyMode, $input, $haveReadSupport)`, or
-    /// with `windows`, `new WindowsPipes($input, $haveReadSupport)`, which
-    /// fails when it cannot open its temporary files.
+    /// `new UnixPipes($ttyMode, $ptyMode, $input, $haveReadSupport,
+    /// $stdioInherited)`, or with `windows`, `new WindowsPipes($input,
+    /// $haveReadSupport, $stdioInherited)`, which fails when it cannot open
+    /// its temporary files.
     #[expect(clippy::fn_params_excessive_bools, reason = "the pipes' constructors")]
     pub fn new(
         windows: bool,
@@ -236,8 +241,10 @@ impl Pipes {
         pty_mode: bool,
         input: Option<Input>,
         have_read_support: bool,
+        stdio_inherited: bool,
     ) -> Result<Self> {
-        let files = if windows && have_read_support {
+        let has_input = input.is_some();
+        let files = if windows && have_read_support && !stdio_inherited {
             Some(OutputFiles::new()?)
         } else {
             None
@@ -266,6 +273,8 @@ impl Pipes {
             have_read_support,
             tty_mode,
             pty_mode,
+            stdio_inherited,
+            has_input,
         })
     }
 
@@ -277,6 +286,19 @@ impl Pipes {
 
     /// `getDescriptors()`.
     pub fn descriptors(&self) -> std::io::Result<Descriptors> {
+        // getInheritedStdioDescriptors()
+        if self.stdio_inherited {
+            return Ok(Descriptors {
+                stdin: if self.has_input {
+                    Stdio::piped()
+                } else {
+                    Stdio::inherit()
+                },
+                stdout: Stdio::inherit(),
+                stderr: Stdio::inherit(),
+                master: None,
+            });
+        }
         // WindowsPipes: the outputs are redirected within the command
         // line, and the process gets the null device
         if !self.have_read_support || self.files.is_some() {
@@ -621,7 +643,7 @@ mod unix_pipes_test {
         }
         events.send(Event::Eof(1)).unwrap();
 
-        let mut pipes = Pipes::new(false, false, false, None, true).unwrap();
+        let mut pipes = Pipes::new(false, false, false, None, true, false).unwrap();
         pipes.open[1] = true;
         pipes.events = Some(receiver);
 

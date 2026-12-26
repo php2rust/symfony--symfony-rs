@@ -1,7 +1,7 @@
 # Symfony PropertyAccess
 
-Private workspace crate: a port of `symfony/property-access` v8.1.15
-(`a4304ccc`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/property-access` v8.2.2
+(`8b2bd961`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.
 

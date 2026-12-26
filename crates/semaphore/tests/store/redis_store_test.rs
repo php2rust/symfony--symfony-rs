@@ -3,7 +3,9 @@
 use std::sync::Arc;
 
 use rstest::{fixture, rstest};
-use symfony_cache::redis_trait::RedisConnection;
+use symfony_cache::redis_trait::{RedisConnection, create_connection};
+use symfony_semaphore::Key;
+use symfony_semaphore::store::redis_store::RedisStore;
 
 use crate::store::abstract_redis_store_test_case::{self as redis, Case};
 use crate::store::abstract_store_test_case as base;
@@ -102,4 +104,44 @@ fn testExpirationIsNotTruncatedToTheSecond(#[from(connection)] case: Option<Case
         return;
     };
     redis::expiration_is_not_truncated_to_the_second(&case);
+}
+
+/// `StoreFactory::createStore()` gives a store of this connection; the test
+/// makes it here, because upstream reads the private `$redis` of the store.
+#[test]
+fn testCloseResetsALazyConnection() {
+    if !redis::redis_available() {
+        return;
+    }
+    let mut options = php_value::PhpArray::new();
+    options.insert("lazy", php_value::Value::Bool(true));
+    let dsn = format!("redis://{}", redis::redis_host());
+    let connection = create_connection(&dsn, &options).unwrap();
+    let RedisConnection::Redis(redis) = &connection else {
+        panic!("a RedisProxy is expected, got {connection:?}");
+    };
+    let redis = Arc::clone(redis);
+    let store = RedisStore::new(connection);
+    let key = Key::new("testCloseResetsALazyConnection", 1, 1).unwrap();
+
+    store.save(&key, 10.0).unwrap();
+    assert!(redis.is_lazy_object_initialized());
+
+    store.close();
+    assert!(!redis.is_lazy_object_initialized());
+
+    assert!(store.exists(&key).unwrap());
+    store.delete(&key).unwrap();
+}
+
+#[test]
+fn testCloseKeepsAnEagerConnection() {
+    let Some(redis) = redis::phpredis().map(Arc::new) else {
+        return;
+    };
+    let store = RedisStore::new(RedisConnection::Redis(Arc::clone(&redis)));
+
+    store.close();
+
+    assert!(redis.is_connected());
 }

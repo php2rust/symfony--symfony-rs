@@ -1,4 +1,4 @@
-# symfony/finder at 7879d2c6571d6952f1bb88dad51c6fd959da1709: upstream test	method	status	rust test
+# symfony/finder at 56d63a0e663c8369e06d3a53db022426afc9246a: upstream test	method	status	rust test
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testInvalidOperator	ported	crates/finder/tests/comparator.rs::testInvalidOperator
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testTestFails	ported	crates/finder/tests/comparator.rs::testTestFails
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testTestSucceeds	ported	crates/finder/tests/comparator.rs::testTestSucceeds
@@ -29,6 +29,8 @@ Tests/FinderTest.php	FinderTest::testDepthWithArrayParam	ported	crates/finder/te
 Tests/FinderTest.php	FinderTest::testDepthWithExcludedLevels	ported	crates/finder/tests/finder.rs::testDepthWithExcludedLevels
 Tests/FinderTest.php	FinderTest::testDirectories	ported	crates/finder/tests/finder.rs::testDirectories
 Tests/FinderTest.php	FinderTest::testExclude	ported	crates/finder/tests/finder.rs::testExclude
+Tests/FinderTest.php	FinderTest::testExcludeNestedPath	ported	crates/finder/tests/finder.rs::testExcludeNestedPath
+Tests/FinderTest.php	FinderTest::testExcludeRootRelativePath	ported	crates/finder/tests/finder.rs::testExcludeRootRelativePath
 Tests/FinderTest.php	FinderTest::testFiles	ported	crates/finder/tests/finder.rs::testFiles
 Tests/FinderTest.php	FinderTest::testFilter	ported	crates/finder/tests/finder.rs::testFilter
 Tests/FinderTest.php	FinderTest::testFilterPrune	ported	crates/finder/tests/finder.rs::testFilterPrune
@@ -108,6 +110,7 @@ Tests/GlobTest.php	GlobTest::testGlobToRegexDoubleStarWithoutLeadingSlash	ported
 Tests/GlobTest.php	GlobTest::testGlobToRegexDoubleStarWithoutLeadingSlashNotStrictLeadingDot	ported	crates/finder/tests/finder.rs::GlobTest_testGlobToRegexDoubleStarWithoutLeadingSlashNotStrictLeadingDot
 Tests/GlobTest.php	GlobTest::testGlobToRegexEscapedBrackets	ported	crates/finder/tests/glob.rs::testGlobToRegexEscapedBrackets
 Tests/GlobTest.php	GlobTest::testGlobToRegexMergesConsecutiveStarsWhenWildcardsCrossSlashes	ported	crates/finder/tests/glob.rs::testGlobToRegexMergesConsecutiveStarsWhenWildcardsCrossSlashes
+Tests/GlobTest.php	GlobTest::testGlobToRegexNegatedBracketExpressions	ported	crates/finder/tests/glob.rs::testGlobToRegexNegatedBracketExpressions
 Tests/GlobTest.php	GlobTest::testGlobToRegexUnclosedBrackets	ported	crates/finder/tests/glob.rs::testGlobToRegexUnclosedBrackets
 Tests/GlobTest.php	GlobTest::testGlobToRegexUnclosedCurlies	ported	crates/finder/tests/glob.rs::testGlobToRegexUnclosedCurlies
 Tests/Iterator/CustomFilterIteratorTest.php	CustomFilterIteratorTest::testAccept	ported	crates/finder/tests/iterator_filters.rs::CustomFilterIteratorTest_testAccept
@@ -133,10 +136,17 @@ Tests/Iterator/RecursiveDirectoryIteratorTest.php	RecursiveDirectoryIteratorTest
 Tests/Iterator/SizeRangeFilterIteratorTest.php	SizeRangeFilterIteratorTest::testAccept	ported	crates/finder/tests/iterator_filters.rs::SizeRangeFilterIteratorTest_testAccept
 Tests/Iterator/SortableIteratorTest.php	SortableIteratorTest::testAccept	ported	crates/finder/tests/sortable_iterator.rs::testAccept
 Tests/Iterator/SortableIteratorTest.php	SortableIteratorTest::testConstructor	ported	crates/finder/tests/sortable_iterator.rs::testConstructor
+Tests/Iterator/SortableIteratorTest.php	SortableIteratorTest::testRepeatedIterationReadsCurrentSymlinkTarget	ported	crates/finder/tests/sortable_iterator.rs::testRepeatedIterationReadsCurrentSymlinkTarget
+Tests/Iterator/SortableIteratorTest.php	SortableIteratorTest::testSortKeyIsReadOncePerFileAndTraversal	n/a: counts the calls of a method that an \SplFileInfo subclass overrides; the port's SplFileInfo has no overridable methods (it reads each key once before the sort)	
+Tests/Iterator/SortableIteratorTest.php	SortableIteratorTest::testSortingObservesSymlinkChangedByInputIterator	ported	crates/finder/tests/sortable_iterator.rs::testSortingObservesSymlinkChangedByInputIterator
+Tests/Iterator/SortableIteratorTest.php	SortableIteratorTest::testSortingPreservesKeysAndEqualValueOrder	ported	crates/finder/tests/sortable_iterator.rs::testSortingPreservesKeysAndEqualValueOrder
+Tests/Iterator/SortableIteratorTest.php	SortableIteratorTest::testSortingPreservesRepeatedIteratorKeys	ported	crates/finder/tests/sortable_iterator.rs::testSortingPreservesRepeatedIteratorKeys
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testAccept	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testAccept
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testAcceptAtRootDirectory	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testAcceptAtRootDirectory
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testAcceptMatchesSymlinksAgainstTheirOwnPath	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testAcceptMatchesSymlinksAgainstTheirOwnPath
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testAcceptWithSymlinkedBaseDirectory	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testAcceptWithSymlinkedBaseDirectory
+Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testFinderDoesNotTraverseIgnoredDirectories	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testFinderDoesNotTraverseIgnoredDirectories
+Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testFinderIteratorIsFreedOnUnset	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testFinderIteratorIsFreedOnUnset
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testGitInfoExcludeDirectoryPatternsAreAppliedToContents	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testGitInfoExcludeDirectoryPatternsAreAppliedToContents
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testGitInfoExcludeIsAppliedWhenFinderStartsInSubdirectory	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testGitInfoExcludeIsAppliedWhenFinderStartsInSubdirectory
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testGitInfoExcludeIsNotMatchedAgainstSymlinkTargetsOutsideTheRepository	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testGitInfoExcludeIsNotMatchedAgainstSymlinkTargetsOutsideTheRepository

@@ -1,5 +1,5 @@
 //! DatePointTest.php at symfony/clock
-//! 945ea3b64d6da9c1c2c354fe5c07b27455df6442. Names and assertions are
+//! 7e6b34563da2870b8041066a12f21e2f69101458. Names and assertions are
 //! PHPUnit's; `#[TestWith]` rows and data provider cases run in a loop
 //! inside the test. Each test takes `ClockSensitiveTrait::before_test()`,
 //! the port of the trait's `#[Before]`/`#[After]` hooks.
@@ -34,6 +34,88 @@ fn testDatePoint() -> TestResult {
         "2022-01-28 15:00:00 Europe/Paris",
         date.format("Y-m-d H:i:s e")
     );
+    Ok(())
+}
+
+fn provideDatetimeStrings() -> [&'static str; 20] {
+    [
+        "now",
+        "+1 day",
+        "+90 minutes",
+        "2024-01-01",
+        "2024-01-01 10:00",
+        "2024-03-31 02:30",
+        "10:00",
+        "tomorrow",
+        "midnight",
+        "noon",
+        "yesterday 14:00",
+        "first day of next month",
+        "last monday",
+        "2024-01-01 10:00 Europe/Paris",
+        "now Asia/Tokyo",
+        "+1 day Asia/Tokyo",
+        "10:00 Asia/Tokyo",
+        "+1 hour +05:00",
+        "2024-01-01T10:00:00+05:00",
+        "@1700000000",
+    ]
+}
+
+#[test]
+fn testNativeClockGivesSameResultAsReferenceDate() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
+    Clock::set(Arc::new(NativeClock::new(Some("Europe/Madrid".into()))?));
+    for timezone in [None, Some("America/New_York")] {
+        let timezone = timezone.map(DateTimeZone::new).transpose()?;
+        for datetime in provideDatetimeStrings() {
+            let reference =
+                DateTimeImmutable::new("now", Some(&DateTimeZone::new("Europe/Madrid")?))?;
+            let expected = DatePoint::new(datetime, timezone.as_ref(), Some(&reference))?;
+            let date = DatePoint::new(datetime, timezone.as_ref(), None)?;
+
+            assert_eq!(
+                expected.get_timezone().get_name(),
+                date.get_timezone().get_name(),
+                "{datetime}"
+            );
+            assert_eq!(
+                expected.format("u") == "000000",
+                date.format("u") == "000000",
+                "{datetime}"
+            );
+            assert!(
+                expected.get_timestamp().abs_diff(date.get_timestamp()) <= 1,
+                "{datetime}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testEmptyStringIsRejectedWithNativeClock() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
+    Clock::set(Arc::new(NativeClock::new(None)?));
+
+    let error = DatePoint::new("", None, None).unwrap_err();
+    assert!(matches!(error, DateError::MalformedString(_)));
+    Ok(())
+}
+
+#[test]
+fn testUsesTimezoneOfGlobalNativeClock() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
+    Clock::set(Arc::new(NativeClock::new(Some("Asia/Tokyo".into()))?));
+
+    for (expected, datetime, timezone) in [
+        ("Asia/Tokyo", "now", None),
+        ("Asia/Tokyo", "+1 day", None),
+        ("UTC", "now", Some(DateTimeZone::new("UTC")?)),
+    ] {
+        let date = DatePoint::new(datetime, timezone.as_ref(), None)?;
+        assert_eq!(expected, date.get_timezone().get_name());
+    }
     Ok(())
 }
 

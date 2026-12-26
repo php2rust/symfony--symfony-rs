@@ -19,6 +19,7 @@ pub struct Entry {
     dn: String,
     attributes: Vec<(String, Vec<PhpString>)>,
     lower_map: Vec<(String, String)>,
+    unchanged_attributes: Vec<String>,
 }
 
 impl Entry {
@@ -35,6 +36,7 @@ impl Entry {
             dn: dn.into(),
             attributes: Vec::new(),
             lower_map: Vec::new(),
+            unchanged_attributes: Vec::new(),
         };
         for (key, values) in attributes {
             entry.set_attribute(key.into(), values.into_iter().map(Into::into).collect());
@@ -74,6 +76,7 @@ impl Entry {
     /// `setAttribute($name, $value)`.
     pub fn set_attribute(&mut self, name: impl Into<String>, value: Vec<PhpString>) {
         let name = name.into();
+        self.unchanged_attributes.retain(|k| *k != name);
         match self.attributes.iter_mut().find(|(k, _)| *k == name) {
             Some((_, values)) => *values = value,
             None => self.attributes.push((name.clone(), value)),
@@ -90,6 +93,20 @@ impl Entry {
         self.attributes.retain(|(k, _)| k != name);
         let lower = name.to_lowercase();
         self.lower_map.retain(|(k, _)| *k != lower);
+    }
+
+    /// `getChangedAttributes()`: the attributes that were set since the
+    /// entry was fetched, or all attributes of an entry that was not
+    /// fetched.
+    pub fn get_changed_attributes(&self) -> impl Iterator<Item = &(String, Vec<PhpString>)> {
+        self.attributes
+            .iter()
+            .filter(|(name, _)| !self.unchanged_attributes.contains(name))
+    }
+
+    /// `markAsUnchanged()`.
+    pub fn mark_as_unchanged(&mut self) {
+        self.unchanged_attributes = self.attributes.iter().map(|(k, _)| k.clone()).collect();
     }
 
     fn get_attribute_key(&self, name: &str, case_sensitive: bool) -> Option<String> {
@@ -128,6 +145,12 @@ impl Entry {
                 entry.set_attribute(String::from_utf8_lossy(&key.bytes()).into_owned(), values);
             }
         }
+        if let Some(Value::Array(unchanged)) = property("unchangedAttributes") {
+            entry.unchanged_attributes = unchanged
+                .iter()
+                .map(|(key, _)| String::from_utf8_lossy(&key.bytes()).into_owned())
+                .collect();
+        }
         Some(entry)
     }
 }
@@ -157,6 +180,14 @@ impl PhpObject for Entry {
             Value::Array(self.attributes_array()),
         );
         properties.insert(private("lowerMap").as_str(), Value::Array(lower_map));
+        let mut unchanged = PhpArray::new();
+        for name in &self.unchanged_attributes {
+            unchanged.insert(name.as_str(), Value::Bool(true));
+        }
+        properties.insert(
+            private("unchangedAttributes").as_str(),
+            Value::Array(unchanged),
+        );
         properties.insert(private("dn").as_str(), Value::from(self.dn.as_str()));
         properties
     }

@@ -215,6 +215,8 @@ pub struct Redis {
     state: Mutex<State>,
     /// The initializer of a `RedisProxy` that has not connected yet.
     initializer: Mutex<Option<Initializer>>,
+    /// The initializer that ran, for [`Self::reset_lazy_object`].
+    used_initializer: Mutex<Option<Initializer>>,
     proxy: bool,
 }
 
@@ -236,6 +238,7 @@ impl Redis {
         Self {
             state: Mutex::new(State::new()),
             initializer: Mutex::new(None),
+            used_initializer: Mutex::new(None),
             proxy: false,
         }
     }
@@ -246,6 +249,7 @@ impl Redis {
         Self {
             state: Mutex::new(State::new()),
             initializer: Mutex::new(Some(initializer)),
+            used_initializer: Mutex::new(None),
             proxy: true,
         }
     }
@@ -268,6 +272,26 @@ impl Redis {
         }
     }
 
+    /// `isLazyObjectInitialized()`: whether the initializer of a lazy
+    /// proxy ran.
+    pub fn is_lazy_object_initialized(&self) -> bool {
+        lock(&self.initializer).is_none()
+    }
+
+    /// `resetLazyObject()` of a `RedisProxy`: drops the connection, so that
+    /// the proxy connects again when used next. A `\Redis` that is not
+    /// such a proxy stays connected.
+    pub fn reset_lazy_object(&self) {
+        if !self.proxy {
+            return;
+        }
+        let mut initializer = lock(&self.initializer);
+        if let Some(init) = lock(&self.used_initializer).take() {
+            *lock(&self.state) = State::new();
+            *initializer = Some(init);
+        }
+    }
+
     /// Runs the initializer of a lazy proxy, once.
     fn initialize(&self) -> Result<MutexGuard<'_, State>, Throwable> {
         let mut initializer = lock(&self.initializer);
@@ -279,6 +303,7 @@ impl Redis {
                     return Err(e);
                 }
             };
+            *lock(&self.used_initializer) = Some(init);
             let state = std::mem::replace(&mut *lock(&redis.state), State::new());
             let mut own = lock(&self.state);
             // options set on the proxy before it connected are kept

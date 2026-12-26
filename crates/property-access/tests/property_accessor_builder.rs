@@ -55,6 +55,30 @@ fn testDisableMagicGet() {
 }
 
 #[test]
+fn testWildcardReadsAreDisabledByDefault() {
+    assert!(!set_up().is_wildcard_reads_enabled());
+}
+
+#[test]
+fn testEnableWildcardReads() {
+    let mut builder = set_up();
+    let address: *const PropertyAccessorBuilder = &raw const builder;
+    assert!(ptr::eq(address, builder.enable_wildcard_reads()));
+    assert!(builder.is_wildcard_reads_enabled());
+}
+
+#[test]
+fn testDisableWildcardReads() {
+    let mut builder = set_up();
+    let address: *const PropertyAccessorBuilder = &raw const builder;
+    assert!(ptr::eq(
+        address,
+        builder.enable_wildcard_reads().disable_wildcard_reads()
+    ));
+    assert!(!builder.is_wildcard_reads_enabled());
+}
+
+#[test]
 fn testEnableMagicSet() {
     let mut builder = set_up();
     let address: *const PropertyAccessorBuilder = &raw const builder;

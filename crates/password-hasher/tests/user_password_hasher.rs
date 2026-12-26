@@ -1,5 +1,5 @@
 //! UserPasswordHasherTest.php at symfony/password-hasher
-//! 6934d16beaa4677f2c4584229fff1b51099dd7af, with the fixtures
+//! 464fff1b1e3d2c7e0af29392a55e6abc0928ec5d, with the fixtures
 //! TestLegacyPasswordAuthenticatedUser.php and
 //! TestPasswordAuthenticatedUser.php. Names and assertions are PHPUnit's;
 //! the mocks check their arguments and count their calls.

@@ -1,7 +1,7 @@
 # Symfony OptionsResolver
 
-Private workspace crate: a port of `symfony/options-resolver` v8.1.10
-(`68cc4303`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/options-resolver` v8.2.0
+(`0a2aa769`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. No PHP source code is used: the PHP built-ins
 in `src/php.rs` are written from PHP's documented and observed behaviour.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.

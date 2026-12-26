@@ -19,9 +19,11 @@ pub mod reset_interface;
 pub mod service_collection_interface;
 pub mod service_provider_interface;
 pub mod service_subscriber_interface;
+pub mod shutdown_interface;
 
 pub use container_provider_interface::{ContainerAwareInterface, ContainerProviderInterface};
 pub use reset_interface::ResetInterface;
 pub use service_collection_interface::ServiceCollectionInterface;
 pub use service_provider_interface::ServiceProviderInterface;
 pub use service_subscriber_interface::ServiceSubscriberInterface;
+pub use shutdown_interface::ShutdownInterface;

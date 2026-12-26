@@ -20,6 +20,7 @@ mod property_accessor_array_object;
 mod property_accessor_builder;
 mod property_accessor_non_traversable_array_object;
 mod property_accessor_traversable_array_object;
+mod property_accessor_wildcard;
 mod property_path;
 mod property_path_builder;
 #[cfg(feature = "dependency-injection")]

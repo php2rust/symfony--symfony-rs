@@ -1561,3 +1561,41 @@ fn test_empty_length_function() {
         &Context::default(),
     );
 }
+
+/// `assertSame($expected, $crawler->find($query))`, two times.
+#[track_caller]
+fn assert_finds_twice(crawler: &mut JsonCrawler, query: &str, expected: &str) {
+    for _ in 0..2 {
+        let nodes = list(crawler.find(query).unwrap());
+        assert!(php(expected).identical(&nodes), "{query}: {nodes:?}");
+    }
+}
+
+#[test]
+fn test_selectors_preserve_order_and_duplicates_across_nodes() {
+    for (query, expected) in [
+        ("$.items[*].id", "[0,null,false,0]"),
+        (
+            "$.items[*]['id','id']",
+            "[0,0,null,null,false,false,0,0]",
+        ),
+        (r#"$..["id","id"]"#, "[0,0,null,null,false,false,0,0]"),
+        ("$.items[*].missing", "[]"),
+    ] {
+        let mut crawler = JsonCrawler::new(
+            r#"{"items":[{"id":0},{"name":"missing"},{"id":null},{"id":false},{"id":0}]}"#,
+        );
+        assert_finds_twice(&mut crawler, query, expected);
+    }
+}
+
+#[test]
+fn test_recursive_queries_preserve_order_across_nodes_and_calls() {
+    for query in ["$..id", "$[*]..id", r#"$[*]..["id"]"#] {
+        let mut crawler = JsonCrawler::new(
+            r#"[{"id":0,"children":[{"id":null}]},{"id":false,"children":[{"id":0}]}]"#,
+        );
+        assert_finds_twice(&mut crawler, query, "[0,null,false,0]");
+        assert!(crawler.find("$..missing").unwrap().is_empty());
+    }
+}

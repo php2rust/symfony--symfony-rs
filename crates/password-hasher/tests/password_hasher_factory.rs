@@ -1,5 +1,5 @@
 //! PasswordHasherFactoryTest.php at symfony/password-hasher
-//! 6934d16beaa4677f2c4584229fff1b51099dd7af. Names and assertions are
+//! 464fff1b1e3d2c7e0af29392a55e6abc0928ec5d. Names and assertions are
 //! PHPUnit's. The test's user classes (`SomeUser`, `SomeChildUser`,
 //! `HasherAwareUser`), PHPUnit's stub of `PasswordAuthenticatedUserInterface`
 //! and Security Core's `InMemoryUser` are objects that tell their class
@@ -14,7 +14,7 @@ use symfony_password_hasher::{
     Class, HasherConfig, HasherSubject, MessageDigestPasswordHasher, MigratingPasswordHasher,
     NativePasswordHasher, PASSWORD_BCRYPT, PasswordAuthenticatedUserInterface,
     PasswordHasherAwareInterface, PasswordHasherFactory, PasswordHasherFactoryInterface,
-    PasswordHasherInterface, PhpClass, SODIUM_CRYPTO_PWHASH_STRPREFIX, SodiumPasswordHasher,
+    PasswordHasherInterface, Pbkdf2PasswordHasher, PhpClass, PlaintextPasswordHasher, SODIUM_CRYPTO_PWHASH_STRPREFIX, SodiumPasswordHasher,
     UserObject,
 };
 
@@ -27,6 +27,8 @@ const HASHER_AWARE_USER: &str =
 const MESSAGE_DIGEST: &str =
     "Symfony\\Component\\PasswordHasher\\Hasher\\MessageDigestPasswordHasher";
 const NATIVE: &str = "Symfony\\Component\\PasswordHasher\\Hasher\\NativePasswordHasher";
+const PBKDF2: &str = "Symfony\\Component\\PasswordHasher\\Hasher\\Pbkdf2PasswordHasher";
+const PLAINTEXT: &str = "Symfony\\Component\\PasswordHasher\\Hasher\\PlaintextPasswordHasher";
 const SODIUM: &str = "Symfony\\Component\\PasswordHasher\\Hasher\\SodiumPasswordHasher";
 
 /// An object of `class` with `parents`; `hasher_name` makes it a
@@ -425,6 +427,195 @@ fn testMissingArguments() {
     assert_eq!(
         "\"arguments\" must be set in {\"class\":\"stdClass\"}",
         error.message()
+    );
+}
+
+/// The configuration of `SomeUser` with a hasher that never needs
+/// rehashing as the migration target.
+fn provideLegacyMigrationTargets() -> Vec<(&'static str, HasherConfig, &'static str)> {
+    let migrate_from = || ("migrate_from", list(vec![Value::string("sha1")]));
+    let algorithm = |name: &str| {
+        HasherConfig::options(array(vec![
+            ("algorithm", Value::string(name)),
+            migrate_from(),
+        ]))
+    };
+    let instance = |hasher: Arc<dyn PasswordHasherInterface>| {
+        HasherConfig::instance(hasher, array(vec![migrate_from()]))
+    };
+    vec![
+        (
+            "message digest algorithm",
+            algorithm("sha512"),
+            MESSAGE_DIGEST,
+        ),
+        ("PBKDF2 algorithm", algorithm("pbkdf2"), PBKDF2),
+        ("plaintext algorithm", algorithm("plaintext"), PLAINTEXT),
+        (
+            "message digest instance",
+            instance(Arc::new(MessageDigestPasswordHasher::default())),
+            MESSAGE_DIGEST,
+        ),
+        (
+            "PBKDF2 instance",
+            instance(Arc::new(Pbkdf2PasswordHasher::default())),
+            PBKDF2,
+        ),
+        (
+            "plaintext instance",
+            instance(Arc::new(PlaintextPasswordHasher::new(false))),
+            PLAINTEXT,
+        ),
+    ]
+}
+
+#[test]
+fn testLegacyMigrationTargetIsDeprecated() {
+    for (name, config, class) in provideLegacyMigrationTargets() {
+        let factory = PasswordHasherFactory::new([(SOME_USER, config)]);
+
+        let (hasher, deprecations) = symfony_deprecation_contracts::collect(|| {
+            factory.get_password_hasher(some_user_class()).unwrap()
+        });
+
+        let messages: Vec<String> = deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect();
+        assert_eq!(
+            messages,
+            [format!(
+                "Since symfony/password-hasher 8.2: Configuring \"migrate_from\" for a \"{class}\" hasher is deprecated because this hasher never needs rehashing, so the listed hashers are never used. Use \"auto\" or a custom hasher instead."
+            )],
+            "{name}"
+        );
+        assert!(
+            hasher
+                .as_ref()
+                .downcast_ref::<MigratingPasswordHasher>()
+                .is_some(),
+            "{name}"
+        );
+        assert!(
+            hasher
+                .verify(&hasher.hash("password", None).unwrap(), "password", None)
+                .unwrap(),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn testLegacyTargetWithoutMigrationSources() {
+    let target: Arc<dyn PasswordHasherInterface> = Arc::new(MessageDigestPasswordHasher::default());
+    let factory = PasswordHasherFactory::new([(
+        SOME_USER,
+        HasherConfig::instance(target.clone(), array(vec![("migrate_from", list(vec![]))])),
+    )]);
+
+    let (hasher, deprecations) = symfony_deprecation_contracts::collect(|| {
+        factory.get_password_hasher(some_user_class()).unwrap()
+    });
+
+    assert!(deprecations.is_empty());
+    assert!(
+        hasher
+            .verify(&target.hash("password", None).unwrap(), "password", None)
+            .unwrap()
+    );
+}
+
+#[test]
+fn testMigrateFromWithAutoHasher() {
+    let legacy = digest("sha1");
+    let factory = PasswordHasherFactory::new([
+        (
+            SOME_USER,
+            HasherConfig::options(array(vec![
+                ("algorithm", Value::string("auto")),
+                ("hash_algorithm", Value::string("sha512")),
+                ("migrate_from", list(vec![Value::string("legacy")])),
+            ])),
+        ),
+        ("legacy", HasherConfig::Hasher(legacy.clone())),
+    ]);
+
+    let (hasher, deprecations) = symfony_deprecation_contracts::collect(|| {
+        factory.get_password_hasher(some_user_class()).unwrap()
+    });
+
+    assert!(deprecations.is_empty());
+    assert!(
+        hasher
+            .verify(&legacy.hash("password", None).unwrap(), "password", None)
+            .unwrap()
+    );
+}
+
+/// The test's anonymous class: a `MessageDigestPasswordHasher` that always
+/// asks for a rehash.
+struct CustomLegacyHasher(MessageDigestPasswordHasher);
+
+impl PasswordHasherInterface for CustomLegacyHasher {
+    fn hash(
+        &self,
+        plain_password: &str,
+        salt: Option<&str>,
+    ) -> Result<String, symfony_password_hasher::Error> {
+        self.0.hash(plain_password, salt)
+    }
+
+    fn verify(
+        &self,
+        hashed_password: &str,
+        plain_password: &str,
+        salt: Option<&str>,
+    ) -> Result<bool, symfony_password_hasher::Error> {
+        self.0.verify(hashed_password, plain_password, salt)
+    }
+
+    fn needs_rehash(&self, _hashed_password: &str) -> bool {
+        true
+    }
+
+    fn is_legacy(&self) -> bool {
+        true
+    }
+
+    fn class_name(&self) -> &'static str {
+        "Symfony\\Component\\PasswordHasher\\Hasher\\MessageDigestPasswordHasher@anonymous"
+    }
+}
+
+#[test]
+fn testMigrationToCustomLegacyHasher() {
+    let target: Arc<dyn PasswordHasherInterface> =
+        Arc::new(CustomLegacyHasher(MessageDigestPasswordHasher::default()));
+    let legacy: Arc<dyn PasswordHasherInterface> = Arc::new(PlaintextPasswordHasher::new(false));
+    let factory = PasswordHasherFactory::new([
+        (
+            SOME_USER,
+            HasherConfig::instance(
+                target.clone(),
+                array(vec![("migrate_from", list(vec![Value::string("legacy")]))]),
+            ),
+        ),
+        ("legacy", HasherConfig::Hasher(legacy.clone())),
+    ]);
+
+    let (hasher, deprecations) = symfony_deprecation_contracts::collect(|| {
+        factory.get_password_hasher(some_user_class()).unwrap()
+    });
+
+    assert!(deprecations.is_empty());
+    assert!(
+        hasher
+            .verify(&legacy.hash("password", None).unwrap(), "password", None)
+            .unwrap()
+    );
+    assert_eq!(
+        target.hash("password", None).unwrap(),
+        hasher.hash("password", None).unwrap()
     );
 }
 

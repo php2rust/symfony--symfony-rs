@@ -121,6 +121,12 @@ impl CookieJar {
                 let Some(cookie) = named_cookies.get(name) else {
                     continue;
                 };
+                if let Some(domain) = domain.as_deref().filter(|d| php::truthy_str(d))
+                    && cookie.is_host_only()
+                    && domain.trim_start_matches('.') != normalize_domain(cookie.get_domain())
+                {
+                    continue;
+                }
                 if !path_matches(&text(cookie_path), path) {
                     continue;
                 }
@@ -180,11 +186,19 @@ impl CookieJar {
             }
         }
 
+        let host = uri
+            .and_then(php::parse_url)
+            .and_then(|p| php::part(p.host.as_ref()));
+
         for cookie in cookies {
             // invalid cookies are just ignored (`InvalidArgumentException`;
             // the only other error, an expiration time that is not a
             // timestamp, cannot come from fromString(), which writes it)
-            if let Ok(cookie) = Cookie::from_string(&cookie, uri) {
+            if let Ok(cookie) = Cookie::from_string(&cookie, uri)
+                && host
+                    .as_deref()
+                    .is_none_or(|host| domain_matches(host, cookie.get_domain()))
+            {
                 self.set(cookie);
             }
         }
@@ -249,6 +263,10 @@ impl CookieJar {
                 }
 
                 for (_, cookie) in &named_cookies.0 {
+                    if cookie.is_host_only() && host != normalize_domain(cookie.get_domain()) {
+                        continue;
+                    }
+
                     if cookie.is_secure() && scheme.as_deref() != Some("https") {
                         continue;
                     }
@@ -308,6 +326,28 @@ fn normalize_domain(domain: &str) -> String {
         (Some(address), None) => format!("{prefix}{address}"),
         (None, _) => domain,
     }
+}
+
+/// `domainMatches()`: whether `host` can set a cookie for `cookie_domain`.
+fn domain_matches(host: &str, cookie_domain: &str) -> bool {
+    let host = normalize_domain(host);
+    let cookie_domain = normalize_domain(cookie_domain);
+    let cookie_domain = cookie_domain.trim_start_matches('.');
+
+    if host == cookie_domain {
+        return true;
+    }
+
+    // a domain made of a single label is a public suffix: no host can set a cookie for all the hosts under it (RFC 6265 section 5.3)
+    if !cookie_domain.trim_end_matches('.').contains('.') {
+        return false;
+    }
+
+    host.ends_with(&format!(".{cookie_domain}"))
+        && host
+            .trim_matches(['[', ']'])
+            .parse::<std::net::IpAddr>()
+            .is_err()
 }
 
 /// `isMoreSpecific()`: the longer path wins, then the longer domain.

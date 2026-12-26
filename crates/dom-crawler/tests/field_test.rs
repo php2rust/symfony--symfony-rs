@@ -1026,3 +1026,214 @@ fn FileFormFieldTest_testTemporaryUploadsAreRemovedAtShutdown() {
     assert!(files.iter().all(|file| !file.exists()));
     assert!(std::path::Path::new(this_file).is_file());
 }
+
+/// `createSelectNodeWithLabels()`: `(value, text, disabled)` options.
+fn select_with_labels(
+    options: &[(&str, &str, bool)],
+    attributes: &[(&str, &str)],
+) -> ChoiceFormField {
+    let document = DomDocument::new();
+    let node = document.create_element("select").unwrap();
+    for (name, value) in attributes {
+        node.set_attribute(name, value).unwrap();
+    }
+    node.set_attribute("name", "name").unwrap();
+    for (value, text, disabled) in options {
+        let option = document.create_element("option").unwrap();
+        if !text.is_empty() {
+            option
+                .append_child(&document.create_text_node(text))
+                .unwrap();
+        }
+        option.set_attribute("value", value).unwrap();
+        if *disabled {
+            option.set_attribute("disabled", "disabled").unwrap();
+        }
+        node.append_child(&option).unwrap();
+    }
+    ChoiceFormField::new(node).unwrap()
+}
+
+const OK_KO: [(&str, &str, bool); 2] = [
+    ("ok", "This is ok", false),
+    ("ko", "This is ko", false),
+];
+
+fn assert_invalid_contains(result: Result<(), Error>, expected: &str) -> String {
+    match result {
+        Err(Error::InvalidArgument(message)) => {
+            assert!(message.contains(expected), "{message}");
+            message
+        }
+        other => panic!("expected an InvalidArgumentException, got {other:?}"),
+    }
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByText() {
+    let mut field = select_with_labels(&OK_KO, &[]);
+    field.select_by_text(&s("This is ok")).unwrap();
+    assert_eq!(*field.get_value(), s("ok"));
+    field.select_by_text(&s("This is ko")).unwrap();
+    assert_eq!(*field.get_value(), s("ko"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextWithValueEqualToText() {
+    let mut field = select(&[("foo", false), ("bar", false)], &[]);
+    field.select_by_text(&s("bar")).unwrap();
+    assert_eq!(*field.get_value(), s("bar"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextNormalizesWhitespace() {
+    let mut field = select_with_labels(&[("ok", "  This  is\n\tok  ", false)], &[]);
+    field.select_by_text(&s("This is ok")).unwrap();
+    assert_eq!(*field.get_value(), s("ok"));
+    field.select_by_text(&s("\tThis\nis  ok\n")).unwrap();
+    assert_eq!(*field.get_value(), s("ok"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextWithDuplicatesPicksFirst() {
+    let mut field = select_with_labels(
+        &[
+            ("first", "Same label", false),
+            ("second", "Same label", false),
+        ],
+        &[],
+    );
+    field.select_by_text(&s("Same label")).unwrap();
+    assert_eq!(*field.get_value(), s("first"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextAllowsDisabledOption() {
+    let mut field = select_with_labels(
+        &[("ok", "This is ok", true), ("ko", "This is ko", false)],
+        &[],
+    );
+    field.select_by_text(&s("This is ok")).unwrap();
+    assert_eq!(*field.get_value(), s("ok"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextOnMultipleSelect() {
+    let mut field = select_with_labels(&OK_KO, &[("multiple", "multiple")]);
+    field.select_by_text(&s("This is ok")).unwrap();
+    assert_eq!(*field.get_value(), list(&["ok"]));
+    field.select_by_text(&s("This is ko")).unwrap();
+    assert_eq!(*field.get_value(), list(&["ko"]));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextOnMultipleSelectWithArray() {
+    let mut field = select_with_labels(&OK_KO, &[("multiple", "multiple")]);
+    field
+        .select_by_text(&list(&["This is ok", "This is ko"]))
+        .unwrap();
+    assert_eq!(*field.get_value(), list(&["ok", "ko"]));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextRejectsArrayOnSingleSelect() {
+    let mut field = select_with_labels(&OK_KO[..1], &[]);
+    assert_invalid_contains(
+        field.select_by_text(&list(&["This is ok"])),
+        "cannot be an array",
+    );
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextOnOptionWithoutValueAttribute() {
+    let node = create_select_node(&[("Foo", false), ("Bar", false)], &[], "selected", false);
+    let mut field = ChoiceFormField::new(node).unwrap();
+    field.select_by_text(&s("Bar")).unwrap();
+    assert_eq!(*field.get_value(), s("Bar"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextRejectsRawValueWhenItDiffersFromText() {
+    let mut field = select_with_labels(&[("ok", "Visible", false)], &[]);
+    assert_invalid_contains(field.select_by_text(&s("ok")), "has no option with text");
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextWithEmptyText() {
+    let mut field = select_with_labels(&[("x", "", false), ("y", "Y label", false)], &[]);
+    field.select_by_text(&s("")).unwrap();
+    assert_eq!(*field.get_value(), s("x"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextWithHtmlEntities() {
+    let mut field = html_select(
+        "<select name=\"name\"><option value=\"tj\">Tom &amp; Jerry</option></select>",
+    );
+    field.select_by_text(&s("Tom & Jerry")).unwrap();
+    assert_eq!(*field.get_value(), s("tj"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextStillThrowsAfterDisableValidation() {
+    let mut field = select_with_labels(&[("ok", "Label", false)], &[]);
+    field.disable_validation();
+    assert_invalid_contains(
+        field.select_by_text(&s("Unknown")),
+        "has no option with text",
+    );
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextWithOptgroup() {
+    let document = DomDocument::new();
+    let node = document.create_element("select").unwrap();
+    node.set_attribute("name", "name").unwrap();
+    let group = document.create_element("optgroup").unwrap();
+    group.set_attribute("label", "Group A").unwrap();
+    let option = document.create_element("option").unwrap();
+    option
+        .append_child(&document.create_text_node("Nested label"))
+        .unwrap();
+    option.set_attribute("value", "nested").unwrap();
+    group.append_child(&option).unwrap();
+    node.append_child(&group).unwrap();
+
+    let mut field = ChoiceFormField::new(node).unwrap();
+    field.select_by_text(&s("Nested label")).unwrap();
+    assert_eq!(*field.get_value(), s("nested"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextThrowsForUnknownText() {
+    let mut field = select_with_labels(&[("opt-value", "Visible label", false)], &[]);
+    let message = assert_invalid_contains(
+        field.select_by_text(&s("Does not exist")),
+        "has no option with text",
+    );
+    assert!(message.contains("Visible label"), "{message}");
+    assert!(!message.contains("opt-value"), "{message}");
+}
+
+fn assert_not_a_select(kind: &str) {
+    let node = create_node(
+        "input",
+        "",
+        &[("type", kind), ("name", "name"), ("value", "foo")],
+    );
+    let mut field = ChoiceFormField::new(node).unwrap();
+    match field.select_by_text(&s("foo")) {
+        Err(Error::Logic(message)) => assert!(message.contains("not a select"), "{message}"),
+        other => panic!("expected a LogicException, got {other:?}"),
+    }
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextThrowsForRadio() {
+    assert_not_a_select("radio");
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectByTextThrowsForCheckbox() {
+    assert_not_a_select("checkbox");
+}

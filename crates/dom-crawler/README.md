@@ -1,7 +1,7 @@
 # Symfony DomCrawler
 
-Private workspace crate: a port of `symfony/dom-crawler` v8.1.15
-(`e21e858d`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/dom-crawler` v8.2.2
+(`e4fab5f8`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. No PHP or libxml source code is used.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

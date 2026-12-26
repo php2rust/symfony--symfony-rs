@@ -1,4 +1,4 @@
-# symfony/dom-crawler at e21e858d572a998238335ea7eb99568a80eb6fcb: upstream test	method	status	rust test
+# symfony/dom-crawler at e4fab5f834ac14322d5eb16ddbd010101a61cf9d: upstream test	method	status	rust test
 Tests/CrawlerTest.php	CrawlerTest::testAdd	ported	crates/dom-crawler/tests/crawler_test.rs::testAdd
 Tests/CrawlerTest.php	CrawlerTest::testAddContent	ported	crates/dom-crawler/tests/crawler_test.rs::testAddContent
 Tests/CrawlerTest.php	CrawlerTest::testAddContentIgnoresCharsetOutsideMetaTags	ported	crates/dom-crawler/tests/crawler_test.rs::testAddContentIgnoresCharsetOutsideMetaTags
@@ -131,6 +131,10 @@ Tests/CrawlerTest.php	CrawlerTest::testReduce	ported	crates/dom-crawler/tests/cr
 Tests/CrawlerTest.php	CrawlerTest::testSelectButton	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectButton
 Tests/CrawlerTest.php	CrawlerTest::testSelectButtonWithDoubleQuotesInNameAttribute	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectButtonWithDoubleQuotesInNameAttribute
 Tests/CrawlerTest.php	CrawlerTest::testSelectButtonWithSingleQuotesInNameAttribute	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectButtonWithSingleQuotesInNameAttribute
+Tests/CrawlerTest.php	CrawlerTest::testSelectByTextExcludesScriptText	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectByTextExcludesScriptText
+Tests/CrawlerTest.php	CrawlerTest::testSelectByTextKeepsDuplicateOptionIdentity	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectByTextKeepsDuplicateOptionIdentity
+Tests/CrawlerTest.php	CrawlerTest::testSelectByTextKeepsDuplicateOptionIdentityOfMultipleSelects	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectByTextKeepsDuplicateOptionIdentityOfMultipleSelects
+Tests/CrawlerTest.php	CrawlerTest::testSelectByTextKeepsFirstMatchingDisabledOption	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectByTextKeepsFirstMatchingDisabledOption
 Tests/CrawlerTest.php	CrawlerTest::testSelectImage	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectImage
 Tests/CrawlerTest.php	CrawlerTest::testSelectLink	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectLink
 Tests/CrawlerTest.php	CrawlerTest::testSelectLinkAndLinkFiltered	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectLinkAndLinkFiltered
@@ -162,6 +166,23 @@ Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtonIsDisabl
 Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtons	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testRadioButtons
 Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtonsWithEmptyBooleanAttribute	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testRadioButtonsWithEmptyBooleanAttribute
 Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelect	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelect
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByText	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByText
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextAllowsDisabledOption	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextAllowsDisabledOption
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextNormalizesWhitespace	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextNormalizesWhitespace
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextOnMultipleSelect	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextOnMultipleSelect
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextOnMultipleSelectWithArray	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextOnMultipleSelectWithArray
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextOnOptionWithoutValueAttribute	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextOnOptionWithoutValueAttribute
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextRejectsArrayOnSingleSelect	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextRejectsArrayOnSingleSelect
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextRejectsRawValueWhenItDiffersFromText	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextRejectsRawValueWhenItDiffersFromText
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextStillThrowsAfterDisableValidation	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextStillThrowsAfterDisableValidation
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextThrowsForCheckbox	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextThrowsForCheckbox
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextThrowsForRadio	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextThrowsForRadio
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextThrowsForUnknownText	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextThrowsForUnknownText
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextWithDuplicatesPicksFirst	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextWithDuplicatesPicksFirst
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextWithEmptyText	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextWithEmptyText
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextWithHtmlEntities	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextWithHtmlEntities
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextWithOptgroup	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextWithOptgroup
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectByTextWithValueEqualToText	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectByTextWithValueEqualToText
 Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectDefaultWithSizeUsesHtmlIntegerPrefix	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectDefaultWithSizeUsesHtmlIntegerPrefix
 Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectIsDisabled	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectIsDisabled
 Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectSizeSkipsOnlyAsciiWhitespace	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectSizeSkipsOnlyAsciiWhitespace
@@ -220,6 +241,7 @@ Tests/FormTest.php	FormTest::testGetNameOnFormWithoutName	ported	crates/dom-craw
 Tests/FormTest.php	FormTest::testGetPhpFiles	ported	crates/dom-crawler/tests/form_test.rs::testGetPhpFiles
 Tests/FormTest.php	FormTest::testGetPhpValues	ported	crates/dom-crawler/tests/form_test.rs::testGetPhpValues
 Tests/FormTest.php	FormTest::testGetPhpValuesWithEmptyTextarea	ported	crates/dom-crawler/tests/form_test.rs::testGetPhpValuesWithEmptyTextarea
+Tests/FormTest.php	FormTest::testGetReportsUnreachablePath	ported	crates/dom-crawler/tests/form_test.rs::testGetReportsUnreachablePath
 Tests/FormTest.php	FormTest::testGetReturnTypes	ported	crates/dom-crawler/tests/form_test.rs::testGetReturnTypes
 Tests/FormTest.php	FormTest::testGetSetValue	ported	crates/dom-crawler/tests/form_test.rs::testGetSetValue
 Tests/FormTest.php	FormTest::testGetUri	ported	crates/dom-crawler/tests/form_test.rs::testGetUri

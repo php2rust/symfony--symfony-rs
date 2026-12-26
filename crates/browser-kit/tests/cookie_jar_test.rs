@@ -747,3 +747,142 @@ fn testCookiesWithDifferentlyCasedDomainsOverwriteEachOther() {
         &cookie_jar.all_values("http://example.com/"),
     );
 }
+
+#[test]
+fn testCookieStringKeepsTheHostOfHostOnlyCookies() {
+    let cookie =
+        Cookie::from_string("sid=value; Path=/", Some("https://example.com/")).unwrap();
+    let mut jar = CookieJar::new();
+    jar.set(Cookie::from_string(&cookie.to_string(), None).unwrap());
+
+    assert_same(
+        &php_array! {"sid" => "value"},
+        &jar.all_values("https://example.com/"),
+    );
+    assert_same(&PhpArray::new(), &jar.all_values("https://example.org/"));
+}
+
+#[test]
+fn testCookiesWithEquivalentIpv6DomainAttributes() {
+    for (origin, domain) in [
+        ("[0:0:0:0:0:0:0:1]", "[::1]"),
+        ("[::1]", "[0:0:0:0:0:0:0:1]"),
+    ] {
+        let uri = format!("https://{origin}/");
+        let mut jar = updated(&[&format!("sid=value; Domain={domain}")], Some(&uri));
+
+        assert_same(&php_array! {"sid" => "value"}, &jar.all_values(&uri));
+    }
+}
+
+/// `updateFromSetCookie($setCookies, $uri)` on `jar`.
+fn update(jar: &mut CookieJar, set_cookies: &[&str], uri: &str) {
+    let set_cookies: Vec<String> = set_cookies.iter().map(ToString::to_string).collect();
+    jar.update_from_set_cookie(&set_cookies, Some(uri));
+}
+
+fn names(jar: &mut CookieJar) -> Vec<String> {
+    jar.all()
+        .iter()
+        .map(|cookie| cookie.get_name().to_owned())
+        .collect()
+}
+
+#[test]
+fn testUpdateFromSetCookieIgnoresCookiesForAnotherDomain() {
+    let mut jar = CookieJar::new();
+    update(
+        &mut jar,
+        &[
+            "foreign=value; Domain=bank.example",
+            "sibling=value; Domain=other.example.com",
+            "suffix=value; Domain=ample.com",
+            "parent=value; Domain=.Example.com",
+            "self=value; Domain=www.example.com",
+        ],
+        "http://www.example.com/",
+    );
+    update(
+        &mut jar,
+        &["ip=value; Domain=127.0.0.1", "ipsuffix=value; Domain=0.0.1"],
+        "http://127.0.0.1/",
+    );
+    update(
+        &mut jar,
+        &["mappedsuffix=value; Domain=0.1]"],
+        "http://[::ffff:127.0.0.1]/",
+    );
+
+    assert_eq!(vec!["parent", "self", "ip"], names(&mut jar));
+    assert_same(&PhpArray::new(), &jar.all_values("http://bank.example/"));
+}
+
+#[test]
+fn testUpdateFromSetCookieIgnoresCookiesForTopLevelDomain() {
+    let mut jar = CookieJar::new();
+    update(
+        &mut jar,
+        &[
+            "tld=value; Domain=com",
+            "dotted=value; Domain=.COM",
+            "site=value; Domain=evil.com",
+        ],
+        "https://evil.com/",
+    );
+    update(
+        &mut jar,
+        &["rooted=value; Domain=com.", "root=value; Domain=."],
+        "https://evil.com./",
+    );
+    update(
+        &mut jar,
+        &["parent=value; Domain=localhost"],
+        "http://app.localhost/",
+    );
+    update(
+        &mut jar,
+        &["self=value; Domain=localhost"],
+        "http://localhost/",
+    );
+
+    assert_eq!(vec!["site", "self"], names(&mut jar));
+    assert_same(&PhpArray::new(), &jar.all_values("https://bank.com/"));
+    assert_same(&PhpArray::new(), &jar.all_values("https://bank.com./"));
+    assert!(
+        jar.get("self", "/", Some("localhost"))
+            .unwrap()
+            .is_host_only()
+    );
+    assert_same(
+        &php_array! {"self" => "value"},
+        &jar.all_values("http://localhost/"),
+    );
+    assert_same(&PhpArray::new(), &jar.all_values("http://app.localhost/"));
+}
+
+#[test]
+fn testHostOnlyCookiesAreNotSentToSubdomains() {
+    let mut jar = CookieJar::new();
+    update(
+        &mut jar,
+        &["host=value", "domain=value; Domain=example.com"],
+        "http://example.com/",
+    );
+
+    assert_same(
+        &php_array! {"host" => "value", "domain" => "value"},
+        &jar.all_values("http://example.com/"),
+    );
+    assert_same(
+        &php_array! {"domain" => "value"},
+        &jar.all_values("http://sub.example.com/"),
+    );
+    assert_eq!(
+        b"value",
+        jar.get("host", "/", Some("example.com"))
+            .unwrap()
+            .get_value()
+            .as_bytes()
+    );
+    assert!(jar.get("host", "/", Some("sub.example.com")).is_none());
+}
