@@ -145,7 +145,8 @@ fn set_up(method: &'static str, answer: Answer) -> (Arc<MockWorkflow>, Traceable
         None,
         "unnamed",
         None,
-    );
+    )
+    .unwrap();
     let mock = Arc::new(MockWorkflow {
         inner,
         method,

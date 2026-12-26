@@ -15,7 +15,7 @@
         },
         "debug and a listener": {
             "status": 0,
-            "display": "The listener ran.\n\n // Compiling and writing asset files to public                                 \n\n // Compiled 4 assets                                                           \n\n // Manifest written to public/assets/manifest.json                             \n\n // Import map data written to public/assets/importmap.json.                    \n\n // Entrypoint metadata written for 1 entrypoints (app).                        \n\n [WARNING] Debug mode is enabled in your project: Symfony will not serve any    \n           changed assets until you delete the files in the \"public/assets\"     \n           directory again.                                                     \n\n",
+            "display": "The listener ran.\n\n // Compiling and writing asset files to public                                 \n\n // Compiled 4 assets                                                           \n\n // Manifest written to public/assets/manifest.json                             \n\n // Import map data written to public/assets/importmap.json.                    \n\n // Entrypoint metadata written for 1 entrypoints (app).                        \n\n ! [NOTE] Debug mode is enabled: the compiled files in \"public/assets\" are      \n !        ignored and only used when debug is off (e.g. in production).         \n\n",
             "files": {
                 "assets/app-abc123.js": "console.log('app');\n",
                 "assets/entrypoint.app.json": "[]",

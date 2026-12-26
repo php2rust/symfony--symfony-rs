@@ -127,6 +127,14 @@ impl CommandHandler for ImportMapRequireCommand {
                 SuggestedValues::None,
             )?
             .add_option(
+                "no-esm",
+                Shortcut::None,
+                Some(VALUE_NONE),
+                "Download raw package files instead of using jsDelivr's ESM resolver?",
+                Value::Null,
+                SuggestedValues::None,
+            )?
+            .add_option(
                 "dry-run",
                 Shortcut::None,
                 Some(VALUE_NONE),
@@ -140,37 +148,44 @@ impl CommandHandler for ImportMapRequireCommand {
                 "\n",
                 "For example:\n",
                 "\n",
-                "    <info>php %command.full_name% lodash</info>\n",
-                "    <info>php %command.full_name% \"lodash@^4.15\"</info>\n",
+                "    <info>%command.invocation% lodash</info>\n",
+                "    <info>%command.invocation% \"lodash@^4.15\"</info>\n",
                 "\n",
                 "You can also require specific paths of a package:\n",
                 "\n",
-                "    <info>php %command.full_name% \"chart.js/auto\"</info>\n",
+                "    <info>%command.invocation% \"chart.js/auto\"</info>\n",
                 "\n",
                 "Or require one package/file, but alias its name in your import map:\n",
                 "\n",
-                "    <info>php %command.full_name% \"vue/dist/vue.esm-bundler.js=vue\"</info>\n",
+                "    <info>%command.invocation% \"vue/dist/vue.esm-bundler.js=vue\"</info>\n",
                 "\n",
                 "Sometimes, a package may require other packages and multiple new items may be added\n",
                 "to the import map.\n",
                 "\n",
                 "You can also require multiple packages at once:\n",
                 "\n",
-                "    <info>php %command.full_name% \"lodash@^4.15\" \"@hotwired/stimulus\"</info>\n",
+                "    <info>%command.invocation% \"lodash@^4.15\" \"@hotwired/stimulus\"</info>\n",
                 "\n",
                 "To add an importmap entry pointing to a local file, use the <info>path</info> option:\n",
                 "\n",
-                "    <info>php %command.full_name% \"any_module_name\" --path=./assets/some_file.js</info>\n",
+                "    <info>%command.invocation% \"any_module_name\" --path=./assets/some_file.js</info>\n",
+                "\n",
+                "Remote packages are downloaded as the ESM build jsDelivr generates for them. When that build\n",
+                "is broken for a package, use the <info>--no-esm</info> option to download the files the package\n",
+                "publishes instead. The path to the file is then required:\n",
+                "\n",
+                "    <info>%command.invocation% \"fullcalendar/index.global.js=fullcalendar\" --no-esm</info>\n",
                 "\n",
                 "To simulate the installation, use the <info>--dry-run</info> option:\n",
                 "\n",
-                "    <info>php %command.full_name% \"any_module_name\" --dry-run -v</info>\n",
+                "    <info>%command.invocation% \"any_module_name\" --dry-run -v</info>\n",
                 "\n",
                 "When this option is enabled, this command does not perform any write operations to the filesystem.\n",
             ));
         Ok(())
     }
 
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
     fn execute(
         &mut self,
         _command: &mut Command,
@@ -179,6 +194,7 @@ impl CommandHandler for ImportMapRequireCommand {
     ) -> Result<i64> {
         let package_list = strings(&input.get_argument("packages")?);
         let path_option = input.get_option("path")?;
+        let no_esm = input.get_option("no-esm")?.is_truthy();
         let dry_run = input.get_option("dry-run")?.is_truthy();
         let entrypoint = input.get_option("entrypoint")?.is_truthy();
         let mut io = SymfonyStyle::new(input, output)?;
@@ -187,6 +203,14 @@ impl CommandHandler for ImportMapRequireCommand {
             if package_list.len() > 1 {
                 io.error(&[
                     "The \"--path\" option can only be used when you require a single package.",
+                ])?;
+
+                return Ok(FAILURE);
+            }
+
+            if no_esm {
+                io.error(&[
+                    "The \"--no-esm\" option cannot be used with \"--path\": a local package is never downloaded from jsDelivr.",
                 ])?;
 
                 return Ok(FAILURE);
@@ -225,13 +249,16 @@ impl CommandHandler for ImportMapRequireCommand {
                 return Ok(FAILURE);
             };
 
-            packages.push(PackageRequireOptions::new(
-                parts.package,
-                parts.version.as_deref(),
-                parts.alias.as_deref(),
-                path.as_deref(),
-                entrypoint,
-            ));
+            packages.push(
+                PackageRequireOptions::new(
+                    parts.package,
+                    parts.version.as_deref(),
+                    parts.alias.as_deref(),
+                    path.as_deref(),
+                    entrypoint,
+                )
+                .with_use_esm(!no_esm),
+            );
         }
 
         let new_packages = if dry_run {

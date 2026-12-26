@@ -72,11 +72,11 @@ impl CommandHandler for ImportMapUpdateCommand {
                 "The <info>%command.name%</info> command will update all from the 3rd part packages\n",
                 "in <comment>importmap.php</comment> to their latest version, including downloaded packages.\n",
                 "\n",
-                "   <info>php %command.full_name%</info>\n",
+                "   <info>%command.invocation%</info>\n",
                 "\n",
                 "Or specific packages only:\n",
                 "\n",
-                "    <info>php %command.full_name% <packages></info>",
+                "    <info>%command.invocation% <packages></info>",
             ));
         Ok(())
     }

@@ -61,7 +61,7 @@ fn construct(arguments: &PhpArray) -> Result<Value> {
             &method,
             1,
             "eventDispatcher",
-            "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+            "Symfony\\Contracts\\EventDispatcher\\ListenerIntrospectionInterface",
             &dispatcher,
         )
     })?;

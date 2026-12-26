@@ -11,17 +11,19 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime};
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, Value};
-use symfony_asset_mapper::factory::serialized_asset::{serialize_asset, unserialize_asset};
+use rstest::rstest;
+use symfony_asset_mapper::factory::serialized_asset::{
+    serialize_asset, serialize_cache, unserialize_asset, unserialize_cache,
+};
 use symfony_asset_mapper::factory::{CachedMappedAssetFactory, MappedAssetFactoryInterface};
 use symfony_asset_mapper::import_map::JavaScriptImport;
 use symfony_asset_mapper::{MappedAsset, MappedAssetArgs};
-use symfony_config::config_cache::{ConfigCache, ConfigCacheInterface};
-use symfony_config::resource::{FileResource, ResourceInterface, xxh128};
+use symfony_config::resource::{
+    DirectoryResource, FileExistenceResource, FileResource, ResourceInterface,
+};
+use symfony_filesystem::Filesystem;
 
-use crate::common::{MockFactory, ScratchDir, TestResult, fixture, os, real_fixture, s};
+use crate::common::{MockFactory, ScratchDir, TestResult, fixture, os, s};
 
 fn asset(logical_path: &str, source_path: &[u8], content: Option<&str>) -> Arc<MappedAsset> {
     Arc::new(MappedAsset::with(
@@ -34,41 +36,34 @@ fn asset(logical_path: &str, source_path: &[u8], content: Option<&str>) -> Arc<M
     ))
 }
 
-/// `getConfigCachePath($mappedAsset)`.
-fn get_config_cache_path(
+/// `warmUpCache($mappedAsset, $debug)`.
+fn warm_up_cache(
     cache_dir: &ScratchDir,
-    mapped_asset: &MappedAsset,
-) -> Result<Vec<u8>, Box<dyn std::error::Error + Send + Sync>> {
-    let key = [
-        mapped_asset.logical_path.as_slice(),
-        b":",
-        mapped_asset.source_path()?,
-    ]
-    .concat();
-    Ok([cache_dir.0.as_slice(), b"/", &xxh128(&key), b".php"].concat())
-}
-
-/// `saveConfigCache($mappedAsset)`.
-fn save_config_cache(cache_dir: &ScratchDir, mapped_asset: &Arc<MappedAsset>) -> TestResult {
-    let mut config_cache = ConfigCache::new(
-        &get_config_cache_path(cache_dir, mapped_asset)?,
-        true,
-        None,
-        None,
-    );
-    let resources: [Arc<dyn ResourceInterface>; 1] =
-        [Arc::new(FileResource::new(mapped_asset.source_path()?)?)];
-    config_cache.write(&serialize_asset(mapped_asset), Some(&resources))?;
+    mapped_asset: &Arc<MappedAsset>,
+    debug: bool,
+) -> TestResult {
+    CachedMappedAssetFactory::new(
+        MockFactory::returning(Arc::clone(mapped_asset)),
+        cache_dir.0.clone(),
+        debug,
+    )
+    .create_mapped_asset(&mapped_asset.logical_path, mapped_asset.source_path()?)?;
     Ok(())
 }
 
-/// `touch($path, $time)`.
-fn touch_at(path: &[u8], time: SystemTime) -> TestResult {
-    std::fs::File::options()
-        .write(true)
-        .open(os(path))?
-        .set_modified(time)?;
-    Ok(())
+/// `touch($path, time() + $seconds)`, which creates a missing file.
+fn touch_at(path: &[u8], seconds: i64) -> std::io::Result<()> {
+    let path = os(path);
+    let duration = Duration::from_secs(seconds.unsigned_abs());
+    let time = if seconds < 0 {
+        SystemTime::now() - duration
+    } else {
+        SystemTime::now() + duration
+    };
+    if !path.exists() {
+        std::fs::File::create(&path)?;
+    }
+    std::fs::File::open(path)?.set_modified(time)
 }
 
 #[test]
@@ -85,8 +80,9 @@ fn testCreateMappedAssetCallsInsideWhenNoCache() -> TestResult {
     let actual = cached_factory.create_mapped_asset(b"file1.css", b"/anything/file1.css")?;
     assert!(actual.is_some_and(|actual| Arc::ptr_eq(&actual, &mapped_asset)));
 
-    // check that calling again does not trigger the inner call
+    // check that calling again after a reset does not trigger the inner call
     // and, the objects will be equal, but not identical
+    cached_factory.reset();
     let second_actual_asset = cached_factory
         .create_mapped_asset(b"file1.css", b"/anything/file1.css")?
         .ok_or("no asset")?;
@@ -108,7 +104,7 @@ fn testAssetIsNotBuiltWhenCached() -> TestResult {
     let cache_dir = ScratchDir::new("cached-factory-cached");
     let source_path = fixture("/dir1/file1.css");
     let mapped_asset = asset("file1.css", &source_path, Some("cached content"));
-    save_config_cache(&cache_dir, &mapped_asset)?;
+    warm_up_cache(&cache_dir, &mapped_asset, true)?;
 
     let factory = MockFactory::new(|_, _| None);
     let cached_factory = CachedMappedAssetFactory::new(
@@ -127,149 +123,217 @@ fn testAssetIsNotBuiltWhenCached() -> TestResult {
 }
 
 #[test]
+fn testCachedAssetIsLoadedOnceUntilReset() -> TestResult {
+    let cache_dir = ScratchDir::new("cached-factory-loaded-once");
+    let source_path = fixture("/dir1/file1.css");
+    warm_up_cache(
+        &cache_dir,
+        &asset("file1.css", &source_path, Some("cached content")),
+        true,
+    )?;
+
+    let factory = MockFactory::new(|_, _| None);
+    let cached_factory =
+        CachedMappedAssetFactory::new(Arc::clone(&factory) as _, cache_dir.0.clone(), true);
+    let create = || -> Result<Arc<MappedAsset>, Box<dyn std::error::Error + Send + Sync>> {
+        Ok(cached_factory
+            .create_mapped_asset(b"file1.css", &source_path)?
+            .ok_or("no asset")?)
+    };
+
+    let actual_asset = create()?;
+    assert!(Arc::ptr_eq(&actual_asset, &create()?));
+
+    cached_factory.reset();
+    assert!(!Arc::ptr_eq(&actual_asset, &create()?));
+    assert_eq!(factory.calls(), Vec::new());
+    Ok(())
+}
+
+#[test]
+fn testCachedAssetIsKeptAcrossResetsWhenNotInDebugMode() -> TestResult {
+    let cache_dir = ScratchDir::new("cached-factory-kept");
+    let source_path = fixture("/dir1/file1.css");
+    warm_up_cache(
+        &cache_dir,
+        &asset("file1.css", &source_path, Some("cached content")),
+        false,
+    )?;
+
+    let factory = MockFactory::new(|_, _| None);
+    let cached_factory =
+        CachedMappedAssetFactory::new(Arc::clone(&factory) as _, cache_dir.0.clone(), false);
+
+    let actual_asset = cached_factory
+        .create_mapped_asset(b"file1.css", &source_path)?
+        .ok_or("no asset")?;
+    Filesystem::new().remove(&[&cache_dir.0])?;
+
+    cached_factory.reset();
+    let again = cached_factory.create_mapped_asset(b"file1.css", &source_path)?;
+    assert!(again.is_some_and(|again| Arc::ptr_eq(&again, &actual_asset)));
+    assert_eq!(factory.calls(), Vec::new());
+    Ok(())
+}
+
+#[test]
 fn testAssetCacheFreshnessIsNotMemoizedInDebugMode() -> TestResult {
     let cache_dir = ScratchDir::new("cached-factory-memoized");
     let source_path = cache_dir.path("/externally_built.css");
     std::fs::write(os(&source_path), "old content")?;
+    touch_at(&source_path, -10)?;
 
-    let mapped_asset = asset("externally_built.css", &source_path, Some("cached content"));
-    save_config_cache(&cache_dir, &mapped_asset)?;
-
-    // Start with a fresh asset cache so ConfigCache memoizes a positive freshness result.
-    let cache_path = get_config_cache_path(&cache_dir, &mapped_asset)?;
-    let cache_timestamp = SystemTime::now() - Duration::from_secs(10);
-    let source_timestamp = cache_timestamp - Duration::from_secs(10);
-    let new_source_timestamp = cache_timestamp + Duration::from_secs(1);
-    touch_at(&source_path, source_timestamp)?;
-    touch_at(&cache_path, cache_timestamp)?;
-    // symfony/config 8.2 compares the resources with the time of the meta
-    // file, which upstream's 8.1 test leaves at the time it was written.
-    touch_at(&[cache_path.as_slice(), b".meta"].concat(), cache_timestamp)?;
-
-    let mut config_cache = ConfigCache::new(&cache_path, true, None, None);
-    assert!(config_cache.is_fresh()?);
+    let calls = AtomicUsize::new(0);
+    let factory = MockFactory::new(move |logical_path, source_path| {
+        let content = if calls.fetch_add(1, Ordering::SeqCst) == 0 {
+            "cached content"
+        } else {
+            "rebuilt content"
+        };
+        Some(asset(&s(logical_path), source_path, Some(content)))
+    });
+    let cached_factory =
+        CachedMappedAssetFactory::new(Arc::clone(&factory) as _, cache_dir.0.clone(), true);
+    let content = || -> Result<Option<Vec<u8>>, Box<dyn std::error::Error + Send + Sync>> {
+        Ok(cached_factory
+            .create_mapped_asset(b"externally_built.css", &source_path)?
+            .and_then(|asset| asset.content.clone()))
+    };
+    assert_eq!(content()?, Some(b"cached content".to_vec()));
 
     // Simulate an external build tool updating a dependency while the PHP process keeps running.
     std::fs::write(os(&source_path), "new content")?;
-    touch_at(&source_path, new_source_timestamp)?;
+    touch_at(&source_path, 10)?;
 
-    // AssetMapper should recheck the dependency instead of reusing ConfigCache's memoized answer.
-    let rebuilt_asset = asset(
-        "externally_built.css",
-        &source_path,
-        Some("rebuilt content"),
-    );
-
-    let factory = MockFactory::returning(Arc::clone(&rebuilt_asset));
-    let cached_factory = CachedMappedAssetFactory::new(
-        Arc::clone(&factory) as Arc<dyn MappedAssetFactoryInterface>,
-        cache_dir.0.clone(),
-        true,
-    );
-
-    let actual_asset = cached_factory
-        .create_mapped_asset(b"externally_built.css", &source_path)?
-        .ok_or("no asset")?;
-    assert_eq!(actual_asset.content, rebuilt_asset.content);
-    assert_eq!(
-        factory.calls(),
-        vec![(b"externally_built.css".to_vec(), source_path)]
-    );
+    // AssetMapper should recheck the dependency on the next request instead of reusing the asset it loaded before.
+    cached_factory.reset();
+    assert_eq!(content()?, Some(b"rebuilt content".to_vec()));
+    let call = (b"externally_built.css".to_vec(), source_path.clone());
+    assert_eq!(factory.calls(), vec![call.clone(), call]);
     Ok(())
 }
 
-/// A resource of the meta file: its class and its `resource` property.
-fn meta_resources(meta: &[u8]) -> Vec<(String, Vec<u8>)> {
-    let mut classes = Classes::new();
-    for class in [
-        "Symfony\\Component\\Config\\Resource\\FileResource",
-        "Symfony\\Component\\Config\\Resource\\DirectoryResource",
-        "Symfony\\Component\\Config\\Resource\\FileExistenceResource",
+/// `$dir.'/assets'` with its files, and the asset built from them.
+fn asset_with_resources(
+    cache_dir: &ScratchDir,
+) -> Result<Arc<MappedAsset>, Box<dyn std::error::Error + Send + Sync>> {
+    let path = |name: &str| cache_dir.path(&format!("/assets/{name}"));
+    for file in [
+        "file1.css",
+        "file3.css",
+        "file4.js",
+        "file6.js",
+        "built.css",
+        "dir/file.txt",
     ] {
-        classes.allow(class);
+        Filesystem::new().dump_file(&path(file), file.as_bytes())?;
+        touch_at(&path(file), -10)?;
     }
-    let Some(Value::Array(resources)) = unserialize(meta, &classes, &Registry::default()) else {
-        panic!("the meta file is not a serialized array");
-    };
-    resources
-        .values()
-        .map(|resource| {
-            let Value::Object(object) = resource else {
-                panic!("not an object");
-            };
-            let path = object
-                .properties()
-                .iter()
-                .find_map(|(key, value)| match (key, value) {
-                    (Key::Str(name), Value::String(path))
-                        if name.as_bytes().ends_with(b"resource") =>
-                    {
-                        Some(path.as_bytes().to_vec())
-                    }
-                    _ => None,
-                })
-                .unwrap_or_default();
-            (object.class().to_owned(), path)
-        })
-        .collect()
+    touch_at(&path("dir"), -10)?;
+
+    let mapped_asset = asset("file1.css", &path("file1.css"), Some("cached content"));
+    let dependent_on_content_asset = asset("file3.css", &path("file3.css"), None);
+    let deeply_nested_asset = asset("file4.js", &path("file4.js"), None);
+    deeply_nested_asset.add_java_script_import(JavaScriptImport::new(
+        "file6",
+        "file6.js",
+        path("file6.js"),
+    ));
+    dependent_on_content_asset.add_dependency(deeply_nested_asset);
+    mapped_asset.add_dependency(dependent_on_content_asset);
+    mapped_asset.add_file_dependency(path("built.css"));
+    mapped_asset.add_file_dependency(path("dir"));
+    Ok(mapped_asset)
+}
+
+/// `provideResourceChanges()`: the file that is touched, or removed.
+#[rstest]
+#[case::source_file("file1.css", true)]
+#[case::file_dependency("built.css", true)]
+#[case::file_added_to_a_directory_dependency("dir/new.txt", true)]
+#[case::dependency("file3.css", true)]
+#[case::dependency_of_a_dependency("file4.js", true)]
+#[case::removed_java_script_import("file6.js", false)]
+fn testAssetIsRebuiltWhenOneOfItsResourcesChanges(
+    #[case] file: &str,
+    #[case] touched: bool,
+) -> TestResult {
+    let cache_dir = ScratchDir::new("cached-factory-changes");
+    let mapped_asset = asset_with_resources(&cache_dir)?;
+    warm_up_cache(&cache_dir, &mapped_asset, true)?;
+    let factory = MockFactory::returning(Arc::clone(&mapped_asset));
+
+    let changed = cache_dir.path(&format!("/assets/{file}"));
+    if touched {
+        touch_at(&changed, 10)?;
+    } else {
+        std::fs::remove_file(os(&changed))?;
+    }
+
+    CachedMappedAssetFactory::new(Arc::clone(&factory) as _, cache_dir.0.clone(), true)
+        .create_mapped_asset(b"file1.css", mapped_asset.source_path()?)?;
+    assert_eq!(factory.calls().len(), 1);
+    Ok(())
+}
+
+/// The control of the test above: without a change the asset is not
+/// rebuilt.
+#[test]
+fn asset_with_unchanged_resources_is_not_rebuilt() -> TestResult {
+    let cache_dir = ScratchDir::new("cached-factory-unchanged");
+    let mapped_asset = asset_with_resources(&cache_dir)?;
+    warm_up_cache(&cache_dir, &mapped_asset, true)?;
+    let factory = MockFactory::returning(Arc::clone(&mapped_asset));
+
+    CachedMappedAssetFactory::new(Arc::clone(&factory) as _, cache_dir.0.clone(), true)
+        .create_mapped_asset(b"file1.css", mapped_asset.source_path()?)?;
+    assert_eq!(factory.calls(), Vec::new());
+    Ok(())
 }
 
 #[test]
-fn testAssetConfigCacheResourceContainsDependencies() -> TestResult {
-    let cache_dir = ScratchDir::new("cached-factory-resources");
-    let source_path = real_fixture("/dir1/file1.css");
-    let mapped_asset = asset("file1.css", &source_path, Some("cached content"));
+fn testAssetIsRebuiltWhenItsSourceChangesInTheSecondTheCacheWasWritten() -> TestResult {
+    let cache_dir = ScratchDir::new("cached-factory-same-second");
+    let source_path = cache_dir.path("/source.css");
+    std::fs::write(os(&source_path), "content")?;
+    let mapped_asset = asset("source.css", &source_path, Some("cached content"));
+    warm_up_cache(&cache_dir, &mapped_asset, true)?;
 
-    let dependent_on_content_asset = asset("file3.css", &real_fixture("/dir2/file3.css"), None);
-    let deeply_nested_asset = asset("file4.js", &real_fixture("/dir2/file4.js"), None);
+    let cache_file = std::fs::read_dir(os(&cache_dir.0))?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .find(|path| *path != os(&source_path))
+        .ok_or("no cache file")?;
+    std::fs::write(os(&source_path), "new content")?;
+    std::fs::File::open(os(&source_path))?.set_modified(cache_file.metadata()?.modified()?)?;
 
-    let file6_asset = asset("file6.js", &real_fixture("/dir2/subdir/file6.js"), None);
-    deeply_nested_asset.add_java_script_import(JavaScriptImport::new(
-        "file6",
-        file6_asset.logical_path.clone(),
-        file6_asset.source_path()?.to_vec(),
-    ));
-
-    dependent_on_content_asset.add_dependency(Arc::clone(&deeply_nested_asset));
-    mapped_asset.add_dependency(Arc::clone(&dependent_on_content_asset));
-
-    // just adding any file as an example
-    mapped_asset.add_file_dependency(fixture("/importmap.php"));
-    mapped_asset.add_file_dependency(fixture("/dir3"));
-
-    let factory = MockFactory::returning(Arc::clone(&mapped_asset));
-    let cached_factory = CachedMappedAssetFactory::new(
-        Arc::clone(&factory) as Arc<dyn MappedAssetFactoryInterface>,
-        cache_dir.0.clone(),
-        true,
-    );
-    cached_factory.create_mapped_asset(b"file1.css", &source_path)?;
+    let factory = MockFactory::returning(mapped_asset);
+    CachedMappedAssetFactory::new(Arc::clone(&factory) as _, cache_dir.0.clone(), true)
+        .create_mapped_asset(b"source.css", &source_path)?;
     assert_eq!(factory.calls().len(), 1);
+    Ok(())
+}
 
-    let meta_path = [
-        get_config_cache_path(&cache_dir, &mapped_asset)?,
-        b".meta".to_vec(),
-    ]
-    .concat();
-    let config_cache_metadata = meta_resources(&std::fs::read(os(&meta_path))?);
-    let classes: Vec<&str> = config_cache_metadata
-        .iter()
-        .map(|(class, _)| class.rsplit('\\').next().unwrap_or_default())
-        .collect();
-    assert_eq!(config_cache_metadata.len(), 6);
-    assert_eq!(classes.first().copied(), Some("FileResource"));
-    assert_eq!(classes.get(1).copied(), Some("DirectoryResource"));
-    assert_eq!(classes.get(2).copied(), Some("FileResource"));
-    let path = |index: usize| {
-        config_cache_metadata
-            .get(index)
-            .map_or_else(String::new, |(_, path)| s(path))
-    };
-    assert_eq!(path(0), s(&real_fixture("/importmap.php")));
-    assert_eq!(path(2), s(mapped_asset.source_path()?));
-    assert_eq!(path(3), s(dependent_on_content_asset.source_path()?));
-    assert_eq!(path(4), s(deeply_nested_asset.source_path()?));
-    assert_eq!(classes.get(5).copied(), Some("FileExistenceResource"));
+#[test]
+fn testCachedAssetIsNotCheckedForFreshnessWhenNotInDebugMode() -> TestResult {
+    let cache_dir = ScratchDir::new("cached-factory-not-checked");
+    let source_path = cache_dir.path("/source.css");
+    std::fs::write(os(&source_path), "content")?;
+    touch_at(&source_path, -10)?;
+    warm_up_cache(
+        &cache_dir,
+        &asset("source.css", &source_path, Some("cached content")),
+        false,
+    )?;
+
+    touch_at(&source_path, 10)?;
+
+    let factory = MockFactory::new(|_, _| None);
+    let actual_asset =
+        CachedMappedAssetFactory::new(Arc::clone(&factory) as _, cache_dir.0.clone(), false)
+            .create_mapped_asset(b"source.css", &source_path)?
+            .ok_or("no asset")?;
+    assert_eq!(actual_asset.content, Some(b"cached content".to_vec()));
+    assert_eq!(factory.calls(), Vec::new());
     Ok(())
 }
 
@@ -293,15 +357,17 @@ impl MappedAssetFactoryInterface for CountingFactory {
     }
 }
 
-#[test]
-fn testResetIsForwardedToTheInnerFactory() {
+#[rstest]
+#[case(true)]
+#[case(false)]
+fn testResetIsForwardedToTheInnerFactory(#[case] debug: bool) {
     let cache_dir = ScratchDir::new("cached-factory-reset");
     let inner_factory = Arc::new(CountingFactory::default());
 
     CachedMappedAssetFactory::new(
         Arc::clone(&inner_factory) as Arc<dyn MappedAssetFactoryInterface>,
         cache_dir.0.clone(),
-        true,
+        debug,
     )
     .reset();
 
@@ -425,5 +491,34 @@ fn unserialized_repeated_dependency_is_one_asset() -> TestResult {
     assert!(Arc::ptr_eq(&dependencies[0], &dependencies[1]));
     assert_eq!(dependencies[0].public_extension()?, b"js");
     assert_eq!(dependencies[0].java_script_imports().len(), 2);
+    Ok(())
+}
+
+/// The cache file of an asset with each kind of resource, as PHP writes
+/// it: `serialize([$resources, $mappedAsset])`.
+#[test]
+fn serialized_cache_recorded() -> TestResult {
+    let mapped_asset = asset("file1.css", b"/src/file1.css", Some("cached content"));
+    let dependency = asset("d.css", b"/src/d.css", None);
+    mapped_asset.add_dependency(Arc::clone(&dependency));
+    mapped_asset.add_dependency(dependency);
+    let resources: [Arc<dyn ResourceInterface>; 3] = [
+        Arc::new(DirectoryResource::new(b"/usr", None)?),
+        Arc::new(FileResource::new(b"/etc/passwd")?),
+        Arc::new(FileExistenceResource::new(b"/src/missing.js")),
+    ];
+
+    let expected = recorded("cache file");
+    let actual = serialize_cache(&resources, &mapped_asset)?;
+    assert_eq!(s(&actual), s(&expected));
+
+    let (resources, restored) = unserialize_cache(&expected, b"cache.ser")?;
+    assert_eq!(s(&serialize_cache(&resources, &restored)?), s(&expected));
+
+    let error = unserialize_cache(&recorded("source and content"), b"cache.ser").err();
+    assert_eq!(
+        error.map(|e| e.message_lossy()),
+        Some("The cache file \"cache.ser\" does not hold a serialized MappedAsset".to_owned())
+    );
     Ok(())
 }

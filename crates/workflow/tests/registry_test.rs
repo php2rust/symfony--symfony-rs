@@ -21,6 +21,7 @@ fn workflow(name: &str) -> Arc<dyn WorkflowInterface> {
         name,
         None,
     )
+    .unwrap()
 }
 
 /// `createWorkflowSupportStrategy($supportedClassName)`.

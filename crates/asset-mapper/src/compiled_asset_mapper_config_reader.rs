@@ -7,9 +7,16 @@
 //! (`json_decode($json, true)` arrays; `json_encode()` with
 //! `JSON_PRETTY_PRINT`, slashes escaped).
 //!
+//! The `$cache` argument (a PSR-6 pool of symfony/cache) is behind the
+//! `cache` feature.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/asset-mapper CompiledAssetMapperConfigReader.php
+
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use php_value::Value;
 use php_value::json::{self, JSON_PRETTY_PRINT, JSON_THROW_ON_ERROR};
@@ -33,9 +40,21 @@ pub trait CompiledAssetMapperConfig: Send + Sync {
 }
 
 /// `class CompiledAssetMapperConfigReader`.
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CompiledAssetMapperConfigReader {
     directory: Vec<u8>,
+    debug: bool,
+    #[cfg(feature = "cache")]
+    cache: Option<crate::CachePool>,
+    configs: Mutex<HashMap<Vec<u8>, Value>>,
+}
+
+impl fmt::Debug for CompiledAssetMapperConfigReader {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CompiledAssetMapperConfigReader")
+            .field("directory", &String::from_utf8_lossy(&self.directory))
+            .field("debug", &self.debug)
+            .finish_non_exhaustive()
+    }
 }
 
 impl CompiledAssetMapperConfigReader {
@@ -43,7 +62,70 @@ impl CompiledAssetMapperConfigReader {
     pub fn new(directory: impl Into<Vec<u8>>) -> Self {
         Self {
             directory: directory.into(),
+            debug: false,
+            #[cfg(feature = "cache")]
+            cache: None,
+            configs: Mutex::default(),
         }
+    }
+
+    /// The constructor's `$debug` (false by default).
+    #[must_use]
+    pub fn with_debug(mut self, debug: bool) -> Self {
+        self.debug = debug;
+        self
+    }
+
+    /// The constructor's `$cache`: a pool that keeps the decoded files.
+    #[cfg(feature = "cache")]
+    #[must_use]
+    pub fn with_cache(mut self, cache: Option<crate::CachePool>) -> Self {
+        self.cache = cache;
+        self
+    }
+
+    fn configs(&self) -> MutexGuard<'_, HashMap<Vec<u8>, Value>> {
+        self.configs.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `decode($path)`.
+    fn decode(path: &[u8]) -> Result<Value> {
+        let content = Filesystem::new().read_file(path)?;
+        json::decode_assoc(&content, 512, false).map_err(|e| Error::new(Class::Json, e.message()))
+    }
+
+    /// The decoded file, through the cache pool when there is one.
+    #[cfg(feature = "cache")]
+    fn load(&self, path: &[u8]) -> Result<Value> {
+        use psr_cache::CacheItemInterface as _;
+
+        let Some(cache) = &self.cache else {
+            return Self::decode(path);
+        };
+        // modification times are in seconds: a file written during the current second could be written again without changing its key
+        let stat = match symfony_finder::fs::stat(path) {
+            Some(stat) if stat.mtime < php_value::clock::time() => stat,
+            _ => return Self::decode(path),
+        };
+        let key = [
+            symfony_config::resource::xxh128(path).as_slice(),
+            format!(".{}.{}", stat.size, stat.mtime).as_bytes(),
+        ]
+        .concat();
+        let mut item = cache
+            .get_item(&key)
+            .map_err(|e| Error::new(Class::Cache, e.to_string()))?;
+        if !item.is_hit() {
+            item.set(Self::decode(path)?);
+            cache.save(&item);
+        }
+        Ok(item.get())
+    }
+
+    #[cfg(not(feature = "cache"))]
+    #[expect(clippy::unused_self, reason = "the pool is behind the `cache` feature")]
+    fn load(&self, path: &[u8]) -> Result<Value> {
+        Self::decode(path)
     }
 
     fn path(&self, filename: &[u8]) -> Result<Vec<u8>> {
@@ -53,16 +135,31 @@ impl CompiledAssetMapperConfigReader {
 
 impl CompiledAssetMapperConfig for CompiledAssetMapperConfigReader {
     fn config_exists(&self, filename: &[u8]) -> bool {
-        self.path(filename)
-            .is_ok_and(|path| symfony_finder::fs::is_file(&path))
+        // In debug mode, the compiled config is ignored so the dev environment always
+        // recomputes assets from source instead of reading metadata that another
+        // environment (e.g. a prior "asset-map:compile" run) may have left behind.
+        if self.debug {
+            return false;
+        }
+
+        self.configs().contains_key(filename)
+            || self
+                .path(filename)
+                .is_ok_and(|path| symfony_finder::fs::is_file(&path))
     }
 
     fn load_config(&self, filename: &[u8]) -> Result<Value> {
-        let content = Filesystem::new().read_file(&self.path(filename)?)?;
-        json::decode_assoc(&content, 512, false).map_err(|e| Error::new(Class::Json, e.message()))
+        if let Some(config) = self.configs().get(filename) {
+            return Ok(config.clone());
+        }
+
+        let config = self.load(&self.path(filename)?)?;
+        self.configs().insert(filename.to_vec(), config.clone());
+        Ok(config)
     }
 
     fn save_config(&self, filename: &[u8], data: &Value) -> Result<Vec<u8>> {
+        self.configs().remove(filename);
         let path = self.path(filename)?;
         let encoded = json::encode(data, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR, 512)
             .ok()
@@ -78,6 +175,7 @@ impl CompiledAssetMapperConfig for CompiledAssetMapperConfigReader {
     }
 
     fn remove_config(&self, filename: &[u8]) -> Result<()> {
+        self.configs().remove(filename);
         let path = self.path(filename)?;
         if symfony_finder::fs::is_file(&path) {
             Filesystem::new().remove(&[&path])?;

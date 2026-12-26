@@ -1,4 +1,97 @@
 {
+    "AssetMapperBundleTest": {
+        "testImportmapPolyfillValue": {
+            "providers": [
+                "provideImportmapPolyfillTests"
+            ],
+            "rows": [
+                [
+                    "0",
+                    [
+                        [
+                            "bool",
+                            true
+                        ],
+                        [
+                            "bool",
+                            false
+                        ],
+                        [
+                            "string",
+                            "TXVzdCBiZSBlaXRoZXIgYW4gaW1wb3J0bWFwIG5hbWUgb3IgZmFsc2Uu"
+                        ]
+                    ]
+                ],
+                [
+                    "1",
+                    [
+                        [
+                            "null"
+                        ],
+                        [
+                            "bool",
+                            true
+                        ],
+                        [
+                            "string",
+                            "ZXMtbW9kdWxlLXNoaW1z"
+                        ]
+                    ]
+                ],
+                [
+                    "2",
+                    [
+                        [
+                            "string",
+                            "ZXMtbW9kdWxlLXNoaW1z"
+                        ],
+                        [
+                            "bool",
+                            true
+                        ],
+                        [
+                            "string",
+                            "ZXMtbW9kdWxlLXNoaW1z"
+                        ]
+                    ]
+                ],
+                [
+                    "3",
+                    [
+                        [
+                            "string",
+                            "Zm9v"
+                        ],
+                        [
+                            "bool",
+                            true
+                        ],
+                        [
+                            "string",
+                            "Zm9v"
+                        ]
+                    ]
+                ],
+                [
+                    "4",
+                    [
+                        [
+                            "bool",
+                            false
+                        ],
+                        [
+                            "bool",
+                            true
+                        ],
+                        [
+                            "bool",
+                            false
+                        ]
+                    ]
+                ]
+            ]
+        }
+    },
     "ImportMapRequireCommandTest": {
         "testDryRunOptionToShowInformationBeforeApplyInstallation": {
             "providers": [
@@ -87,6 +180,16 @@
                                                 [
                                                     "string",
                                                     "Ym9vdHN0cmFw"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -198,6 +301,16 @@
                                                     "string",
                                                     "Ym9vdHN0cmFw"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -305,6 +418,16 @@
                                                 ],
                                                 [
                                                     "null"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -420,6 +543,16 @@
                                                     "string",
                                                     "Ym9vdHN0cmFw"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -496,6 +629,16 @@
                                                 [
                                                     "string",
                                                     "bG9kYXNo"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -607,6 +750,16 @@
                                                     "string",
                                                     "Ym9vdHN0cmFw"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -683,6 +836,16 @@
                                                 [
                                                     "string",
                                                     "bG9kYXNo"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -11658,6 +11821,75 @@
             ]
         }
     },
+    "CachedMappedAssetFactoryTest": {
+        "testAssetIsRebuiltWhenOneOfItsResourcesChanges": {
+            "providers": [
+                "provideResourceChanges"
+            ],
+            "rows": [
+                [
+                    "source file",
+                    [
+                        [
+                            "object",
+                            "Closure",
+                            []
+                        ]
+                    ]
+                ],
+                [
+                    "file dependency",
+                    [
+                        [
+                            "object",
+                            "Closure",
+                            []
+                        ]
+                    ]
+                ],
+                [
+                    "file added to a directory dependency",
+                    [
+                        [
+                            "object",
+                            "Closure",
+                            []
+                        ]
+                    ]
+                ],
+                [
+                    "dependency",
+                    [
+                        [
+                            "object",
+                            "Closure",
+                            []
+                        ]
+                    ]
+                ],
+                [
+                    "dependency of a dependency",
+                    [
+                        [
+                            "object",
+                            "Closure",
+                            []
+                        ]
+                    ]
+                ],
+                [
+                    "removed JavaScript import",
+                    [
+                        [
+                            "object",
+                            "Closure",
+                            []
+                        ]
+                    ]
+                ]
+            ]
+        }
+    },
     "ImportMapAuditorTest": {
         "testAuditWithVersionRange": {
             "providers": [
@@ -11999,6 +12231,178 @@
                         [
                             "string",
                             "L2RlbW8vdmVuZG9yL3N5bWZvbnkvYXNzZXQtbWFwcGVyL1Rlc3RzL0ZpeHR1cmVzL2RpcjEvZmlsZTIuanM="
+                        ]
+                    ]
+                ]
+            ]
+        },
+        "testWriteEntriesEstablishesAlphabeticalEntryOrder": {
+            "providers": [
+                "getAlphabeticalEntriesTests"
+            ],
+            "rows": [
+                [
+                    "ascending",
+                    [
+                        [
+                            "object",
+                            "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapEntries",
+                            []
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "YWxwaGE="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        1
+                                    ],
+                                    [
+                                        "string",
+                                        "YmV0YQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        2
+                                    ],
+                                    [
+                                        "string",
+                                        "ZGVsdGE="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        3
+                                    ],
+                                    [
+                                        "string",
+                                        "Z2FtbWE="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "descending",
+                    [
+                        [
+                            "object",
+                            "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapEntries",
+                            []
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "YWxwaGE="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        1
+                                    ],
+                                    [
+                                        "string",
+                                        "YmV0YQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        2
+                                    ],
+                                    [
+                                        "string",
+                                        "ZGVsdGE="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        3
+                                    ],
+                                    [
+                                        "string",
+                                        "Z2FtbWE="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "random",
+                    [
+                        [
+                            "object",
+                            "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapEntries",
+                            []
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "YWxwaGE="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        1
+                                    ],
+                                    [
+                                        "string",
+                                        "YmV0YQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        2
+                                    ],
+                                    [
+                                        "string",
+                                        "ZGVsdGE="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        3
+                                    ],
+                                    [
+                                        "string",
+                                        "Z2FtbWE="
+                                    ]
+                                ]
+                            ]
                         ]
                     ]
                 ]
@@ -13165,6 +13569,16 @@
                                                     "string",
                                                     "QGhvdHdpcmVkL3N0aW11bHVz"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -13352,6 +13766,16 @@
                                                 [
                                                     "null"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -13529,6 +13953,16 @@
                                                 [
                                                     "null"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -13705,6 +14139,16 @@
                                                 ],
                                                 [
                                                     "null"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -13996,6 +14440,16 @@
                                                 [
                                                     "string",
                                                     "Ym9vdHN0cmFw"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -14295,6 +14749,16 @@
                                                 ],
                                                 [
                                                     "null"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -14697,6 +15161,16 @@
                                                 [
                                                     "null"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -14771,6 +15245,16 @@
                                                 ],
                                                 [
                                                     "null"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -15173,6 +15657,16 @@
                                                 [
                                                     "null"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -15431,6 +15925,16 @@
                                                 [
                                                     "null"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -15607,6 +16111,16 @@
                                                 ],
                                                 [
                                                     "null"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -15794,6 +16308,16 @@
                                                 ],
                                                 [
                                                     "null"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -16276,6 +16800,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -16353,6 +16887,16 @@
                                                             [
                                                                 "bool",
                                                                 false
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "dXNlRXNt"
+                                                            ],
+                                                            [
+                                                                "bool",
+                                                                true
                                                             ]
                                                         ]
                                                     ]
@@ -16478,6 +17022,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -16537,6 +17091,16 @@
                                                 [
                                                     "bool",
                                                     false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -16615,6 +17179,16 @@
                                                             [
                                                                 "bool",
                                                                 false
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "dXNlRXNt"
+                                                            ],
+                                                            [
+                                                                "bool",
+                                                                true
                                                             ]
                                                         ]
                                                     ]
@@ -16712,6 +17286,16 @@
                                                             [
                                                                 "bool",
                                                                 false
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "dXNlRXNt"
+                                                            ],
+                                                            [
+                                                                "bool",
+                                                                true
                                                             ]
                                                         ]
                                                     ]
@@ -16858,6 +17442,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -16935,6 +17529,16 @@
                                                             [
                                                                 "bool",
                                                                 false
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "dXNlRXNt"
+                                                            ],
+                                                            [
+                                                                "bool",
+                                                                true
                                                             ]
                                                         ]
                                                     ]
@@ -17032,6 +17636,16 @@
                                                             [
                                                                 "bool",
                                                                 false
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "dXNlRXNt"
+                                                            ],
+                                                            [
+                                                                "bool",
+                                                                true
                                                             ]
                                                         ]
                                                     ]
@@ -17179,6 +17793,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -17256,6 +17880,16 @@
                                                             [
                                                                 "bool",
                                                                 false
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "dXNlRXNt"
+                                                            ],
+                                                            [
+                                                                "bool",
+                                                                true
                                                             ]
                                                         ]
                                                     ]
@@ -17381,6 +18015,16 @@
                                                 [
                                                     "bool",
                                                     false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -17559,6 +18203,16 @@
                                                     "string",
                                                     "QGhvdHdpcmVkL3N0aW11bHVz"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -17615,6 +18269,15 @@
                                                 [
                                                     "string",
                                                     "bWFqb3I="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -17706,6 +18369,16 @@
                                                     "string",
                                                     "Ym9vdHN0cmFw"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -17762,6 +18435,15 @@
                                                 [
                                                     "string",
                                                     "cGF0Y2g="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -17853,6 +18535,16 @@
                                                     "string",
                                                     "bmV4dC1iZXRh"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -17909,6 +18601,15 @@
                                                 [
                                                     "string",
                                                     "cGF0Y2g="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -18000,6 +18701,16 @@
                                                     "string",
                                                     "bmV4dC1iZXRhLW5vZG90"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -18056,6 +18767,15 @@
                                                 [
                                                     "string",
                                                     "cGF0Y2g="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -18147,6 +18867,16 @@
                                                     "string",
                                                     "bmV4dC1yZWxlYXNl"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -18203,6 +18933,15 @@
                                                 [
                                                     "string",
                                                     "cGF0Y2g="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -18294,6 +19033,16 @@
                                                     "string",
                                                     "bmV4dC1wYXRjaA=="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -18350,6 +19099,15 @@
                                                 [
                                                     "string",
                                                     "cGF0Y2g="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -18441,6 +19199,16 @@
                                                     "string",
                                                     "bmV4dC1wcmV2aWV3"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -18497,6 +19265,15 @@
                                                 [
                                                     "string",
                                                     "cGF0Y2g="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -18588,6 +19365,16 @@
                                                     "string",
                                                     "bmV4dC1udW1lcmlj"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -18644,6 +19431,15 @@
                                                 [
                                                     "string",
                                                     "cGF0Y2g="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -18735,6 +19531,16 @@
                                                     "string",
                                                     "emVyby1taW5vcg=="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -18791,6 +19597,15 @@
                                                 [
                                                     "string",
                                                     "bWFqb3I="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -18882,6 +19697,16 @@
                                                     "string",
                                                     "emVyby1wYXRjaA=="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -18938,6 +19763,15 @@
                                                 [
                                                     "string",
                                                     "cGF0Y2g="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -19029,6 +19863,16 @@
                                                     "string",
                                                     "emVyby16ZXJvLXBhdGNo"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -19085,6 +19929,15 @@
                                                 [
                                                     "string",
                                                     "bWFqb3I="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "d2l0aGhlbGRWZXJzaW9u"
+                                                ],
+                                                [
+                                                    "null"
                                                 ]
                                             ]
                                         ]
@@ -19175,6 +20028,16 @@
                                                 [
                                                     "string",
                                                     "Ym9vdHN0cmFw"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -19271,6 +20134,16 @@
                                                 [
                                                     "string",
                                                     "aW52YWxpZF9wYWNrYWdlX25hbWU="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -19376,6 +20249,16 @@
                                                 [
                                                     "string",
                                                     "Zm9v"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -19487,6 +20370,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -19563,6 +20456,16 @@
                                                 [
                                                     "string",
                                                     "YmFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -19749,6 +20652,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -19825,6 +20738,16 @@
                                                 [
                                                     "string",
                                                     "YmFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -20064,6 +20987,16 @@
                                                     "string",
                                                     "Zm9vX3BhY2thZ2U="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -20140,6 +21073,16 @@
                                                 [
                                                     "string",
                                                     "YmFyX3BhY2thZ2U="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -20379,6 +21322,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -20606,6 +21559,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -20683,6 +21646,16 @@
                                                     "string",
                                                     "YmFy"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -20759,6 +21732,16 @@
                                                 [
                                                     "string",
                                                     "YmF6"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -21124,6 +22107,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -21200,6 +22193,16 @@
                                                 [
                                                     "string",
                                                     "YmFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -21439,6 +22442,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -21515,6 +22528,16 @@
                                                 [
                                                     "string",
                                                     "YmFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -21701,6 +22724,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -21777,6 +22810,16 @@
                                                 [
                                                     "string",
                                                     "YmFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -22016,6 +23059,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -22092,6 +23145,16 @@
                                                 [
                                                     "string",
                                                     "YmFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -22278,6 +23341,16 @@
                                                     "string",
                                                     "Zm9v"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -22352,6 +23425,16 @@
                                                 ],
                                                 [
                                                     "null"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -23145,6 +24228,16 @@
                                                     "string",
                                                     "bG9kYXNo"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -23313,6 +24406,16 @@
                                                 [
                                                     "string",
                                                     "bG9kYXNo"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -23483,6 +24586,16 @@
                                                     "string",
                                                     "Y2hhcnQuanMvYXV0bw=="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -23652,6 +24765,16 @@
                                                     "string",
                                                     "Ym9vdHN0cmFwL2Rpc3QvYm9vdHN0cmFwLmNzcw=="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -23820,6 +24943,16 @@
                                                 [
                                                     "string",
                                                     "anF1ZXJ5LXVpL3RoZW1lcy9iYXNlL2FsbC5jc3M="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -24155,6 +25288,16 @@
                                                     "string",
                                                     "c29tZS1jc3MtcGFja2FnZS9kaXN0L21haW4uY3Nz"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -24448,6 +25591,16 @@
                                                     "string",
                                                     "bG9kYXNo"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -24525,6 +25678,16 @@
                                                     "string",
                                                     "Y2hhcnQuanMvYXV0bw=="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -24601,6 +25764,16 @@
                                                 [
                                                     "string",
                                                     "Ym9vdHN0cmFwL2Rpc3QvYm9vdHN0cmFwLmNzcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -24915,6 +26088,16 @@
                                                     "string",
                                                     "Y2hhcnQuanMvYXV0bw=="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -25017,6 +26200,1054 @@
                     ]
                 ],
                 [
+                    "raw ESM package downloads relative imports",
+                    [
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "ZnVsbGNhbGVuZGFy"
+                                    ],
+                                    [
+                                        "object",
+                                        "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapEntry",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0TmFtZQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZnVsbGNhbGVuZGFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dHlwZQ=="
+                                                ],
+                                                [
+                                                    "enum",
+                                                    "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapType",
+                                                    "JS",
+                                                    [
+                                                        "string",
+                                                        "anM="
+                                                    ]
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGF0aA=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZG9lcyBub3QgbWF0dGVy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "aXNFbnRyeXBvaW50"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dmVyc2lvbg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Ny4wLjA="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGFja2FnZU1vZHVsZVNwZWNpZmllcg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZnVsbGNhbGVuZGFyL2luZGV4Lmpz"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9pbmRleC5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQ2FsZW5kYXIgfSBmcm9tICIuL2NodW5rL2NhbGVuZGFyLmpzIjsgZXhwb3J0IHsgQ2FsZW5kYXIgfTs="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        1
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9jaHVuay9jYWxlbmRhci5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZXhwb3J0IGNsYXNzIENhbGVuZGFyIHt9"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "ZnVsbGNhbGVuZGFy"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "Y29udGVudA=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQ2FsZW5kYXIgfSBmcm9tICIuL2NodW5rL2NhbGVuZGFyLmpzIjsgZXhwb3J0IHsgQ2FsZW5kYXIgfTs="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZGVwZW5kZW5jaWVz"
+                                                ],
+                                                [
+                                                    "array",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZXh0cmFGaWxlcw=="
+                                                ],
+                                                [
+                                                    "array",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "L2NodW5rL2NhbGVuZGFyLmpz"
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "ZXhwb3J0IGNsYXNzIENhbGVuZGFyIHt9"
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "relative imports of every extra file are downloaded",
+                    [
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "ZnVsbGNhbGVuZGFy"
+                                    ],
+                                    [
+                                        "object",
+                                        "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapEntry",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0TmFtZQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZnVsbGNhbGVuZGFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dHlwZQ=="
+                                                ],
+                                                [
+                                                    "enum",
+                                                    "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapType",
+                                                    "JS",
+                                                    [
+                                                        "string",
+                                                        "anM="
+                                                    ]
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGF0aA=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZG9lcyBub3QgbWF0dGVy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "aXNFbnRyeXBvaW50"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dmVyc2lvbg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Ny4wLjA="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGFja2FnZU1vZHVsZVNwZWNpZmllcg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZnVsbGNhbGVuZGFyL2luZGV4Lmpz"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9pbmRleC5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQSB9IGZyb20gIi4vY2h1bmtzL2EuanMiOyBpbXBvcnQgeyBCIH0gZnJvbSAiLi9jaHVua3MvYi5qcyI7"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        1
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9jaHVua3MvYS5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQyB9IGZyb20gIi4vYy5qcyI7IGV4cG9ydCBjb25zdCBBID0gQzs="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        2
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9jaHVua3MvYi5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgRCB9IGZyb20gIi4vZC5qcyI7IGV4cG9ydCBjb25zdCBCID0gRDs="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        3
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9jaHVua3MvYy5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZXhwb3J0IGNvbnN0IEMgPSAxOw=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        4
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9jaHVua3MvZC5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZXhwb3J0IGNvbnN0IEQgPSAyOw=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "ZnVsbGNhbGVuZGFy"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "Y29udGVudA=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQSB9IGZyb20gIi4vY2h1bmtzL2EuanMiOyBpbXBvcnQgeyBCIH0gZnJvbSAiLi9jaHVua3MvYi5qcyI7"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZGVwZW5kZW5jaWVz"
+                                                ],
+                                                [
+                                                    "array",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZXh0cmFGaWxlcw=="
+                                                ],
+                                                [
+                                                    "array",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "L2NodW5rcy9hLmpz"
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "aW1wb3J0IHsgQyB9IGZyb20gIi4vYy5qcyI7IGV4cG9ydCBjb25zdCBBID0gQzs="
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "L2NodW5rcy9iLmpz"
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "aW1wb3J0IHsgRCB9IGZyb20gIi4vZC5qcyI7IGV4cG9ydCBjb25zdCBCID0gRDs="
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "L2NodW5rcy9jLmpz"
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "ZXhwb3J0IGNvbnN0IEMgPSAxOw=="
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "L2NodW5rcy9kLmpz"
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "ZXhwb3J0IGNvbnN0IEQgPSAyOw=="
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "extra files that import each other are downloaded once",
+                    [
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "ZnVsbGNhbGVuZGFy"
+                                    ],
+                                    [
+                                        "object",
+                                        "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapEntry",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0TmFtZQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZnVsbGNhbGVuZGFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dHlwZQ=="
+                                                ],
+                                                [
+                                                    "enum",
+                                                    "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapType",
+                                                    "JS",
+                                                    [
+                                                        "string",
+                                                        "anM="
+                                                    ]
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGF0aA=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZG9lcyBub3QgbWF0dGVy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "aXNFbnRyeXBvaW50"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dmVyc2lvbg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Ny4wLjA="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGFja2FnZU1vZHVsZVNwZWNpZmllcg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZnVsbGNhbGVuZGFyL2luZGV4Lmpz"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9pbmRleC5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQSB9IGZyb20gIi4vY2h1bmtzL2EuanMiOyBpbXBvcnQgeyBCIH0gZnJvbSAiLi9jaHVua3MvYi5qcyI7"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        1
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9jaHVua3MvYS5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQiB9IGZyb20gIi4vYi5qcyI7IGltcG9ydCB7IENhbGVuZGFyIH0gZnJvbSAiLi4vaW5kZXguanMiOyBleHBvcnQgY29uc3QgQSA9IDE7"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        2
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9jaHVua3MvYi5qcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQSB9IGZyb20gIi4vYS5qcyI7IGV4cG9ydCBjb25zdCBCID0gMjs="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "ZnVsbGNhbGVuZGFy"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "Y29udGVudA=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0IHsgQSB9IGZyb20gIi4vY2h1bmtzL2EuanMiOyBpbXBvcnQgeyBCIH0gZnJvbSAiLi9jaHVua3MvYi5qcyI7"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZGVwZW5kZW5jaWVz"
+                                                ],
+                                                [
+                                                    "array",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZXh0cmFGaWxlcw=="
+                                                ],
+                                                [
+                                                    "array",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "L2NodW5rcy9hLmpz"
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "aW1wb3J0IHsgQiB9IGZyb20gIi4vYi5qcyI7IGltcG9ydCB7IENhbGVuZGFyIH0gZnJvbSAiLi4vaW5kZXguanMiOyBleHBvcnQgY29uc3QgQSA9IDE7"
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "L2NodW5rcy9iLmpz"
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "aW1wb3J0IHsgQSB9IGZyb20gIi4vYS5qcyI7IGV4cG9ydCBjb25zdCBCID0gMjs="
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "extra file that is neither JS nor CSS is downloaded untouched",
+                    [
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "Ym9vdHN0cmFwL2Rpc3QvYm9vdHN0cmFwLmNzcw=="
+                                    ],
+                                    [
+                                        "object",
+                                        "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapEntry",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0TmFtZQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Ym9vdHN0cmFwL2Rpc3QvYm9vdHN0cmFwLmNzcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dHlwZQ=="
+                                                ],
+                                                [
+                                                    "enum",
+                                                    "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapType",
+                                                    "CSS",
+                                                    [
+                                                        "string",
+                                                        "Y3Nz"
+                                                    ]
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGF0aA=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZG9lcyBub3QgbWF0dGVy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "aXNFbnRyeXBvaW50"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dmVyc2lvbg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "NS4zLjM="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGFja2FnZU1vZHVsZVNwZWNpZmllcg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Ym9vdHN0cmFwL2Rpc3QvYm9vdHN0cmFwLmNzcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Jvb3RzdHJhcEA1LjMuMy9kaXN0L2Jvb3RzdHJhcC5jc3M="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "QGZvbnQtZmFjZSB7IHNyYzogdXJsKCIuL2ljb25zLnN2ZyIpOyB9"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        1
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Jvb3RzdHJhcEA1LjMuMy9kaXN0L2ljb25zLnN2Zw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "Ym9keQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "PHN2Zz48L3N2Zz4KLy8jIHNvdXJjZU1hcHBpbmdVUkw9aWNvbnMuc3ZnLm1hcAo="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "Ym9vdHN0cmFwL2Rpc3QvYm9vdHN0cmFwLmNzcw=="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "Y29udGVudA=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "QGZvbnQtZmFjZSB7IHNyYzogdXJsKCIuL2ljb25zLnN2ZyIpOyB9"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZGVwZW5kZW5jaWVz"
+                                                ],
+                                                [
+                                                    "array",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZXh0cmFGaWxlcw=="
+                                                ],
+                                                [
+                                                    "array",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "L2Rpc3QvaWNvbnMuc3Zn"
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "PHN2Zz48L3N2Zz4KLy8jIHNvdXJjZU1hcHBpbmdVUkw9aWNvbnMuc3ZnLm1hcAo="
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
                     "make imports point to file and relative",
                     [
                         [
@@ -25094,6 +27325,16 @@
                                                 [
                                                     "string",
                                                     "dHdpZw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -25275,6 +27516,16 @@
                                                     "string",
                                                     "Y2hhcnQuanMvYXV0bw=="
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -25444,6 +27695,16 @@
                                                     "string",
                                                     "ZXMtbW9kdWxlLXNoaW1z"
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -25612,6 +27873,16 @@
                                                 [
                                                     "string",
                                                     "Ym9vdHN0cmFwL2Rpc3QvYm9vdHN0cmFwLmNzcw=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -26646,6 +28917,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -26874,6 +29155,16 @@
                                                 [
                                                     "bool",
                                                     false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -27104,6 +29395,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -27333,6 +29634,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -27509,6 +29820,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -27684,6 +30005,16 @@
                                                 [
                                                     "bool",
                                                     false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -28029,6 +30360,16 @@
                                                 [
                                                     "bool",
                                                     false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -28427,6 +30768,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -28602,6 +30953,16 @@
                                                 [
                                                     "bool",
                                                     false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
                                                 ]
                                             ]
                                         ]
@@ -28959,6 +31320,16 @@
                                                     "bool",
                                                     false
                                                 ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    true
+                                                ]
                                             ]
                                         ]
                                     ]
@@ -29063,6 +31434,192 @@
                                                 [
                                                     "string",
                                                     "NS4yLjA="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "require raw ESM package",
+                    [
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "object",
+                                        "Symfony\\Component\\AssetMapper\\ImportMap\\PackageRequireOptions",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "aW1wb3J0TmFtZQ=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZnVsbGNhbGVuZGFy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGFja2FnZU1vZHVsZVNwZWNpZmllcg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZnVsbGNhbGVuZGFyL2luZGV4Lmpz"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dmVyc2lvbkNvbnN0cmFpbnQ="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Xjc="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cGF0aA=="
+                                                ],
+                                                [
+                                                    "null"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZW50cnlwb2ludA=="
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXNlRXNt"
+                                                ],
+                                                [
+                                                    "bool",
+                                                    false
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L3YxL3BhY2thZ2VzL25wbS9mdWxsY2FsZW5kYXIvcmVzb2x2ZWQ/c3BlY2lmaWVyPSU1RTc="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cmVzcG9uc2U="
+                                                ],
+                                                [
+                                                    "array",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "Ym9keQ=="
+                                                            ],
+                                                            [
+                                                                "array",
+                                                                [
+                                                                    [
+                                                                        [
+                                                                            "string",
+                                                                            "dmVyc2lvbg=="
+                                                                        ],
+                                                                        [
+                                                                            "string",
+                                                                            "Ny4wLjA="
+                                                                        ]
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "int",
+                                        1
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dXJs"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "L2Z1bGxjYWxlbmRhckA3LjAuMC9pbmRleC5qcw=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "ZnVsbGNhbGVuZGFy"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dmVyc2lvbg=="
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Ny4wLjA="
                                                 ]
                                             ]
                                         ]

@@ -27,6 +27,7 @@ use symfony_http_foundation::request_stack::RequestStack;
 use symfony_web_link::{GenericLinkProvider, Link};
 
 use super::ImportMapGenerator;
+use crate::console_invocation::console_command;
 use crate::exception::{Class, Error, Result};
 use crate::php::{
     Quotes, addcslashes, addslashes, compile, group, htmlspecialchars, preg_replace_callback,
@@ -40,28 +41,43 @@ const DEFAULT_ES_MODULE_SHIMS_POLYFILL_INTEGRITY: &[u8] =
     b"sha384-ie1x72Xck445i0j4SlNJ5W5iGeL3Dpa0zD48MZopgWsjNB/lt60SuG1iduZGNnJn";
 
 /// `LOADER_JSON`, around the path.
-const LOADER_JSON: (&[u8], &[u8]) = (
+const LOADER_JSON: [&[u8]; 2] = [
     b"export default (async()=>await(await fetch(`",
     b"`)).json())()",
-);
+];
 /// `LOADER_CSS`, around the path.
-const LOADER_CSS: (&[u8], &[u8]) = (
+const LOADER_CSS: [&[u8]; 2] = [
     b"document.head.appendChild(Object.assign(document.createElement(`link`),{rel:`stylesheet`,href:`",
     b"`}))",
-);
+];
+
+/// `LOADER_CSS_WITH_INTEGRITY`, around the path and the integrity.
+const LOADER_CSS_WITH_INTEGRITY: [&[u8]; 3] = [
+    b"document.head.appendChild(Object.assign(document.createElement(`link`),{rel:`stylesheet`,href:`",
+    b"`,integrity:`",
+    b"`,crossOrigin:`anonymous`}))",
+];
 
 const CLASS: &str = "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapRenderer";
 
 /// `ImportMapGenerator::getImportMapData()`, which upstream's renderer
 /// tests mock.
 pub trait ImportMapData: Send + Sync {
-    /// `getImportMapData($entrypointNames)`.
-    fn get_import_map_data(&self, entrypoint_names: &[&[u8]]) -> Result<PhpArray>;
+    /// `getImportMapData($entrypointNames, $polyfillImportName)`.
+    fn get_import_map_data(
+        &self,
+        entrypoint_names: &[&[u8]],
+        polyfill_import_name: Option<&[u8]>,
+    ) -> Result<PhpArray>;
 }
 
 impl ImportMapData for ImportMapGenerator {
-    fn get_import_map_data(&self, entrypoint_names: &[&[u8]]) -> Result<PhpArray> {
-        Self::get_import_map_data(self, entrypoint_names)
+    fn get_import_map_data(
+        &self,
+        entrypoint_names: &[&[u8]],
+        polyfill_import_name: Option<&[u8]>,
+    ) -> Result<PhpArray> {
+        Self::get_import_map_data(self, entrypoint_names, polyfill_import_name)
     }
 }
 
@@ -116,22 +132,43 @@ impl ImportMapRenderer {
     }
 
     /// `render($entryPoint, $attributes)`: the HTML for these
-    /// entrypoints.
+    /// entrypoints. PHP keeps the last HTML for each set of entrypoints
+    /// and gives it again while its inputs are the same; the port renders
+    /// it on each call.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "upstream's method, the page written in order"
+    )]
     pub fn render(&self, entry_point: &[&[u8]], attributes: &PhpArray) -> Result<Vec<u8>> {
-        let import_map_data = self.import_map_generator.get_import_map_data(entry_point)?;
+        // `$this->polyfillImportName ?: null`
+        let polyfill_import_name = self
+            .polyfill_import_name
+            .as_deref()
+            .filter(|name| truthy(name));
+        let import_map_data = self
+            .import_map_generator
+            .get_import_map_data(entry_point, polyfill_import_name)?;
         let Collected {
             import_map,
+            integrity,
             module_preloads,
             web_links,
             mut polyfill_path,
+            polyfill_integrity,
         } = self.collect(&import_map_data)?;
 
         let mut output = Vec::new();
-        for (url, r#as) in &web_links {
-            if *r#as == "style" {
+        for link in &web_links {
+            if link.r#as == "style" {
                 output.extend_from_slice(b"\n<link rel=\"stylesheet\" href=\"");
-                output.extend(escape_attribute_value(url, Quotes::Double, true));
-                output.extend_from_slice(b"\">");
+                output.extend(escape_attribute_value(&link.url, Quotes::Double, true));
+                output.push(b'"');
+                if let Some(integrity) = &link.integrity {
+                    output.extend_from_slice(b" integrity=\"");
+                    output.extend(escape_attribute_value(integrity, Quotes::Double, true));
+                    output.extend_from_slice(b"\" crossorigin=\"anonymous\"");
+                }
+                output.push(b'>');
             }
         }
 
@@ -152,7 +189,7 @@ impl ImportMapRenderer {
             joined
         };
 
-        let import_map_json = encode_import_map(import_map)?;
+        let import_map_json = encode_import_map(import_map, integrity)?;
         output.extend_from_slice(b"\n<script type=\"importmap\"");
         output.extend_from_slice(&script_attributes);
         output.extend_from_slice(b">\n");
@@ -166,7 +203,8 @@ impl ImportMapRenderer {
                 return Err(Error::new(
                     Class::InvalidArgument,
                     format!(
-                        r#"The JavaScript module polyfill was not found in your import map. Either disable the polyfill or run "php bin/console importmap:require "{}"" to install it."#,
+                        r#"The JavaScript module polyfill was not found in your import map. Either disable the polyfill or run "{} "{}"" to install it."#,
+                        console_command("importmap:require"),
                         String::from_utf8_lossy(polyfill_import_name)
                     ),
                 ));
@@ -178,6 +216,18 @@ impl ImportMapRenderer {
 
         if let Some(polyfill_path) = polyfill_path.filter(|path| truthy(path)) {
             let mut polyfill_attributes = union(attributes, &self.script_attributes);
+
+            if let Some(integrity) = polyfill_integrity {
+                let crossorigin = polyfill_attributes
+                    .get(&Key::from_bytes(b"crossorigin"))
+                    .filter(|value| !matches!(value, Value::Null))
+                    .cloned()
+                    .unwrap_or_else(|| string(b"anonymous".to_vec()));
+                let mut security = PhpArray::new();
+                security.insert(Key::from_bytes(b"crossorigin"), crossorigin);
+                security.insert(Key::from_bytes(b"integrity"), string(integrity));
+                polyfill_attributes = union(&security, &polyfill_attributes);
+            }
 
             // Add security attributes for the default polyfill hosted on jspm.io
             if polyfill_path == DEFAULT_ES_MODULE_SHIMS_POLYFILL_URL {
@@ -206,10 +256,16 @@ impl ImportMapRenderer {
             )?);
         }
 
-        for url in &module_preloads {
+        for (url, integrity) in &module_preloads {
             output.extend_from_slice(b"\n<link rel=\"modulepreload\" href=\"");
             output.extend(escape_attribute_value(url, Quotes::Double, true));
-            output.extend_from_slice(b"\">");
+            output.push(b'"');
+            if let Some(integrity) = integrity {
+                output.extend_from_slice(b" integrity=\"");
+                output.extend(escape_attribute_value(integrity, Quotes::Double, true));
+                output.push(b'"');
+            }
+            output.push(b'>');
         }
 
         if !entry_point.is_empty() {
@@ -259,9 +315,11 @@ impl ImportMapRenderer {
     /// preloads, the web links and the polyfill's path.
     fn collect(&self, import_map_data: &PhpArray) -> Result<Collected> {
         let mut import_map = PhpArray::new();
-        let mut module_preloads: Vec<Vec<u8>> = Vec::new();
-        let mut web_links: Vec<(Vec<u8>, &str)> = Vec::new();
+        let mut integrity = PhpArray::new();
+        let mut module_preloads: Vec<(Vec<u8>, Option<Vec<u8>>)> = Vec::new();
+        let mut web_links: Vec<WebLink> = Vec::new();
         let mut polyfill_path: Option<Vec<u8>> = None;
+        let mut polyfill_integrity = None;
         for (import_name, data) in import_map_data.iter() {
             let Value::Array(data) = data else {
                 return Err(Error::new(
@@ -270,6 +328,10 @@ impl ImportMapRenderer {
                 ));
             };
             let mut path = field(data, "path")?;
+            let asset_integrity = match data.get(&Key::from_bytes(b"integrity")) {
+                None | Some(Value::Null) => None,
+                Some(value) => Some(scalar_text(value)?),
+            };
 
             if let Some(asset_packages) = &self.asset_packages {
                 // ltrim so the subdirectory (if needed) can be prepended
@@ -281,6 +343,7 @@ impl ImportMapRenderer {
                 && name.as_bytes() == polyfill.as_slice()
             {
                 polyfill_path = Some(path);
+                polyfill_integrity = asset_integrity;
                 continue;
             }
 
@@ -298,29 +361,43 @@ impl ImportMapRenderer {
                 .is_some_and(Value::is_truthy);
             let r#type = field(data, "type")?;
             if r#type == b"json" {
-                import_map.insert(import_key, string(create_loader_url(LOADER_JSON, &path)));
+                import_map.insert(
+                    import_key,
+                    string(create_loader_url(&LOADER_JSON, &[&path])),
+                );
                 if preload {
-                    set_link(&mut web_links, &path, "fetch");
+                    set_link(&mut web_links, &path, "fetch", None);
                 }
             } else if r#type != b"css" {
                 import_map.insert(import_key, string(path.clone()));
-                if preload && !module_preloads.contains(&path) {
-                    module_preloads.push(path);
+                if let Some(asset_integrity) = &asset_integrity {
+                    integrity.insert(Key::from_bytes(&path), string(asset_integrity.clone()));
+                }
+                if preload {
+                    match module_preloads.iter_mut().find(|(url, _)| *url == path) {
+                        Some(slot) => slot.1 = asset_integrity,
+                        None => module_preloads.push((path, asset_integrity)),
+                    }
                 }
             } else if preload {
-                set_link(&mut web_links, &path, "style");
+                set_link(&mut web_links, &path, "style", asset_integrity);
                 // importmap entry is a noop
                 import_map.insert(import_key, string(b"data:application/javascript,".to_vec()));
+            } else if let Some(asset_integrity) = &asset_integrity {
+                let url = create_loader_url(&LOADER_CSS_WITH_INTEGRITY, &[&path, asset_integrity]);
+                import_map.insert(import_key, string(url));
             } else {
-                import_map.insert(import_key, string(create_loader_url(LOADER_CSS, &path)));
+                import_map.insert(import_key, string(create_loader_url(&LOADER_CSS, &[&path])));
             }
         }
 
         Ok(Collected {
             import_map,
+            integrity,
             module_preloads,
             web_links,
             polyfill_path,
+            polyfill_integrity,
         })
     }
 
@@ -398,9 +475,20 @@ impl ImportMapRenderer {
 /// What [`ImportMapRenderer::collect`] gathers.
 struct Collected {
     import_map: PhpArray,
-    module_preloads: Vec<Vec<u8>>,
-    web_links: Vec<(Vec<u8>, &'static str)>,
+    /// The integrity of each JavaScript file, by URL.
+    integrity: PhpArray,
+    module_preloads: Vec<(Vec<u8>, Option<Vec<u8>>)>,
+    web_links: Vec<WebLink>,
     polyfill_path: Option<Vec<u8>>,
+    polyfill_integrity: Option<Vec<u8>>,
+}
+
+/// A preload link: its URL, its `as` attribute and the integrity of a
+/// stylesheet.
+struct WebLink {
+    url: Vec<u8>,
+    r#as: &'static str,
+    integrity: Option<Vec<u8>>,
 }
 
 /// The two ways `createAttributesString()` is called.
@@ -424,9 +512,16 @@ fn escape_attribute_value(value: &[u8], quotes: Quotes, substitute: bool) -> Vec
     }
 }
 
-/// `createLoaderUrl($loader, $path)`.
-fn create_loader_url(loader: (&[u8], &[u8]), path: &[u8]) -> Vec<u8> {
-    let loader = [loader.0, &addcslashes(path, b"\\`$"), loader.1].concat();
+/// `createLoaderUrl($loader, ...$values)`: `parts` are the loader's texts
+/// around the values.
+fn create_loader_url(parts: &[&[u8]], values: &[&[u8]]) -> Vec<u8> {
+    let mut loader = Vec::new();
+    for (i, part) in parts.iter().enumerate() {
+        loader.extend_from_slice(part);
+        if let Some(value) = values.get(i) {
+            loader.extend(addcslashes(value, b"\\`$"));
+        }
+    }
 
     // Polyfills like es-module-shims inline the URL in single-quoted strings without escaping it
     let mut url = b"data:application/javascript,".to_vec();
@@ -442,10 +537,11 @@ fn create_loader_url(loader: (&[u8], &[u8]), path: &[u8]) -> Vec<u8> {
     url
 }
 
-/// `json_encode(['imports' => $importMap ?: new \stdClass()],
+/// `json_encode(['imports' => $importMap ?: new \stdClass(), 'integrity'
+/// => $integrity],
 /// JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES |
 /// JSON_HEX_TAG)`.
-fn encode_import_map(import_map: PhpArray) -> Result<String> {
+fn encode_import_map(import_map: PhpArray, integrity: PhpArray) -> Result<String> {
     // An empty map is an object: the only array then is the empty one.
     let force_object = if import_map.is_empty() {
         JSON_FORCE_OBJECT
@@ -454,6 +550,9 @@ fn encode_import_map(import_map: PhpArray) -> Result<String> {
     };
     let mut root = PhpArray::new();
     root.insert(Key::from_bytes(b"imports"), Value::Array(import_map));
+    if !integrity.is_empty() {
+        root.insert(Key::from_bytes(b"integrity"), Value::Array(integrity));
+    }
     let flags = JSON_THROW_ON_ERROR
         | JSON_PRETTY_PRINT
         | JSON_UNESCAPED_SLASHES
@@ -470,12 +569,15 @@ fn encode_import_map(import_map: PhpArray) -> Result<String> {
 
 /// `addWebLinkPreloads($request, $links)`.
 #[cfg(feature = "web-link")]
-fn add_web_link_preloads(request: &RequestHandle, links: &[(Vec<u8>, &'static str)]) {
-    let links = links.iter().map(|(url, r#as)| {
-        let link =
-            Link::new(Some("preload"), &String::from_utf8_lossy(url)).with_attribute("as", *r#as);
-        Arc::new(if *r#as == "fetch" {
+fn add_web_link_preloads(request: &RequestHandle, links: &[WebLink]) {
+    let links = links.iter().map(|web_link| {
+        let link = Link::new(Some("preload"), &String::from_utf8_lossy(&web_link.url))
+            .with_attribute("as", web_link.r#as);
+        Arc::new(if web_link.r#as == "fetch" {
             link.with_attribute("crossorigin", "anonymous")
+        } else if let Some(integrity) = &web_link.integrity {
+            link.with_attribute("crossorigin", "anonymous")
+                .with_attribute("integrity", &*String::from_utf8_lossy(integrity))
         } else {
             link
         })
@@ -494,15 +596,28 @@ fn add_web_link_preloads(request: &RequestHandle, links: &[(Vec<u8>, &'static st
     });
 }
 
-/// `$webLinks[$path] = $as`: replaces in place, or appends.
-fn set_link(web_links: &mut Vec<(Vec<u8>, &'static str)>, path: &[u8], r#as: &'static str) {
+/// `$webLinks[$path] = $as` and `$styleIntegrity[$path] = $integrity`:
+/// replaces in place, or appends.
+fn set_link(
+    web_links: &mut Vec<WebLink>,
+    path: &[u8],
+    r#as: &'static str,
+    integrity: Option<Vec<u8>>,
+) {
     let key = Key::from_bytes(path);
     match web_links
         .iter_mut()
-        .find(|(url, _)| Key::from_bytes(url) == key)
+        .find(|link| Key::from_bytes(&link.url) == key)
     {
-        Some(link) => link.1 = r#as,
-        None => web_links.push((path.to_vec(), r#as)),
+        Some(link) => {
+            link.r#as = r#as;
+            link.integrity = integrity;
+        }
+        None => web_links.push(WebLink {
+            url: path.to_vec(),
+            r#as,
+            integrity,
+        }),
     }
 }
 

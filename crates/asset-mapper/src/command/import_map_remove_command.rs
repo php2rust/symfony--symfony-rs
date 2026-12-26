@@ -62,7 +62,7 @@ impl CommandHandler for ImportMapRemoveCommand {
                 "\n",
                 "For example:\n",
                 "\n",
-                "    <info>php %command.full_name% lodash</info>",
+                "    <info>%command.invocation% lodash</info>",
             ));
         Ok(())
     }

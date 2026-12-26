@@ -49,6 +49,9 @@ pub enum Class {
     /// An exception of symfony/http-client or its contracts (a package
     /// resolver's request); its message is kept, its class is not.
     HttpClient,
+    /// An exception of a PSR-6 cache pool (an invalid key, or the pool's
+    /// own failure); its message is kept, its class is not.
+    Cache,
     /// An exception of symfony/filesystem.
     Filesystem(symfony_filesystem::Class),
     /// An exception of symfony/asset (the renderer's asset packages).
@@ -84,6 +87,7 @@ impl Class {
                 "Symfony\\Component\\Process\\Exception\\ProcessTimedOutException"
             }
             Self::HttpClient => "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface",
+            Self::Cache => "Psr\\Cache\\CacheException",
             Self::Filesystem(class) => class.name(),
             Self::Asset(class) => class.name(),
             Self::Unsupported => "(unsupported by the port)",
@@ -106,6 +110,7 @@ impl Class {
                 symfony_filesystem::Class::InvalidArgument | symfony_filesystem::Class::Unsupported
             ),
             Self::HttpClient
+            | Self::Cache
             | Self::Logic
             | Self::InvalidArgument
             | Self::PhpLogic

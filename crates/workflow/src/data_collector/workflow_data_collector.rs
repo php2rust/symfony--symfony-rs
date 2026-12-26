@@ -19,7 +19,7 @@ use std::io::Write as _;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpObject, Value, php_array};
-use symfony_event_dispatcher::EventDispatcherInterface;
+use symfony_event_dispatcher::ListenerIntrospectionInterface;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{
@@ -32,9 +32,11 @@ use symfony_var_dumper::caster::caster::Caster;
 use symfony_var_dumper::{CasterFn, Data, caster};
 
 use crate::debug::{Call, CallReturn, ListenerExtractor, TraceableWorkflow};
+use crate::definition::Definition;
 use crate::dumper::{DumperInterface, MermaidDumper};
 use crate::exception::Result;
 use crate::marking::Marking;
+use crate::metadata::MetadataSubject;
 use crate::transition::Transition;
 use crate::transition_blocker::{Parameter, TransitionBlocker};
 use crate::transition_blocker_list::TransitionBlockerList;
@@ -211,6 +213,29 @@ fn call_value(call: &Call) -> Value {
     Value::Array(entry)
 }
 
+/// `getDescriptions($definition)`: the descriptions of the places and
+/// transitions, by the ids of their nodes.
+fn get_descriptions(definition: &Definition) -> PhpArray {
+    let metadata_store = definition.get_metadata_store();
+    // An empty description is skipped, as Mermaid rejects an empty tooltip and would fail to render the whole diagram
+    let description = |subject| match metadata_store.get_metadata("description", subject) {
+        Value::String(description) if !description.is_empty() => Some(Value::String(description)),
+        _ => None,
+    };
+    let mut descriptions = PhpArray::new();
+    for (id, place) in definition.places().iter().enumerate() {
+        if let Some(description) = description(MetadataSubject::Place(place)) {
+            descriptions.insert(format!("place{id}").as_str(), description);
+        }
+    }
+    for (id, transition) in definition.get_transitions().iter().enumerate() {
+        if let Some(description) = description(MetadataSubject::Transition(transition)) {
+            descriptions.insert(format!("transition{id}").as_str(), description);
+        }
+    }
+    descriptions
+}
+
 impl WorkflowDataCollector {
     /// `WorkflowDataCollector::class`.
     pub const CLASS: &'static str =
@@ -219,7 +244,7 @@ impl WorkflowDataCollector {
     /// `new WorkflowDataCollector($workflows, $eventDispatcher)`.
     pub fn new(
         workflows: Vec<Arc<dyn WorkflowInterface>>,
-        event_dispatcher: Arc<dyn EventDispatcherInterface>,
+        event_dispatcher: Arc<dyn ListenerIntrospectionInterface>,
     ) -> Self {
         Self {
             base: DataCollector::new(),
@@ -232,7 +257,7 @@ impl WorkflowDataCollector {
     /// iterator of `$workflows` walked when the collector collects.
     pub fn with_lazy_workflows(
         workflows: Workflows,
-        event_dispatcher: Arc<dyn EventDispatcherInterface>,
+        event_dispatcher: Arc<dyn ListenerIntrospectionInterface>,
     ) -> Self {
         Self {
             base: DataCollector::new(),
@@ -284,12 +309,22 @@ impl WorkflowDataCollector {
             )?;
             let dump = dumper.dump(workflow.get_definition(), None, &PhpArray::new());
             let listeners = self.get_event_listeners(workflow.as_ref())?;
+            let description = match workflow
+                .get_definition()
+                .get_metadata_store()
+                .get_metadata("description", MetadataSubject::Workflow)
+            {
+                description @ Value::String(_) => description,
+                _ => Value::Null,
+            };
             workflows_data.insert(
                 Key::from(workflow.get_name()),
                 Value::Array(php_array![
                     "dump" => dump,
                     "calls" => calls,
                     "listeners" => listeners,
+                    "description" => description,
+                    "descriptions" => get_descriptions(workflow.get_definition()),
                 ]),
             );
             let mut data = self.data();

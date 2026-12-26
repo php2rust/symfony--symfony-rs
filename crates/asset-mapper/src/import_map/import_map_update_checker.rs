@@ -10,7 +10,11 @@ use std::cmp::Ordering;
 use std::fmt;
 use std::sync::Arc;
 
+use composer_semver::VersionParser;
+use php_date::DateTimeImmutable;
 use php_value::{Key, PhpArray, Value};
+use psr_log::LoggerInterface;
+use symfony_clock::SharedClock;
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::{HttpClientInterface, Response};
 
@@ -18,8 +22,44 @@ use super::batch_http_client::BatchHttpClient;
 use super::import_map_version_checker::{compare_strings, compare_versions, split_pre_release};
 use super::{ImportMapConfig, PackageUpdateInfo};
 use crate::exception::{Class, Error, Result};
+use crate::php::version_compare;
 
 const URL_PACKAGE_METADATA: &str = "https://registry.npmjs.org/%s";
+
+/// The abbreviated metadata carries `dist-tags` but omits per-version
+/// publish times, so it is only enough when the minimum release age is
+/// disabled.
+const NPM_ABBREVIATED_ACCEPT_HEADER: &str = "application/vnd.npm.install-v1+json";
+
+/// The full packument (default `application/json`) is the only document
+/// that exposes the `time` map required to honor the minimum release age.
+const NPM_FULL_PACKUMENT_ACCEPT_HEADER: &str = "application/json";
+
+/// What `ImportMapManager` and `importmap:outdated` call on an
+/// `ImportMapUpdateChecker`, which upstream's tests mock.
+pub trait UpdateChecker: Send + Sync {
+    /// `getMinimumReleaseAge()`.
+    fn get_minimum_release_age(&self) -> i64;
+
+    /// `getAvailableUpdates($packages)`.
+    fn get_available_updates(
+        &self,
+        packages: &[&[u8]],
+    ) -> Result<Vec<(Vec<u8>, PackageUpdateInfo)>>;
+}
+
+impl UpdateChecker for ImportMapUpdateChecker {
+    fn get_minimum_release_age(&self) -> i64 {
+        Self::get_minimum_release_age(self)
+    }
+
+    fn get_available_updates(
+        &self,
+        packages: &[&[u8]],
+    ) -> Result<Vec<(Vec<u8>, PackageUpdateInfo)>> {
+        Self::get_available_updates(self, packages)
+    }
+}
 
 fn s(bytes: &[u8]) -> std::borrow::Cow<'_, str> {
     String::from_utf8_lossy(bytes)
@@ -29,6 +69,9 @@ fn s(bytes: &[u8]) -> std::borrow::Cow<'_, str> {
 pub struct ImportMapUpdateChecker {
     import_map_config_reader: Arc<dyn ImportMapConfig>,
     http_client: BatchHttpClient,
+    clock: Option<SharedClock>,
+    minimum_release_age: i64,
+    logger: Option<Arc<dyn LoggerInterface>>,
 }
 
 impl fmt::Debug for ImportMapUpdateChecker {
@@ -65,7 +108,31 @@ impl ImportMapUpdateChecker {
         Ok(Self {
             import_map_config_reader,
             http_client: BatchHttpClient::new(http_client),
+            clock: None,
+            minimum_release_age: 0,
+            logger: None,
         })
+    }
+
+    /// The constructor's `$clock`, `$minimumReleaseAge` (the minimum age,
+    /// in seconds, that a package version must have to be eligible for an
+    /// update; 0, the default, disables the check) and `$logger`.
+    #[must_use]
+    pub fn with_minimum_release_age(
+        mut self,
+        clock: Option<SharedClock>,
+        minimum_release_age: i64,
+        logger: Option<Arc<dyn LoggerInterface>>,
+    ) -> Self {
+        self.clock = clock;
+        self.minimum_release_age = minimum_release_age;
+        self.logger = logger;
+        self
+    }
+
+    /// `getMinimumReleaseAge()`.
+    pub fn get_minimum_release_age(&self) -> i64 {
+        self.minimum_release_age
     }
 
     /// `getAvailableUpdates($packages)`: by import name; all remote
@@ -91,7 +158,12 @@ impl ImportMapUpdateChecker {
 
             let url = URL_PACKAGE_METADATA.replace("%s", &s(&package_name));
             let mut headers = PhpArray::new();
-            headers.insert("Accept", Value::from("application/vnd.npm.install-v1+json"));
+            let accept = if self.minimum_release_age == 0 {
+                NPM_ABBREVIATED_ACCEPT_HEADER
+            } else {
+                NPM_FULL_PACKUMENT_ACCEPT_HEADER
+            };
+            headers.insert("Accept", Value::from(accept));
             let mut options = PhpArray::new();
             options.insert("headers", Value::Array(headers));
             let response = self.http_client.request("GET", url.as_bytes(), options)?;
@@ -123,18 +195,9 @@ impl ImportMapUpdateChecker {
             let mut update_info =
                 PackageUpdateInfo::new(package_name.clone(), current_version, None, None);
             // any \Exception becomes the RuntimeException
-            let latest = (|| -> Result<(Vec<u8>, &'static str)> {
-                let content = response.get_content(true)?;
-                let latest_version = latest_version(content.as_bytes())?;
-                let update_type =
-                    Self::get_update_type(&update_info.current_version, &latest_version)?;
-                Ok((latest_version, update_type))
-            })();
-            match latest {
-                Ok((latest_version, update_type)) => {
-                    update_info.latest_version = Some(latest_version);
-                    update_info.update_type = Some(update_type.as_bytes().to_vec());
-                }
+            match self.read_metadata(&response, &mut update_info) {
+                Ok(true) => {}
+                Ok(false) => continue,
                 // a TypeError is an \Error, which the catch lets through
                 Err(e) if e.class() == Class::PhpError => return Err(e),
                 Err(e) => return Err(unable().with_previous(Some(e))),
@@ -143,6 +206,119 @@ impl ImportMapUpdateChecker {
         }
 
         Ok(update_infos)
+    }
+
+    /// Sets the versions and the update type from the registry's answer;
+    /// `false` when it declares no latest version.
+    fn read_metadata(
+        &self,
+        response: &Response,
+        update_info: &mut PackageUpdateInfo,
+    ) -> Result<bool> {
+        let content = response.get_content(true)?;
+        let metadata =
+            php_value::json::decode_assoc(content.as_bytes(), 512, false).unwrap_or(Value::Null);
+        let Value::Array(metadata) = &metadata else {
+            // a TypeError, without its "called in" location
+            return Err(Error::new(
+                Class::PhpError,
+                format!(
+                    "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapUpdateChecker::getLatestVersion(): Argument #1 ($metadata) must be of type array, {} given",
+                    crate::php::debug_type(&metadata)
+                ),
+            ));
+        };
+        let declared_latest = declared_latest(metadata)?;
+        let Some(declared_latest) = declared_latest else {
+            return Ok(false);
+        };
+
+        // Under a minimum release age, a package can legitimately have no eligible
+        // version yet: report it as up to date rather than dropping it, so that
+        // "importmap:outdated" can still name the version being held back.
+        let latest_version = self
+            .get_latest_version(metadata, &declared_latest)?
+            .unwrap_or_else(|| {
+                if let Some(logger) = &self.logger {
+                    logger.warning(
+                        r#"No stable version of package "{package}" is older than the configured minimum release age ({age} seconds)."#,
+                        psr_log::context([
+                            (
+                                "package",
+                                psr_log::ContextValue::from(s(&update_info.package_name).as_ref()),
+                            ),
+                            ("age", psr_log::ContextValue::from(php_value::Value::Int(self.minimum_release_age))),
+                        ]),
+                    );
+                }
+                update_info.current_version.clone()
+            });
+
+        update_info.withheld_version =
+            Some(declared_latest).filter(|declared| *declared != latest_version);
+        let update_type = Self::get_update_type(&update_info.current_version, &latest_version);
+        update_info.latest_version = Some(latest_version);
+        update_info.update_type = Some(update_type?.as_bytes().to_vec());
+        Ok(true)
+    }
+
+    /// `getLatestVersion($metadata)`: the declared latest version, or,
+    /// under a minimum release age, the newest stable version that is old
+    /// enough and not after the declared one.
+    fn get_latest_version(&self, metadata: &PhpArray, latest: &[u8]) -> Result<Option<Vec<u8>>> {
+        if self.minimum_release_age == 0 {
+            return Ok(Some(latest.to_vec()));
+        }
+
+        let (now, microseconds) = match &self.clock {
+            Some(clock) => {
+                let now = clock.now();
+                (now.get_timestamp(), now.get_microsecond())
+            }
+            None => (php_value::clock::time(), 0),
+        };
+        let boundary = (now.saturating_sub(self.minimum_release_age), microseconds);
+
+        // `time` records a publish timestamp for every version plus the `created`/`modified`
+        // meta keys, and also keeps unpublished versions that are absent from `versions`.
+        let empty = PhpArray::new();
+        let array = |name: &str| match metadata.get(&Key::from(name)) {
+            Some(Value::Array(array)) => array.clone(),
+            _ => empty.clone(),
+        };
+        let published_versions = array("versions");
+        let times = array("time");
+        let mut times: Vec<(&Key, &Value)> = times
+            .iter()
+            .filter(|(version, _)| !matches!(&*version.bytes(), b"created" | b"modified"))
+            .collect();
+        times.sort_by(|(a, _), (b, _)| version_compare(&a.bytes(), &b.bytes()).cmp(&0));
+
+        for (version, timestamp) in times.into_iter().rev() {
+            if published_versions
+                .get(version)
+                .is_none_or(|published| matches!(published, Value::Null))
+            {
+                continue; // unpublished/removed version, not installable
+            }
+            let version = version.bytes();
+            if version_compare(&version, latest) > 0 {
+                continue; // never exceed the declared latest stable
+            }
+            if !is_stable_version(&version) {
+                continue; // ignore prereleases (alpha/beta/rc/dev/canary/next/...)
+            }
+            let timestamp = timestamp
+                .to_php_string()
+                .map_or_default(|text| s(text.as_bytes()).into_owned());
+            let published = DateTimeImmutable::new(&timestamp, None)
+                .map_err(|e| Error::new(Class::PhpRuntime, e.to_string()))?;
+            if (published.get_timestamp(), published.get_microsecond()) <= boundary {
+                return Ok(Some(version.into_owned()));
+            }
+        }
+
+        Ok(None)
     }
 
     /// `getUpdateType($currentVersion, $latestVersion)`.
@@ -190,27 +366,34 @@ impl ImportMapUpdateChecker {
     }
 }
 
-/// `json_decode($content, true)['dist-tags']['latest']`, passed to the
-/// `string` parameter of `getUpdateType()`: a scalar is its string form
-/// (no `strict_types`), anything else PHP's `TypeError` (without its
-/// "called in" location).
-fn latest_version(content: &[u8]) -> Result<Vec<u8>> {
-    let latest = match php_value::json::decode_assoc(content, 512, false) {
-        Ok(Value::Array(data)) => match data.get(&Key::from_bytes(b"dist-tags")) {
-            Some(Value::Array(tags)) => tags.get(&Key::from_bytes(b"latest")).cloned(),
-            _ => None,
-        },
+/// `isStableVersion($version)`: a `SemVer` prerelease is anything after a
+/// hyphen (rc/beta/canary/next/...), which `parseStability()` does not
+/// always flag (e.g. `canary`); both signals are refused.
+fn is_stable_version(version: &[u8]) -> bool {
+    !version.contains(&b'-') && VersionParser::parse_stability(&s(version)) == "stable"
+}
+
+/// `$metadata['dist-tags']['latest'] ?? null`, passed to `string`
+/// parameters: a scalar is its string form (no `strict_types`), anything
+/// else PHP's `TypeError`.
+fn declared_latest(metadata: &PhpArray) -> Result<Option<Vec<u8>>> {
+    let latest = match metadata.get(&Key::from_bytes(b"dist-tags")) {
+        Some(Value::Array(tags)) => tags.get(&Key::from_bytes(b"latest")),
         _ => None,
-    }
-    .unwrap_or(Value::Null);
-    match &latest {
-        Value::String(_) | Value::Int(_) | Value::Float(_) | Value::Bool(_) => Ok(latest
-            .to_php_string()
-            .map_or_default(|text| text.as_bytes().to_vec())),
-        other => Err(Error::new(
+    };
+    match latest {
+        None | Some(Value::Null) => Ok(None),
+        Some(latest @ (Value::String(_) | Value::Int(_) | Value::Float(_) | Value::Bool(_))) => {
+            Ok(Some(
+                latest
+                    .to_php_string()
+                    .map_or_default(|text| text.as_bytes().to_vec()),
+            ))
+        }
+        Some(other) => Err(Error::new(
             Class::PhpError,
             format!(
-                "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapUpdateChecker::getUpdateType(): Argument #2 ($latestVersion) must be of type string, {} given",
+                "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapUpdateChecker::getLatestVersion(): Return value must be of type ?string, {} returned",
                 crate::php::debug_type(other)
             ),
         )),

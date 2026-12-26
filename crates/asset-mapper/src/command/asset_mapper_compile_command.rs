@@ -18,7 +18,10 @@ use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use super::{Result, console_error, text};
 use crate::event::PreAssetsCompileEvent;
-use crate::import_map::{IMPORT_MAP_CACHE_FILENAME, ImportMapGenerator, entrypoint_cache_filename};
+use crate::import_map::{
+    IMPORT_MAP_CACHE_FILENAME, ImportMapGenerator, entrypoint_cache_filename,
+    entrypoint_reachable_cache_filename,
+};
 use crate::path::PublicAssetsFilesystemInterface;
 use crate::{AssetMapper, AssetMapperInterface, CompiledAssetMapperConfig};
 
@@ -124,6 +127,7 @@ impl CommandHandler for AssetMapperCompileCommand {
         Ok(())
     }
 
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
     fn execute(
         &mut self,
         _command: &mut Command,
@@ -162,6 +166,10 @@ impl CommandHandler for AssetMapperCompileCommand {
         {
             let path = entrypoint_cache_filename(&entrypoint_name);
             reader.remove_config(&path).map_err(console_error)?;
+            // always removed, so that turning the option off does not leave a stale file behind
+            reader
+                .remove_config(&entrypoint_reachable_cache_filename(&entrypoint_name))
+                .map_err(console_error)?;
             match entrypoint_files
                 .iter_mut()
                 .find(|(name, _)| *name == entrypoint_name)
@@ -206,6 +214,18 @@ impl CommandHandler for AssetMapperCompileCommand {
             reader
                 .save_config(path, &Value::Array(imports))
                 .map_err(console_error)?;
+            if self.import_map_generator.is_limited_to_reachable_entries() {
+                let imports = self
+                    .import_map_generator
+                    .find_reachable_entrypoint_imports(entrypoint_name)
+                    .map_err(console_error)?;
+                reader
+                    .save_config(
+                        &entrypoint_reachable_cache_filename(entrypoint_name),
+                        &Value::Array(imports),
+                    )
+                    .map_err(console_error)?;
+            }
         }
         let styled_entrypoint_names: Vec<String> = entrypoint_files
             .iter()
@@ -218,8 +238,8 @@ impl CommandHandler for AssetMapperCompileCommand {
         )])?;
 
         if self.is_debug {
-            io.warning(&[&format!(
-                "Debug mode is enabled in your project: Symfony will not serve any changed assets until you delete the files in the \"{}\" directory again.",
+            io.note(&[&format!(
+                "Debug mode is enabled: the compiled files in \"{}\" are ignored and only used when debug is off (e.g. in production).",
                 self.shorten_path(&php_value::path::dirname(&manifest_path))
             )])?;
         }

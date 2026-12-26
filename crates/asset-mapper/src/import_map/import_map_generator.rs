@@ -7,17 +7,25 @@
 //! the constructor with the `ImportMapConfigReader` class; its tests stub
 //! that class, so here it is the [`ImportMapConfig`] trait.
 //!
+//! PHP keeps the last result of `getImportMapData()` for each set of
+//! entrypoints and gives it again while its inputs are the same; the port
+//! builds it on each call.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/asset-mapper ImportMap/ImportMapGenerator.php
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::hash::{Output, hash};
+use psr_log::LoggerInterface;
+use symfony_filesystem::Filesystem;
 
 use super::{ImportMapConfig, ImportMapEntry, ImportMapType};
+use crate::console_invocation::console_command;
 use crate::exception::{Class, Error, Result};
 use crate::php::debug_type;
 use crate::{AssetMapperInterface, CompiledAssetMapperConfig, MappedAsset};
@@ -31,11 +39,27 @@ pub fn entrypoint_cache_filename(entrypoint_name: &[u8]) -> Vec<u8> {
     [b"entrypoint.", entrypoint_name, b".json"].concat()
 }
 
+/// `sprintf(ImportMapGenerator::ENTRYPOINT_REACHABLE_CACHE_FILENAME_PATTERN,
+/// $entrypointName)`: `entrypoint.reachable.%s.json`.
+pub fn entrypoint_reachable_cache_filename(entrypoint_name: &[u8]) -> Vec<u8> {
+    [b"entrypoint.reachable.", entrypoint_name, b".json"].concat()
+}
+
+/// `ImportMapGenerator::ENTRIES_ALL`.
+pub const ENTRIES_ALL: &str = "all";
+/// `ImportMapGenerator::ENTRIES_REACHABLE`.
+pub const ENTRIES_REACHABLE: &str = "reachable";
+
+const INTEGRITY_HASH_ALGORITHMS: [&str; 3] = ["sha256", "sha384", "sha512"];
+
 /// `class ImportMapGenerator`.
 pub struct ImportMapGenerator {
     asset_mapper: Arc<dyn AssetMapperInterface>,
     compiled_config_reader: Arc<dyn CompiledAssetMapperConfig>,
     import_map_config_reader: Arc<dyn ImportMapConfig>,
+    integrity_hash_algorithms: Vec<String>,
+    limited_to_reachable_entries: bool,
+    logger: Option<Arc<dyn LoggerInterface>>,
 }
 
 impl fmt::Debug for ImportMapGenerator {
@@ -56,7 +80,54 @@ impl ImportMapGenerator {
             asset_mapper,
             compiled_config_reader,
             import_map_config_reader,
+            integrity_hash_algorithms: Vec::new(),
+            limited_to_reachable_entries: false,
+            logger: None,
         }
+    }
+
+    /// The constructor's `$integrityHashAlgorithms` (none by default),
+    /// `$entries` ([`ENTRIES_ALL`] by default) and `$logger`.
+    pub fn with_options(
+        mut self,
+        integrity_hash_algorithms: Vec<String>,
+        entries: &str,
+        logger: Option<Arc<dyn LoggerInterface>>,
+    ) -> Result<Self> {
+        let unsupported: Vec<&str> = integrity_hash_algorithms
+            .iter()
+            .map(String::as_str)
+            .filter(|algorithm| !INTEGRITY_HASH_ALGORITHMS.contains(algorithm))
+            .collect();
+        if !unsupported.is_empty() {
+            return Err(Error::new(
+                Class::Logic,
+                format!(
+                    r#"Unsupported integrity hash algorithm "{}". Supported ones are "{}"."#,
+                    unsupported.join(r#"", ""#),
+                    INTEGRITY_HASH_ALGORITHMS.join(r#"", ""#)
+                ),
+            ));
+        }
+
+        if entries != ENTRIES_ALL && entries != ENTRIES_REACHABLE {
+            return Err(Error::new(
+                Class::Logic,
+                format!(
+                    r#"Unsupported import map entries "{entries}". Supported ones are "{ENTRIES_ALL}" and "{ENTRIES_REACHABLE}"."#
+                ),
+            ));
+        }
+
+        self.integrity_hash_algorithms = integrity_hash_algorithms;
+        self.limited_to_reachable_entries = entries == ENTRIES_REACHABLE;
+        self.logger = logger;
+        Ok(self)
+    }
+
+    /// `isLimitedToReachableEntries()`.
+    pub fn is_limited_to_reachable_entries(&self) -> bool {
+        self.limited_to_reachable_entries
     }
 
     /// `getEntrypointNames()`: the import names of the root entries that
@@ -70,14 +141,43 @@ impl ImportMapGenerator {
             .collect())
     }
 
-    /// `getImportMapData($entrypointNames)`: the raw importmap data, the
-    /// rendered entrypoints and their eager imports first, each with
-    /// `preload => true`.
-    pub fn get_import_map_data(&self, entrypoint_names: &[&[u8]]) -> Result<PhpArray> {
+    /// `getImportMapData($entrypointNames, $polyfillImportName)`: the raw
+    /// importmap data, the rendered entrypoints and their eager imports
+    /// first, each with `preload => true`. Limited to the reachable
+    /// entries, the polyfill's is kept too.
+    pub fn get_import_map_data(
+        &self,
+        entrypoint_names: &[&[u8]],
+        polyfill_import_name: Option<&[u8]>,
+    ) -> Result<PhpArray> {
+        if let Some(logger) = &self.logger
+            && !self
+                .compiled_config_reader
+                .config_exists(IMPORT_MAP_CACHE_FILENAME.as_bytes())
+        {
+            logger.warning(
+                r#"The import map is computed on each request because "{file}" was not found. Run "asset-map:compile" when deploying, and deploy the files it generates with the application."#,
+                psr_log::context([("file", IMPORT_MAP_CACHE_FILENAME)]),
+            );
+        }
+
         let mut raw_import_map_data = self.get_raw_import_map_data()?;
+        let eager_imports = entrypoint_names
+            .iter()
+            .map(|name| self.find_eager_entrypoint_imports(name))
+            .collect::<Result<Vec<_>>>()?;
+        let mut reachable = HashSet::new();
+        if self.limited_to_reachable_entries {
+            reachable.extend(polyfill_import_name.map(Key::from_bytes));
+            for name in entrypoint_names {
+                for import in self.find_reachable_entrypoint_imports(name)?.values() {
+                    reachable.insert(key_of(import, "findReachableEntrypointImports")?);
+                }
+            }
+        }
+
         let mut final_import_map_data = PhpArray::new();
-        for &entrypoint_name in entrypoint_names {
-            let entrypoint_imports = self.find_eager_entrypoint_imports(entrypoint_name)?;
+        for (&entrypoint_name, entrypoint_imports) in entrypoint_names.iter().zip(eager_imports) {
             // Entrypoint modules must be preloaded before their dependencies
             let entrypoint = Key::from_bytes(entrypoint_name);
             let imports = entrypoint_imports
@@ -105,6 +205,14 @@ impl ImportMapGenerator {
             }
         }
 
+        if self.limited_to_reachable_entries {
+            raw_import_map_data = raw_import_map_data
+                .iter()
+                .filter(|(import, _)| reachable.contains(*import))
+                .map(|(import, data)| (import.clone(), data.clone()))
+                .collect();
+        }
+
         array_merge(&final_import_map_data, &raw_import_map_data)
     }
 
@@ -123,15 +231,19 @@ impl ImportMapGenerator {
         }
 
         let mut all_entries: Vec<ImportMapEntry> = Vec::new();
-        let mut expanded_entries = HashSet::new();
+        let mut resolved_assets = HashMap::new();
         for root_entry in self.import_map_config_reader.get_entries()?.iter() {
             set_entry(&mut all_entries, root_entry.clone());
-            self.add_implicit_entries(root_entry, &mut all_entries, &mut expanded_entries)?;
+            self.add_implicit_entries(root_entry, &mut all_entries, &mut resolved_assets)?;
         }
 
         let mut raw_import_map_data = PhpArray::new();
         for entry in &all_entries {
-            let Some(asset) = self.find_asset(&entry.path)? else {
+            let asset = match resolved_assets.get(&Key::from_bytes(&entry.import_name)) {
+                Some(asset) => Some(Arc::clone(asset)),
+                None => self.find_asset(&entry.path)?,
+            };
+            let Some(asset) = asset else {
                 return Err(create_missing_import_map_asset_exception(entry));
             };
 
@@ -141,6 +253,9 @@ impl ImportMapGenerator {
                 Value::from(PhpString::from(asset.public_path()?.to_vec())),
             );
             data.insert(Key::from_bytes(b"type"), Value::from(entry.r#type.value()));
+            if let Some(integrity) = self.get_integrity(&asset)? {
+                data.insert(Key::from_bytes(b"integrity"), Value::from(integrity));
+            }
             raw_import_map_data.insert(Key::from_bytes(&entry.import_name), Value::Array(data));
         }
 
@@ -157,6 +272,24 @@ impl ImportMapGenerator {
             return array_return(config, "findEagerEntrypointImports");
         }
 
+        self.find_imports(self.get_entrypoint_asset(entry_name)?, false)
+    }
+
+    /// `findReachableEntrypointImports($entryName)`: the import names of
+    /// all the modules in the entrypoint's import chain, the lazy ones
+    /// included; or the compiled `entrypoint.reachable.<name>.json`.
+    pub fn find_reachable_entrypoint_imports(&self, entry_name: &[u8]) -> Result<PhpArray> {
+        let cache_filename = entrypoint_reachable_cache_filename(entry_name);
+        if self.compiled_config_reader.config_exists(&cache_filename) {
+            let config = self.compiled_config_reader.load_config(&cache_filename)?;
+            return array_return(config, "findReachableEntrypointImports");
+        }
+
+        self.find_imports(self.get_entrypoint_asset(entry_name)?, true)
+    }
+
+    /// `getEntrypointAsset($entryName)`.
+    fn get_entrypoint_asset(&self, entry_name: &[u8]) -> Result<Arc<MappedAsset>> {
         let name = String::from_utf8_lossy(entry_name);
         let root_import_entries = self.import_map_config_reader.get_entries()?;
         let Ok(entry) = root_import_entries.get(entry_name) else {
@@ -194,28 +327,52 @@ impl ImportMapGenerator {
             ));
         };
 
-        Ok(PhpArray::list(
-            self.find_eager_imports(asset)?
-                .into_iter()
-                .map(|name| Value::from(PhpString::from(name))),
-        ))
+        Ok(asset)
+    }
+
+    /// `getIntegrity($asset)`: the subresource integrity of an asset that
+    /// lands in the import map.
+    fn get_integrity(&self, asset: &MappedAsset) -> Result<Option<String>> {
+        if self.integrity_hash_algorithms.is_empty() {
+            return Ok(None);
+        }
+        let read;
+        let content = if let Some(content) = &asset.content {
+            content
+        } else {
+            read = Filesystem::new().read_file(asset.source_path()?)?;
+            &read
+        };
+        let hashes = self
+            .integrity_hash_algorithms
+            .iter()
+            .map(|algorithm| {
+                let hash = hash(algorithm.as_bytes(), content, Output::Binary)
+                    .map_err(|e| Error::new(Class::PhpError, e.message.as_bytes().to_vec()))?;
+                let encoded = php_value::base64::encode(hash.as_bytes());
+                Ok(format!("{algorithm}-{encoded}"))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(Some(hashes.join(" ")))
     }
 
     /// `addImplicitEntries($entry, $currentImportEntries,
-    /// &$expandedEntries)`: adds the entries the JavaScript of `entry`
-    /// imports, recursively.
+    /// &$resolvedAssets)`: adds the entries the JavaScript of `entry`
+    /// imports, recursively; `resolved_assets` gets the asset of each
+    /// expanded entry.
     fn add_implicit_entries(
         &self,
         entry: &ImportMapEntry,
         current_import_entries: &mut Vec<ImportMapEntry>,
-        expanded_entries: &mut HashSet<Key>,
+        resolved_assets: &mut HashMap<Key, Arc<MappedAsset>>,
     ) -> Result<()> {
         // only process import dependencies for JS files
         if entry.r#type != ImportMapType::Js {
             return Ok(());
         }
 
-        if !expanded_entries.insert(Key::from_bytes(&entry.import_name)) {
+        let import_key = Key::from_bytes(&entry.import_name);
+        if resolved_assets.contains_key(&import_key) {
             return Ok(());
         }
 
@@ -223,6 +380,7 @@ impl ImportMapGenerator {
             // should only be possible at this point for root importmap.php entries
             return Err(create_missing_import_map_asset_exception(entry));
         };
+        resolved_assets.insert(import_key, Arc::clone(&asset));
 
         for java_script_import in asset.java_script_imports() {
             let import_name = &java_script_import.import_name;
@@ -265,7 +423,7 @@ impl ImportMapGenerator {
 
             // unless there was some missing importmap entry, recurse
             if let Some(next_entry) = next_entry {
-                self.add_implicit_entries(&next_entry, current_import_entries, expanded_entries)?;
+                self.add_implicit_entries(&next_entry, current_import_entries, resolved_assets)?;
             }
         }
 
@@ -285,22 +443,24 @@ impl ImportMapGenerator {
         self.asset_mapper.get_asset_from_source_path(&source_path)
     }
 
-    /// `findEagerImports($asset)`: the deduplicated import names of the
-    /// non-lazy modules `asset` imports, breadth first.
-    fn find_eager_imports(&self, asset: Arc<MappedAsset>) -> Result<Vec<Vec<u8>>> {
-        let mut dependencies: Vec<Vec<u8>> = Vec::new();
+    /// `findImports($asset, $includeLazy)`: the deduplicated import names
+    /// of the modules `asset` imports, breadth first.
+    fn find_imports(&self, asset: Arc<MappedAsset>, include_lazy: bool) -> Result<PhpArray> {
+        let mut dependencies: Vec<Value> = Vec::new();
         let mut seen = HashSet::new();
         let mut queue = VecDeque::from([asset]);
 
         while let Some(asset) = queue.pop_front() {
             for java_script_import in asset.java_script_imports() {
-                if java_script_import.is_lazy {
+                if !include_lazy && java_script_import.is_lazy {
                     continue;
                 }
                 if !seen.insert(Key::from_bytes(&java_script_import.import_name)) {
                     continue;
                 }
-                dependencies.push(java_script_import.import_name.clone());
+                dependencies.push(Value::from(PhpString::from(
+                    java_script_import.import_name.clone(),
+                )));
 
                 // Follow its imports!
                 let Some(java_script_asset) = self
@@ -321,7 +481,7 @@ impl ImportMapGenerator {
             }
         }
 
-        Ok(dependencies)
+        Ok(PhpArray::list(dependencies))
     }
 }
 
@@ -334,7 +494,8 @@ fn create_missing_import_map_asset_exception(entry: &ImportMapEntry) -> Error {
             return Error::new(
                 Class::Logic,
                 format!(
-                    r#"The "{import_name}" vendor asset is missing. Try running the "importmap:install" command."#
+                    r#"The "{import_name}" vendor asset is missing. Try running the "{}" command."#,
+                    console_command("importmap:install")
                 ),
             );
         }

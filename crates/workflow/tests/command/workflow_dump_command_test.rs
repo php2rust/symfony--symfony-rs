@@ -66,7 +66,8 @@ fn testWithListenersFoldsListenersIntoTransitionMetadata() {
         Some(dispatcher.clone() as Arc<dyn EventDispatcherInterface>),
         "wf",
         None,
-    );
+    )
+    .unwrap();
 
     let command = WorkflowDumpCommand::command(locator(workflow), Some(dispatcher)).unwrap();
     let mut tester = CommandTester::new(command);
@@ -80,7 +81,7 @@ fn testWithListenersFoldsListenersIntoTransitionMetadata() {
 
 #[test]
 fn testWithListenersWithoutDispatcherThrows() {
-    let workflow = Workflow::new(definition(), None, None, "wf", None);
+    let workflow = Workflow::new(definition(), None, None, "wf", None).unwrap();
 
     let command = WorkflowDumpCommand::command(locator(workflow), None).unwrap();
     let mut tester = CommandTester::new(command);
@@ -98,7 +99,7 @@ fn testWithListenersWithoutDispatcherThrows() {
 
 #[test]
 fn testWithListenersWithoutFlagDoesNotInvokeExtractor() {
-    let workflow = Workflow::new(definition(), None, None, "wf", None);
+    let workflow = Workflow::new(definition(), None, None, "wf", None).unwrap();
 
     // No dispatcher injected; without --with-listeners the command still runs.
     let command = WorkflowDumpCommand::command(locator(workflow), None).unwrap();

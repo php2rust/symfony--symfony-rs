@@ -15,7 +15,7 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Thrown, Value, php_array};
-use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
+use symfony_event_dispatcher::{Listener, ListenerIntrospectionInterface};
 
 use crate::definition::Definition;
 use crate::exception::{Error, Result};
@@ -24,7 +24,7 @@ use crate::transition::Transition;
 /// `final class ListenerExtractor` (`@internal`).
 #[derive(Clone, Default)]
 pub struct ListenerExtractor {
-    dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+    dispatcher: Option<Arc<dyn ListenerIntrospectionInterface>>,
 }
 
 impl std::fmt::Debug for ListenerExtractor {
@@ -50,7 +50,7 @@ fn push(listeners: &mut PhpArray, key: &str, event_name: &str, summary: PhpArray
 
 impl ListenerExtractor {
     /// `new ListenerExtractor($dispatcher)`.
-    pub fn new(dispatcher: Option<Arc<dyn EventDispatcherInterface>>) -> Self {
+    pub fn new(dispatcher: Option<Arc<dyn ListenerIntrospectionInterface>>) -> Self {
         Self { dispatcher }
     }
 

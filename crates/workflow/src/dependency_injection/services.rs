@@ -19,8 +19,10 @@ use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResu
 
 use super::{
     COMPILER_PASS_INTERFACE, WorkflowDebugPass, WorkflowGuardListenerPass, WorkflowValidatorPass,
+    attribute_reader,
 };
 use crate::arc::Arc as WorkflowArc;
+use crate::attribute::{self, AsWorkflow, Place};
 use crate::definition::{Definition, InitialPlaces};
 use crate::exception::Error;
 use crate::metadata::{InMemoryMetadataStore, MetadataStoreInterface};
@@ -264,7 +266,7 @@ pub(crate) fn type_error(
 }
 
 /// A PHP string's text (`string` parameters coerce scalars).
-fn text(value: &Value) -> String {
+pub(crate) fn text(value: &Value) -> String {
     value
         .to_php_string()
         .map_or_default(|s| s.to_string_lossy().into_owned())
@@ -467,6 +469,20 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, WorkflowDebugPass::CLASS, passes, |_| {
         Ok(Pass::new(WorkflowDebugPass::new()).to_value())
     });
+
+    add(
+        registry,
+        AsWorkflow::CLASS,
+        &[],
+        attribute_reader::new_as_workflow,
+    );
+    add(registry, Place::CLASS, &[], attribute_reader::new_place);
+    add(
+        registry,
+        attribute::Transition::CLASS,
+        &[],
+        attribute_reader::new_transition,
+    );
 
     add(registry, WorkflowArc::CLASS, &[], new_arc);
     add(registry, Transition::CLASS, &[], new_transition);

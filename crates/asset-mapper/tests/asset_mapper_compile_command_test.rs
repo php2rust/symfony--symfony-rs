@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::PhpArray;
 use symfony_asset_mapper::event::PreAssetsCompileEvent;
+use symfony_asset_mapper::import_map::ENTRIES_REACHABLE;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_event_dispatcher::{EventDispatcherInterface as _, Listener};
 
@@ -153,6 +154,37 @@ fn testAssetsAreCompiled() -> TestResult {
         vec!["/assets/subdir/file5.js", "/assets/file4.js"],
         entrypoint_data
     );
+
+    assert!(
+        !target_build_dir
+            .join("entrypoint.reachable.file6.json")
+            .exists()
+    );
+    Ok(())
+}
+
+#[test]
+fn testReachableEntrypointMetadataIsCompiledWhenTheImportMapIsLimitedToIt() -> TestResult {
+    let _lock = lock();
+    let public = PublicDir::new()?;
+    let kernel = AssetMapperTestAppKernel::boot_with_entries(ENTRIES_REACHABLE);
+    let mut application = kernel.application();
+
+    let target_build_dir = public.project_dir.join("public/assets");
+    if target_build_dir.is_dir() {
+        std::fs::remove_dir_all(&target_build_dir)?;
+    }
+
+    let mut tester = CommandTester::new(application.find("asset-map:compile")?);
+    assert_eq!(
+        0,
+        tester.execute(PhpArray::new(), ExecuteOptions::default())?
+    );
+
+    let file = target_build_dir.join("entrypoint.reachable.file6.json");
+    assert!(file.is_file());
+    let imports: Vec<String> = serde_json::from_str(&std::fs::read_to_string(file)?)?;
+    assert_eq!(vec!["/assets/subdir/file5.js", "/assets/file4.js"], imports);
     Ok(())
 }
 

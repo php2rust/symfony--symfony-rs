@@ -16,7 +16,7 @@ use php_pcre::Pcre;
 use super::resolver::PackageResolverInterface;
 use super::{
     ImportMapConfig, ImportMapEntries, ImportMapEntry, ImportMapType, PackageDownloader,
-    PackageRequireOptions,
+    PackageRequireOptions, UpdateChecker,
 };
 use crate::exception::{Class, Error, Result};
 use crate::{AssetMapperInterface, MappedAsset};
@@ -72,12 +72,14 @@ impl ImportMapPackageManager for ImportMapManager {
     }
 }
 
-/// `class ImportMapManager`.
+/// `class ImportMapManager`: adds, updates and removes the JavaScript
+/// packages of the importmap.
 pub struct ImportMapManager {
     asset_mapper: Arc<dyn AssetMapperInterface>,
     import_map_config_reader: Arc<dyn ImportMapConfig>,
     package_downloader: Arc<dyn PackageDownloader>,
     resolver: Arc<dyn PackageResolverInterface>,
+    update_checker: Option<Arc<dyn UpdateChecker>>,
 }
 
 impl fmt::Debug for ImportMapManager {
@@ -104,7 +106,16 @@ impl ImportMapManager {
             import_map_config_reader,
             package_downloader,
             resolver,
+            update_checker: None,
         }
+    }
+
+    /// The constructor's `$updateChecker`, asked when a minimum release
+    /// age is configured.
+    #[must_use]
+    pub fn with_update_checker(mut self, update_checker: Option<Arc<dyn UpdateChecker>>) -> Self {
+        self.update_checker = update_checker;
+        self
     }
 
     /// `require($packages)`: adds or updates packages; the added
@@ -193,6 +204,15 @@ impl ImportMapManager {
 
         let mut removed_entries = Vec::new();
         if update {
+            // Only consult the update checker when a minimum release age is configured;
+            // otherwise keep the previous behavior and let the resolver pick the latest version.
+            let updates = match &self.update_checker {
+                Some(checker) if checker.get_minimum_release_age() > 0 => {
+                    Some(checker.get_available_updates(packages_to_update)?)
+                }
+                _ => None,
+            };
+
             let entries: Vec<ImportMapEntry> = current_entries.iter().cloned().collect();
             for entry in entries {
                 let import_name = entry.import_name.clone();
@@ -203,13 +223,24 @@ impl ImportMapManager {
                     continue;
                 }
 
-                packages_to_require.push(PackageRequireOptions::new(
-                    entry.package_module_specifier.clone().unwrap_or_default(),
-                    None,
-                    Some(&import_name),
-                    None,
-                    entry.is_entrypoint,
-                ));
+                // Pin the eligible version on a real update; otherwise keep the current
+                // version so the release age can neither downgrade nor jump to the latest.
+                let version = updates.as_ref().and_then(|updates| {
+                    match updates.iter().find(|(name, _)| *name == import_name) {
+                        Some((_, info)) if info.has_update() => info.latest_version.as_deref(),
+                        _ => entry.version.as_deref(),
+                    }
+                });
+                packages_to_require.push(
+                    PackageRequireOptions::new(
+                        entry.package_module_specifier.clone().unwrap_or_default(),
+                        version,
+                        Some(&import_name),
+                        None,
+                        entry.is_entrypoint,
+                    )
+                    .with_use_esm(entry.use_esm),
+                );
 
                 // remove it: then it will be re-added
                 removed_entries.push(entry);
@@ -291,6 +322,7 @@ impl ImportMapManager {
                 &resolved_package.version,
                 &resolved_package.require_options.package_module_specifier,
                 resolved_package.require_options.entrypoint,
+                resolved_package.require_options.use_esm,
             );
             import_map_entries.add(new_entry.clone());
             added_entries.push(new_entry);

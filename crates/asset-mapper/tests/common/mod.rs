@@ -58,7 +58,7 @@ pub fn list(v: &Value) -> Vec<Vec<u8>> {
     }
 }
 
-pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
+pub type TestResult<T = ()> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 /// `__DIR__` of the upstream test files (this crate's tests directory).
 pub fn tests_dir() -> Vec<u8> {
@@ -346,6 +346,7 @@ impl ImportMapConfig for FnImportMapConfig {
         version: &[u8],
         package_module_specifier: &[u8],
         is_entrypoint: bool,
+        use_esm: bool,
     ) -> ImportMapEntry {
         ImportMapEntry::create_remote(
             import_name,
@@ -355,6 +356,7 @@ impl ImportMapConfig for FnImportMapConfig {
             package_module_specifier,
             is_entrypoint,
         )
+        .with_use_esm(use_esm)
     }
 
     fn convert_path_to_filesystem_path(
@@ -473,7 +475,8 @@ pub fn recorded_entry(object: &Value) -> ImportMapEntry {
             version,
             bytes(&prop(object, "packageModuleSpecifier")),
             entrypoint,
-        ),
+        )
+        .with_use_esm(!matches!(prop(object, "useEsm"), Value::Bool(false))),
         None => ImportMapEntry::create_local(import_name, r#type, path, entrypoint),
     }
 }
@@ -484,4 +487,22 @@ pub fn array_values(array: &Value) -> Vec<Value> {
         Value::Array(array) => array.values().cloned().collect(),
         other => panic!("not an array: {other:?}"),
     }
+}
+
+/// `$_SERVER` of a script that is not `bin/console`, started by the
+/// Symfony CLI or not. The variables are the test thread's.
+pub fn set_launcher(symfony_cli: bool) {
+    use symfony_console::env::set_server;
+
+    let file = format!("{}/main.rs", s(&tests_dir()));
+    set_server("PHP_SELF", Some("tools/render-importmap.php"));
+    set_server("SCRIPT_FILENAME", Some(&file));
+    set_server(
+        "SYMFONY_CLI_CONSOLE_COMMAND",
+        symfony_cli.then_some(r#"["symfony","console"]"#),
+    );
+    set_server(
+        "SYMFONY_CLI_CONSOLE_SCRIPT",
+        symfony_cli.then_some(file.as_str()),
+    );
 }

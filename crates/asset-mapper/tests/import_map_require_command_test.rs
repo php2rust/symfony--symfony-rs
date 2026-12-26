@@ -25,6 +25,7 @@ use crate::kernel::{ImportMapTestAppKernel, lock, project_dir};
 struct StubManager {
     entries: Vec<ImportMapEntry>,
     require_packages_calls: Mutex<usize>,
+    packages: Mutex<Vec<PackageRequireOptions>>,
 }
 
 impl StubManager {
@@ -32,7 +33,16 @@ impl StubManager {
         Self {
             entries,
             require_packages_calls: Mutex::new(0),
+            packages: Mutex::default(),
         }
+    }
+
+    /// The packages of the last `requirePackages()` call.
+    fn packages(&self) -> Vec<PackageRequireOptions> {
+        self.packages
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 
     fn require_packages_calls(&self) -> usize {
@@ -53,9 +63,10 @@ impl ImportMapPackageManager for StubManager {
 
     fn require_packages(
         &self,
-        _packages_to_require: Vec<PackageRequireOptions>,
+        packages_to_require: Vec<PackageRequireOptions>,
         _import_map_entries: &mut ImportMapEntries,
     ) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+        *self.packages.lock().unwrap_or_else(PoisonError::into_inner) = packages_to_require;
         *self
             .require_packages_calls
             .lock()
@@ -220,5 +231,90 @@ fn testNothingChangedOnFilesystemAfterUsingDryRunOption() -> TestResult {
 
     // $this->once()
     assert_eq!(1, import_map_manager.require_packages_calls());
+    Ok(())
+}
+
+/// The options of a command call with one package.
+fn arguments(package: &str, options: &[(&str, Value)]) -> PhpArray {
+    let mut args = PhpArray::new();
+    args.insert(
+        "packages",
+        Value::Array(PhpArray::list([Value::from(package)])),
+    );
+    for (name, value) in options {
+        args.insert(*name, value.clone());
+    }
+    args
+}
+
+#[test]
+fn testNoEsmOptionRequiresRawPackage() -> TestResult {
+    let manager = Arc::new(StubManager::new(vec![ImportMapEntry::create_remote(
+        "fullcalendar",
+        ImportMapType::Js,
+        "assets/vendor/fullcalendar/fullcalendar.js",
+        "7.0.0",
+        "fullcalendar",
+        false,
+    )]));
+    let command = ImportMapRequireCommand::command(
+        manager.clone(),
+        Arc::new(NoProblems),
+        b"/path/to/project/dir",
+    )?;
+
+    let mut tester = CommandTester::new(command);
+    tester.execute(
+        arguments(
+            "fullcalendar/index.js=fullcalendar",
+            &[
+                ("--dry-run", Value::Bool(true)),
+                ("--no-esm", Value::Bool(true)),
+            ],
+        ),
+        ExecuteOptions::default(),
+    )?;
+
+    assert_eq!(0, tester.get_status_code()?);
+    assert_eq!(1, manager.require_packages_calls());
+    let packages = manager.packages();
+    assert_eq!(1, packages.len());
+    assert_eq!(
+        b"fullcalendar/index.js".as_slice(),
+        packages[0].package_module_specifier
+    );
+    assert_eq!(b"fullcalendar".as_slice(), packages[0].import_name);
+    assert!(!packages[0].use_esm);
+    Ok(())
+}
+
+#[test]
+fn testNoEsmOptionCannotBeUsedWithPath() -> TestResult {
+    let manager = Arc::new(StubManager::new(Vec::new()));
+    let command = ImportMapRequireCommand::command(
+        manager.clone(),
+        Arc::new(NoProblems),
+        b"/path/to/project/dir",
+    )?;
+
+    let mut tester = CommandTester::new(command);
+    tester.execute(
+        arguments(
+            "any_module_name",
+            &[
+                ("--path", Value::from("./assets/some_file.js")),
+                ("--no-esm", Value::Bool(true)),
+            ],
+        ),
+        ExecuteOptions::default(),
+    )?;
+
+    assert_eq!(1, tester.get_status_code()?);
+    let display = tester.get_display(false)?;
+    assert!(
+        display.contains(r#"The "--no-esm" option cannot be used with "--path""#),
+        "{display}"
+    );
+    assert_eq!(0, manager.require_packages_calls());
     Ok(())
 }

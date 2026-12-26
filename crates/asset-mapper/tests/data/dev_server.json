@@ -305,12 +305,11 @@
         "header 0": false
     },
     "subscribed_events": {
-        "kernel.request": [
-            [
-                "onKernelRequest",
-                35
-            ]
-        ],
+        "kernel.request": {
+            "method": "onKernelRequest",
+            "priority": 35,
+            "before": "Symfony\\Component\\HttpKernel\\EventListener\\RouterListener"
+        },
         "kernel.response": [
             [
                 "onKernelResponse",

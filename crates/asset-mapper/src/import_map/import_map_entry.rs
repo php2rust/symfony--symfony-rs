@@ -8,6 +8,10 @@
 use super::ImportMapType;
 
 /// `final class ImportMapEntry`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's public properties"
+)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImportMapEntry {
     /// The name the browser imports.
@@ -21,6 +25,9 @@ pub struct ImportMapEntry {
     pub version: Option<Vec<u8>>,
     /// The `package/path` specifier of a remote package.
     pub package_module_specifier: Option<Vec<u8>>,
+    /// Whether jsDelivr's ESM build is used instead of the raw package
+    /// files.
+    pub use_esm: bool,
 }
 
 impl ImportMapEntry {
@@ -38,11 +45,13 @@ impl ImportMapEntry {
             is_entrypoint,
             version: None,
             package_module_specifier: None,
+            use_esm: true,
         }
     }
 
     /// `createRemote($importName, $importMapType, $path, $version,
-    /// $packageModuleSpecifier, $isEntrypoint)`.
+    /// $packageModuleSpecifier, $isEntrypoint)`; the argument `$useEsm`
+    /// (true by default) is [`Self::with_use_esm`].
     pub fn create_remote(
         import_name: impl Into<Vec<u8>>,
         import_map_type: ImportMapType,
@@ -58,7 +67,15 @@ impl ImportMapEntry {
             is_entrypoint,
             version: Some(version.into()),
             package_module_specifier: Some(package_module_specifier.into()),
+            use_esm: true,
         }
+    }
+
+    /// `createRemote()`'s `$useEsm`.
+    #[must_use]
+    pub fn with_use_esm(mut self, use_esm: bool) -> Self {
+        self.use_esm = use_esm;
+        self
     }
 
     /// `getPackageName()`.

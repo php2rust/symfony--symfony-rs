@@ -29,7 +29,14 @@ use crate::exception::{Class, Error, Result};
 const HEADER: &str = include_str!("importmap_header.php");
 
 /// The keys an entry may have.
-const VALID_KEYS: [&str; 5] = ["path", "version", "type", "entrypoint", "package_specifier"];
+const VALID_KEYS: [&str; 6] = [
+    "path",
+    "version",
+    "type",
+    "entrypoint",
+    "package_specifier",
+    "esm",
+];
 
 /// The methods of `ImportMapConfigReader`.
 pub trait ImportMapConfig: Send + Sync {
@@ -46,7 +53,10 @@ pub trait ImportMapConfig: Send + Sync {
     }
 
     /// `createRemoteEntry($importName, $type, $version,
-    /// $packageModuleSpecifier, $isEntrypoint)`.
+    /// $packageModuleSpecifier, $isEntrypoint, $useEsm)`: `use_esm` is
+    /// whether jsDelivr's ESM build is used instead of the raw package
+    /// files.
+    #[expect(clippy::fn_params_excessive_bools, reason = "upstream's arguments")]
     fn create_remote_entry(
         &self,
         import_name: &[u8],
@@ -54,6 +64,7 @@ pub trait ImportMapConfig: Send + Sync {
         version: &[u8],
         package_module_specifier: &[u8],
         is_entrypoint: bool,
+        use_esm: bool,
     ) -> ImportMapEntry;
 
     /// `convertPathToFilesystemPath($path)`: a path starting with `.` is
@@ -218,6 +229,7 @@ impl ImportMapConfigReader {
             &text(version),
             &package_module_specifier,
             is_entrypoint,
+            field("esm").is_none_or(Value::is_truthy),
         ))
     }
 }
@@ -274,7 +286,7 @@ impl ImportMapConfig for ImportMapConfigReader {
     }
 
     fn write_entries(&self, entries: ImportMapEntries) -> Result<()> {
-        let mut import_map_config = PhpArray::new();
+        let mut import_map_config: Vec<(Key, Value)> = Vec::new();
         for entry in &entries {
             let mut config = PhpArray::new();
             if entry.is_remote_package() {
@@ -286,6 +298,9 @@ impl ImportMapConfig for ImportMapConfigReader {
                         "package_specifier",
                         Value::from(php_value::PhpString::from(specifier)),
                     );
+                }
+                if !entry.use_esm {
+                    config.insert("esm", Value::Bool(false));
                 }
             } else {
                 config.insert(
@@ -299,8 +314,11 @@ impl ImportMapConfig for ImportMapConfigReader {
             if entry.is_entrypoint {
                 config.insert("entrypoint", Value::Bool(true));
             }
-            import_map_config.insert(Key::from_bytes(&entry.import_name), Value::Array(config));
+            import_map_config.push((Key::from_bytes(&entry.import_name), Value::Array(config)));
         }
+        // uksort($importMapConfig, strcmp(...))
+        import_map_config.sort_by(|(a, _), (b, _)| a.bytes().cmp(&b.bytes()));
+        let import_map_config: PhpArray = import_map_config.into_iter().collect();
         *self.cache() = Some(entries);
 
         let map = VarExporter::export(&Value::Array(import_map_config))
@@ -317,6 +335,7 @@ impl ImportMapConfig for ImportMapConfigReader {
         version: &[u8],
         package_module_specifier: &[u8],
         is_entrypoint: bool,
+        use_esm: bool,
     ) -> ImportMapEntry {
         let path = self
             .remote_package_storage
@@ -329,6 +348,7 @@ impl ImportMapConfig for ImportMapConfigReader {
             package_module_specifier,
             is_entrypoint,
         )
+        .with_use_esm(use_esm)
     }
 
     fn convert_path_to_filesystem_path(&self, path: &[u8]) -> Result<Vec<u8>> {

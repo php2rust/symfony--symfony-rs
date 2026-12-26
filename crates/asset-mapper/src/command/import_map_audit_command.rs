@@ -268,7 +268,7 @@ impl CommandHandler for ImportMapAuditCommand {
             .set_help(concat!(
                 "The <info>--format</info> option specifies the format of the command output:\n",
                 "\n",
-                "  <info>php %command.full_name% --format=json</info>",
+                "  <info>%command.invocation% --format=json</info>",
             ));
         Ok(())
     }

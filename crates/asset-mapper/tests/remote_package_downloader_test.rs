@@ -11,6 +11,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use rstest::rstest;
 use symfony_asset_mapper::import_map::resolver::{
     DownloadedPackage, PackageResolverInterface, ProgressCallback, ResolvedImportMapPackage,
 };
@@ -20,7 +21,7 @@ use symfony_asset_mapper::import_map::{
 };
 use symfony_filesystem::Filesystem;
 
-use crate::common::{FnImportMapConfig, ScratchDir, TestResult, exists, s};
+use crate::common::{FnImportMapConfig, ScratchDir, TestResult, exists, s, set_launcher};
 
 type Contents = Vec<(Vec<u8>, DownloadedPackage)>;
 /// The entries given to `downloadPackages()`, and whether a progress
@@ -288,6 +289,32 @@ fn testPackagesWithCorrectInstalledVersionSkipped() -> TestResult {
         s(&recorded("some installed"))
     );
     Ok(())
+}
+
+#[rstest]
+#[case(
+    true,
+    "The \"missing-package\" vendor asset is missing. Run \"symfony console importmap:install\"."
+)]
+#[case(false, " bin/console importmap:install\".")]
+fn testMissingDependencySuggestsCurrentLauncher(#[case] symfony_cli: bool, #[case] expected: &str) {
+    set_launcher(symfony_cli);
+    let root = ScratchDir::new("downloader-launcher");
+    let downloader = RemotePackageDownloader::new(
+        Arc::new(RemotePackageStorage::new(root.path("/assets/vendor"))),
+        Arc::new(FnImportMapConfig::default()),
+        Arc::new(MockResolver::default()),
+    );
+
+    let error = downloader
+        .get_dependencies(b"missing-package")
+        .expect_err("the package is missing");
+    assert_eq!(symfony_asset_mapper::Class::InvalidArgument, error.class());
+    assert!(
+        error.message_lossy().contains(expected),
+        "{}",
+        error.message_lossy()
+    );
 }
 
 #[test]

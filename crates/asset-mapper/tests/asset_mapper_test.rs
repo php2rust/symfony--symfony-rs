@@ -10,10 +10,11 @@ use std::sync::Arc;
 use php_value::{PhpArray, Value};
 use symfony_asset_mapper::{
     AssetMapper, AssetMapperInterface, AssetMapperRepository, CompiledAssetMapperConfig,
-    MappedAsset, MappedAssetArgs,
+    CompiledAssetMapperConfigReader, MappedAsset, MappedAssetArgs,
 };
+use symfony_filesystem::Filesystem;
 
-use crate::common::{MockFactory, TestResult, fixture, paths, real_fixture};
+use crate::common::{MockFactory, ScratchDir, TestResult, fixture, paths, real_fixture};
 
 /// `createStub(CompiledAssetMapperConfigReader::class)`.
 struct StubConfigReader;
@@ -95,6 +96,37 @@ fn testGetPublicPath() -> TestResult {
         Some(b"/final-assets/file4.checksumfrommanifest.js".to_vec())
     );
     assert_eq!(factory.calls().len(), 1);
+    Ok(())
+}
+
+#[test]
+fn testCompiledManifestIsIgnoredInDebugMode() -> TestResult {
+    let dirs = paths(&[(b"dir1", ""), (b"dir2", ""), (b"dir3", "")]);
+    let repository = AssetMapperRepository::new(dirs, fixture(""));
+
+    let writable_root = ScratchDir::new("asset-mapper-manifest");
+    Filesystem::new().dump_file(
+        &writable_root.path("/manifest.json"),
+        br#"{"file1.css":"\/from-manifest\/file1.css"}"#,
+    )?;
+
+    let factory = MockFactory::returning(Arc::new(MappedAsset::with(
+        "file1.css",
+        MappedAssetArgs {
+            public_path: Some(b"/dynamically-computed/file1.css".to_vec()),
+            ..MappedAssetArgs::default()
+        },
+    )));
+
+    // debug: true -> the compiled manifest is ignored, the public path is computed dynamically
+    let debug_reader =
+        CompiledAssetMapperConfigReader::new(writable_root.0.clone()).with_debug(true);
+    let asset_mapper = AssetMapper::new(Arc::new(repository), factory, Arc::new(debug_reader));
+
+    assert_eq!(
+        asset_mapper.get_public_path(b"file1.css")?,
+        Some(b"/dynamically-computed/file1.css".to_vec())
+    );
     Ok(())
 }
 

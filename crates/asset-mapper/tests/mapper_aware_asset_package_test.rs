@@ -357,6 +357,32 @@ fn testGetUrlSkipsTheVersionOfAPublicPathTheMapperDoesNotResolve() -> TestResult
 }
 
 #[test]
+fn testGetUrlResolvesALogicalPathStartingWithThePublicPrefix() -> TestResult {
+    let asset_mapper = FnAssetMapper::default().on_public_path(|path| {
+        (path == b"assets/images/logo.svg")
+            .then(|| b"/assets/assets/images/logo-123456.svg".to_vec())
+    });
+    let asset_mapper_package = MapperAwareAssetPackage::new(
+        path_package(b"/", static_v1(), None),
+        Arc::new(asset_mapper),
+        None,
+        None,
+        Some(path_package(b"/", Arc::new(EmptyVersionStrategy), None)),
+        Some(b"/assets/"),
+    );
+
+    assert_eq!(
+        asset_mapper_package.get_url(b"assets/images/logo.svg")?,
+        b"/assets/assets/images/logo-123456.svg"
+    );
+    assert_eq!(
+        asset_mapper_package.get_url(b"assets/app.123456.js")?,
+        b"/assets/app.123456.js"
+    );
+    Ok(())
+}
+
+#[test]
 fn testGetUrlSkipsTheVersionWithACustomPublicPrefix() -> TestResult {
     let asset_mapper_package = MapperAwareAssetPackage::new(
         path_package(b"/", static_v1(), None),
@@ -399,6 +425,10 @@ fn testGetUrlSkipsTheVersionWithTheDevServer() -> TestResult {
     assert_eq!(
         asset_mapper_package.get_url(b"images/foo.png")?,
         b"/index.php/assets/images/foo.123456.png"
+    );
+    assert_eq!(
+        asset_mapper_package.get_url(b"assets/app.123456.js")?,
+        b"/index.php/assets/app.123456.js"
     );
     Ok(())
 }

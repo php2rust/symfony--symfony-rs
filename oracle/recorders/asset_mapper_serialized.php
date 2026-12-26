@@ -9,6 +9,9 @@ require '/demo/vendor/autoload.php';
 
 use Symfony\Component\AssetMapper\ImportMap\JavaScriptImport;
 use Symfony\Component\AssetMapper\MappedAsset;
+use Symfony\Component\Config\Resource\DirectoryResource;
+use Symfony\Component\Config\Resource\FileExistenceResource;
+use Symfony\Component\Config\Resource\FileResource;
 
 $out = [];
 
@@ -35,5 +38,15 @@ $nested->addDependency(new MappedAsset('e.css', '/src/e.css'));
 $nested->addFileDependency('/src/dir');
 $nested->addFileDependency('/src/other.txt');
 $out['dependencies, a repeated one, file dependencies and imports'] = serialize($nested);
+
+$cached = new MappedAsset('file1.css', '/src/file1.css', content: 'cached content');
+$cachedDependency = new MappedAsset('d.css', '/src/d.css');
+$cached->addDependency($cachedDependency);
+$cached->addDependency($cachedDependency);
+$out['cache file'] = serialize([[
+    new DirectoryResource('/usr'),
+    new FileResource('/etc/passwd'),
+    new FileExistenceResource('/src/missing.js'),
+], $cached]);
 
 echo json_encode(array_map(static fn (string $s) => ['base64' => base64_encode($s)], $out), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), "\n";

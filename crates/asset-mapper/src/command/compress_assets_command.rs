@@ -10,6 +10,8 @@ use std::sync::Arc;
 use php_value::Value;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, SUCCESS};
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{IS_ARRAY, REQUIRED};
@@ -84,5 +86,17 @@ impl CommandHandler for CompressAssetsCommand {
         )])?;
 
         Ok(SUCCESS)
+    }
+
+    fn complete(
+        &mut self,
+        _command: &mut Command,
+        input: &CompletionInput,
+        suggestions: &mut CompletionSuggestions,
+    ) -> Result<()> {
+        if input.must_suggest_argument_values_for("paths") {
+            suggestions.suggest_paths();
+        }
+        Ok(())
     }
 }

@@ -82,14 +82,16 @@ pub fn set_up(test_class: &'static str) -> (Arc<Workflow>, Arc<Workflow>, Arc<Ev
         None,
         "workflow1",
         None,
-    );
+    )
+    .unwrap();
     let workflow2 = Workflow::new(
         Arc::new(create_simple_workflow_definition()),
         None,
         None,
         "workflow2",
         None,
-    );
+    )
+    .unwrap();
     let dispatcher = Arc::new(EventDispatcher::new());
     let this: Arc<dyn Callable> = Arc::new(TestCase(test_class));
     let event = "workflow.workflow2.leave.a";

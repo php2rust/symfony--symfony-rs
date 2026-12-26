@@ -21,11 +21,12 @@ brotli = ["dep:brotli"]
 # AssetMapperDevServerSubscriber, on symfony/http-kernel's events and a
 # symfony/cache pool.
 http-kernel = [
-    "dep:psr-cache",
-    "dep:symfony-cache",
+    "cache",
     "dep:symfony-event-dispatcher",
     "dep:symfony-http-kernel",
 ]
+# CompiledAssetMapperConfigReader's cache pool, on symfony/cache.
+cache = ["dep:psr-cache", "dep:symfony-cache"]
 # The commands (Symfony\Component\AssetMapper\Command), on symfony/console.
 console = ["dep:symfony-console", "dep:symfony-event-dispatcher-contracts"]
 # The importmap renderer's preload links in the request's `_links`
@@ -43,9 +44,14 @@ composer-semver = { workspace = true }
 flate2 = "1.1.11"
 # Arrays, json_encode()/json_decode() (the compiled manifests) and paths.
 php-value = { workspace = true }
+# new \DateTimeImmutable($timestamp) of the npm registry's release times.
+php-date = { workspace = true }
+# hash() of the import map's subresource integrity.
+php2rs-compatibility-tools = { workspace = true, features = ["hash"] }
 # The CSS and JavaScript compilers' patterns (preg_*).
 php-pcre = { workspace = true }
-# The dev-server subscriber's CacheItemPoolInterface (`http-kernel`).
+# The dev-server subscriber's CacheItemPoolInterface (`http-kernel`), and
+# the compiled config reader's (`cache`).
 psr-cache = { workspace = true, optional = true }
 # The compilers' "missing import" warnings.
 psr-log = { workspace = true }
@@ -55,12 +61,15 @@ symfony-asset = { path = "../asset" }
 symfony-console = { workspace = true, optional = true }
 # PreAssetsCompileEvent and asset-map:compile's dispatcher (`console`).
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts", optional = true }
-# The dev-server subscriber's cache pool items (`http-kernel`).
+# The dev-server subscriber's cache pool items (`http-kernel`), and the compiled
+# config reader's (`cache`).
 symfony-cache = { path = "../cache", optional = true }
 # The dev-server subscriber (`http-kernel`).
 symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
-# hash('xxh128') (symfony-config's), the cached asset factory's ConfigCache.
+# The update checker's clock (its minimum release age).
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+# hash('xxh128') (symfony-config's), the cached asset factory's resources.
 symfony-config = { path = "../config" }
 # The package resolver's responses (ResponseInterface).
 symfony-http-client = { path = "../http-client" }

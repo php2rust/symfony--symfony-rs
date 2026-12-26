@@ -41,8 +41,8 @@ use symfony_asset_mapper::compiler::{
 use symfony_asset_mapper::factory::{CachedMappedAssetFactory, MappedAssetFactory};
 use symfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
 use symfony_asset_mapper::import_map::{
-    ImportMapConfigReader, ImportMapGenerator, ImportMapPackageManager, ImportMapVersionChecker,
-    RemotePackageDownloader, RemotePackageStorage, VersionChecker,
+    ENTRIES_ALL, ImportMapConfigReader, ImportMapGenerator, ImportMapPackageManager,
+    ImportMapVersionChecker, RemotePackageDownloader, RemotePackageStorage, VersionChecker,
 };
 use symfony_asset_mapper::path::{LocalPublicAssetsFilesystem, PublicAssetsPathResolver};
 use symfony_asset_mapper::{
@@ -101,11 +101,18 @@ pub struct AssetMapperTestAppKernel {
 
 impl AssetMapperTestAppKernel {
     /// `new AssetMapperTestAppKernel('test', true)`, booted.
+    pub fn boot() -> Self {
+        Self::boot_with_entries(ENTRIES_ALL)
+    }
+
+    /// The kernel with `importmap_entries: $entries`; the environment
+    /// `reachable_entries` sets it to `reachable`.
     #[expect(
         clippy::expect_used,
-        reason = "the asset mapper is set before the compiler runs"
+        reason = "the asset mapper is set before the compiler runs, the options are known"
     )]
-    pub fn boot() -> Self {
+    #[expect(clippy::too_many_lines, reason = "one statement per service")]
+    pub fn boot_with_entries(entries: &str) -> Self {
         let cache_dir = ScratchDir::new("kernel-cache");
         let missing_import_mode = MissingImportMode::Warn;
         let logger: Arc<dyn psr_log::LoggerInterface> = Arc::new(psr_log::NullLogger);
@@ -119,9 +126,9 @@ impl AssetMapperTestAppKernel {
             project_dir(),
         ));
         let path_resolver = Arc::new(PublicAssetsPathResolver::new(b"/assets/"));
-        let compiled_config_reader = Arc::new(CompiledAssetMapperConfigReader::new(project_path(
-            "/public/assets",
-        )));
+        let compiled_config_reader = Arc::new(
+            CompiledAssetMapperConfigReader::new(project_path("/public/assets")).with_debug(true),
+        );
         let config_reader = Arc::new(ImportMapConfigReader::new(
             project_path("/importmap.php"),
             Arc::new(RemotePackageStorage::new(vendor_dir.clone())),
@@ -161,11 +168,15 @@ impl AssetMapperTestAppKernel {
         ));
         let _ = mapper_slot.set(asset_mapper.clone());
 
-        let import_map_generator = Arc::new(ImportMapGenerator::new(
-            asset_mapper.clone(),
-            compiled_config_reader.clone(),
-            config_reader,
-        ));
+        let import_map_generator = Arc::new(
+            ImportMapGenerator::new(
+                asset_mapper.clone(),
+                compiled_config_reader.clone(),
+                config_reader,
+            )
+            .with_options(Vec::new(), entries, None)
+            .expect("the options are supported"),
+        );
 
         // assets._default_package, decorated by asset_mapper.asset_package
         let request_stack = RequestStack::default();

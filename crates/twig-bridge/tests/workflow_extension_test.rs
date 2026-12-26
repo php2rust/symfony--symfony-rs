@@ -138,7 +138,8 @@ fn case() -> Case {
         None,
         "unnamed",
         None,
-    );
+    )
+    .unwrap();
 
     let registry = Registry::new();
     let support_strategy = InstanceOfSupportStrategy::new(SUBJECT);

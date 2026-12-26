@@ -20,7 +20,7 @@ function generator(array $data): ImportMapGenerator
         {
         }
 
-        public function getImportMapData(array $entrypointNames): array
+        public function getImportMapData(array $entrypointNames, ?string $polyfillImportName = null): array
         {
             return $this->data;
         }
@@ -49,8 +49,8 @@ function packages(bool $subdirectory): Packages
 }
 
 $basicRender = [
-    'app_js_preload' => ['path' => '/assets/app-preload-d1g35t.js', 'type' => 'js', 'preload' => true],
-    'app_js_no_preload' => ['path' => '/assets/app-nopreload-d1g35t.js', 'type' => 'js'],
+    'app_js_preload' => ['path' => '/assets/app-preload-d1g35t.js', 'type' => 'js', 'preload' => true, 'integrity' => 'sha384-preload'],
+    'app_js_no_preload' => ['path' => '/assets/app-nopreload-d1g35t.js', 'type' => 'js', 'integrity' => 'sha384-nopreload'],
     'app_css_preload' => ['path' => '/assets/styles/app-preload-d1g35t.css', 'type' => 'css', 'preload' => true],
     'app_css_no_preload' => ['path' => '/assets/styles/app-nopreload-d1g35t.css', 'type' => 'css'],
     'remote_js' => ['path' => 'https://cdn.example.com/assets/remote-d1g35t.js', 'type' => 'js'],

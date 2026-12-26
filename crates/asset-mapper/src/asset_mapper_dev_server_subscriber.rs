@@ -12,10 +12,10 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Handle, PhpString, Value};
-use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface};
-use symfony_cache::CacheItem;
+use psr_cache::CacheItemInterface as _;
 use symfony_event_dispatcher::{
-    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
+    Subscription, UndefinedMethod,
 };
 use symfony_http_foundation::binary_file_response::{self, FileArgument};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -29,6 +29,9 @@ use crate::{AssetMapperInterface, MappedAsset};
 
 /// `Symfony\Component\AssetMapper\AssetMapperDevServerSubscriber`.
 pub const CLASS: &str = "Symfony\\Component\\AssetMapper\\AssetMapperDevServerSubscriber";
+
+/// `RouterListener::class`.
+const ROUTER_LISTENER: &str = "Symfony\\Component\\HttpKernel\\EventListener\\RouterListener";
 
 /// `EXTENSIONS_MAP`.
 // source: https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types
@@ -109,7 +112,7 @@ const EXTENSIONS_MAP: &[(&str, &str)] = &[
 ];
 
 /// A cache pool of `symfony/cache` (`cache.asset_mapper`).
-pub type CacheMapCache = Arc<dyn CacheItemPoolInterface<Item = CacheItem>>;
+pub type CacheMapCache = crate::CachePool;
 
 /// `final class AssetMapperDevServerSubscriber`.
 pub struct AssetMapperDevServerSubscriber {
@@ -275,10 +278,14 @@ impl AssetMapperDevServerSubscriber {
     /// `getSubscribedEvents()`.
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
         vec![
-            // priority higher than RouterListener
             (
                 KernelEvents::REQUEST,
-                Subscription::Methods(vec![("onKernelRequest", 35)]),
+                Subscription::Keyed(SubscribedMethod {
+                    method: "onKernelRequest",
+                    priority: Some(35),
+                    before: vec![ROUTER_LISTENER],
+                    ..SubscribedMethod::default()
+                }),
             ),
             // Highest priority possible to bypass all other listeners
             (

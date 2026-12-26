@@ -412,7 +412,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/amazon-sns-notifier | 15 | 15 | 0 | 0 |
 | symfony/amazon-sqs-messenger | 96 | 92 | 4 | 0 |
 | symfony/amqp-messenger | 128 | 127 | 1 | 0 |
-| symfony/asset-mapper | 176 | 174 | 2 | 0 |
+| symfony/asset-mapper | 259 | 232 | 2 | 25 |
 | symfony/asset | 42 | 34 | 0 | 8 |
 | symfony/azure-mailer | 10 | 10 | 0 | 0 |
 | symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
@@ -584,12 +584,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-link | 93 | 89 | 1 | 3 |
 | symfony/web-profiler-bundle | 110 | 108 | 2 | 0 |
 | symfony/webhook | 80 | 55 | 0 | 25 |
-| symfony/workflow | 163 | 163 | 0 | 0 |
+| symfony/workflow | 255 | 194 | 0 | 61 |
 | symfony/yaml | 500 | 499 | 1 | 0 |
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **33,576** | **31,896** | **1,279** | **401** |
+| **Total** | **33,751** | **31,985** | **1,279** | **487** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

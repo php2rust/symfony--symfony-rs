@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/asset-mapper Command/VersionProblemCommandTrait.php
 
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::output::output::OutputInterface;
 
 use super::{Result, console_error, text};
@@ -21,9 +22,10 @@ pub(crate) fn render_version_problems(
     for problem in problems {
         let Some(installed_version) = &problem.installed_version else {
             output.writeln(&format!(
-                "[warning] <info>{}</info> requires <info>{}</info> but it is not in the importmap.php. You may need to run \"php bin/console importmap:require {}\".",
+                "[warning] <info>{}</info> requires <info>{}</info> but it is not in the importmap.php. You may need to run \"{} {}\".",
                 text(&problem.package_name),
                 text(&problem.dependency_package_name),
+                format_escaped(Invoked::Name("importmap:require"), None),
                 text(&problem.dependency_package_name)
             ))?;
 
