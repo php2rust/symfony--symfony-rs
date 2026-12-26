@@ -24,7 +24,7 @@ use php_value::filter::{
     FILTER_VALIDATE_URL,
 };
 use php_value::object::{Closure, GenericObject, StringableObject};
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_http_foundation::exception::Error;
 use symfony_http_foundation::parameter_bag::ParameterBag;
@@ -592,6 +592,30 @@ fn testFilterClosure() -> TestResult {
 
     assert_eq!(result, s("BAR"));
     Ok(())
+}
+
+/// Not an upstream test.
+#[test]
+fn what_a_filter_closure_throws_is_passed_on() {
+    let bag = ParameterBag::new(php_array!["foo" => "bar"]);
+    let closure =
+        Closure::throwing_object(|_| Err(Thrown::new("DomainException", "from the closure", 5)));
+
+    let error = bag
+        .filter(
+            "foo",
+            Value::Null,
+            FILTER_CALLBACK,
+            &Value::Array(php_array!["options" => closure]),
+        )
+        .unwrap_err();
+
+    assert_eq!(
+        Some(&Thrown::new("DomainException", "from the closure", 5)),
+        error
+            .thrown()
+            .and_then(|thrown| thrown.downcast_ref::<Thrown>())
+    );
 }
 
 #[test]

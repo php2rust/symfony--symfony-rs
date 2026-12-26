@@ -22,7 +22,7 @@ use php_value::object::StdClass;
 use php_value::reflection::{ClassInfo, PropertyInfo, Visibility, display_class_name};
 use php_value::{Object, PhpArray, Thrown, Value};
 
-pub use self::callable::{Callback, call, call_static, is_callable, register_function};
+pub use self::callable::{call, call_static, is_callable, register_function};
 pub use self::user_class::{Attribute, Attributes, Body, Expr, RustBody, Stmt, This, UserClass};
 pub use self::user_object::{GhostInitializer, ProxyFactory, UserObject};
 

@@ -52,7 +52,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::container_controller_resolver::{ControllerContainer, instantiate_controller};
 use crate::controller::{Controller, ControllerResolverInterface, ControllerResult};
-use crate::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
+use crate::exception::{PhpClass, PhpException, Throwable, from_thrown, instance_of, message_of};
 
 /// `Symfony\Component\HttpKernel\Attribute\AsController`.
 pub const AS_CONTROLLER: &str = "Symfony\\Component\\HttpKernel\\Attribute\\AsController";
@@ -596,7 +596,11 @@ impl Closure<'_> {
             Self::Declared(c) => c.controller.clone(),
             Self::Value(c) => {
                 let c = (*c).clone();
-                Controller::new(move |arguments| Ok(ControllerResult::Value(c.call(arguments))))
+                Controller::new(move |arguments| {
+                    c.call(arguments)
+                        .map(ControllerResult::Value)
+                        .map_err(from_thrown)
+                })
             }
         }
     }

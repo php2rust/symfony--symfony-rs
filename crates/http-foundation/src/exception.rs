@@ -525,9 +525,17 @@ impl std::fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-impl From<php_value::filter::Unsupported> for Error {
-    fn from(error: php_value::filter::Unsupported) -> Self {
-        Self::new(Class::NotPorted, error.to_string())
+/// What a `FILTER_CALLBACK` closure threw is passed on as it is.
+impl From<php_value::filter::FilterError> for Error {
+    fn from(error: php_value::filter::FilterError) -> Self {
+        match error {
+            php_value::filter::FilterError::Unsupported(what) => {
+                Self::new(Class::NotPorted, what.to_string())
+            }
+            php_value::filter::FilterError::Thrown(thrown) => {
+                Self::from_throwable(std::sync::Arc::new(thrown))
+            }
+        }
     }
 }
 

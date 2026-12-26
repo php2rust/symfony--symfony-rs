@@ -9,13 +9,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::object::StdClass;
+use php_value::object::{Closure, StdClass};
 use php_value::{PhpArray, Value};
 use symfony_property_info::{Context, PropertyListExtractor};
 use symfony_serializer::extractor::{
     ObjectPropertyListExtractor, ObjectPropertyListExtractorInterface,
 };
-use symfony_serializer::php::Callback;
 
 /// `createMock(PropertyListExtractorInterface::class)` expecting one
 /// `getProperties($class, $context)` call.
@@ -73,7 +72,7 @@ fn testGetPropertiesWithoutObjectClassResolver() {
 fn testGetPropertiesWithObjectClassResolver() {
     let object = StdClass::object(PhpArray::new());
     let expected = object.as_object().unwrap().clone();
-    let class_resolver = Callback::object(move |arguments| {
+    let class_resolver = Closure::throwing_object(move |arguments| {
         let argument = arguments[0].as_object().unwrap();
         assert!(Arc::ptr_eq(&expected, argument));
         Ok(Value::from("foo"))

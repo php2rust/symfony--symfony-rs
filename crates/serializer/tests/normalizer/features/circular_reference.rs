@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/CircularReferenceTestTrait.php
 
+use php_value::object::Closure;
 use php_value::{PhpArray, Value, php_array};
 use symfony_serializer::Component;
-use symfony_serializer::php::Callback;
 
 use crate::normalizer::support::{expect_error, normalize};
 
@@ -47,7 +47,7 @@ pub fn test_circular_reference_handler(normalizer: &Component, obj: &Value) {
     let expected = php_array!["me" => class.as_str()];
     let handler_class = class;
     let context = php_array![
-        "circular_reference_handler" => Callback::object(move |args| {
+        "circular_reference_handler" => Closure::throwing_object(move |args| {
             let actual = args[0].as_object().expect("an object");
             assert_eq!(handler_class, actual.class());
             assert_eq!(Value::from("test"), args[1]);

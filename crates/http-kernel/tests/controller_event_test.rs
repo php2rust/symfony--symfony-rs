@@ -9,7 +9,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::object::Closure;
-use php_value::{PhpArray, Value, php_array};
+use php_value::{PhpArray, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_expression_language::expression::Expression;
 use symfony_http_kernel::controller::{Controller, ControllerResult, as_request};
@@ -278,5 +278,21 @@ fn testEvaluateWithExpressionRequiresExpressionLanguage() {
             true,
             "Cannot evaluate Expression for controllers since no ExpressionLanguage service was configured.".into()
         )
+    );
+}
+
+/// Not an upstream test.
+#[test]
+fn what_an_evaluated_closure_throws_is_passed_on() {
+    let closure =
+        Closure::throwing_object(|_| Err(Thrown::new("DomainException", "from the closure", 5)));
+
+    let error = event(empty_closure())
+        .evaluate(&closure, None, PhpArray::new())
+        .unwrap_err();
+
+    assert_eq!(
+        Some(&Thrown::new("DomainException", "from the closure", 5)),
+        error.downcast_ref::<Thrown>()
     );
 }

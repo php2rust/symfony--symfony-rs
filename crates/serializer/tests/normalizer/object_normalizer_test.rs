@@ -1703,7 +1703,7 @@ fn testNormalizeNotSerializableContext() {
         "bar" => Value::Null,
         "go" => Value::Null,
     ];
-    let context = php_array!["not_serializable" => symfony_serializer::php::Callback::object(|_| Ok(Value::Null))];
+    let context = php_array!["not_serializable" => php_value::object::Closure::throwing_object(|_| Ok(Value::Null))];
     assert_equals(
         expected,
         &norm(
@@ -1992,7 +1992,7 @@ fn testObjectClassResolver() {
     declared::declare();
     let class = features("ObjectDummy");
     let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
-        object_class_resolver: Some(symfony_serializer::php::Callback::object(move |_| {
+        object_class_resolver: Some(php_value::object::Closure::throwing_object(move |_| {
             Ok(Value::from(class.as_str()))
         })),
         ..ObjectNormalizerArgs::default()

@@ -5,11 +5,11 @@
 use std::sync::Arc;
 
 use php_date::DateTimeImmutable;
+use php_value::object::Closure;
 use php_value::{PhpArray, Value, php_array};
 use symfony_property_info::PropertyInfoExtractor;
 use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 use symfony_serializer::Component;
-use symfony_serializer::php::Callback;
 
 use super::class;
 use crate::declared::{self, assert_equals};
@@ -49,7 +49,7 @@ pub fn provide_normalize_callbacks() -> Vec<(PhpArray, Value, PhpArray)> {
     vec![
         // 'Change a string'
         (
-            php_array!["bar" => Callback::object(|args| {
+            php_array!["bar" => Closure::throwing_object(|args| {
                 assert_equals("baz", &args[0]);
                 Ok(Value::from("baz"))
             })],
@@ -58,7 +58,7 @@ pub fn provide_normalize_callbacks() -> Vec<(PhpArray, Value, PhpArray)> {
         ),
         // 'Null an item'
         (
-            php_array!["bar" => Callback::object(|args| {
+            php_array!["bar" => Closure::throwing_object(|args| {
                 assert_eq!(Value::from("baz"), args[0]);
                 assert!(args[1].as_object().unwrap().instance_of(&class("CallbacksObject"))
                     || args[1].as_object().unwrap().class() == class("CallbacksObject"));
@@ -72,7 +72,7 @@ pub fn provide_normalize_callbacks() -> Vec<(PhpArray, Value, PhpArray)> {
         ),
         // 'Format a date'
         (
-            php_array!["bar" => Callback::object(|args| {
+            php_array!["bar" => Closure::throwing_object(|args| {
                 let date = args[0].as_object().unwrap().downcast_ref::<DateTimeImmutable>().expect("a \\DateTimeImmutable");
                 Ok(Value::from(date.format("d-m-Y H:i:s")))
             })],
@@ -81,7 +81,7 @@ pub fn provide_normalize_callbacks() -> Vec<(PhpArray, Value, PhpArray)> {
         ),
         // 'Collect a property'
         (
-            php_array!["bar" => Callback::object(collect_bars)],
+            php_array!["bar" => Closure::throwing_object(collect_bars)],
             Value::Array(php_array![
                 callbacks_object(&["baz".into()]),
                 callbacks_object(&["quux".into()])
@@ -90,7 +90,7 @@ pub fn provide_normalize_callbacks() -> Vec<(PhpArray, Value, PhpArray)> {
         ),
         // 'Count a property'
         (
-            php_array!["bar" => Callback::object(count_bars)],
+            php_array!["bar" => Closure::throwing_object(count_bars)],
             Value::Array(php_array![callbacks_object(&[]), callbacks_object(&[])]),
             php_array!["bar" => 2, "foo" => Value::Null],
         ),
@@ -102,7 +102,7 @@ pub fn provide_denormalize_callbacks() -> Vec<(PhpArray, Value, Value)> {
     vec![
         // 'Change a string'
         (
-            php_array!["bar" => Callback::object(|args| {
+            php_array!["bar" => Closure::throwing_object(|args| {
                 assert_equals("bar", &args[0]);
                 Ok(args[0].clone())
             })],
@@ -111,7 +111,7 @@ pub fn provide_denormalize_callbacks() -> Vec<(PhpArray, Value, Value)> {
         ),
         // 'Null an item'
         (
-            php_array!["bar" => Callback::object(|args| {
+            php_array!["bar" => Closure::throwing_object(|args| {
                 assert_eq!(Value::from("baz"), args[0]);
                 let object = match &args[1] {
                     Value::Object(o) => o.class().to_owned(),
@@ -129,7 +129,7 @@ pub fn provide_denormalize_callbacks() -> Vec<(PhpArray, Value, Value)> {
         ),
         // 'Format a date'
         (
-            php_array!["bar" => Callback::object(|args| {
+            php_array!["bar" => Closure::throwing_object(|args| {
                 let text = args[0].as_string().expect("a string");
                 let text = String::from_utf8_lossy(text.as_bytes()).into_owned();
                 Ok(DateTimeImmutable::create_from_format("d-m-Y H:i:s", &text, None)
@@ -140,7 +140,7 @@ pub fn provide_denormalize_callbacks() -> Vec<(PhpArray, Value, Value)> {
         ),
         // 'Collect a property'
         (
-            php_array!["bar" => Callback::object(collect_bars)],
+            php_array!["bar" => Closure::throwing_object(collect_bars)],
             Value::Array(php_array![
                 callbacks_object(&["baz".into()]),
                 callbacks_object(&["quux".into()])
@@ -149,7 +149,7 @@ pub fn provide_denormalize_callbacks() -> Vec<(PhpArray, Value, Value)> {
         ),
         // 'Count a property'
         (
-            php_array!["bar" => Callback::object(count_bars)],
+            php_array!["bar" => Closure::throwing_object(count_bars)],
             Value::Array(php_array![callbacks_object(&[]), callbacks_object(&[])]),
             callbacks_object(&[2.into()]),
         ),
@@ -161,7 +161,7 @@ pub fn provider_denormalize_callbacks_with_typed_property() -> Vec<(PhpArray, Va
     vec![
         // 'Change a typed string'
         (
-            php_array!["foo" => Callback::object(|args| {
+            php_array!["foo" => Closure::throwing_object(|args| {
                 assert_equals("foo", &args[0]);
                 Ok(args[0].clone())
             })],
@@ -170,7 +170,7 @@ pub fn provider_denormalize_callbacks_with_typed_property() -> Vec<(PhpArray, Va
         ),
         // 'Null an typed item'
         (
-            php_array!["foo" => Callback::object(|args| {
+            php_array!["foo" => Closure::throwing_object(|args| {
                 assert_eq!(Value::from("fool"), args[0]);
                 assert_eq!(Value::from("foo"), args[2]);
                 assert_eq!(Value::from("any"), args[3]);

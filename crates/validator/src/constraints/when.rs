@@ -204,7 +204,7 @@ impl ConstraintValidatorInterface for WhenValidator {
                     .map_or(Value::Null, |object| Value::Object(object.clone()));
                 closure
                     .downcast_ref::<Closure>()
-                    .map_or(Value::Null, |closure| closure.call(&[subject]))
+                    .map_or(Ok(Value::Null), |closure| closure.call(&[subject]))?
             }
             WhenExpression::Expression(expression) => {
                 let language = self

@@ -5,9 +5,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use php_value::object::Closure;
 use php_value::{Object, Value, php_array};
 use symfony_serializer::Component;
-use symfony_serializer::php::Callback;
 
 use crate::declared::{self, assert_equals};
 use crate::normalizer::support::normalize;
@@ -90,7 +90,7 @@ pub fn test_max_depth_with_subclass_inheriting_metadata(normalizer: &Component) 
 pub fn test_max_depth_handler(normalizer: &Component) {
     let handler_called = Arc::new(AtomicBool::new(false));
     let called = handler_called.clone();
-    let max_depth_handler = Callback::object(move |args| {
+    let max_depth_handler = Closure::throwing_object(move |args| {
         if args[2] == Value::from("foo") {
             return Ok(Value::Null);
         }

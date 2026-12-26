@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, PhpString, Value};
+use php_value::object::{Closure, StdClass};
+use php_value::{Object, PhpArray, PhpString, Thrown, Value};
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraint_violation::ConstraintViolation;
 use symfony_validator::constraints::Common;
@@ -119,6 +119,27 @@ fn testClosureTakesSubject() -> Result<(), Error> {
             WhenOptions::default(),
         )?,
     )
+}
+
+/// Not an upstream test.
+#[test]
+fn what_the_closure_throws_is_passed_on() -> Result<(), Error> {
+    let closure = Closure::throwing(|_| Err(Thrown::new("DomainException", "from the closure", 5)));
+    let constraint = when(
+        WhenExpression::Closure(Arc::new(closure)),
+        list([not_null()]),
+        WhenOptions::default(),
+    )?;
+
+    let error = test_case()
+        .validate(&Value::from("Foo"), &constraint)
+        .unwrap_err();
+
+    assert_eq!(
+        Thrown::new("DomainException", "from the closure", 5),
+        error.to_thrown()
+    );
+    Ok(())
 }
 
 #[test]
