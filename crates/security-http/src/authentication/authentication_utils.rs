@@ -5,9 +5,11 @@
 //!
 //! Upstream: symfony/security-http Authentication/AuthenticationUtils.php
 
+use std::sync::Arc;
+
 use php_value::Value;
-use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_security_core::Error;
 
 use crate::security_request_attributes::SecurityRequestAttributes;
@@ -19,6 +21,32 @@ pub struct AuthenticationUtils {
 
 fn session_error(e: &symfony_http_foundation::exception::Error) -> Error {
     Error::php("RuntimeException", e.to_string())
+}
+
+/// Where a login form value is kept.
+enum Source {
+    /// In the request's attributes: the value.
+    Attribute(Value),
+    /// In the session, when the request has one.
+    Session(Arc<dyn SessionInterface>),
+    None,
+}
+
+/// Where to look for `key`. The caller uses the session after the request
+/// is released, because the first use makes the session listener read the
+/// request.
+fn attribute_or_session(request: &RequestHandle, key: &str) -> Result<Source, Error> {
+    request.with_mut(|r| {
+        if r.attributes().has(key) {
+            Ok(Source::Attribute(r.attributes().get(key, Value::Null)))
+        } else if r.has_session(false) {
+            r.get_session()
+                .map(Source::Session)
+                .map_err(|e| session_error(&e))
+        } else {
+            Ok(Source::None)
+        }
+    })
 }
 
 impl AuthenticationUtils {
@@ -42,29 +70,26 @@ impl AuthenticationUtils {
         let request = self.get_request()?;
         let key = SecurityRequestAttributes::AUTHENTICATION_ERROR;
 
-        request
-            .with_mut(|r| {
-                if r.attributes().has(key) {
-                    return Ok(Some(r.attributes().get(key, Value::Null)));
+        let authentication_exception = match attribute_or_session(&request, key)? {
+            Source::Attribute(value) => value,
+            Source::Session(session) => {
+                if !session.has(key).map_err(|e| session_error(&e))? {
+                    return Ok(None);
                 }
-                if r.has_session(false) {
-                    let session = r.get_session().map_err(|e| session_error(&e))?;
-                    if session.has(key).map_err(|e| session_error(&e))? {
-                        let authentication_exception = session
-                            .get(key, Value::Null)
-                            .map_err(|e| session_error(&e))?;
+                let authentication_exception = session
+                    .get(key, Value::Null)
+                    .map_err(|e| session_error(&e))?;
 
-                        if clear_session {
-                            session.remove(key).map_err(|e| session_error(&e))?;
-                        }
-
-                        return Ok(Some(authentication_exception));
-                    }
+                if clear_session {
+                    session.remove(key).map_err(|e| session_error(&e))?;
                 }
 
-                Ok(None)
-            })
-            .map(|error| error.filter(|e| !e.is_null()))
+                authentication_exception
+            }
+            Source::None => return Ok(None),
+        };
+
+        Ok(Some(authentication_exception).filter(|e| !e.is_null()))
     }
 
     /// `getLastUsername()`.
@@ -77,22 +102,18 @@ impl AuthenticationUtils {
         let request = self.get_request()?;
         let key = SecurityRequestAttributes::LAST_USERNAME;
 
-        request.with_mut(|r: &mut Request| {
-            let value = if r.attributes().has(key) {
-                r.attributes().get(key, Value::Null)
-            } else if r.has_session(false) {
-                r.get_session()
-                    .and_then(|session| session.get(key, Value::Null))
-                    .map_err(|e| session_error(&e))?
-            } else {
-                Value::Null
-            };
+        let value = match attribute_or_session(&request, key)? {
+            Source::Attribute(value) => value,
+            Source::Session(session) => session
+                .get(key, Value::Null)
+                .map_err(|e| session_error(&e))?,
+            Source::None => Value::Null,
+        };
 
-            Ok(if value.is_null() {
-                Value::from("")
-            } else {
-                value
-            })
+        Ok(if value.is_null() {
+            Value::from("")
+        } else {
+            value
         })
     }
 

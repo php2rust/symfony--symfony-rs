@@ -133,16 +133,16 @@ fn create_event(exception: &Throwable, kernel: KernelRef) -> ExceptionEvent {
 }
 
 #[derive(Default)]
-struct Arguments {
-    token_storage: Option<Arc<dyn TokenStorageInterface>>,
-    trust_resolver: Option<Arc<dyn AuthenticationTrustResolverInterface>>,
-    http_utils: Option<Arc<HttpUtils>>,
-    authentication_entry_point: Option<Arc<dyn AuthenticationEntryPointInterface>>,
-    error_page: Option<String>,
-    access_denied_handler: Option<Arc<dyn AccessDeniedHandlerInterface>>,
+pub(crate) struct Arguments {
+    pub(crate) token_storage: Option<Arc<dyn TokenStorageInterface>>,
+    pub(crate) trust_resolver: Option<Arc<dyn AuthenticationTrustResolverInterface>>,
+    pub(crate) http_utils: Option<Arc<HttpUtils>>,
+    pub(crate) authentication_entry_point: Option<Arc<dyn AuthenticationEntryPointInterface>>,
+    pub(crate) error_page: Option<String>,
+    pub(crate) access_denied_handler: Option<Arc<dyn AccessDeniedHandlerInterface>>,
 }
 
-fn create_exception_listener(arguments: Arguments) -> Arc<ExceptionListener> {
+pub(crate) fn create_exception_listener(arguments: Arguments) -> Arc<ExceptionListener> {
     ExceptionListener::new(
         arguments
             .token_storage

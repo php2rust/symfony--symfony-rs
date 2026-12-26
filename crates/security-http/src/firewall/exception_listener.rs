@@ -370,7 +370,9 @@ impl ExceptionListener {
 
     /// `setTargetPath($request)`.
     fn set_target_path(&self, request: &RequestHandle) -> Result<(), Throwable> {
-        request.with_mut(|request: &mut Request| {
+        // The session is used after the request is released: the first use
+        // makes the session listener read the request.
+        let target = request.with_mut(|request: &mut Request| -> Result<_, Throwable> {
             // session isn't required when using HTTP basic authentication mechanism for example
             if request.has_session(false)
                 && request.is_method_safe().map_err(boxed)?
@@ -382,10 +384,14 @@ impl ExceptionListener {
             {
                 let session = request.get_session().map_err(boxed)?;
                 let uri = request.get_uri().map_err(boxed)?;
-                save_target_path(&*session, &self.firewall_name, uri).map_err(boxed)?;
+                return Ok(Some((session, uri)));
             }
-            Ok(())
-        })
+            Ok(None)
+        })?;
+        if let Some((session, uri)) = target {
+            save_target_path(&*session, &self.firewall_name, uri).map_err(boxed)?;
+        }
+        Ok(())
     }
 
     /// `throwUnauthorizedException($authException)`.

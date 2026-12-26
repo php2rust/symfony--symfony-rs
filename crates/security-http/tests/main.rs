@@ -71,6 +71,7 @@ mod security_token_value_resolver_test;
 mod session_authentication_strategy_test;
 mod session_logout_listener_test;
 mod session_strategy_listener_test;
+mod session_usage_test;
 mod signature_remember_me_handler_test;
 mod switch_user_listener_test;
 mod target_path_trait_test;

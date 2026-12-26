@@ -53,18 +53,21 @@ pub fn on_authentication_failure(
     exception: &Error,
     login_url: PhpString,
 ) -> Result<ResponseHandle, Throwable> {
-    request.with_mut(|r| -> Result<(), Throwable> {
-        if r.has_session(false) {
-            r.get_session()
-                .map_err(boxed)?
-                .set(
-                    SecurityRequestAttributes::AUTHENTICATION_ERROR,
-                    ExceptionObject::value(exception.clone()),
-                )
-                .map_err(boxed)?;
-        }
-        Ok(())
+    // The session is used after the request is released: the first use
+    // makes the session listener read the request.
+    let session = request.with_mut(|r| {
+        r.has_session(false)
+            .then(|| r.get_session().map_err(boxed))
+            .transpose()
     })?;
+    if let Some(session) = session {
+        session
+            .set(
+                SecurityRequestAttributes::AUTHENTICATION_ERROR,
+                ExceptionObject::value(exception.clone()),
+            )
+            .map_err(boxed)?;
+    }
     start(login_url).map(Handle::new)
 }
 

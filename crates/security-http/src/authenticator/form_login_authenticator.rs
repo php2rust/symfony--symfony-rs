@@ -187,8 +187,8 @@ impl FormLoginAuthenticator {
         ))
     }
 
-    /// `getCredentials($request)`.
-    fn get_credentials(&self, request: &mut Request) -> Result<Credentials, Throwable> {
+    /// The CSRF token, the username and the password of the request.
+    fn submitted_values(&self, request: &mut Request) -> Result<[Value; 3], Throwable> {
         let none = PhpArray::new();
         let csrf_token = parameter_bag_utils::get_request_parameter_value(
             request,
@@ -197,26 +197,26 @@ impl FormLoginAuthenticator {
         )?;
         let username_parameter = self.string_option("username_parameter");
         let password_parameter = self.string_option("password_parameter");
-        let (username, password) = if self.option("post_only").is_truthy() {
+        if self.option("post_only").is_truthy() {
             let post = request.request().all().clone();
-            (
+            return Ok([
+                csrf_token,
                 parameter_bag_utils::get_parameter_bag_value(&post, &username_parameter)?,
                 parameter_bag_utils::get_parameter_bag_value(&post, &password_parameter)?,
-            )
-        } else {
-            (
-                parameter_bag_utils::get_request_parameter_value(
-                    request,
-                    &username_parameter,
-                    &none,
-                )?,
-                parameter_bag_utils::get_request_parameter_value(
-                    request,
-                    &password_parameter,
-                    &none,
-                )?,
-            )
-        };
+            ]);
+        }
+
+        Ok([
+            csrf_token,
+            parameter_bag_utils::get_request_parameter_value(request, &username_parameter, &none)?,
+            parameter_bag_utils::get_request_parameter_value(request, &password_parameter, &none)?,
+        ])
+    }
+
+    /// `getCredentials($request)`.
+    fn get_credentials(&self, request: &RequestHandle) -> Result<Credentials, Throwable> {
+        let [csrf_token, username, password] =
+            request.with_mut(|request| self.submitted_values(request))?;
         let password = if password.is_null() {
             Value::from("")
         } else {
@@ -231,9 +231,10 @@ impl FormLoginAuthenticator {
             return Err(self.non_empty("username_parameter"));
         }
 
-        request
-            .get_session()
-            .map_err(boxed)?
+        // The session is used after the request is released: the first use
+        // makes the session listener read the request.
+        let session = request.with_mut(Request::get_session).map_err(boxed)?;
+        session
             .set(
                 SecurityRequestAttributes::LAST_USERNAME,
                 Value::from(username.as_str()),
@@ -338,7 +339,7 @@ impl AuthenticatorInterface for FormLoginAuthenticator {
     }
 
     fn authenticate(&self, request: &RequestHandle) -> Result<Passport, Throwable> {
-        let credentials = request.with_mut(|r| self.get_credentials(r))?;
+        let credentials = self.get_credentials(request)?;
         let user_badge = UserBadge::new(
             &credentials.username,
             Some(loader_of(&self.user_provider)),

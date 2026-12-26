@@ -22,6 +22,7 @@ use symfony_security_core::authentication::token::TokenRef;
 use super::authentication_handlers::AuthenticationSuccessHandlerInterface;
 use crate::http_utils::HttpUtils;
 use crate::parameter_bag_utils;
+use crate::session::session_authentication_strategy::stateful_session;
 use crate::util::target_path_trait;
 
 /// `DefaultAuthenticationSuccessHandler`.
@@ -129,7 +130,7 @@ impl DefaultAuthenticationSuccessHandler {
     }
 
     /// `determineTargetUrl($request)`.
-    fn determine_target_url(&self, request: &mut Request) -> Result<PhpString, Throwable> {
+    fn determine_target_url(&self, request: &RequestHandle) -> Result<PhpString, Throwable> {
         let options = self.get_options();
         if option(&options, "always_use_default_target_path").is_truthy() {
             return Ok(string_option(&options, "default_target_path"));
@@ -137,11 +138,9 @@ impl DefaultAuthenticationSuccessHandler {
 
         let parameter = string_option(&options, "target_path_parameter");
         let parameter = String::from_utf8_lossy(parameter.as_bytes()).into_owned();
-        let target_url = parameter_bag_utils::get_request_parameter_value(
-            request,
-            &parameter,
-            &PhpArray::new(),
-        )?;
+        let target_url = request.with_mut(|request| {
+            parameter_bag_utils::get_request_parameter_value(request, &parameter, &PhpArray::new())
+        })?;
         if let Value::String(url) = &target_url
             && is_url(url.as_bytes())
         {
@@ -158,23 +157,17 @@ impl DefaultAuthenticationSuccessHandler {
         }
 
         if let Some(firewall_name) = self.get_firewall_name()
-            && !request
-                .attributes()
-                .get_boolean("_stateless", false)
-                .map_err(boxed)?
-        {
-            let session = request.get_session().map_err(boxed)?;
-            if let Some(url) = target_path_trait::get_target_path(&*session, &firewall_name)
+            && let Some(session) = stateful_session(request)?
+            && let Some(url) = target_path_trait::get_target_path(&*session, &firewall_name)
                 .map_err(boxed)?
                 .filter(Value::is_truthy)
-            {
-                target_path_trait::remove_target_path(&*session, &firewall_name).map_err(boxed)?;
-                return Ok(url.to_php_string().unwrap_or_default());
-            }
+        {
+            target_path_trait::remove_target_path(&*session, &firewall_name).map_err(boxed)?;
+            return Ok(url.to_php_string().unwrap_or_default());
         }
 
         if option(&options, "use_referer").is_truthy()
-            && let Some(referer) = request.headers().get("Referer", None)
+            && let Some(referer) = request.with(|request| request.headers().get("Referer", None))
         {
             let mut target_url = referer.as_bytes().to_vec();
             if let Some(pos) = target_url.iter().position(|&b| b == b'?') {
@@ -182,12 +175,13 @@ impl DefaultAuthenticationSuccessHandler {
             }
             let login_path = string_option(&options, "login_path");
             if !target_url.is_empty()
-                && self
-                    .http_utils
-                    .generate_uri(request, login_path.as_bytes())?
-                    .as_bytes()
-                    != target_url.as_slice()
-                && current_url(request)? != target_url
+                && request.with_mut(|request| -> Result<_, Throwable> {
+                    let login_url = self
+                        .http_utils
+                        .generate_uri(request, login_path.as_bytes())?;
+                    Ok(login_url.as_bytes() != target_url.as_slice()
+                        && current_url(request)? != target_url)
+                })?
             {
                 return Ok(PhpString::from(target_url));
             }
@@ -203,8 +197,8 @@ impl AuthenticationSuccessHandlerInterface for DefaultAuthenticationSuccessHandl
         request: &RequestHandle,
         _token: &TokenRef,
     ) -> Result<Option<ResponseHandle>, Throwable> {
+        let target_url = self.determine_target_url(request)?;
         request.with_mut(|request| {
-            let target_url = self.determine_target_url(request)?;
             let response =
                 self.http_utils
                     .create_redirect_response(request, target_url.as_bytes(), 302)?;
