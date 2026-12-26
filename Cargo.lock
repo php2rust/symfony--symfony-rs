@@ -7275,10 +7275,12 @@ dependencies = [
 name = "symfony-ldap"
 version = "0.1.0"
 dependencies = [
+ "php2rs-compatibility-tools",
  "php2rust-regex",
  "php2rust-value",
+ "rcgen",
  "rustls",
- "rustls-native-certs",
+ "serde_json",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",

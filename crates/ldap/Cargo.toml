@@ -19,7 +19,9 @@ php-value = { workspace = true }
 # TLS of `ldaps://` and StartTLS (PLAN.md "LDAP client" row), as
 # symfony-http-client uses them.
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
-rustls-native-certs = "0.8.5"
+# What a certificate says of its dates and its right to sign
+# (compatibility-tools' module `http_stream`).
+php2rs-compatibility-tools = { workspace = true, features = ["http-stream"] }
 symfony-options-resolver = { path = "../options-resolver" }
 # The Security classes (upstream's require-dev).
 symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
@@ -38,6 +40,9 @@ security = [
 ]
 
 [dev-dependencies]
+# The TLS server of the trust test (symfony-mailer's tests/tls_server.rs).
+rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
+serde_json = "1"
 symfony-ldap = { path = ".", features = ["security"] }
 
 [lints]
