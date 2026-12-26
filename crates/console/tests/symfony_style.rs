@@ -1138,6 +1138,8 @@ fn testAskPreservesUtf8Input() -> R {
         },
     )?;
     assert_eq!(SUCCESS, status);
+    Ok(())
+}
 
 /// Not upstream's: PHP has one object for the whole command, Rust code may
 /// need a new style on the same output.
