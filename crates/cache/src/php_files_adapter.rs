@@ -397,7 +397,7 @@ impl Backend for PhpFiles {
             let memo = lock(&self.values);
             for id in ids {
                 match memo.get(id) {
-                    Some(value) => values.push((id.clone(), value.clone())),
+                    Some(value) => values.push((id.clone(), value.fresh())),
                     None => missing_ids.push(id.clone()),
                 }
             }
@@ -414,9 +414,11 @@ impl Backend for PhpFiles {
                 values_cache().remove(&file);
                 continue;
             }
-            let value = entry.value.fetched();
+            let mut value = entry.value.fetched();
             if self.append_only {
-                lock(&self.values).insert(id.clone(), value.clone());
+                let given = value.fresh();
+                lock(&self.values).insert(id.clone(), value);
+                value = given;
             }
             values.push((id, value));
         }

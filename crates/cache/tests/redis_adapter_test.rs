@@ -18,6 +18,7 @@ use std::sync::OnceLock;
 
 use php_value::{PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use symfony_cache::ResettableInterface;
 use symfony_cache::exception::Exception;
 use symfony_cache::php_redis::{self, Command, Redis};
 use symfony_cache::redis_adapter::RedisAdapter;
@@ -174,6 +175,14 @@ fn testGetMetadata() {
         return;
     }
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -581,4 +590,35 @@ fn create_connection_messages_match_phpredis() {
     ] {
         assert_eq!(message, invalid_argument_message(dsn), "{dsn}");
     }
+}
+
+/// The connection is the test's own: other tests use the shared one at the
+/// same time.
+#[test]
+fn testShutdownResetClosesTheLazyConnection() {
+    if !redis_available() {
+        return;
+    }
+    let redis = redis_trait::create_connection(
+        &format!("redis://{}", redis_host()),
+        &options(&[("lazy", Value::Bool(true))]),
+    )
+    .unwrap();
+    let RedisConnection::Redis(proxy) = &redis else {
+        panic!("a RedisProxy");
+    };
+    let namespace = b"Symfony.Component.Cache.Tests.Adapter.RedisAdapterTest.shutdown";
+    let cache = RedisAdapter::create(redis.clone(), namespace, 0, None).unwrap();
+    let mut item = cache.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    cache.save(&item);
+    assert!(proxy.is_lazy_object_initialized());
+
+    cache.reset();
+    assert!(proxy.is_lazy_object_initialized());
+
+    cache.reset_with(true);
+    assert!(!proxy.is_lazy_object_initialized());
+
+    assert_eq!(Value::from("bar"), cache.get_item(b"foo").unwrap().get());
 }

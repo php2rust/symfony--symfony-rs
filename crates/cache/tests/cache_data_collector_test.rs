@@ -184,3 +184,32 @@ fn testLateCollect() {
     // assertInstanceOf(Data::class, $collector->getCalls())
     assert!(collector.get_calls().is_some());
 }
+
+#[test]
+fn testLateCollectAfterCollect() {
+    let adapter = Arc::new(TraceableAdapter::new(Arc::new(NullAdapter::new()), None));
+
+    let mut collector = CacheDataCollector::new();
+    collector.add_instance(INSTANCE_NAME, adapter.clone());
+
+    let mut metadata = PhpArray::new();
+    adapter
+        .get(b"foo", &mut |_, _| Ok(Value::Int(123)), None, &mut metadata)
+        .unwrap();
+    collector.collect(&request(), &Response::default(), None);
+    adapter
+        .get(b"bar", &mut |_, _| Ok(Value::Int(234)), None, &mut metadata)
+        .unwrap();
+    collector.late_collect();
+
+    let stats = instance_stats(&collector);
+    assert_eq!(Value::Int(2), stat(&stats, "calls"), "calls");
+    assert_eq!(Value::Int(2), stat(&stats, "misses"), "misses");
+    assert_eq!(
+        Some(&Value::Int(2)),
+        collector.get_totals().get(&Key::from("calls"))
+    );
+    let calls = collector.get_calls().expect("a Data");
+    let calls = calls.seek(&Key::from(INSTANCE_NAME)).expect("a Data");
+    assert_eq!(2, calls.count().unwrap());
+}

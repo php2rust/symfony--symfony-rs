@@ -34,9 +34,10 @@ use symfony_finder::fs as finder;
 use symfony_var_exporter::VarExporter;
 use symfony_var_exporter::php_file::{self, Parser, Returned, Unsupported};
 
-use crate::adapter::AdapterInterface;
+use crate::adapter::{AdapterInterface, forward_reset};
 use crate::cache_item::CacheItem;
 use crate::exception::{Exception, Kind};
+use crate::value_wrapper::fresh;
 use crate::{PruneableInterface, ResettableInterface};
 
 /// `\Symfony\Component\Cache\Traits\CachedValueInterface::class`, as the
@@ -72,7 +73,9 @@ impl Values {
             None => Value::Null,
             // 'N;' === $value: null
             Some(Stored::Static(Value::String(s))) if s.as_bytes() == b"N;" => Value::Null,
-            Some(Stored::Static(value) | Stored::Cached(value)) => value.clone(),
+            Some(Stored::Static(value)) => value.clone(),
+            // `getValue()` runs each time, and makes new objects each time
+            Some(Stored::Cached(value)) => fresh(value),
         };
         Some(value)
     }
@@ -617,6 +620,11 @@ impl<P: AdapterInterface> AdapterInterface for PhpArrayAdapter<P> {
     fn reset_pool(&self) {
         self.pool.reset_pool();
     }
+
+    /// `reset($shutdown)` (`ProxyTrait`): resets the fallback pool.
+    fn reset_pool_with(&self, shutdown: bool) {
+        forward_reset(&self.pool, shutdown);
+    }
 }
 
 impl<P> CacheInterface for PhpArrayAdapter<P>
@@ -656,6 +664,10 @@ impl<P: AdapterInterface + ResettableInterface> ResettableInterface for PhpArray
     /// `reset()` (ProxyTrait): resets the fallback pool.
     fn reset(&self) {
         self.pool.reset();
+    }
+
+    fn reset_with(&self, shutdown: bool) {
+        self.reset_pool_with(shutdown);
     }
 }
 
@@ -721,7 +733,8 @@ impl php_value::PhpObject for PhpArrayAdapterObject {
             "commit" => Ok(Value::Bool(self.0.commit())),
             "prune" => Ok(Value::Bool(self.0.prune_pool().unwrap_or(false))),
             "reset" => {
-                self.0.reset_pool();
+                self.0
+                    .reset_pool_with(arguments.first().is_some_and(Value::is_truthy));
                 Ok(Value::Null)
             }
             "hasitem" => self.0.has_item(&string(0)).map(Value::Bool).map_err(thrown),

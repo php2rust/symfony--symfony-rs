@@ -29,8 +29,8 @@ use php2rust_doctrine_dbal::{
     ParameterTypes, Result as DbalResult,
 };
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::PruneableInterface;
 use symfony_cache::doctrine_dbal_adapter::{ConnOrDsn, DoctrineDbalAdapter, Options};
+use symfony_cache::{PruneableInterface, ResettableInterface};
 
 use crate::adapter_test_case as cases;
 
@@ -153,6 +153,11 @@ fn testDontSaveWhenAskedNotTo() {
 #[test]
 fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -526,4 +531,38 @@ fn testSavepointIsRolledBackOnFailure() {
             .any(|s| s.starts_with("RELEASE SAVEPOINT")),
         "{statements:?}"
     );
+}
+
+fn save_foo(cache: &DoctrineDbalAdapter) {
+    let mut item = cache.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    cache.save(&item);
+}
+
+#[test]
+fn testShutdownResetClosesTheConnectionCreatedFromADsn() {
+    let dir = test_dir("shutdown-dsn");
+    let dsn = format!("sqlite://localhost/{dir}/sf_sqlite_cache");
+    let cache =
+        DoctrineDbalAdapter::create(ConnOrDsn::Dsn(dsn), b"", 0, Options::default(), None).unwrap();
+    save_foo(&cache);
+
+    cache.reset();
+    assert!(cache.backend().connection().is_connected());
+
+    cache.reset_with(true);
+    assert!(!cache.backend().connection().is_connected());
+
+    assert_eq!(Value::from("bar"), cache.get_item(b"foo").unwrap().get());
+}
+
+#[test]
+fn testShutdownResetKeepsAConnectionPassedToTheConstructor() {
+    let dir = test_dir("shutdown-connection");
+    let connection = sqlite_connection(&db_file(dir.as_bytes()));
+    let cache = create(Arc::clone(&connection));
+    save_foo(&cache);
+    cache.reset_with(true);
+
+    assert!(connection.is_connected());
 }

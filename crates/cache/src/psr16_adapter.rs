@@ -20,8 +20,8 @@ use psr_cache::Throwable;
 use psr_simple_cache::{CacheInterface, Ttl};
 
 use crate::abstract_adapter::{AbstractAdapter, Backend};
-use crate::marshaller;
 use crate::value_wrapper::Packed;
+use crate::{ResettableInterface, marshaller};
 
 /// `Psr16Adapter::class`.
 pub const CLASS: &str = "Symfony\\Component\\Cache\\Adapter\\Psr16Adapter";
@@ -33,6 +33,8 @@ pub type Psr16Adapter = AbstractAdapter<Psr16>;
 #[derive(Clone)]
 pub struct Psr16 {
     pool: Arc<dyn CacheInterface>,
+    /// The cache when it implements `ResetInterface`.
+    resettable: Option<Arc<dyn ResettableInterface + Send + Sync>>,
     /// `miss`: the default `getMultiple()` gives for a miss, told apart
     /// from every stored value by identity.
     miss: Value,
@@ -45,14 +47,43 @@ impl std::fmt::Debug for Psr16 {
 }
 
 impl AbstractAdapter<Psr16> {
-    /// `new Psr16Adapter($pool, $namespace, $defaultLifetime)`.
+    /// `new Psr16Adapter($pool, $namespace, $defaultLifetime)` over a cache
+    /// that is not a `ResetInterface`: `reset()` of the pool does nothing.
     pub fn create(
         pool: Arc<dyn CacheInterface>,
         namespace: &[u8],
         default_lifetime: i64,
     ) -> Result<Self, Throwable> {
-        let miss = StdClass::object(php_value::PhpArray::new());
-        Self::new(Psr16 { pool, miss }, namespace, default_lifetime)
+        Self::with(pool, None, namespace, default_lifetime)
+    }
+
+    /// `new Psr16Adapter($pool, $namespace, $defaultLifetime)` over a cache
+    /// that is a `ResetInterface`, such as [`Psr16Cache`](crate::Psr16Cache):
+    /// `reset()` of the pool resets the cache.
+    pub fn create_resettable<P>(
+        pool: Arc<P>,
+        namespace: &[u8],
+        default_lifetime: i64,
+    ) -> Result<Self, Throwable>
+    where
+        P: CacheInterface + ResettableInterface + Send + Sync + 'static,
+    {
+        let resettable: Arc<dyn ResettableInterface + Send + Sync> = Arc::clone(&pool) as _;
+        Self::with(pool, Some(resettable), namespace, default_lifetime)
+    }
+
+    fn with(
+        pool: Arc<dyn CacheInterface>,
+        resettable: Option<Arc<dyn ResettableInterface + Send + Sync>>,
+        namespace: &[u8],
+        default_lifetime: i64,
+    ) -> Result<Self, Throwable> {
+        let backend = Psr16 {
+            pool,
+            resettable,
+            miss: StdClass::object(php_value::PhpArray::new()),
+        };
+        Self::new(backend, namespace, default_lifetime)
     }
 }
 
@@ -94,6 +125,19 @@ impl Backend for Psr16 {
             .collect();
         let ttl = (lifetime != 0).then_some(Ttl::Seconds(lifetime));
         self.pool.set_multiple(&values, ttl)
+    }
+
+    /// `reset($shutdown)` (`ProxyTrait`), which replaces the one of
+    /// `AbstractAdapter`: resets the cache when it can be.
+    fn reset_instead(&self, shutdown: bool) -> bool {
+        if let Some(cache) = &self.resettable {
+            if cache.is_shutdown_aware() {
+                cache.reset_with(shutdown);
+            } else {
+                cache.reset();
+            }
+        }
+        true
     }
 
     fn duplicate(&self) -> Self {

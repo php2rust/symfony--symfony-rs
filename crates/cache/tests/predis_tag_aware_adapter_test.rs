@@ -8,7 +8,7 @@
 //! The tests skip without a Redis server at `REDIS_HOST`, as
 //! upstream's `setUpBeforeClass()` does.
 //!
-//! Upstream: symfony/cache Tests/Adapter/PredisTagAwareAdapterTest.php Tests/Adapter/PredisAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php
+//! Upstream: symfony/cache Tests/Adapter/PredisTagAwareAdapterTest.php Tests/Adapter/PredisAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Adapter/RedisTagAwarePruneTestTrait.php
 
 use php_value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
@@ -20,7 +20,7 @@ use crate::predis_adapter_test::{self as predis_cases, shared_predis};
 use crate::redis_adapter_test::{
     delete_items_when_key_holds_another_type, namespace, redis_available,
 };
-use crate::tag_aware_test_trait as tag_cases;
+use crate::{redis_tag_aware_prune_test_trait as prune_cases, tag_aware_test_trait as tag_cases};
 
 /// The namespace of upstream's pools.
 const CLASS: &str = "Symfony.Component.Cache.Tests.Adapter.PredisTagAwareAdapterTest";
@@ -214,6 +214,14 @@ fn testGetMetadata() {
 }
 
 #[test]
+fn testGetReportsFailedSaves() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
+}
+
+#[test]
 fn testRefreshAfterExpires() {
     if !redis_available() {
         return;
@@ -289,4 +297,56 @@ fn testCreateSslSentinelConnection() {
 #[test]
 fn testCreateSslClusterConnection() {
     predis_cases::create_ssl_cluster_connection();
+}
+
+#[test]
+fn testPruneRemovesDanglingReferencesFromTagSets() {
+    if !redis_available() {
+        return;
+    }
+    prune_cases::test_prune_removes_dangling_references::<Case>(
+        CLASS,
+        &RedisConnection::Predis(shared_predis()),
+    );
+}
+
+#[test]
+fn testPruneRemovesOrphanedTagSets() {
+    if !redis_available() {
+        return;
+    }
+    prune_cases::test_prune_removes_orphaned_tag_sets::<Case>(
+        CLASS,
+        &RedisConnection::Predis(shared_predis()),
+    );
+}
+
+#[test]
+fn testPruneRemovesDanglingReferencesToSubNamespacedItems() {
+    if !redis_available() {
+        return;
+    }
+    prune_cases::test_prune_removes_references_to_sub_namespaced_items::<Case>(
+        CLASS,
+        &RedisConnection::Predis(shared_predis()),
+    );
+}
+
+#[test]
+fn testPruneSkipsKeysThatAreNotTagSets() {
+    if !redis_available() {
+        return;
+    }
+    prune_cases::test_prune_skips_keys_that_are_not_tag_sets::<Case>();
+}
+
+#[test]
+fn testPruneSkipsKeysThatAreNotTagSetsAfterACommandFailed() {
+    if !redis_available() {
+        return;
+    }
+    prune_cases::test_prune_skips_keys_after_a_command_failed::<Case>(
+        CLASS,
+        &RedisConnection::Predis(shared_predis()),
+    );
 }

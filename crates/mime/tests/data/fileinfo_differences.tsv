@@ -2,7 +2,7 @@
 # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.
 # set	path	PHP finfo	port
 # samples: 107 of 124 files match
-# upstream: 17147 of 17536 files match
+# upstream: 17183 of 17573 files match
 samples	HWP2016.hwp.testfile	application/x-hwp	application/hwp+zip
 samples	HWP2016.hwpx.zip.testfile	application/x-hwp+zip	application/octet-stream
 samples	a.rar	application/x-rar	application/vnd.rar
@@ -44,6 +44,7 @@ upstream	upstream/symfony/brevo-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/brevo-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/browser-kit/composer.json	application/json	text/plain
 upstream	upstream/symfony/cache-contracts/composer.json	application/json	text/plain
+upstream	upstream/symfony/cache/Tests/Adapter/stubs/mongodb.php	text/x-c++	text/x-php
 upstream	upstream/symfony/cache/composer.json	application/json	text/plain
 upstream	upstream/symfony/chatwork-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/click-send-notifier/composer.json	application/json	text/plain

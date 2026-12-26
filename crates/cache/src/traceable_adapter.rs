@@ -24,6 +24,7 @@ use symfony_cache_contracts::{
     TagAwareCacheInterface,
 };
 
+use crate::adapter::forward_reset;
 use crate::cache_item::{CacheItem, microtime};
 use crate::exception::{Exception, Kind};
 use crate::{AdapterInterface, PruneableInterface, ResettableInterface, TagAwareAdapterInterface};
@@ -295,6 +296,10 @@ impl AdapterInterface for TraceableAdapter {
         self.reset();
     }
 
+    fn reset_pool_with(&self, shutdown: bool) {
+        self.reset_with(shutdown);
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -402,9 +407,13 @@ impl PruneableInterface for TraceableAdapter {
 }
 
 impl ResettableInterface for TraceableAdapter {
-    /// `reset()`: resets the pool and forgets the calls.
     fn reset(&self) {
-        self.pool.reset_pool();
+        self.reset_with(false);
+    }
+
+    /// `reset($shutdown)`: resets the pool and forgets the calls.
+    fn reset_with(&self, shutdown: bool) {
+        forward_reset(&*self.pool, shutdown);
         self.clear_calls();
     }
 }
@@ -502,6 +511,10 @@ impl AdapterInterface for TraceableTagAwareAdapter {
         self.inner.reset_pool();
     }
 
+    fn reset_pool_with(&self, shutdown: bool) {
+        self.inner.reset_pool_with(shutdown);
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -575,5 +588,9 @@ impl PruneableInterface for TraceableTagAwareAdapter {
 impl ResettableInterface for TraceableTagAwareAdapter {
     fn reset(&self) {
         self.inner.reset();
+    }
+
+    fn reset_with(&self, shutdown: bool) {
+        self.inner.reset_with(shutdown);
     }
 }

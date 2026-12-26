@@ -112,6 +112,13 @@ fn testGetMetadata() {
     }
 }
 
+#[test]
+fn testGetReportsFailedSaves() {
+    if available() {
+        cases::test_get_reports_failed_saves::<Case>();
+    }
+}
+
 /// Upstream's own `testExpiration`: Couchbase takes an expiry above 30
 /// days as a Unix time, so `k2` lives a day.
 #[test]

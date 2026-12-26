@@ -212,7 +212,7 @@ fn testEarlyExpiration() {
             &mut save_result,
             &pool.value(),
             &mut WrapperContext {
-                set_metadata: &mut |_| {},
+                set_metadata: &mut |_, _| {},
                 logger: Some(logger.as_ref()),
                 beta: None,
                 chain: None,
@@ -276,7 +276,7 @@ fn testUnreversiblePoolIsComputedOnline() {
             &mut save,
             &Value::new_object(ArrayAdapterObject(pool)),
             &mut WrapperContext {
-                set_metadata: &mut |_| {},
+                set_metadata: &mut |_, _| {},
                 logger: Some(&logger),
                 beta: None,
                 chain: None,

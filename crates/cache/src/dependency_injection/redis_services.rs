@@ -100,7 +100,7 @@ fn create_connection(arguments: &PhpArray) -> Result<Value> {
 }
 
 /// `AbstractAdapter::createConnection(string $dsn, array $options = [])`:
-/// the Redis DSNs; the memcached, couchbase and PDO connections are not
+/// the Redis DSNs; the memcached, couchbase, MongoDB and PDO connections are not
 /// container values here.
 fn abstract_create_connection(arguments: &PhpArray) -> Result<Value> {
     let dsn = string_argument(arguments, 0, "dsn", b"");
@@ -119,16 +119,24 @@ fn abstract_create_connection(arguments: &PhpArray) -> Result<Value> {
     ]
     .iter()
     .any(|scheme| dsn.starts_with(scheme));
-    if dsn.starts_with(b"memcached:") || dsn.starts_with(b"couchbase:") || pdo {
+    let other = [
+        b"memcached:".as_slice(),
+        b"couchbase:",
+        b"mongodb:",
+        b"mongodb+srv:",
+    ]
+    .iter()
+    .any(|scheme| dsn.starts_with(scheme));
+    if other || pdo {
         return Err(Error::logic(
-            "AbstractAdapter::createConnection() of a memcached, couchbase or PDO DSN is not ported: only the Redis connections are container values.",
+            "AbstractAdapter::createConnection() of a memcached, couchbase, MongoDB or PDO DSN is not ported: only the Redis connections are container values.",
         ));
     }
     Err(Error::new(
         ErrorKind::Other(
             "Symfony\\Component\\Cache\\Exception\\InvalidArgumentException".to_owned(),
         ),
-        "Unsupported DSN: it does not start with \"redis[s]:\", \"valkey[s]:\", \"memcached:\", \"couchbase:\", \"mysql:\", \"oci:\", \"pgsql:\", \"sqlsrv:\" nor \"sqlite:\".",
+        crate::connection::UNSUPPORTED_DSN,
     ))
 }
 

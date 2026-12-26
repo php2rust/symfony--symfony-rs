@@ -27,6 +27,7 @@ use symfony_cache_contracts::ItemInterface;
 
 use crate::adapter_test_case::{self as cases, Pool, create_cache_pool, time_sensitive};
 use crate::pool_stub::PoolStub;
+use crate::reset_adapters::ResetPool;
 use crate::tag_aware_test_trait as tag_cases;
 
 /// `createCachePool($defaultLifetime)`.
@@ -165,6 +166,11 @@ fn testTagItemExpiry() {
 #[test]
 fn testGetMetadata() {
     tag_cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -446,4 +452,16 @@ fn testResetClearsInternalStateEvenOnCommitFailure() {
         adapter.known_tags().is_empty(),
         "The known tag versions must be cleared even if commit fails."
     );
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
+    let items = ResetPool::shutdown_aware();
+    let tags = ResetPool::resettable();
+    let pool = TagAwareAdapter::new(items.clone(), Some(tags.clone()), None);
+    pool.reset();
+    pool.reset_with(true);
+
+    assert_eq!(vec![vec![false], vec![true]], items.resets());
+    assert_eq!(vec![Vec::<bool>::new(); 2], tags.resets());
 }

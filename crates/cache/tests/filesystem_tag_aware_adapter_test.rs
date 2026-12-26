@@ -314,6 +314,14 @@ fn testGetMetadata() {
 }
 
 #[test]
+fn testGetReportsFailedSaves() {
+    if !can_symlink() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
+}
+
+#[test]
 fn testRefreshAfterExpires() {
     if !can_symlink() {
         return;

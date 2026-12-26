@@ -37,6 +37,13 @@ pub type TagData = IndexMap<Vec<u8>, Vec<Vec<u8>>>;
 
 /// The abstract methods an `AbstractTagAwareAdapter` adds.
 pub trait TagStorage: Send + Sync {
+    /// `static::TAGS_PREFIX`: what turns an item key into the key of its
+    /// tag entry. A storage with a place of its own for the tags has an
+    /// empty one.
+    fn tags_prefix(&self) -> &'static [u8] {
+        TAGS_PREFIX
+    }
+
     /// `doSave($values, $lifetime, $addTagData, $removeTagData)`: saves
     /// the values (by id) and adds the ids to, or removes them from, the
     /// tags; the ids that failed.
@@ -158,10 +165,14 @@ fn pack_meta(expiry: i64, ctime: i64) -> Vec<u8> {
 }
 
 impl<B: Backend> AbstractAdapter<B> {
-    /// `$this->getId(self::TAGS_PREFIX.$tag, $this->rootNamespace)`.
+    /// `$this->getId(static::TAGS_PREFIX.$tag, $this->rootNamespace)`.
     fn tag_id(&self, state: &mut State, tag: &[u8]) -> Result<Vec<u8>, Throwable> {
         let root = state.root_namespace.clone();
-        self.get_id_in(state, &[TAGS_PREFIX, tag].concat(), Some(&root))
+        let prefix = self
+            .backend()
+            .tag_storage()
+            .map_or(TAGS_PREFIX, TagStorage::tags_prefix);
+        self.get_id_in(state, &[prefix, tag].concat(), Some(&root))
     }
 
     /// `$mergeByLifetime(...)` of `AbstractTagAwareAdapter`.

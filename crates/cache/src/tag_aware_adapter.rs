@@ -32,6 +32,7 @@ use symfony_cache_contracts::{
     TagAwareCacheInterface,
 };
 
+use crate::adapter::forward_reset;
 use crate::cache_item::{CacheItem, microtime};
 use crate::contracts_trait::{self, CallbackWrapper, Wrapping};
 use crate::exception::{Exception, Kind};
@@ -490,6 +491,10 @@ impl AdapterInterface for TagAwareAdapter {
         ResettableInterface::reset(self);
     }
 
+    fn reset_pool_with(&self, shutdown: bool) {
+        self.reset_with(shutdown);
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -594,14 +599,19 @@ impl PruneableInterface for TagAwareAdapter {
 }
 
 impl ResettableInterface for TagAwareAdapter {
-    /// `reset()`: commits, then forgets the known tag versions and the
-    /// deferred items (also when the commit failed) and resets both pools.
     fn reset(&self) {
+        self.reset_with(false);
+    }
+
+    /// `reset($shutdown)`: commits, then forgets the known tag versions and
+    /// the deferred items (also when the commit failed) and resets both
+    /// pools.
+    fn reset_with(&self, shutdown: bool) {
         self.commit();
         lock(&self.known_tag_versions).clear();
         lock(&self.deferred).clear();
-        self.pool.reset_pool();
-        self.tags.reset_pool();
+        forward_reset(&*self.pool, shutdown);
+        forward_reset(&*self.tags, shutdown);
     }
 }
 
@@ -704,7 +714,7 @@ impl php_value::PhpObject for TagAwareAdapterObject {
             "commit" => Ok(Value::Bool(CacheItemPoolInterface::commit(adapter))),
             "prune" => Ok(Value::Bool(PruneableInterface::prune(adapter))),
             "reset" => {
-                ResettableInterface::reset(adapter);
+                adapter.reset_with(arguments.first().is_some_and(Value::is_truthy));
                 Ok(Value::Null)
             }
             "setcallbackwrapper" => contracts_trait::call_set_callback_wrapper(

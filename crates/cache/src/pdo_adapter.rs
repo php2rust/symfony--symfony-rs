@@ -6,21 +6,28 @@
 //! (`php2rust-doctrine-dbal`), which gives what `pdo_sqlite` gives in
 //! PHP; its calls finish when they are first polled, so the pool stays
 //! synchronous. Only `sqlite:` DSNs connect: PHP without the other PDO
-//! drivers throws the same `PDOException` "could not find driver".
-//! `createTable()` keeps the SQL of every driver; `doSave()` has only
-//! SQLite's `INSERT OR REPLACE`. Errors of the
-//! database are `PDOException`s with PDO's message.
+//! drivers throws the same `PDOException` "could not find driver". The
+//! connection of another driver can be given open, and the SQL of every
+//! driver is ported. Errors of the database are [`PdoException`]s with
+//! PDO's message. `PDO::inTransaction()` is taken as `false`: a
+//! driver-level connection does not say it.
+//!
+//! [`Pdo`] is also the storage of the items of a
+//! [`PdoTagAwareAdapter`](crate::pdo_tag_aware_adapter::PdoTagAwareAdapter)
+//! (`PdoTrait`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/cache Adapter/PdoAdapter.php
+//! Upstream: symfony/cache Adapter/PdoAdapter.php Traits/PdoTrait.php
 
 use std::future::Future;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::ParameterType;
-use php2rust_doctrine_dbal::driver::{Connection as DriverConnection, Driver as _, poll_now};
+use php2rust_doctrine_dbal::driver::{
+    Connection as DriverConnection, Driver as _, Statement as DriverStatement, poll_now,
+};
 use psr_cache::Throwable;
 
 use crate::PruneableInterface;
@@ -55,14 +62,46 @@ fn now<F: Future>(future: F) -> Result<F::Output, Throwable> {
     }
 }
 
+/// PHP's `\PDOException`: its message and what its `errorInfo` holds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PdoException {
+    /// `getMessage()`.
+    pub message: String,
+    /// `$errorInfo[0]`, when the driver gave one.
+    pub sql_state: Option<String>,
+    /// `$errorInfo[1]`: the error code of the driver.
+    pub code: i64,
+}
+
+impl std::fmt::Display for PdoException {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for PdoException {}
+
 /// A `PDOException` with a message.
 fn pdo_error(message: impl Into<String>) -> Throwable {
-    PhpException::thrown("PDOException", message)
+    Arc::new(PdoException {
+        message: message.into(),
+        sql_state: None,
+        code: 0,
+    })
 }
 
 /// The `PDOException` of a DBAL driver error.
 fn pdo_exception(e: &php2rust_doctrine_dbal::Exception) -> Throwable {
-    pdo_error(String::from_utf8_lossy(e.message().as_bytes()).into_owned())
+    Arc::new(PdoException {
+        message: String::from_utf8_lossy(e.message().as_bytes()).into_owned(),
+        sql_state: e.sql_state().map(str::to_owned),
+        code: e.code(),
+    })
+}
+
+/// Whether an error is a `PDOException` (`catch (\PDOException)`).
+pub(crate) fn is_pdo_exception(e: &Throwable) -> bool {
+    e.downcast_ref::<PdoException>().is_some()
 }
 
 /// PHP's `\PDO`: a connection to the database and its driver's name.
@@ -82,6 +121,49 @@ impl std::fmt::Debug for PdoConnection {
 
 /// A row of a query: its columns by position.
 pub type Row = Vec<Value>;
+
+/// The values bound to a statement: by name (`:name`) or position (1, 2,
+/// ...).
+pub type Params = Vec<(Key, Value, ParameterType)>;
+
+/// A `\PDOStatement`, which can run more than once.
+pub(crate) struct PdoStatement(Box<dyn DriverStatement>);
+
+/// What a statement gave: its rows and `rowCount()`.
+struct Executed {
+    rows: Vec<Row>,
+    row_count: i64,
+}
+
+impl PdoStatement {
+    /// `bindValue($param, $value, $type)` for each value.
+    pub(crate) fn bind(&mut self, params: &[(Key, Value, ParameterType)]) -> Result<(), Throwable> {
+        for (key, value, r#type) in params {
+            self.0
+                .bind_value(key, value.clone(), *r#type)
+                .map_err(|e| pdo_exception(&e))?;
+        }
+        Ok(())
+    }
+
+    /// `execute()`, then `fetchAll(PDO::FETCH_NUM)`.
+    fn execute(&mut self) -> Result<Executed, Throwable> {
+        let mut result = now(self.0.execute())?.map_err(|e| pdo_exception(&e))?;
+        let rows = result.fetch_all_numeric().map_err(|e| pdo_exception(&e))?;
+        Ok(Executed {
+            rows: rows
+                .into_iter()
+                .map(|row| row.values().cloned().collect())
+                .collect(),
+            row_count: result.row_count().map_err(|e| pdo_exception(&e))?,
+        })
+    }
+
+    /// `execute()` of a statement without a result.
+    pub(crate) fn run(&mut self) -> Result<(), Throwable> {
+        self.execute().map(|_| ())
+    }
+}
 
 impl PdoConnection {
     /// `new \PDO($dsn)` with `PDO::ERRMODE_EXCEPTION`.
@@ -114,6 +196,12 @@ impl PdoConnection {
         Self { connection, driver }
     }
 
+    /// `\WeakReference::create($pdo)`: gives the connection until its last
+    /// holder drops it, which closes it.
+    pub fn downgrade(&self) -> Weak<dyn DriverConnection> {
+        Arc::downgrade(&self.connection)
+    }
+
     /// `getAttribute(PDO::ATTR_DRIVER_NAME)`.
     pub const fn driver_name(&self) -> &'static str {
         self.driver
@@ -139,25 +227,21 @@ impl PdoConnection {
         sql: &str,
         params: &[(Key, Value, ParameterType)],
     ) -> Result<Vec<Row>, Throwable> {
-        let mut statement = now(self.connection.prepare(sql))?.map_err(|e| pdo_exception(&e))?;
-        for (key, value, r#type) in params {
-            statement
-                .bind_value(key, value.clone(), *r#type)
-                .map_err(|e| pdo_exception(&e))?;
-        }
-        let mut result = now(statement.execute())?.map_err(|e| pdo_exception(&e))?;
-        let rows = result.fetch_all_numeric().map_err(|e| pdo_exception(&e))?;
-        Ok(rows
-            .into_iter()
-            .map(|row| row.iter().map(|(_, v)| v.clone()).collect())
-            .collect())
+        let mut statement = self.prepare(sql)?;
+        statement.bind(params)?;
+        Ok(statement.execute()?.rows)
     }
 
-    /// `prepare($sql)` alone: whether the statement can be prepared.
-    fn prepare(&self, sql: &str) -> Result<(), Throwable> {
+    /// `prepare($sql)`.
+    pub(crate) fn prepare(&self, sql: &str) -> Result<PdoStatement, Throwable> {
         now(self.connection.prepare(sql))?
-            .map(|_| ())
+            .map(PdoStatement)
             .map_err(|e| pdo_exception(&e))
+    }
+
+    /// `getAttribute(PDO::ATTR_SERVER_VERSION)`.
+    fn server_version(&self) -> Result<String, Throwable> {
+        now(self.connection.get_server_version())?.map_err(|e| pdo_exception(&e))
     }
 }
 
@@ -185,6 +269,8 @@ impl Default for Options {
 
 /// The storage of a [`PdoAdapter`].
 pub struct Pdo {
+    /// `__CLASS__`.
+    class: &'static str,
     /// `$this->dsn`, to connect on first use.
     dsn: Option<String>,
     /// `$this->conn`.
@@ -197,7 +283,8 @@ pub struct Pdo {
 
 impl std::fmt::Debug for Pdo {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("PdoAdapter")
+        f.debug_struct("Pdo")
+            .field("class", &self.class)
             .field("options", &self.options)
             .finish_non_exhaustive()
     }
@@ -238,11 +325,41 @@ impl AbstractAdapter<Pdo> {
         options: Options,
         marshaller: Option<Arc<dyn MarshallerInterface>>,
     ) -> Result<Self, Throwable> {
+        let backend = Pdo::init(CLASS, conn_or_dsn, namespace, options, marshaller)?;
+        Self::new(backend, namespace, default_lifetime)
+    }
+
+    /// `createTable()`.
+    ///
+    /// # Errors
+    ///
+    /// The `PDOException` when the table exists, upstream's
+    /// `DomainException` for a driver it has no SQL for.
+    pub fn create_table(&self) -> Result<(), Throwable> {
+        self.backend().create_items_table()
+    }
+}
+
+impl Pdo {
+    /// `init($connOrDsn, $namespace, ..., $options, $marshaller)` of the
+    /// pool of class `class`, without its parent's constructor.
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `InvalidArgumentException` for a DBAL URL or a namespace
+    /// with a character other than `[-+.A-Za-z0-9]`.
+    pub(crate) fn init(
+        class: &'static str,
+        conn_or_dsn: ConnOrDsn,
+        namespace: &[u8],
+        options: Options,
+        marshaller: Option<Arc<dyn MarshallerInterface>>,
+    ) -> Result<Self, Throwable> {
         if let ConnOrDsn::Dsn(dsn) = &conn_or_dsn
             && dsn.contains("://")
         {
             return Err(Exception::invalid_argument(format!(
-                "Usage of Doctrine DBAL URL with \"{CLASS}\" is not supported. Use a PDO DSN or \"{DOCTRINE_DBAL_ADAPTER}\" instead."
+                "Usage of Doctrine DBAL URL with \"{class}\" is not supported. Use a PDO DSN or \"{DOCTRINE_DBAL_ADAPTER}\" instead."
             )));
         }
         if let Some(&c) = namespace
@@ -258,28 +375,16 @@ impl AbstractAdapter<Pdo> {
             ConnOrDsn::Pdo(conn) => (None, Some(conn)),
             ConnOrDsn::Dsn(dsn) => (Some(dsn), None),
         };
-        let backend = Pdo {
+        Ok(Self {
+            class,
             dsn,
             conn: Mutex::new(conn),
             options,
             namespace: namespace.to_vec(),
             marshaller: marshaller.unwrap_or_else(|| Arc::new(DefaultMarshaller::default())),
-        };
-        Self::new(backend, namespace, default_lifetime)
+        })
     }
 
-    /// `createTable()`.
-    ///
-    /// # Errors
-    ///
-    /// The `PDOException` when the table exists, upstream's
-    /// `DomainException` for a driver it has no SQL for.
-    pub fn create_table(&self) -> Result<(), Throwable> {
-        self.backend().create_table()
-    }
-}
-
-impl Pdo {
     /// `getConnection()`: connects on first use.
     ///
     /// # Errors
@@ -295,8 +400,20 @@ impl Pdo {
         Ok(new)
     }
 
-    fn get_driver(&self) -> Result<&'static str, Throwable> {
+    /// `getDriver()`.
+    pub(crate) fn get_driver(&self) -> Result<&'static str, Throwable> {
         Ok(self.get_connection()?.driver_name())
+    }
+
+    /// `version_compare($this->getServerVersion(), $version, '>=')`.
+    pub(crate) fn server_is_at_least(&self, version: &str) -> Result<bool, Throwable> {
+        let server = self.get_connection()?.server_version()?;
+        Ok(php_value::version::version_compare(server.as_bytes(), version.as_bytes()) >= 0)
+    }
+
+    /// The names of the table and its columns.
+    pub(crate) const fn options(&self) -> &Options {
+        &self.options
     }
 
     /// `compareLifetime($operator, $now)`: subtracting avoids overflowing 32-bit
@@ -315,8 +432,8 @@ impl Pdo {
         })
     }
 
-    /// `createTable()`.
-    fn create_table(&self) -> Result<(), Throwable> {
+    /// `createItemsTable()`.
+    pub(crate) fn create_items_table(&self) -> Result<(), Throwable> {
         let Options {
             table,
             id_col,
@@ -356,23 +473,57 @@ impl Pdo {
     }
 
     /// `isTableMissing($exception)`.
-    fn is_table_missing(&self, e: &Throwable) -> bool {
-        let message = e.to_string();
+    pub(crate) fn is_table_missing(&self, e: &Throwable) -> bool {
+        let Some(e) = e.downcast_ref::<PdoException>() else {
+            return false;
+        };
         match self.get_driver() {
-            Ok("sqlite") => message.contains("no such table:"),
+            Ok("pgsql") => e.sql_state.as_deref() == Some("42P01"),
+            Ok("sqlite") => e.message.contains("no such table:"),
+            Ok("oci") => e.code == 942,
+            Ok("sqlsrv") => e.code == 208,
+            Ok("mysql") => e.code == 1146,
             _ => false,
         }
     }
 
+    /// `prepareStatementWithFallback($query, $createTable)`.
+    pub(crate) fn prepare_with_fallback(
+        &self,
+        query: &str,
+        create_table: &dyn Fn() -> Result<(), Throwable>,
+    ) -> Result<PdoStatement, Throwable> {
+        let conn = self.get_connection()?;
+        conn.prepare(query).or_else(|e| {
+            if self.is_table_missing(&e) {
+                create_table()?;
+            }
+            conn.prepare(query)
+        })
+    }
+
+    /// `executeStatementWithFallback($statement, $createTable)`, and the
+    /// statement's `rowCount()`.
+    pub(crate) fn execute_with_fallback(
+        &self,
+        statement: &mut PdoStatement,
+        create_table: &dyn Fn() -> Result<(), Throwable>,
+    ) -> Result<i64, Throwable> {
+        let executed = statement.execute().or_else(|e| {
+            if self.is_table_missing(&e) {
+                create_table()?;
+            }
+            statement.execute()
+        })?;
+        Ok(executed.row_count)
+    }
+
     /// `?,?,...` for `count` values.
-    fn placeholders(count: usize) -> String {
+    pub(crate) fn placeholders(count: usize) -> String {
         vec!["?"; count].join(",")
     }
 
-    fn positional(
-        values: impl IntoIterator<Item = Value>,
-        from: i64,
-    ) -> Vec<(Key, Value, ParameterType)> {
+    pub(crate) fn positional(values: impl IntoIterator<Item = Value>, from: i64) -> Params {
         values
             .into_iter()
             .zip(from..)
@@ -380,8 +531,127 @@ impl Pdo {
             .collect()
     }
 
-    fn id_value(id: &[u8]) -> Value {
+    pub(crate) fn id_value(id: &[u8]) -> Value {
         Value::String(PhpString::from(id.to_vec()))
+    }
+
+    /// The statement of `doSave()` that inserts an item or updates it, or
+    /// `None` when the driver has none: an `UPDATE`, then an `INSERT`.
+    fn upsert_sql(&self, driver: &str, insert_sql: &str) -> Result<Option<String>, Throwable> {
+        let Options {
+            table,
+            id_col,
+            data_col,
+            lifetime_col,
+            time_col,
+        } = &self.options;
+        let merge = format!(
+            "WHEN NOT MATCHED THEN INSERT ({id_col}, {data_col}, {lifetime_col}, {time_col}) VALUES (?, ?, ?, ?) \
+             WHEN MATCHED THEN UPDATE SET {data_col} = ?, {lifetime_col} = ?, {time_col} = ?"
+        );
+        Ok(match driver {
+            "mysql" => Some(format!(
+                "{insert_sql} ON DUPLICATE KEY UPDATE {data_col} = VALUES({data_col}), {lifetime_col} = VALUES({lifetime_col}), {time_col} = VALUES({time_col})"
+            )),
+            // DUAL is Oracle specific dummy table
+            "oci" => Some(format!(
+                "MERGE INTO {table} USING DUAL ON ({id_col} = ?) {merge}"
+            )),
+            // MERGE is only available since SQL Server 2008 and must be
+            // terminated by semicolon. It also requires HOLDLOCK
+            "sqlsrv" if self.server_is_at_least("10")? => Some(format!(
+                "MERGE INTO {table} WITH (HOLDLOCK) USING (SELECT 1 AS dummy) AS src ON ({id_col} = ?) {merge};"
+            )),
+            "sqlite" => Some(format!("INSERT OR REPLACE{}", &insert_sql[6..])),
+            "pgsql" if self.server_is_at_least("9.5")? => Some(format!(
+                "{insert_sql} ON CONFLICT ({id_col}) DO UPDATE SET ({data_col}, {lifetime_col}, {time_col}) = (EXCLUDED.{data_col}, EXCLUDED.{lifetime_col}, EXCLUDED.{time_col})"
+            )),
+            _ => None,
+        })
+    }
+
+    /// `doSave($values, $lifetime)`: the ids that failed.
+    pub(crate) fn save_items(
+        &self,
+        values: &[(Vec<u8>, Value)],
+        lifetime: i64,
+    ) -> Result<Vec<Vec<u8>>, Throwable> {
+        let (values, failed) = self.marshaller.marshall(values)?;
+        if values.is_empty() {
+            return Ok(failed);
+        }
+
+        let conn = self.get_connection()?;
+        let driver = self.get_driver()?;
+        let Options {
+            table,
+            id_col,
+            data_col,
+            lifetime_col,
+            time_col,
+        } = &self.options;
+        let insert_sql = format!(
+            "INSERT INTO {table} ({id_col}, {data_col}, {lifetime_col}, {time_col}) VALUES (:id, :data, :lifetime, :time)"
+        );
+        let upsert_sql = self.upsert_sql(driver, &insert_sql)?;
+        let has_upsert = upsert_sql.is_some();
+        let sql = upsert_sql.unwrap_or_else(|| {
+            format!(
+                "UPDATE {table} SET {data_col} = :data, {lifetime_col} = :lifetime, {time_col} = :time WHERE {id_col} = :id"
+            )
+        });
+
+        let now = (Value::Int(php_value::clock::time()), ParameterType::Integer);
+        let lifetime = if lifetime == 0 {
+            Value::Null
+        } else {
+            Value::Int(lifetime)
+        };
+        let lifetime = (lifetime, ParameterType::Integer);
+        let create_table = || self.create_items_table();
+        let mut statement = self.prepare_with_fallback(&sql, &create_table)?;
+        let mut insert_statement = if has_upsert {
+            None
+        } else {
+            Some(conn.prepare(&insert_sql)?)
+        };
+
+        for (id, data) in values {
+            let id = (Self::id_value(&id), ParameterType::String);
+            let data = (
+                Value::String(PhpString::from(marshaller::php_bytes(data.as_bytes()))),
+                ParameterType::LargeObject,
+            );
+            let params: Params = if has_upsert && matches!(driver, "sqlsrv" | "oci") {
+                [&id, &id, &data, &lifetime, &now, &data, &lifetime, &now]
+                    .into_iter()
+                    .zip(1..)
+                    .map(|((value, r#type), i)| (Key::Int(i), value.clone(), *r#type))
+                    .collect()
+            } else {
+                [
+                    (":id", &id),
+                    (":data", &data),
+                    (":lifetime", &lifetime),
+                    (":time", &now),
+                ]
+                .into_iter()
+                .map(|(name, (value, r#type))| (Key::from(name), value.clone(), *r#type))
+                .collect()
+            };
+            statement.bind(&params)?;
+            let updated = self.execute_with_fallback(&mut statement, &create_table)?;
+
+            if updated == 0
+                && let Some(insert) = &mut insert_statement
+            {
+                insert.bind(&params)?;
+                // A concurrent write won, let it be
+                let _ = insert.run();
+            }
+        }
+
+        Ok(failed)
     }
 }
 
@@ -390,6 +660,21 @@ impl Backend for Pdo {
 
     fn max_id_length(&self) -> Option<usize> {
         Some(MAX_KEY_LENGTH)
+    }
+
+    fn encode_key(&self, key: &[u8]) -> Result<Option<Vec<u8>>, Throwable> {
+        if self.get_driver()? == "pgsql"
+            && (key.contains(&0) || key.contains(&b'%') || std::str::from_utf8(key).is_err())
+        {
+            return Ok(Some(php_value::url::rawurlencode(key)));
+        }
+        Ok(None)
+    }
+
+    fn close_on_shutdown(&self) {
+        if self.dsn.is_some() {
+            *lock(&self.conn) = None;
+        }
     }
 
     fn do_fetch(&self, ids: &[Vec<u8>]) -> Result<Vec<(Vec<u8>, Packed)>, Throwable> {
@@ -530,64 +815,7 @@ impl Backend for Pdo {
             .iter()
             .map(|(id, packed)| (id.clone(), marshaller::pack(packed)))
             .collect();
-        let (values, failed) = self.marshaller.marshall(&values)?;
-        if values.is_empty() {
-            return Ok(failed.is_empty());
-        }
-
-        let conn = self.get_connection()?;
-        let Options {
-            table,
-            id_col,
-            data_col,
-            lifetime_col,
-            time_col,
-        } = &self.options;
-        let insert_sql = format!(
-            "INSERT INTO {table} ({id_col}, {data_col}, {lifetime_col}, {time_col}) VALUES (:id, :data, :lifetime, :time)"
-        );
-        // `INSERT OR REPLACE` of the `sqlite` driver, the only one that
-        // connects (the upserts of the other drivers are not ported)
-        let sql = format!("INSERT OR REPLACE{}", &insert_sql[6..]);
-
-        let now = php_value::clock::time();
-        let lifetime = if lifetime == 0 {
-            Value::Null
-        } else {
-            Value::Int(lifetime)
-        };
-        if let Err(e) = conn.prepare(&sql) {
-            if self.is_table_missing(&e) {
-                self.create_table()?;
-            }
-            conn.prepare(&sql)?;
-        }
-
-        for (id, data) in values {
-            let data = marshaller::php_bytes(data.as_bytes());
-            let params = [
-                (Key::from(":id"), Self::id_value(&id), ParameterType::String),
-                (
-                    Key::from(":data"),
-                    Value::String(PhpString::from(data)),
-                    ParameterType::LargeObject,
-                ),
-                (
-                    Key::from(":lifetime"),
-                    lifetime.clone(),
-                    ParameterType::Integer,
-                ),
-                (Key::from(":time"), Value::Int(now), ParameterType::Integer),
-            ];
-            if let Err(e) = conn.execute(&sql, &params) {
-                if self.is_table_missing(&e) {
-                    self.create_table()?;
-                }
-                conn.execute(&sql, &params)?;
-            }
-        }
-
-        Ok(failed.is_empty())
+        Ok(self.save_items(&values, lifetime)?.is_empty())
     }
 
     fn prune_storage(&self) -> Option<bool> {
@@ -596,6 +824,7 @@ impl Backend for Pdo {
 
     fn duplicate(&self) -> Self {
         Self {
+            class: self.class,
             dsn: self.dsn.clone(),
             conn: Mutex::new(lock(&self.conn).clone()),
             options: self.options.clone(),

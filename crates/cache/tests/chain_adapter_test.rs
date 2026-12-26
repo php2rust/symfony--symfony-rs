@@ -15,19 +15,24 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use php_value::clock::sleep;
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache::exception::Kind;
 use symfony_cache::{
     AdapterInterface, ArrayAdapter, CacheItem, CallbackWrapper, ChainAdapter, Exception,
     FilesystemAdapter, FilesystemTagAwareAdapter, ProxyAdapter, PruneableInterface,
-    TagAwareAdapter,
+    ResettableInterface as _, TagAwareAdapter,
 };
-use symfony_cache_contracts::{CacheInterface, Callback, ItemInterface};
+use symfony_cache_contracts::{
+    CacheInterface, Callback, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, METADATA_SAVE_FAILED,
+    METADATA_TAGS,
+};
 
 use crate::adapter_test_case::{self as cases, create_cache_pool, time_sensitive};
+use crate::contracts_trait_test::{tag_list, wrapped};
 use crate::external_adapter::ExternalAdapter;
 use crate::pool_stub::PoolStub;
+use crate::reset_adapters::ResetPool;
 
 /// `createCachePool($defaultLifetime, $testMethod)`.
 struct Case;
@@ -108,6 +113,11 @@ fn testDontSaveWhenAskedNotTo() {
 #[test]
 fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -626,4 +636,123 @@ fn testDefaultLifetimeAppliesToTaggedItemsPropagatedToPreviousAdapters() {
 
     assert!(!adapter2.get_item(b"key").unwrap().is_hit());
     assert!(!cache.get_item(b"key").unwrap().is_hit());
+}
+
+/// An [`ExternalAdapter`] whose `foo` is `new $wrapper($value, [...])`, in a
+/// `ProxyAdapter`.
+fn external_with(value: &str, expiry: i64, tags: &[&str]) -> Arc<dyn AdapterInterface> {
+    let first = ExternalAdapter::new(0);
+    let mut item = first.get_item(b"foo").unwrap();
+    item.set(wrapped(value, expiry, tags));
+    first.save(&item);
+    Arc::new(ProxyAdapter::from_pool(first, b"", 0).unwrap())
+}
+
+/// `$cache->get('foo', static fn () => $value, $beta, $metadata)`; without
+/// a value, the callback fails.
+fn get_foo(
+    cache: &ChainAdapter,
+    value: Option<&str>,
+    beta: Option<f64>,
+    metadata: &mut PhpArray,
+) -> Value {
+    cache
+        .get(
+            b"foo",
+            &mut |_, _| Ok(Value::from(value.expect("Callback should not be called"))),
+            beta,
+            metadata,
+        )
+        .unwrap()
+}
+
+#[test]
+fn testGetReturnsHitOfFirstAdapterWithItsMetadata() {
+    let _clock = time_sensitive();
+    let first = external_with("cached", php_value::clock::time() + 1000, &["bar"]);
+    let cache = ChainAdapter::new(vec![first, Arc::new(ArrayAdapter::new())], 0).unwrap();
+    let expected = cache.get_item(b"foo").unwrap().get_metadata();
+
+    let mut metadata = PhpArray::new();
+    assert_eq!(
+        Value::from("cached"),
+        get_foo(&cache, None, None, &mut metadata)
+    );
+    assert_eq!(expected, metadata);
+    assert_eq!(
+        Some(&tag_list(&["bar"])),
+        metadata.get(&Key::from(METADATA_TAGS))
+    );
+    assert!(metadata.contains_key(&Key::from(METADATA_CTIME)));
+}
+
+#[test]
+fn testGetRecomputesExpiredHitOfFirstAdapter() {
+    let _clock = time_sensitive();
+    let first = external_with("stale", php_value::clock::time() - 1000, &[]);
+    let cache = ChainAdapter::new(vec![first, Arc::new(ArrayAdapter::new())], 0).unwrap();
+
+    let mut metadata = PhpArray::new();
+    assert_eq!(
+        Value::from("fresh"),
+        get_foo(&cache, Some("fresh"), None, &mut metadata)
+    );
+    assert_eq!(
+        Value::from("fresh"),
+        get_foo(&cache, None, None, &mut metadata)
+    );
+}
+
+#[test]
+fn testGetElectsHitForEarlyExpirationWithSingleAdapter() {
+    let _clock = time_sensitive();
+    let first = external_with("stale", php_value::clock::time() + 1000, &[]);
+    let cache = ChainAdapter::new(vec![first], 0).unwrap();
+
+    let mut metadata = PhpArray::new();
+    assert_eq!(
+        Value::from("fresh"),
+        get_foo(&cache, Some("fresh"), Some(f64::MAX), &mut metadata)
+    );
+}
+
+#[test]
+fn testGetReportsFailedSavesOfLowerAdapters() {
+    let _clock = time_sensitive();
+    let pools = create_cache_pool::<Case>("testGetReportsFailedSavesOfLowerAdapters");
+    let tag_aware =
+        || Arc::new(FilesystemTagAwareAdapter::create(b"a", 0, Some(&pools.dir()), None).unwrap());
+    // `new class extends ArrayAdapter` whose `save()` gives `false`
+    let failing = PoolStub::new(None);
+    let cache = ChainAdapter::new(vec![tag_aware(), failing], 0).unwrap();
+    cache.clear();
+
+    let mut metadata = PhpArray::new();
+    assert_eq!(
+        Value::from("bar"),
+        get_foo(&cache, Some("bar"), None, &mut metadata)
+    );
+    assert_eq!(
+        Some(&Value::Bool(true)),
+        metadata.get(&Key::from(METADATA_SAVE_FAILED))
+    );
+    assert!(
+        !tag_aware()
+            .get_item(b"foo")
+            .unwrap()
+            .get_metadata()
+            .contains_key(&Key::from(METADATA_EXPIRY))
+    );
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
+    let shutdown_aware = ResetPool::shutdown_aware();
+    let resettable = ResetPool::resettable();
+    let pool = ChainAdapter::new(vec![shutdown_aware.clone(), resettable.clone()], 0).unwrap();
+    pool.reset();
+    pool.reset_with(true);
+
+    assert_eq!(vec![vec![false], vec![true]], shutdown_aware.resets());
+    assert_eq!(vec![Vec::<bool>::new(); 2], resettable.resets());
 }

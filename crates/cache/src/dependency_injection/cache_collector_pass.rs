@@ -10,6 +10,7 @@
 //! Upstream: symfony/cache DependencyInjection/CacheCollectorPass.php
 
 use php_value::{Key, PhpArray, Value};
+use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
@@ -101,7 +102,15 @@ impl CacheCollectorPass {
             }
         }
 
-        definition.set_tags(PhpArray::new());
+        let reset = Key::from("kernel.reset");
+        definition.set_tags(
+            definition
+                .tags()
+                .get(&reset)
+                .map(|tag| (reset, tag.clone()))
+                .into_iter()
+                .collect(),
+        );
         definition.set_public(false);
 
         container.set_definition(&inner_id, definition)?;
@@ -113,6 +122,47 @@ impl CacheCollectorPass {
             PhpArray::list([name, Value::from(Reference::new(id))]),
             false,
         )?;
+
+        Self::add_to_resetter(id, &inner_id, container)
+    }
+
+    /// `addToResetter($id, $innerId, $container)`: registers the inner pool
+    /// with the services resetter, as the recorder forwards the shutdown
+    /// flag only to the pools that implement `ShutdownInterface`.
+    /// `ResettableServicePass` ran before this pass, so this updates what
+    /// it produced.
+    fn add_to_resetter(id: &str, inner_id: &str, container: &ContainerBuilder) -> Result<()> {
+        if !container.has("services_resetter") {
+            return Ok(());
+        }
+
+        let resetter = container.find_definition("services_resetter")?;
+        let arguments = resetter.arguments();
+        let services = arguments
+            .get(&Key::Int(0))
+            .and_then(IteratorArgument::from_value);
+        let methods = arguments.get(&Key::Int(1)).and_then(Value::as_array);
+        let (Some(services), Some(methods)) = (services, methods) else {
+            return Ok(());
+        };
+        let Some(method) = methods.get(&Key::from(id)).filter(|m| !m.is_null()) else {
+            return Ok(());
+        };
+
+        let mut values = services.values();
+        if !values.contains_key(&Key::from(inner_id)) {
+            values.insert(
+                inner_id,
+                Value::from(Reference::with_behavior(
+                    inner_id,
+                    InvalidBehavior::IgnoreUninitialized,
+                )),
+            );
+        }
+        services.set_values(values);
+        let mut methods = methods.clone();
+        methods.insert(inner_id, method.clone());
+        resetter.replace_argument(1, Value::Array(methods))?;
         Ok(())
     }
 }

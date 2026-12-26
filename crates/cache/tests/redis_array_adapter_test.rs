@@ -177,6 +177,14 @@ fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
 }
 
+#[test]
+fn testGetReportsFailedSaves() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
+}
+
 /// `AbstractRedisAdapterTestCase::testClearWithPrefix`.
 #[test]
 fn testClearWithPrefix() {

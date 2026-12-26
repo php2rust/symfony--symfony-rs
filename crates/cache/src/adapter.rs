@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php_value::{PhpArray, Value};
 use psr_cache::{CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::CacheInterface;
 
@@ -29,6 +29,19 @@ pub trait AdapterInterface: CacheItemPoolInterface<Item = CacheItem> {
 
     /// `$pool instanceof ResettableInterface && $pool->reset()`.
     fn reset_pool(&self) {}
+
+    /// `$pool->reset($shutdown)`, called on the pool itself: a pool whose
+    /// `reset()` has no argument ignores the flag.
+    fn reset_pool_with(&self, _shutdown: bool) {
+        self.reset_pool();
+    }
+
+    /// `$pool instanceof ShutdownInterface` (symfony/service-contracts).
+    /// The component's own pools are not: a container resets them on their
+    /// own, so the pools that wrap them do not forward the flag.
+    fn is_shutdown_aware_pool(&self) -> bool {
+        false
+    }
 
     /// `$pool->withSubNamespace($namespace)` when the pool implements
     /// `NamespacedPoolInterface`, else `None`.
@@ -122,6 +135,14 @@ impl AdapterInterface for SharedAdapter {
         self.0.reset_pool();
     }
 
+    fn reset_pool_with(&self, shutdown: bool) {
+        self.0.reset_pool_with(shutdown);
+    }
+
+    fn is_shutdown_aware_pool(&self) -> bool {
+        self.0.is_shutdown_aware_pool()
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -131,6 +152,16 @@ impl AdapterInterface for SharedAdapter {
 
     fn as_cache(&self) -> Option<&dyn CacheInterface<Item = CacheItem>> {
         self.0.as_cache()
+    }
+}
+
+/// `reset($shutdown)` of a pool that wraps `pool`: the flag goes only to a
+/// `ShutdownInterface`.
+pub(crate) fn forward_reset<P: AdapterInterface + ?Sized>(pool: &P, shutdown: bool) {
+    if pool.is_shutdown_aware_pool() {
+        pool.reset_pool_with(shutdown);
+    } else {
+        pool.reset_pool();
     }
 }
 
@@ -147,6 +178,47 @@ pub(crate) fn pool_methods() -> Vec<String> {
     ]
     .map(str::to_owned)
     .to_vec()
+}
+
+/// A pool of an application as a PHP object (a container service): what a
+/// constructor of the class registry gives for a class of its own, so that
+/// the pools of this crate can wrap the service.
+pub struct AdapterObject(pub Arc<dyn AdapterInterface>, String);
+
+impl AdapterObject {
+    /// `pool` as an object of its class ([`AdapterInterface::debug_type`]).
+    pub fn new(pool: Arc<dyn AdapterInterface>) -> Self {
+        let class = pool.debug_type();
+        Self(pool, class)
+    }
+}
+
+impl std::fmt::Debug for AdapterObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("AdapterObject").field(&self.1).finish()
+    }
+}
+
+impl php_value::PhpObject for AdapterObject {
+    fn class(&self) -> &str {
+        &self.1
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        pool_methods()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        call_pool_method(&*self.0, name, arguments)
+    }
 }
 
 /// `$pool->$name(...$arguments)` on a pool that is a PHP object (a
@@ -168,7 +240,10 @@ pub(crate) fn call_pool_method(
         "commit" => Ok(Value::Bool(pool.commit())),
         "prune" => Ok(Value::Bool(pool.prune_pool().unwrap_or(false))),
         "reset" => {
-            pool.reset_pool();
+            match arguments.first() {
+                Some(shutdown) => pool.reset_pool_with(shutdown.is_truthy()),
+                None => pool.reset_pool(),
+            }
             Ok(Value::Null)
         }
         "hasitem" => pool.has_item(&string(0)).map(Value::Bool).map_err(thrown),

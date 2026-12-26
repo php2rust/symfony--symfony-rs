@@ -2,9 +2,13 @@
 //! the AdapterTestCase.php tests it inherits (`adapter_test_case`).
 //! Upstream skips `testDefaultLifeTime` (`"PhpFilesAdapter does not allow
 //! configuring a default lifetime."`) and the two SQL tests; they are `n/a`
-//! in the parity manifest.
+//! in the parity manifest. There is no `OPcache`: every read is of the file.
 //!
 //! Upstream: symfony/cache Tests/Adapter/PhpFilesAdapterTest.php Tests/Adapter/AdapterTestCase.php
+
+use php_value::Value;
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use symfony_cache::PhpFilesAdapter;
 
 use crate::adapter_test_case as cases;
 
@@ -28,6 +32,11 @@ fn testDontSaveWhenAskedNotTo() {
 #[test]
 fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -88,4 +97,25 @@ fn testErrorsDontInvalidate() {
 #[test]
 fn testNamespaces() {
     cases::test_namespaces::<Case>();
+}
+
+fn save(pool: &PhpFilesAdapter, value: &str) {
+    let mut item = pool.get_item(b"foo").unwrap();
+    item.set(Value::from(value));
+    pool.save(&item);
+}
+
+#[test]
+fn testHitWhenOpcacheDoesNotHoldTheFile() {
+    let pool = cases::create_cache_pool::<Case>("testHitWhenOpcacheDoesNotHoldTheFile");
+    let another = || <Case as cases::Case>::create(&pool.dir(), 0);
+
+    save(&pool, "bar");
+    assert!(another().has_item(b"foo").unwrap());
+
+    save(&pool, "baz");
+    assert_eq!(
+        Value::from("baz"),
+        another().get_item(b"foo").unwrap().get()
+    );
 }

@@ -21,6 +21,7 @@ pub mod apcu_adapter;
 pub mod array_adapter;
 pub mod cache_item;
 pub mod chain_adapter;
+pub mod connection;
 mod contracts_trait;
 #[cfg(feature = "couchbase")]
 pub mod couchbase_collection_adapter;
@@ -42,10 +43,18 @@ pub mod marshaller;
 pub mod memcached_adapter;
 #[cfg(feature = "messenger")]
 pub mod messenger;
+#[cfg(feature = "mongodb")]
+pub mod mongo_db_adapter;
+#[cfg(feature = "mongodb")]
+pub mod mongo_db_tag_aware_adapter;
+#[cfg(feature = "mongodb")]
+mod mongo_db_trait;
 pub mod null_adapter;
 pub mod parameter_normalizer;
 #[cfg(feature = "pdo")]
 pub mod pdo_adapter;
+#[cfg(feature = "pdo")]
+pub mod pdo_tag_aware_adapter;
 pub mod php_apcu;
 pub mod php_array_adapter;
 #[cfg(feature = "couchbase")]
@@ -102,6 +111,18 @@ pub use traceable_adapter::{TraceableAdapter, TraceableTagAwareAdapter};
 pub trait ResettableInterface {
     /// `reset()`.
     fn reset(&self);
+
+    /// `reset($shutdown)`: `shutdown` is whether the pool is being shut
+    /// down. A pool whose `reset()` has no argument ignores the flag.
+    fn reset_with(&self, _shutdown: bool) {
+        self.reset();
+    }
+
+    /// `$pool instanceof ShutdownInterface` (symfony/service-contracts):
+    /// the pools that wrap another one forward the flag only to these.
+    fn is_shutdown_aware(&self) -> bool {
+        false
+    }
 }
 
 /// `PruneableInterface`: a pool that can delete its expired items.

@@ -7,15 +7,17 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/Psr16AdapterTest.php Tests/Adapter/AdapterTestCase.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::Value;
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
+use psr_simple_cache::{CacheInterface, Ttl};
 use symfony_cache::psr16_adapter::Psr16Adapter;
 use symfony_cache::psr16_cache::Psr16Cache;
-use symfony_cache::{ArrayAdapter, FilesystemAdapter};
+use symfony_cache::{ArrayAdapter, FilesystemAdapter, ResettableInterface};
 
 use crate::adapter_test_case as cases;
+use crate::reset_adapters::ResetPool;
 
 /// `createCachePool($defaultLifetime)`.
 struct Case;
@@ -28,7 +30,7 @@ impl cases::Case for Case {
     fn create(dir: &[u8], default_lifetime: i64) -> Psr16Adapter {
         let filesystem = FilesystemAdapter::create(b"", 0, Some(dir), None).unwrap();
         let cache = Psr16Cache::new(Arc::new(filesystem));
-        Psr16Adapter::create(Arc::new(cache), b"", default_lifetime).unwrap()
+        Psr16Adapter::create_resettable(Arc::new(cache), b"", default_lifetime).unwrap()
     }
 }
 
@@ -50,6 +52,11 @@ fn testDontSaveWhenAskedNotTo() {
 #[test]
 fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -118,4 +125,83 @@ fn testValidCacheKeyWithNamespace() {
         cache.get_item(b"my_key").unwrap().is_hit(),
         "Stored item is successfully retrieved."
     );
+}
+
+/// `new class(new ArrayAdapter()) extends Psr16Cache implements
+/// ShutdownInterface`, which records the flags.
+struct ShutdownAwareCache {
+    cache: Psr16Cache,
+    resets: Mutex<Vec<bool>>,
+}
+
+impl CacheInterface for ShutdownAwareCache {
+    fn get(&self, key: &[u8], default: Value) -> Result<Value, Throwable> {
+        self.cache.get(key, default)
+    }
+
+    fn set(&self, key: &[u8], value: Value, ttl: Option<Ttl>) -> Result<bool, Throwable> {
+        self.cache.set(key, value, ttl)
+    }
+
+    fn delete(&self, key: &[u8]) -> Result<bool, Throwable> {
+        self.cache.delete(key)
+    }
+
+    fn clear(&self) -> bool {
+        self.cache.clear()
+    }
+
+    fn get_multiple(
+        &self,
+        keys: &[&[u8]],
+        default: Value,
+    ) -> Result<Vec<(Vec<u8>, Value)>, Throwable> {
+        self.cache.get_multiple(keys, default)
+    }
+
+    fn set_multiple(&self, values: &[(&[u8], Value)], ttl: Option<Ttl>) -> Result<bool, Throwable> {
+        self.cache.set_multiple(values, ttl)
+    }
+
+    fn delete_multiple(&self, keys: &[&[u8]]) -> Result<bool, Throwable> {
+        self.cache.delete_multiple(keys)
+    }
+
+    fn has(&self, key: &[u8]) -> Result<bool, Throwable> {
+        self.cache.has(key)
+    }
+}
+
+impl ResettableInterface for ShutdownAwareCache {
+    fn reset(&self) {
+        self.reset_with(false);
+    }
+
+    fn reset_with(&self, shutdown: bool) {
+        self.resets.lock().unwrap().push(shutdown);
+    }
+
+    fn is_shutdown_aware(&self) -> bool {
+        true
+    }
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
+    let inner = Arc::new(ShutdownAwareCache {
+        cache: Psr16Cache::new(Arc::new(ArrayAdapter::new())),
+        resets: Mutex::default(),
+    });
+    let pool = Psr16Adapter::create_resettable(inner.clone(), b"", 0).unwrap();
+    pool.reset();
+    pool.reset_with(true);
+
+    assert_eq!(vec![false, true], *inner.resets.lock().unwrap());
+
+    let inner = ResetPool::resettable();
+    let cache = Arc::new(Psr16Cache::new(inner.clone()));
+    let pool = Psr16Adapter::create_resettable(cache, b"", 0).unwrap();
+    pool.reset_with(true);
+
+    assert_eq!(vec![Vec::<bool>::new()], inner.resets());
 }

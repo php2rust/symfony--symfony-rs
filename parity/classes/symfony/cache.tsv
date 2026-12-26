@@ -1,33 +1,44 @@
-# symfony/cache at 9955e25447bb1952be769edbd0915312343e0942: upstream file	classes	code lines	status	rust files
-Adapter/AbstractAdapter.php	AbstractAdapter	160	ported	crates/cache/src/abstract_adapter.rs
+# symfony/cache at b3c064744fc37fd6f72f362efaec96005f944cf1: upstream file	classes	code lines	status	rust files
+Adapter/AbstractAdapter.php	AbstractAdapter	181	ported	crates/cache/src/abstract_adapter.rs crates/cache/src/connection.rs
 Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	239	ported	crates/cache/src/abstract_tag_aware_adapter.rs
 Adapter/AdapterInterface.php	AdapterInterface	10	ported	crates/cache/src/adapter.rs
 Adapter/ApcuAdapter.php	ApcuAdapter	76	ported	crates/cache/src/apcu_adapter.rs
-Adapter/ArrayAdapter.php	ArrayAdapter	322	ported	crates/cache/src/array_adapter.rs
-Adapter/ChainAdapter.php	ChainAdapter	245	ported	crates/cache/src/chain_adapter.rs
+Adapter/ArrayAdapter.php	ArrayAdapter	326	ported	crates/cache/src/array_adapter.rs
+Adapter/ChainAdapter.php	ChainAdapter	257	ported	crates/cache/src/chain_adapter.rs
 Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	ported	crates/cache/src/couchbase_collection_adapter.rs
-Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	356	ported	crates/cache/src/doctrine_dbal_adapter.rs
+Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	365	ported	crates/cache/src/doctrine_dbal_adapter.rs
 Adapter/FilesystemAdapter.php	FilesystemAdapter	15	ported	crates/cache/src/filesystem_adapter.rs
 Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	213	ported	crates/cache/src/filesystem_tag_aware_adapter.rs
-Adapter/MemcachedAdapter.php	MemcachedAdapter	271	ported	crates/cache/src/memcached_adapter.rs
+Adapter/MemcachedAdapter.php	MemcachedAdapter	278	ported	crates/cache/src/memcached_adapter.rs
+Adapter/MongoDbAdapter.php	MongoDbAdapter	34	ported	crates/cache/src/mongo_db_adapter.rs
+Adapter/MongoDbTagAwareAdapter.php	MongoDbTagAwareAdapter	79	ported	crates/cache/src/mongo_db_tag_aware_adapter.rs
 Adapter/NullAdapter.php	NullAdapter	89	ported	crates/cache/src/null_adapter.rs
 Adapter/ParameterNormalizer.php	ParameterNormalizer	18	ported	crates/cache/src/parameter_normalizer.rs
-Adapter/PdoAdapter.php	PdoAdapter	317	ported	crates/cache/src/pdo_adapter.rs
+Adapter/PdoAdapter.php	PdoAdapter	15	ported	crates/cache/src/pdo_adapter.rs
+Adapter/PdoTagAwareAdapter.php	PdoTagAwareAdapter	169	ported	crates/cache/src/pdo_tag_aware_adapter.rs
 Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_array_adapter.rs
-Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/src/php_files_adapter.rs
-Adapter/ProxyAdapter.php	ProxyAdapter	172	ported	crates/cache/src/proxy_adapter.rs
+Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	252	ported	crates/cache/src/php_files_adapter.rs
+Adapter/ProxyAdapter.php	ProxyAdapter	173	ported	crates/cache/src/proxy_adapter.rs
 Adapter/Psr16Adapter.php	Psr16Adapter	41	ported	crates/cache/src/psr16_adapter.rs
 Adapter/RedisAdapter.php	RedisAdapter	11	ported	crates/cache/src/redis_adapter.rs
-Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	242	ported	crates/cache/src/redis_tag_aware_adapter.rs
-Adapter/TagAwareAdapter.php	TagAwareAdapter	317	ported	crates/cache/src/tag_aware_adapter.rs
+Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	376	ported	crates/cache/src/redis_tag_aware_adapter.rs
+Adapter/TagAwareAdapter.php	TagAwareAdapter	323	ported	crates/cache/src/tag_aware_adapter.rs
 Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/cache/src/adapter.rs
-Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	248	ported	crates/cache/src/traceable_adapter.rs
+Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	ported	crates/cache/src/traceable_adapter.rs
 Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	ported	crates/cache/src/traceable_adapter.rs
-CacheItem.php	CacheItem	142	ported	crates/cache/src/cache_item.rs
-DataCollector/CacheDataCollector.php	CacheDataCollector	138	ported	crates/cache/src/data_collector/cache_data_collector.rs
-DependencyInjection/CacheCollectorPass.php	CacheCollectorPass	46	ported	crates/cache/src/dependency_injection/cache_collector_pass.rs
+CacheBundle.php	CacheBundle	278	pending	
+CacheItem.php	CacheItem	150	ported	crates/cache/src/cache_item.rs
+CacheWarmer/AbstractPhpFileCacheWarmer.php	AbstractPhpFileCacheWarmer	56	pending	
+CacheWarmer/CachePoolClearerCacheWarmer.php	CachePoolClearerCacheWarmer	27	pending	
+Command/CachePoolClearCommand.php	CachePoolClearCommand	110	pending	
+Command/CachePoolDeleteCommand.php	CachePoolDeleteCommand	60	pending	
+Command/CachePoolInvalidateTagsCommand.php	CachePoolInvalidateTagsCommand	80	pending	
+Command/CachePoolListCommand.php	CachePoolListCommand	33	pending	
+Command/CachePoolPruneCommand.php	CachePoolPruneCommand	46	pending	
+DataCollector/CacheDataCollector.php	CacheDataCollector	142	ported	crates/cache/src/data_collector/cache_data_collector.rs
+DependencyInjection/CacheCollectorPass.php	CacheCollectorPass	63	ported	crates/cache/src/dependency_injection/cache_collector_pass.rs
 DependencyInjection/CachePoolClearerPass.php	CachePoolClearerPass	21	ported	crates/cache/src/dependency_injection/cache_pool_clearer_pass.rs
-DependencyInjection/CachePoolPass.php	CachePoolPass	242	ported	crates/cache/src/dependency_injection/cache_pool_pass.rs
+DependencyInjection/CachePoolPass.php	CachePoolPass	258	ported	crates/cache/src/dependency_injection/cache_pool_pass.rs
 DependencyInjection/CachePoolPrunerPass.php	CachePoolPrunerPass	22	ported	crates/cache/src/dependency_injection/cache_pool_pruner_pass.rs
 Exception/BadMethodCallException.php	BadMethodCallException BadMethodCallException	12	ported	crates/cache/src/exception.rs
 Exception/CacheException.php	CacheException CacheException	12	ported	crates/cache/src/exception.rs
@@ -35,7 +46,7 @@ Exception/InvalidArgumentException.php	InvalidArgumentException InvalidArgumentE
 Exception/LogicException.php	LogicException LogicException	12	ported	crates/cache/src/exception.rs
 Internal/ChainAdapterCallback.php	ChainAdapterCallback	29	ported	crates/cache/src/contracts_trait.rs
 Internal/TraceableAdapterCallback.php	TraceableAdapterCallback	19	ported	crates/cache/src/traceable_adapter.rs
-LockRegistry.php	LockRegistry	138	ported	crates/cache/src/lock_registry.rs
+LockRegistry.php	LockRegistry	144	ported	crates/cache/src/lock_registry.rs
 Marshaller/DefaultMarshaller.php	DefaultMarshaller	68	ported	crates/cache/src/marshaller.rs
 Marshaller/DeflateMarshaller.php	DeflateMarshaller	23	ported	crates/cache/src/deflate_marshaller.rs
 Marshaller/MarshallerInterface.php	MarshallerInterface	6	ported	crates/cache/src/marshaller.rs
@@ -48,12 +59,16 @@ Messenger/EarlyExpirationResult.php	EarlyExpirationResult	8	ported	crates/cache/
 PruneableInterface.php	PruneableInterface	5	ported	crates/cache/src/lib.rs
 Psr16Cache.php	Psr16Cache	217	ported	crates/cache/src/psr16_cache.rs
 ResettableInterface.php	ResettableInterface	5	ported	crates/cache/src/lib.rs
+Resources/config/cache.php	-	263	pending	
+Resources/config/console.php	-	36	pending	
 Traits/AbstractAdapterTrait.php	AbstractAdapterTrait	272	ported	crates/cache/src/abstract_adapter.rs
 Traits/CachedValueInterface.php	CachedValueInterface	5	ported	crates/cache/src/php_files_adapter.rs
-Traits/ContractsTrait.php	ContractsTrait	72	ported	crates/cache/src/abstract_adapter.rs crates/cache/src/contracts_trait.rs
+Traits/ContractsTrait.php	ContractsTrait	80	ported	crates/cache/src/abstract_adapter.rs crates/cache/src/contracts_trait.rs
 Traits/FilesystemCommonTrait.php	FilesystemCommonTrait	140	ported	crates/cache/src/filesystem_common.rs crates/cache/src/php_files_adapter.rs
 Traits/FilesystemTrait.php	FilesystemTrait	77	ported	crates/cache/src/filesystem_adapter.rs
-Traits/ProxyTrait.php	ProxyTrait	17	ported	crates/cache/src/proxy_adapter.rs crates/cache/src/psr16_cache.rs
+Traits/MongoDbTrait.php	MongoDbTrait	200	ported	crates/cache/src/mongo_db_trait.rs
+Traits/PdoTrait.php	PdoTrait	340	ported	crates/cache/src/pdo_adapter.rs
+Traits/ProxyTrait.php	ProxyTrait	20	ported	crates/cache/src/proxy_adapter.rs crates/cache/src/psr16_cache.rs
 Traits/Redis62ProxyTrait.php	Redis62ProxyTrait Redis62ProxyTrait	30	n/a: method signatures for one phpredis version; one Rust type covers all versions	
 Traits/Redis63ProxyTrait.php	Redis63ProxyTrait Redis63ProxyTrait	118	n/a: method signatures for one phpredis version; one Rust type covers all versions	
 Traits/RedisCluster62ProxyTrait.php	RedisCluster62ProxyTrait RedisCluster62ProxyTrait	26	n/a: method signatures for one phpredis version; one Rust type covers all versions	
@@ -62,7 +77,7 @@ Traits/RedisClusterNodeProxy.php	RedisClusterNodeProxy	21	ported	crates/cache/sr
 Traits/RedisClusterProxy.php	RedisClusterProxy	909	ported	crates/cache/src/php_redis_cluster.rs
 Traits/RedisProxy.php	RedisProxy	1025	ported	crates/cache/src/php_redis.rs
 Traits/RedisProxyTrait.php	RedisProxyTrait	29	n/a: method signatures for one phpredis version; one Rust type covers all versions	
-Traits/RedisTrait.php	RedisTrait	708	ported	crates/cache/src/redis_trait.rs
+Traits/RedisTrait.php	RedisTrait	722	ported	crates/cache/src/redis_trait.rs
 Traits/Relay/Relay20Trait.php	Relay20Trait Relay20Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/Relay21Trait.php	Relay21Trait Relay21Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/Relay22Trait.php	Relay22Trait Relay22Trait Relay22Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	

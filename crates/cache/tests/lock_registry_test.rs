@@ -19,12 +19,13 @@ use std::sync::{Arc, Barrier, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
-use php_value::{PhpArray, PhpString, Value};
+use php_value::object::Closure;
+use php_value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_cache::lock_registry::{LockRegistry, TimeLimit};
-use symfony_cache::{ArrayAdapter, CacheItem, FilesystemAdapter};
-use symfony_cache_contracts::{CacheInterface, Callback};
+use symfony_cache::{ArrayAdapter, CacheItem, CallbackWrapper, FilesystemAdapter};
+use symfony_cache_contracts::{CacheInterface, Callback, METADATA_SAVE_FAILED};
 
 /// The tests share the registry.
 static SERIAL: Mutex<()> = Mutex::new(());
@@ -148,6 +149,69 @@ fn testLockIsDisabledOnCli() {
         pool.get(b"foo", &mut bar, None, &mut metadata).unwrap()
     );
     assert_eq!(Vec::<String>::new(), logger.messages());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The registry has no default lock files here, so the test gives it two.
+#[test]
+fn testComputeReportsFailedSaves() {
+    let _serial = serial();
+    let logger = Arc::new(Logger::default());
+    let files = [TempFile::new(0), TempFile::new(1)];
+    let _restore = Restore {
+        files: Some(LockRegistry::set_files(
+            files.iter().map(TempFile::name).collect(),
+        )),
+        limit: LockRegistry::set_time_limit(TimeLimit::default()),
+    };
+    let dir = std::env::temp_dir().join(format!("sf_cache_failed_saves-{}", std::process::id()));
+    let create = || {
+        FilesystemAdapter::create(
+            b"lock-registry",
+            0,
+            Some(dir.to_string_lossy().as_bytes()),
+            None,
+        )
+        .unwrap()
+    };
+    let pool = create();
+    pool.clear();
+    pool.set_logger(logger.clone());
+    // `LockRegistry::compute(...)`, which gets the pool: another one of
+    // the same directory here
+    let registry_pool = create();
+    let compute: CallbackWrapper = Arc::new(move |callback, item, save, context| {
+        LockRegistry::compute(
+            callback,
+            item,
+            save,
+            &registry_pool,
+            Some(&mut *context.set_metadata),
+            context.logger,
+            context.beta,
+        )
+    });
+    pool.set_callback_wrapper(Some(compute));
+    let failed = Key::from(METADATA_SAVE_FAILED);
+
+    let mut metadata = PhpArray::new();
+    pool.get(
+        b"foo",
+        &mut |_, _| Ok(Closure::object(|_| Value::Null)),
+        None,
+        &mut metadata,
+    )
+    .unwrap();
+    assert_eq!(Some(&Value::Bool(true)), metadata.get(&failed));
+
+    pool.get(b"bar", &mut bar, None, &mut metadata).unwrap();
+    assert!(!metadata.contains_key(&failed));
+
+    assert!(
+        logger
+            .messages()
+            .contains(&"Lock acquired, now computing item \"{key}\"".to_owned())
+    );
     let _ = std::fs::remove_dir_all(dir);
 }
 

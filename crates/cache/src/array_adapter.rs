@@ -23,7 +23,8 @@ use php_value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::LoggerInterface;
 use symfony_cache_contracts::{
-    CacheInterface, Callback, METADATA_EXPIRY, METADATA_TAGS, NamespacedPoolInterface,
+    CacheInterface, Callback, METADATA_EXPIRY, METADATA_SAVE_FAILED, METADATA_TAGS,
+    NamespacedPoolInterface,
 };
 
 use crate::ResettableInterface;
@@ -642,8 +643,8 @@ impl CacheInterface for ArrayAdapter {
             let mut save = true;
             let value = callback(&mut item, &mut save)?;
             item.set(value);
-            if save {
-                self.save(&item);
+            if save && !self.save(&item) {
+                metadata.insert(METADATA_SAVE_FAILED, Value::Bool(true));
             }
         }
         Ok(item.get())

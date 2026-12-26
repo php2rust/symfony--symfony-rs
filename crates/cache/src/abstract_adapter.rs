@@ -90,6 +90,16 @@ pub trait Backend: Send + Sync + Sized {
         None
     }
 
+    /// The `reset($shutdown)` of a class that overrides it without a call of
+    /// the parent's (`Psr16Adapter`); `false` for the other classes.
+    fn reset_instead(&self, _shutdown: bool) -> bool {
+        false
+    }
+
+    /// What `reset(true)` closes: the connections that the storage can open
+    /// again.
+    fn close_on_shutdown(&self) {}
+
     /// The copy `clone` makes (`withSubNamespace()`).
     #[must_use]
     fn duplicate(&self) -> Self;
@@ -150,8 +160,9 @@ fn mt_rand() -> i64 {
 impl AbstractAdapter<PhpFiles> {
     /// `AbstractAdapter::createSystemCache($namespace, $defaultLifetime,
     /// $version, $directory, $logger)`: a `PhpFilesAdapter` in append-only
-    /// mode, as on the command line without `apc.enable_cli` (so
-    /// `$version` is not used).
+    /// mode, as with `OPcache` and a directory that is writable, or on the
+    /// command line without `apc.enable_cli` (so `$version` is not used).
+    /// `ApcuAdapter` is not put in front of it.
     pub fn create_system_cache(
         namespace: &[u8],
         default_lifetime: i64,
@@ -804,6 +815,10 @@ impl<B: Backend + 'static> crate::AdapterInterface for AbstractAdapter<B> {
         ResettableInterface::reset(self);
     }
 
+    fn reset_pool_with(&self, shutdown: bool) {
+        self.reset_with(shutdown);
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -868,15 +883,26 @@ impl<B: Backend> NamespacedPoolInterface for AbstractAdapter<B> {
 }
 
 impl<B: Backend> ResettableInterface for AbstractAdapter<B> {
-    /// `reset()`: commits the deferred items and forgets the namespace
-    /// version.
     fn reset(&self) {
+        self.reset_with(false);
+    }
+
+    /// `reset($shutdown)`: commits the deferred items and forgets the
+    /// namespace version. At a shutdown, it also closes the connections that
+    /// the pool can open again.
+    fn reset_with(&self, shutdown: bool) {
+        if self.backend.reset_instead(shutdown) {
+            return;
+        }
         let mut state = self.state();
         if !state.deferred.is_empty() {
             self.commit_locked(&mut state);
         }
         state.namespace_version.clear();
         state.ids.clear();
+        if shutdown {
+            self.backend.close_on_shutdown();
+        }
     }
 }
 
@@ -998,7 +1024,7 @@ pub fn call_unpruneable_object_method<B: Backend>(
             })
         }
         "reset" => {
-            adapter.reset();
+            adapter.reset_with(arguments.first().is_some_and(Value::is_truthy));
             Ok(Value::Null)
         }
         "enableversioning" => Ok(Value::Bool(

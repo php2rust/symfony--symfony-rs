@@ -29,6 +29,11 @@ pub const CLASS: &[u8] = b"\xA9";
 const EXPIRY_OFFSET: i64 = 1_648_206_727;
 const INT32_MAX: i64 = 2_147_483_647;
 
+/// A copy of `value` with objects of its own.
+pub fn fresh(value: &Value) -> Value {
+    php_value::deep_clone::deep_clone(value).unwrap_or_else(|_| value.clone())
+}
+
 /// A value as a pool stores it: the value, or a wrapper with metadata.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Packed {
@@ -39,6 +44,19 @@ pub enum Packed {
 }
 
 impl Packed {
+    /// What the PHP code of a cached file gives each time it runs: new
+    /// objects. A value that cannot be copied is given as it is.
+    #[must_use]
+    pub fn fresh(&self) -> Self {
+        match self {
+            Self::Value(value) => Self::Value(fresh(value)),
+            Self::Wrapped(wrapper) => Self::Wrapped(ValueWrapper {
+                value: fresh(&wrapper.value),
+                metadata: wrapper.metadata.clone(),
+            }),
+        }
+    }
+
     /// `get_debug_type()` of the stored value.
     pub fn debug_type(&self) -> String {
         match self {
@@ -59,6 +77,11 @@ impl ValueWrapper {
     /// `new ValueWrapper($value, $metadata)`.
     pub const fn new(value: Value, metadata: PhpArray) -> Self {
         Self { value, metadata }
+    }
+
+    /// The wrapper as the PHP object a pool stores.
+    pub fn into_value(self) -> Value {
+        crate::marshaller::pack(&Packed::Wrapped(self))
     }
 
     /// `__serialize()`: `[$pack => $value] + $tags`, where `$pack` holds

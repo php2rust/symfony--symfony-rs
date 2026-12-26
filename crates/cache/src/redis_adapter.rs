@@ -78,6 +78,10 @@ impl Backend for RedisStorage {
         Ok(Self::do_save(self, values, lifetime)?.is_empty())
     }
 
+    fn close_on_shutdown(&self) {
+        self.redis.close_on_shutdown();
+    }
+
     fn duplicate(&self) -> Self {
         Self {
             redis: self.redis.clone(),

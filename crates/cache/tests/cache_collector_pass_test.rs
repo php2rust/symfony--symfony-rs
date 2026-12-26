@@ -6,14 +6,21 @@
 //!
 //! Upstream: symfony/cache Tests/DependencyInjection/CacheCollectorPassTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value, php_array};
-use symfony_cache::dependency_injection::CacheCollectorPass;
+use symfony_cache::adapter::AdapterObject;
+use symfony_cache::dependency_injection::{CacheCollectorPass, register_classes};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
+use symfony_dependency_injection::compiler::{
+    CompilerPassInterface, Pass, PassType, ResettableServicePass,
+};
+use symfony_dependency_injection::service_object::call_method;
+use symfony_dependency_injection::services_resetter::{self, SERVICES_RESETTER_CLASS};
 use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
+
+use crate::reset_adapters::ResetPool;
 
 const ARRAY_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ArrayAdapter";
 const FILESYSTEM_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter";
@@ -143,6 +150,121 @@ fn testProcess() {
         &factory("fs.recorder_inner"),
         &callable.factory()
     ));
+}
+
+#[test]
+fn testTheInnerPoolKeepsItsResetTag() {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(classes());
+    container
+        .register("data_collector.cache", Some(CACHE_DATA_COLLECTOR))
+        .unwrap();
+    container
+        .register("fs", Some(FILESYSTEM_ADAPTER))
+        .unwrap()
+        .add_tag("cache.pool", PhpArray::new())
+        .add_tag(
+            "kernel.reset",
+            php_array!["method" => "reset", "on_shutdown" => "flag"],
+        )
+        .add_tag("monolog.logger", php_array!["channel" => "cache"]);
+
+    CacheCollectorPass::new().process(&mut container).unwrap();
+
+    let tags = container.get_definition("fs").unwrap().tags();
+    assert_eq!(
+        vec![
+            &Key::from("cache.pool"),
+            &Key::from("kernel.reset"),
+            &Key::from("monolog.logger")
+        ],
+        tags.keys().collect::<Vec<_>>()
+    );
+    assert_eq!(
+        php_array!["kernel.reset" => PhpArray::list([Value::Array(
+            php_array!["method" => "reset", "on_shutdown" => "flag"],
+        )])],
+        container
+            .get_definition("fs.recorder_inner")
+            .unwrap()
+            .tags()
+    );
+}
+
+/// `$container->get($id)`: the lock is released before the service is
+/// used, as the resetter's iterator gets services from the builder.
+fn get(container: &Mutex<ContainerBuilder>, id: &str) -> Value {
+    container
+        .lock()
+        .unwrap()
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
+#[test]
+fn testTheInnerPoolGetsTheShutdownFlagFromTheResetter() {
+    const RESETTABLE_ADAPTER: &str =
+        "Symfony\\Component\\Cache\\Tests\\Fixtures\\ResettableAdapter";
+    // the pool the container makes: a Rust recorder does not show its own
+    let inner = ResetPool::resettable();
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    services_resetter::register_classes(&mut registry);
+    let pool = inner.clone();
+    registry.add_class(
+        ClassMetadata::class(RESETTABLE_ADAPTER)
+            .with_constructor(move |_| Ok(Value::new_object(AdapterObject::new(pool.clone())))),
+    );
+
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register("data_collector.cache", Some(CACHE_DATA_COLLECTOR))
+        .unwrap();
+    container
+        .register("services_resetter", Some(SERVICES_RESETTER_CLASS))
+        .unwrap()
+        .set_public(true);
+    container
+        .register("pool", Some(RESETTABLE_ADAPTER))
+        .unwrap()
+        .set_public(true)
+        .add_tag("cache.pool", PhpArray::new())
+        .add_tag(
+            "kernel.reset",
+            php_array!["method" => "reset", "on_shutdown" => "flag"],
+        );
+    container
+        .add_compiler_pass(
+            Pass::new(ResettableServicePass),
+            PassType::BeforeOptimization,
+            -32,
+        )
+        .unwrap();
+    container
+        .add_compiler_pass(
+            Pass::new(CacheCollectorPass::new()),
+            PassType::BeforeRemoving,
+            0,
+        )
+        .unwrap();
+    container.compile(false).unwrap();
+    let container = Arc::new(Mutex::new(container));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let pool = get(&container, "pool");
+    assert_eq!(TRACEABLE_ADAPTER, pool.debug_type());
+
+    let resetter = get(&container, "services_resetter");
+    call_method(&resetter, "reset", &[]).unwrap();
+    let resetter = get(&container, "services_resetter");
+    call_method(&resetter, "reset", &[Value::Bool(true)]).unwrap();
+
+    assert_eq!(vec![vec![], vec![], vec![], vec![true]], inner.resets());
 }
 
 #[test]

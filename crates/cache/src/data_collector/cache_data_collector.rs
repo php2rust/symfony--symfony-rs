@@ -252,7 +252,8 @@ impl CacheDataCollector {
         Self::array(self.section("total", "statistics"))
     }
 
-    /// `getCalls()`: the events, cloned for the profiler.
+    /// `getCalls()`: the events, once `lateCollect()` cloned them for the
+    /// profiler.
     pub fn get_calls(&self) -> Option<Data> {
         Data::from_value(&self.section("instances", "calls")).cloned()
     }
@@ -349,7 +350,7 @@ impl DataCollectorInterface for CacheDataCollector {
         _response: &Response,
         _exception: Option<&Throwable>,
     ) {
-        LateDataCollectorInterface::late_collect(self);
+        self.collect_calls();
     }
 
     fn get_name(&self) -> String {
@@ -366,6 +367,24 @@ impl DataCollectorInterface for CacheDataCollector {
 
 impl LateDataCollectorInterface for CacheDataCollector {
     fn late_collect(&mut self) {
+        self.collect_calls();
+        let cloned = self
+            .base
+            .clone_var(&self.section("instances", "calls"))
+            .to_value();
+        if let Value::Array(data) = &mut self.base.data
+            && let Some(Value::Array(instances)) = data.get(&Key::from("instances"))
+        {
+            let mut instances = instances.clone();
+            instances.insert("calls", cloned);
+            data.insert("instances", Value::Array(instances));
+        }
+    }
+}
+
+impl CacheDataCollector {
+    /// `collectCalls()`: the calls are not cloned yet.
+    fn collect_calls(&mut self) {
         let mut calls = Vec::new();
         let mut call_values = PhpArray::new();
         let mut adapters = PhpArray::new();
@@ -395,7 +414,6 @@ impl LateDataCollectorInterface for CacheDataCollector {
 
         let statistics = Self::calculate_statistics(&calls);
         let totals = Self::calculate_total_statistics(&statistics);
-        let cloned = self.base.clone_var(&Value::Array(call_values));
 
         let empty = || {
             let mut section = PhpArray::new();
@@ -405,7 +423,7 @@ impl LateDataCollectorInterface for CacheDataCollector {
             section
         };
         let mut instances = empty();
-        instances.insert("calls", cloned.to_value());
+        instances.insert("calls", Value::Array(call_values));
         instances.insert("adapters", Value::Array(adapters));
         instances.insert("statistics", Value::Array(statistics));
         let mut total = empty();
