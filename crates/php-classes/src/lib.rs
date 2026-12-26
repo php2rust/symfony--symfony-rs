@@ -12,6 +12,7 @@
 //! Upstream: none
 
 pub mod callable;
+pub mod gmp;
 pub mod user_class;
 pub mod user_object;
 

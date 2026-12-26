@@ -62,6 +62,10 @@ fn io_error(path: &[u8], error: &std::io::Error) -> Error {
 }
 
 impl StreamerDumper {
+    /// The version of the generated code, hashed into the names of the
+    /// generated files: each version only loads the files it generated.
+    pub const FORMAT_VERSION: &'static str = "8.2";
+
     /// `new StreamerDumper($propertyMetadataLoader, $cacheDir)`.
     pub fn new(
         property_metadata_loader: Arc<dyn PropertyMetadataLoaderInterface>,

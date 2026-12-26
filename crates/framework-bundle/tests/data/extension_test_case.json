@@ -123907,11 +123907,9 @@
                         },
                         {
                             "name": "logger",
-                            "type": "Psr\\Log\\LoggerInterface",
+                            "type": "?Psr\\Log\\LoggerInterface",
                             "default": [
-                                "object",
-                                "Psr\\Log\\NullLogger",
-                                []
+                                "null"
                             ],
                             "optional": true,
                             "variadic": false,
@@ -123939,10 +123937,22 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "defaultOptions",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param iterable<class-string, array{object: bool, list: bool}> $streamable\n     */",
+                    "doc": "/**\n     * @param iterable<class-string, array{object: bool, list: bool}> $streamable\n     * @param array<string, mixed>                                    $defaultOptions\n     */",
                     "attributes": []
                 },
                 {
@@ -124051,6 +124061,15 @@
                     "default": null
                 },
                 {
+                    "name": "logger",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Psr\\Log\\LoggerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
                     "name": "streamable",
                     "visibility": "private",
                     "static": false,
@@ -124060,11 +124079,11 @@
                     "default": null
                 },
                 {
-                    "name": "logger",
+                    "name": "defaultOptions",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "Psr\\Log\\LoggerInterface",
+                    "type": "array",
                     "attributes": [],
                     "default": null
                 }
@@ -124083,7 +124102,7 @@
                 "Symfony\\Component\\JsonStreamer\\StreamWriterInterface"
             ],
             "traits": [],
-            "doc": "/**\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @psalm-type Options = array{\n *     date_time_format?: string,\n *     date_time_timezone?: string|\\DateTimeZone,\n *     date_interval_format?: string,\n *     include_null_properties?: bool,\n *     ...<string, mixed>,\n * }\n *\n * @implements StreamWriterInterface<Options>\n */",
+            "doc": "/**\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @psalm-type Options = array{\n *     date_time_format?: string,\n *     date_time_timezone?: string|\\DateTimeZone,\n *     date_interval_format?: string,\n *     uid_format?: string,\n *     include_null_properties?: bool,\n *     cache_variant?: string,\n *     ...<string, mixed>,\n * }\n *\n * The \"cache_variant\" option does not change the output on its own. It is appended to the\n * name of the generated code cache file, so that a custom property metadata loader can\n * produce several payload shapes for one PHP type without them overwriting each other.\n * It must match \"[a-zA-Z0-9_-]+\".\n *\n * @implements StreamWriterInterface<Options>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -124516,7 +124535,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Writes $data into a specific format according to $options.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @template T of array<string, mixed>\n */",
+            "doc": "/**\n * Writes a PHP value of the given type as a stream of string chunks.\n *\n * @author Mathias Arlaud <mathias.arlaud@gmail.com>\n *\n * @template T of array<string, mixed>\n */",
             "attributes": [],
             "methods": [
                 {

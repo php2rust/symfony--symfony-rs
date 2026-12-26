@@ -25,20 +25,18 @@ use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResu
 use symfony_type_info::services::{Service, TypeInfoObject, resolver_of};
 
 use super::{
-    COMPILER_PASS_INTERFACE, PROPERTY_VALUE_TRANSFORMER_INTERFACE, StreamablePass, TransformerPass,
+    COMPILER_PASS_INTERFACE, CheckTypeInfoPass, DeprecateValueTransformerTagPass,
+    PROPERTY_VALUE_TRANSFORMER_INTERFACE, StreamablePass, TransformerPass,
     VALUE_OBJECT_TRANSFORMER_INTERFACE,
 };
 use crate::attribute::{JsonStreamable, json_streamable};
 use crate::cache_warmer::{Streamable, StreamerCacheWarmer};
+use crate::json_stream_writer::default_value_object_transformers;
 use crate::mapping::{
     GenericTypePropertyMetadataLoader, PropertyMetadataLoader, PropertyMetadataLoaderInterface,
     read, write,
 };
 use crate::streamer_dumper::CacheFactory;
-use crate::transformer::{
-    DateIntervalValueObjectTransformer, DateTimeValueObjectTransformer,
-    DateTimeZoneValueObjectTransformer,
-};
 use crate::transformers::{Transformer, TransformerMap, Transformers};
 use crate::value_transformer::{
     DateTimeToStringValueTransformer, StringToDateTimeValueTransformer,
@@ -439,18 +437,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         &[COMPILER_PASS_INTERFACE],
         |_| Ok(Pass::new(TransformerPass::new()).to_value()),
     );
-    add_value_object_transformer(
+    add(
         registry,
-        Transformer::ValueObject(Arc::new(DateTimeValueObjectTransformer)),
+        CheckTypeInfoPass::CLASS,
+        &[COMPILER_PASS_INTERFACE],
+        |_| Ok(Pass::new(CheckTypeInfoPass::new()).to_value()),
     );
-    add_value_object_transformer(
+    add(
         registry,
-        Transformer::ValueObject(Arc::new(DateIntervalValueObjectTransformer)),
+        DeprecateValueTransformerTagPass::CLASS,
+        &[COMPILER_PASS_INTERFACE],
+        |_| Ok(Pass::new(DeprecateValueTransformerTagPass::new()).to_value()),
     );
-    add_value_object_transformer(
-        registry,
-        Transformer::ValueObject(Arc::new(DateTimeZoneValueObjectTransformer)),
-    );
+    crate::transformer::uid::declare_classes();
+    for transformer in default_value_object_transformers() {
+        add_value_object_transformer(registry, Transformer::ValueObject(transformer));
+    }
     for (short, make) in [
         (
             "DateTimeToStringValueTransformer",
@@ -627,6 +629,7 @@ fn register_streams(registry: &mut ClassRegistry) {
                     args.optional_transformers(7, "transformers")?
                         .unwrap_or_else(|| Arc::new(TransformerMap::default())),
                 ),
+                args.array(8, "defaultOptions")?,
             )
             .with_cache_factory(args.cache_factory(6, "configCacheFactory")?);
             Ok(Value::new_object(JsonStreamerObject::CacheWarmer(

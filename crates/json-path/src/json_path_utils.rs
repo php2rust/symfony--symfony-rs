@@ -4,7 +4,7 @@
 //! Upstream: symfony/json-path JsonPathUtils.php
 
 use php_value::Value;
-use symfony_json_streamer::read::splitter;
+use symfony_json_streamer::read::splitter::{self, Boundary};
 use symfony_json_streamer::stream::Stream;
 
 use crate::exception::{Error, Result};
@@ -48,7 +48,7 @@ pub fn find_smallest_deserializable_string_and_path(
             if let Some(bounds) = splitter::split_dict(json, current_offset, current_length, None)?
             {
                 for bound in bounds {
-                    let (key, offset, length) = bound?;
+                    let (key, Boundary { offset, length, .. }) = bound?;
                     if matches!(&key, Value::String(key) if key.as_bytes() == token.value.as_bytes())
                     {
                         // JsonStreamer < 8.2 also splits a list as a dict, with values that start at the beginning of the stream
@@ -63,9 +63,9 @@ pub fn find_smallest_deserializable_string_and_path(
             && preg_match(pcre!("/^\\d+$/"), &token.value)
             && let Some(bounds) = splitter::split_list(json, current_offset, current_length, None)?
         {
-            for (index, bound) in bounds.enumerate() {
-                let (offset, length) = bound?;
-                if index.to_string() == token.value {
+            for bound in bounds {
+                let (key, Boundary { offset, length, .. }) = bound?;
+                if matches!(key, Value::Int(index) if index.to_string() == token.value) {
                     boundary = Some((offset, length));
                     break;
                 }

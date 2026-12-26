@@ -20,7 +20,7 @@ use crate::read::php_generator::PhpGenerator;
 use crate::streamer_dumper::StreamerDumper;
 use crate::transformers::{Transformers, ValueObjectTransformerIds};
 use crate::write::stream_writer_generator::{
-    check_generic_depth, generated, set_generated, step_generic_depth, with_deep_stack, xxh128,
+    cache_name, check_generic_depth, generated, set_generated, step_generic_depth, with_deep_stack,
 };
 use crate::{Error, Result};
 
@@ -91,11 +91,11 @@ impl StreamReaderGenerator {
     ) -> Result<Vec<u8>> {
         let mut path = self.stream_readers_dir.clone();
         path.push(b'/');
-        path.extend_from_slice(xxh128(ty.to_string().as_bytes()).as_bytes());
+        path.extend_from_slice(cache_name(ty, options)?.as_bytes());
         path.extend_from_slice(if decode_from_stream {
-            b".json.stream.php"
+            b".stream.php"
         } else {
-            b".json.php"
+            b".php"
         });
         self.dumper.dump(ty, &path, || {
             let data_model = self.data_model(ty, options)?;

@@ -9,17 +9,21 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_date::DateTimeZone;
+use php_value::bcmath::BcNumber;
 use php_value::date_interval::DateInterval;
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use rstest::rstest;
 use symfony_json_streamer::exception::Previous;
 use symfony_json_streamer::transformer::{
     DateIntervalValueObjectTransformer, DateTimeValueObjectTransformer,
-    PropertyValueTransformerInterface,
+    PropertyValueTransformerInterface, UuidValueObjectTransformer,
 };
 use symfony_json_streamer::transformers::{Transformer, TransformerMap};
 use symfony_json_streamer::{JsonStreamWriter, Result};
+use symfony_php_classes::gmp::Gmp;
 use symfony_type_info::{IsList, Type};
+use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{Ulid, Uuid};
 
 use crate::bodies::{ARRAY_OF_DICTS_CALLS, COUNTED_CALLS, DICT_CALLS};
 use crate::declared::{declare, enum_case, fixture, model, new, set, value};
@@ -1173,6 +1177,198 @@ fn testCreateStreamWriterFile() {
     assert_eq!(1, std::fs::read_dir(&dir).unwrap().count());
 }
 
+/// The files' names hold the format version; the Rust writer never runs a
+/// generated file.
+#[test]
+fn testIgnoreStreamWritersGeneratedByPreviousVersions() {
+    declare();
+    let dir = stream_writers_dir("previous_versions");
+    std::fs::create_dir_all(&dir).unwrap();
+    // `hash('xxh128', (string) Type::bool())`
+    std::fs::write(
+        format!("{dir}/54486c840b3e8281a1edca5cdd0b9a69.json.php"),
+        "<?php return static function ($data): \\Traversable { yield \"STALE\"; };",
+    )
+    .unwrap();
+    let written = JsonStreamWriter::create(Vec::new(), Some(dir.as_bytes()))
+        .write(Value::Bool(true), &Type::bool(), &PhpArray::new())
+        .unwrap();
+    assert_eq!("true", written.to_string());
+    assert_eq!(2, std::fs::read_dir(&dir).unwrap().count());
+}
+
+#[test]
+fn testWriteObjectWithMixedNullableProperties() {
+    const CLASS: &str = "DummyWithMixedNullableProperties";
+    declare();
+    let ty = object(CLASS);
+    let include = [("include_null_properties", Value::Bool(true))];
+    let (first, last) = (s("first"), s("last"));
+    for (first, last, json, json_with_nulls) in [
+        (
+            Value::Null,
+            Value::Null,
+            "{\"id\":1}",
+            "{\"first\":null,\"id\":1,\"last\":null}",
+        ),
+        (
+            first.clone(),
+            Value::Null,
+            "{\"first\":\"first\",\"id\":1}",
+            "{\"first\":\"first\",\"id\":1,\"last\":null}",
+        ),
+        (
+            Value::Null,
+            last.clone(),
+            "{\"id\":1,\"last\":\"last\"}",
+            "{\"first\":null,\"id\":1,\"last\":\"last\"}",
+        ),
+        (
+            first,
+            last,
+            "{\"first\":\"first\",\"id\":1,\"last\":\"last\"}",
+            "{\"first\":\"first\",\"id\":1,\"last\":\"last\"}",
+        ),
+    ] {
+        let data = with(CLASS, vec![("first", first), ("last", last)]);
+        assert_written(json, data.clone(), &ty);
+        assert_written_with(json_with_nulls, data, &ty, &include, Vec::new());
+    }
+}
+
+/// `json_encode($data, $flags)`.
+fn json_encode(data: &Value, flags: i64) -> String {
+    php_value::json::encode(data, flags, 512)
+        .unwrap()
+        .json
+        .unwrap()
+}
+
+#[test]
+fn testWriteInBoundedChunks() {
+    declare();
+    let dummies: Vec<Value> = (0..10_000)
+        .map(|i| with("ClassicDummy", vec![("id", Value::Int(i))]))
+        .collect();
+    let item_max_length = json_encode(&dummies[dummies.len() - 1], 0).len() + 1;
+    let dummies = values(dummies);
+
+    let written = writer("bounded_chunks", Vec::new())
+        .write(
+            dummies.clone(),
+            &list(object("ClassicDummy")),
+            &PhpArray::new(),
+        )
+        .unwrap();
+    let chunks = written.chunks();
+
+    assert_eq!(json_encode(&dummies, 0), chunks.concat());
+    assert!(chunks.len() < 100, "{}", chunks.len());
+    for chunk in &chunks[..chunks.len() - 1] {
+        assert!(chunk.len() >= 8192, "{}", chunk.len());
+        assert!(chunk.len() < 8192 + item_max_length, "{}", chunk.len());
+    }
+}
+
+#[test]
+fn testWriteRecursiveObjectInBoundedChunks() {
+    const CLASS: &str = "SelfReferencingDummyList";
+    const JSON_FORCE_OBJECT: i64 = 16;
+    declare();
+    let mut entries = PhpArray::new();
+    for i in 0..10_000 {
+        entries.insert(format!("item{i}").as_str(), dummy(CLASS));
+    }
+    let mut data = with(CLASS, vec![("items", Value::Array(entries))]);
+    for _ in 0..3 {
+        data = with(
+            CLASS,
+            vec![("items", array(vec![("a", dummy(CLASS)), ("b", data)]))],
+        );
+    }
+
+    let written = writer("recursive_bounded_chunks", Vec::new())
+        .write(data.clone(), &object(CLASS), &PhpArray::new())
+        .unwrap();
+    let chunks = written.chunks();
+
+    assert_eq!(json_encode(&data, JSON_FORCE_OBJECT), chunks.concat());
+    assert!(chunks.len() < 100, "{}", chunks.len());
+    for chunk in &chunks[..chunks.len() - 1] {
+        assert!(chunk.len() >= 8192, "{}", chunk.len());
+    }
+}
+
+#[test]
+fn testWriteObjectWithBcMathNumber() {
+    declare();
+    let number = BcNumber::new(&s("3.14")).unwrap();
+    assert_written(
+        "{\"number\":\"3.14\"}",
+        with(
+            "DummyWithBcMathNumber",
+            vec![("number", Value::new_object(number))],
+        ),
+        &object("DummyWithBcMathNumber"),
+    );
+}
+
+#[test]
+fn testWriteObjectWithGmpNumber() {
+    declare();
+    let gmp = Gmp::new(&s("99999999999999999999")).unwrap();
+    assert_written(
+        "{\"gmp\":\"99999999999999999999\"}",
+        with("DummyWithGmpNumber", vec![("gmp", Value::new_object(gmp))]),
+        &object("DummyWithGmpNumber"),
+    );
+}
+
+/// The uids of the tests with `DummyWithUids`.
+fn uids() -> [(&'static str, Uid); 3] {
+    let uuid = |text: &str| Uid::Uuid(Uuid::from_string(text.as_bytes()).unwrap());
+    [
+        ("uuid", uuid("a7613e0a-5986-4f29-b3f8-3b6f8e5e6b40")),
+        ("uuidV7", uuid("018f7a5e-3c1e-7a4e-8b1a-2c3d4e5f6a7b")),
+        (
+            "ulid",
+            Uid::Ulid(Ulid::from_string(b"01ARZ3NDEKTSV4RRFFQ69G5FAV").unwrap()),
+        ),
+    ]
+}
+
+fn dummy_with_uids() -> Value {
+    let properties = uids().map(|(name, uid)| (name, UidValue::value(uid)));
+    with("DummyWithUids", properties.to_vec())
+}
+
+#[test]
+fn testWriteObjectWithUids() {
+    declare();
+    assert_written(
+        "{\"uuid\":\"a7613e0a-5986-4f29-b3f8-3b6f8e5e6b40\",\"uuidV7\":\"018f7a5e-3c1e-7a4e-8b1a-2c3d4e5f6a7b\",\"ulid\":\"01ARZ3NDEKTSV4RRFFQ69G5FAV\"}",
+        dummy_with_uids(),
+        &object("DummyWithUids"),
+    );
+}
+
+#[test]
+fn testWriteObjectWithUidsUsingFormat() {
+    declare();
+    let entries =
+        uids().map(|(name, uid)| format!("\"{name}\":\"{}\"", uid.as_abstract().to_base32()));
+    assert_written_with(
+        &format!("{{{}}}", entries.join(",")),
+        dummy_with_uids(),
+        &object("DummyWithUids"),
+        &[(
+            UuidValueObjectTransformer::FORMAT_KEY,
+            s(UuidValueObjectTransformer::FORMAT_BASE32),
+        )],
+        Vec::new(),
+    );
+}
+
 const WITH_COLLECTIONS: &str = "SelfReferencingDummyWithCollections";
 
 /// `$items` holds the dummy of the level below, `levels` times.
@@ -1753,7 +1949,7 @@ pub(crate) fn unresolvable_message(class: &str) -> String {
             "but 0 templates are defined in \"{}\"",
             model("ClassicDummy")
         ),
-        "DummyWithInvalidTypeAliasImport" => format!("\"{}\"", model(class)),
+        "DummyWithInvalidTypeAliasImport" => "\"T\" type is not supported.".to_owned(),
         _ => format!("\"{}::$value\"", model(class)),
     }
 }

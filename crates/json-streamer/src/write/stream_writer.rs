@@ -13,6 +13,7 @@ use php_value::json::{
 };
 use php_value::object::StdClass;
 use php_value::{Key, PhpArray, Thrown, Value};
+use symfony_php_call_stack::with_room;
 use symfony_type_info::{Type, TypeIdentifier};
 
 use crate::data_model::write::Node;
@@ -20,7 +21,7 @@ use crate::exception::Previous;
 use crate::transformers::{Transformer, Transformers, ValueObjectTransformerIds};
 use crate::write::accessor::{Accessor, Scope, read_property};
 use crate::write::php_generator::{
-    InUnion, Keys, MAX_DEPTH, as_list, can_be_encoded_with_json_encode,
+    BUFFER_SIZE, InUnion, Keys, MAX_DEPTH, as_list, can_be_encoded_with_json_encode,
     can_items_be_encoded_with_json_encode, checked_nodes, encoded_name, identified_by, is_list,
     is_nullable_composite, is_plain_scalar, keys, non_nullable_part, object_class,
     reads_accessor_several_times, should_cast_to_object, should_force_object, unwrapped,
@@ -46,7 +47,7 @@ struct Context {
 }
 
 /// The local variables of the running closure (`$data`, `$valueN`,
-/// `$keyN`, `$prefixN`, `$depth`).
+/// `$keyN`, `$propertyN`, `$depth`).
 #[derive(Debug, Default)]
 struct Locals(HashMap<String, Value>);
 
@@ -61,14 +62,6 @@ impl Locals {
         self.0
             .insert(accessor.trim_start_matches('$').to_owned(), value);
     }
-
-    fn text(&self, name: &str) -> String {
-        match self.var(name) {
-            Value::String(s) => s.to_string_lossy().into_owned(),
-            Value::Int(i) => i.to_string(),
-            _ => String::new(),
-        }
-    }
 }
 
 /// A `$generators[...]` closure: its node (accessor `$data`) and the
@@ -79,6 +72,32 @@ struct Generator {
     context: Context,
 }
 
+/// An expression of `$pendingExpressions`: it is evaluated when it is
+/// appended to `$buffer`.
+enum Pending {
+    Text(String),
+    /// `($accessor ? 'true' : 'false')`.
+    Bool(String),
+    /// `\json_encode($accessor, flags, $depth)`.
+    Encode {
+        accessor: String,
+        value: Encoded,
+        force_object: bool,
+        depth: usize,
+    },
+}
+
+/// What of an accessor is encoded.
+enum Encoded {
+    Itself,
+    /// `\array_is_list($dict = $accessor) ? (object) $dict : $dict`.
+    ListAsObject,
+    /// `$accessor->value`.
+    EnumValue,
+    /// `$transformers->get($id)->transform($accessor, $options)`.
+    Transformed(String),
+}
+
 /// Runs a write data model.
 pub(crate) struct StreamWriter<'a> {
     transformers: &'a dyn Transformers,
@@ -86,7 +105,9 @@ pub(crate) struct StreamWriter<'a> {
     options: &'a PhpArray,
     generators: HashMap<String, Generator>,
     chunks: Vec<String>,
+    /// `$buffer`.
     buffer: String,
+    pending: Vec<Pending>,
 }
 
 /// Why the running stream writer stopped: a `\JsonException` (caught
@@ -238,6 +259,7 @@ impl<'a> StreamWriter<'a> {
             generators: HashMap::new(),
             chunks: Vec::new(),
             buffer: String::new(),
+            pending: Vec::new(),
         }
     }
 
@@ -260,9 +282,14 @@ impl<'a> StreamWriter<'a> {
         context.generated_generators.retain(|k| mocks.contains(k));
         let mut locals = Locals::default();
         locals.set("$data", data);
-        match self.yields(data_model, &context, &mut locals) {
+        let run = self
+            .yields(data_model, &context, &mut locals)
+            .and_then(|()| self.flush(&locals));
+        match run {
             Ok(()) => {
-                self.flush();
+                if !self.buffer.is_empty() {
+                    self.chunks.push(self.buffer);
+                }
                 Ok(self.chunks)
             }
             Err(Stop::Json(previous)) => {
@@ -331,23 +358,74 @@ impl<'a> StreamWriter<'a> {
         Ok(Accessor::parse(accessor)?.evaluate(locals, self.transformers, self.options)?)
     }
 
-    /// `yield $value;` (the buffer first).
-    fn yield_(&mut self, value: String) {
-        self.flush();
-        self.chunks.push(value);
-    }
-
-    /// `flushYieldBuffer()`.
-    fn flush(&mut self) {
-        if !self.buffer.is_empty() {
-            let buffer = std::mem::take(&mut self.buffer);
-            self.chunks.push(buffer);
+    /// `appendString($string)`.
+    fn append(&mut self, text: &str) {
+        if let Some(Pending::Text(pending)) = self.pending.last_mut() {
+            pending.push_str(text);
+        } else {
+            self.pending.push(Pending::Text(text.to_owned()));
         }
     }
 
-    /// `encode($value, $context, $forceObject)`, run.
-    fn encode(value: &Value, context: &Context, force_object: bool) -> Run<String> {
-        json_encode(value, force_object, MAX_DEPTH.saturating_sub(context.depth))
+    /// `append($this->encode(...))`.
+    fn append_encode(&mut self, accessor: &str, value: Encoded, context: &Context) {
+        self.pending.push(Pending::Encode {
+            accessor: accessor.to_owned(),
+            value,
+            force_object: false,
+            depth: MAX_DEPTH.saturating_sub(context.depth),
+        });
+    }
+
+    /// `flushBuffer($context)`, run.
+    fn flush(&mut self, locals: &Locals) -> Run<()> {
+        let mut expression = String::new();
+        for pending in std::mem::take(&mut self.pending) {
+            match pending {
+                Pending::Text(text) => expression.push_str(&text),
+                Pending::Bool(accessor) => {
+                    let value = self.evaluate(&accessor, locals)?;
+                    expression.push_str(if value.is_truthy() { "true" } else { "false" });
+                }
+                Pending::Encode {
+                    accessor,
+                    value,
+                    force_object,
+                    depth,
+                } => {
+                    let value = self.encoded_value(&accessor, &value, locals)?;
+                    expression.push_str(&json_encode(&value, force_object, depth)?);
+                }
+            }
+        }
+        self.buffer.push_str(&expression);
+        Ok(())
+    }
+
+    /// `yieldBuffer($context, true)`, run.
+    fn yield_full_buffer(&mut self, locals: &Locals) -> Run<()> {
+        self.flush(locals)?;
+        if self.buffer.len() >= BUFFER_SIZE {
+            self.chunks.push(std::mem::take(&mut self.buffer));
+        }
+        Ok(())
+    }
+
+    /// The value that is given to `json_encode()`.
+    fn encoded_value(&self, accessor: &str, value: &Encoded, locals: &Locals) -> Run<Value> {
+        let accessed = self.evaluate(accessor, locals)?;
+        match value {
+            Encoded::Itself => Ok(accessed),
+            Encoded::ListAsObject => list_to_object(accessed),
+            Encoded::EnumValue => Ok(read_property(&accessed, "value")?),
+            Encoded::Transformed(id) => match self.transformers.get(id) {
+                Some(Transformer::ValueObject(t)) => Ok(t.transform(&accessed, self.options)?),
+                Some(Transformer::Property(t)) => Ok(t.transform(&accessed, self.options)?),
+                _ => Err(Stop::Error(Error::logic(format!(
+                    "\"{id}\" is not a value object transformer."
+                )))),
+            },
+        }
     }
 
     /// `depthExpression($context)`, run.
@@ -368,29 +446,39 @@ impl<'a> StreamWriter<'a> {
         Ok(())
     }
 
-    /// `yieldEncoded($value, $context, $forceObject, $mayBeContainer)`,
+    /// `appendEncoded($value, $context, $forceObject, $mayBeContainer)`,
     /// run.
-    fn yield_encoded(
+    fn append_encoded(
         &mut self,
         node: &Node,
-        value: &Value,
+        cast_to_object: bool,
         context: &Context,
         locals: &Locals,
     ) -> Run<()> {
         let force_object = should_force_object(node);
+        let value = if cast_to_object {
+            Encoded::ListAsObject
+        } else {
+            Encoded::Itself
+        };
         if is_plain_scalar(node) || !context.generating_generator {
-            let encoded = Self::encode(value, context, force_object)?;
-            self.yield_(encoded);
+            self.pending.push(Pending::Encode {
+                accessor: node.accessor().to_owned(),
+                value,
+                force_object,
+                depth: MAX_DEPTH.saturating_sub(context.depth),
+            });
             return Ok(());
         }
         let left = MAX_DEPTH_INT - Self::depth(context, locals);
         let max_depth = usize::try_from(left.max(1)).unwrap_or(1);
-        let encoded = json_encode(value, force_object, max_depth)?;
+        let value = self.encoded_value(node.accessor(), &value, locals)?;
+        let encoded = json_encode(&value, force_object, max_depth)?;
         if left <= 0 && encoded.starts_with(['[', '{']) {
             return Err(maximum_depth_exceeded());
         }
-        self.yield_(encoded);
-        Ok(())
+        self.append(&encoded);
+        self.flush(locals)
     }
 
     /// `generateYields($node, $options, $context)`, run.
@@ -408,13 +496,7 @@ impl<'a> StreamWriter<'a> {
     ) -> Run<()> {
         let cast_to_object = in_union == InUnion::No && should_cast_to_object(node);
         if can_be_encoded_with_json_encode(node, 0, true) {
-            let value = self.evaluate(node.accessor(), locals)?;
-            let value = if cast_to_object {
-                list_to_object(value)?
-            } else {
-                value
-            };
-            return self.yield_encoded(node, &value, context, locals);
+            return self.append_encoded(node, cast_to_object, context, locals);
         }
         if context.depth >= MAX_DEPTH {
             return Err(maximum_depth_exceeded());
@@ -422,24 +504,16 @@ impl<'a> StreamWriter<'a> {
         match node {
             Node::Scalar { ty, accessor } => {
                 if identified_by(ty, &[TypeIdentifier::Null]) {
-                    self.buffer.push_str("null");
-                    return Ok(());
+                    self.append("null");
+                } else if identified_by(ty, &[TypeIdentifier::Bool]) {
+                    self.pending.push(Pending::Bool(accessor.clone()));
+                } else {
+                    self.append_encode(accessor, Encoded::Itself, context);
                 }
-                let value = self.evaluate(accessor, locals)?;
-                if identified_by(ty, &[TypeIdentifier::Bool]) {
-                    let text = if value.is_truthy() { "true" } else { "false" };
-                    self.yield_(text.to_owned());
-                    return Ok(());
-                }
-                let encoded = Self::encode(&value, context, false)?;
-                self.yield_(encoded);
                 Ok(())
             }
             Node::BackedEnum { accessor, .. } => {
-                let value = self.evaluate(accessor, locals)?;
-                let value = read_property(&value, "value")?;
-                let encoded = Self::encode(&value, context, false)?;
-                self.yield_(encoded);
+                self.append_encode(accessor, Encoded::EnumValue, context);
                 Ok(())
             }
             Node::Composite { nodes, accessor } => {
@@ -449,26 +523,21 @@ impl<'a> StreamWriter<'a> {
                 if identified_by(ty, &[TypeIdentifier::Iterable])
                     && can_items_be_encoded_with_json_encode(node, 0, true)
                 {
-                    self.flush();
+                    self.flush(locals)?;
                     let value = self.evaluate(accessor, locals)?;
                     if matches!(value, Value::Array(_)) {
-                        let value = if cast_to_object {
-                            list_to_object(value)?
-                        } else {
-                            value
-                        };
-                        self.yield_encoded(node, &value, context, locals)?;
+                        self.append_encoded(node, cast_to_object, context, locals)?;
                     } else {
                         self.collection_loop(node, context, locals)?;
                     }
-                    self.flush();
+                    self.flush(locals)?;
                     return Ok(());
                 }
                 let collection = format!("$collection{}", context.depth + 1);
                 match keys(node, ty, in_union) {
                     Keys::Typed => self.collection_loop(node, context, locals),
                     Keys::Ambiguous => {
-                        self.flush();
+                        self.flush(locals)?;
                         let value = self.evaluate(accessor, locals)?;
                         let node = if is_array_list(&value) {
                             as_list(node, &collection)?
@@ -477,7 +546,7 @@ impl<'a> StreamWriter<'a> {
                         };
                         locals.set(&collection, value);
                         self.collection_loop(&node, context, locals)?;
-                        self.flush();
+                        self.flush(locals)?;
                         Ok(())
                     }
                     Keys::ListOrObject => self.list_or_object_loop(node, context, locals),
@@ -498,18 +567,18 @@ impl<'a> StreamWriter<'a> {
         context: &Context,
         locals: &mut Locals,
     ) -> Run<()> {
-        self.flush();
+        self.flush(locals)?;
         for (n, in_union) in checked_nodes(nodes) {
             if self.composite_node_item_condition(n, locals)?
                 && (in_union != InUnion::CheckedList
                     || is_array_list(&self.evaluate(n.accessor(), locals)?))
             {
                 self.yields_in(n, context, locals, in_union)?;
-                self.flush();
+                self.flush(locals)?;
                 return Ok(());
             }
         }
-        self.flush();
+        self.flush(locals)?;
         let value = self.evaluate(accessor, locals)?;
         Err(Stop::Error(Error::unexpected_value(format!(
             "Unexpected \"{}\" value.",
@@ -562,37 +631,22 @@ impl<'a> StreamWriter<'a> {
         locals: &mut Locals,
     ) -> Run<()> {
         if let Some(id) = self.value_object_transformer_id(&object_class(node)) {
-            let value = self.evaluate(node.accessor(), locals)?;
-            let transformed = match self.transformers.get(&id) {
-                Some(Transformer::ValueObject(t)) => t.transform(&value, self.options)?,
-                Some(Transformer::Property(t)) => t.transform(&value, self.options)?,
-                _ => {
-                    return Err(Stop::Error(Error::logic(format!(
-                        "\"{id}\" is not a value object transformer."
-                    ))));
-                }
-            };
-            let encoded = Self::encode(&transformed, context, false)?;
-            self.yield_(encoded);
+            self.append_encode(node.accessor(), Encoded::Transformed(id), context);
             return Ok(());
         }
         if context.generated_generators.contains(&node.identifier()) || mock {
             let depth = Self::depth(context, locals);
-            self.flush();
+            self.flush(locals)?;
             let value = self.evaluate(node.accessor(), locals)?;
             return self.run_generator(&node.identifier(), value, depth);
         }
         Self::check_depth(context, locals)?;
         let mut context = context.clone();
         context.depth += 1;
-        let prefix = format!("prefix{}", context.depth);
-        locals.set(&prefix, Value::string(""));
-        self.buffer.push('{');
-        let mut prefix_is_comma_for_sure = false;
-        let last = properties.len().saturating_sub(1);
-        for (index, (name, property)) in properties.iter().enumerate() {
-            let encoded = encoded_name(name)?;
-            let is_last = index == last;
+        let mut prefix = "";
+        self.append("{");
+        for (name, property) in properties {
+            let name = format!("\"{}\":", encoded_name(name)?);
             let mut property = property;
             let once;
             // the accessor can be a hook or a value transformer call, so it
@@ -601,56 +655,45 @@ impl<'a> StreamWriter<'a> {
                 context.generated_generators.contains(id)
             }) {
                 let variable = format!("$property{}", context.depth);
+                self.flush(locals)?;
                 let value = self.evaluate(property.accessor(), locals)?;
                 locals.set(&variable, value);
                 once = property.with_accessor(&variable);
                 property = &once;
             }
-            if is_nullable_composite(property) {
-                let property = non_nullable_part(property)?;
-                self.flush();
-                let value = self.evaluate(property.accessor(), locals)?;
-                let include_null = self
-                    .options
-                    .get(&Key::from("include_null_properties"))
-                    .is_some_and(Value::is_truthy);
-                if matches!(value, Value::Null) && include_null {
-                    self.buffer.push_str(&locals.text(&prefix));
-                    self.buffer.extend(["\"", &encoded, "\":"]);
-                    self.buffer.push_str("null");
-                    self.flush();
-                    if !prefix_is_comma_for_sure && !is_last {
-                        locals.set(&prefix, Value::string(","));
-                    }
-                }
-                self.flush();
-                let value = self.evaluate(property.accessor(), locals)?;
-                if !matches!(value, Value::Null) {
-                    self.buffer.push_str(&locals.text(&prefix));
-                    self.buffer.extend(["\"", &encoded, "\":"]);
-                    self.flush();
-                    self.yields(&property, &context, locals)?;
-                    self.flush();
-                    if !prefix_is_comma_for_sure && !is_last {
-                        locals.set(&prefix, Value::string(","));
-                    }
-                }
-            } else {
-                self.buffer.push_str(&locals.text(&prefix));
-                self.buffer.extend(["\"", &encoded, "\":"]);
-                self.flush();
+            if !is_nullable_composite(property) {
+                self.append(prefix);
+                self.append(&name);
                 self.yields(property, &context, locals)?;
-                if !prefix_is_comma_for_sure && !is_last {
-                    locals.set(&prefix, Value::string(","));
-                }
-                prefix_is_comma_for_sure = true;
+                prefix = ",";
+                continue;
             }
+            let property = non_nullable_part(property)?;
+            self.flush(locals)?;
+            let value = self.evaluate(property.accessor(), locals)?;
+            if !matches!(value, Value::Null) {
+                self.append(prefix);
+                self.append(&name);
+                self.yields(&property, &context, locals)?;
+            } else if self
+                .options
+                .get(&Key::from("include_null_properties"))
+                .is_some_and(Value::is_truthy)
+            {
+                self.append(prefix);
+                self.append(&name);
+                self.append("null");
+            } else {
+                continue;
+            }
+            self.flush(locals)?;
+            prefix = ",";
         }
-        self.buffer.push('}');
+        self.append("}");
         Ok(())
     }
 
-    /// `yield from $generators[$id]($data, $depth)`.
+    /// `yield from $generators[$id]($data, $depth, $buffer)`.
     fn run_generator(&mut self, identifier: &str, data: Value, depth: i64) -> Run<()> {
         let Some(generator) = self.generators.get(identifier).cloned() else {
             return Err(Stop::Error(Error::php(Thrown::new(
@@ -662,9 +705,10 @@ impl<'a> StreamWriter<'a> {
         let mut locals = Locals::default();
         locals.set("$data", data);
         locals.set("$depth", Value::Int(depth));
-        self.yields(&generator.node, &generator.context, &mut locals)?;
-        self.flush();
-        Ok(())
+        with_room(|| {
+            self.yields(&generator.node, &generator.context, &mut locals)?;
+            self.yield_full_buffer(&locals)
+        })
     }
 
     /// `generateCollectionLoop()` with its `$isListCondition`, run: int
@@ -687,12 +731,12 @@ impl<'a> StreamWriter<'a> {
         Self::check_depth(context, locals)?;
         let mut context = context.clone();
         context.depth += 1;
-        let prefix = format!("prefix{}", context.depth);
-        self.flush();
+        self.flush(locals)?;
         let collection = self.evaluate(accessor, locals)?;
         let list = !matches!(collection, Value::Array(_)) || is_array_list(&collection);
-        self.yield_(if list { "[" } else { "{" }.to_owned());
-        locals.set(&prefix, Value::string(""));
+        self.append(if list { "[" } else { "{" });
+        self.flush(locals)?;
+        let mut prefix = "";
         for (k, v) in entries(&collection)? {
             locals.set(item.accessor(), v);
             let written = if list {
@@ -700,14 +744,14 @@ impl<'a> StreamWriter<'a> {
             } else {
                 format!("\"{}\":", escaped_key(&k)?)
             };
-            self.buffer.push_str(&locals.text(&prefix));
-            self.buffer.push_str(&written);
+            self.append(prefix);
+            self.append(&written);
             locals.set(key.accessor(), Value::string(written.as_str()));
             self.yields(item, &context, locals)?;
-            self.flush();
-            locals.set(&prefix, Value::string(","));
+            self.yield_full_buffer(locals)?;
+            prefix = ",";
         }
-        self.yield_(if list { "]" } else { "}" }.to_owned());
+        self.append(if list { "]" } else { "}" });
         Ok(())
     }
 
@@ -725,30 +769,24 @@ impl<'a> StreamWriter<'a> {
         Self::check_depth(context, locals)?;
         let mut context = context.clone();
         context.depth += 1;
-        let prefix = format!("prefix{}", context.depth);
         let list = is_list(node);
-        self.buffer.push(if list { '[' } else { '{' });
-        self.flush();
-        locals.set(&prefix, Value::string(""));
+        self.append(if list { "[" } else { "{" });
+        self.flush(locals)?;
+        let mut prefix = "";
         let collection = self.evaluate(accessor, locals)?;
         for (k, v) in entries(&collection)? {
             locals.set(item.accessor(), v);
-            if list {
-                self.buffer.push_str(&locals.text(&prefix));
-            } else {
-                let escaped = escaped_key(&k)?;
+            let escaped = if list { None } else { Some(escaped_key(&k)?) };
+            self.append(prefix);
+            if let Some(escaped) = escaped {
+                self.append(&format!("\"{escaped}\":"));
                 locals.set(key.accessor(), Value::string(escaped.as_str()));
-                self.buffer.push_str(&locals.text(&prefix));
-                self.buffer.push('"');
-                self.buffer
-                    .push_str(&locals.text(key.accessor().trim_start_matches('$')));
-                self.buffer.push_str("\":");
             }
             self.yields(item, &context, locals)?;
-            self.flush();
-            locals.set(&prefix, Value::string(","));
+            self.yield_full_buffer(locals)?;
+            prefix = ",";
         }
-        self.buffer.push(if list { ']' } else { '}' });
+        self.append(if list { "]" } else { "}" });
         Ok(())
     }
 }

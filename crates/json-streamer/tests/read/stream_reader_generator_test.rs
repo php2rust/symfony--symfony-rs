@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray};
+use php_value::{Key, PhpArray, Value};
 use rstest::rstest;
 use symfony_json_streamer::mapping::read::AttributePropertyMetadataLoader;
 use symfony_json_streamer::mapping::{
@@ -26,6 +26,7 @@ use crate::fixtures::{
     service_container, transformer_class, value_object,
 };
 use crate::mapping::type_resolver;
+use crate::support::{assert_invalid_argument, options};
 use crate::write::stream_writer_generator_test::{
     Recording, assert_error, backed_enum, callable, dict, generic_loader, list, nullable, object,
     stub, type_context_factory,
@@ -112,6 +113,22 @@ fn read(generator: &StreamReaderGenerator, ty: &Type, decode_from_stream: bool) 
 #[case::object_with_backed_enum_value_transformer(
     "object_with_backed_enum_value_transformer",
     object("DummyWithBackedEnumValueTransformer"),
+    None
+)]
+#[case::union_list("union_list", list(Type::union(vec![object("ClassicDummy"), list(Type::int()), Type::null()]).unwrap()), None)]
+#[case::object_with_dummies_and_dummy(
+    "object_with_dummies_and_dummy",
+    object("DummyWithDummiesAndDummy"),
+    None
+)]
+#[case::object_with_dummy_and_dummies(
+    "object_with_dummy_and_dummies",
+    object("DummyWithDummyAndDummies"),
+    None
+)]
+#[case::self_referencing_object_iterable(
+    "self_referencing_object_iterable",
+    object("SelfReferencingDummyIterable"),
     None
 )]
 #[case::self_referencing_object("self_referencing_object", object("SelfReferencingDummy"), None)]
@@ -432,4 +449,130 @@ fn testStreamedNameWithTrailingBackslashProducesValidPhp() {
         let code = read(&generator, &object("ClassicDummy"), decode_from_stream);
         assert_eq!(recorded["trailing_backslash"][key].as_str().unwrap(), code);
     }
+}
+
+/// The anonymous loader of `testCacheVariantOptionProducesDistinctFiles`:
+/// `name` is there with the option `extra`.
+struct ExtraLoader;
+
+impl PropertyMetadataLoaderInterface for ExtraLoader {
+    fn load(
+        &self,
+        _class_name: &str,
+        options: &PhpArray,
+        _context: &Context,
+    ) -> symfony_json_streamer::Result<Metadata> {
+        let mut properties = Metadata::default();
+        properties.set(
+            "id",
+            PropertyMetadata::new(Some("id".to_owned()), Type::int(), Vec::new()),
+        );
+        if options
+            .get(&Key::from("extra"))
+            .is_some_and(Value::is_truthy)
+        {
+            properties.set(
+                "name",
+                PropertyMetadata::new(Some("name".to_owned()), Type::string(), Vec::new()),
+            );
+        }
+        Ok(properties)
+    }
+}
+
+fn ends_with(path: &[u8], suffix: &str) -> bool {
+    path.ends_with(suffix.as_bytes())
+}
+
+#[test]
+fn testCacheVariantOptionProducesDistinctFiles() {
+    declare();
+    let ty = object("ClassicDummy");
+    let generator = StreamReaderGenerator::new(
+        Arc::new(ExtraLoader),
+        service_container(Vec::new()),
+        stream_readers_dir("cache_variant"),
+    );
+
+    let default = generator.generate(&ty, false, &PhpArray::new()).unwrap();
+    let variant = generator
+        .generate(
+            &ty,
+            false,
+            &options(&[
+                ("extra", Value::from(true)),
+                ("cache_variant", Value::from("jsonld")),
+            ]),
+        )
+        .unwrap();
+
+    assert_ne!(default, variant);
+    assert!(ends_with(&default, ".json.php"));
+    assert!(ends_with(&variant, ".jsonld.php"));
+    let content = |path: Vec<u8>| std::fs::read(String::from_utf8(path).unwrap()).unwrap();
+    assert_ne!(content(default), content(variant));
+}
+
+#[test]
+fn testFilenameIsStableWithoutCacheVariantOption() {
+    declare();
+    let generator = StreamReaderGenerator::new(
+        Arc::new(PropertyMetadataLoader::new(type_resolver())),
+        service_container(Vec::new()),
+        stream_readers_dir("stable_filename"),
+    );
+    let ty = object("ClassicDummy");
+
+    let path = generator.generate(&ty, false, &PhpArray::new()).unwrap();
+    assert_eq!(
+        path,
+        generator
+            .generate(
+                &ty,
+                false,
+                &options(&[("include_null_properties", Value::from(true))])
+            )
+            .unwrap()
+    );
+    assert!(ends_with(&path, ".json.php"));
+    let stream = generator.generate(&ty, true, &PhpArray::new()).unwrap();
+    assert!(ends_with(&stream, ".json.stream.php"));
+}
+
+fn assert_invalid_cache_variant(variant: Value) {
+    declare();
+    let generator = StreamReaderGenerator::new(
+        Arc::new(PropertyMetadataLoader::new(type_resolver())),
+        service_container(Vec::new()),
+        stream_readers_dir("invalid_cache_variant"),
+    );
+    let ty = object("ClassicDummy");
+    let error = generator
+        .generate(&ty, false, &options(&[("cache_variant", variant)]))
+        .unwrap_err();
+    assert_invalid_argument(
+        &error,
+        "The \"cache_variant\" option must match \"[a-zA-Z0-9_-]+\"",
+    );
+}
+
+#[rstest]
+#[case::empty(Value::from(""))]
+#[case::directory_separator(Value::from("a/b"))]
+#[case::parent_directory(Value::from("../../escaped"))]
+#[case::dot(Value::from("json.stream"))]
+#[case::null_byte(Value::from("json\0evil"))]
+#[case::newline(Value::from("json\nld"))]
+#[case::trailing_newline(Value::from("jsonld\n"))]
+#[case::non_ascii(Value::from("jsonld✓"))]
+#[case::array(Value::Array(PhpArray::list([Value::from("a")])))]
+#[case::boolean(Value::from(true))]
+#[case::integer(Value::from(1))]
+fn testCacheVariantOptionRejectsInvalidValues(#[case] variant: Value) {
+    assert_invalid_cache_variant(variant);
+}
+
+#[test]
+fn testCacheVariantOptionCannotShadowTheStreamMarker() {
+    assert_invalid_cache_variant(Value::from("json.stream"));
 }

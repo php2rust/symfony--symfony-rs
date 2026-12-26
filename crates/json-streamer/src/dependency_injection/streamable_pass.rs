@@ -8,7 +8,8 @@ use php_value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 
-/// Sets the streamable classes of the cache warmer.
+/// Sets the streamable classes of the cache warmer, which is dropped when
+/// nothing is streamable.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct StreamablePass;
 
@@ -51,8 +52,16 @@ impl CompilerPassInterface for StreamablePass {
             let key = class.map_or_else(|| Key::from(""), |class| Key::from(class.as_str()));
             streamable.insert(key, Value::Array(entry));
         }
+        let cache_warmer = ".json_streamer.cache_warmer.streamer";
+        if !container.has_definition(cache_warmer) {
+            return Ok(());
+        }
+        if streamable.is_empty() {
+            container.remove_definition(cache_warmer);
+            return Ok(());
+        }
         container
-            .get_definition(".json_streamer.cache_warmer.streamer")?
+            .get_definition(cache_warmer)?
             .replace_argument(0, Value::Array(streamable))?;
         Ok(())
     }

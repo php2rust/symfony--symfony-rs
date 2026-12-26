@@ -7,6 +7,8 @@ publish = false
 description = "A small PHP class runtime (user classes, lazy objects, callables) for the Symfony ports"
 
 [dependencies]
+# The whole numbers of PHP's `\GMP` class.
+num-bigint = "0.5.1"
 # Objects, reflection and the property engine as PHP has them.
 php-value = { workspace = true }
 

@@ -7,6 +7,7 @@
 
 use std::sync::Arc;
 
+use php_value::PhpArray;
 use symfony_json_streamer::cache_warmer::{Streamable, StreamerCacheWarmer};
 use symfony_json_streamer::mapping::PropertyMetadataLoader;
 use symfony_json_streamer::transformers::Transformers;
@@ -48,6 +49,7 @@ fn cache_warmer(
         stream_readers_dir,
         None,
         Some(service_container(Vec::new()) as Arc<dyn Transformers>),
+        PhpArray::new(),
     )
 }
 
@@ -82,20 +84,20 @@ fn testWarmUp() {
     let readers = |name: &str| format!("{stream_readers_dir}/{name}");
     assert_eq!(
         vec![
-            writers("13791ba3dc4369dc488ec78466326979.json.php"),
-            writers("30812f0966dfa8321b2976fca874c2c6.json.php"),
-            writers("3d6bea319060b50305c349746ac6cabc.json.php"),
+            writers("0298ebfc1e506bf5ee0c524f00cf5f84.json.php"),
+            writers("4b8ee05a4df30791c5432398e4658476.json.php"),
+            writers("620465ac8aabc3bbf686ee39e0e9f195.json.php"),
         ],
         glob(&stream_writers_dir)
     );
     assert_eq!(
         vec![
-            readers("13791ba3dc4369dc488ec78466326979.json.php"),
-            readers("13791ba3dc4369dc488ec78466326979.json.stream.php"),
-            readers("30812f0966dfa8321b2976fca874c2c6.json.php"),
-            readers("30812f0966dfa8321b2976fca874c2c6.json.stream.php"),
-            readers("3d6bea319060b50305c349746ac6cabc.json.php"),
-            readers("3d6bea319060b50305c349746ac6cabc.json.stream.php"),
+            readers("0298ebfc1e506bf5ee0c524f00cf5f84.json.php"),
+            readers("0298ebfc1e506bf5ee0c524f00cf5f84.json.stream.php"),
+            readers("4b8ee05a4df30791c5432398e4658476.json.php"),
+            readers("4b8ee05a4df30791c5432398e4658476.json.stream.php"),
+            readers("620465ac8aabc3bbf686ee39e0e9f195.json.php"),
+            readers("620465ac8aabc3bbf686ee39e0e9f195.json.stream.php"),
         ],
         glob(&stream_readers_dir)
     );

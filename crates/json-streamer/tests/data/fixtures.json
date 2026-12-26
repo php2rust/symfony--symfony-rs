@@ -1176,6 +1176,41 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithBcMathNumber",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithBcMathNumber.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "number",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithBcMathNumber",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "BcMath\\Number",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithConcreteInheritedGenerics",
         "kind": "class",
         "abstract": false,
@@ -1226,6 +1261,55 @@
                     []
                 ],
                 "doc": "/**\n     * @var list<T>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithConstructor",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithConstructor.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithConstructor",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithConstructor",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": null,
+                "doc": null,
                 "attributes": []
             }
         ],
@@ -2229,6 +2313,152 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDummiesAndDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithDummiesAndDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDummiesAndDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<ClassicDummy>\n     */",
+                "attributes": []
+            },
+            {
+                "name": "dummy",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDummiesAndDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDummyAndDummies",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithDummyAndDummies.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummy",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDummyAndDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDummyAndDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<ClassicDummy>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenericDummies",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithGenericDummies.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenericDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var array<int|string, ClassicDummy>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
         "kind": "class",
         "abstract": false,
@@ -2261,6 +2491,41 @@
                     []
                 ],
                 "doc": "/**\n     * @var list<T>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGmpNumber",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithGmpNumber.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "gmp",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGmpNumber",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "GMP",
+                "default": null,
+                "doc": null,
                 "attributes": []
             }
         ],
@@ -2590,6 +2855,80 @@
                 "default": [
                     "int",
                     1
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithMixedNullableProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithMixedNullableProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "first",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithMixedNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithMixedNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "last",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithMixedNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "null"
                 ],
                 "doc": null,
                 "attributes": []
@@ -3101,6 +3440,60 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNulName",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNulName.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNulName",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "AGlk"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullableProperties",
         "kind": "class",
         "abstract": false,
@@ -3261,6 +3654,44 @@
                     ]
                 ],
                 "doc": "/** @var list<int>|null */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullablePropertyWithDefault",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNullablePropertyWithDefault.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullablePropertyWithDefault",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "string",
+                    "ZGVmYXVsdA=="
+                ],
+                "doc": null,
                 "attributes": []
             }
         ],
@@ -3455,6 +3886,60 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNumericStreamedObject",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNumericStreamedObject.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummy",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNumericStreamedObject",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "MA=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithOtherDummies",
         "kind": "class",
         "abstract": false,
@@ -3573,6 +4058,55 @@
                     []
                 ],
                 "doc": "/**\n     * @var list<mixed>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithPrivateConstructor",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithPrivateConstructor.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithPrivateConstructor",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithPrivateConstructor",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": null,
+                "doc": null,
                 "attributes": []
             }
         ],
@@ -3786,6 +4320,65 @@
                 "default": [
                     "null"
                 ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRequiredConstructor",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithRequiredConstructor.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRequiredConstructor",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRequiredConstructor",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": null,
                 "doc": null,
                 "attributes": []
             }
@@ -4720,6 +5313,73 @@
                         ]
                     ]
                 ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithUids",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithUids.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "uuid",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithUids",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\Uid\\Uuid",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "uuidV7",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithUids",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\Uid\\UuidV7",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "ulid",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithUids",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\Uid\\Ulid",
+                "default": null,
+                "doc": null,
+                "attributes": []
             }
         ],
         "constants": []
@@ -6030,6 +6690,105 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\StreamableDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/StreamableDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\JsonStreamer\\Attribute\\JsonStreamable",
+                [
+                    "array",
+                    []
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\StreamableDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "QGlk"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\StreamableDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "height",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\StreamableDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\BooleanToStringValueTransformer",
         "kind": "class",
         "abstract": false,
@@ -6820,6 +7579,1102 @@
                 "set_hook": null,
                 "promoted": true,
                 "type": "array",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "JsonStreamerBundleTest.php",
+        "parent": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+        "interfaces": [
+            "Symfony\\Component\\DependencyInjection\\Kernel\\KernelInterface"
+        ],
+        "traits": [
+            "Symfony\\Component\\DependencyInjection\\Kernel\\KernelTrait"
+        ],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "env",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "debug",
+                        "type": "bool",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "dir",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    },
+                    {
+                        "name": "config",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    },
+                    {
+                        "name": "withTypeInfo",
+                        "type": "bool",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "bool",
+                            true
+                        ]
+                    }
+                ],
+                "body": [
+                    [
+                        "parent",
+                        "__construct",
+                        [
+                            [
+                                "var",
+                                "env"
+                            ],
+                            [
+                                "var",
+                                "debug"
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "getProjectDir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "dir"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "registerBundles",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "iterable",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "configureContainer",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "container",
+                        "type": "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ContainerConfigurator",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "__clone",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "boot",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "shutdown",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getBundles",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * @return array<string, BundleInterface>\n     */",
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getBundle",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\DependencyInjection\\Kernel\\BundleInterface",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "locateResource",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "getEnvironment",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "isDebug",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "bool",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getContainer",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getStartTime",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "float",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "__unserialize",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "data",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "initializeBundles",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "initializeContainer",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "build",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": "/**\n     * initializeContainer() should call this method to allow registering compiler passes and manipulating the container during the building process.\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "container",
+                        "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "instantiateBundle",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\DependencyInjection\\Kernel\\BundleInterface",
+                "doc": "/**\n     * Creates a bundle that has not been instantiated when booting the kernel.\n     *\n     * @param class-string<BundleInterface> $class\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "class",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "getCacheDir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getBuildDir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getShareDir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getLogDir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getContainerClass",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getContainerBaseClass",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": "/**\n     * Gets the container's base class.\n     *\n     * All names except Container must be fully qualified.\n     */",
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "value",
+                            [
+                                "string",
+                                "Q29udGFpbmVy"
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "buildContainer",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "prepareContainer",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": "/**\n     * Prepares the ContainerBuilder before it is compiled.\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "container",
+                        "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getContainerBuilder",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "dumpContainer",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "cache",
+                        "type": "Symfony\\Component\\Config\\ConfigCache",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "container",
+                        "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "class",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "baseClass",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getContainerLoader",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\Config\\Loader\\DelegatingLoader",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "container",
+                        "type": "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getAllowedEnvs",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Returns the allowed environment names.\n     *\n     * Override this to restrict the environments that are allowed to run.\n     *\n     * @return string[]\n     */",
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "value",
+                            [
+                                "array",
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "getConfigDir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getBundlesPath",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "isContainerFresh",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "bool",
+                "doc": "/**\n     * Tells whether the container is fresh, as the list of bundles cached with it cannot be trusted otherwise.\n     *\n     * The bundles required with \"ignoreOnInvalid\" depend on classes that can appear or disappear after the list was cached.\n     */",
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getContainerConfigCache",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\Config\\ConfigCache",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getBundlesDefinition",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getEffectiveBuildDir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": "/**\n     * Returns the effective build directory, which may differ from getBuildDir()\n     * during cache warmup.\n     */",
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "registerContainerConfiguration",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "loader",
+                        "type": "Symfony\\Component\\Config\\Loader\\LoaderInterface",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getKernelParameters",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * @return array<string, array|bool|string|int|float|\\UnitEnum|null>\n     */",
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getEnvDir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "dir",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "resolveRequiredBundles",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "class",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "envs",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "bundles",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "resolved",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": true,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "visiting",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": true,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "registerBundle",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "bundle",
+                        "type": "Symfony\\Component\\DependencyInjection\\Kernel\\BundleInterface",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "registered",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": true,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "isLazyBundle",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "bool",
+                "doc": "/**\n     * Tells whether a bundle can be instantiated on demand because nothing it declares runs when booting the kernel.\n     *\n     * @param class-string<BundleInterface> $class\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "class",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "dir",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "config",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "array",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "withTypeInfo",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\TestJsonStreamerKernel",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "bool",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "bundles",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/** @var array<string, BundleInterface> */",
+                "attributes": []
+            },
+            {
+                "name": "bundleClasses",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": true,
+                "get_hook": true,
+                "set_hook": [
+                    {
+                        "name": "bundleClasses",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/**\n     * The class of every registered bundle in registration order; those missing from $bundles are instantiated on demand.\n     *\n     * @var array<string, class-string<BundleInterface>>\n     */",
+                "attributes": []
+            },
+            {
+                "name": "container",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "booted",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "bool",
+                "default": [
+                    "bool",
+                    false
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "startTime",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?float",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "freshCache",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/** @var array<string, bool> */",
+                "attributes": []
+            },
+            {
+                "name": "environment",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "debug",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "bool",
                 "default": null,
                 "doc": null,
                 "attributes": []

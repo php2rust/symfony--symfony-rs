@@ -23,6 +23,8 @@ const JSON_ENCODE_FLAGS: i64 =
 const THROWING_JSON_ENCODE_FLAGS_EXPRESSION: &str = "\\JSON_THROW_ON_ERROR | \\JSON_PRESERVE_ZERO_FRACTION | \\JSON_UNESCAPED_SLASHES | \\JSON_UNESCAPED_UNICODE";
 /// `PhpGenerator::MAX_DEPTH`.
 pub const MAX_DEPTH: usize = 512;
+/// `PhpGenerator::BUFFER_SIZE`.
+pub(crate) const BUFFER_SIZE: usize = 8192;
 
 const NOT_ENCODABLE: &str =
     "Symfony\\Component\\JsonStreamer\\Exception\\NotEncodableValueException";
@@ -43,7 +45,10 @@ struct Context {
 pub struct PhpGenerator<'a> {
     transformers: &'a dyn Transformers,
     ids: &'a ValueObjectTransformerIds,
-    yield_buffer: String,
+    pending_string: String,
+    pending_expressions: Vec<String>,
+    /// Whether the code generated so far defines `$buffer`.
+    is_buffer_defined: bool,
 }
 
 /// `$this->line($line, $context)`.
@@ -496,6 +501,25 @@ fn merge(into: &mut Vec<(String, String)>, from: Vec<(String, String)>) {
     }
 }
 
+/// `$staticPrefix`: the separator before a property.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Prefix {
+    Empty,
+    /// The value of `$prefixN`.
+    Runtime,
+    Comma,
+}
+
+impl Prefix {
+    fn code(self, depth: usize) -> String {
+        match self {
+            Self::Empty => String::new(),
+            Self::Runtime => format!("{{$prefix{depth}}}"),
+            Self::Comma => ",".to_owned(),
+        }
+    }
+}
+
 impl<'a> PhpGenerator<'a> {
     /// `new PhpGenerator($transformers)`; `ids` is the value object
     /// transformer id cache.
@@ -503,7 +527,9 @@ impl<'a> PhpGenerator<'a> {
         Self {
             transformers,
             ids,
-            yield_buffer: String::new(),
+            pending_string: String::new(),
+            pending_expressions: Vec::new(),
+            is_buffer_defined: true,
         }
     }
 
@@ -517,6 +543,9 @@ impl<'a> PhpGenerator<'a> {
             indentation_level: 1,
             ..Context::default()
         };
+        self.pending_string.clear();
+        self.pending_expressions.clear();
+        self.is_buffer_defined = true;
         let generators = self.generate_object_generators(data_model, &mut context)?;
         // filter generators to mock only
         let generators: Vec<(String, String)> = generators
@@ -526,9 +555,10 @@ impl<'a> PhpGenerator<'a> {
         context
             .generated_generators
             .retain(|k| context.mocks.contains(k));
+        self.is_buffer_defined = false;
         context.indentation_level = 2;
         let mut yields = self.generate_yields(data_model, &context)?;
-        yields.push_str(&self.flush_yield_buffer(&context));
+        yields.push_str(&self.yield_buffer(&context));
         context.indentation_level = 0;
 
         let ty = data_model.get_type().to_string();
@@ -596,12 +626,12 @@ impl<'a> PhpGenerator<'a> {
                 context.generating_generator = true;
                 context.indentation_level += 1;
                 let mut yields = self.generate_yields(&node.with_accessor("$data"), context)?;
-                yields.push_str(&self.flush_yield_buffer(context));
+                yields.push_str(&self.yield_full_buffer(context));
                 context.indentation_level -= 1;
                 let identifier = node.identifier();
                 let mut code = line(
                     &format!(
-                        "$generators[{}] = static function ($data, $depth) use ($transformers, $options, &$generators) {{",
+                        "$generators[{}] = static function ($data, $depth, &$buffer) use ($transformers, $options, &$generators) {{",
                         var_export_string(&identifier)
                     ),
                     context,
@@ -640,7 +670,7 @@ impl<'a> PhpGenerator<'a> {
             accessor.clone()
         };
         if can_be_encoded_with_json_encode(node, 0, true) {
-            return Ok(self.yield_encoded(node, &value, context));
+            return Ok(self.append_encoded(node, &value, context));
         }
         if context.depth >= MAX_DEPTH {
             return Ok(line(
@@ -651,18 +681,21 @@ impl<'a> PhpGenerator<'a> {
         match node {
             Node::Scalar { ty, .. } => {
                 if identified_by(ty, &[TypeIdentifier::Null]) {
-                    self.yield_interpolated_string("null", true);
+                    self.append_string("null", true);
                     return Ok(String::new());
                 }
                 if identified_by(ty, &[TypeIdentifier::Bool]) {
-                    return Ok(self.yield_(&format!("{accessor} ? 'true' : 'false'"), context));
+                    self.append(format!("({accessor} ? 'true' : 'false')"));
+                    return Ok(String::new());
                 }
                 let encoded = Self::encode(&accessor, context, false);
-                Ok(self.yield_(&encoded, context))
+                self.append(encoded);
+                Ok(String::new())
             }
             Node::BackedEnum { .. } => {
                 let encoded = Self::encode(&format!("{accessor}->value"), context, false);
-                Ok(self.yield_(&encoded, context))
+                self.append(encoded);
+                Ok(String::new())
             }
             Node::Composite { nodes, .. } => self.generate_composite(nodes, &accessor, context),
             Node::Collection { ty, .. } => {
@@ -670,16 +703,16 @@ impl<'a> PhpGenerator<'a> {
                     && can_items_be_encoded_with_json_encode(node, 0, true)
                 {
                     let mut context = context.clone();
-                    let mut php = self.flush_yield_buffer(&context);
+                    let mut php = self.flush_buffer(&context);
                     php.push_str(&line(&format!("if (\\is_array({accessor})) {{"), &context));
                     context.indentation_level += 1;
-                    php.push_str(&self.yield_encoded(node, &value, &context));
-                    php.push_str(&self.flush_yield_buffer(&context));
+                    php.push_str(&self.append_encoded(node, &value, &context));
+                    php.push_str(&self.flush_buffer(&context));
                     context.indentation_level -= 1;
                     php.push_str(&line("} else {", &context));
                     context.indentation_level += 1;
                     php.push_str(&self.generate_collection_loop(node, &context)?);
-                    php.push_str(&self.flush_yield_buffer(&context));
+                    php.push_str(&self.flush_buffer(&context));
                     context.indentation_level -= 1;
                     php.push_str(&line("}", &context));
                     return Ok(php);
@@ -724,14 +757,15 @@ impl<'a> PhpGenerator<'a> {
                 var_export_string(&id)
             );
             let encoded = Self::encode(&raw, context, false);
-            return Ok(self.yield_(&encoded, context));
+            self.append(encoded);
+            return Ok(String::new());
         }
         if context.generated_generators.contains(&node.identifier()) || mock {
             let depth = context.depth_expression();
-            let mut php = self.flush_yield_buffer(context);
+            let mut php = self.flush_buffer(context);
             php.push_str(&line(
                 &format!(
-                    "yield from $generators[{}]({accessor}, {depth});",
+                    "yield from $generators[{}]({accessor}, {depth}, $buffer);",
                     var_export_string(&node.identifier())
                 ),
                 context,
@@ -742,13 +776,13 @@ impl<'a> PhpGenerator<'a> {
         let mut context = context.clone();
         context.depth += 1;
         let depth = context.depth;
-        php.push_str(&line(&format!("$prefix{depth} = '';"), &context));
-        self.yield_interpolated_string("{", true);
-        let mut prefix_is_comma_for_sure = false;
+        // the separator is only resolved at runtime while every written
+        // property may be null
+        let mut prefix = Prefix::Empty;
+        self.append_string("{", true);
         let last = properties.len().saturating_sub(1);
         for (index, (name, property)) in properties.iter().enumerate() {
-            let encoded = encoded_name(name)?;
-            let is_last = index == last;
+            let name = format!("\"{}\":", encoded_name(name)?);
             let mut property = property;
             let once;
             // the accessor can be a hook or a value transformer call, so it
@@ -757,6 +791,7 @@ impl<'a> PhpGenerator<'a> {
                 context.generated_generators.contains(id)
             }) {
                 let variable = format!("$property{depth}");
+                php.push_str(&self.flush_buffer(&context));
                 php.push_str(&line(
                     &format!("{variable} = {};", property.accessor()),
                     &context,
@@ -764,54 +799,53 @@ impl<'a> PhpGenerator<'a> {
                 once = property.with_accessor(&variable);
                 property = &once;
             }
-            if is_nullable_composite(property) {
-                let property = non_nullable_part(property)?;
-                php.push_str(&self.flush_yield_buffer(&context));
-                php.push_str(&line(
-                    &format!(
-                        "if (null === {} && ($options['include_null_properties'] ?? false)) {{",
-                        property.accessor()
-                    ),
-                    &context,
-                ));
-                context.indentation_level += 1;
-                self.yield_interpolated_string(&format!("{{$prefix{depth}}}"), false);
-                self.yield_interpolated_string(&format!("\"{encoded}\":"), true);
-                self.yield_interpolated_string("null", true);
-                php.push_str(&self.flush_yield_buffer(&context));
-                if !prefix_is_comma_for_sure && !is_last {
-                    php.push_str(&line(&format!("$prefix{depth} = ',';"), &context));
-                }
-                context.indentation_level -= 1;
-                php.push_str(&line("}", &context));
-                php.push_str(&self.flush_yield_buffer(&context));
-                php.push_str(&line(
-                    &format!("if (null !== {}) {{", property.accessor()),
-                    &context,
-                ));
-                context.indentation_level += 1;
-                self.yield_interpolated_string(&format!("{{$prefix{depth}}}"), false);
-                self.yield_interpolated_string(&format!("\"{encoded}\":"), true);
-                php.push_str(&self.flush_yield_buffer(&context));
-                php.push_str(&self.generate_yields(&property, &context)?);
-                php.push_str(&self.flush_yield_buffer(&context));
-                if !prefix_is_comma_for_sure && !is_last {
-                    php.push_str(&line(&format!("$prefix{depth} = ',';"), &context));
-                }
-                context.indentation_level -= 1;
-                php.push_str(&line("}", &context));
-            } else {
-                self.yield_interpolated_string(&format!("{{$prefix{depth}}}"), false);
-                self.yield_interpolated_string(&format!("\"{encoded}\":"), true);
-                php.push_str(&self.flush_yield_buffer(&context));
+            if !is_nullable_composite(property) {
+                self.append_string(&prefix.code(depth), false);
+                self.append_string(&name, true);
                 php.push_str(&self.generate_yields(property, &context)?);
-                if !prefix_is_comma_for_sure && !is_last {
-                    php.push_str(&line(&format!("$prefix{depth} = ',';"), &context));
-                }
-                prefix_is_comma_for_sure = true;
+                prefix = Prefix::Comma;
+                continue;
             }
+            let property = non_nullable_part(property)?;
+            php.push_str(&self.flush_buffer(&context));
+            if prefix == Prefix::Empty {
+                php.push_str(&line(&format!("$prefix{depth} = '';"), &context));
+                prefix = Prefix::Runtime;
+            }
+            let update_prefix = prefix == Prefix::Runtime && index != last;
+            php.push_str(&line(
+                &format!(
+                    "if (null === {} && ($options['include_null_properties'] ?? false)) {{",
+                    property.accessor()
+                ),
+                &context,
+            ));
+            context.indentation_level += 1;
+            self.append_string(&prefix.code(depth), false);
+            self.append_string(&name, true);
+            self.append_string("null", true);
+            php.push_str(&self.flush_buffer(&context));
+            if update_prefix {
+                php.push_str(&line(&format!("$prefix{depth} = ',';"), &context));
+            }
+            context.indentation_level -= 1;
+            php.push_str(&line("}", &context));
+            php.push_str(&line(
+                &format!("if (null !== {}) {{", property.accessor()),
+                &context,
+            ));
+            context.indentation_level += 1;
+            self.append_string(&prefix.code(depth), false);
+            self.append_string(&name, true);
+            php.push_str(&self.generate_yields(&property, &context)?);
+            php.push_str(&self.flush_buffer(&context));
+            if update_prefix {
+                php.push_str(&line(&format!("$prefix{depth} = ',';"), &context));
+            }
+            context.indentation_level -= 1;
+            php.push_str(&line("}", &context));
         }
-        self.yield_interpolated_string("}", true);
+        self.append_string("}", true);
         Ok(php)
     }
 
@@ -822,7 +856,7 @@ impl<'a> PhpGenerator<'a> {
         accessor: &str,
         context: &Context,
     ) -> Result<String> {
-        let mut php = self.flush_yield_buffer(context);
+        let mut php = self.flush_buffer(context);
         let mut inner = context.clone();
         inner.indentation_level += 1;
         for (i, (n, in_union)) in checked_nodes(nodes).into_iter().enumerate() {
@@ -833,9 +867,8 @@ impl<'a> PhpGenerator<'a> {
             }
             php.push_str(&line(&format!("{keyword} ({condition}) {{"), context));
             php.push_str(&self.generate_yields_in(n, &inner, in_union)?);
-            php.push_str(&self.flush_yield_buffer(&inner));
+            php.push_str(&self.flush_buffer(&inner));
         }
-        php.push_str(&self.flush_yield_buffer(context));
         php.push_str(&line("} else {", context));
         php.push_str(&line(
             &format!("    throw new \\{UNEXPECTED_VALUE}(\\sprintf('Unexpected \"%s\" value.', \\get_debug_type({accessor})));"),
@@ -845,13 +878,13 @@ impl<'a> PhpGenerator<'a> {
         Ok(php)
     }
 
-    /// `yieldEncoded($value, $context, $forceObject, $mayBeContainer)`, the
+    /// `appendEncoded($value, $context, $forceObject, $mayBeContainer)`, the
     /// last two told by the node.
-    fn yield_encoded(&mut self, node: &Node, value: &str, context: &Context) -> String {
+    fn append_encoded(&mut self, node: &Node, value: &str, context: &Context) -> String {
         let force_object = should_force_object(node);
         if is_plain_scalar(node) || !context.generating_generator {
-            let encoded = Self::encode(value, context, force_object);
-            return self.yield_(&encoded, context);
+            self.append(Self::encode(value, context, force_object));
+            return String::new();
         }
         let max_depth = MAX_DEPTH.saturating_sub(context.depth);
         let encoded = Self::encode_with_depth(
@@ -864,7 +897,8 @@ impl<'a> PhpGenerator<'a> {
             &format!("$depth >= {max_depth} && ('[' === $encoded[0] || '{{' === $encoded[0])"),
             context,
         ));
-        php.push_str(&self.yield_("$encoded", context));
+        self.append("$encoded".to_owned());
+        php.push_str(&self.flush_buffer(context));
         php.push_str(&line("unset($encoded);", context));
         php
     }
@@ -887,26 +921,78 @@ impl<'a> PhpGenerator<'a> {
         )
     }
 
-    /// `yield($value, $context)`.
-    fn yield_(&mut self, value: &str, context: &Context) -> String {
-        let mut php = self.flush_yield_buffer(context);
-        php.push_str(&line(&format!("yield {value};"), context));
-        php
+    /// `append($expression)`.
+    fn append(&mut self, expression: String) {
+        self.close_pending_string();
+        self.pending_expressions.push(expression);
     }
 
-    /// `yieldInterpolatedString($string, $context, $escapeDollar)`.
-    fn yield_interpolated_string(&mut self, string: &str, escape_dollar: bool) {
-        self.yield_buffer
+    /// `appendString($string, $escapeDollar)`.
+    fn append_string(&mut self, string: &str, escape_dollar: bool) {
+        self.pending_string
             .push_str(&addcslashes(string, escape_dollar));
     }
 
-    /// `flushYieldBuffer($context)`.
-    fn flush_yield_buffer(&mut self, context: &Context) -> String {
-        if self.yield_buffer.is_empty() {
-            return String::new();
+    /// `closePendingString()`.
+    fn close_pending_string(&mut self) {
+        if !self.pending_string.is_empty() {
+            let string = std::mem::take(&mut self.pending_string);
+            self.pending_expressions.push(format!("\"{string}\""));
         }
-        let buffer = std::mem::take(&mut self.yield_buffer);
-        self.yield_(&format!("\"{buffer}\""), context)
+    }
+
+    /// `takePendingExpression()`.
+    fn take_pending_expression(&mut self) -> Option<String> {
+        self.close_pending_string();
+        if self.pending_expressions.is_empty() {
+            return None;
+        }
+        Some(std::mem::take(&mut self.pending_expressions).join("."))
+    }
+
+    /// `flushBuffer($context)`.
+    fn flush_buffer(&mut self, context: &Context) -> String {
+        let expression = self.take_pending_expression();
+        if self.is_buffer_defined {
+            return expression.map_or_else(String::new, |expression| {
+                line(&format!("$buffer .= {expression};"), context)
+            });
+        }
+        self.is_buffer_defined = true;
+        line(
+            &format!("$buffer = {};", expression.as_deref().unwrap_or("''")),
+            context,
+        )
+    }
+
+    /// `yieldBuffer($context)`.
+    fn yield_buffer(&mut self, context: &Context) -> String {
+        if !self.is_buffer_defined {
+            return self
+                .take_pending_expression()
+                .map_or_else(String::new, |expression| {
+                    line(&format!("yield {expression};"), context)
+                });
+        }
+        let mut php = self.flush_buffer(context);
+        for code in ["if ('' !== $buffer) {", "    yield $buffer;", "}"] {
+            php.push_str(&line(code, context));
+        }
+        php
+    }
+
+    /// `yieldBuffer($context, true)`.
+    fn yield_full_buffer(&mut self, context: &Context) -> String {
+        let mut php = self.flush_buffer(context);
+        for code in [
+            &format!("if (\\strlen($buffer) >= {BUFFER_SIZE}) {{"),
+            "    yield $buffer;",
+            "    $buffer = '';",
+            "}",
+        ] {
+            php.push_str(&line(code, context));
+        }
+        php
     }
 
     /// The loops of a collection with "int|string" keys.
@@ -918,7 +1004,7 @@ impl<'a> PhpGenerator<'a> {
         context: &Context,
     ) -> Result<String> {
         let mut context = context.clone();
-        let mut php = self.flush_yield_buffer(&context);
+        let mut php = self.flush_buffer(&context);
         php.push_str(&line(
             &format!(
                 "if (\\is_array({collection} = {accessor}) && \\array_is_list({collection})) {{"
@@ -927,12 +1013,12 @@ impl<'a> PhpGenerator<'a> {
         ));
         context.indentation_level += 1;
         php.push_str(&self.generate_collection_loop(&as_list(node, collection)?, &context)?);
-        php.push_str(&self.flush_yield_buffer(&context));
+        php.push_str(&self.flush_buffer(&context));
         context.indentation_level -= 1;
         php.push_str(&line("} else {", &context));
         context.indentation_level += 1;
         php.push_str(&self.generate_collection_loop(&node.with_accessor(collection), &context)?);
-        php.push_str(&self.flush_yield_buffer(&context));
+        php.push_str(&self.flush_buffer(&context));
         context.indentation_level -= 1;
         php.push_str(&line("}", &context));
         Ok(php)
@@ -955,12 +1041,13 @@ impl<'a> PhpGenerator<'a> {
         context.depth += 1;
         let depth = context.depth;
         let is_list = format!("$isList{depth}");
-        php.push_str(&self.flush_yield_buffer(&context));
+        php.push_str(&self.flush_buffer(&context));
         php.push_str(&line(
             &format!("{is_list} = {is_list_condition};"),
             &context,
         ));
-        php.push_str(&self.yield_(&format!("{is_list} ? '[' : '{{'"), &context));
+        self.append(format!("({is_list} ? '[' : '{{')"));
+        php.push_str(&self.flush_buffer(&context));
         php.push_str(&line(&format!("$prefix{depth} = '';"), &context));
         php.push_str(&line(
             &format!(
@@ -974,13 +1061,14 @@ impl<'a> PhpGenerator<'a> {
             &format!("{key_accessor} = {is_list} ? '' : '\"'.(is_int({key_accessor}) ? {key_accessor} : \\substr(\\json_encode({key_accessor}, {THROWING_JSON_ENCODE_FLAGS_EXPRESSION}), 1, -1)).'\":';"),
             &context,
         ));
-        self.yield_interpolated_string(&format!("{{$prefix{depth}}}{{{key_accessor}}}"), false);
+        self.append_string(&format!("{{$prefix{depth}}}{{{key_accessor}}}"), false);
         php.push_str(&self.generate_yields(item, &context)?);
-        php.push_str(&self.flush_yield_buffer(&context));
+        php.push_str(&self.flush_buffer(&context));
         php.push_str(&line(&format!("$prefix{depth} = ',';"), &context));
+        php.push_str(&self.yield_full_buffer(&context));
         context.indentation_level -= 1;
         php.push_str(&line("}", &context));
-        php.push_str(&self.yield_(&format!("{is_list} ? ']' : '}}'"), &context));
+        self.append(format!("({is_list} ? ']' : '}}')"));
         Ok(php)
     }
 
@@ -995,29 +1083,30 @@ impl<'a> PhpGenerator<'a> {
         context.depth += 1;
         let depth = context.depth;
         if is_list(node) {
-            self.yield_interpolated_string("[", true);
-            php.push_str(&self.flush_yield_buffer(&context));
+            self.append_string("[", true);
+            php.push_str(&self.flush_buffer(&context));
             php.push_str(&line(&format!("$prefix{depth} = '';"), &context));
             php.push_str(&line(
                 &format!("foreach ({accessor} as {}) {{", item.accessor()),
                 &context,
             ));
             context.indentation_level += 1;
-            self.yield_interpolated_string(&format!("{{$prefix{depth}}}"), false);
+            self.append_string(&format!("{{$prefix{depth}}}"), false);
             php.push_str(&self.generate_yields(item, &context)?);
-            php.push_str(&self.flush_yield_buffer(&context));
+            php.push_str(&self.flush_buffer(&context));
             php.push_str(&line(&format!("$prefix{depth} = ',';"), &context));
+            php.push_str(&self.yield_full_buffer(&context));
             context.indentation_level -= 1;
             php.push_str(&line("}", &context));
-            self.yield_interpolated_string("]", true);
+            self.append_string("]", true);
             return Ok(php);
         }
         let key_accessor = key.accessor();
         let escaped_key = format!(
             "{key_accessor} = is_int({key_accessor}) ? {key_accessor} : \\substr(\\json_encode({key_accessor}, {THROWING_JSON_ENCODE_FLAGS_EXPRESSION}), 1, -1);"
         );
-        self.yield_interpolated_string("{", true);
-        php.push_str(&self.flush_yield_buffer(&context));
+        self.append_string("{", true);
+        php.push_str(&self.flush_buffer(&context));
         php.push_str(&line(&format!("$prefix{depth} = '';"), &context));
         php.push_str(&line(
             &format!(
@@ -1028,16 +1117,14 @@ impl<'a> PhpGenerator<'a> {
         ));
         context.indentation_level += 1;
         php.push_str(&line(&escaped_key, &context));
-        self.yield_interpolated_string(
-            &format!("{{$prefix{depth}}}\"{{{key_accessor}}}\":"),
-            false,
-        );
+        self.append_string(&format!("{{$prefix{depth}}}\"{{{key_accessor}}}\":"), false);
         php.push_str(&self.generate_yields(item, &context)?);
-        php.push_str(&self.flush_yield_buffer(&context));
+        php.push_str(&self.flush_buffer(&context));
         php.push_str(&line(&format!("$prefix{depth} = ',';"), &context));
+        php.push_str(&self.yield_full_buffer(&context));
         context.indentation_level -= 1;
         php.push_str(&line("}", &context));
-        self.yield_interpolated_string("}", true);
+        self.append_string("}", true);
         Ok(php)
     }
 }

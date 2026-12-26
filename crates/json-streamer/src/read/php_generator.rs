@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 use php_value::Key;
 use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
-use crate::data_model::read::Node;
+use crate::data_model::read::{Node, Property};
 use crate::php::var_export_string;
 use crate::transformers::{Transformer, Transformers, ValueObjectTransformerIds};
 use crate::write::php_generator::type_class;
@@ -20,43 +20,71 @@ use crate::{Error, Result};
 const CONTAINER: &str = "Psr\\Container\\ContainerInterface";
 const DECODER: &str = "Symfony\\Component\\JsonStreamer\\Read\\Decoder";
 const SPLITTER: &str = "Symfony\\Component\\JsonStreamer\\Read\\Splitter";
-const INSTANTIATOR: &str = "Symfony\\Component\\JsonStreamer\\Read\\Instantiator";
 const LAZY_INSTANTIATOR: &str = "Symfony\\Component\\JsonStreamer\\Read\\LazyInstantiator";
+const INVALID_STREAM: &str = "Symfony\\Component\\JsonStreamer\\Exception\\InvalidStreamException";
 const UNEXPECTED_VALUE: &str =
     "Symfony\\Component\\JsonStreamer\\Exception\\UnexpectedValueException";
 
+/// The nodes of the classes of a data model, which its mocks stand for.
+pub(crate) type ObjectNodes<'n> = HashMap<String, &'n Node>;
+
 /// The generator's `$context`.
 #[derive(Debug, Default)]
-struct Context {
+struct Context<'n> {
     indentation_level: usize,
+    /// The providers that are generated already, by accessor.
     providers: HashSet<String>,
+    readers: HashSet<String>,
+    validators: HashSet<String>,
+    /// Whether the providers read what `json_decode()` gave for the items
+    /// of a stream that are read at once.
+    denormalize: bool,
+    object_nodes: ObjectNodes<'n>,
     cyclic_nodes: HashSet<String>,
 }
 
-impl Context {
-    /// `isCyclic($node, $context)`.
+impl Context<'_> {
+    /// `isCyclic($node, $context)`: whether the stream provider of the node
+    /// can be called again while reading the value it is called for.
+    ///
+    /// The stream providers of cyclic nodes track the collections nested in
+    /// what they split. When a cyclic provider splits a nested value in
+    /// turn, it skips the collections that were read already. Cyclic
+    /// providers also pass on whether the value was decoded already, as
+    /// decoding validated the whole value.
     fn is_cyclic(&self, node: &Node) -> bool {
         self.cyclic_nodes.contains(&node.identifier())
     }
 
-    /// `, []` for a cyclic node: nothing is known of its nested
-    /// collections yet.
-    fn empty_nested(&self, node: &Node) -> &'static str {
-        if self.is_cyclic(node) { ", []" } else { "" }
+    /// `generateNestedArguments($cyclicParent, $child, $context)`: the
+    /// arguments that pass the description of a nested collection to the
+    /// stream provider or the reader of a cyclic node.
+    fn nested_arguments(&self, cyclic_parent: bool, child: &Node) -> &'static str {
+        if !self.is_cyclic(child) {
+            ""
+        } else if cyclic_parent {
+            ", $v[2], $decoded"
+        } else {
+            ", [], false"
+        }
     }
 
-    /// `generateNestedArgument($parent, $child, $context)`.
-    fn nested_argument(&self, parent: &Node, child: &Node) -> &'static str {
-        if self.is_cyclic(child) && self.is_cyclic(parent) {
-            ", $v[2]"
-        } else {
-            self.empty_nested(child)
-        }
+    /// `providerAccessor($node, $context)`.
+    fn provider_accessor(&self, node: &Node) -> String {
+        format!(
+            "{}[{}]",
+            if self.denormalize {
+                "$denormalizers"
+            } else {
+                "$providers"
+            },
+            exported_identifier(node)
+        )
     }
 }
 
 /// `$this->line($line, $context)`.
-fn line(line: &str, context: &Context) -> String {
+fn line(line: &str, context: &Context<'_>) -> String {
     format!("{}{line}\n", "    ".repeat(context.indentation_level))
 }
 
@@ -95,19 +123,19 @@ fn class_name(node: &Node) -> String {
     }
 }
 
-/// `canBeDecodedWithJsonDecode($node, $decodeFromStream)`.
-pub(crate) fn can_be_decoded_with_json_decode(node: &Node, decode_from_stream: bool) -> bool {
+/// `canBeDecodedWithJsonDecode($node, $keepDecodedCollections)`.
+pub(crate) fn can_be_decoded_with_json_decode(node: &Node, keep_decoded_collections: bool) -> bool {
     match node {
         Node::Composite(nodes) => nodes
             .iter()
-            .all(|n| can_be_decoded_with_json_decode(n, decode_from_stream)),
+            .all(|n| can_be_decoded_with_json_decode(n, keep_decoded_collections)),
         // json_decode() returns arrays, while collection objects are read as
         // generators
         Node::Collection { ty, item } => {
-            !decode_from_stream
+            keep_decoded_collections
                 && !identified_by(ty, TypeIdentifier::Object)
                 && !needs_float_cast(item)
-                && can_be_decoded_with_json_decode(item, decode_from_stream)
+                && can_be_decoded_with_json_decode(item, keep_decoded_collections)
         }
         Node::Object { .. } | Node::BackedEnum(_) => false,
         Node::Scalar(ty) => !identified_by(ty, TypeIdentifier::Object),
@@ -186,55 +214,36 @@ pub(crate) fn enum_needs_try_from(
         || (needs_float_cast && condition == "\\is_int($data)")
 }
 
-/// `getChildNodes($node)`.
-fn child_nodes(node: &Node) -> Vec<&Node> {
-    match node {
-        Node::Composite(nodes) => nodes.iter().collect(),
-        Node::Collection { item, .. } => vec![item],
-        Node::Object { properties, .. } => properties.iter().map(|(_, p)| &p.value).collect(),
-        Node::Scalar(_) | Node::BackedEnum(_) => Vec::new(),
-    }
-}
-
-/// `collectCyclicNodes($dataModel)`: the identifiers of the nodes that can
-/// contain themselves, such as a class that refers to itself.
-///
-/// The stream providers of such nodes track the collections nested in what
-/// they split, so that splitting them in turn skips the collections already
-/// read: reading them again at each level would make the cost grow with the
-/// depth.
-pub(crate) fn collect_cyclic_nodes(data_model: &Node) -> HashSet<String> {
-    // the first node of an identifier, or its object that is not a mock
-    let mut nodes: HashMap<String, &Node> = HashMap::new();
-    let mut pending = vec![data_model];
-    while let Some(node) = pending.pop() {
-        let real_object = matches!(node, Node::Object { mock: false, .. });
-        let identifier = node.identifier();
-        if real_object || !nodes.contains_key(&identifier) {
-            nodes.insert(identifier, node);
-            pending.extend(child_nodes(node));
+/// `collectObjectNodes($node, $nodes)`.
+pub(crate) fn collect_object_nodes(data_model: &Node) -> ObjectNodes<'_> {
+    fn collect<'n>(node: &'n Node, nodes: &mut ObjectNodes<'n>) {
+        match node {
+            Node::Collection { item, .. } => collect(item, nodes),
+            Node::Composite(children) => {
+                for child in children {
+                    collect(child, nodes);
+                }
+            }
+            Node::Object {
+                mock: false,
+                properties,
+                ..
+            } => {
+                let identifier = node.identifier();
+                if nodes.contains_key(&identifier) {
+                    return;
+                }
+                nodes.insert(identifier, node);
+                for (_, property) in properties {
+                    collect(&property.value, nodes);
+                }
+            }
+            Node::Object { .. } | Node::Scalar(_) | Node::BackedEnum(_) => {}
         }
     }
-    let contains_itself = |identifier: &String, node: &Node| {
-        let mut visited = HashSet::new();
-        let mut pending: Vec<String> = child_nodes(node).iter().map(|n| n.identifier()).collect();
-        while let Some(child) = pending.pop() {
-            if child == *identifier {
-                return true;
-            }
-            if let Some(node) = nodes.get(&child)
-                && visited.insert(child)
-            {
-                pending.extend(child_nodes(node).iter().map(|n| n.identifier()));
-            }
-        }
-        false
-    };
+    let mut nodes = HashMap::new();
+    collect(data_model, &mut nodes);
     nodes
-        .iter()
-        .filter(|(identifier, node)| contains_itself(identifier, node))
-        .map(|(identifier, _)| identifier.clone())
-        .collect()
 }
 
 /// `generateUnexpectedNullThrow($subject)`.
@@ -254,21 +263,85 @@ fn null_guard(node: &Node, accessor: &str, subject: Option<&str>) -> String {
     format!("({accessor} ?? {})", unexpected_null_throw(&subject))
 }
 
-/// The `throw` of an unexpected value for a node.
-fn unexpected_value_throw(node: &Node) -> String {
-    unexpected_value_throw_for(&node.identifier())
+/// `generateUnexpectedValueThrow($node, $accessor)`, without the `;`.
+fn unexpected_value_throw(node: &Node, accessor: &str) -> String {
+    unexpected_value_throw_for(&node.identifier(), accessor)
 }
 
 /// The `throw` of an unexpected value for `$subject`.
-fn unexpected_value_throw_for(subject: &str) -> String {
+fn unexpected_value_throw_for(subject: &str, accessor: &str) -> String {
     format!(
-        "throw new \\{UNEXPECTED_VALUE}(\\sprintf('Unexpected \"%s\" value for \"%s\".', \\get_debug_type($data), {}));",
+        "throw new \\{UNEXPECTED_VALUE}(\\sprintf('Unexpected \"%s\" value for \"%s\".', \\get_debug_type({accessor}), {}))",
         var_export_string(subject)
     )
 }
 
+/// `generateCheckedScalarValue($node, $accessor)`.
+fn checked_scalar_value(node: &Node, accessor: &str) -> String {
+    format!(
+        "(null === {accessor} || \\is_scalar({accessor}) ? {} : {})",
+        value_format(node, accessor),
+        unexpected_value_throw(node, accessor)
+    )
+}
+
+/// The key type of a collection's type.
+fn collection_key_type(ty: &Type) -> Option<Type> {
+    match ty {
+        Type::Collection(c) => Some(c.get_collection_key_type()),
+        Type::ArrayShape(s) => Some(s.as_collection().get_collection_key_type()),
+        _ => None,
+    }
+}
+
+/// How a collection is split.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SplitMethod {
+    List,
+    Dict,
+    Collection,
+}
+
+impl SplitMethod {
+    pub(crate) fn of(ty: &Type) -> Self {
+        let is_list = match ty {
+            Type::Collection(c) => c.is_list(),
+            Type::ArrayShape(s) => s.as_collection().is_list(),
+            _ => false,
+        };
+        if is_list {
+            return Self::List;
+        }
+        match collection_key_type(ty) {
+            Some(Type::Builtin(b)) if b.get_type_identifier() == TypeIdentifier::String => {
+                Self::Dict
+            }
+            _ => Self::Collection,
+        }
+    }
+
+    const fn name(self) -> &'static str {
+        match self {
+            Self::List => "splitList",
+            Self::Dict => "splitDict",
+            Self::Collection => "splitCollection",
+        }
+    }
+}
+
+/// `generateCollectionCondition($type, $accessor)`.
+fn collection_condition(ty: &Type, accessor: &str) -> String {
+    match SplitMethod::of(ty) {
+        SplitMethod::List => format!("\\is_array({accessor})"),
+        SplitMethod::Dict => format!("{accessor} instanceof \\stdClass"),
+        SplitMethod::Collection => {
+            format!("\\is_array({accessor}) || {accessor} instanceof \\stdClass")
+        }
+    }
+}
+
 /// `generateTypeGuard($node, $decodeFromStream, $context)`.
-fn type_guard(node: &Node, decode_from_stream: bool, context: &Context) -> String {
+fn type_guard(node: &Node, decode_from_stream: bool, context: &Context<'_>) -> String {
     // "Splitter" returns null for a JSON null, and throws for any other
     // non splittable value
     let condition = if decode_from_stream {
@@ -278,31 +351,179 @@ fn type_guard(node: &Node, decode_from_stream: bool, context: &Context) -> Strin
     };
     let mut php = line(&format!("if ({condition}) {{"), context);
     php.push_str(&line(
-        &format!("    {}", unexpected_value_throw(node)),
+        &format!("    {};", unexpected_value_throw(node, "$data")),
         context,
     ));
     php.push_str(&line("}", context));
     php
 }
 
-/// `generate()`'s providers and the `$providers` closure arguments.
-const fn arguments(decode_from_stream: bool) -> &'static str {
-    if decode_from_stream {
-        "$stream, $offset, $length"
-    } else {
-        "$data"
+/// What the providers of a node read.
+#[derive(Debug, Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream passes the same two flags"
+)]
+struct Source {
+    /// A part of the stream, or decoded data.
+    stream: bool,
+    /// Data decoded with objects, for the items of a stream that are read
+    /// at once.
+    denormalize: bool,
+}
+
+impl Source {
+    /// `$keepDecodedCollections`.
+    const fn keeps_decoded_collections(self) -> bool {
+        !self.stream && !self.denormalize
+    }
+
+    /// `$arguments`.
+    const fn arguments(self) -> &'static str {
+        if self.stream {
+            "$stream, $offset, $length"
+        } else {
+            "$data"
+        }
+    }
+
+    /// `$uses`.
+    const fn uses(self) -> &'static str {
+        if self.stream {
+            "$options, $transformers, $instantiator, &$providers"
+        } else if self.denormalize {
+            "$options, $transformers, &$denormalizers"
+        } else {
+            "$options, $transformers, &$providers"
+        }
     }
 }
 
+const fn cyclic_parameters(cyclic: bool) -> &'static str {
+    if cyclic { ", $nested, $decoded" } else { "" }
+}
+
+/// The node that a mock stands for, or the node itself.
+fn object_node<'n>(node: &'n Node, object_nodes: &ObjectNodes<'n>) -> &'n Node {
+    match node {
+        Node::Object { .. } => object_nodes
+            .get(&node.identifier())
+            .copied()
+            .unwrap_or(node),
+        _ => node,
+    }
+}
+
+fn object_properties<'n>(node: &'n Node, object_nodes: &ObjectNodes<'n>) -> &'n [(Key, Property)] {
+    match object_node(node, object_nodes) {
+        Node::Object { properties, .. } => properties,
+        _ => &[],
+    }
+}
+
+/// The code that reads `$v`, an item of a collection.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "two independent facts about the collection"
+)]
+fn collection_item(
+    item: &Node,
+    source: Source,
+    read_at_once: bool,
+    cyclic: bool,
+    context: &Context<'_>,
+) -> String {
+    if can_be_decoded_with_json_decode(item, source.keeps_decoded_collections()) {
+        let value = if source.stream {
+            value_format(
+                item,
+                &format!("\\{DECODER}::decodeStream($stream, $v[0], $v[1])"),
+            )
+        } else if source.denormalize {
+            checked_scalar_value(item, "$v")
+        } else {
+            value_format(item, "$v")
+        };
+        return float_cast(item, value);
+    }
+    if !source.stream {
+        return format!("{}($v)", context.provider_accessor(item));
+    }
+    let accessor = if read_at_once {
+        format!("$readers[{}]", exported_identifier(item))
+    } else {
+        context.provider_accessor(item)
+    };
+    format!(
+        "{accessor}($stream, $v[0], $v[1]{})",
+        context.nested_arguments(cyclic, item)
+    )
+}
+
+/// `generateDescribedCollectionBranches($node, $conditions, $context)`: the
+/// branches of a composite provider for a JSON collection that was described
+/// by a split and decoded already.
+///
+/// Decoding the collection again would read all its nested collections again
+/// at each level. Instead, the conditions are evaluated on a small array
+/// that is a list only when `json_decode()` would return a list. When the
+/// union also has another collection, the array is a list only for JSON
+/// arrays.
+fn described_collection_branches(
+    node: &Node,
+    nodes: &[Node],
+    conditions: &[String],
+    context: &Context<'_>,
+) -> String {
+    let data = if nodes.iter().any(|n| collection_is_list(n) == Some(true)) {
+        let list_keys = if has_list_and_other_collection(nodes) {
+            String::new()
+        } else {
+            format!(" || \\{SPLITTER}::hasListKeys($stream, $offset, $length, $nested)")
+        };
+        format!("'[' === stream_get_contents($stream, 1, $offset){list_keys} ? [] : [1 => 1]")
+    } else {
+        "[]".to_owned()
+    };
+    let mut lines = vec![
+        "if ($nested && $decoded) {".to_owned(),
+        format!("    $data = {data};"),
+    ];
+    for (n, condition) in nodes.iter().zip(conditions) {
+        let value = if can_be_decoded_with_json_decode(n, false) {
+            value_format(
+                n,
+                &format!("\\{DECODER}::decodeStream($stream, $offset, $length)"),
+            )
+        } else {
+            format!(
+                "{}($stream, $offset, $length{})",
+                context.provider_accessor(n),
+                if context.is_cyclic(n) {
+                    ", $nested, true"
+                } else {
+                    ""
+                }
+            )
+        };
+        lines.push(format!("    if ({condition}) {{"));
+        lines.push(format!("        return {value};"));
+        lines.push("    }".to_owned());
+    }
+    lines.push(format!("    {};", unexpected_value_throw(node, "$data")));
+    lines.push("}".to_owned());
+    lines.iter().map(|code| line(code, context)).collect()
+}
+
 /// The body of a backed enum's provider.
-fn enum_body(class: &str, value: &str, context: &Context) -> String {
+fn enum_body(class: &str, value: &str, context: &Context<'_>) -> String {
     let exported_class = var_export_string(class);
     [
         format!("    $data = {value};"),
         "    try {".to_owned(),
         format!("        $value = \\{class}::tryFrom($data);"),
         "    } catch (\\TypeError) {".to_owned(),
-        format!("        {}", unexpected_value_throw_for(class)),
+        format!("        {};", unexpected_value_throw_for(class, "$data")),
         "    }".to_owned(),
         format!("    return $value ?? throw new \\{UNEXPECTED_VALUE}(\\sprintf('\"%s\" is not a valid backing value for \"%s\".', $data, {exported_class}));"),
     ]
@@ -340,116 +561,215 @@ impl<'a> PhpGenerator<'a> {
     pub fn generate(&self, data_model: &Node, decode_from_stream: bool) -> Result<String> {
         let mut context = Context {
             indentation_level: 1,
-            cyclic_nodes: if decode_from_stream {
-                collect_cyclic_nodes(data_model)
-            } else {
-                HashSet::new()
-            },
             ..Context::default()
         };
+        if decode_from_stream {
+            context.object_nodes = collect_object_nodes(data_model);
+            context.cyclic_nodes = self.collect_cyclic_nodes(data_model, &context.object_nodes);
+        }
         let providers = self.generate_providers(data_model, decode_from_stream, &mut context)?;
         context.indentation_level = 0;
         let doc_type = data_model.get_type().to_string().replace("*/", "*\\/");
-        let mut php = line("<?php", &context);
-        php.push_str(&line("", &context));
-        php.push_str(&line("declare(strict_types=1);", &context));
-        php.push_str(&line("", &context));
-        php.push_str(&line("/**", &context));
-        php.push_str(&line(&format!(" * @return {doc_type}"), &context));
-        php.push_str(&line(" */", &context));
-        let json_decode = can_be_decoded_with_json_decode(data_model, decode_from_stream);
-        if decode_from_stream {
-            php.push_str(&line(
-                &format!("return static function (mixed $stream, \\{CONTAINER} $transformers, \\{LAZY_INSTANTIATOR} $instantiator, array $options): mixed {{"),
-                &context,
-            ));
-            php.push_str(&providers);
-            php.push_str(&line(
-                &if json_decode {
-                    format!(
-                        "    return {};",
-                        float_cast(
-                            data_model,
-                            null_guard(
-                                data_model,
-                                &format!("\\{DECODER}::decodeStream($stream, 0, null)"),
-                                None
-                            )
-                        )
-                    )
-                } else {
-                    format!(
-                        "    return $providers[{}]($stream, 0, null{});",
-                        exported_identifier(data_model),
-                        context.empty_nested(data_model)
-                    )
-                },
-                &context,
-            ));
+        let accessor = if decode_from_stream {
+            format!("\\{DECODER}::decodeStream($stream, 0, null)")
         } else {
-            php.push_str(&line(
-                &format!("return static function (string|\\Stringable $string, \\{CONTAINER} $transformers, \\{INSTANTIATOR} $instantiator, array $options): mixed {{"),
-                &context,
-            ));
-            php.push_str(&providers);
-            php.push_str(&line(
-                &if json_decode {
-                    format!(
-                        "    return {};",
-                        float_cast(
-                            data_model,
-                            null_guard(
-                                data_model,
-                                &format!("\\{DECODER}::decodeString((string) $string)"),
-                                None
-                            )
-                        )
-                    )
-                } else {
-                    format!(
-                        "    return $providers[{}](\\{DECODER}::decodeString((string) $string));",
-                        exported_identifier(data_model)
-                    )
-                },
-                &context,
-            ));
+            format!("\\{DECODER}::decodeString((string) $string)")
+        };
+        let value = if can_be_decoded_with_json_decode(data_model, !decode_from_stream) {
+            float_cast(data_model, null_guard(data_model, &accessor, None))
+        } else if decode_from_stream {
+            format!(
+                "$providers[{}]($stream, 0, null{})",
+                exported_identifier(data_model),
+                context.nested_arguments(false, data_model)
+            )
+        } else {
+            format!(
+                "$providers[{}]({accessor})",
+                exported_identifier(data_model)
+            )
+        };
+        let parameters = if decode_from_stream {
+            format!(
+                "mixed $stream, \\{CONTAINER} $transformers, \\{LAZY_INSTANTIATOR} $instantiator"
+            )
+        } else {
+            format!("string|\\Stringable $string, \\{CONTAINER} $transformers")
+        };
+        let mut php = String::new();
+        for code in [
+            "<?php",
+            "",
+            "declare(strict_types=1);",
+            "",
+            "/**",
+            &format!(" * @return {doc_type}"),
+            " */",
+            &format!("return static function ({parameters}, array $options): mixed {{"),
+        ] {
+            php.push_str(&line(code, &context));
         }
+        php.push_str(&providers);
+        php.push_str(&line(&format!("    return {value};"), &context));
         php.push_str(&line("};", &context));
         Ok(php)
     }
 
-    /// `generateProviders($node, $decodeFromStream, $context)`.
-    fn generate_providers(
+    /// `collectCyclicNodes($dataModel, $objectNodes)`.
+    pub(crate) fn collect_cyclic_nodes(
+        &self,
+        data_model: &Node,
+        object_nodes: &ObjectNodes<'_>,
+    ) -> HashSet<String> {
+        let mut children: HashMap<String, Vec<String>> = HashMap::new();
+        let mut pending = vec![data_model];
+        while let Some(node) = pending.pop() {
+            let identifier = node.identifier();
+            if children.contains_key(&identifier) {
+                continue;
+            }
+            let nodes = self.stream_child_nodes(node, object_nodes);
+            children.insert(identifier, nodes.iter().map(|n| n.identifier()).collect());
+            pending.extend(nodes);
+        }
+        let contains_itself = |identifier: &String| {
+            let mut visited = HashSet::new();
+            let mut pending: Vec<&String> = children[identifier].iter().collect();
+            while let Some(child) = pending.pop() {
+                if child == identifier {
+                    return true;
+                }
+                if visited.insert(child) {
+                    pending.extend(&children[child]);
+                }
+            }
+            false
+        };
+        children
+            .keys()
+            .filter(|identifier| contains_itself(identifier))
+            .cloned()
+            .collect()
+    }
+
+    /// `getStreamChildNodes($node, $objectNodes)`: the nodes whose stream
+    /// providers are called by the stream provider of the given node.
+    fn stream_child_nodes<'n>(
+        &self,
+        node: &'n Node,
+        object_nodes: &ObjectNodes<'n>,
+    ) -> Vec<&'n Node> {
+        match node {
+            Node::Composite(nodes) => nodes.iter().collect(),
+            // items that are read at once fall back to their stream provider
+            // when they cannot be decoded
+            Node::Collection { item, .. } => vec![item],
+            Node::Object { .. } if !self.is_value_object(node) => {
+                object_properties(node, object_nodes)
+                    .iter()
+                    .map(|(_, property)| &property.value)
+                    .collect()
+            }
+            Node::Object { .. } | Node::Scalar(_) | Node::BackedEnum(_) => Vec::new(),
+        }
+    }
+
+    /// Whether an object node is read by a value object transformer.
+    fn is_value_object(&self, node: &Node) -> bool {
+        self.value_object_transformer_id(&class_name(node))
+            .is_some()
+    }
+
+    /// `isStructured($node)`.
+    pub(crate) fn is_structured(&self, node: &Node) -> bool {
+        match node {
+            Node::Composite(nodes) => nodes.iter().any(|n| self.is_structured(n)),
+            Node::Collection { .. } => true,
+            Node::Object { .. } => !self.is_value_object(node),
+            Node::Scalar(_) | Node::BackedEnum(_) => false,
+        }
+    }
+
+    /// `canBeReadAtOnce($node, $objectNodes)`.
+    pub(crate) fn can_be_read_at_once(&self, node: &Node, object_nodes: &ObjectNodes<'_>) -> bool {
+        self.can_be_read_at_once_visiting(node, object_nodes, &mut HashSet::new())
+    }
+
+    fn can_be_read_at_once_visiting(
         &self,
         node: &Node,
+        object_nodes: &ObjectNodes<'_>,
+        visited: &mut HashSet<String>,
+    ) -> bool {
+        match node {
+            Node::Collection { ty, item } => {
+                identified_by(ty, TypeIdentifier::Array)
+                    && self.can_be_read_at_once_visiting(item, object_nodes, visited)
+            }
+            Node::Composite(nodes) => nodes
+                .iter()
+                .all(|n| self.can_be_read_at_once_visiting(n, object_nodes, visited)),
+            Node::Scalar(ty) => ![
+                TypeIdentifier::Mixed,
+                TypeIdentifier::Array,
+                TypeIdentifier::Iterable,
+                TypeIdentifier::Object,
+            ]
+            .into_iter()
+            .any(|identifier| identified_by(ty, identifier)),
+            Node::BackedEnum(_) => true,
+            Node::Object { .. } => {
+                if visited.contains(&node.identifier()) || self.is_value_object(node) {
+                    return true;
+                }
+                visited.insert(node.identifier());
+                object_properties(node, object_nodes)
+                    .iter()
+                    .all(|(_, property)| {
+                        self.can_be_read_at_once_visiting(&property.value, object_nodes, visited)
+                    })
+            }
+        }
+    }
+
+    /// `generateProviders($node, $decodeFromStream, $context)`.
+    fn generate_providers<'n>(
+        &self,
+        node: &'n Node,
         decode_from_stream: bool,
-        context: &mut Context,
+        context: &mut Context<'n>,
     ) -> Result<String> {
-        if matches!(node, Node::Object { mock: true, .. }) {
+        let node = if matches!(node, Node::Object { mock: true, .. }) {
+            let Some(node) = context.object_nodes.get(&node.identifier()) else {
+                return Ok(String::new());
+            };
+            *node
+        } else {
+            node
+        };
+        let accessor = context.provider_accessor(node);
+        if !context.providers.insert(accessor.clone()) {
             return Ok(String::new());
         }
-        if !context.providers.insert(node.identifier()) {
-            return Ok(String::new());
-        }
-        if can_be_decoded_with_json_decode(node, decode_from_stream) {
+        let source = Source {
+            stream: decode_from_stream,
+            denormalize: context.denormalize,
+        };
+        if can_be_decoded_with_json_decode(node, source.keeps_decoded_collections()) {
             return Ok(String::new());
         }
         match node {
             Node::Scalar(_) | Node::BackedEnum(_) => {
-                let accessor = if decode_from_stream {
+                let data = if decode_from_stream {
                     format!("\\{DECODER}::decodeStream($stream, $offset, $length)")
                 } else {
                     "$data".to_owned()
                 };
                 let mut php = line(
-                    &format!(
-                        "$providers[{}] = static function ({}) {{",
-                        exported_identifier(node),
-                        arguments(decode_from_stream)
-                    ),
+                    &format!("{accessor} = static function ({}) {{", source.arguments()),
                     context,
                 );
-                let value = null_guard(node, &accessor, None);
+                let value = null_guard(node, &data, None);
                 if let Node::BackedEnum(_) = node {
                     php.push_str(&enum_body(&class_name(node), &value, context));
                 } else {
@@ -462,63 +782,71 @@ impl<'a> PhpGenerator<'a> {
                 Ok(php)
             }
             Node::Composite(nodes) => {
-                self.generate_composite_provider(node, nodes, decode_from_stream, context)
+                self.generate_composite_provider(node, nodes, source, context)
             }
             Node::Collection { item, .. } => {
-                self.generate_collection_provider(node, item, decode_from_stream, context)
+                self.generate_collection_provider(node, item, source, context)
             }
             Node::Object { properties, .. } => {
-                self.generate_object_provider(node, properties, decode_from_stream, context)
+                self.generate_object_provider(node, properties, source, context)
             }
         }
     }
 
     /// The `CompositeNode` branch of `generateProviders()`.
-    fn generate_composite_provider(
+    fn generate_composite_provider<'n>(
         &self,
         node: &Node,
-        nodes: &[Node],
-        decode_from_stream: bool,
-        context: &mut Context,
+        nodes: &'n [Node],
+        source: Source,
+        context: &mut Context<'n>,
     ) -> Result<String> {
+        let keep_decoded_collections = source.keeps_decoded_collections();
         let mut php = String::new();
         for n in nodes {
-            if !can_be_decoded_with_json_decode(n, decode_from_stream) {
-                php.push_str(&self.generate_providers(n, decode_from_stream, context)?);
+            if !can_be_decoded_with_json_decode(n, keep_decoded_collections) {
+                php.push_str(&self.generate_providers(n, source.stream, context)?);
             }
         }
-        let arguments = arguments(decode_from_stream);
-        let cyclic = context.is_cyclic(node);
-        let nested = if cyclic { ", $nested" } else { "" };
+        let arguments = source.arguments();
+        let cyclic = source.stream && context.is_cyclic(node);
         php.push_str(&line(
             &format!(
-                "$providers[{}] = static function ({arguments}{nested}) use ($options, $transformers, $instantiator, &$providers) {{",
-                exported_identifier(node)
+                "{} = static function ({arguments}{}) use ({}) {{",
+                context.provider_accessor(node),
+                cyclic_parameters(cyclic),
+                source.uses()
             ),
             context,
         ));
         context.indentation_level += 1;
+        let conditions = self.composite_conditions(nodes, context.denormalize)?;
+        let needs_float_cast = needs_float_cast(node);
+        let check_json_lists = source.stream && has_list_and_other_collection(nodes);
         if cyclic {
-            php.push_str(&self.cyclic_composite_collection_branches(node, nodes, context)?);
+            php.push_str(&described_collection_branches(
+                node,
+                nodes,
+                &conditions,
+                context,
+            ));
         }
-        if decode_from_stream {
+        if source.stream {
             php.push_str(&line(
                 &format!("$data = \\{DECODER}::decodeStream($stream, $offset, $length);"),
                 context,
             ));
         }
-        let conditions = self.composite_conditions(nodes)?;
-        let needs_float_cast = needs_float_cast(node);
-        let check_json_lists = decode_from_stream && has_list_and_other_collection(nodes);
         for (n, condition) in nodes.iter().zip(&conditions) {
-            let mut value = if can_be_decoded_with_json_decode(n, decode_from_stream) {
+            let mut value = if can_be_decoded_with_json_decode(n, keep_decoded_collections) {
                 value_format(n, "$data")
             } else {
-                format!(
-                    "$providers[{}]({arguments}{})",
-                    exported_identifier(n),
-                    context.empty_nested(n)
-                )
+                let nested = match (source.stream && context.is_cyclic(n), cyclic) {
+                    (false, _) => "",
+                    (true, true) => ", $nested, true",
+                    (true, false) => ", [], true",
+                };
+                format!("{}({arguments}{nested})", context.provider_accessor(n))
             };
             let mut condition = condition.clone();
             match n {
@@ -551,264 +879,339 @@ impl<'a> PhpGenerator<'a> {
             php.push_str(&line(&format!("    return {value};"), context));
             php.push_str(&line("}", context));
         }
-        php.push_str(&line(&unexpected_value_throw(node), context));
+        php.push_str(&line(
+            &format!("{};", unexpected_value_throw(node, "$data")),
+            context,
+        ));
         context.indentation_level -= 1;
         php.push_str(&line("};", context));
         Ok(php)
     }
 
     /// The condition of each node of a union, on `$data`.
-    pub(crate) fn composite_conditions(&self, nodes: &[Node]) -> Result<Vec<String>> {
+    pub(crate) fn composite_conditions(
+        &self,
+        nodes: &[Node],
+        denormalize: bool,
+    ) -> Result<Vec<String>> {
         nodes
             .iter()
-            .map(|n| self.composite_node_item_condition(n, "$data"))
+            .map(|n| self.composite_node_item_condition(n, "$data", denormalize))
             .collect()
     }
 
-    /// `generateCyclicCompositeCollectionBranches($node, $context)`: the
-    /// branches of a composite provider for a JSON collection that a split
-    /// already described.
-    ///
-    /// Decoding the collection to evaluate the conditions would make each
-    /// level read all the nested ones again, so the conditions are evaluated
-    /// on an array that is a list when the collection would be decoded as a
-    /// list. When the union also has another collection, the array is a list
-    /// only for JSON arrays.
-    fn cyclic_composite_collection_branches(
-        &self,
-        node: &Node,
-        nodes: &[Node],
-        context: &Context,
-    ) -> Result<String> {
-        let data = if nodes.iter().any(|n| collection_is_list(n) == Some(true)) {
-            let list_keys = if has_list_and_other_collection(nodes) {
-                String::new()
-            } else {
-                format!(" || \\{SPLITTER}::hasListKeys($stream, $offset, $length, $nested)")
-            };
-            format!("'[' === stream_get_contents($stream, 1, $offset){list_keys} ? [] : [1 => 1]")
-        } else {
-            "[]".to_owned()
-        };
-        let mut lines = vec![
-            "if ($nested) {".to_owned(),
-            // "json_decode" fails on collections nested this deep
-            "    if (512 <= $nested[2]) {".to_owned(),
-            format!(
-                "        throw new \\{UNEXPECTED_VALUE}('JSON is not valid: Maximum stack depth exceeded');"
-            ),
-            "    }".to_owned(),
-            format!("    $data = {data};"),
-        ];
-        for n in nodes {
-            let value = if can_be_decoded_with_json_decode(n, true) {
-                value_format(
-                    n,
-                    &format!("\\{DECODER}::decodeStream($stream, $offset, $length)"),
-                )
-            } else {
-                format!(
-                    "$providers[{}]($stream, $offset, $length{})",
-                    exported_identifier(n),
-                    if context.is_cyclic(n) {
-                        ", $nested"
-                    } else {
-                        ""
-                    }
-                )
-            };
-            lines.push(format!(
-                "    if ({}) {{",
-                self.composite_node_item_condition(n, "$data")?
-            ));
-            lines.push(format!("        return {value};"));
-            lines.push("    }".to_owned());
-        }
-        lines.push(format!(
-            "    throw new \\{UNEXPECTED_VALUE}({});",
-            var_export_string(&format!(
-                "Unexpected \"array\" value for \"{}\".",
-                node.identifier()
-            ))
-        ));
-        lines.push("}".to_owned());
-        Ok(lines.iter().map(|code| line(code, context)).collect())
-    }
-
     /// The `CollectionNode` branch of `generateProviders()`.
-    fn generate_collection_provider(
+    fn generate_collection_provider<'n>(
         &self,
         node: &Node,
-        item: &Node,
-        decode_from_stream: bool,
-        context: &mut Context,
+        item: &'n Node,
+        source: Source,
+        context: &mut Context<'n>,
     ) -> Result<String> {
-        let nested = if context.is_cyclic(node) {
-            ", $nested"
-        } else {
-            ""
-        };
+        let accessor = context.provider_accessor(node);
+        let read_at_once = source.stream
+            && self.is_structured(item)
+            && self.can_be_read_at_once(item, &context.object_nodes);
+        let uses = format!(
+            "{}{}",
+            source.uses(),
+            if read_at_once { ", &$readers" } else { "" }
+        );
+        let cyclic = source.stream && context.is_cyclic(node);
         let mut php = line(
             &format!(
-                "$providers[{}] = static function ({}{nested}) use ($options, $transformers, $instantiator, &$providers) {{",
-                exported_identifier(node),
-                arguments(decode_from_stream)
+                "{accessor} = static function ({}{}) use ({uses}) {{",
+                source.arguments(),
+                cyclic_parameters(cyclic)
             ),
             context,
         );
         context.indentation_level += 1;
-        let ty = node.get_type();
-        let key_type = match &ty {
-            Type::Collection(c) => Some(c.get_collection_key_type()),
-            Type::ArrayShape(s) => Some(s.as_collection().get_collection_key_type()),
-            _ => None,
-        };
-        let split_method = match key_type {
-            _ if collection_is_list(node) == Some(true) => "splitList",
-            Some(Type::Builtin(b)) if b.get_type_identifier() == TypeIdentifier::String => {
-                "splitDict"
+        php.push_str(&Self::collection_guard(node, source, cyclic, context));
+        let item_php = collection_item(item, source, read_at_once, cyclic, context);
+        if identified_by(&node.get_type(), TypeIdentifier::Array) {
+            for code in [
+                "$collection = [];",
+                "foreach ($data as $k => $v) {",
+                &format!("    $collection[$k] = {item_php};"),
+                "}",
+                "return $collection;",
+            ] {
+                php.push_str(&line(code, context));
             }
-            _ => "splitCollection",
-        };
-        let arguments = if decode_from_stream {
-            "$stream, $data"
         } else {
-            "$data"
-        };
-        if decode_from_stream {
-            php.push_str(&line(
-                &format!(
-                    "$data = \\{SPLITTER}::{split_method}($stream, $offset, $length{nested});"
-                ),
-                context,
-            ));
+            let arguments = match (source.stream, cyclic) {
+                (true, true) => "$stream, $data, $decoded",
+                (true, false) => "$stream, $data",
+                (false, _) => "$data",
+            };
+            for code in [
+                &format!("$iterable = static function ({arguments}) use ({uses}) {{"),
+                "    foreach ($data as $k => $v) {",
+                &format!("        yield $k => {item_php};"),
+                "    }",
+                "};",
+                &format!("return $iterable({arguments});"),
+            ] {
+                php.push_str(&line(code, context));
+            }
         }
-        php.push_str(&type_guard(node, decode_from_stream, context));
-        php.push_str(&line(
-            &format!("$iterable = static function ({arguments}) use ($options, $transformers, $instantiator, &$providers) {{"),
-            context,
-        ));
-        php.push_str(&line("    foreach ($data as $k => $v) {", context));
-        let json_decode = can_be_decoded_with_json_decode(item, decode_from_stream);
-        php.push_str(&line(
-            &match (decode_from_stream, json_decode) {
-                (true, true) => format!(
-                    "        yield $k => {};",
-                    float_cast(
-                        item,
-                        value_format(
-                            item,
-                            &format!("\\{DECODER}::decodeStream($stream, $v[0], $v[1])")
-                        )
-                    )
-                ),
-                (true, false) => format!(
-                    "        yield $k => $providers[{}]($stream, $v[0], $v[1]{});",
-                    exported_identifier(item),
-                    context.nested_argument(node, item)
-                ),
-                (false, true) => {
-                    format!("        yield $k => {};", float_cast(item, "$v".to_owned()))
-                }
-                (false, false) => format!(
-                    "        yield $k => $providers[{}]($v);",
-                    exported_identifier(item)
-                ),
-            },
-            context,
-        ));
-        php.push_str(&line("    }", context));
-        php.push_str(&line("};", context));
-        php.push_str(&line(
-            &format!(
-                "return {};",
-                if identified_by(&ty, TypeIdentifier::Array) {
-                    format!("\\iterator_to_array($iterable({arguments}))")
-                } else {
-                    format!("$iterable({arguments})")
-                }
-            ),
-            context,
-        ));
         context.indentation_level -= 1;
         php.push_str(&line("};", context));
-        if !json_decode {
-            php.push_str(&self.generate_providers(item, decode_from_stream, context)?);
+        if !can_be_decoded_with_json_decode(item, source.keeps_decoded_collections()) {
+            let denormalize = context.denormalize;
+            context.denormalize |= read_at_once;
+            let providers = self.generate_providers(item, source.stream && !read_at_once, context);
+            context.denormalize = denormalize;
+            php.push_str(&providers?);
+        }
+        if read_at_once {
+            php.push_str(&self.generate_validators(item, context)?);
+            php.push_str(&self.generate_eager_reader(item, context)?);
+        }
+        Ok(php)
+    }
+
+    /// The split or the check of a collection's data.
+    fn collection_guard(
+        node: &Node,
+        source: Source,
+        cyclic: bool,
+        context: &Context<'_>,
+    ) -> String {
+        let ty = node.get_type();
+        if source.stream {
+            let mut php = line(
+                &format!(
+                    "$data = \\{SPLITTER}::{}($stream, $offset, $length{});",
+                    SplitMethod::of(&ty).name(),
+                    if cyclic { ", $nested" } else { "" }
+                ),
+                context,
+            );
+            php.push_str(&type_guard(node, true, context));
+            return php;
+        }
+        if !source.denormalize {
+            return type_guard(node, false, context);
+        }
+        [
+            format!("if (!({})) {{", collection_condition(&ty, "$data")),
+            format!("    {};", unexpected_value_throw(node, "$data")),
+            "}".to_owned(),
+        ]
+        .iter()
+        .map(|code| line(code, context))
+        .collect()
+    }
+
+    /// `generateEagerReader($node, $context)`.
+    fn generate_eager_reader<'n>(
+        &self,
+        node: &'n Node,
+        context: &mut Context<'n>,
+    ) -> Result<String> {
+        if !context.readers.insert(node.identifier()) {
+            return Ok(String::new());
+        }
+        let identifier = exported_identifier(node);
+        let nested = cyclic_parameters(context.is_cyclic(node));
+        let mut php: String = [
+            format!("$readers[{identifier}] = static function ($stream, $offset, $length{nested}) use (&$providers, &$denormalizers, &$validators) {{"),
+            "    try {".to_owned(),
+            format!("        $data = \\{DECODER}::decodeStream($stream, $offset, $length, false);"),
+            format!("    }} catch (\\{INVALID_STREAM} $e) {{"),
+            "        if (\\JSON_ERROR_INVALID_PROPERTY_NAME !== $e->getPrevious()?->getCode()) {".to_owned(),
+            "            throw $e;".to_owned(),
+            "        }".to_owned(),
+            format!("        return $providers[{identifier}]($stream, $offset, $length{nested});"),
+            "    }".to_owned(),
+            // duplicated keys are tolerated inside the values of unmapped
+            // keys, so the validators decide
+            format!("    if (\\{DECODER}::hasDuplicateKeys($stream, $offset, $length, $data)) {{"),
+            format!("        $validators[{identifier}]($stream, $offset, $length, $data, []);"),
+            "    }".to_owned(),
+            format!("    return $denormalizers[{identifier}]($data);"),
+            "};".to_owned(),
+        ]
+        .iter()
+        .map(|code| line(code, context))
+        .collect();
+        php.push_str(&self.generate_providers(node, true, context)?);
+        Ok(php)
+    }
+
+    /// `generateValidators($node, $context)`.
+    fn generate_validators<'n>(&self, node: &'n Node, context: &mut Context<'n>) -> Result<String> {
+        let node = object_node(node, &context.object_nodes);
+        if !self.is_structured(node) || !context.validators.insert(node.identifier()) {
+            return Ok(String::new());
+        }
+        let validator = |n: &Node| format!("$validators[{}]", exported_identifier(n));
+        // $nested is what splitting the parent value returned about the
+        // value, so that splitting the value skips the nested collections
+        // read already
+        let mut php = line(
+            &format!(
+                "{} = static function ($stream, $offset, $length, $data, $nested) use (&$validators) {{",
+                validator(node)
+            ),
+            context,
+        );
+        context.indentation_level += 1;
+        let mut children = Vec::new();
+        let mut lines = Vec::new();
+        // for a duplicated key, $data is the last value while the splits
+        // read the first value, which can be null: the split then returns
+        // null, and the split of the parent value rejects the key just after
+        match node {
+            Node::Composite(nodes) => {
+                // unstructured nodes hold no keys, and as structured nodes
+                // conditions may overlap, the first match wins
+                for child in nodes.iter().filter(|n| self.is_structured(n)) {
+                    let condition = self.composite_node_item_condition(child, "$data", true)?;
+                    lines.push(format!("if ({condition}) {{"));
+                    lines.push(format!(
+                        "    {}($stream, $offset, $length, $data, $nested);",
+                        validator(child)
+                    ));
+                    lines.push("    return;".to_owned());
+                    lines.push("}".to_owned());
+                    children.push(child);
+                }
+            }
+            Node::Collection { ty, item } => {
+                lines.push(format!("if ({}) {{", collection_condition(ty, "$data")));
+                lines.push(format!(
+                    "    foreach (\\{SPLITTER}::{}($stream, $offset, $length, $nested) ?? [] as $k => $v) {{",
+                    SplitMethod::of(ty).name()
+                ));
+                if self.is_structured(item) {
+                    // json_decode() keeps the last value of a duplicated
+                    // key, so the keys of the first value can be missing
+                    lines.push(format!(
+                        "        {}($stream, $v[0], $v[1], \\is_array($data) ? ($data[$k] ?? null) : ($data->{{$k}} ?? null), $v[2]);",
+                        validator(item)
+                    ));
+                }
+                lines.push("    }".to_owned());
+                lines.push("}".to_owned());
+                children.push(item);
+            }
+            Node::Object { properties, .. } => {
+                lines.push("if ($data instanceof \\stdClass) {".to_owned());
+                lines.push(format!(
+                    "    foreach (\\{SPLITTER}::splitDict($stream, $offset, $length, $nested) ?? [] as $k => $v) {{"
+                ));
+                let structured: Vec<_> = properties
+                    .iter()
+                    .filter(|(_, property)| self.is_structured(&property.value))
+                    .collect();
+                if !structured.is_empty() {
+                    lines.push("        match ($k) {".to_owned());
+                    for (name, property) in structured {
+                        lines.push(format!(
+                            "            {} => {}($stream, $v[0], $v[1], $data->{{$k}} ?? null, $v[2]),",
+                            var_export_key_string(name),
+                            validator(&property.value)
+                        ));
+                        children.push(&property.value);
+                    }
+                    lines.push("            default => null,".to_owned());
+                    lines.push("        };".to_owned());
+                }
+                lines.push("    }".to_owned());
+                lines.push("}".to_owned());
+            }
+            Node::Scalar(_) | Node::BackedEnum(_) => {}
+        }
+        for code in &lines {
+            php.push_str(&line(code, context));
+        }
+        context.indentation_level -= 1;
+        php.push_str(&line("};", context));
+        for child in children {
+            php.push_str(&self.generate_validators(child, context)?);
         }
         Ok(php)
     }
 
     /// The `ObjectNode` branch of `generateProviders()`.
-    fn generate_object_provider(
+    fn generate_object_provider<'n>(
         &self,
         node: &Node,
-        properties: &[(Key, crate::data_model::read::Property)],
-        decode_from_stream: bool,
-        context: &mut Context,
+        properties: &'n [(Key, Property)],
+        source: Source,
+        context: &mut Context<'n>,
     ) -> Result<String> {
         let class = class_name(node);
-        let nested = if context.is_cyclic(node) {
-            ", $nested"
-        } else {
-            ""
-        };
+        let cyclic = source.stream && context.is_cyclic(node);
         let mut php = line(
             &format!(
-                "$providers[{}] = static function ({}{nested}) use ($options, $transformers, $instantiator, &$providers) {{",
-                exported_identifier(node),
-                arguments(decode_from_stream)
+                "{} = static function ({}{}) use ({}) {{",
+                context.provider_accessor(node),
+                source.arguments(),
+                cyclic_parameters(cyclic),
+                source.uses()
             ),
             context,
         );
         context.indentation_level += 1;
         if let Some(id) = self.value_object_transformer_id(&class) {
-            let data = null_guard(
-                node,
-                if decode_from_stream {
-                    "\\Symfony\\Component\\JsonStreamer\\Read\\Decoder::decodeStream($stream, $offset, $length)"
-                } else {
-                    "$data"
-                },
-                None,
-            );
-            // value object transformers only get scalars
-            for code in [
-                format!("$data = {data};"),
-                "if (\\is_array($data)) {".to_owned(),
-                format!("    {}", unexpected_value_throw(node)),
-                "}".to_owned(),
-                format!(
-                    "return $transformers->get({})->reverseTransform($data, $options);",
-                    var_export_string(&id)
+            let data = if source.stream {
+                format!("\\{DECODER}::decodeStream($stream, $offset, $length)")
+            } else {
+                "$data".to_owned()
+            };
+            php.push_str(&line(
+                &format!("$data = {};", null_guard(node, &data, None)),
+                context,
+            ));
+            php.push_str(&line(
+                &format!(
+                    "return $transformers->get({})->reverseTransform({}, $options);",
+                    var_export_string(&id),
+                    checked_scalar_value(node, "$data")
                 ),
-            ] {
-                php.push_str(&line(&code, context));
-            }
+                context,
+            ));
             context.indentation_level -= 1;
             php.push_str(&line("};", context));
             return Ok(php);
         }
-        if decode_from_stream {
+        if source.stream {
             php.push_str(&line(
-                &format!("$data = \\{SPLITTER}::splitDict($stream, $offset, $length{nested});"),
+                &format!(
+                    "$data = \\{SPLITTER}::splitDict($stream, $offset, $length{});",
+                    if cyclic { ", $nested" } else { "" }
+                ),
                 context,
             ));
-        }
-        php.push_str(&type_guard(node, decode_from_stream, context));
-        if decode_from_stream {
-            php.push_str(&Self::object_stream_body(node, properties, context)?);
+            php.push_str(&type_guard(node, true, context));
+            php.push_str(&Self::object_stream_body(
+                node, properties, cyclic, context,
+            )?);
         } else {
-            php.push_str(&Self::object_string_body(&class, properties, context)?);
+            if source.denormalize {
+                for code in [
+                    "if (!$data instanceof \\stdClass) {",
+                    &format!("    {};", unexpected_value_throw(node, "$data")),
+                    "}",
+                    "$data = (array) $data;",
+                ] {
+                    php.push_str(&line(code, context));
+                }
+            } else {
+                php.push_str(&type_guard(node, false, context));
+            }
+            php.push_str(&Self::object_body(&class, properties, source, context)?);
         }
         context.indentation_level -= 1;
         php.push_str(&line("};", context));
         for (_, property) in properties {
-            if !can_be_decoded_with_json_decode(&property.value, decode_from_stream) {
-                php.push_str(&self.generate_providers(
-                    &property.value,
-                    decode_from_stream,
-                    context,
-                )?);
+            if !can_be_decoded_with_json_decode(&property.value, source.keeps_decoded_collections())
+            {
+                php.push_str(&self.generate_providers(&property.value, source.stream, context)?);
             }
         }
         Ok(php)
@@ -817,46 +1220,49 @@ impl<'a> PhpGenerator<'a> {
     /// The stream reader's object provider body: a lazy ghost.
     fn object_stream_body(
         node: &Node,
-        properties: &[(Key, crate::data_model::read::Property)],
-        context: &Context,
+        properties: &[(Key, Property)],
+        cyclic: bool,
+        context: &Context<'_>,
     ) -> Result<String> {
-        let decode_from_stream = true;
         let class = class_name(node);
-        let mut php = String::new();
-        php.push_str(&line(
-            &format!("return $instantiator->instantiate(\\{class}::class, static function ($object) use ($stream, $data, $options, $transformers, $instantiator, &$providers) {{"),
-            context,
-        ));
-        php.push_str(&line("    $properties = [];", context));
-        php.push_str(&line("    foreach ($data as $k => $v) {", context));
-        php.push_str(&line("        match ($k) {", context));
+        let mut php: String = [
+            &format!(
+                "return $instantiator->instantiate(\\{class}::class, static function ($object) use ($stream, $data{}, $options, $transformers, $instantiator, &$providers) {{",
+                if cyclic { ", $decoded" } else { "" }
+            ),
+            "    $properties = [];",
+            "    foreach ($data as $k => $v) {",
+            "        match ($k) {",
+        ]
+        .iter()
+        .map(|code| line(code, context))
+        .collect();
         for (streamed_name, property) in properties {
             let subject = format!("{class}::${}", property.name);
             let provider_php = format!(
-                "$providers[{}]($stream, $v[0], $v[1]{})",
-                exported_identifier(&property.value),
-                context.nested_argument(node, &property.value)
+                "{}($stream, $v[0], $v[1]{})",
+                context.provider_accessor(&property.value),
+                context.nested_arguments(cyclic, &property.value)
             );
-            let property_value_php =
-                if can_be_decoded_with_json_decode(&property.value, decode_from_stream) {
-                    value_format(
+            let property_value_php = if can_be_decoded_with_json_decode(&property.value, false) {
+                value_format(
+                    &property.value,
+                    &null_guard(
                         &property.value,
-                        &null_guard(
-                            &property.value,
-                            &format!("\\{DECODER}::decodeStream($stream, $v[0], $v[1])"),
-                            Some(&subject),
-                        ),
-                    )
-                } else if property.value.get_type().is_nullable() {
-                    provider_php
-                } else {
-                    format!(
-                        "(\\{DECODER}::isNull($stream, $v[0]) ? {} : {provider_php})",
-                        unexpected_null_throw(&subject)
-                    )
-                };
-            // numeric streamed names are int array keys, while split
-            // dict keys are strings
+                        &format!("\\{DECODER}::decodeStream($stream, $v[0], $v[1])"),
+                        Some(&subject),
+                    ),
+                )
+            } else if property.value.get_type().is_nullable() {
+                provider_php
+            } else {
+                format!(
+                    "(\\{DECODER}::isNull($stream, $v[0]) ? {} : {provider_php})",
+                    unexpected_null_throw(&subject)
+                )
+            };
+            // numeric streamed names are int array keys, while split dict
+            // keys are strings
             php.push_str(&line(
                 &format!(
                     "            {} => $properties[{}] = {},",
@@ -868,81 +1274,91 @@ impl<'a> PhpGenerator<'a> {
             ));
         }
         for code in [
-            "            default => null,",
+            &format!("            default => \\{DECODER}::validateStream($stream, $v[0], $v[1]),"),
             "        };",
             "    }",
             "    foreach ($properties as $name => $value) {",
             "        try {",
             "            $object->{$name} = $value;",
             "        } catch (\\TypeError $e) {",
-        ] {
-            php.push_str(&line(code, context));
-        }
-        php.push_str(&line(
             &format!("            throw new \\{UNEXPECTED_VALUE}($e->getMessage(), 0, $e);"),
-            context,
-        ));
-        for code in ["        }", "    }", "});"] {
+            "        }",
+            "    }",
+            "});",
+        ] {
             php.push_str(&line(code, context));
         }
         Ok(php)
     }
 
-    /// The string reader's object provider body: a new object.
-    fn object_string_body(
+    /// The body of an object provider that reads decoded data: a new
+    /// object.
+    fn object_body(
         class: &str,
-        properties: &[(Key, crate::data_model::read::Property)],
-        context: &Context,
+        properties: &[(Key, Property)],
+        source: Source,
+        context: &Context<'_>,
     ) -> Result<String> {
-        let decode_from_stream = false;
-        let mut php = String::new();
-        php.push_str(&line(&format!("$object = new \\{class}();"), context));
+        let mut php = line(
+            &if source.denormalize {
+                format!(
+                    "$object = (new \\ReflectionClass(\\{class}::class))->newInstanceWithoutConstructor();"
+                )
+            } else {
+                format!("$object = new \\{class}();")
+            },
+            context,
+        );
         for (streamed_name, property) in properties {
             let quoted_streamed_name = var_export_key(streamed_name);
-            let mut property_value_php = null_guard(
+            let value_php = null_guard(
                 &property.value,
                 &format!("$data[{quoted_streamed_name}]"),
                 Some(&format!("{class}::${}", property.name)),
             );
-            if !can_be_decoded_with_json_decode(&property.value, decode_from_stream) {
-                property_value_php = format!(
-                    "$providers[{}]({property_value_php})",
-                    exported_identifier(&property.value)
-                );
-            }
-            php.push_str(&line(
+            let property_value_php = if !can_be_decoded_with_json_decode(
+                &property.value,
+                source.keeps_decoded_collections(),
+            ) {
+                format!(
+                    "{}({value_php})",
+                    context.provider_accessor(&property.value)
+                )
+            } else if source.denormalize {
+                checked_scalar_value(&property.value, &value_php)
+            } else {
+                value_php
+            };
+            for code in [
                 &format!("if (\\array_key_exists({quoted_streamed_name}, $data)) {{"),
-                context,
-            ));
-            php.push_str(&line(
                 &format!(
                     "    $value = {};",
                     property.accessor(&property_value_php, class)?
                 ),
-                context,
-            ));
-            php.push_str(&line("    try {", context));
-            php.push_str(&line(
+                "    try {",
                 &format!(
                     "        $object->{{{}}} = $value;",
                     var_export_string(&property.name)
                 ),
-                context,
-            ));
-            php.push_str(&line("    } catch (\\TypeError $e) {", context));
-            php.push_str(&line(
+                "    } catch (\\TypeError $e) {",
                 &format!("        throw new \\{UNEXPECTED_VALUE}($e->getMessage(), 0, $e);"),
-                context,
-            ));
-            php.push_str(&line("    }", context));
-            php.push_str(&line("}", context));
+                "    }",
+                "}",
+            ] {
+                php.push_str(&line(code, context));
+            }
         }
         php.push_str(&line("return $object;", context));
         Ok(php)
     }
 
-    /// `generateCompositeNodeItemCondition($node, $accessor)`.
-    fn composite_node_item_condition(&self, node: &Node, accessor: &str) -> Result<String> {
+    /// `generateCompositeNodeItemCondition($node, $accessor, $denormalize)`.
+    fn composite_node_item_condition(
+        &self,
+        node: &Node,
+        accessor: &str,
+        denormalize: bool,
+    ) -> Result<String> {
         let ty = node.get_type();
         if identified_by(&ty, TypeIdentifier::Null) {
             return Ok(format!("null === {accessor}"));
@@ -962,7 +1378,9 @@ impl<'a> PhpGenerator<'a> {
             _ => None,
         };
         if let Some(is_list) = is_list {
-            return Ok(if is_list {
+            return Ok(if denormalize {
+                collection_condition(&ty, accessor)
+            } else if is_list {
                 format!("\\is_array({accessor}) && \\array_is_list({accessor})")
             } else {
                 format!("\\is_array({accessor})")
@@ -988,6 +1406,7 @@ impl<'a> PhpGenerator<'a> {
             return self.value_object_condition(&id, accessor);
         }
         match ty {
+            Type::Object(_) if denormalize => Ok(format!("{accessor} instanceof \\stdClass")),
             Type::Object(_) => Ok(format!("\\is_array({accessor})")),
             Type::Builtin(b) => Ok(format!(
                 "\\is_{}({accessor})",

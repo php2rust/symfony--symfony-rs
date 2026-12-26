@@ -23,9 +23,8 @@ php-date = { workspace = true }
 php-pcre = { workspace = true }
 # The types that drive the streams.
 symfony-type-info = { path = "../type-info" }
-# GenericTypePropertyMetadataLoader reads `@extends` and `@implements`
-# tags, as upstream does with phpstan/phpdoc-parser.
-phpstan-phpdoc-parser = { workspace = true }
+# UuidValueObjectTransformer and UlidValueObjectTransformer.
+symfony-uid = { path = "../uid" }
 # The generated files' names: `hash('xxh128', (string) $type)`.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 # The user classes the streams read and write: their objects, attributes,
@@ -33,6 +32,9 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 symfony-php-classes = { path = "../php-classes" }
 # The deprecated classes' `trigger_deprecation()`.
 symfony-deprecation-contracts = { workspace = true }
+# Recursion as deep as the data, as PHP's call stack permits: the reader and
+# the writer follow objects that hold objects of their own class.
+symfony-php-call-stack = { path = "../php-call-stack" }
 # The cache warmer's logger (`Psr\Log\LoggerInterface`).
 psr-log = { workspace = true }
 # The config cache the generated files are written through (feature
@@ -44,7 +46,7 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 
 [features]
 config = ["dep:symfony-config"]
-# StreamablePass, TransformerPass and the constructors of the services
+# The compiler passes (DependencyInjection/*.php) and the constructors of the services
 # FrameworkBundle's json_streamer.php defines (src/dependency_injection).
 dependency-injection = [
   "dep:symfony-dependency-injection",

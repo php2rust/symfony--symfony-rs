@@ -219,6 +219,8 @@ const INTERNAL: &[(&str, ClassKind, &[&str], &[&str])] = &[
     ),
     ("DateInterval", ClassKind::Class, &[], &[]),
     ("DateTimeZone", ClassKind::Class, &[], &[]),
+    ("GMP", ClassKind::Class, &[], &[]),
+    ("BcMath\\Number", ClassKind::Class, &[], &["Stringable"]),
     ("SplFileInfo", ClassKind::Class, &[], &["Stringable"]),
     (
         "SplFileObject",

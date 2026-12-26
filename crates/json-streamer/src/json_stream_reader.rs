@@ -151,6 +151,7 @@ impl JsonStreamReader {
         };
         let reader = StreamReader::new(
             &data_model,
+            is_stream,
             Arc::clone(&self.transformers),
             self.stream_reader_generator.ids(),
             options,
