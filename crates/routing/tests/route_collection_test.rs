@@ -1,5 +1,5 @@
 //! RouteCollectionTest.php at symfony/routing
-//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
+//! a5496397cbc2be35e9fa19dd5bfccbf35ef73006. Names and assertions are
 //! PHPUnit's. A collection owns its routes, so a route PHP keeps a handle
 //! to (`$routea`) is read back through `get()`, and `assertSame()` on
 //! routes compares values (a copy taken before the route was added).
@@ -795,5 +795,28 @@ fn testAddNamePrefixDoesNotBreakExternalAliases() -> TestResult {
         id("prefix_alias_to_external"),
         "Alias to external route should NOT have its target prefixed"
     );
+    Ok(())
+}
+
+#[test]
+fn testAddCondition() -> TestResult {
+    let mut collection = RouteCollection::new();
+    let mut routeb = Route::new("/b")?;
+    routeb.set_condition("context.getMethod() == \"GET\"");
+    collection.add("a", Route::new("/a")?, 0);
+    collection.add("b", routeb, 0);
+
+    collection.add_condition(b"request.isSecure()");
+
+    for (name, expected) in [
+        ("a", "request.isSecure()"),
+        (
+            "b",
+            "(context.getMethod() == \"GET\") and (request.isSecure())",
+        ),
+    ] {
+        let route = collection.get(name.as_bytes())?.ok_or("no route")?;
+        assert_eq!(expected.as_bytes(), route.condition().as_bytes());
+    }
     Ok(())
 }

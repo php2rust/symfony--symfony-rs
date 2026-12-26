@@ -67,6 +67,20 @@ pub trait Throwable {
     fn is_request_exception(&self) -> bool {
         false
     }
+
+    /// The properties that the exception's class adds to those of
+    /// `\Exception` or `\Error`, named as in PHP or as `(array)` writes
+    /// them (`"\0*\0name"`). The error page shows them.
+    fn own_properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    /// `(new \ReflectionClass($exception))->getFileName()`: `""` when it
+    /// is not known. The error page opens the properties of an exception
+    /// that the application declares.
+    fn class_file(&self) -> PhpString {
+        PhpString::default()
+    }
 }
 
 impl Throwable for Thrown {
@@ -106,6 +120,20 @@ impl Throwable for Thrown {
             }
             _ => None,
         }
+    }
+
+    fn own_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        for (name, value) in self.properties.iter() {
+            let bytes = name.bytes();
+            if !matches!(
+                &bytes[..],
+                b"message" | b"code" | b"file" | b"line" | b"trace" | b"previous"
+            ) {
+                properties.insert(name.clone(), value.clone());
+            }
+        }
+        properties
     }
 
     fn previous(&self) -> Option<Box<dyn Throwable + '_>> {
@@ -154,5 +182,13 @@ impl<T: Throwable + ?Sized> Throwable for &T {
 
     fn is_request_exception(&self) -> bool {
         (**self).is_request_exception()
+    }
+
+    fn own_properties(&self) -> PhpArray {
+        (**self).own_properties()
+    }
+
+    fn class_file(&self) -> PhpString {
+        (**self).class_file()
     }
 }

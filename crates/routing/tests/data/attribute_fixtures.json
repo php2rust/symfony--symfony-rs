@@ -145,6 +145,13 @@
         "interfaces": []
     },
     {
+        "name": "Collator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
         "name": "CompileError",
         "kind": "class",
         "internal": true,
@@ -861,6 +868,96 @@
         ]
     },
     {
+        "name": "IntlBreakIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "IntlCalendar",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "IntlChar",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "IntlCodePointBreakIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IntlBreakIterator",
+        "interfaces": []
+    },
+    {
+        "name": "IntlDateFormatter",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "IntlDatePatternGenerator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "IntlException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "IntlGregorianCalendar",
+        "kind": "class",
+        "internal": true,
+        "parent": "IntlCalendar",
+        "interfaces": []
+    },
+    {
+        "name": "IntlIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "IntlPartsIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IntlIterator",
+        "interfaces": []
+    },
+    {
+        "name": "IntlRuleBasedBreakIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IntlBreakIterator",
+        "interfaces": []
+    },
+    {
+        "name": "IntlTimeZone",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
         "name": "InvalidArgumentException",
         "kind": "class",
         "internal": true,
@@ -932,10 +1029,24 @@
         "interfaces": []
     },
     {
+        "name": "Locale",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
         "name": "LogicException",
         "kind": "class",
         "internal": true,
         "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "MessageFormatter",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
         "interfaces": []
     },
     {
@@ -953,6 +1064,20 @@
         "kind": "class",
         "internal": true,
         "parent": "IteratorIterator",
+        "interfaces": []
+    },
+    {
+        "name": "Normalizer",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "NumberFormatter",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
         "interfaces": []
     },
     {
@@ -1519,6 +1644,17 @@
         "interfaces": []
     },
     {
+        "name": "ResourceBundle",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
         "name": "ReturnTypeWillChange",
         "kind": "class",
         "internal": true,
@@ -1791,6 +1927,13 @@
         "interfaces": []
     },
     {
+        "name": "Spoofchecker",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
         "name": "StreamBucket",
         "kind": "class",
         "internal": true,
@@ -1919,7 +2062,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
-        "doc": "/**\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Alexander M. Turek <me@derrabus.de>\n */",
+        "doc": "/**\n * Defines a route for a controller method, or the common route options of a controller class.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Alexander M. Turek <me@derrabus.de>\n */",
         "attributes": [
             [
                 "Attribute",
@@ -2108,6 +2251,17 @@
                         "attributes": []
                     },
                     {
+                        "name": "firewall",
+                        "type": "?string",
+                        "default": [
+                            "null"
+                        ],
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "attributes": []
+                    },
+                    {
                         "name": "env",
                         "type": "array|string|null",
                         "default": [
@@ -2132,7 +2286,7 @@
                     }
                 ],
                 "return": null,
-                "doc": "/**\n     * @param string|array<string,string>|null                  $path         The route path (i.e. \"/user/login\")\n     * @param string|null                                       $name         The route name (i.e. \"app_user_login\")\n     * @param array<string|\\Stringable>                         $requirements Requirements for the route attributes, @see https://symfony.com/doc/current/routing.html#parameters-validation\n     * @param array<string, mixed>                              $options      Options for the route (i.e. ['prefix' => '/api'])\n     * @param array<string, mixed>                              $defaults     Default values for the route attributes and query parameters\n     * @param string|null                                       $host         The host for which this route should be active (i.e. \"localhost\")\n     * @param string|string[]                                   $methods      The list of HTTP methods allowed by this route\n     * @param string|string[]                                   $schemes      The list of schemes allowed by this route (i.e. \"https\")\n     * @param string|null                                       $condition    An expression that must evaluate to true for the route to be matched, @see https://symfony.com/doc/current/routing.html#matching-expressions\n     * @param int|null                                          $priority     The priority of the route if multiple ones are defined for the same path\n     * @param string|null                                       $locale       The locale accepted by the route\n     * @param string|null                                       $format       The format returned by the route (i.e. \"json\", \"xml\")\n     * @param bool|null                                         $utf8         Whether the route accepts UTF-8 in its parameters\n     * @param bool|null                                         $stateless    Whether the route is defined as stateless or stateful, @see https://symfony.com/doc/current/routing.html#stateless-routes\n     * @param string|string[]|null                              $env          The env(s) in which the route is defined (i.e. \"dev\", \"test\", \"prod\", [\"dev\", \"test\"])\n     * @param string|DeprecatedAlias|(string|DeprecatedAlias)[] $alias        The list of aliases for this route\n     */",
+                "doc": "/**\n     * @param string|array<string,string>|null                  $path         The route path (i.e. \"/user/login\")\n     * @param string|null                                       $name         The route name (i.e. \"app_user_login\")\n     * @param array<string|\\Stringable>                         $requirements Requirements for the route attributes, @see https://symfony.com/doc/current/routing.html#parameters-validation\n     * @param array<string, mixed>                              $options      Options for the route (i.e. ['prefix' => '/api'])\n     * @param array<string, mixed>                              $defaults     Default values for the route attributes and query parameters\n     * @param string|null                                       $host         The host for which this route should be active (i.e. \"localhost\")\n     * @param string|string[]                                   $methods      The list of HTTP methods allowed by this route\n     * @param string|string[]                                   $schemes      The list of schemes allowed by this route (i.e. \"https\")\n     * @param string|null                                       $condition    An expression that must evaluate to true for the route to be matched, @see https://symfony.com/doc/current/routing.html#matching-expressions\n     * @param int|null                                          $priority     The priority of the route if multiple ones are defined for the same path\n     * @param string|null                                       $locale       The locale accepted by the route\n     * @param string|null                                       $format       The format returned by the route (i.e. \"json\", \"xml\")\n     * @param bool|null                                         $utf8         Whether the route accepts UTF-8 in its parameters\n     * @param bool|null                                         $stateless    Whether the route is defined as stateless or stateful, @see https://symfony.com/doc/current/routing.html#stateless-routes\n     * @param string|null                                       $firewall     The firewall name to use for matching this route\n     * @param string|string[]|null                              $env          The env(s) in which the route is defined (i.e. \"dev\", \"test\", \"prod\", [\"dev\", \"test\"])\n     * @param string|DeprecatedAlias|(string|DeprecatedAlias)[] $alias        The list of aliases for this route\n     */",
                 "attributes": []
             }
         ],
@@ -4256,6 +4410,46 @@
                                                 ]
                                             ]
                                         ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "firewall",
+                "returns": null,
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "parameters": [],
+                "return": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Routing\\Attribute\\Route",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "L3NlY3VyZWQ="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZmlyZXdhbGw="
+                                    ],
+                                    [
+                                        "string",
+                                        "YXBp"
                                     ]
                                 ]
                             ]
@@ -9609,6 +9803,13 @@
         ]
     },
     {
+        "name": "Transliterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
         "name": "Traversable",
         "kind": "interface",
         "internal": true,
@@ -9620,6 +9821,13 @@
         "kind": "class",
         "internal": true,
         "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "UConverter",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
         "interfaces": []
     },
     {

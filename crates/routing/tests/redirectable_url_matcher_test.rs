@@ -23,8 +23,8 @@ use symfony_routing::redirectable_url_matcher::{
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::route_collection::RouteCollection;
 use url_matcher::{
-    Matcher, RESOURCE_NOT_FOUND, TestResult, assert_equals, assert_same, coll, expect_exception,
-    method, route, strings,
+    Matcher, RESOURCE_NOT_FOUND, TestResult, assert_equals, assert_same, assert_scheme_redirect,
+    assert_scheme_redirect_same, coll, expect_exception, method, route, strings,
 };
 
 use crate::url_matcher;
@@ -244,7 +244,7 @@ fn testSchemeRedirectWithParams() -> TestResult {
         with("/foo/baz", "foo", Some("https")),
         strings(&[("redirect", "value")]),
     );
-    assert_equals(
+    assert_scheme_redirect(
         &[("_route", "foo"), ("bar", "baz"), ("redirect", "value")],
         &matcher.match_path(b"/foo/baz")?,
     );
@@ -261,7 +261,7 @@ fn testSchemeRedirectForRoot() -> TestResult {
         with("/", "foo", Some("https")),
         strings(&[("redirect", "value")]),
     );
-    assert_equals(
+    assert_scheme_redirect(
         &[("_route", "foo"), ("redirect", "value")],
         &matcher.match_path(b"/")?,
     );
@@ -307,7 +307,7 @@ fn testSchemeRequirement() -> TestResult {
         with("/foo", "foo", Some("https")),
         PhpArray::new(),
     );
-    assert_same(&[("_route", "foo")], &matcher.match_path(b"/foo")?);
+    assert_scheme_redirect_same(&[("_route", "foo")], &matcher.match_path(b"/foo")?);
     matcher.redirector().verify();
     Ok(())
 }
@@ -374,8 +374,8 @@ fn testMissingTrailingSlashAndSchemeWhenBothVariantsExist() -> TestResult {
         with("/foo/", "a", Some("https")),
         PhpArray::new(),
     );
-    assert_same(&[("_route", "a")], &matcher.match_path(b"/foo")?);
-    assert_same(&[("_route", "a")], &matcher.match_path(b"/foo/")?);
+    assert_scheme_redirect_same(&[("_route", "a")], &matcher.match_path(b"/foo")?);
+    assert_scheme_redirect_same(&[("_route", "a")], &matcher.match_path(b"/foo/")?);
     matcher.redirector().verify();
 
     let coll2 = coll(vec![
@@ -388,11 +388,11 @@ fn testMissingTrailingSlashAndSchemeWhenBothVariantsExist() -> TestResult {
         with("/foo/baz/", "a", Some("https")),
         PhpArray::new(),
     );
-    assert_equals(
+    assert_scheme_redirect(
         &[("_route", "a"), ("bar", "baz")],
         &matcher.match_path(b"/foo/baz")?,
     );
-    assert_equals(
+    assert_scheme_redirect(
         &[("_route", "a"), ("bar", "baz")],
         &matcher.match_path(b"/foo/baz/")?,
     );
@@ -687,6 +687,11 @@ fn testSchemeRequirementForNonSafeMethod() -> TestResult {
 #[test]
 fn testCondition() -> TestResult {
     url_matcher::testCondition(get_url_matcher)
+}
+
+#[test]
+fn testConstantCondition() -> TestResult {
+    url_matcher::testConstantCondition(get_url_matcher)
 }
 
 #[test]

@@ -1,5 +1,5 @@
 //! RouteCompilerTest.php at symfony/routing
-//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
+//! a5496397cbc2be35e9fa19dd5bfccbf35ef73006. Names and assertions are
 //! PHPUnit's; a data provider's cases run in a loop inside one test.
 //! `new \ReflectionClass(Route::class)->newInstanceArgs($arguments)` is
 //! `Route::with()` with the same positional arguments, and the
@@ -794,5 +794,131 @@ fn testRemoveCapturingGroup() -> TestResult {
 
         assert_eq!(s(regex), *route.compile()?.regex());
     }
+    Ok(())
+}
+
+#[test]
+fn testRouteWithFirewallAsPathParameter() -> TestResult {
+    // provideFirewallAttributes()
+    for attribute in ["_firewall", "_firewall_context"] {
+        assert_invalid(
+            Route::new(format!("/{{{attribute}}}"))?,
+            &format!("cannot contain \"{attribute}\" as a path parameter"),
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testRouteWithFirewallAsHostParameter() -> TestResult {
+    // provideFirewallAttributes()
+    for attribute in ["_firewall", "_firewall_context"] {
+        let mut route = Route::new("/admin")?;
+        route.set_host(format!("{{{attribute}}}.example.com"))?;
+        assert_invalid(
+            route,
+            &format!("cannot contain \"{attribute}\" as a host parameter"),
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testRouteMappingParameterToFirewall() -> TestResult {
+    let mapping = |name: &str, attribute: Value| Value::Array(values(vec![(name, attribute)]));
+    // provideFirewallMappings()
+    for (case, path, host, defaults, options, message) in [
+        (
+            "inline",
+            "/switch/{name:_firewall}",
+            "",
+            vec![],
+            vec![],
+            r#"cannot map the "name" path parameter to "_firewall""#,
+        ),
+        (
+            "inline with property",
+            "/switch/{name:_firewall.id}",
+            "",
+            vec![],
+            vec![],
+            r#"cannot map the "name" path parameter to "_firewall""#,
+        ),
+        (
+            "inline context",
+            "/switch/{name:_firewall_context}",
+            "",
+            vec![],
+            vec![],
+            r#"cannot map the "name" path parameter to "_firewall_context""#,
+        ),
+        (
+            "inline in host",
+            "/admin",
+            "{name:_firewall}.example.com",
+            vec![],
+            vec![],
+            r#"cannot map the "name" host parameter to "_firewall""#,
+        ),
+        (
+            "default",
+            "/switch/{name}",
+            "",
+            vec![(
+                "_route_mapping",
+                mapping("name", Value::string("_firewall_context")),
+            )],
+            vec![],
+            r#"cannot map the "name" path parameter to "_firewall_context""#,
+        ),
+        (
+            "option",
+            "/switch/{name}",
+            "",
+            vec![],
+            vec![("mapping", mapping("name", Value::string("_firewall")))],
+            r#"cannot map the "name" path parameter to "_firewall""#,
+        ),
+        (
+            "option with property",
+            "/switch/{name}",
+            "{sub}.example.com",
+            vec![],
+            vec![(
+                "mapping",
+                mapping("sub", Value::Array(list(&["_firewall_context", "id"]))),
+            )],
+            r#"cannot map the "sub" host parameter to "_firewall_context""#,
+        ),
+    ] {
+        eprintln!("{case}");
+        let route = Route::with(
+            path,
+            Arguments {
+                defaults: values(defaults),
+                options: values(options),
+                host: s(host),
+                ..Arguments::default()
+            },
+        )?;
+        assert_invalid(route, message);
+    }
+    Ok(())
+}
+
+#[test]
+fn testRouteMappingParameterNextToFirewallDefault() -> TestResult {
+    let mut route = Route::with(
+        "/switch/{name:user}",
+        Arguments {
+            defaults: strings(&[("_firewall", "main")]),
+            options: values(vec![(
+                "mapping",
+                Value::Array(strings(&[("name", "user")])),
+            )]),
+            ..Arguments::default()
+        },
+    )?;
+    assert_eq!(list(&["name"]), *route.compile()?.variables());
     Ok(())
 }

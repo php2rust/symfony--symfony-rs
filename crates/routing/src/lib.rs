@@ -24,6 +24,7 @@ pub mod compiled_url_generator;
 pub mod compiled_url_generator_dumper;
 pub mod compiled_url_matcher;
 pub mod compiled_url_matcher_dumper;
+pub mod condition_constants;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
@@ -33,7 +34,6 @@ pub mod generator;
 pub mod loader;
 mod ordered;
 mod php;
-#[cfg(feature = "attribute")]
 pub mod php_tokens;
 pub mod redirectable_url_matcher;
 pub mod request_context;

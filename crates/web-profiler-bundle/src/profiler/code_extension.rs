@@ -6,7 +6,8 @@
 //! What PHP gives the extension:
 //! - `ini_get('xdebug.file_link_format')` and `get_cfg_var()` are not set
 //!   (no Xdebug), so an empty format is `false`;
-//! - `highlight_string()` is [`super::highlight::highlight_string`].
+//! - `highlight_string()` is
+//!   [`symfony_error_handler::php_highlight::highlight_string`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -21,13 +22,12 @@ use std::sync::{Mutex, PoisonError};
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_error_handler::FileLinkFormatter;
 use symfony_error_handler::php::{escape, str_replace, strip_tags, trim, var_export_scalar};
+use symfony_error_handler::php_highlight::highlight_string;
 use symfony_twig_bridge::php;
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::runtime::{Call, R};
-
-use super::highlight::highlight_string;
 
 /// `string|FileLinkFormatter|false $fileLinkFormat`.
 #[derive(Debug)]

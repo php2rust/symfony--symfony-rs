@@ -422,6 +422,11 @@ fn testCondition() -> TestResult {
 }
 
 #[test]
+fn testConstantCondition() -> TestResult {
+    url_matcher::testConstantCondition(get_url_matcher)
+}
+
+#[test]
 fn testZeroCondition() -> TestResult {
     url_matcher::testZeroCondition(get_url_matcher)
 }

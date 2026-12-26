@@ -196,6 +196,17 @@ fn vary_on_accept(mut headers: PhpArray) -> PhpArray {
     headers
 }
 
+/// Whether the JSON has the `type`, `title` and `status` of a problem
+/// document (RFC 9457).
+fn is_problem_document(json: &[u8]) -> bool {
+    match php_value::json::decode_assoc(json, 512, false) {
+        Ok(Value::Array(data)) => ["type", "title", "status"]
+            .iter()
+            .all(|name| data.get(&Key::from(*name)).is_some_and(|v| !v.is_null())),
+        _ => false,
+    }
+}
+
 /// `(string) $value`.
 fn text(value: &Value) -> String {
     value
@@ -237,6 +248,11 @@ impl ErrorRendererInterface for SerializerErrorRenderer {
         let serialized = match self.format(&flatten)? {
             None => None,
             Some(format) => {
+                let format = if format == "problem" {
+                    "json".to_owned()
+                } else {
+                    format
+                };
                 let content_type = Request::get_mime_types(format.as_bytes())
                     .into_iter()
                     .next()
@@ -256,7 +272,15 @@ impl ErrorRendererInterface for SerializerErrorRenderer {
                     )));
                 };
                 match serializer.serialize(&Value::new_object(flatten.clone()), &format, &context) {
-                    Ok(text) => Some(text),
+                    Ok(text) => {
+                        if format == "json" && is_problem_document(text.as_bytes()) {
+                            headers.insert(
+                                Key::from("Content-Type"),
+                                Value::from("application/problem+json"),
+                            );
+                        }
+                        Some(text)
+                    }
                     Err(e)
                         if e.is_a(
                             "Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException",

@@ -511,26 +511,6 @@ fn assert_matches_format(format: &str, actual: &str) {
     );
 }
 
-/// The fixture without the route keys that symfony/routing 8.2 adds, when
-/// the fetched symfony/routing is older: that text is its class comment.
-fn of_the_fetched_routing(fixture: &str) -> String {
-    let doc = routes_reference().doc_comment.unwrap_or_default();
-    let missing: Vec<String> = [
-        "template",
-        "redirect_to_route",
-        "redirect_to",
-        "add_condition",
-    ]
-    .into_iter()
-    .map(|key| format!(" *     {key}?: string,"))
-    .filter(|line| !doc.contains(line.as_str()))
-    .collect();
-    fixture
-        .split_inclusive('\n')
-        .filter(|line| !missing.iter().any(|m| m == line.trim_end()))
-        .collect()
-}
-
 #[test]
 fn testProcessGeneratesExpectedReferenceFile() {
     let fixture = concat!(
@@ -541,7 +521,6 @@ fn testProcessGeneratesExpectedReferenceFile() {
         eprintln!("upstream/ not fetched: skipping the reference.php fixture");
         return;
     };
-    let fixture = of_the_fetched_routing(&fixture);
 
     let dirs = Dirs::new("fixture");
     let mut container = container();

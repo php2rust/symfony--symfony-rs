@@ -436,6 +436,19 @@ fn testDescribeUnknownParameter() {
     });
 }
 
+/// Dates the dump's `.meta` file one minute ahead. PHP's tests run one
+/// after the other, each kernel in less than a second, so the dump is
+/// fresh. Here the kernels of other tests can write the shared
+/// `config/reference.php` and `config/schema.json` after the dump.
+fn dump_is_fresh(dump: &str) {
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(60);
+    std::fs::File::options()
+        .write(true)
+        .open(format!("{dump}.meta"))
+        .and_then(|file| file.set_modified(later))
+        .expect("modification time");
+}
+
 #[test]
 fn testDescribeServiceWithEnvClosureArguments() {
     with_test_case(
@@ -443,6 +456,7 @@ fn testDescribeServiceWithEnvClosureArguments() {
         "testDescribeServiceWithEnvClosureArguments",
         |case| {
             let kernel = boot_kernel(case, "config.yml", Some(true));
+            dump_is_fresh(&parameter(&kernel, "debug.container.dump"));
             let mut tester = application_tester(&kernel);
             run(
                 &mut tester,

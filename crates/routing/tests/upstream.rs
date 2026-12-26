@@ -1,5 +1,5 @@
 //! Selected assertions from Symfony Routing's `UrlMatcherTest` and
-//! `RedirectableUrlMatcherTest` at dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643.
+//! `RedirectableUrlMatcherTest` at a5496397cbc2be35e9fa19dd5bfccbf35ef73006.
 //! These tests cover the typed subset (`Definition`, `Segment`), not the
 //! omitted PCRE/host APIs. The full upstream test classes run on the ported
 //! matchers in `url_matcher_test.rs` and `redirectable_url_matcher_test.rs`;

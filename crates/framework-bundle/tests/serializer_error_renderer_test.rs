@@ -9,17 +9,20 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::Implementation;
-use symfony_error_handler::ErrorRendererInterface;
+use symfony_error_handler::{ErrorRendererInterface, FlattenException};
 use symfony_framework_bundle::serializer_error_renderer::{CLASS, Format, SerializerErrorRenderer};
 use symfony_http_kernel::services::ErrorRendererObject;
-use symfony_serializer::Component;
 use symfony_serializer::component_object::ComponentObject;
 use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::normalizer::ProblemNormalizer;
+use symfony_serializer::encoder::xml_encoder::XmlEncoder;
+use symfony_serializer::normalizer::{
+    NormalizerInterface, ProblemNormalizer, SupportedTypes, SupportedTypesInterface,
+};
 use symfony_serializer::serializer::Serializer;
+use symfony_serializer::{Component, Context, SerializerComponent};
 
 fn as_string(renderer: &SerializerErrorRenderer, exception: &Thrown) -> String {
     let flatten = renderer.render(exception).unwrap();
@@ -59,9 +62,140 @@ fn testSerializerContent() {
     );
 
     assert_eq!(
-        "{\"type\":\"https:\\/\\/tools.ietf.org\\/html\\/rfc2616#section-10\",\"title\":\"An error occurred\",\"status\":500,\"detail\":\"Internal Server Error\"}",
-        as_string(&error_renderer, &exception)
+        (
+            PROBLEM.to_owned(),
+            Some(Value::from("application/problem+json"))
+        ),
+        rendered(&error_renderer, &exception)
     );
+}
+
+/// The problem document of a `RuntimeException`.
+const PROBLEM: &str = "{\"type\":\"https:\\/\\/tools.ietf.org\\/html\\/rfc2616#section-10\",\"title\":\"An error occurred\",\"status\":500,\"detail\":\"Internal Server Error\"}";
+
+/// The text and the `Content-Type` header.
+fn rendered(renderer: &SerializerErrorRenderer, exception: &Thrown) -> (String, Option<Value>) {
+    let flatten = renderer.render(exception).unwrap();
+    (
+        flatten.get_as_string().to_string_lossy().into_owned(),
+        flatten
+            .get_headers()
+            .get(&Key::from("Content-Type"))
+            .cloned(),
+    )
+}
+
+/// `new SerializerErrorRenderer(new Serializer($normalizers,
+/// [$encoder]), $format)`.
+fn renderer(
+    normalizers: Vec<Component>,
+    encoder: Component,
+    format: &str,
+) -> SerializerErrorRenderer {
+    SerializerErrorRenderer::new(
+        Serializer::new(normalizers, vec![encoder], PhpArray::new()).unwrap() as Component,
+        Format::Fixed(format.to_owned()),
+        None,
+        symfony_error_handler::error_renderer::html_error_renderer::Debug::Bool(false),
+    )
+}
+
+fn problem_normalizer() -> Component {
+    Arc::new(ProblemNormalizer::new(false, PhpArray::new(), None))
+}
+
+#[test]
+fn testProblemFormatIsRenderedAsJson() {
+    let error_renderer = renderer(
+        vec![problem_normalizer()],
+        Arc::new(JsonEncoder::default()),
+        "problem",
+    );
+
+    assert_eq!(
+        (
+            PROBLEM.to_owned(),
+            Some(Value::from("application/problem+json"))
+        ),
+        rendered(&error_renderer, &Thrown::new("RuntimeException", "Foo", 0))
+    );
+}
+
+/// The normalizer that gives the message only.
+#[derive(Debug)]
+struct MessageNormalizer;
+
+impl SupportedTypesInterface for MessageNormalizer {
+    fn get_supported_types(&self, _: Option<&str>) -> SupportedTypes {
+        vec![(FlattenException::CLASS.to_owned(), Some(true))]
+    }
+}
+
+impl NormalizerInterface for MessageNormalizer {
+    fn normalize(
+        &self,
+        data: &Value,
+        _: Option<&str>,
+        _: &Context,
+    ) -> symfony_serializer::Result<Value> {
+        let message = data
+            .as_object()
+            .and_then(|object| object.downcast_ref::<FlattenException>())
+            .map_or(Value::Null, |e| Value::String(e.get_message().clone()));
+        Ok(Value::Array(php_array!["message" => message]))
+    }
+
+    fn supports_normalization(
+        &self,
+        data: &Value,
+        _: Option<&str>,
+        _: &Context,
+    ) -> symfony_serializer::Result<bool> {
+        Ok(data
+            .as_object()
+            .is_some_and(|object| object.instance_of(FlattenException::CLASS)))
+    }
+}
+
+impl SerializerComponent for MessageNormalizer {
+    fn debug_type(&self) -> String {
+        "NormalizerInterface@anonymous".to_owned()
+    }
+
+    fn as_normalizer(&self) -> Option<&dyn NormalizerInterface> {
+        Some(self)
+    }
+}
+
+#[test]
+fn testCustomNormalizerKeepsJsonContentType() {
+    let error_renderer = renderer(
+        vec![Arc::new(MessageNormalizer), problem_normalizer()],
+        Arc::new(JsonEncoder::default()),
+        "json",
+    );
+
+    assert_eq!(
+        (
+            "{\"message\":\"Foo\"}".to_owned(),
+            Some(Value::from("application/json"))
+        ),
+        rendered(&error_renderer, &Thrown::new("RuntimeException", "Foo", 0))
+    );
+}
+
+#[test]
+fn testXmlContentType() {
+    let error_renderer = renderer(
+        vec![problem_normalizer()],
+        Arc::new(XmlEncoder::default()),
+        "xml",
+    );
+
+    let (text, content_type) =
+        rendered(&error_renderer, &Thrown::new("RuntimeException", "Foo", 0));
+    assert!(text.contains("<response><type>"), "{text}");
+    assert_eq!(Some(Value::from("text/xml")), content_type);
 }
 
 /// `provideVaryHeaders()`.
@@ -166,7 +300,7 @@ fn the_service_constructor_takes_the_preferred_format_closure_and_a_json_header(
         .unwrap();
     let headers = flatten.get_headers();
     assert_eq!(
-        Some(&Value::from("application/json")),
+        Some(&Value::from("application/problem+json")),
         headers.get(&"Content-Type".into())
     );
     assert_eq!(Some(&Value::from("Accept")), headers.get(&"Vary".into()));

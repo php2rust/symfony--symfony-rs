@@ -654,6 +654,7 @@ impl DebugClassLoader {
                     });
                 }
             }
+            Self::check_attributes(refl, class, &mut deprecations)?;
             return Ok(deprecations);
         }
 
@@ -788,7 +789,87 @@ impl DebugClassLoader {
             }
         }
 
+        Self::check_attributes(refl, class, &mut deprecations)?;
+
         Ok(deprecations)
+    }
+
+    /// `checkAttributes($refl, $class, $deprecations)`: reports the
+    /// attributes that name a missing class in the namespace of the class
+    /// that has them, or below it. PHP puts an attribute there when its
+    /// `use` statement is missing. The attributes of other namespaces are
+    /// not reported: such a class can be missing on purpose.
+    fn check_attributes(
+        refl: &ClassEntry,
+        class: &str,
+        deprecations: &mut Vec<String>,
+    ) -> Result<(), Thrown> {
+        if class.contains("@anonymous\0") {
+            return Ok(());
+        }
+        let Some(separator) = class.rfind('\\') else {
+            return Ok(());
+        };
+        let namespace = &class[..=separator];
+
+        // A trait reports its own attributes. Constants and properties do
+        // not say which trait they come from: name and attribute tell.
+        let mut from_traits = Vec::new();
+        attributes_of_traits(class, &mut from_traits);
+
+        let mut collect = |attributes: &[String], target: &str, member: &str| {
+            for name in attributes {
+                if name.starts_with(namespace)
+                    && !from_traits
+                        .iter()
+                        .any(|(m, a)| !member.is_empty() && m == member && a == name)
+                {
+                    match engine::exists(name, ClassKind::Class) {
+                        Ok(true) => {}
+                        Ok(false) => deprecations.push(format!(
+                            "Attribute \"{name}\" used on \"{target}\" does not exist. Did you forget a \"use\" statement?"
+                        )),
+                        // A plain Error is a missing parent, interface or
+                        // trait of the attribute.
+                        Err(e) if e.class == "Error" => deprecations.push(format!(
+                            "Attribute \"{name}\" used on \"{target}\" cannot be loaded: {}",
+                            String::from_utf8_lossy(e.message.as_bytes())
+                        )),
+                        Err(e) => return Err(e),
+                    }
+                }
+            }
+            Ok(())
+        };
+
+        collect(&refl.attributes, class, "")?;
+        for (declaring, constant) in engine::get_constants(class) {
+            if declaring == class {
+                let name = &constant.name;
+                collect(&constant.attributes, &format!("{class}::{name}"), name)?;
+            }
+        }
+        for (declaring, property) in engine::get_properties(class) {
+            // A promoted property has the attributes of its parameter.
+            if declaring == class && !property.is_promoted() {
+                let name = format!("${}", property.name);
+                collect(&property.attributes, &format!("{class}::{name}"), &name)?;
+            }
+        }
+        for (declaring, method) in engine::get_methods(class) {
+            // A method keeps the file and the line of its trait.
+            let place = (method.file.clone().unwrap_or_default(), method.start_line);
+            if declaring != class || st(|s| s.method_traits.get(&place).is_some_and(|t| t != class))
+            {
+                continue;
+            }
+            let name = &method.name;
+            collect(&method.attributes, &format!("{class}::{name}()"), "")?;
+            for (parameter, attributes) in &method.parameter_attributes {
+                collect(attributes, &format!("{class}::{name}(${parameter})"), "")?;
+            }
+        }
+        Ok(())
     }
 
     /// The body of `checkAnnotations()`'s loop over the class's own
@@ -945,7 +1026,10 @@ impl DebugClassLoader {
             return Ok(());
         }
 
-        if let Some(doc_return) = &doc.r#return {
+        // The "@return" tag does not matter when there is a native type.
+        if let Some(doc_return) = &doc.r#return
+            && (force_patch_types.is_some() || method.return_type.is_none())
+        {
             self.set_return_type(
                 doc_return,
                 class,
@@ -1409,6 +1493,24 @@ impl ClassFinder for DebugClassLoader {
 
     fn find_file(&self, class: &str) -> Result<Option<String>, Thrown> {
         Self::find_file(self, class)
+    }
+}
+
+/// The attributes of the constants and the properties (`$name`) of the
+/// traits that a class uses.
+fn attributes_of_traits(class: &str, found: &mut Vec<(String, String)>) {
+    for name in engine::class_uses(class) {
+        for (_, constant) in engine::get_constants(&name) {
+            for attribute in constant.attributes {
+                found.push((constant.name.clone(), attribute));
+            }
+        }
+        for (_, property) in engine::get_properties(&name) {
+            for attribute in property.attributes {
+                found.push((format!("${}", property.name), attribute));
+            }
+        }
+        attributes_of_traits(&name, found);
     }
 }
 

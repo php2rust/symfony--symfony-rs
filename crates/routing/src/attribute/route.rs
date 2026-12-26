@@ -57,7 +57,7 @@ pub struct Route {
 }
 
 /// The constructor's parameters, in order.
-const PARAMETERS: [&str; 16] = [
+const PARAMETERS: [&str; 17] = [
     "path",
     "name",
     "requirements",
@@ -72,6 +72,7 @@ const PARAMETERS: [&str; 16] = [
     "format",
     "utf8",
     "stateless",
+    "firewall",
     "env",
     "alias",
 ];
@@ -95,6 +96,8 @@ pub struct RouteArguments {
     pub format: Option<PhpString>,
     pub utf8: Option<bool>,
     pub stateless: Option<bool>,
+    /// The firewall name to use for matching this route.
+    pub firewall: Option<PhpString>,
     /// `string|array|null`.
     pub env: Value,
     /// `string|DeprecatedAlias|array`.
@@ -137,6 +140,9 @@ impl Route {
         }
         if let Some(stateless) = arguments.stateless {
             route.defaults.insert("_stateless", Value::Bool(stateless));
+        }
+        if let Some(firewall) = arguments.firewall {
+            route.defaults.insert("_firewall", Value::String(firewall));
         }
         route
     }
@@ -186,7 +192,8 @@ impl Route {
                 11 => route.format = p.nullable_string(&value)?,
                 12 => route.utf8 = p.nullable_bool(&value)?,
                 13 => route.stateless = p.nullable_bool(&value)?,
-                14 => {
+                14 => route.firewall = p.nullable_string(&value)?,
+                15 => {
                     route.env = match value {
                         Value::Null => Value::Null,
                         other => p.array_or_string(other)?,

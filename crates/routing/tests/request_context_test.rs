@@ -1,5 +1,5 @@
 //! RequestContextTest.php at symfony/routing
-//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
+//! a5496397cbc2be35e9fa19dd5bfccbf35ef73006. Names and assertions are
 //! PHPUnit's; `#[TestWith]` cases run in a loop. `assertSame($context,
 //! $context->setX())` (the fluent interface) compares the returned
 //! reference with the context. `testPort` passes PHP's `'123'` and `'456'`
@@ -10,9 +10,10 @@
 //!
 //! Upstream: symfony/routing Tests/RequestContextTest.php
 
+use php_value::handle::Handle;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
-use symfony_routing::request_context::RequestContext;
+use symfony_routing::request_context::{RequestContext, RunWith, run_with};
 
 fn s(text: &str) -> PhpString {
     PhpString::from(text)
@@ -272,4 +273,138 @@ fn testFluentInterface() {
         this,
         request_context.set_parameter(b"foo", Value::string("bar"))
     ));
+}
+
+fn full_context() -> RequestContext {
+    RequestContext::new(
+        "/app.php",
+        "POST",
+        "localhost",
+        "http",
+        8080,
+        8443,
+        "/index",
+        "foo=bar",
+        Some(std::iter::once(("_locale", Value::string("en"))).collect()),
+    )
+}
+
+#[test]
+fn testRunWithAppliesValuesAndRestoresThem() {
+    let mut context = full_context();
+    let returned = context.run_with(
+        |context| {
+            assert_eq!(s("acme.example.com"), *context.host());
+            assert_eq!(s("https"), *context.scheme());
+            assert_eq!(s("/other.php"), *context.base_url());
+            "from the callback"
+        },
+        &RunWith {
+            base_url: Some("/other.php"),
+            host: Some("acme.example.com"),
+            scheme: Some("https"),
+            ..RunWith::default()
+        },
+    );
+
+    assert_eq!("from the callback", returned);
+    assert_eq!(full_context(), context);
+}
+
+#[test]
+fn testRunWithLeavesNullArgumentsUnchanged() {
+    let mut context = full_context();
+    context.run_with(
+        |context| {
+            let mut expected = full_context();
+            expected.set_host("acme.example.com");
+            assert_eq!(expected, *context);
+        },
+        &on_host("acme.example.com"),
+    );
+    assert_eq!(full_context(), context);
+}
+
+fn on_host(host: &str) -> RunWith<'_> {
+    RunWith {
+        host: Some(host),
+        ..RunWith::default()
+    }
+}
+
+#[test]
+fn testRunWithAcceptsEmptyValues() {
+    let mut context = full_context();
+    context.run_with(
+        |context| {
+            assert_eq!(s(""), *context.query_string());
+            assert_eq!(PhpArray::new(), *context.parameters());
+        },
+        &RunWith {
+            query_string: Some(""),
+            parameters: Some(PhpArray::new()),
+            ..RunWith::default()
+        },
+    );
+    assert_eq!(full_context(), context);
+}
+
+/// The callback of a PHP exception is one that returns an error; a panic of
+/// the callback also gives a shared context back.
+#[test]
+fn testRunWithRestoresOnException() {
+    let mut context = full_context();
+    let result: Result<(), &str> = context.run_with(
+        |_| Err("Something went wrong."),
+        &on_host("acme.example.com"),
+    );
+    assert_eq!(Err("Something went wrong."), result);
+    assert_eq!(full_context(), context);
+
+    let shared = Handle::new(full_context());
+    let inside = shared.clone();
+    let thread = std::thread::spawn(move || {
+        run_with(
+            &inside,
+            || {
+                inside.with(|context| assert_eq!(s("acme.example.com"), *context.host()));
+                std::panic::resume_unwind(Box::new("Something went wrong."))
+            },
+            &on_host("acme.example.com"),
+        )
+    });
+    assert!(thread.join().is_err());
+    assert_eq!(full_context(), shared.get());
+}
+
+#[test]
+fn testRunWithNests() {
+    let context = Handle::new(full_context());
+    let host = || context.with(|context| context.host().clone());
+    run_with(
+        &context,
+        || {
+            assert_eq!(s("a.example.com"), host());
+            run_with(
+                &context,
+                || assert_eq!(s("b.example.com"), host()),
+                &on_host("b.example.com"),
+            );
+            assert_eq!(s("a.example.com"), host());
+        },
+        &on_host("a.example.com"),
+    );
+    assert_eq!(full_context(), context.get());
+}
+
+#[test]
+fn testRunWithDoesNotKeepChangesMadeByTheCallback() {
+    let mut context = full_context();
+    context.run_with(
+        |context| {
+            context.set_parameter(b"_locale", Value::string("fr"));
+        },
+        &on_host("acme.example.com"),
+    );
+    assert_eq!(full_context(), context);
 }

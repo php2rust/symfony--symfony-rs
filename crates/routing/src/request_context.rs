@@ -322,10 +322,98 @@ impl RequestContext {
         self
     }
 
+    /// `runWith($callback, ...)`: runs the callback with the given values
+    /// applied to this context, and restores the context afterwards.
+    /// Values left to `None` keep their current value.
+    ///
+    /// PHP's closure sees the shared context object; this one gets the
+    /// context.
+    pub fn run_with<T>(
+        &mut self,
+        callback: impl FnOnce(&mut Self) -> T,
+        values: &RunWith<'_>,
+    ) -> T {
+        let original = self.clone();
+        values.apply(self);
+        let result = callback(self);
+        *self = original;
+        result
+    }
+
     /// `isSecure()`.
     pub fn is_secure(&self) -> bool {
         self.scheme.as_bytes() == b"https"
     }
+}
+
+/// The values of [`RequestContext::run_with`]: PHP's optional arguments
+/// after the callback.
+#[derive(Debug, Clone, Default)]
+pub struct RunWith<'a> {
+    pub base_url: Option<&'a str>,
+    pub method: Option<&'a str>,
+    pub host: Option<&'a str>,
+    pub scheme: Option<&'a str>,
+    pub http_port: Option<i64>,
+    pub https_port: Option<i64>,
+    pub path_info: Option<&'a str>,
+    pub query_string: Option<&'a str>,
+    pub parameters: Option<PhpArray>,
+}
+
+impl RunWith<'_> {
+    /// Sets the given values in the context.
+    fn apply(&self, context: &mut RequestContext) {
+        if let Some(base_url) = self.base_url {
+            context.set_base_url(base_url);
+        }
+        if let Some(method) = self.method {
+            context.set_method(method);
+        }
+        if let Some(host) = self.host {
+            context.set_host(host);
+        }
+        if let Some(scheme) = self.scheme {
+            context.set_scheme(scheme);
+        }
+        if let Some(port) = self.http_port {
+            context.set_http_port(port);
+        }
+        if let Some(port) = self.https_port {
+            context.set_https_port(port);
+        }
+        if let Some(path_info) = self.path_info {
+            context.set_path_info(path_info);
+        }
+        if let Some(query_string) = self.query_string {
+            context.set_query_string(Some(query_string));
+        }
+        if let Some(parameters) = &self.parameters {
+            context.set_parameters(parameters.clone());
+        }
+    }
+}
+
+/// `$context->runWith($callback, ...)` of a context that several objects
+/// share: the callback runs without the lock, and every object that has
+/// the handle sees the values while it runs. The context is restored
+/// also when the callback panics, as PHP's `finally` does.
+pub fn run_with<T>(
+    context: &Handle<RequestContext>,
+    callback: impl FnOnce() -> T,
+    values: &RunWith<'_>,
+) -> T {
+    struct Restore<'a>(&'a Handle<RequestContext>, Option<RequestContext>);
+    impl Drop for Restore<'_> {
+        fn drop(&mut self) {
+            if let Some(original) = self.1.take() {
+                self.0.replace(original);
+            }
+        }
+    }
+    let _restore = Restore(context, Some(context.get()));
+    context.with_mut(|current| values.apply(current));
+    callback()
 }
 
 impl UrlContextProvider for RequestContext {

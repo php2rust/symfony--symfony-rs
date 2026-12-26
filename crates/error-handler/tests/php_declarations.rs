@@ -14,9 +14,9 @@ use std::sync::Arc;
 
 use mago_span::HasSpan;
 use mago_syntax::cst::{
-    Argument, ArgumentList, Call, ClassLikeMember, Construct, Expression, Identifier, Literal,
-    Method, Modifier, NamespaceBody, Program, Property, PropertyItem, Sequence, Statement,
-    UseItems,
+    Argument, ArgumentList, AttributeList, Call, ClassLikeMember, Construct, Expression,
+    Identifier, Literal, Method, Modifier, NamespaceBody, Program, Property, PropertyItem,
+    Sequence, Statement, UseItems,
 };
 use php_value::{Thrown, Value};
 use symfony_error_handler::engine::{
@@ -169,6 +169,7 @@ impl<'a> Runner<'_, 'a> {
                     entry.interfaces = implements.types.iter().map(|i| self.resolve(i)).collect();
                 }
                 entry.doc = self.doc(class);
+                entry.attributes = self.attributes(&class.attribute_lists);
                 self.members(&mut entry, &class.members)?;
                 engine::link_class(entry)
             }
@@ -179,6 +180,7 @@ impl<'a> Runner<'_, 'a> {
                     entry.interfaces = extends.types.iter().map(|i| self.resolve(i)).collect();
                 }
                 entry.doc = self.doc(interface);
+                entry.attributes = self.attributes(&interface.attribute_lists);
                 self.members(&mut entry, &interface.members)?;
                 for method in &mut entry.methods {
                     method.modifiers.insert(Modifiers::ABSTRACT);
@@ -189,6 +191,7 @@ impl<'a> Runner<'_, 'a> {
                 let mut entry = ClassEntry::class(&self.declared_name(r#trait.name.value))
                     .of_kind(ClassKind::Trait);
                 entry.doc = self.doc(r#trait);
+                entry.attributes = self.attributes(&r#trait.attribute_lists);
                 self.members(&mut entry, &r#trait.members)?;
                 engine::link_class(entry)
             }
@@ -279,6 +282,15 @@ impl<'a> Runner<'_, 'a> {
         self.declared_name(name.as_bytes())
     }
 
+    /// The class names of attributes.
+    fn attributes(&self, lists: &Sequence<'_, AttributeList<'_>>) -> Vec<String> {
+        lists
+            .iter()
+            .flat_map(|list| list.attributes.iter())
+            .map(|attribute| self.resolve(&attribute.name))
+            .collect()
+    }
+
     /// A type as reflection prints it: class names resolved.
     fn r#type(&self, hint: &impl HasSpan) -> String {
         let source = self.source(hint);
@@ -338,7 +350,23 @@ impl<'a> Runner<'_, 'a> {
                         entry.traits.push(self.resolve(name));
                     }
                 }
-                ClassLikeMember::Method(method) => entry.methods.push(self.method(method)),
+                ClassLikeMember::Method(method) => {
+                    entry.methods.push(self.method(method));
+                    for parameter in &method.parameter_list.parameters {
+                        if parameter.is_promoted_property() {
+                            let mut promoted = modifiers(&parameter.modifiers);
+                            promoted.insert(Modifiers::PROMOTED);
+                            entry.properties.push(PropertyEntry {
+                                name: variable(parameter.variable.name),
+                                doc: self.doc(parameter),
+                                visibility: visibility(&parameter.modifiers),
+                                modifiers: promoted,
+                                has_type: parameter.hint.is_some(),
+                                attributes: self.attributes(&parameter.attribute_lists),
+                            });
+                        }
+                    }
+                }
                 ClassLikeMember::Constant(constant) => {
                     let doc = self.doc(constant);
                     let r#type = constant.hint.as_ref().map(|h| self.r#type(h));
@@ -355,22 +383,24 @@ impl<'a> Runner<'_, 'a> {
                             visibility: visibility(&constant.modifiers),
                             r#type: r#type.clone(),
                             value,
+                            attributes: self.attributes(&constant.attribute_lists),
                         });
                     }
                 }
                 ClassLikeMember::Property(Property::Plain(property)) => {
                     let doc = self.doc(property);
                     for item in &property.items {
-                        let variable = match item {
-                            PropertyItem::Abstract(item) => &item.variable,
-                            PropertyItem::Concrete(item) => &item.variable,
+                        let name = match item {
+                            PropertyItem::Abstract(item) => item.variable.name,
+                            PropertyItem::Concrete(item) => item.variable.name,
                         };
                         entry.properties.push(PropertyEntry {
-                            name: text(variable.name).trim_start_matches('$').to_owned(),
+                            name: variable(name),
                             doc: doc.clone(),
                             visibility: visibility(&property.modifiers),
                             modifiers: modifiers(&property.modifiers),
                             has_type: property.hint.is_some(),
+                            attributes: self.attributes(&property.attribute_lists),
                         });
                     }
                 }
@@ -401,13 +431,31 @@ impl<'a> Runner<'_, 'a> {
                 .parameter_list
                 .parameters
                 .iter()
-                .map(|p| text(p.variable.name).trim_start_matches('$').to_owned())
+                .map(|p| variable(p.variable.name))
+                .collect(),
+            attributes: self.attributes(&method.attribute_lists),
+            parameter_attributes: method
+                .parameter_list
+                .parameters
+                .iter()
+                .map(|p| {
+                    (
+                        variable(p.variable.name),
+                        self.attributes(&p.attribute_lists),
+                    )
+                })
+                .filter(|(_, attributes)| !attributes.is_empty())
                 .collect(),
             file: Some(self.file.to_owned()),
             start_line: u32::try_from(self.line(method.function.span.start.offset))
                 .unwrap_or(u32::MAX),
         }
     }
+}
+
+/// A variable's name without `$`.
+fn variable(name: &[u8]) -> String {
+    text(name).trim_start_matches('$').to_owned()
 }
 
 fn identifier_value<'a>(identifier: &Identifier<'a>) -> &'a [u8] {

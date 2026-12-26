@@ -13,6 +13,7 @@ use php_value::{PhpArray, Value};
 use symfony_config::Error as ConfigError;
 
 use crate::exception::Error;
+use crate::loader::REDIRECT_CONTROLLER;
 use crate::route::Route;
 
 /// What `$this->route` is: a `Route`, or a `RouteCollection` whose
@@ -85,6 +86,20 @@ pub trait RouteTrait: Sized {
         Ok(self)
     }
 
+    /// `addCondition($condition)`: adds a condition, combined with the
+    /// existing one using "and".
+    ///
+    /// # Errors
+    ///
+    /// None from the trait.
+    fn add_condition(&self, condition: &str) -> Result<&Self, ConfigError> {
+        self.each_route(&mut |r| {
+            r.add_condition(condition);
+            Ok(())
+        })?;
+        Ok(self)
+    }
+
     /// `schemes($schemes)`: the schemes (e.g. 'https') the route is
     /// restricted to.
     ///
@@ -124,6 +139,47 @@ pub trait RouteTrait: Sized {
         self.defaults(&defaults)
     }
 
+    /// `template($template)`: the template to render with `TwigBundle`.
+    ///
+    /// # Errors
+    ///
+    /// None in practice.
+    fn template(&self, template: &str) -> Result<&Self, ConfigError> {
+        let mut defaults = PhpArray::new();
+        defaults.insert("_template", Value::from(template));
+        self.defaults(&defaults)
+    }
+
+    /// `redirectToRoute($route)`: the route to redirect to.
+    ///
+    /// # Errors
+    ///
+    /// The value Route refuses as a default.
+    fn redirect_to_route(&self, route: &str) -> Result<&Self, ConfigError> {
+        let mut defaults = PhpArray::new();
+        defaults.insert(
+            "_controller",
+            Value::from(format!("{REDIRECT_CONTROLLER}::redirectAction")),
+        );
+        defaults.insert("route", Value::from(route));
+        self.defaults(&defaults)
+    }
+
+    /// `redirectTo($path)`: the path or URL to redirect to.
+    ///
+    /// # Errors
+    ///
+    /// The value Route refuses as a default.
+    fn redirect_to(&self, path: &str) -> Result<&Self, ConfigError> {
+        let mut defaults = PhpArray::new();
+        defaults.insert(
+            "_controller",
+            Value::from(format!("{REDIRECT_CONTROLLER}::urlRedirectAction")),
+        );
+        defaults.insert("path", Value::from(path));
+        self.defaults(&defaults)
+    }
+
     /// `locale($locale)`: the locale the route uses.
     ///
     /// # Errors
@@ -155,6 +211,17 @@ pub trait RouteTrait: Sized {
     fn stateless(&self, stateless: bool) -> Result<&Self, ConfigError> {
         let mut defaults = PhpArray::new();
         defaults.insert("_stateless", Value::Bool(stateless));
+        self.defaults(&defaults)
+    }
+
+    /// `firewall($firewall)`: the firewall of the route.
+    ///
+    /// # Errors
+    ///
+    /// None in practice.
+    fn firewall(&self, firewall: &str) -> Result<&Self, ConfigError> {
+        let mut defaults = PhpArray::new();
+        defaults.insert("_firewall", Value::from(firewall));
         self.defaults(&defaults)
     }
 }

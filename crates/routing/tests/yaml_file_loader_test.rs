@@ -198,6 +198,7 @@ fn testLoadWithRoute() {
         route.condition().as_bytes()
     );
     assert_eq!(Some(&Value::Bool(true)), route.default_value(b"_stateless"));
+    assert_eq!(Some(&Value::from("api")), route.default_value(b"_firewall"));
 }
 
 #[test]
@@ -223,6 +224,31 @@ fn testLoadWithResource() {
             b"context.getMethod() == \"POST\"",
             route.condition().as_bytes()
         );
+    }
+}
+
+#[test]
+fn testLoadWithAddCondition() {
+    let Some(f) = routing_fixtures() else { return };
+    let routes = load(&f, "add_condition.yml");
+
+    for (name, expected) in [
+        (
+            "route_with_conditions",
+            "(context.getMethod() == \"GET\") and (request.isSecure())",
+        ),
+        (
+            "added_blog_show",
+            "(context.getMethod() == \"GET\") and (request.isSecure())",
+        ),
+        ("added_blog_show_inherited", "request.isSecure()"),
+        (
+            "replaced_blog_show",
+            "(context.getMethod() == \"POST\") and (request.isSecure())",
+        ),
+    ] {
+        let route = routes.get(name.as_bytes()).unwrap().unwrap();
+        assert_eq!(expected.as_bytes(), route.condition().as_bytes(), "{name}");
     }
 }
 
@@ -345,6 +371,155 @@ fn testImportRouteWithNamePrefix() {
 
     assert_eq!("/blog", path(&route_collection, "app_blog"));
     assert_eq!("/api/blog", path(&route_collection, "api_app_blog"));
+}
+
+#[test]
+fn testRedirectToRouteKeepsItsTargetInAnImportWithANamePrefix() {
+    let Some(f) = routing_fixtures() else { return };
+    let routes = load(
+        &format!("{f}/redirect_to_route_with_name_prefix"),
+        "routing.yml",
+    );
+
+    assert_eq!(
+        Some("home".to_owned()),
+        default(&routes, "legacy_old_home", "route")
+    );
+}
+
+#[test]
+fn testLoadRoutesWithControllerShortcuts() {
+    const REDIRECT: &str = r"Symfony\Component\Routing\Controller\RedirectController";
+    let Some(f) = routing_fixtures() else { return };
+    let routes = load(&format!("{f}/controller_shortcuts"), "routing.yml");
+
+    for (name, expected) in [
+        (
+            "faq",
+            php_array!["maxAge" => 300_i64, "_template" => "pages/faq.html.twig"],
+        ),
+        (
+            "doc_debug_mode",
+            php_array![
+                "page" => "configuration/front_controllers_and_kernel",
+                "_fragment" => "debug-mode",
+                "_controller" => format!("{REDIRECT}::redirectAction"),
+                "route" => "doc_page",
+            ],
+        ),
+        (
+            "doc_index",
+            php_array![
+                "_controller" => format!("{REDIRECT}::urlRedirectAction"),
+                "path" => "/doc/current/{page}",
+            ],
+        ),
+        (
+            "external",
+            php_array![
+                "_controller" => format!("{REDIRECT}::urlRedirectAction"),
+                "path" => "https://example.com/some/path",
+            ],
+        ),
+    ] {
+        let route = routes.get(name.as_bytes()).unwrap().unwrap();
+        let actual = Value::Array(route.defaults().clone());
+        assert!(
+            actual.identical(&Value::Array(expected)),
+            "{name}: {actual:?}"
+        );
+    }
+}
+
+#[test]
+fn testLoadThrowsExceptionWithInvalidControllerShortcut() {
+    let Some(f) = routing_fixtures() else { return };
+    // provideInvalidControllerShortcuts()
+    for (file, message) in [
+        (
+            "template_with_controller.yml",
+            r#"must not specify both the "template" key and a controller for "faq"."#,
+        ),
+        (
+            "redirect_with_controller_default.yml",
+            r#"must not specify both the "redirect_to" key and a controller for "external"."#,
+        ),
+        (
+            "two_shortcuts.yml",
+            r#"must not specify more than one of the "redirect_to_route", "redirect_to" keys for "doc"."#,
+        ),
+        (
+            "import_with_shortcut.yml",
+            r#"The "template" key for the import "pages" in"#,
+        ),
+        (
+            "template_with_template_default.yml",
+            r#"must not specify both the "template" key and the defaults key "_template" for "faq"."#,
+        ),
+        (
+            "redirect_to_route_with_route_default.yml",
+            r#"must not specify both the "redirect_to_route" key and the defaults key "route" for "doc"."#,
+        ),
+        (
+            "redirect_to_with_path_default.yml",
+            r#"must not specify both the "redirect_to" key and the defaults key "path" for "doc"."#,
+        ),
+        (
+            "redirect_to_route_with_route_placeholder.yml",
+            r#"must not specify both the "redirect_to_route" key and a "{route}" placeholder for "doc"."#,
+        ),
+        (
+            "redirect_to_route_with_mapped_route_placeholder.yml",
+            r#"must not specify both the "redirect_to_route" key and a "{route}" placeholder for "doc"."#,
+        ),
+        (
+            "redirect_to_with_path_placeholder.yml",
+            r#"must not specify both the "redirect_to" key and a "{path}" placeholder for "go"."#,
+        ),
+        (
+            "redirect_to_with_mapped_path_placeholder.yml",
+            r#"must not specify both the "redirect_to" key and a "{path}" placeholder for "go"."#,
+        ),
+        (
+            "redirect_to_with_path_host_placeholder.yml",
+            r#"must not specify both the "redirect_to" key and a "{path}" placeholder for "go"."#,
+        ),
+    ] {
+        let error = load_error(&format!("{f}/controller_shortcuts"), file).to_string();
+        assert!(error.contains(message), "{file}: {error}");
+    }
+}
+
+#[test]
+fn testFileIsTrackedBeforeItIsRead() {
+    let file = std::env::temp_dir().join(format!("sf_routes_{}.yml", std::process::id()));
+    std::fs::write(&file, "test: { path: /v1 }").unwrap();
+    let written = std::fs::File::options().write(true).open(&file).unwrap();
+    written
+        .set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(10))
+        .unwrap();
+    drop(written);
+
+    let loader = YamlFileLoader::new(Arc::new(FileLocator::new(Vec::<&str>::new())), None);
+    let changed = file.clone();
+    loader.set_yaml_parser(Arc::new(move |path, flags| {
+        let result = symfony_yaml::Parser::new().parse_file(path, flags);
+        std::fs::write(&changed, "test: { path: /v2 }").unwrap();
+        result
+    }));
+
+    let collection = loader.load(&Value::from(file.to_string_lossy().into_owned()), None);
+    let modified = std::fs::metadata(&file).unwrap().modified().unwrap();
+    let modified = modified
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let routes = loaded(&collection.unwrap());
+    assert_eq!("/v1", path(&routes, "test"));
+    let resource = &routes.resources()[0];
+    let resource = resource.as_self_checking().unwrap();
+    assert!(!resource.is_fresh(i64::try_from(modified).unwrap()).unwrap());
+    std::fs::remove_file(&file).unwrap();
 }
 
 #[test]

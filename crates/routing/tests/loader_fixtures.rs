@@ -87,10 +87,103 @@ fn hosts() -> PhpArray {
     php_array!["nl" => "www.example.nl", "en" => "www.example.com"]
 }
 
+/// `Fixtures/controller_shortcuts/fluent.php`.
+fn controller_shortcuts_fluent(routes: &RoutingConfigurator) -> Result<(), ConfigError> {
+    routes
+        .add("faq", "/faq.html")?
+        .template("pages/faq.html.twig")?
+        .defaults(&php_array!["maxAge" => 300_i64])?;
+
+    routes
+        .add("doc_debug_mode", "/doc/{version}/debug-mode")?
+        .redirect_to_route("doc_page")?
+        .defaults(&php_array![
+            "page" => "configuration/front_controllers_and_kernel",
+            "_fragment" => "debug-mode",
+        ])?;
+
+    routes
+        .add("doc_index", "/doc/{version}")?
+        .redirect_to("/doc/current/{page}")?;
+
+    routes
+        .add("external", "/external")?
+        .redirect_to("https://example.com/some/path")?;
+
+    routes
+        .collection("collection_")?
+        .template("pages/faq.html.twig")?
+        .defaults(&php_array!["maxAge" => 300_i64])?
+        .add("faq", "/collection/faq.html")?;
+
+    routes
+        .add(
+            "localized_faq",
+            php_array!["en" => "/en/faq", "fr" => "/fr/faq"],
+        )?
+        .template("pages/faq.html.twig")?;
+
+    routes
+        .import("../defaults.php", None, false, &none())?
+        .redirect_to("/faq.html")?
+        .defaults(&php_array!["permanent" => true])?
+        .name_prefix("imported_")?;
+    Ok(())
+}
+
 /// The routing PHP files of `Fixtures` (under `fixtures`).
 #[expect(clippy::too_many_lines, reason = "one entry for each fixture file")]
 pub fn register_php_fixtures(loader: &PhpFileLoader, fixtures: &str) {
     let files: Vec<(&str, PhpFile)> = vec![
+        (
+            "php_dsl_add_condition.php",
+            PhpFile::callable(|routes| {
+                routes
+                    .import("php_dsl_sub_add_condition.php", None, false, &none())?
+                    .add_condition("request.isSecure()")?;
+
+                routes
+                    .collection("c_")?
+                    .add_condition("request.isSecure()")?
+                    .add("foo", "/foo")?
+                    .add_condition("context.getMethod() == \"GET\"")?;
+                Ok(())
+            }),
+        ),
+        (
+            "php_dsl_sub_add_condition.php",
+            PhpFile::callable(|routes| {
+                routes
+                    .add("with_condition", "/with-condition")?
+                    .condition("context.getMethod() == \"GET\"")?;
+
+                routes.add("without_condition", "/without-condition")?;
+                Ok(())
+            }),
+        ),
+        (
+            "controller_shortcuts/fluent.php",
+            PhpFile::callable(controller_shortcuts_fluent),
+        ),
+        (
+            "controller_shortcuts/routing.php",
+            PhpFile::array(|| {
+                RoutesReference::config(php_array![
+                    "faq" => php_array![
+                        "path" => "/faq.html",
+                        "template" => "pages/faq.html.twig",
+                    ],
+                    "doc_debug_mode" => php_array![
+                        "path" => "/doc/{version}/debug-mode",
+                        "redirect_to_route" => "doc_page",
+                    ],
+                    "external" => php_array![
+                        "path" => "/external",
+                        "redirect_to" => "https://example.com/some/path",
+                    ],
+                ])
+            }),
+        ),
         (
             "validpattern.php",
             PhpFile::new(|_| {

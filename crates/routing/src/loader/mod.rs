@@ -12,6 +12,12 @@
 
 pub mod configurator;
 
+/// `Symfony\Component\Routing\Controller\RedirectController::class`: the
+/// controller of the routes that redirect.
+#[cfg(feature = "config")]
+pub(crate) const REDIRECT_CONTROLLER: &str =
+    r"Symfony\Component\Routing\Controller\RedirectController";
+
 #[cfg(feature = "attribute")]
 pub mod attribute_class_loader;
 #[cfg(feature = "attribute")]

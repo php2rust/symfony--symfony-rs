@@ -472,6 +472,20 @@ impl Route {
         self
     }
 
+    /// `addCondition()`: combined with the existing condition using "and".
+    pub fn add_condition(&mut self, condition: impl AsRef<[u8]>) -> &mut Self {
+        let condition = condition.as_ref();
+        if condition.is_empty() {
+            return self;
+        }
+        let combined = if self.condition.is_empty() {
+            condition.to_vec()
+        } else {
+            [b"(", self.condition.as_bytes(), b") and (", condition, b")"].concat()
+        };
+        self.set_condition(combined)
+    }
+
     /// The compiled route, if compiled since the last change.
     pub fn compiled(&self) -> Option<&CompiledRoute> {
         self.compiled.as_ref()

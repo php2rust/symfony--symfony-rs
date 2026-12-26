@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php_value::{Value, php_array};
 use symfony_config::FileLocator;
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
 use symfony_config::resource::FileResource;
@@ -838,5 +838,121 @@ fn testImportAttributesFromClass() {
     assert_eq!(
         Some(&Value::string(format!("{MY_CONTROLLER}::__invoke"))),
         route.default_value(b"_controller")
+    );
+}
+
+fn condition(routes: &RouteCollection, name: &str) -> String {
+    let route = routes.get(name.as_bytes()).unwrap().unwrap();
+    route.condition().to_string_lossy().into_owned()
+}
+
+fn default(routes: &RouteCollection, name: &str, key: &str) -> Option<String> {
+    let route = routes.get(name.as_bytes()).unwrap().unwrap();
+    s(route.default_value(key.as_bytes()))
+}
+
+#[test]
+fn testRoutingConfiguratorAddCondition() {
+    let Some(f) = routing_fixtures() else { return };
+    let routes = loaded(
+        &loader(&f, &f, None)
+            .load(&Value::from("php_dsl_add_condition.php"), None)
+            .unwrap(),
+    );
+
+    assert_eq!(
+        "(context.getMethod() == \"GET\") and (request.isSecure())",
+        condition(&routes, "with_condition")
+    );
+    assert_eq!(
+        "request.isSecure()",
+        condition(&routes, "without_condition")
+    );
+    assert_eq!(
+        "(request.isSecure()) and (context.getMethod() == \"GET\")",
+        condition(&routes, "c_foo")
+    );
+}
+
+const REDIRECT_ACTION: &str =
+    r"Symfony\Component\Routing\Controller\RedirectController::redirectAction";
+const URL_REDIRECT_ACTION: &str =
+    r"Symfony\Component\Routing\Controller\RedirectController::urlRedirectAction";
+
+#[test]
+fn testLoadsArrayRoutesWithControllerShortcuts() {
+    let Some(f) = routing_fixtures() else { return };
+    let routes = loaded(
+        &loader(&f, &format!("{f}/controller_shortcuts"), None)
+            .load(&Value::from("routing.php"), None)
+            .unwrap(),
+    );
+
+    for (name, key, expected) in [
+        ("faq", "_template", "pages/faq.html.twig"),
+        ("doc_debug_mode", "_controller", REDIRECT_ACTION),
+        ("doc_debug_mode", "route", "doc_page"),
+        ("external", "_controller", URL_REDIRECT_ACTION),
+        ("external", "path", "https://example.com/some/path"),
+    ] {
+        assert_eq!(
+            Some(expected.to_owned()),
+            default(&routes, name, key),
+            "{name} {key}"
+        );
+    }
+}
+
+#[test]
+fn testLoadRoutesWithFluentControllerShortcuts() {
+    let Some(f) = routing_fixtures() else { return };
+    let dir = format!("{f}/controller_shortcuts");
+    let routes = loaded(
+        &loader(&f, &dir, None)
+            .load(&Value::from("fluent.php"), None)
+            .unwrap(),
+    );
+    let yaml = YamlFileLoader::new(Arc::new(FileLocator::new([dir.as_str()])), None);
+    let expected_routes = loaded(&yaml.load(&Value::from("routing.yml"), None).unwrap());
+
+    assert_eq!(8, routes.all().len());
+    for (name, route) in expected_routes.all() {
+        let actual = routes.get(name.as_bytes()).unwrap().unwrap();
+        assert!(
+            php_value::vectors::phpunit_equals(&route.to_value(), &actual.to_value()),
+            "route {name:?}: expected {route:#?}, got {actual:#?}"
+        );
+    }
+
+    let defaults = |name: &str| {
+        let route = routes.get(name.as_bytes()).unwrap().unwrap();
+        Value::Array(route.defaults().clone())
+    };
+    assert!(
+        defaults("collection_faq").identical(&Value::Array(php_array![
+            "_template" => "pages/faq.html.twig",
+            "maxAge" => 300_i64,
+        ]))
+    );
+    for locale in ["en", "fr"] {
+        let name = format!("localized_faq.{locale}");
+        assert_eq!(
+            Some("pages/faq.html.twig".to_owned()),
+            default(&routes, &name, "_template")
+        );
+        assert_eq!(Some(locale.to_owned()), default(&routes, &name, "_locale"));
+    }
+
+    assert!(
+        defaults("imported_defaults").identical(&Value::Array(php_array![
+            "_locale" => "en",
+            "_format" => "html",
+            "_stateless" => true,
+            "_controller" => URL_REDIRECT_ACTION,
+            "path" => "/faq.html",
+            "permanent" => true,
+        ])),
+        "{:?}",
+        defaults("imported_defaults")
     );
 }

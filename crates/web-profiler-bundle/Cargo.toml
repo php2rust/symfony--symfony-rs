@@ -35,8 +35,7 @@ symfony-config = { path = "../config" }
 php-pcre = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
-# `attribute`: token_get_all() for highlight_string().
-symfony-routing = { path = "../routing", features = ["attribute"] }
+symfony-routing = { path = "../routing", features = ["config"] }
 # The `twig` environment the listener and controllers render with.
 symfony-twig-bridge = { path = "../twig-bridge" }
 # HtmlDumper and Data for the profiler_dump functions.

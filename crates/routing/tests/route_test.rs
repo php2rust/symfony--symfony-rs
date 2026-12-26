@@ -1,4 +1,4 @@
-//! RouteTest.php at symfony/routing dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643.
+//! RouteTest.php at symfony/routing a5496397cbc2be35e9fa19dd5bfccbf35ef73006.
 //! Names and assertions are PHPUnit's; a data provider's cases run in a
 //! loop inside one test. `assertSame()` on routes or compiled routes
 //! compares values (a Route is not a shared handle here), and "compiles
@@ -1005,5 +1005,20 @@ fn testLocaleRequirementWithLocalizedRoutes() -> TestResult {
         route.set_requirement(b"_locale", b"fr")?;
         assert_eq!(expected.as_ref(), route.requirement(b"_locale"));
     }
+    Ok(())
+}
+
+#[test]
+fn testAddCondition() -> TestResult {
+    let mut route = Route::new("/")?;
+    route.add_condition("request.isSecure()");
+    assert_eq!(s("request.isSecure()"), *route.condition());
+
+    route.add_condition("context.getMethod() == \"GET\"");
+    let combined = s("(request.isSecure()) and (context.getMethod() == \"GET\")");
+    assert_eq!(combined, *route.condition());
+
+    route.add_condition("");
+    assert_eq!(combined, *route.condition());
     Ok(())
 }

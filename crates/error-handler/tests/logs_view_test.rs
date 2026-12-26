@@ -1,8 +1,8 @@
-//! The logs tab of `HtmlErrorRenderer`'s page (`views/logs.html.php`),
+//! The logs of `HtmlErrorRenderer`'s page (`views/logs.html.php`),
 //! compared with PHP's (`tests/data/logs_view.json`, recorded by
 //! `scripts/record.sh error-handler-logs-view`): each case's records,
 //! given by a debug logger, rendered on the page of an exception with no
-//! file and no trace, the tab cut out as the recorder cuts it.
+//! file and no trace, the logs cut out as the recorder cuts them.
 //!
 //! Upstream: none
 
@@ -74,29 +74,21 @@ fn value(json: &Json) -> Value {
     }
 }
 
-/// The recorder's cut: from the first `<div class="tab ` to the last
-/// `<div class="tab">` before `Stack Trace`.
-fn logs_tab(page: &[u8]) -> Vec<u8> {
-    let find = |haystack: &[u8], needle: &[u8]| {
-        haystack
-            .windows(needle.len())
+/// The recorder's cut: from the heading of the logs to the ghost.
+fn logs_section(page: &[u8]) -> Vec<u8> {
+    let find = |needle: &[u8]| {
+        page.windows(needle.len())
             .position(|window| window == needle)
             .expect("marker")
     };
-    let start = find(page, b"<div class=\"tab ");
-    let before = &page[..find(page, b"Stack Trace")];
-    let end = before
-        .windows(b"<div class=\"tab\">".len())
-        .rposition(|window| window == b"<div class=\"tab\">")
-        .expect("Stack Trace tab");
-    page[start..end].to_vec()
+    page[find(b"<h2>Logs")..find(b"<div aria-hidden=\"true\" class=\"exc-ghost\">")].to_vec()
 }
 
 #[rstest]
 #[case::no_logs("no logs")]
 #[case::with_channel("with channel")]
 #[case::without_channel("without channel")]
-fn test_logs_tab(data: Json, #[case] name: &str) {
+fn test_logs_section(data: Json, #[case] name: &str) {
     let case = &data[name];
     let logs = case["logs"]
         .as_array()
@@ -118,9 +110,9 @@ fn test_logs_tab(data: Json, #[case] name: &str) {
         PhpArray::new(),
     );
     exception.set_trace(&[], Some(PhpString::from("/app/src/Kernel.php")), Some(10));
-    let page = renderer.render_exception(&exception, false).expect("page");
+    let page = renderer.render_exception(&exception, true).expect("page");
     assert_eq!(
-        String::from_utf8_lossy(&logs_tab(page.as_bytes())),
+        String::from_utf8_lossy(&logs_section(page.as_bytes())),
         case["tab"].as_str().expect("tab")
     );
 }

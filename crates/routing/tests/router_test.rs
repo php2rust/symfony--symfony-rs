@@ -20,11 +20,13 @@ use symfony_config::definition::exception::{Class as ConfigClass, Error as Confi
 use symfony_config::loader::{LoaderInterface, LoaderResolverInterface};
 use symfony_http_foundation::request::Request;
 use symfony_routing::exception::Error;
-use symfony_routing::request_context::RequestContext;
+use symfony_routing::request_context::{RequestContext, RunWith};
+use symfony_routing::route::Route;
 use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use symfony_routing::router::{
     COMPILED_URL_GENERATOR, COMPILED_URL_MATCHER, Router, RouterMatcher, URL_GENERATOR,
 };
+use symfony_routing::url_generator::ReferenceType;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -322,5 +324,47 @@ fn testDefaultLocaleIsPassedToCompiledGeneratorCacheClass() -> TestResult {
         Some(PhpString::from("hr")),
         default_locale_of_generator(cache_dir)?
     );
+    Ok(())
+}
+
+#[test]
+fn testGenerateWithinRunWithUsesTheGivenContext() -> TestResult {
+    let mut collection = RouteCollection::new();
+    collection.add("home", Route::new("/home")?, 0);
+
+    let mut router = Router::new(
+        Loader::will_return(RouteCollectionObject::new(collection).to_value()),
+        Value::string("routing.yml"),
+        &PhpArray::new(),
+        Some(RequestContext::new(
+            "",
+            "GET",
+            "localhost",
+            "http",
+            80,
+            443,
+            "/",
+            "",
+            None,
+        )),
+        None,
+        None,
+    )?;
+    let home =
+        |router: &mut Router| router.generate(b"home", PhpArray::new(), ReferenceType::AbsoluteUrl);
+
+    assert_eq!(PhpString::from("http://localhost/home"), home(&mut router)?);
+
+    let url = router.run_with(
+        home,
+        &RunWith {
+            host: Some("acme.example.com"),
+            scheme: Some("https"),
+            ..RunWith::default()
+        },
+    )?;
+
+    assert_eq!(PhpString::from("https://acme.example.com/home"), url);
+    assert_eq!(PhpString::from("http://localhost/home"), home(&mut router)?);
     Ok(())
 }
