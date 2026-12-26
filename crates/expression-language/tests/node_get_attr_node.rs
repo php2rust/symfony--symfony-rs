@@ -317,5 +317,8 @@ fn convert_to_array_access_before_null_coalescing() {
         unreachable!()
     };
     let error = items.offset_unset(&0.into()).unwrap().unwrap_err();
-    assert_eq!(error.class, "BadMethodCallException");
+    assert_eq!(
+        error.class,
+        "Symfony\\Component\\ExpressionLanguage\\Exception\\BadMethodCallException"
+    );
 }

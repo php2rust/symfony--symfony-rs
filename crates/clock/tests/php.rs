@@ -166,7 +166,7 @@ fn parse() {
             check.compare(&context, expected, actual);
         }
     }
-    check.finish(210);
+    check.finish(185);
 }
 
 #[test]
@@ -193,7 +193,7 @@ fn modify() {
             actual,
         );
     }
-    check.finish(840);
+    check.finish(740);
 }
 
 #[test]

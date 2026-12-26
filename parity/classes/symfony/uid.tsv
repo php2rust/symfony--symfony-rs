@@ -21,7 +21,7 @@ NilUlid.php	NilUlid	8	ported	crates/uid/src/ulid.rs
 NilUuid.php	NilUuid	9	ported	crates/uid/src/uuid.rs
 Resources/config/uid.php	-	31	pending	
 TimeBasedUidInterface.php	TimeBasedUidInterface	5	ported	crates/uid/src/abstract_uid.rs
-TimeOrderedUidInterface.php	TimeOrderedUidInterface	5	pending	
+TimeOrderedUidInterface.php	TimeOrderedUidInterface	5	ported	crates/uid/src/abstract_uid.rs
 UidBundle.php	UidBundle	79	pending	
 Ulid.php	Ulid	236	ported	crates/uid/src/generator.rs crates/uid/src/ulid.rs
 Uuid.php	Uuid	150	ported	crates/uid/src/uuid.rs

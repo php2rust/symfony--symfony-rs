@@ -168,19 +168,21 @@ pub fn cast_trace_stub(trace: &Value, a: PhpArray, stub: &mut Stub, is_nested: b
     stub.class = Value::from("");
     stub.handle = 0;
     stub.cut = trace.get().cut;
-    let mut frames: Vec<PhpArray> = match trace.get().value {
-        Value::Array(frames) => frames
-            .values()
-            .map(|f| match f {
-                Value::Array(f) => f.clone(),
-                _ => PhpArray::new(),
-            })
-            .collect(),
-        _ => Vec::new(),
+    let Value::Array(value) = trace.get().value else {
+        return PhpArray::new();
     };
+    // `$frames[$i]`: the loop stops at the first key that is not there
+    let mut frames: Vec<PhpArray> = (0..)
+        .map_while(|i| value.get(&Key::Int(i)))
+        .map(|f| match f {
+            Value::Array(f) => f.clone(),
+            _ => PhpArray::new(),
+        })
+        .collect();
+    let int_keys = value.keys().filter(|k| matches!(k, Key::Int(_))).count();
 
     let mut a = PhpArray::new();
-    let mut j = i64::try_from(frames.len()).unwrap_or(i64::MAX);
+    let mut j = i64::try_from(value.len()).unwrap_or(i64::MAX);
     let mut i = options.slice_offset;
     if i < 0 {
         i = (j + i).max(0);
@@ -200,9 +202,11 @@ pub fn cast_trace_stub(trace: &Value, a: PhpArray, stub: &mut Stub, is_nested: b
     } else {
         Vec::new()
     };
-    let mut sentinel = PhpArray::new();
-    sentinel.insert("function", Value::from(""));
-    frames.push(sentinel);
+    if int_keys == frames.len() {
+        let mut sentinel = PhpArray::new();
+        sentinel.insert("function", Value::from(""));
+        frames.push(sentinel);
+    }
     let mut collapse = false;
 
     let mut length = j - i;
@@ -612,7 +616,7 @@ fn count_shared_frames(trace: &PhpArray, parent_trace: &PhpArray) -> i64 {
 /// `traceUnshift()`: the place the exception was created at as the first
 /// frame, unless the trace starts there.
 fn trace_unshift(trace: PhpArray, class: &str, file: &Value, line: &Value) -> PhpArray {
-    let starts_there = trace.values().next().is_some_and(|first| {
+    let starts_there = trace.get(&Key::Int(0)).is_some_and(|first| {
         matches!(first, Value::Array(first)
             if field(first, "file").is_some_and(|f| f.identical(file))
                 && field(first, "line").is_some_and(|l| l.identical(line)))
@@ -631,9 +635,18 @@ fn trace_unshift(trace: PhpArray, class: &str, file: &Value, line: &Value) -> Ph
     );
     frame.insert("file", file.clone());
     frame.insert("line", line.clone());
-    let mut frames = vec![Value::Array(frame)];
-    frames.extend(trace.values().cloned());
-    PhpArray::list(frames)
+    // array_unshift(): the integer keys are numbered again, the others stay
+    let mut frames = PhpArray::list([Value::Array(frame)]);
+    let mut next = 1;
+    for (key, value) in trace.iter() {
+        if matches!(key, Key::Int(_)) {
+            frames.insert(Key::Int(next), value.clone());
+            next += 1;
+        } else {
+            frames.insert(key.clone(), value.clone());
+        }
+    }
+    frames
 }
 
 /// `castFlattenException()`: a nested exception's trace as a string is

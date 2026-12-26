@@ -239,7 +239,12 @@ fn testDepth() -> TestResult {
     let p: *const Finder = &raw const finder;
     same(p, finder.depth(">= 1")?);
     assert_iterator(
-        abs(&["foo/bar.tmp", "qux/baz_100_1.py", "qux/baz_1_2.py"]),
+        abs(&[
+            "foo/bar.tmp",
+            "qux/baz_100_1.py",
+            "qux/baz_1_2.py",
+            "toto/foo",
+        ]),
         finder.r#in(tmp())?.get_iterator()?,
     );
 
@@ -254,7 +259,12 @@ fn testDepthWithArrayParam() -> TestResult {
     let mut finder = build_finder();
     finder.depth([">= 1", "< 2"])?;
     assert_iterator(
-        abs(&["foo/bar.tmp", "qux/baz_100_1.py", "qux/baz_1_2.py"]),
+        abs(&[
+            "foo/bar.tmp",
+            "qux/baz_100_1.py",
+            "qux/baz_1_2.py",
+            "toto/foo",
+        ]),
         finder.r#in(tmp())?.get_iterator()?,
     );
     Ok(())

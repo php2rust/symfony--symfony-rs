@@ -486,14 +486,16 @@ impl AbstractString for UnicodeString {
         let Some(from) = std::str::from_utf8(from).ok().map(nfc) else {
             return Ok(self.cloned());
         };
-        if from.is_empty() || (!self.ci() && !self.string.contains(&from)) {
-            return Ok(self.cloned());
+        // The clone's string is NFC: that of a string that normalize() gave can be NFD.
+        let str = self.cloned();
+        if from.is_empty() || (!self.ci() && !str.string.contains(&from)) {
+            return Ok(str);
         }
-        let string = self.string.as_bytes();
+        let string = str.string.as_bytes();
         let mut result = Vec::new();
         let mut offset = 0;
         while offset < string.len() {
-            let Some((i, length)) = self.search_from(&self.string, &from, offset) else {
+            let Some((i, length)) = self.search_from(&str.string, &from, offset) else {
                 break;
             };
             result.extend_from_slice(&string[offset..i]);

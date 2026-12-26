@@ -1181,6 +1181,12 @@ fn testTraceStubSrcContext() {
     let Some(file) = upstream_test_file("testTraceStubSrcContext") else {
         return;
     };
+    // a stub made by hand starts with the test method's call, with its signature
+    reflection::register_function(
+        Some(TEST_CLASS),
+        "testTraceStubSrcContext",
+        FunctionInfo::new(MethodInfo::new("testTraceStubSrcContext")),
+    );
     let e = test_exception(&file, Value::Int(1), "testTraceStubSrcContext", 239);
     let mut data = PhpArray::new();
     data.insert(

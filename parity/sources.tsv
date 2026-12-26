@@ -6747,6 +6747,7 @@ crates/type-info/tests/union_type_test.rs	symfony/type-info	Tests/Type/UnionType
 crates/uid/src/abstract_uid.rs	symfony/uid	AbstractUid.php	980a866e9a9c5259235525251f1a427d102e4359
 crates/uid/src/abstract_uid.rs	symfony/uid	HashableInterface.php	980a866e9a9c5259235525251f1a427d102e4359
 crates/uid/src/abstract_uid.rs	symfony/uid	TimeBasedUidInterface.php	980a866e9a9c5259235525251f1a427d102e4359
+crates/uid/src/abstract_uid.rs	symfony/uid	TimeOrderedUidInterface.php	980a866e9a9c5259235525251f1a427d102e4359
 crates/uid/src/binary_util.rs	symfony/uid	BinaryUtil.php	980a866e9a9c5259235525251f1a427d102e4359
 crates/uid/src/command/generate_ulid_command.rs	symfony/uid	Command/GenerateUlidCommand.php	980a866e9a9c5259235525251f1a427d102e4359
 crates/uid/src/command/generate_uuid_command.rs	symfony/uid	Command/GenerateUuidCommand.php	980a866e9a9c5259235525251f1a427d102e4359

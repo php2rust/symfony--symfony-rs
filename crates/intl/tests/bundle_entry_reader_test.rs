@@ -243,7 +243,7 @@ fn mergeable_values() -> Vec<(Json, Json, Json)> {
 
 /// `null === $childData || \is_array($childData)`.
 fn null_or_array(value: &Json) -> bool {
-    value.is_null() || value.is_array()
+    value.is_null() || value.is_array() || value.is_object()
 }
 
 #[test]
