@@ -179,7 +179,9 @@ The recorded test kernel (`scripts/record.sh framework-bundle-test-kernel`,
 require-dev closure from `upstream/` (`oracle/recorders/lib/upstream_install.php`).
 It keeps the default `cache.prefix_seed`, so the port's kernel gives PHP's
 project directory path; it reads no file there. The recording also lists
-the services the booted container holds, for the run-time port to come.
+the services the booted container holds, and the URL its asset package
+gives, which the port's kernel gives with the fixtures of the
+asset-mapper crate.
 
 ## The test case
 
@@ -224,6 +226,7 @@ through the kernel's `getContainer()` and its `$privates` and
 | Uploaded files in a mapped payload, the kernel in a directory with a percent sign, the default logger reset between requests, the state after a failed `shutdown()`, the console's error renderer, markup in the output of the `debug:` commands | `Kernel/MicroKernelTrait.php`, `Test/`, `ErrorHandler/`, `Command/` | ApiAttributesTest (4 of 4), MicroKernelTraitTest (4), WebTestCaseTearDownTest (2 of 2), ErrorRendererTest (1 of 1), RuntimeModeErrorRendererSelectorTest (1 of 1), ConsoleProfilerTest (7 of 7), CachePoolsTest (4 of 4), Functional/TranslationDebugCommandTest (3 of 3) |
 | The early expiration of a cache pool with an `early_expiration_message_bus` (`early_expiration_services`): the constructors of `EarlyExpirationDispatcher`, over a messenger bus and the `reverse_container`, and of `EarlyExpirationHandler`; `EarlyExpirationMessage` and its `CacheItem` can be stored by `PhpSerializer`. A program calls such a pool with `symfony_cache::messenger::get()`, whose callback is a `CallbackObject` service | `Resources/config/cache.php` | functional CachePoolsTest::testTagAwareEarlyExpiration (4 configs) |
 | The container services of the `secrets:*`, `assets:install` and `translation:extract` commands, of the mailer's default headers, DKIM and S/MIME listeners and of the `JsonManifestVersionStrategy` | `Resources/config/secrets.php`, `console.php`, `mailer.php`, `assets.php` | tests/container_services_boot_test.rs (not upstream's: booted kernels that use each service) |
+| The services of `asset_mapper.php` (`asset_mapper_services`: the asset mapper, its repository, factories, compilers and compressors, the importmap services, the dev-server subscriber and the nine commands), each a `ServiceObject` of the Rust type that the other services take; the compilers are created with the asset mapper compiler, not at its first use | `Resources/config/asset_mapper.php` | the URL of PHP's `public.assets.packages`, and each command, compressor and the importmap renderer created by the container (`tests/test_kernel_recorded.rs`) |
 | The HTML sanitizers of `framework.html_sanitizer` (`html_sanitizer_services`: `HtmlSanitizerConfig` with its methods, `HtmlSanitizer`; an attribute sanitizer service is an `AttributeSanitizerObject`), which the form option `sanitize_html` and the Twig filter `sanitize_html` use | `Resources/config/html_sanitizer.php` | tests/container_services_boot_test.rs (not upstream's) |
 | The HTTP client of `framework.http_client.caching` (`caching_http_client_services`): the constructor of `CachingHttpClient` on the tag-aware pools of the container; the options of a scoped client go only to the URLs of its scope | `Resources/config/http_client.php` | PhpFrameworkExtensionTest and YamlFrameworkExtensionTest (HTTP client tests) |
 

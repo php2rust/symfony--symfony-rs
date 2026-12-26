@@ -326,6 +326,6 @@ fn di_error(error: &Error) -> ConsoleError {
 }
 
 /// A console error as the container's error, for a constructor.
-fn constructor_error(error: &ConsoleError) -> Error {
+pub(crate) fn constructor_error(error: &ConsoleError) -> Error {
     Error::new(ErrorKind::Other(error.class().to_owned()), error.message())
 }

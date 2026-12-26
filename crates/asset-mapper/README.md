@@ -60,9 +60,10 @@ The tests' data providers are recorded from PHP
 - The asset mapper that compilers receive is made by a factory closure
   (upstream's `Closure $assetMapperFactory`), once.
 - The pcre backtrack limit is php-pcre's fixed 1,000,000 (no `ini_set()`).
-- The importmap renderer adds no `preload` links to the request: the
-  ported packages have no symfony/web-link (symfony/demo does not install
-  it). Its charset is `UTF-8` only; another is refused.
+- The importmap renderer adds its `preload` links to the request with the
+  feature `web-link` (upstream: when symfony/web-link is installed) and a
+  request stack (`with_request_stack()`). Its charset is `UTF-8` only;
+  another is refused.
 - A cache file that does not hold a serialized `MappedAsset` is refused
   (`Unsupported`); one `JavaScriptImport` object added twice is written
   twice, not as a back-reference (imports are values here).

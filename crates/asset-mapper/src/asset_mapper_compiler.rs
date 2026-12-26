@@ -17,8 +17,8 @@ use crate::compiler::AssetCompilerInterface;
 use crate::exception::Result;
 use crate::mapped_asset::MappedAsset;
 
-/// `$assetMapperFactory`.
-pub type AssetMapperFactory = Box<dyn Fn() -> Arc<dyn AssetMapperInterface> + Send + Sync>;
+/// `$assetMapperFactory`: what it throws, `compile()` throws.
+pub type AssetMapperFactory = Box<dyn Fn() -> Result<Arc<dyn AssetMapperInterface>> + Send + Sync>;
 
 /// `class AssetMapperCompiler`.
 pub struct AssetMapperCompiler {
@@ -55,7 +55,13 @@ impl AssetMapperCompiler {
             if !compiler.supports(asset) {
                 continue;
             }
-            let asset_mapper = self.mapper.get_or_init(|| (self.mapper_factory)());
+            let asset_mapper = match self.mapper.get() {
+                Some(asset_mapper) => asset_mapper,
+                None => {
+                    let created = (self.mapper_factory)()?;
+                    self.mapper.get_or_init(|| created)
+                }
+            };
             content = compiler.compile(&content, asset, asset_mapper.as_ref())?;
         }
         Ok(content)

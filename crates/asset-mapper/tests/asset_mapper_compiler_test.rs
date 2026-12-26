@@ -54,7 +54,7 @@ fn testCompile() -> TestResult {
             Arc::new(compiler2),
             Arc::new(compiler3),
         ],
-        Box::new(|| Arc::new(FnAssetMapper::default())),
+        Box::new(|| Ok(Arc::new(FnAssetMapper::default()))),
     );
     let asset = MappedAsset::with(
         "foo.js",

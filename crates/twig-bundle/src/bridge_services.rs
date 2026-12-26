@@ -28,11 +28,13 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, PhpObject, Value};
 use symfony_asset::service_object::{PACKAGES, PackagesObject};
+use symfony_asset_mapper::import_map::ImportMapRenderer;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_error_handler::error_renderer::html_error_renderer::Debug;
 use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_framework_bundle::asset_mapper_services::{IMPORT_MAP_RENDERER, ServiceObject};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::url_helper_object::{self, UrlHelperObject};
 use symfony_http_kernel::debug::services::StopwatchObject;
@@ -56,9 +58,9 @@ use symfony_twig_bridge::event_listener::{TemplateAttributeListener, template_at
 use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
     AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HtmlSanitizerExtension,
-    HttpFoundationExtension, HttpKernelExtension, ImportMapExtension, ProfilerExtension,
-    RoutingExtension, SerializerExtension, SerializerRuntime, StopwatchExtension,
-    TranslationExtension, WebLinkExtension, YamlExtension,
+    HttpFoundationExtension, HttpKernelExtension, ImportMapExtension, ImportMapRuntime,
+    ProfilerExtension, RoutingExtension, SerializerExtension, SerializerRuntime,
+    StopwatchExtension, TranslationExtension, WebLinkExtension, YamlExtension,
 };
 use symfony_twig_bridge::mime::BodyRenderer;
 use symfony_twig_bridge::service::{
@@ -338,14 +340,32 @@ fn register_csrf(registry: &mut ClassRegistry) {
     });
 }
 
-/// `ImportMapExtension`. The `twig.runtime.importmap` service
-/// (`new ImportMapRuntime($importMapRenderer)`) waits for a run-time
-/// `asset_mapper.importmap.renderer` service.
+/// `ImportMapExtension` and the `twig.runtime.importmap` service
+/// (`new ImportMapRuntime($importMapRenderer)`).
 fn register_import_map(registry: &mut ClassRegistry) {
     add(registry, ImportMapExtension::CLASS, |_| {
         Ok(ExtensionObject::value(ImportMapExtension::CLASS, || {
             let extension: Rc<dyn Extension> = Rc::new(ImportMapExtension);
             Ok(extension)
+        }))
+    });
+    add(registry, ImportMapRuntime::CLASS, |arguments| {
+        let given = argument(arguments, 0, "importMapRenderer")
+            .cloned()
+            .unwrap_or_default();
+        let renderer = ServiceObject::<ImportMapRenderer>::of(&given).ok_or_else(|| {
+            type_error(
+                ImportMapRuntime::CLASS,
+                0,
+                "importMapRenderer",
+                IMPORT_MAP_RENDERER,
+                &given,
+            )
+        })?;
+        Ok(RuntimeObject::value(ImportMapRuntime::CLASS, move || {
+            let runtime: twig::runtime_loader::Runtime =
+                Rc::new(ImportMapRuntime::new(Box::new(Arc::clone(&renderer))));
+            Ok(runtime)
         }))
     });
 }

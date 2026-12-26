@@ -28,6 +28,10 @@ http-kernel = [
 ]
 # The commands (Symfony\Component\AssetMapper\Command), on symfony/console.
 console = ["dep:symfony-console", "dep:symfony-event-dispatcher-contracts"]
+# The importmap renderer's preload links in the request's `_links`
+# attribute, on symfony/web-link (upstream: when its AddLinkHeaderListener
+# class exists).
+web-link = ["dep:symfony-web-link"]
 zstd = ["dep:zstd"]
 
 [dependencies]
@@ -70,6 +74,8 @@ symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesy
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 # ExecutableFinder and Process (the compressors' commands).
 symfony-process = { package = "php2rs-rustfony-process", path = "../process" }
+# Link and GenericLinkProvider (`web-link`).
+symfony-web-link = { path = "../web-link", optional = true }
 # VarExporter::export(), to write importmap.php.
 symfony-var-exporter = { path = "../var-exporter" }
 # ZstandardCompressor's compress.zstd stream wrapper (ext-zstd).
@@ -77,7 +83,7 @@ zstd = { version = "0.14.5", optional = true }
 
 [dev-dependencies]
 # The command tests.
-symfony-asset-mapper = { path = ".", features = ["console", "http-kernel"] }
+symfony-asset-mapper = { path = ".", features = ["console", "http-kernel", "web-link"] }
 # The recorded data providers (tests/data/providers.json).
 php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
@@ -89,6 +95,7 @@ psr-cache = { workspace = true }
 symfony-cache = { path = "../cache" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-http-kernel = { path = "../http-kernel" }
+symfony-web-link = { path = "../web-link" }
 # Parameterized tests.
 rstest = "0.26.1"
 

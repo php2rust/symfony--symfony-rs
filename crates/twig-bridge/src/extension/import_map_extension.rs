@@ -14,6 +14,7 @@
 
 use std::any::Any;
 use std::fmt;
+use std::sync::Arc;
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_asset_mapper::import_map::ImportMapRenderer;
@@ -80,6 +81,13 @@ impl ImportMapRendering for ImportMapRenderer {
     fn render(&self, entry_point: &[&[u8]], attributes: &PhpArray) -> Result<Vec<u8>, Error> {
         Self::render(self, entry_point, attributes)
             .map_err(|e| Error::exception(e.class().name(), e.message()))
+    }
+}
+
+/// A renderer that others have too (a container's service).
+impl<T: ImportMapRendering + ?Sized> ImportMapRendering for Arc<T> {
+    fn render(&self, entry_point: &[&[u8]], attributes: &PhpArray) -> Result<Vec<u8>, Error> {
+        (**self).render(entry_point, attributes)
     }
 }
 
