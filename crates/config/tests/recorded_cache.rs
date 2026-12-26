@@ -148,6 +148,13 @@ fn set_mtime(path: &Path, t: i64) {
     }
 }
 
+/// `is_file($path) && touch($path, $t)`.
+fn touch_existing(path: &[u8], t: i64) {
+    if os(path).is_file() {
+        touch(path, t);
+    }
+}
+
 /// `touch($path, $t)`.
 fn touch(path: &[u8], t: i64) {
     let p = os(path);
@@ -348,6 +355,7 @@ fn write_files_as_php() {
     let base = Base::new(1);
     let data = data();
     let cases = data["write"].as_array().expect("write cases");
+    let _epoch = common::fs::SourceDateEpoch::set();
     let mut failures = Vec::new();
     for (n, case) in cases.iter().enumerate() {
         base.reset();
@@ -358,7 +366,9 @@ fn write_files_as_php() {
                 .map(|s| resource(&base, s).expect("a resource"))
                 .collect::<Vec<_>>()
         });
-        let mut cache = ResourceCheckerConfigCache::new(&base.join("cache.php"), [], None)
+        let checker: Arc<dyn ResourceCheckerInterface> =
+            Arc::new(SelfCheckingResourceChecker::new());
+        let mut cache = ResourceCheckerConfigCache::new(&base.join("cache.php"), [checker], None)
             .with_classes(all_classes());
         let result = match cache.write(&content, metadata.as_deref()) {
             Ok(()) => Json::Null,
@@ -438,7 +448,8 @@ fn change(base: &Base, name: &str) {
     match name {
         "none" => {}
         "cache older" => touch(&p("cache.php"), T - 10),
-        "cache same time" => touch(&p("cache.php"), T),
+        "meta older" => touch_existing(&p("cache.php.meta"), T - 10),
+        "meta same time" => touch_existing(&p("cache.php.meta"), T),
         "touch a.txt" => touch(&p("a.txt"), T + 100),
         "remove a.txt" => std::fs::remove_file(os(&p("a.txt"))).expect("unlink"),
         "create missing" => touch(&p("missing"), T),
@@ -447,10 +458,18 @@ fn change(base: &Base, name: &str) {
             touch(&p("sub/d.txt"), T);
             touch(&p("sub"), T);
         }
+        "add sub/d.txt later" => {
+            std::fs::write(os(&p("sub/d.txt")), "d").expect("write");
+            touch(&p("sub/d.txt"), T);
+            touch(&p("sub"), T + 100);
+        }
         "remove cache" => std::fs::remove_file(os(&p("cache.php"))).expect("unlink"),
-        "remove meta" => std::fs::remove_file(os(&p("cache.php.meta"))).expect("unlink"),
+        // no meta file is written without checkers
+        "remove meta" => {
+            let _ = std::fs::remove_file(os(&p("cache.php.meta")));
+        }
         "meta is a directory" => {
-            std::fs::remove_file(os(&p("cache.php.meta"))).expect("unlink");
+            let _ = std::fs::remove_file(os(&p("cache.php.meta")));
             std::fs::create_dir(os(&p("cache.php.meta"))).expect("mkdir");
         }
         other => panic!("unknown change {other}"),
@@ -488,6 +507,9 @@ fn is_fresh_as_php() {
             .write(b"content", Some(&resources))
             .expect("write");
         touch(&file, T);
+        // the meta file is newer than the resources
+        let meta_file = base.join("cache.php.meta");
+        touch_existing(&meta_file, T + 1);
         for f in ["a.txt", "b.txt", "sub/c.txt", "sub"] {
             touch(&base.join(f), T);
         }
@@ -498,7 +520,8 @@ fn is_fresh_as_php() {
             let meta = replace(&meta, b"@LEN@", len.as_bytes());
             let meta = replace(&meta, b"@LENM@", lenm.as_bytes());
             let meta = replace(&meta, b"@BASE@", &base.path);
-            std::fs::write(os(&base.join("cache.php.meta")), meta).expect("write the meta file");
+            std::fs::write(os(&meta_file), meta).expect("write the meta file");
+            touch(&meta_file, T + 1);
         }
         change(&base, case["change"].as_str().unwrap_or_default());
         let actual = match make(set, &file).is_fresh() {

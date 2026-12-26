@@ -165,3 +165,25 @@ pub fn text(bytes: &[u8]) -> String {
 /// (`CurrentDir::hold()`): the tests share the process. Dropping the
 /// guard moves back.
 pub use php2rust_test_support::CurrentDir;
+
+/// `$_SERVER['SOURCE_DATE_EPOCH']`, set for this thread until the guard is
+/// dropped.
+pub struct SourceDateEpoch(());
+
+impl SourceDateEpoch {
+    pub fn set() -> Self {
+        symfony_config::resource::set_reproducible_build(Some(true));
+        Self(())
+    }
+}
+
+impl Drop for SourceDateEpoch {
+    fn drop(&mut self) {
+        symfony_config::resource::set_reproducible_build(None);
+    }
+}
+
+/// `filemtime($path)`.
+pub fn filemtime(path: &[u8]) -> i64 {
+    fs::stat(path).expect("stat").mtime
+}

@@ -1,4 +1,4 @@
-//! AddressTest.php at symfony/mime v8.1.10. `assertSame()` of two
+//! AddressTest.php at symfony/mime v8.2.2. `assertSame()` of two
 //! addresses compares their values (an `Address` is a value here).
 //! testCreateWrongArg and testCreateArrayWrongArg are `n/a`: Rust's
 //! types refuse a `stdClass` before the call.
@@ -51,11 +51,38 @@ fn testConstructorWithInvalidAddress() {
     rfc_compliance(Address::new("fab   pot@symfony.com", ""));
 }
 
+#[rstest]
+#[case("user@example.com")]
+#[case("first.last+tag@mail.example.co.uk")]
+#[case("o_k-1@a-b.io")]
+#[case("0123456789abcdef0123456789abcdef@example.com")]
+#[case("o'brien@example.com")]
+#[case("user@localhost")]
+#[case("user@[127.0.0.1]")]
+fn testConstructorWithValidAddress(#[case] valid: &str) {
+    assert_eq!(valid, text(address(valid, "").get_address()));
+}
+
+#[rstest]
+#[case("a..b@example.com")]
+#[case(".a@example.com")]
+#[case("a.@example.com")]
+#[case("a@-example.com")]
+#[case("a@example-.com")]
+#[case("a@example..com")]
+#[case("a@.example.com")]
+#[case("a@example.com.")]
+#[case("@example.com")]
+#[case("a@")]
+fn testConstructorWithInvalidAddresses(#[case] invalid: &str) {
+    rfc_compliance(Address::new(invalid, ""));
+}
+
 #[test]
 fn testConstructorWithUnquotedAtSignInLocalPart() {
     let error = rfc_compliance(Address::new("em@il@example.test", ""));
     assert_eq!(
-        "Email \"em@il@example.test\" does not comply with addr-spec of RFC 2822.",
+        "Email \"em@il@example.test\" does not comply with addr-spec of RFC 5322.",
         error.message()
     );
 }

@@ -26,7 +26,45 @@ pub const CLASS: &str = "Symfony\\Component\\Mime\\Address";
 static FROM_STRING_PATTERN: LazyLock<Option<Pcre>> =
     LazyLock::new(|| Pcre::new(b"~(?<displayName>[^<]*)<(?<addrSpec>.*)>[^>]*~").ok());
 
-/// `Address`.
+/// `SIMPLE_ADDR_SPEC_PATTERN`: dot-atoms of letters, digits, `_`, `+` and
+/// `-`, with domain labels of up to 30 characters and domains of up to 63
+/// characters. All supported versions of egulias/email-validator accept
+/// them.
+fn is_simple_addr_spec(address: &[u8]) -> bool {
+    let mut parts = address.split(|&b| b == b'@');
+    let (Some(local), Some(domain), None) = (parts.next(), parts.next(), parts.next()) else {
+        return false;
+    };
+    let atom = |atom: &[u8]| {
+        !atom.is_empty()
+            && atom
+                .iter()
+                .all(|&b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'+' | b'-'))
+    };
+    let label = |label: &[u8]| {
+        matches!(label, [first, .., last] if first.is_ascii_alphanumeric() && last.is_ascii_alphanumeric())
+            || matches!(label, [only] if only.is_ascii_alphanumeric())
+    };
+    let mut labels = domain.rsplit(|&b| b == b'.');
+    let top = labels.next().unwrap_or_default();
+    let mut has_other_labels = false;
+    local.len() <= 64
+        && domain.len() <= 63
+        && local.split(|&b| b == b'.').all(atom)
+        && top.first().is_some_and(u8::is_ascii_alphabetic)
+        && std::iter::once(top)
+            .chain(labels.inspect(|_| has_other_labels = true))
+            .all(|l| {
+                l.len() <= 30
+                    && label(l)
+                    && l.iter().all(|&b| b.is_ascii_alphanumeric() || b == b'-')
+            })
+        && has_other_labels
+}
+
+/// `Address`: an addr-spec as defined by RFC 5322 (3.4.1), updated by RFC
+/// 6532 for the non-ASCII characters. The transport restrictions of RFC
+/// 5321 (the length and the form of the local part) are not enforced.
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Address {
     address: Vec<u8>,
@@ -90,7 +128,7 @@ impl Address {
             return Err(Error::new(
                 Class::RfcCompliance,
                 format!(
-                    "Email \"{}\" does not comply with addr-spec of RFC 2822.",
+                    "Email \"{}\" does not comply with addr-spec of RFC 5322.",
                     String::from_utf8_lossy(raw)
                 ),
             ));
@@ -336,6 +374,10 @@ fn has_addr_spec_structure(address: &[u8]) -> bool {
 /// `@` in the local part), then, with a second `@`, the RFC check of the
 /// address or of its local part before an example domain.
 fn is_valid_addr_spec(address: &[u8]) -> bool {
+    // the validator parses addresses one character at a time, which makes it the main cost of building simple emails
+    if is_simple_addr_spec(address) {
+        return true;
+    }
     if !has_addr_spec_structure(address) {
         return false;
     }

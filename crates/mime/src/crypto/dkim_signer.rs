@@ -156,7 +156,7 @@ impl DkimSigner {
             options.body_max_length.unwrap_or(i64::MAX),
         )?;
 
-        let t = php_value::clock::time();
+        let t = crate::php::clock_time();
         let mut params: Vec<(&str, String)> = vec![
             ("v", "1".to_owned()),
             ("q", "dns/txt".to_owned()),

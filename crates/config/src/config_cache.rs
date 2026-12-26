@@ -13,7 +13,10 @@
 //! `"__PHP_Incomplete_Class_Name":"Tracking\\` becomes `"@type":"`. When
 //! that encoding fails PHP formats an array with `%s`: the file then
 //! reads `{"resources":Array}`. Each file is then set to
-//! `0666 & ~umask()`, failures ignored. `OPcache` has no counterpart.
+//! `0666 & ~umask()`, failures ignored. `OPcache` has no counterpart. The
+//! meta file's modification time is when the build of the content began,
+//! and without resource checkers the meta files are removed: nothing reads
+//! them.
 //!
 //! **Reading the meta file.** `unserialize()` with every class allowed
 //! and a callback that fails for a class PHP cannot load: here the
@@ -43,7 +46,7 @@ use symfony_finder::fs;
 
 use crate::resource::{
     DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface,
-    SelfCheckingResourceChecker, SkippingResourceChecker,
+    SelfCheckingResourceChecker, SkippingResourceChecker, time,
 };
 use crate::{Class, Error};
 
@@ -77,8 +80,8 @@ pub trait ResourceCheckerInterface: Send + Sync {
     /// `supports($metadata)`: whether this checker validates the resource.
     fn supports(&self, metadata: &dyn ResourceInterface) -> bool;
 
-    /// `isFresh($resource, $timestamp)`, `timestamp` being the cache
-    /// file's modification time.
+    /// `isFresh($resource, $timestamp)`, `timestamp` being the meta
+    /// file's modification time: when the build of the cache began.
     fn is_fresh(&self, resource: &dyn ResourceInterface, timestamp: i64) -> Result<bool, Error>;
 }
 
@@ -197,6 +200,8 @@ pub struct ResourceCheckerConfigCache {
     resource_checkers: Vec<Arc<dyn ResourceCheckerInterface>>,
     meta_file: Vec<u8>,
     classes: ResourceClasses,
+    /// When the content of the cache began to be built.
+    build_time: i64,
 }
 
 impl fmt::Debug for ResourceCheckerConfigCache {
@@ -236,6 +241,7 @@ impl ResourceCheckerConfigCache {
             resource_checkers: resource_checkers.into_iter().collect(),
             meta_file,
             classes: ResourceClasses::default(),
+            build_time: time(),
         }
     }
 
@@ -316,15 +322,30 @@ impl ResourceCheckerConfigCache {
         let _ = filesystem.chmod(&[&self.file], mode, umask);
 
         if let Some(metadata) = metadata {
+            let mut json_file = self.meta_file.clone();
+            json_file.extend_from_slice(b".json");
+
+            if self.resource_checkers.is_empty() {
+                // nothing reads the meta files when there are no checkers
+                return filesystem
+                    .remove(&[&self.meta_file, &json_file])
+                    .map_err(io_error);
+            }
+
             let ser = serialize_resources(metadata)?;
             filesystem
                 .dump_file(&self.meta_file, ser.as_bytes())
                 .map_err(io_error)?;
+            let elapsed = time() - self.build_time;
+            if 0 < elapsed
+                && let Some(stat) = fs::stat(&self.meta_file)
+            {
+                // Compare inputs with the build start using the filesystem's clock.
+                let _ = filesystem.touch(&[&self.meta_file], Some(stat.mtime - elapsed), None);
+            }
             let _ = filesystem.chmod(&[&self.meta_file], mode, umask);
 
             let json = tracking_json(ser.as_bytes());
-            let mut json_file = self.meta_file.clone();
-            json_file.extend_from_slice(b".json");
             filesystem.dump_file(&json_file, &json).map_err(io_error)?;
             let _ = filesystem.chmod(&[&json_file], mode, umask);
         }
@@ -338,6 +359,8 @@ impl ConfigCacheInterface for ResourceCheckerConfigCache {
     }
 
     fn is_fresh(&mut self) -> Result<bool, Error> {
+        self.build_time = time();
+
         if !fs::is_file(&self.file) {
             return Ok(false);
         }
@@ -350,7 +373,7 @@ impl ConfigCacheInterface for ResourceCheckerConfigCache {
         let Some(meta) = self.safely_unserialize(&self.meta_file)? else {
             return Ok(false);
         };
-        let time = fs::stat(&self.file).map_or(0, |s| s.mtime);
+        let time = fs::stat(&self.meta_file).map_or(0, |s| s.mtime);
 
         // foreach ($meta as $resource): an array's values, an object's
         // properties visible from this class (none of a resource's), and

@@ -109,12 +109,13 @@ impl FormValue {
     }
 }
 
-/// `configurePart()`: `form-data`, the name, unfolded headers, `8bit`.
+/// `configurePart()`: `form-data`, the name and unfolded headers. Parts
+/// created without an explicit encoding use `8bit` with the `form-data`
+/// disposition.
 fn configure(name: &[u8], part: &mut TextPart) {
     part.set_disposition("form-data");
     part.set_name(name);
     part.get_headers_mut().set_max_line_length(i64::MAX);
-    part.set_encoding("8bit");
 }
 
 fn prepare(

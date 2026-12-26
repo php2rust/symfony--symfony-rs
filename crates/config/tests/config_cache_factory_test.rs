@@ -1,4 +1,4 @@
-//! ConfigCacheFactoryTest.php at symfony/config v8.1.15. Its one test
+//! ConfigCacheFactoryTest.php at symfony/config v8.2.2. Its one test
 //! passes a non-callable, which a Rust closure type rules out (`n/a` in
 //! the manifest); this file checks what `cache()` does with a callable.
 //!

@@ -1,4 +1,4 @@
-//! SMimeTestCase.php at symfony/mime v8.1.10: the helpers of the S/MIME
+//! SMimeTestCase.php at symfony/mime v8.2.2: the helpers of the S/MIME
 //! tests. `$this->samplesDir` is upstream's `Tests/_data`, copied to
 //! `tests/fixtures/_data`. PHP's `openssl_pkcs7_verify()` and
 //! `openssl_pkcs7_decrypt()` are OpenSSL's `SMIME_read_PKCS7()`,

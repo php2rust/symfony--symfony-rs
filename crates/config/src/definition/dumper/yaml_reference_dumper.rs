@@ -216,6 +216,19 @@ impl YamlReferenceDumper {
             comments.push(comment);
         }
 
+        if node.is_base_node() && node.resolves_at_compile_time() {
+            comments.push(b"Resolved at compile time".to_vec());
+        }
+
+        if node.is_base_node() && node.has_attribute(b"alias_of") {
+            let mut comment = b"Alias of the \"".to_vec();
+            comment.extend(php::to_bytes(
+                &node.get_attribute(b"alias_of", Value::Null),
+            ));
+            comment.extend_from_slice(b"\" configuration");
+            comments.push(comment);
+        }
+
         // example
         if php::truthy(&example) && !matches!(example, Value::Array(_)) {
             let mut comment = b"Example: ".to_vec();

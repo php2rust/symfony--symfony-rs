@@ -1,7 +1,7 @@
 # Symfony TypeInfo
 
-Private workspace crate: a port of `symfony/type-info` v8.1.14
-(`b9a6dad9`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/type-info` v8.2.1
+(`4fa28572`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
@@ -23,11 +23,11 @@ assert!(ty.is_identified_by(&[TypeIdentifier::Array.into()]));
 | Contract | Source | Evidence |
 |---|---|---|
 | `TypeIdentifier`: the cases, `values()`, `from()` with PHP's `ValueError` text, `isStandalone()`, `isScalar()`, `isBool()` | `TypeIdentifier.php` | TypeFactoryTest, every type test |
-| The types: builtin, object, enum, backed enum, object shape, generic, collection (lists), array shape (sealed or with extra keys), template, union, nullable, intersection. Their constructors' checks and messages, `__toString()`, `isIdentifiedBy()` (class names through `is_a()`), `isNullable()`, `accepts()` and `traverse()` | `Type.php`, `Type/*.php` | ArrayShapeTypeTest, BackedEnumTypeTest, BuiltinTypeTest, CollectionTypeTest, EnumTypeTest, GenericTypeTest, IntersectionTypeTest, NullableTypeTest, ObjectShapeTypeTest, ObjectTypeTest, TemplateTypeTest, UnionTypeTest, TypeTest (87) |
+| The types: builtin, object, enum, backed enum, object shape, generic, collection (lists), array shape (sealed or with extra keys), template, union, nullable, intersection. Their constructors' checks and messages, `__toString()`, `isIdentifiedBy()` (class names through `is_a()`), `isNullable()`, `accepts()`, `traverse()`, `map()` (bottom-up, unions reduced) and `getMismatches()` (`TypeMismatch`: path, expected and actual type) | `Type.php`, `Type/*.php`, `TypeMismatch.php` | ArrayShapeTypeTest, BackedEnumTypeTest, BuiltinTypeTest, CollectionTypeTest, EnumTypeTest, GenericTypeTest, IntersectionTypeTest, NullableTypeTest, ObjectShapeTypeTest, ObjectTypeTest, TemplateTypeTest, UnionTypeTest, TypeTest (95 of 96, 1 n/a: the enum is closed) |
 | The factory: every helper of `TypeFactoryTrait`, unions flattened and made nullable, `mergeCollectionValueTypes()`, `fromValue()` for scalars, callables, resources, objects, enums, arrays, `Traversable` and `ArrayAccess` objects | `TypeFactoryTrait.php`, `Type/CollectionType.php` | TypeFactoryTest (22 of 23, 21 `fromValue()` rows) |
-| `TypeContext`: `normalize()`, declaring, called and parent class; `TypeContextFactory::createFromClassName()` and `createFromReflection()` with the namespace and the `use` statements of the class file and of its traits (LF and CRLF), cached per class; `@template` (also of the parent class and of functions), `@phpstan-type`/`@psalm-type` aliases, imported aliases and extra aliases, with upstream's errors for unknown, recursive and cyclic aliases | `TypeContext/*.php` | TypeContextTest (6), TypeContextFactoryTest (21) |
+| `TypeContext`: `normalize()`, declaring, called and parent class; `TypeContextFactory::createFromClassName()` and `createFromReflection()` with the namespace and the `use` statements of the class file and of its traits (LF and CRLF), cached per class; `@template` with its variance and prefixes (also of the parent class and of functions), the types that `@extends`, `@implements` and `@use` tags give to the templates of a parent class, interface or trait, `@phpstan-type`/`@psalm-type` aliases, imported aliases and extra aliases, with upstream's errors for unknown, recursive and cyclic aliases | `TypeContext/*.php` | TypeContextTest (6), TypeContextFactoryTest (27) |
 | `StringTypeResolver`: PHPDoc type strings (and `Stringable` values) to types: keywords, classes through the context, `self`/`static`/`parent`, generics, `array`/`list`/`iterable` forms, shapes, `key-of`/`value-of`, constants and wildcards (class constants from the class table), templates, aliases and extra aliases; upstream's messages and the wrapped `DomainException` of an unsupported string | `TypeResolver/StringTypeResolver.php` | StringTypeResolverTest (33 of 34, 1 n/a: there is no autoloader) |
-| `PhpDocAwareReflectionTypeResolver`: `@var`, `@param` (also for promoted properties) and `@return` read from the doc comments in the class table, with a fall back to the reflection type | `TypeResolver/PhpDocAwareReflectionTypeResolver.php` | PhpDocAwareReflectionTypeResolverTest (3), TypeResolverTest (`testResolve`) |
+| `PhpDocAwareReflectionTypeResolver`: `@var`, `@param` (also for promoted properties) and `@return` read from the doc comments in the class table, else from those of the parent class, the interfaces and the abstract trait methods that the member overrides (with the same native type), with a fall back to the reflection type | `TypeResolver/PhpDocAwareReflectionTypeResolver.php` | PhpDocAwareReflectionTypeResolverTest (3), TypeResolverTest (`testResolve`) |
 | The reflection resolvers: reflection types, property, parameter and return types (PHP's tentative return types too), `self`, `static` and `parent` through the context, and `TypeResolver` that picks a resolver per subject | `TypeResolver/Reflection*.php`, `TypeResolver/TypeResolver*.php` | ReflectionTypeResolverTest (5), ReflectionPropertyTypeResolverTest (6), ReflectionParameterTypeResolverTest (8), ReflectionReturnTypeResolverTest (8), TypeResolverTest (2) |
 | The exceptions: `InvalidArgumentException`, `LogicException`, `RuntimeException`, `UnsupportedException` (subject and previous exception) | `Exception/*.php` | the tests above check classes and messages |
 
@@ -52,7 +52,8 @@ How the Rust form differs from PHP's:
   and the functions declared with `class_table::declare_function()`.
 - php-value's `ClassInfo` has no file name, namespace, `use` statements
   or doc comments. `class_table::declare_with_source()` stores them
-  next to the declaration (`ClassSource`), and `TypeContextFactory`
+  next to the declaration (`ClassSource`, with the abstract methods and
+  the doc comments of the `use` statements for traits), and `TypeContextFactory`
   reads the class file from that file name as PHP does.
 - A resolver subject (`mixed $subject` in PHP) is
   `reflection::Subject`: a string, a reflection type, class, property,

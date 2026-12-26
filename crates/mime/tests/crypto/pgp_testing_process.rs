@@ -1,0 +1,134 @@
+//! PgpTestingProcess.php at symfony/mime v8.2.2: verifies and decrypts
+//! with the `gpg` program, in its own `GNUPGHOME`.
+//!
+//! Upstream: symfony/mime Tests/Crypto/PgpTestingProcess.php
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use php_value::PhpArray;
+use php2rs_rustfony_process::{Error, ExecutableFinder, Input, Process};
+use symfony_mime::Email;
+
+use crate::common::fixtures;
+
+pub const KEY_EMAIL_ADDRESS: &str = "pgp@pulli.dev";
+pub const KEY_PASSWORD: &str = "test1234";
+
+/// A new directory only the user can open, removed when dropped.
+pub struct TemporaryDir(PathBuf);
+
+impl TemporaryDir {
+    pub fn new() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        let path = std::env::temp_dir().join(format!("GPGMIME{}-{n}", std::process::id()));
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        builder.create(&path).unwrap();
+        Self(path)
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TemporaryDir {
+    fn drop(&mut self) {
+        // gpg-agent can remove its sockets at the same time.
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+/// `setUp()`: without `gpg` the test is skipped.
+pub fn skipped_without_gpg() -> bool {
+    let missing = ExecutableFinder::new().find("gpg", None, &[]).is_none();
+    if missing {
+        eprintln!("skipped: The \"gpg\" binary is not available.");
+    }
+    missing
+}
+
+/// `__DIR__.'/../Fixtures/'.$name`.
+pub fn key(name: &str) -> String {
+    format!("{}/{name}.asc", fixtures())
+}
+
+/// An address of the tests: the key's, with its name.
+pub fn pulli() -> symfony_mime::Address {
+    symfony_mime::Address::new(KEY_EMAIL_ADDRESS, "PuLLi").unwrap()
+}
+
+/// `(new Email())->from(PuLLi)->text($text)->subject('PGP Mail')`.
+pub fn email(text: &str) -> Email {
+    let mut e = Email::default();
+    e.from([pulli()])
+        .unwrap()
+        .text(Some(text.into()), "utf-8")
+        .unwrap()
+        .subject("PGP Mail")
+        .unwrap();
+    e
+}
+
+/// `execute()`.
+fn execute(command: &[&str], input: &[u8], home: &Path) -> Result<Vec<u8>, Error> {
+    let process = Process::new([&["gpg"], command].concat());
+    let mut env = PhpArray::new();
+    env.insert("GNUPGHOME", home.to_str().unwrap().into());
+    process.set_env(env);
+    if !input.is_empty() {
+        process.set_input(Some(Input::Text(input.to_vec())))?;
+    }
+    process.must_run()?;
+    process.get_output_bytes()
+}
+
+/// `createTemporaryGnupgHome()`; the directory is removed with the value.
+fn temporary_gnupg_home() -> TemporaryDir {
+    TemporaryDir::new()
+}
+
+/// `verify($data, $signature, $pgpKey)`.
+pub fn verify(data: &[u8], signature: &[u8], pgp_key: &str) -> bool {
+    let home = temporary_gnupg_home();
+    execute(&["--import", pgp_key], b"", home.path()).unwrap();
+    let files = TemporaryDir::new();
+    let signature_file = files.path().join("signature");
+    let data_file = files.path().join("data");
+    fs::write(&signature_file, signature).unwrap();
+    fs::write(&data_file, data).unwrap();
+    let command = [
+        "--auto-key-locate",
+        "local",
+        "--verify",
+        signature_file.to_str().unwrap(),
+        data_file.to_str().unwrap(),
+    ];
+    execute(&command, data, home.path()).is_ok()
+}
+
+/// `decrypt($data, $pgpKey, $passphrase)`.
+pub fn decrypt(data: &[u8], pgp_key: &str, passphrase: &str) -> String {
+    let home = temporary_gnupg_home();
+    let passphrase = ["--pinentry-mode", "loopback", "--passphrase", passphrase];
+    execute(
+        &[&passphrase[..], &["--import", pgp_key]].concat(),
+        b"",
+        home.path(),
+    )
+    .unwrap();
+    let files = TemporaryDir::new();
+    let data_file = files.path().join("data");
+    fs::write(&data_file, data).unwrap();
+    let command = [
+        &["--auto-key-locate", "local"],
+        &passphrase[..],
+        &["--decrypt", data_file.to_str().unwrap()],
+    ]
+    .concat();
+    String::from_utf8(execute(&command, data, home.path()).unwrap()).unwrap()
+}

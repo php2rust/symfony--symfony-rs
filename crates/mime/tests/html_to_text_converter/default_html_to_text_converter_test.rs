@@ -1,4 +1,4 @@
-//! DefaultHtmlToTextConverterTest.php at symfony/mime v8.1.10.
+//! DefaultHtmlToTextConverterTest.php at symfony/mime v8.2.2.
 //!
 //! Upstream: symfony/mime Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php
 

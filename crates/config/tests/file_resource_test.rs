@@ -1,11 +1,11 @@
-//! FileResourceTest.php at symfony/config v8.1.15. Names and assertions
+//! FileResourceTest.php at symfony/config v8.2.2. Names and assertions
 //! are PHPUnit's. `sys_get_temp_dir()` is a private temporary directory;
 //! `serialize()`/`unserialize()` go through `__serialize()` and
 //! `from_serialized()`.
 //!
 //! Upstream: symfony/config Tests/Resource/FileResourceTest.php
 
-use common::fs::{TempDir, text, time, touch, unlink};
+use common::fs::{SourceDateEpoch, TempDir, os, text, time, touch, unlink};
 use common::{TestResult, expect_class};
 use php_value::serialize;
 use symfony_config::Class;
@@ -80,6 +80,7 @@ fn testResourceDoesNotExist() {
 
 #[test]
 fn testIsFresh() -> TestResult {
+    let _clock = php_value::clock::mock(time());
     let t = set_up()?;
     assert!(
         t.resource.is_fresh_at(t.time)?,
@@ -130,4 +131,58 @@ impl<T: ResourceInterface> FreshAt for T {
             None => Ok(false),
         }
     }
+}
+
+#[test]
+fn testIsFreshWhenModifiedInSameSecondAfterBeingLoaded() -> TestResult {
+    let t = set_up()?;
+    touch(&t.file, Some(t.time - 10));
+    let resource = FileResource::new(&t.file)?;
+    let time = t.time + 20;
+    touch(&t.file, Some(time));
+
+    assert!(
+        !resource.is_fresh_at(time)?,
+        "->isFresh() returns false if the resource has been updated in the same second"
+    );
+    assert!(
+        resource.is_fresh_at(time + 1)?,
+        "->isFresh() returns true if the resource has not changed since the previous second"
+    );
+    Ok(())
+}
+
+#[test]
+fn testIsFreshComparesContentWhenModifiedInSameSecondAsLoaded() -> TestResult {
+    let t = set_up()?;
+    let time = t.time + 20;
+    touch(&t.file, Some(time));
+    let resource = FileResource::from_serialized(&FileResource::new(&t.file)?.serialize()?)?;
+
+    assert!(
+        resource.is_fresh_at(time)?,
+        "->isFresh() returns true if the content has not changed since the resource was loaded"
+    );
+
+    std::fs::write(os(&t.file), "changed")?;
+    touch(&t.file, Some(time));
+
+    assert!(
+        !resource.is_fresh_at(time)?,
+        "->isFresh() returns false if the content has changed in the same second"
+    );
+    Ok(())
+}
+
+#[test]
+fn testSerializedFormDoesNotDependOnModificationTimeWhenSourceDateEpochIsSet() -> TestResult {
+    let t = set_up()?;
+    let _epoch = SourceDateEpoch::set();
+
+    touch(&t.file, Some(t.time - 10));
+    let serialized = FileResource::new(&t.file)?.serialize()?;
+    touch(&t.file, Some(t.time));
+
+    assert_eq!(serialized, FileResource::new(&t.file)?.serialize()?);
+    Ok(())
 }

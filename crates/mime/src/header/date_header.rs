@@ -14,7 +14,7 @@ use super::abstract_header::{HeaderBase, to_tokens};
 use super::{HeaderBody, type_error};
 use crate::exception::Result;
 
-/// `DateHeader`: a date (RFC 2822, 3.3).
+/// `DateHeader`: a date (RFC 5322, 3.3).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DateHeader {
     pub(crate) base: HeaderBase,

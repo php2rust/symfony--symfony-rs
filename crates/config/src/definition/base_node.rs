@@ -162,7 +162,12 @@ struct Placeholders {
     unique_prefixes: Vec<PhpString>,
     /// `$placeholders[$placeholder] = $values`.
     values: PhpArray,
+    resolver: Option<PlaceholderResolver>,
 }
+
+/// What gives the actual value of a dynamic placeholder: it gets the value
+/// and the path of the node.
+pub type PlaceholderResolver = Arc<dyn Fn(Value, &[u8]) -> Result<Value, Error> + Send + Sync>;
 
 thread_local! {
     static PLACEHOLDERS: RefCell<Placeholders> = RefCell::new(Placeholders::default());
@@ -188,6 +193,35 @@ pub fn set_placeholder(placeholder: &[u8], values: PhpArray) -> Result<(), Error
 /// `BaseNode::setPlaceholderUniquePrefix()`.
 pub fn set_placeholder_unique_prefix(prefix: &[u8]) {
     PLACEHOLDERS.with(|p| p.borrow_mut().unique_prefixes.push(PhpString::from(prefix)));
+}
+
+/// `BaseNode::setPlaceholderResolver()`: nodes that declare they resolve at
+/// compile time use the resolver to replace placeholders by their actual
+/// value, once configurations are merged, or before normalizing array
+/// nodes.
+pub fn set_placeholder_resolver(resolver: Option<PlaceholderResolver>) {
+    PLACEHOLDERS.with(|p| p.borrow_mut().resolver = resolver);
+}
+
+fn placeholder_resolver() -> Option<PlaceholderResolver> {
+    PLACEHOLDERS.with(|p| p.borrow().resolver.clone())
+}
+
+/// `containsPlaceholder()`: whether a value is a placeholder or holds one
+/// inside a string, as "http://%env(HOST)%/" does.
+fn contains_placeholder(value: &Value) -> bool {
+    let Value::String(s) = value else {
+        return false;
+    };
+    PLACEHOLDERS.with(|p| {
+        let p = p.borrow();
+        p.unique_prefixes
+            .iter()
+            .any(|prefix| php::contains(s, prefix))
+            || p.values
+                .keys()
+                .any(|placeholder| php::contains(s, &placeholder.bytes()))
+    })
 }
 
 /// `BaseNode::resetPlaceholders()`.
@@ -509,6 +543,34 @@ impl Node {
         self.write(|n| n.base.equivalent_values.push((original, equivalent)));
     }
 
+    /// `getEquivalentValues()`: the `[$originalValue, $equivalentValue]`
+    /// pairs.
+    pub fn get_equivalent_values(&self) -> Vec<(Value, Value)> {
+        self.read(|n| n.base.equivalent_values.clone())
+    }
+
+    /// `isNullable()`: whether null is an acceptable input value for this
+    /// node.
+    pub fn is_nullable(&self) -> Result<bool, Error> {
+        if self.has_default_value() && self.get_default_value()?.is_null() {
+            return Ok(true);
+        }
+        if let Kind::Variable {
+            scalar: Some(ScalarKind::Boolean { nullable }),
+            ..
+        } = self.kind()
+        {
+            return Ok(nullable);
+        }
+        // the builder registers a null equivalence on every node; only a mapping that
+        // replaces null makes it acceptable, as an identity mapping leaves it to be
+        // rejected by the type check
+        Ok(self
+            .get_equivalent_values()
+            .iter()
+            .any(|(from, to)| from.is_null() && !to.is_null()))
+    }
+
     pub fn set_required(&self, required: bool) {
         self.write(|n| n.base.required = required);
     }
@@ -535,6 +597,11 @@ impl Node {
 
     pub fn get_normalization_closures(&self) -> Vec<Closure> {
         self.read(|n| n.base.normalization_closures.clone())
+    }
+
+    /// `hasNormalizationClosures()`.
+    pub fn has_normalization_closures(&self) -> bool {
+        self.read(|n| !n.base.normalization_closures.is_empty())
     }
 
     pub fn set_normalized_types(&self, types: Vec<PhpString>) {
@@ -719,13 +786,41 @@ impl Node {
         self.merge_values(left, right)
     }
 
+    /// `getAttribute('resolves_at_compile_time', false)`, tested for truth.
+    pub(crate) fn resolves_at_compile_time(&self) -> bool {
+        php::truthy(&self.get_attribute(b"resolves_at_compile_time", Value::Bool(false)))
+    }
+
     /// `normalize($value)`.
     pub fn normalize(&self, value: Value) -> Result<Value, Error> {
+        let mut value = value;
+        // an array node cannot normalize a placeholder, the other nodes resolve it in finalize() so that a value overridden by a later configuration is not read
+        if let Some(resolver) = placeholder_resolver()
+            && !self.allow_placeholders()
+            && self.resolves_at_compile_time()
+        {
+            value = resolver(value, &self.get_path())?;
+        }
+
         let mut value = self.pre_normalize(value);
         for closure in self.get_normalization_closures() {
             value = closure(value)?;
         }
+
+        // the node declared that it resolves at compile time, so there is no dynamic value to validate
+        if self.resolves_at_compile_time() && contains_placeholder(&value) {
+            return Ok(value);
+        }
+
         if let Some(placeholders) = resolve_placeholder_value(&value) {
+            // the types of the placeholder are not known yet, but no type fits a node that accepts no placeholder
+            if placeholders.is_empty() && !self.allow_placeholders() {
+                self.set_handling_placeholder(Some(value.clone()));
+                let result = self.do_validate_type(&value);
+                self.set_handling_placeholder(None);
+                result?;
+            }
+
             for placeholder in placeholders.values() {
                 self.set_handling_placeholder(Some(value.clone()));
                 let result = self.normalize(placeholder.clone());
@@ -745,6 +840,17 @@ impl Node {
 
     /// `finalize($value)`.
     pub fn finalize(&self, value: Value) -> Result<Value, Error> {
+        let mut value = value;
+        if let Some(resolver) = placeholder_resolver()
+            && self.resolves_at_compile_time()
+        {
+            value = resolver(value, &self.get_path())?;
+        }
+
+        if self.resolves_at_compile_time() && contains_placeholder(&value) {
+            return Ok(value);
+        }
+
         if let Some(placeholders) = resolve_placeholder_value(&value) {
             for placeholder in placeholders.values() {
                 self.set_handling_placeholder(Some(value.clone()));
@@ -864,7 +970,7 @@ impl Node {
     pub fn pre_normalize(&self, value: Value) -> Value {
         match self.kind() {
             Kind::Array(data) | Kind::Prototyped(data, _) => {
-                array_node::pre_normalize(&data, value)
+                array_node::pre_normalize(self, &data, value)
             }
             _ => value,
         }

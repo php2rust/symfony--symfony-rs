@@ -1,4 +1,4 @@
-//! MessagePartTest.php at symfony/mime v8.1.10. testSerialize uses
+//! MessagePartTest.php at symfony/mime v8.2.2. testSerialize uses
 //! `symfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/MessagePartTest.php

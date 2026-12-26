@@ -1,4 +1,4 @@
-//! QpEncoderTest.php at symfony/mime v8.1.10.
+//! QpEncoderTest.php at symfony/mime v8.2.2.
 //!
 //! Upstream: symfony/mime Tests/Encoder/QpEncoderTest.php
 

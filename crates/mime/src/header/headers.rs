@@ -12,6 +12,7 @@ use super::{
 };
 use crate::address::{Address, AddressArg};
 use crate::exception::{Class, Error, Result};
+use crate::group::{AddressListArg, Group};
 
 /// `UNIQUE_HEADERS`.
 const UNIQUE_HEADERS: [&str; 11] = [
@@ -35,7 +36,7 @@ fn header_classes(name: &str) -> &'static [&'static str] {
         "from" | "reply-to" | "to" | "cc" | "bcc" => &[MailboxListHeader::CLASS],
         "sender" => &[MailboxHeader::CLASS],
         "message-id" => &[IdentificationHeader::CLASS],
-        // `In-Reply-To` and `References` are less strict than RFC 2822
+        // `In-Reply-To` and `References` are less strict than RFC 5322
         // (3.6.4) to allow users entering the original email's
         // `Message-ID`, even if that is no valid `msg-id`.
         "in-reply-to" | "references" => &[UnstructuredHeader::CLASS, IdentificationHeader::CLASS],
@@ -60,8 +61,10 @@ pub enum HeaderArg {
     Address(Address),
     /// A `DateTimeInterface`.
     Date(DateTimeImmutable),
-    /// An array of strings or addresses.
-    Array(Vec<AddressArg>),
+    /// A `Group`.
+    Group(Group),
+    /// An array of strings, addresses or groups.
+    Array(Vec<AddressListArg>),
 }
 
 impl HeaderArg {
@@ -70,6 +73,7 @@ impl HeaderArg {
             Self::String(_) => "string",
             Self::Address(_) => crate::address::CLASS,
             Self::Date(_) => "DateTimeImmutable",
+            Self::Group(_) => crate::group::CLASS,
             Self::Array(_) => "array",
         }
     }
@@ -87,13 +91,19 @@ impl From<Address> for HeaderArg {
     }
 }
 
+impl From<Group> for HeaderArg {
+    fn from(value: Group) -> Self {
+        Self::Group(value)
+    }
+}
+
 impl From<DateTimeImmutable> for HeaderArg {
     fn from(value: DateTimeImmutable) -> Self {
         Self::Date(value)
     }
 }
 
-impl<T: Into<AddressArg>> From<Vec<T>> for HeaderArg {
+impl<T: Into<AddressListArg>> From<Vec<T>> for HeaderArg {
     fn from(value: Vec<T>) -> Self {
         Self::Array(value.into_iter().map(Into::into).collect())
     }
@@ -180,13 +190,15 @@ impl Headers {
         self.line_length
     }
 
-    /// `addMailboxListHeader($name, $addresses)`.
-    pub fn add_mailbox_list_header<T: Into<AddressArg>>(
+    /// `addMailboxListHeader($name, $addresses)`: strings, addresses and
+    /// groups.
+    pub fn add_mailbox_list_header<T: Into<AddressListArg>>(
         &mut self,
         name: &str,
         addresses: impl IntoIterator<Item = T>,
     ) -> Result<&mut Self> {
-        let header = MailboxListHeader::new(name, Address::create_array(addresses)?)?;
+        let addresses = MailboxListHeader::create_address_list(addresses)?;
+        let header = MailboxListHeader::new(name, addresses)?;
         self.add(header)
     }
 
@@ -271,6 +283,9 @@ impl Headers {
             (MailboxListHeader::CLASS, HeaderArg::Address(address)) => {
                 self.add_mailbox_list_header(name, [address])
             }
+            (MailboxListHeader::CLASS, HeaderArg::Group(group)) => {
+                self.add_mailbox_list_header(name, [group])
+            }
             (MailboxHeader::CLASS, HeaderArg::String(string)) => {
                 self.add_mailbox_header(name, AddressArg::String(string))
             }
@@ -286,19 +301,21 @@ impl Headers {
             (IdentificationHeader::CLASS, HeaderArg::Array(ids)) => {
                 let mut strings = Vec::with_capacity(ids.len());
                 for id in ids {
-                    match id {
-                        AddressArg::String(id) => strings.push(id),
-                        AddressArg::Address(_) => {
-                            return Err(Error::new(
-                                Class::Type,
-                                format!(
-                                    "{}::setId(): Argument #1 ($id) must be of type array|string, {} given",
-                                    IdentificationHeader::CLASS,
-                                    crate::address::CLASS
-                                ),
-                            ));
+                    let given = match id {
+                        AddressListArg::Address(AddressArg::String(id)) => {
+                            strings.push(id);
+                            continue;
                         }
-                    }
+                        AddressListArg::Address(AddressArg::Address(_)) => crate::address::CLASS,
+                        AddressListArg::Group(_) => crate::group::CLASS,
+                    };
+                    return Err(Error::new(
+                        Class::Type,
+                        format!(
+                            "{}::setId(): Argument #1 ($id) must be of type array|string, {given} given",
+                            IdentificationHeader::CLASS
+                        ),
+                    ));
                 }
                 self.add_id_header(name, strings)
             }
@@ -472,6 +489,9 @@ impl Headers {
             }
             (HeaderType::MailboxList, HeaderBody::Addresses(addresses)) => {
                 self.add_mailbox_list_header(name, addresses)
+            }
+            (HeaderType::MailboxList, HeaderBody::AddressList(entries)) => {
+                self.add_mailbox_list_header(name, entries)
             }
             (HeaderType::Id, HeaderBody::Ids(ids)) => self.add_id_header(name, ids),
             (HeaderType::Id, HeaderBody::Text(id)) => self.add_id_header(name, [id]),

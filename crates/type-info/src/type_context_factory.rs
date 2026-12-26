@@ -2,13 +2,14 @@
 //!
 //! PHP reads a class's use statements from its file at run time; here
 //! [`collect_uses`] reads them at build time and the class table keeps
-//! them ([`crate::class_table::ClassSource`]).
+//! them ([`crate::class_table::ClassSource`]), with the doc comments in
+//! front of its `use` statements for traits.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/type-info TypeContext/TypeContextFactory.php
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::Thrown;
@@ -17,6 +18,7 @@ use phpdoc_parser::ast::php_doc::{PhpDocNode, PhpDocTagValueNode};
 use phpdoc_parser::lexer::Lexer;
 use phpdoc_parser::parser::{ConstExprParser, PhpDocParser, TokenIterator, TypeParser};
 
+use crate::class_table::{ClassEntry, ClassKind};
 use crate::reflection::{Function, Subject};
 use crate::type_context::TypeContext;
 use crate::type_resolver::StringTypeResolver;
@@ -163,10 +165,18 @@ impl TypeContextFactory {
             &called_class_type_context,
         )?;
         let declaring_doc = class_doc_comment(&declaring);
-        union_by_key(
-            &mut templates,
-            self.collect_templates(declaring_doc.as_deref(), &type_context)?,
-        );
+        if called != declaring {
+            let mut declaring_templates =
+                self.collect_templates(declaring_doc.as_deref(), &type_context)?;
+            if !declaring_templates.is_empty() {
+                let names: Vec<String> =
+                    declaring_templates.iter().map(|(n, _)| n.clone()).collect();
+                type_context.inherited_template_types =
+                    self.collect_inherited_template_types(&called, &declaring, &templates, &names)?;
+                union_by_key(&mut declaring_templates, templates);
+                templates = declaring_templates;
+            }
+        }
         type_context.templates = templates;
 
         type_context.type_aliases =
@@ -196,9 +206,9 @@ impl TypeContextFactory {
         }))
     }
 
-    /// `collectTemplates()`: `@template`, `@phpstan-template` and
-    /// `@psalm-template` tags, name to bound (`mixed` when it has none or
-    /// it does not resolve).
+    /// `collectTemplates()`: the [`TEMPLATE_TAGS`], in the order of their
+    /// declaration, name to bound (`mixed` when it has none or it does not
+    /// resolve).
     fn collect_templates(
         &self,
         doc_comment: Option<&str>,
@@ -211,16 +221,14 @@ impl TypeContextFactory {
             return Ok(Vec::new());
         };
 
-        let tags = list_union(&[
-            doc_node.get_tags_by_name("@template"),
-            doc_node.get_tags_by_name("@phpstan-template"),
-            doc_node.get_tags_by_name("@psalm-template"),
-        ]);
         let mut templates = Vec::new();
-        for tag in tags {
+        for tag in doc_node.get_tags() {
             let PhpDocTagValueNode::Template(value) = &tag.value else {
                 continue;
             };
+            if !TEMPLATE_TAGS.contains(&tag.name.as_str()) {
+                continue;
+            }
             let mut ty = Type::mixed();
             let type_string = value.bound.as_ref().map(ToString::to_string);
             if let Some(type_string) = type_string.filter(|s| !s.is_empty()) {
@@ -233,6 +241,179 @@ impl TypeContextFactory {
             set_by_key(&mut templates, value.name.clone(), ty);
         }
         Ok(templates)
+    }
+
+    /// `collectInheritedTemplateTypes()`: the types that the called class
+    /// gives to the templates of the declaring class.
+    ///
+    /// The types come from the `@extends`, `@implements` and `@use` tags of
+    /// the classes in between. A parent that gets no types from such a tag
+    /// gets the types of the templates that have the same name. The result
+    /// is empty when no tag is involved.
+    fn collect_inherited_template_types(
+        &self,
+        called: &str,
+        declaring: &str,
+        called_class_templates: &[(String, Type)],
+        declaring_class_templates: &[String],
+    ) -> Result<Vec<(String, Type)>, Exception> {
+        let called_types: Vec<(String, Type)> = called_class_templates
+            .iter()
+            .map(|(name, bound)| (name.clone(), Type::template(name, Some(bound.clone()))))
+            .collect();
+        let mut seen = HashSet::from([called.to_owned()]);
+        let mut queue = VecDeque::from([(called.to_owned(), called_types, false)]);
+
+        while let Some((class_name, class_template_types, is_tagged)) = queue.pop_front() {
+            for (parent, variable_types) in self.parents_of(&class_name, declaring)? {
+                if !seen.insert(parent.clone()) {
+                    continue;
+                }
+
+                let parent_templates = if parent == declaring {
+                    declaring_class_templates.to_vec()
+                } else {
+                    let context = self.create_from_class_name(&parent, None)?;
+                    context.templates.iter().map(|(n, _)| n.clone()).collect()
+                };
+                let is_tagged = is_tagged || variable_types.is_some();
+                let template_types = template_types_of(
+                    parent_templates,
+                    variable_types.as_deref(),
+                    &class_template_types,
+                )?;
+
+                if parent == declaring {
+                    return Ok(if is_tagged {
+                        template_types
+                    } else {
+                        Vec::new()
+                    });
+                }
+                queue.push_back((parent, template_types, is_tagged));
+            }
+        }
+        Ok(Vec::new())
+    }
+
+    /// `getParents()`: the parent class, interfaces and traits of a class
+    /// that can lead to the declaring class, each with the variable types
+    /// from the matching tag of the class, or `None` when it has no such
+    /// tag.
+    fn parents_of(&self, class_name: &str, declaring: &str) -> Result<Vec<Parent>, Exception> {
+        let Some(entry) = class_table::get(class_name) else {
+            return Ok(Vec::new());
+        };
+        let declaring_kind = class_table::get(declaring).map(|e| e.kind);
+        let in_trait = declaring_kind == Some(ClassKind::Trait);
+
+        let mut parents = Vec::new();
+        let mut untagged = Vec::new();
+        if in_trait {
+            for doc_comment in &entry.source.trait_use_doc_comments {
+                let types = self.collect_parent_variable_types(&entry, Some(doc_comment))?;
+                union_by_key(&mut parents, types);
+            }
+            untagged.clone_from(&entry.source.traits);
+        } else if declaring_kind == Some(ClassKind::Interface) {
+            // the walk reaches the interfaces of the parent class and of
+            // other interfaces from there
+            untagged = class_table::own_interfaces(class_name);
+        }
+        let own_doc = class_doc_comment(class_name);
+        union_by_key(
+            &mut parents,
+            self.collect_parent_variable_types(&entry, own_doc.as_deref())?,
+        );
+        let mut parents: Vec<Parent> = parents.into_iter().map(|(n, t)| (n, Some(t))).collect();
+
+        let without_tag = entry.info.parent().map(str::to_owned).into_iter();
+        for name in without_tag.chain(untagged) {
+            let name = class_table::get(&name).map_or(name, |e| e.info.name.clone());
+            if !parents.iter().any(|(n, _)| *n == name) {
+                parents.push((name, None));
+            }
+        }
+
+        parents.retain(|(name, _)| {
+            if in_trait {
+                !class_table::interface_exists(name)
+            } else {
+                class_table::is_a(name, declaring)
+            }
+        });
+        Ok(parents)
+    }
+
+    /// `collectParentVariableTypes()`: the variable types that a class gives
+    /// to its parent class, interfaces and traits in `@extends`,
+    /// `@implements` and `@use` tags.
+    ///
+    /// Like `PHPStan` does, `@phpstan-` tags have precedence over
+    /// `@template-` tags, which have precedence over unprefixed tags.
+    fn collect_parent_variable_types(
+        &self,
+        entry: &ClassEntry,
+        doc_comment: Option<&str>,
+    ) -> Result<Vec<(String, Vec<Type>)>, Exception> {
+        let class_name = &entry.info.name;
+        let Some(string_type_resolver) = &self.string_type_resolver else {
+            return Ok(Vec::new());
+        };
+        let Some(doc_node) = doc_comment.and_then(php_doc_node) else {
+            return Ok(Vec::new());
+        };
+
+        let mut parent_variable_types = Vec::new();
+        let mut priorities: HashMap<String, u8> = HashMap::new();
+        for tag in doc_node.get_tags() {
+            let type_string = match &tag.value {
+                PhpDocTagValueNode::Extends(value) => value.r#type.to_string(),
+                PhpDocTagValueNode::Implements(value) => value.r#type.to_string(),
+                PhpDocTagValueNode::Uses(value) => value.r#type.to_string(),
+                _ => continue,
+            };
+            let ty = self
+                .create_from_class_name(class_name, None)
+                .and_then(|context| {
+                    string_type_resolver.resolve_string(&type_string, Some(&context))
+                });
+            let ty = match ty {
+                Ok(ty) => ty,
+                Err(e) if is_component_exception(&e) => continue,
+                Err(e) => return Err(e),
+            };
+
+            let ty = match &ty {
+                Type::Collection(collection) => collection.get_wrapped_type(),
+                other => other,
+            };
+            let Type::Generic(generic) = ty else {
+                continue;
+            };
+            let Some(parent) = generic.get_wrapped_type().get_class_name() else {
+                continue;
+            };
+            let parent = reflection_class_name(parent)?;
+            let priority = if tag.name.starts_with("@phpstan-") {
+                2
+            } else {
+                u8::from(tag.name.starts_with("@template-"))
+            };
+            let is_higher = priorities.get(&parent).is_none_or(|p| priority > *p);
+            if is_higher
+                && (class_table::is_subclass_of(class_name, &parent)
+                    || entry.source.traits.contains(&parent))
+            {
+                set_by_key(
+                    &mut parent_variable_types,
+                    parent.clone(),
+                    generic.get_variable_types().to_vec(),
+                );
+                priorities.insert(parent, priority);
+            }
+        }
+        Ok(parent_variable_types)
     }
 
     /// `collectTypeAliases()`: imported aliases, then the class's own
@@ -404,15 +585,67 @@ impl TypeContextFactory {
     }
 }
 
+/// The tags that declare a template.
+const TEMPLATE_TAGS: &[&str] = &[
+    "@template",
+    "@template-covariant",
+    "@template-contravariant",
+    "@psalm-template",
+    "@psalm-template-covariant",
+    "@psalm-template-contravariant",
+    "@phpstan-template",
+    "@phpstan-template-covariant",
+    "@phpstan-template-contravariant",
+];
+
+/// A parent class, interface or trait, and the variable types that a tag
+/// gives it.
+type Parent = (String, Option<Vec<Type>>);
+
+/// The types of a parent's templates: those of its tag, with the templates
+/// of the class replaced by their types, else the types of the class's
+/// templates that have the same names.
+fn template_types_of(
+    templates: Vec<String>,
+    variable_types: Option<&[Type]>,
+    class_template_types: &[(String, Type)],
+) -> Result<Vec<(String, Type)>, Exception> {
+    let class_type = |name: &str| {
+        class_template_types
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, ty)| ty.clone())
+    };
+    let mut template_types = Vec::new();
+    for (i, template) in templates.into_iter().enumerate() {
+        let ty = match variable_types {
+            None => class_type(&template),
+            Some(types) => types
+                .get(i)
+                .map(|ty| {
+                    ty.map(&mut |t| match &t {
+                        Type::Template(template) => class_type(template.get_name()).unwrap_or(t),
+                        _ => t,
+                    })
+                })
+                .transpose()?,
+        };
+        if let Some(ty) = ty {
+            template_types.push((template, ty));
+        }
+    }
+    Ok(template_types)
+}
+
 /// `$e instanceof ExceptionInterface`: not what PHP or user code threw.
-const fn is_component_exception(e: &Exception) -> bool {
+pub(crate) const fn is_component_exception(e: &Exception) -> bool {
     !matches!(e, Exception::TypeError(_) | Exception::Thrown(_))
 }
 
 /// `getDeclaringTrait()`: the trait where a property, a method or a
 /// parameter is written, since reflection gives the class using the trait
 /// as their declaring class.
-fn declaring_trait(reflection: &Subject<'_>, class_name: &str) -> Option<String> {
+pub(crate) fn declaring_trait(reflection: &Subject<'_>, class_name: &str) -> Option<String> {
     match reflection {
         Subject::Function(Function::Method(method))
         | Subject::Parameter {

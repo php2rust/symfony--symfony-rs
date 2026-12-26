@@ -23,6 +23,7 @@ mod encoder;
 mod file_binary_mime_type_guesser_test;
 mod fileinfo_mime_type_guesser_test;
 mod fileinfo_recorded;
+mod group_test;
 mod header;
 mod html_to_text_converter;
 mod message_converter_test;

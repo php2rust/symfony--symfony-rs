@@ -1,4 +1,4 @@
-//! IntegerNodeTest.php at symfony/config v8.1.15. Names and assertions
+//! IntegerNodeTest.php at symfony/config v8.2.2. Names and assertions
 //! are PHPUnit's; provider rows are upstream's, written as literals.
 //! Placeholders are thread-local here, so each test starts from none.
 //!

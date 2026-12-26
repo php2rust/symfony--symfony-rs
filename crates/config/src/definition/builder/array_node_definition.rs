@@ -216,14 +216,30 @@ fn enabled(value: bool) -> Value {
 impl<P: Clone> Definition<class::Array, P> {
     /// `acceptAndWrap($allowedTypes, $key)`: a value of one of the types
     /// becomes `[$key ?? 0 => $v]` before normalization. Only int,
-    /// string, bool, null and backed-enum are allowed types.
+    /// string, bool, null, backed-enum and array are allowed types.
+    ///
+    /// An array is wrapped into the child named by the key when it does not
+    /// set this child, except for its keys that name other children. For a
+    /// list of arrays, a map is accepted too: each of its keys goes into the
+    /// child named by the key of its item, unless the item sets this child.
     pub fn accept_and_wrap(
         &self,
         allowed_types: &[ExprType],
         key: Option<&[u8]>,
     ) -> Result<Self, Error> {
-        let types = allowed_types.to_vec();
+        // arrays are accepted anyway, so they do not replace the types declared by the normalization closures
+        let types: Vec<ExprType> = allowed_types
+            .iter()
+            .copied()
+            .filter(|t| *t != ExprType::Array)
+            .collect();
+        if key.is_none() && !types.is_empty() {
+            // scalars are wrapped into a list of one item, which tells JsonSchemaDumper that a list of them is valid too
+            let list = PhpArray::list(types.iter().map(|t| Value::from(t.as_str())));
+            self.attribute(b"wraps_scalars_into_list", Value::Array(list));
+        }
         state(&self.def, |a| a.allowed_types = Some(types));
+        let wrap_into = key;
         let key = key.map_or(Key::Int(0), Key::from_bytes);
         for t in allowed_types {
             let test: fn(&Value) -> bool = match t {
@@ -236,7 +252,20 @@ impl<P: Clone> Definition<class::Array, P> {
                         .and_then(|o| o.downcast_ref::<php_value::object::EnumCase>())
                         .is_some_and(|c| c.value().is_some())
                 },
-                ExprType::Any | ExprType::Array => {
+                ExprType::Array => {
+                    let Some(name) = wrap_into else {
+                        return Err(Error::new(
+                            Class::InvalidArgument,
+                            "Wrapping arrays requires the name of the child to wrap them into.",
+                        ));
+                    };
+                    self.attribute(
+                        b"wraps_arrays_into",
+                        Value::from(PhpString::from(name)),
+                    );
+                    continue;
+                }
+                ExprType::Any => {
                     return Err(Error::new(
                         Class::Other {
                             class: "UnhandledMatchError".to_owned(),
@@ -253,9 +282,23 @@ impl<P: Clone> Definition<class::Array, P> {
                     let mut a = PhpArray::new();
                     a.insert(key.clone(), v);
                     Ok(Value::Array(a))
-                });
+                })
+                .set_allowed_types(*t);
         }
         Ok(self.clone())
+    }
+
+    /// `acceptElementsAtParentLevel()`: the elements of this node can also
+    /// be given in the parent node, whose `beforeNormalization()` closure
+    /// rewrites those keys into the elements of this node. The declaration is
+    /// descriptive: it tells `JsonSchemaDumper` and `ArrayShapeGenerator`
+    /// that the parent accepts the keys of the elements of this node.
+    #[expect(
+        clippy::return_self_not_must_use,
+        reason = "a PHP fluent call: it changes the shared builder and returns $this"
+    )]
+    pub fn accept_elements_at_parent_level(&self) -> Self {
+        self.attribute(b"elements_at_parent_level", Value::Bool(true))
     }
 
     /// `setBuilder($builder)` (BuilderAwareInterface): the builder that
@@ -429,7 +472,8 @@ impl<P: Clone> Definition<class::Array, P> {
             .end()?
             .children()
             .boolean_node("enabled")?
-            .default_false()?;
+            .default_false()?
+            .resolves_at_compile_time(true);
         if let Some(info) = info.filter(|i| php::truthy(&Value::from(*i))) {
             disabled_node.info(info);
         }
@@ -446,7 +490,8 @@ impl<P: Clone> Definition<class::Array, P> {
             .treat_null_like(enabled(true))
             .children()
             .boolean_node("enabled")?
-            .default_true()?;
+            .default_true()?
+            .resolves_at_compile_time(true);
         if let Some(info) = info.filter(|i| php::truthy(&Value::from(*i))) {
             enabled_node.info(info);
         }
@@ -564,6 +609,23 @@ fn invalid_definition(message: Msg) -> Error {
     Error::new(Class::InvalidDefinition, message)
 }
 
+/// `$this->attributes[$name] ?? null`.
+fn definition_attribute(def: &Def, name: &[u8]) -> Option<Value> {
+    def.read(|s| s.attributes.get(&Key::from_bytes(name)).cloned())
+        .filter(|v| !v.is_null())
+}
+
+/// `isset($this->children[$name])`.
+fn has_child(def: &Def, name: &Value) -> bool {
+    Key::from_value(name).is_some_and(|key| {
+        def.read(|s| {
+            s.array
+                .as_ref()
+                .is_some_and(|a| a.children.iter().any(|(k, _)| *k == key))
+        })
+    })
+}
+
 /// `validateConcreteNode()`.
 fn validate_concrete_node(def: &Def, path: &[u8]) -> Result<(), Error> {
     let (key, allow_empty, at_least_one, default, add_default_children) = def.read(|s| {
@@ -600,6 +662,20 @@ fn validate_concrete_node(def: &Def, path: &[u8]) -> Result<(), Error> {
     if add_default_children {
         return refuse("addDefaultChildrenIfNoneSet");
     }
+    if definition_attribute(def, b"elements_at_parent_level").is_some() {
+        return refuse("acceptElementsAtParentLevel");
+    }
+    if let Some(wrap_into) = definition_attribute(def, b"wraps_arrays_into")
+        && !has_child(def, &wrap_into)
+    {
+        return Err(invalid_definition(
+            Msg::new("->acceptAndWrap() cannot wrap arrays into \"")
+                .b(&php::to_bytes(&wrap_into))
+                .s("\" as it is not a child of the node at path \"")
+                .b(path)
+                .s("\"."),
+        ));
+    }
     Ok(())
 }
 
@@ -621,6 +697,7 @@ fn validate_prototype_node(def: &Def, path: &[u8]) -> Result<(), Error> {
                 .s("\"."),
         ));
     }
+    validate_wrapping_prototype(def, path, has_key)?;
     if let Some(children) = add_default_children {
         if default {
             return Err(invalid_definition(
@@ -646,6 +723,133 @@ fn validate_prototype_node(def: &Def, path: &[u8]) -> Result<(), Error> {
                     .s("\"."),
             ));
         }
+    }
+    Ok(())
+}
+
+/// The checks of `validatePrototypeNode()` for `acceptAndWrap()` and
+/// `acceptElementsAtParentLevel()`.
+fn validate_wrapping_prototype(def: &Def, path: &[u8], has_key: bool) -> Result<(), Error> {
+    let prototype = def
+        .read(|s| s.array.as_ref().and_then(|a| a.prototype.clone()))
+        .filter(Def::is_array);
+    if let Some(wrap_into) = definition_attribute(def, b"wraps_arrays_into") {
+        if has_key {
+            return Err(invalid_definition(
+                Msg::new("->acceptAndWrap() cannot wrap arrays into a prototype node that uses ->useAttributeAsKey() at path \"")
+                    .b(path)
+                    .s("\"."),
+            ));
+        }
+        if !prototype.as_ref().is_some_and(|p| has_child(p, &wrap_into)) {
+            return Err(invalid_definition(
+                Msg::new("->acceptAndWrap() cannot wrap arrays into \"")
+                    .b(&php::to_bytes(&wrap_into))
+                    .s("\" as it is not a child of the items of the node at path \"")
+                    .b(path)
+                    .s("\"."),
+            ));
+        }
+    }
+    if definition_attribute(def, b"elements_at_parent_level").is_some() {
+        let concrete = prototype.is_some_and(|p| {
+            p.read(|s| {
+                s.array
+                    .as_ref()
+                    .is_some_and(|a| a.prototype.is_none() && !a.children.is_empty())
+            })
+        });
+        if !concrete {
+            return Err(invalid_definition(
+                Msg::new("->acceptElementsAtParentLevel() requires the prototype of the node at path \"")
+                    .b(path)
+                    .s("\" to be an array with children."),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// The keys an array node declares: its children, then the singulars of its
+/// XML remappings.
+fn declared_keys(node: &Node) -> Result<Vec<Key>, Error> {
+    let mut keys: Vec<Key> = node.get_children()?.into_iter().map(|(k, _)| k).collect();
+    for (singular, _) in node.get_xml_remappings()? {
+        keys.push(Key::from(singular));
+    }
+    Ok(keys)
+}
+
+/// `validateElementsAtParentLevel()`: validates the child that declares its
+/// elements as accepted at the level of the given node. A
+/// `beforeNormalization()` closure of the node must rewrite the elements into
+/// the child, and the keys of the node cannot be declared by the elements
+/// too, as they could not be told apart.
+fn validate_elements_at_parent_level(def: &Def, node: &Node) -> Result<(), Error> {
+    let children: Vec<(Key, Node)> = node
+        .get_children()?
+        .into_iter()
+        .filter(|(_, child)| {
+            child.is_prototyped_array_node() && child.has_attribute(b"elements_at_parent_level")
+        })
+        .collect();
+    let Some((_, child)) = children.first() else {
+        return Ok(());
+    };
+    if children.len() > 1 {
+        return Err(invalid_definition(
+            Msg::new("Only one child of the node \"")
+                .b(&node.get_path())
+                .s("\" can declare ->acceptElementsAtParentLevel(), found \"")
+                .b(&php::implode(
+                    b"\", \"",
+                    children.iter().map(|(k, _)| php::key_bytes(k)),
+                ))
+                .s("\"."),
+        ));
+    }
+    if let Some(wrap_into) = definition_attribute(def, b"wraps_arrays_into") {
+        return Err(invalid_definition(
+            Msg::new("The node \"")
+                .b(&node.get_path())
+                .s("\" cannot both wrap arrays into \"")
+                .b(&php::to_bytes(&wrap_into))
+                .s("\" with ->acceptAndWrap() and accept the elements of \"")
+                .b(&child.get_name())
+                .s("\" at its level."),
+        ));
+    }
+    if !node.has_normalization_closures() {
+        return Err(invalid_definition(
+            Msg::new("The node \"")
+                .b(&node.get_path())
+                .s("\" accepts the elements of \"")
+                .b(&child.get_name())
+                .s("\" at its level but has no beforeNormalization() closure to rewrite them."),
+        ));
+    }
+
+    let element = child.get_prototype()?;
+    let element_keys = if element.is_array_node() {
+        declared_keys(&element)?
+    } else {
+        Vec::new()
+    };
+    let duplicated: Vec<Vec<u8>> = declared_keys(node)?
+        .iter()
+        .filter(|k| element_keys.contains(k))
+        .map(php::key_bytes)
+        .collect();
+    if !duplicated.is_empty() {
+        return Err(invalid_definition(
+            Msg::new("The node \"")
+                .b(&node.get_path())
+                .s("\" and the elements of \"")
+                .b(&child.get_name())
+                .s("\" both declare the key(s) \"")
+                .b(&php::implode(b"\", \"", duplicated))
+                .s("\", so they cannot be told apart when they are given at the level of the node."),
+        ));
     }
     Ok(())
 }
@@ -742,6 +946,9 @@ pub(crate) fn create_node(def: &Def) -> Result<Node, Error> {
     if let Some((declared_types, remappings)) = normalization {
         if normalized_types.is_empty() {
             normalized_types = declared_types;
+        } else if declared_types.contains(&Some(ExprType::Any)) {
+            // the types listed by acceptAndWrap() replace the declared ones, but cannot tell what a closure accepting any value does
+            normalized_types.push(Some(ExprType::Any));
         }
         node.set_normalization_closures(def.normalization_closures().unwrap_or_default());
         node.set_xml_remappings(remappings)?;
@@ -770,5 +977,8 @@ pub(crate) fn create_node(def: &Def) -> Result<Node, Error> {
     if let Some(closures) = def.validation_closures() {
         node.set_final_validation_closures(closures);
     }
+
+    validate_elements_at_parent_level(def, &node)?;
+
     Ok(node)
 }

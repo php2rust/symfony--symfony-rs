@@ -1,11 +1,14 @@
-//! DkimSignerTest.php at symfony/mime v8.1.10. `ClockMock` is
-//! `php_value::clock::mock`. testSignWithUnsupportedAlgorithm's stub
+//! DkimSignerTest.php at symfony/mime v8.2.2. testSignWithUnsupportedAlgorithm's stub
 //! `Message` is an empty `Message`: the algorithm is checked first.
+//!
+//! testSignatureTimeFollowsClockMockWithoutTheClockComponent is `n/a`: the
+//! clock is a feature of the crate, chosen at build time.
 //!
 //! Upstream: symfony/mime Tests/Crypto/DkimSignerTest.php
 
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::base64;
+use php2rs_rustfony_clock::test::ClockSensitiveTrait;
 use rsa::PrivateKey;
 use rsa::pkcs1::DecodeRsaPrivateKey;
 use rsa::pkcs1v15::{Signature, VerifyingKey};
@@ -84,7 +87,9 @@ const SIGN_DATA: [(&str, i64, &str, &str, &str); 4] = [
 #[test]
 fn testSign() {
     for (name, time, body_canon, header_canon, header) in SIGN_DATA {
-        let _clock = php_value::clock::mock(time);
+        let _clock = ClockSensitiveTrait::before_test();
+        ClockSensitiveTrait::mock_time(DateTimeImmutable::create_from_timestamp(time).unwrap())
+            .unwrap();
 
         let mut message = email(
             "Some body \n \n This \r\n\r\n is really interesting and at the same time very long line to see if everything works as expected, does it?\r\n\r\n\r\n\r\n",
@@ -220,6 +225,33 @@ fn text_email(body: &str) -> Email {
         .text(Some(body.into()), "utf-8")
         .unwrap();
     e
+}
+
+#[test]
+fn testSignatureExpirationFollowsTheClock() {
+    let _clock = ClockSensitiveTrait::before_test();
+    ClockSensitiveTrait::mock_time(
+        DateTimeImmutable::create_from_timestamp(1_591_597_074).unwrap(),
+    )
+    .unwrap();
+
+    let signed_message = signer(DkimOptions::new().signature_expiration_delay(3600))
+        .sign(&text_email("Some body"), &DkimOptions::default())
+        .unwrap();
+
+    let HeaderBody::Text(signature) = signed_message
+        .get_headers()
+        .get("DKIM-Signature")
+        .unwrap()
+        .get_body()
+    else {
+        panic!("not a text");
+    };
+    assert!(
+        String::from_utf8(signature)
+            .unwrap()
+            .contains(" t=1591597074; c=relaxed/relaxed; x=1591600674; b=")
+    );
 }
 
 #[rstest]

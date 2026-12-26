@@ -1,4 +1,4 @@
-//! ReflectionClassResourceTest.php at symfony/config v8.1.15. Names and
+//! ReflectionClassResourceTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's. A `\ReflectionClass` is a `ReflectedClass`
 //! (its name and files, and the signature hash the converter computes),
 //! and whether the class still exists is a `ClassIndex` (PLAN.md
@@ -16,7 +16,7 @@
 use std::sync::Arc;
 
 use common::cache::this_file;
-use common::fs::{TempDir, time, unlink};
+use common::fs::{TempDir, time, touch, unlink};
 use symfony_config::resource::class_index::{ClassIndex, ClassState, with_class_index};
 use symfony_config::resource::{
     ReflectedClass, ReflectionClassResource, ResourceInterface, SelfCheckingResourceInterface,
@@ -117,6 +117,48 @@ fn testIsFreshForDeletedResources() {
         assert!(
             !res.is_fresh(now).unwrap(),
             "->isFresh() returns false if the resource does not exist"
+        );
+    });
+}
+
+#[test]
+fn testIsFreshComparesSignaturesOfFilesModifiedInSameSecond() {
+    /// The signature of the class changed after the resource was created.
+    struct Changed;
+
+    impl ClassIndex for Changed {
+        fn class_state(&self, _class: &str) -> ClassState {
+            ClassState::Exists
+        }
+
+        fn signature_hash(&self, _class: &str) -> Option<String> {
+            Some("changed".to_owned())
+        }
+    }
+
+    with_class_index(Arc::new(Changed), || {
+        let dir = TempDir::new();
+        let tmp = dir.join("/tmp_same_second.php");
+        let mtime = time() - 10;
+        touch(&tmp, Some(mtime));
+
+        let res = ReflectionClassResource::new(
+            &ReflectedClass {
+                name: "ReflectionClassResourceSameSecondTestClass".to_owned(),
+                files: vec![tmp],
+                hash: "outdated".to_owned(),
+            },
+            &[],
+        );
+        let res = ReflectionClassResource::from_serialized(&res.serialize().unwrap()).unwrap();
+
+        assert!(
+            res.is_fresh(mtime + 1).unwrap(),
+            "->isFresh() returns true if the file has not changed since the previous second"
+        );
+        assert!(
+            !res.is_fresh(mtime).unwrap(),
+            "->isFresh() returns false if the signature changed in the same second"
         );
     });
 }

@@ -1,4 +1,4 @@
-//! BooleanNodeTest.php at symfony/config v8.1.15. Names and assertions
+//! BooleanNodeTest.php at symfony/config v8.2.2. Names and assertions
 //! are PHPUnit's; provider rows are upstream's, written as literals.
 //!
 //! Upstream: symfony/config Tests/Definition/BooleanNodeTest.php
@@ -83,5 +83,12 @@ fn testNormalizeThrowsExceptionOnInvalidValues() -> TestResult {
         let node = BooleanNode::new("test", None)?;
         expect_class(node.normalize(value), Class::InvalidType);
     }
+    Ok(())
+}
+
+#[test]
+fn testIsNullable() -> TestResult {
+    assert!(!BooleanNode::new("root", None)?.is_nullable()?);
+    assert!(BooleanNode::with_options("root", None, b".", true)?.is_nullable()?);
     Ok(())
 }

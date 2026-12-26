@@ -1,33 +1,36 @@
-# symfony/type-info at b9a6dad93c9b3bc61fe3f0324250f842ffc30b42: upstream file	classes	code lines	status	rust files
+# symfony/type-info at 4fa285725e6920c2e86600018b34f78770759839: upstream file	classes	code lines	status	rust files
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/type-info/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/type-info/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/type-info/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/type-info/src/exception.rs
 Exception/UnsupportedException.php	UnsupportedException	12	ported	crates/type-info/src/exception.rs
-Type.php	Type	58	ported	crates/type-info/src/ty.rs
-Type/ArrayShapeType.php	ArrayShapeType	94	ported	crates/type-info/src/ty/array_shape_type.rs
+Resources/config/type_info.php	-	33	pending	
+Type.php	Type	66	ported	crates/type-info/src/ty.rs crates/type-info/src/ty/mapping.rs crates/type-info/src/ty/mismatches.rs
+Type/ArrayShapeType.php	ArrayShapeType	134	ported	crates/type-info/src/ty/array_shape_type.rs crates/type-info/src/ty/mismatches.rs
 Type/BackedEnumType.php	BackedEnumType	19	ported	crates/type-info/src/ty/backed_enum_type.rs
 Type/BuiltinType.php	BuiltinType	50	ported	crates/type-info/src/ty/builtin_type.rs
-Type/CollectionType.php	CollectionType	146	ported	crates/type-info/src/ty/collection_type.rs
+Type/CollectionType.php	CollectionType	168	ported	crates/type-info/src/ty/collection_type.rs crates/type-info/src/ty/mismatches.rs
 Type/CompositeTypeInterface.php	CompositeTypeInterface	7	ported	crates/type-info/src/ty.rs
 Type/EnumType.php	EnumType	4	ported	crates/type-info/src/ty/enum_type.rs
-Type/GenericType.php	GenericType	40	ported	crates/type-info/src/ty/generic_type.rs
-Type/IntersectionType.php	IntersectionType	67	ported	crates/type-info/src/ty/intersection_type.rs
-Type/NullableType.php	NullableType	35	ported	crates/type-info/src/ty/nullable_type.rs
-Type/ObjectShapeType.php	ObjectShapeType	65	ported	crates/type-info/src/ty/object_shape_type.rs
+Type/GenericType.php	GenericType	56	ported	crates/type-info/src/ty/generic_type.rs
+Type/IntersectionType.php	IntersectionType	81	ported	crates/type-info/src/ty/intersection_type.rs
+Type/NullableType.php	NullableType	44	ported	crates/type-info/src/ty/nullable_type.rs
+Type/ObjectShapeType.php	ObjectShapeType	94	ported	crates/type-info/src/ty/mismatches.rs crates/type-info/src/ty/object_shape_type.rs
 Type/ObjectType.php	ObjectType	44	ported	crates/type-info/src/ty/object_type.rs
-Type/TemplateType.php	TemplateType	34	ported	crates/type-info/src/ty/template_type.rs
-Type/UnionType.php	UnionType	83	ported	crates/type-info/src/ty/union_type.rs
+Type/TemplateType.php	TemplateType	39	ported	crates/type-info/src/ty/template_type.rs
+Type/UnionType.php	UnionType	128	ported	crates/type-info/src/ty/mapping.rs crates/type-info/src/ty/mismatches.rs crates/type-info/src/ty/union_type.rs
 Type/WrappingTypeInterface.php	WrappingTypeInterface	7	ported	crates/type-info/src/ty.rs
-TypeContext/TypeContext.php	TypeContext	63	ported	crates/type-info/src/type_context.rs
-TypeContext/TypeContextFactory.php	TypeContextFactory	326	ported	crates/type-info/src/type_context_factory.rs
+TypeContext/TypeContext.php	TypeContext	64	ported	crates/type-info/src/type_context.rs
+TypeContext/TypeContextFactory.php	TypeContextFactory	493	ported	crates/type-info/src/type_context_factory.rs
 TypeFactoryTrait.php	TypeFactoryTrait	258	ported	crates/type-info/src/ty.rs
 TypeIdentifier.php	TypeIdentifier	35	ported	crates/type-info/src/type_identifier.rs
-TypeResolver/PhpDocAwareReflectionTypeResolver.php	PhpDocAwareReflectionTypeResolver	75	ported	crates/type-info/src/type_resolver/php_doc_aware_reflection_type_resolver.rs
+TypeInfoBundle.php	TypeInfoBundle	60	pending	
+TypeMismatch.php	TypeMismatch	15	ported	crates/type-info/src/type_mismatch.rs
+TypeResolver/PhpDocAwareReflectionTypeResolver.php	PhpDocAwareReflectionTypeResolver	189	ported	crates/type-info/src/type_resolver/overridden_members.rs crates/type-info/src/type_resolver/php_doc_aware_reflection_type_resolver.rs
 TypeResolver/ReflectionParameterTypeResolver.php	ReflectionParameterTypeResolver	28	ported	crates/type-info/src/type_resolver/reflection_parameter_type_resolver.rs
 TypeResolver/ReflectionPropertyTypeResolver.php	ReflectionPropertyTypeResolver	26	ported	crates/type-info/src/type_resolver/reflection_property_type_resolver.rs
 TypeResolver/ReflectionReturnTypeResolver.php	ReflectionReturnTypeResolver	28	ported	crates/type-info/src/type_resolver/reflection_return_type_resolver.rs
 TypeResolver/ReflectionTypeResolver.php	ReflectionTypeResolver	60	ported	crates/type-info/src/type_resolver/reflection_type_resolver.rs
-TypeResolver/StringTypeResolver.php	StringTypeResolver	431	ported	crates/type-info/src/type_resolver/string_type_resolver.rs
+TypeResolver/StringTypeResolver.php	StringTypeResolver	434	ported	crates/type-info/src/type_resolver/string_type_resolver.rs
 TypeResolver/TypeResolver.php	TypeResolver	68	ported	crates/type-info/src/type_resolver.rs
 TypeResolver/TypeResolverInterface.php	TypeResolverInterface	8	ported	crates/type-info/src/type_resolver.rs

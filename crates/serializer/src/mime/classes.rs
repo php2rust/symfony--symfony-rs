@@ -23,6 +23,8 @@ use crate::php;
 
 /// `Symfony\Component\Mime\Address`.
 pub const ADDRESS: &str = symfony_mime::address::CLASS;
+/// `Symfony\Component\Mime\Group`.
+pub const GROUP: &str = symfony_mime::group::CLASS;
 /// `Symfony\Component\Mime\Part\AbstractPart`.
 pub const ABSTRACT_PART: &str = "Symfony\\Component\\Mime\\Part\\AbstractPart";
 /// `Symfony\Component\Mime\Header\HeaderInterface`.
@@ -154,7 +156,7 @@ fn text_part(parent: &ClassInfo) -> ClassInfo {
             .property(private("subtype", Some("string"), None))
             .property(private("disposition", Some("?string"), Some(Value::Null)))
             .property(private("name", Some("?string"), Some(Value::Null)))
-            .property(private("encoding", Some("string"), None))
+            .property(private("encoding", Some("?string"), None))
             .property(private("seekable", Some("?bool"), Some(Value::Null))),
         vec![
             method(
@@ -408,8 +410,13 @@ fn mailbox_list(parent: &ClassInfo) -> ClassInfo {
             method("getBody", vec![], "array"),
             method("setAddresses", vec![param("addresses", "array")], "void"),
             method("addAddresses", vec![param("addresses", "array")], "void"),
-            method("addAddress", vec![param("address", ADDRESS_TYPE)], "void"),
+            method(
+                "addAddress",
+                vec![param("address", &format!("{ADDRESS_TYPE}|{GROUP}"))],
+                "void",
+            ),
             method("getAddresses", vec![], "array"),
+            method("getAddressList", vec![], "array"),
         ],
     )
 }
@@ -459,6 +466,26 @@ fn address() -> ClassInfo {
     )
 }
 
+fn group() -> ClassInfo {
+    with_methods(
+        ClassInfo::new(GROUP)
+            .property(private("name", Some("string"), None))
+            .property(private("addresses", Some("array"), None)),
+        vec![
+            method(
+                "__construct",
+                vec![
+                    param("name", "string"),
+                    param("addresses", "array").optional(Value::Array(PhpArray::new())),
+                ],
+                "",
+            ),
+            method("getName", vec![], "string"),
+            method("getAddresses", vec![], "array"),
+        ],
+    )
+}
+
 /// The classes, by lower-case name, and whether each is abstract.
 static CLASSES: LazyLock<HashMap<String, (Arc<ClassInfo>, bool)>> = LazyLock::new(|| {
     let raw = raw_message();
@@ -494,6 +521,7 @@ static CLASSES: LazyLock<HashMap<String, (Arc<ClassInfo>, bool)>> = LazyLock::ne
         (unstructured, false),
         (parameterized, false),
         (address(), false),
+        (group(), false),
         (encoder, false),
     ];
     list.into_iter()
@@ -552,16 +580,18 @@ pub fn declare_email_subclass(class: &str, properties: &[(&str, Option<&str>, Va
 /// the use statements of the class's file, which phpDocumentor reads from
 /// disk, and these classes have no file.
 fn source(class: &str) -> ClassSource {
-    const ADDRESSES: &str = "\\Symfony\\Component\\Mime\\Address[]";
+    const ADDRESSES: &str = "list<\\Symfony\\Component\\Mime\\Address>";
+    const ENTRIES: &str =
+        "array<\\Symfony\\Component\\Mime\\Address|\\Symfony\\Component\\Mime\\Group>";
     let docs: Vec<(&str, String)> = match class {
         _ if class == MailboxListHeader::CLASS => vec![
             (
                 "__construct",
-                format!("/**\n     * @param {ADDRESSES} $addresses\n     */"),
+                format!("/**\n     * @param {ENTRIES} $addresses\n     */"),
             ),
             (
                 "setBody",
-                format!("/**\n     * @param {ADDRESSES} $body\n     */"),
+                format!("/**\n     * @param {ENTRIES} $body\n     */"),
             ),
             (
                 "getBody",
@@ -569,15 +599,25 @@ fn source(class: &str) -> ClassSource {
             ),
             (
                 "setAddresses",
-                format!("/**\n     * @param {ADDRESSES} $addresses\n     */"),
+                format!("/**\n     * @param {ENTRIES} $addresses\n     */"),
             ),
             (
                 "addAddresses",
-                format!("/**\n     * @param {ADDRESSES} $addresses\n     */"),
+                format!("/**\n     * @param {ENTRIES} $addresses\n     */"),
             ),
             (
                 "getAddresses",
                 format!("/**\n     * @return {ADDRESSES}\n     */"),
+            ),
+        ],
+        GROUP => vec![
+            (
+                "__construct",
+                format!("/**\n     * @param array<\\{ADDRESS}|string> $addresses\n     */"),
+            ),
+            (
+                "getAddresses",
+                format!("/**\n     * @return \\{ADDRESS}[]\n     */"),
             ),
         ],
         ABSTRACT_MULTIPART_PART => vec![(

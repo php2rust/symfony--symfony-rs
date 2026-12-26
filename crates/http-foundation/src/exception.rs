@@ -552,7 +552,7 @@ impl From<symfony_mime::Error> for Error {
             symfony_mime::Class::InvalidArgument
             | symfony_mime::Class::RfcCompliance
             | symfony_mime::Class::AddressEncoder => Class::MimeInvalidArgument,
-            symfony_mime::Class::Runtime => Class::MimeRuntime,
+            symfony_mime::Class::Runtime | symfony_mime::Class::KeyNotFound => Class::MimeRuntime,
             symfony_mime::Class::NotPorted
             | symfony_mime::Class::Type
             | symfony_mime::Class::BadMethodCall

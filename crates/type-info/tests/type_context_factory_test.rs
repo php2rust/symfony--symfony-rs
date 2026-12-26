@@ -249,6 +249,9 @@ fn testCollectTemplates() -> TestResult {
         "DummyWithTemplates",
         "DummyWithPhpstanTemplates",
         "DummyWithPsalmTemplates",
+        "DummyWithCovariantTemplates",
+        "DummyWithPsalmCovariantTemplates",
+        "DummyWithPhpstanCovariantTemplates",
     ] {
         let class_name = fixture(name);
         let class_templates = [("T", int_or(Type::string())), ("U", Type::mixed())];
@@ -312,6 +315,268 @@ fn testCollectTemplatesWithParent() -> TestResult {
                 .templates,
         );
     }
+    Ok(())
+}
+
+#[test]
+fn testCollectTemplatesInDeclarationOrder() -> TestResult {
+    let context =
+        type_context_factory().create_from_class_name(&fixture("DummyWithMixedTemplates"), None)?;
+    let names: Vec<&str> = context.templates.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(names, ["S", "T", "U", "V", "W", "X", "Y"]);
+    Ok(())
+}
+
+#[test]
+fn testCollectTemplatesOfCalledClassAndTypeAliasesOfDeclaringClass() -> TestResult {
+    let type_context = type_context_factory().create_from_class_name(
+        &fixture("DummyWithTemplateAndParent"),
+        Some(&fixture("ParentDummyWithTemplate")),
+    )?;
+    let bound = Type::object_of(&fixture("AnotherNamespace\\DummyInDifferentNs"));
+
+    assert_entries(&[("T", Type::object())], &type_context.templates);
+    assert_entries(
+        &[("T", Type::template("T", Some(bound)))],
+        &type_context.inherited_template_types,
+    );
+    assert_entries(&[("ParentInt", Type::int())], &type_context.type_aliases);
+    Ok(())
+}
+
+#[test]
+fn testTemplatesOfTheDeclaringClassWinOverTheSameNamedTemplatesOfAnUntaggedChild() -> TestResult {
+    let type_context = type_context_factory().create_from_class_name(
+        &fixture("DummyWithSameTemplateNameAndUntaggedParent"),
+        Some(&fixture("ParentDummyWithIntTemplate")),
+    )?;
+
+    assert_entries(&[("T", Type::int())], &type_context.templates);
+    assert_eq!(type_context.inherited_template_types, []);
+    Ok(())
+}
+
+/// A case, the expected types, the called and the declaring class.
+type InheritedRow = (
+    &'static str,
+    Vec<(&'static str, Type)>,
+    &'static str,
+    &'static str,
+);
+
+fn inherited_template_types() -> Result<Vec<InheritedRow>, Exception> {
+    let object = |name: &str| Type::object_of(&fixture(&format!("InheritedTemplates\\{name}")));
+    let dummy = || Type::object_of(DUMMY);
+    Ok(vec![
+        (
+            "concrete type",
+            vec![("T", dummy())],
+            "InheritedTemplates\\DummyEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "renamed template",
+            vec![("T", Type::template("U", Some(dummy())))],
+            "InheritedTemplates\\ChildEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "two levels",
+            vec![("T", Type::template("V", Some(dummy())))],
+            "InheritedTemplates\\GrandChildEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "three levels",
+            vec![("T", dummy())],
+            "InheritedTemplates\\DummyGrandChildEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "intermediate class",
+            vec![("T", Type::int()), ("U", dummy())],
+            "InheritedTemplates\\DummyGrandChildEnvelope",
+            "InheritedTemplates\\ChildEnvelope",
+        ),
+        (
+            "nested template",
+            vec![("T", Type::list(Some(Type::template("V", None)))?)],
+            "InheritedTemplates\\ListEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "nested generic",
+            vec![
+                ("K", Type::int()),
+                (
+                    "V",
+                    Type::generic(
+                        object("Pair"),
+                        vec![Type::template("T", None), Type::string()],
+                    )?,
+                ),
+            ],
+            "InheritedTemplates\\NestedPair",
+            "InheritedTemplates\\Pair",
+        ),
+        (
+            "swapped templates",
+            vec![
+                ("K", Type::template("B", None)),
+                ("V", Type::template("A", None)),
+            ],
+            "InheritedTemplates\\SwappedPair",
+            "InheritedTemplates\\Pair",
+        ),
+        (
+            "no tag",
+            vec![],
+            "InheritedTemplates\\SameNameEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "same name without tag",
+            vec![("T", Type::int())],
+            "InheritedTemplates\\IntSameNameEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "too many types",
+            vec![("T", Type::int())],
+            "InheritedTemplates\\TooManyTypesEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "missing type",
+            vec![("K", Type::int())],
+            "InheritedTemplates\\MissingTypePair",
+            "InheritedTemplates\\Pair",
+        ),
+        (
+            "phpstan prefix",
+            vec![("T", Type::string())],
+            "InheritedTemplates\\PhpStanPrefixedEnvelope",
+            "InheritedTemplates\\Envelope",
+        ),
+        (
+            "interface",
+            vec![("T", Type::template("U", None))],
+            "InheritedTemplates\\AbstractHolder",
+            "InheritedTemplates\\Holder",
+        ),
+        (
+            "interface of parent",
+            vec![("T", dummy())],
+            "InheritedTemplates\\DummyHolder",
+            "InheritedTemplates\\Holder",
+        ),
+        (
+            "interface without tag",
+            vec![("T", dummy())],
+            "InheritedTemplates\\DummyUntaggedHolder",
+            "InheritedTemplates\\Holder",
+        ),
+        (
+            "parent interface",
+            vec![("T", Type::list(Some(Type::int()))?)],
+            "InheritedTemplates\\IntListHolder",
+            "InheritedTemplates\\Holder",
+        ),
+        (
+            "trait",
+            vec![("T", dummy())],
+            "InheritedTemplates\\DummyItemUser",
+            "InheritedTemplates\\HasItem",
+        ),
+        (
+            "nested template of trait",
+            vec![("T", Type::list(Some(Type::template("U", None)))?)],
+            "InheritedTemplates\\ListItemUser",
+            "InheritedTemplates\\HasItem",
+        ),
+        (
+            "trait of parent",
+            vec![("T", Type::list(Some(Type::int()))?)],
+            "InheritedTemplates\\IntListItemUser",
+            "InheritedTemplates\\HasItem",
+        ),
+        (
+            "declaring class without template",
+            vec![],
+            "Dummy",
+            "AbstractDummy",
+        ),
+    ])
+}
+
+#[test]
+fn testCollectInheritedTemplateTypes() -> TestResult {
+    let factory = type_context_factory();
+    for (label, expected, called, declaring) in inherited_template_types()? {
+        let context =
+            factory.create_from_class_name(&fixture(called), Some(&fixture(declaring)))?;
+        assert!(
+            same_entries(&expected, &context.inherited_template_types),
+            "{label}: expected {expected:?}, got {:?}",
+            context.inherited_template_types
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testResolveInheritedTemplateTypes() -> TestResult {
+    let factory = type_context_factory();
+    let resolve = |called: &str, declaring: &str| {
+        let context = factory.create_from_class_name(
+            &fixture(&format!("InheritedTemplates\\{called}")),
+            Some(&fixture(&format!("InheritedTemplates\\{declaring}"))),
+        )?;
+        StringTypeResolver::default().resolve_string("T", Some(&context))
+    };
+
+    assert_eq!(
+        Type::object_of(DUMMY),
+        resolve("DummyGrandChildEnvelope", "Envelope")?
+    );
+    assert_eq!(
+        Type::list(Some(Type::int()))?,
+        resolve("IntListItemUser", "HasItem")?
+    );
+    assert_eq!(
+        Type::template("T", None),
+        resolve("SameNameEnvelope", "Envelope")?
+    );
+    Ok(())
+}
+
+#[test]
+fn testCollectTypeAliasesOfClassFromReflection() -> TestResult {
+    let factory = type_context_factory();
+    let quoted_keys = Type::array_shape(
+        vec![
+            (php_value::Key::from("it's"), Type::int().into()),
+            (php_value::Key::from("quoted key"), Type::int().into()),
+        ],
+        true,
+        None,
+        None,
+    )?;
+    let expected = [
+        ("CustomInt", Type::int()),
+        ("PsalmCustomInt", Type::int()),
+        ("QuotedKeysArray", quoted_keys),
+    ];
+    each_reflection(
+        &fixture("DummyWithPhpDoc"),
+        "aliasedInt",
+        "getNextDummy",
+        "dummy",
+        &|subject| {
+            let context = factory.create_from_reflection(subject).unwrap().unwrap();
+            assert_entries(&expected, &context.type_aliases);
+        },
+    );
     Ok(())
 }
 

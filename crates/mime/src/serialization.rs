@@ -13,7 +13,7 @@
 //! cannot hold (a `FormDataPart` field that is not a string, a part or an
 //! array) is refused with [`Class::NotPorted`].
 //!
-//! Upstream: symfony/mime RawMessage.php Message.php Email.php Part/AbstractPart.php Part/TextPart.php Part/DataPart.php Part/MessagePart.php Part/SMimePart.php Part/AbstractMultipartPart.php Part/Multipart/RelatedPart.php Part/Multipart/FormDataPart.php
+//! Upstream: symfony/mime RawMessage.php Message.php Email.php Part/AbstractPart.php Part/TextPart.php Part/DataPart.php Part/MessagePart.php Part/SMimePart.php Part/AbstractPgpPart.php Part/AbstractMultipartPart.php Part/Multipart/RelatedPart.php Part/Multipart/FormDataPart.php
 
 use std::sync::Arc;
 
@@ -26,6 +26,7 @@ use crate::address::{self, Address};
 use crate::email::Email;
 use crate::email_subclass::EmailSubclassReader;
 use crate::exception::{Class, Error, Result};
+use crate::group::{self, AddressListEntry, Group};
 use crate::header::{
     DateHeader, Header, HeaderBase, Headers, IdentificationHeader, MailboxHeader,
     MailboxListHeader, ParameterizedHeader, PathHeader, UnstructuredHeader,
@@ -33,7 +34,8 @@ use crate::header::{
 use crate::message::{AnyMessage, Message};
 use crate::part::multipart::{FormKey, FormValue};
 use crate::part::{
-    Body, DataPart, File, MessagePart, Multipart, MultipartPart, Part, SMimePart, TextPart,
+    Body, DataPart, File, MessagePart, Multipart, MultipartPart, Part, Pgp, PgpPart, SMimePart,
+    TextPart,
 };
 use crate::raw_message::RawMessage;
 
@@ -47,6 +49,9 @@ const MIXED: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\MixedPart";
 const DIGEST: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\DigestPart";
 const RELATED: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\RelatedPart";
 const FORM_DATA: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\FormDataPart";
+const PGP_ENCRYPTED: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\PgpEncryptedPart";
+const PGP_SIGNED: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\PgpSignedPart";
+const ABSTRACT_PGP: &str = "Symfony\\Component\\Mime\\Part\\AbstractPgpPart";
 const DATE_TIME_IMMUTABLE: &str = "DateTimeImmutable";
 
 /// The classes whose objects carry `__serialize()` data (the others carry
@@ -65,6 +70,12 @@ const MAGIC: &[&str] = &[
     DIGEST,
     RELATED,
     FORM_DATA,
+    PGP_ENCRYPTED,
+    PGP_SIGNED,
+    Pgp::EncryptedInitialization.class(),
+    Pgp::EncryptedMessage.class(),
+    Pgp::Key.class(),
+    Pgp::Signature.class(),
 ];
 
 /// The classes stored with their properties.
@@ -78,6 +89,7 @@ const NATIVE: &[&str] = &[
     IdentificationHeader::CLASS,
     PathHeader::CLASS,
     address::CLASS,
+    group::CLASS,
     FILE,
     RFC2231_ENCODER,
 ];
@@ -217,7 +229,7 @@ fn header_value(header: &Header) -> Value {
         Header::MailboxList(h) => {
             data.insert(
                 private(class, "addresses"),
-                list(h.get_addresses().iter().map(address_value)),
+                list(h.get_address_list().iter().map(entry_value)),
             );
         }
         Header::Identification(h) => {
@@ -232,6 +244,25 @@ fn header_value(header: &Header) -> Value {
         }
     }
     object(class, data, false)
+}
+
+fn entry_value(entry: &AddressListEntry) -> Value {
+    let group = match entry {
+        AddressListEntry::Address(address) => return address_value(address),
+        AddressListEntry::Group(group) => group,
+    };
+    let class = group::CLASS;
+    object(
+        class,
+        array([
+            (private(class, "name").into(), bytes(group.get_name())),
+            (
+                private(class, "addresses").into(),
+                list(group.get_addresses().iter().map(address_value)),
+            ),
+        ]),
+        false,
+    )
 }
 
 fn headers_value(headers: &Headers) -> Value {
@@ -285,6 +316,10 @@ fn text_state(part: &TextPart) -> Result<Vec<(Key, Value)>> {
         ("disposition".into(), opt_str(part.get_disposition())),
         ("name".into(), opt_bytes(part.get_name())),
         ("encoding".into(), part.get_encoding().into()),
+        (
+            "explicitEncoding".into(),
+            part.get_explicit_encoding().is_some().into(),
+        ),
     ])
 }
 
@@ -344,6 +379,10 @@ fn part_data(part: &Part) -> Result<PhpArray> {
                 }))),
             ),
         ]),
+        Part::Pgp(p) => array([
+            ("headers".into(), headers_value(p.get_headers())),
+            ("body".into(), bytes(p.body())),
+        ]),
         Part::Multipart(p) => {
             let mut parts = Vec::new();
             for part in p.own_parts() {
@@ -361,7 +400,11 @@ fn part_data(part: &Part) -> Result<PhpArray> {
                 Multipart::FormData { fields } => {
                     data.insert("fields", Value::Array(form_fields(fields)?));
                 }
-                Multipart::Alternative | Multipart::Mixed | Multipart::Digest => {}
+                Multipart::Alternative
+                | Multipart::Mixed
+                | Multipart::Digest
+                | Multipart::PgpEncrypted
+                | Multipart::PgpSigned => {}
             }
             data
         }
@@ -423,7 +466,7 @@ fn freeze_part(part: &mut Part) -> Result<()> {
     match part {
         Part::Text(p) => p.freeze_body(),
         Part::Data(p) => p.as_text_part_mut().freeze_body(),
-        Part::Message(_) | Part::SMime(_) => Ok(()),
+        Part::Message(_) | Part::SMime(_) | Part::Pgp(_) => Ok(()),
         Part::Multipart(p) => {
             let (parts, kind) = p.parts_and_kind_mut();
             for part in parts {
@@ -613,8 +656,11 @@ fn is_part(value: &Value) -> bool {
                 DIGEST,
                 RELATED,
                 FORM_DATA,
+                PGP_ENCRYPTED,
+                PGP_SIGNED,
             ]
             .iter()
+            .chain(&Pgp::ALL.map(Pgp::class))
             .any(|c| c.eq_ignore_ascii_case(&s.class))
     })
 }
@@ -650,6 +696,24 @@ fn addresses_from(value: Option<&Value>) -> Result<Vec<Address>> {
         Some(Value::Array(a)) => a.values().map(address_from).collect(),
         _ => Err(not_ported("an address list")),
     }
+}
+
+/// The `Address|Group` entries of a `MailboxListHeader`.
+fn entries_from(value: Option<&Value>) -> Result<Vec<AddressListEntry>> {
+    let class = group::CLASS;
+    let Some(Value::Array(entries)) = value else {
+        return Err(not_ported("an address list"));
+    };
+    entries
+        .values()
+        .map(|entry| match state_of(entry, class) {
+            None => address_from(entry).map(AddressListEntry::Address),
+            Some(data) => Ok(AddressListEntry::Group(Group::from_raw(
+                string_prop(data, class, class, "name")?,
+                addresses_from(data.get(&Key::from(private(class, "addresses"))))?,
+            ))),
+        })
+        .collect()
 }
 
 fn header_from(value: &Value) -> Result<Header> {
@@ -706,7 +770,7 @@ fn header_from(value: &Value) -> Result<Header> {
         let address = get(class, "address").ok_or_else(|| not_ported("an address"))?;
         PathHeader::new(&name, address_from(address)?)?.into()
     } else if class.eq_ignore_ascii_case(MailboxListHeader::CLASS) {
-        MailboxListHeader::new(&name, addresses_from(get(class, "addresses"))?)?.into()
+        MailboxListHeader::new(&name, entries_from(get(class, "addresses"))?)?.into()
     } else if class.eq_ignore_ascii_case(IdentificationHeader::CLASS) {
         let ids = match get(class, "ids") {
             Some(Value::Array(a)) => a
@@ -829,7 +893,10 @@ fn text_part_from(data: &PhpArray) -> Result<TextPart> {
         required("subtype")?,
         opt_string_value(get("disposition"))?,
         get("name").and_then(string).map(<[u8]>::to_vec),
-        required("encoding")?,
+        (
+            required("encoding")?,
+            matches!(pick(data, &["explicitEncoding"]), Some(Value::Bool(true))),
+        ),
     ))
 }
 
@@ -939,6 +1006,32 @@ fn smime_part_from(data: &PhpArray) -> Result<SMimePart> {
     Ok(part)
 }
 
+/// `AbstractPgpPart::__unserialize()`.
+fn pgp_part_from(kind: Pgp, data: &PhpArray) -> Result<PgpPart> {
+    let mut data = data.clone();
+    let body = match data.remove(&Key::from("body")) {
+        Some(Value::String(body)) => body.as_bytes().to_vec(),
+        _ => return Err(bad_method_call(ABSTRACT_PGP)),
+    };
+    let headers = abstract_part_headers(kind.class(), data)?;
+    Ok(PgpPart::from_raw(kind, headers, body))
+}
+
+/// `AbstractPart::__unserialize()`: the headers, then nothing else may be
+/// left for a core class.
+fn abstract_part_headers(class: &str, mut data: PhpArray) -> Result<Headers> {
+    let headers_key = if data.contains_key(&Key::from("headers")) {
+        Key::from("headers")
+    } else {
+        Key::from(private(ABSTRACT_PART, "headers"))
+    };
+    let headers = part_headers(data.remove(&headers_key).as_ref())?;
+    if !data.is_empty() {
+        return Err(bad_method_call(class_name(class)));
+    }
+    Ok(headers)
+}
+
 fn form_fields_from(fields: &PhpArray) -> Result<Vec<(FormKey, FormValue)>> {
     fields
         .iter()
@@ -1005,6 +1098,10 @@ fn multipart_from(class: &str, data: &PhpArray) -> Result<MultipartPart> {
         Multipart::Alternative
     } else if class.eq_ignore_ascii_case(MIXED) {
         Multipart::Mixed
+    } else if class.eq_ignore_ascii_case(PGP_ENCRYPTED) {
+        Multipart::PgpEncrypted
+    } else if class.eq_ignore_ascii_case(PGP_SIGNED) {
+        Multipart::PgpSigned
     } else {
         Multipart::Digest
     };
@@ -1032,17 +1129,7 @@ fn multipart_from(class: &str, data: &PhpArray) -> Result<MultipartPart> {
         parts = found_parts.values().map(part_from).collect::<Result<_>>()?;
         break;
     }
-    // AbstractPart::__unserialize(): the headers, then nothing else may be
-    // left for a core class.
-    let headers_key = if data.contains_key(&Key::from("headers")) {
-        Key::from("headers")
-    } else {
-        Key::from(private(ABSTRACT_PART, "headers"))
-    };
-    let headers = part_headers(data.remove(&headers_key).as_ref())?;
-    if !data.is_empty() {
-        return Err(bad_method_call(class_name(class)));
-    }
+    let headers = abstract_part_headers(class, data)?;
     Ok(MultipartPart::from_raw(kind, headers, parts, boundary))
 }
 
@@ -1082,10 +1169,13 @@ fn part_from(value: &Value) -> Result<Part> {
             };
             Part::Message(MessagePart::new(message)?)
         }
-        ALTERNATIVE | MIXED | DIGEST | RELATED | FORM_DATA => {
+        ALTERNATIVE | MIXED | DIGEST | RELATED | FORM_DATA | PGP_ENCRYPTED | PGP_SIGNED => {
             Part::Multipart(multipart_from(class, data)?)
         }
-        _ => return Err(not_ported("a part of another class")),
+        _ => match Pgp::ALL.into_iter().find(|kind| kind.class() == class) {
+            Some(kind) => Part::Pgp(pgp_part_from(kind, data)?),
+            None => return Err(not_ported("a part of another class")),
+        },
     })
 }
 

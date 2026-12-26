@@ -9,9 +9,6 @@
 //! Upstream: symfony/mime Encoder/QpEncoder.php Encoder/QpContentEncoder.php Encoder/QpMimeHeaderEncoder.php
 
 use std::io::Read;
-use std::sync::LazyLock;
-
-use php_pcre::Pcre;
 
 use super::{ContentEncoderInterface, EncoderInterface, MimeHeaderEncoderInterface, read_all};
 use crate::character_stream::CharacterStream;
@@ -200,10 +197,6 @@ impl MimeHeaderEncoderInterface for QpMimeHeaderEncoder {
     }
 }
 
-/// `~=0D(?!=0A)|(?<!=0D)=0A~`.
-static LONE_CR_OR_LF: LazyLock<Option<Pcre>> =
-    LazyLock::new(|| Pcre::new(b"~=0D(?!=0A)|(?<!=0D)=0A~").ok());
-
 /// `QpContentEncoder`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct QpContentEncoder;
@@ -211,20 +204,15 @@ pub struct QpContentEncoder;
 impl QpContentEncoder {
     /// `QpContentEncoder::standardize()`.
     fn standardize(string: &[u8]) -> Vec<u8> {
-        // transform CR or LF to CRLF
-        let string = match LONE_CR_OR_LF.as_ref() {
-            Some(pattern) => pattern
-                .replace(string, b"=0D=0A")
-                .unwrap_or_else(|_| string.to_vec()),
-            None => string.to_vec(),
-        };
-        // transform =0D=0A to CRLF
+        // quoted_printable_encode() keeps CRLF as is and encodes tabs, so only the encoded CR and LF are left
+        // to transform into CRLF, after encoding the space that precedes them
         let mut string = str_replace(
-            &string,
+            string,
             &[
-                (b"\t=0D=0A", b"=09\r\n"),
-                (b" =0D=0A", b"=20\r\n"),
-                (b"=0D=0A", b"\r\n"),
+                (b" =0A", b"=20\r\n"),
+                (b" =0D", b"=20\r\n"),
+                (b"=0A", b"\r\n"),
+                (b"=0D", b"\r\n"),
             ],
         );
         replace_last_blank(&mut string);

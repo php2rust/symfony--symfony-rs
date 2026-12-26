@@ -1,9 +1,12 @@
-//! EmailTest.php at symfony/mime v8.1.10: testSymfonySerialize.
+//! EmailTest.php at symfony/mime v8.2.2: testSymfonySerialize,
+//! testSymfonySerializeKeepsDefaultEncodingInForms and
+//! testSymfonyDeserializeKeepsEncodingOfPayloadNormalizedBeforeSymfony82.
 //!
 //! Upstream: symfony/mime Tests/EmailTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_mime::part::DataPart;
+use php_value::{PhpArray, PhpString, Value, php_array};
+use symfony_mime::part::multipart::FormKey;
+use symfony_mime::part::{DataPart, MultipartPart, Part};
 use symfony_mime::{AnyMessage, Email};
 use symfony_serializer::{SerializerInterface, mime};
 
@@ -23,7 +26,7 @@ const EXPECTED_JSON: &str = r#"{
             "subtype": "octet-stream",
             "disposition": "attachment",
             "name": "test.txt",
-            "encoding": "base64",
+            "encoding": null,
             "headers": [],
             "class": "Symfony\\Component\\Mime\\Part\\DataPart"
         }
@@ -82,4 +85,66 @@ fn testSymfonySerialize() {
     expected.from(["fabien@symfony.com"]).unwrap();
     assert_eq!(expected.get_headers(), n.get_headers());
     assert_eq!(expected.get_body().unwrap(), n.get_body().unwrap());
+}
+
+/// `(new Email())->to('you@example.com')->text('Text content')` with these
+/// attachments, normalized to JSON.
+fn serialized_email(attachments: Vec<DataPart>) -> PhpString {
+    let mut e = Email::default();
+    e.to(["you@example.com"]).unwrap();
+    e.text(Some("Text content".into()), "utf-8").unwrap();
+    for attachment in attachments {
+        e.add_part(attachment);
+    }
+    let value = mime::message_to_value(&AnyMessage::from(e)).unwrap();
+    serializer()
+        .serialize(&value, "json", &PhpArray::new())
+        .unwrap()
+}
+
+/// The transfer encodings of the attachments of the normalized email, in a
+/// `FormDataPart`.
+fn encodings_in_a_form(json: PhpString) -> Vec<String> {
+    let n = serializer()
+        .deserialize(&Value::String(json), Email::CLASS, "json", &PhpArray::new())
+        .unwrap();
+    let AnyMessage::Email(n) = mime::message_from_value(&n).unwrap() else {
+        panic!("an Email")
+    };
+    let fields = (0..)
+        .zip(n.get_attachments())
+        .map(|(i, part)| (FormKey::Int(i), part.into()));
+    let parts = MultipartPart::form_data(fields).get_parts().unwrap();
+    parts
+        .iter()
+        .map(|part: &Part| {
+            let headers = part.get_prepared_headers().unwrap();
+            let encoding = headers.get("Content-Transfer-Encoding").unwrap();
+            String::from_utf8(encoding.get_body_as_string().unwrap()).unwrap()
+        })
+        .collect()
+}
+
+fn text_file(name: &str, encoding: Option<&str>) -> DataPart {
+    DataPart::new("Some Text file", Some(name.as_bytes()), None, encoding).unwrap()
+}
+
+#[test]
+fn testSymfonySerializeKeepsDefaultEncodingInForms() {
+    let json = serialized_email(vec![
+        text_file("default.txt", None),
+        text_file("explicit.txt", Some("base64")),
+    ]);
+    assert_eq!(vec!["8bit", "base64"], encodings_in_a_form(json));
+}
+
+#[test]
+fn testSymfonyDeserializeKeepsEncodingOfPayloadNormalizedBeforeSymfony82() {
+    let json = serialized_email(vec![text_file("default.txt", None)]);
+    // payloads normalized before Symfony 8.2 contain the resolved encoding, which cannot be told apart from an explicit one
+    let json = json.to_string_lossy();
+    assert_eq!(1, json.matches("\"encoding\":null").count());
+    let json = json.replace("\"encoding\":null", "\"encoding\":\"base64\"");
+
+    assert_eq!(vec!["base64"], encodings_in_a_form(json.as_str().into()));
 }

@@ -32,6 +32,7 @@ mod finalization_test;
 mod float_node_test;
 mod glob_resource_test;
 mod integer_node_test;
+mod json_schema_dumper_test;
 mod loader_load_exception_test;
 mod loader_resolver_test;
 mod loader_test;

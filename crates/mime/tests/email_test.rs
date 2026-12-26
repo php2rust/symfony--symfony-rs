@@ -1,7 +1,7 @@
-//! EmailTest.php at symfony/mime v8.1.10. `assertSame()` of addresses and
+//! EmailTest.php at symfony/mime v8.2.2. `assertSame()` of addresses and
 //! parts compares values. The serialization tests use
-//! `symfony_mime::serialization`; testSymfonySerialize needs
-//! symfony/serializer and is in the serializer crate
+//! `symfony_mime::serialization`; the testSymfony... tests need
+//! symfony/serializer and are in the serializer crate
 //! (`crates/serializer/tests/mime_component/email_test.rs`). The `...ToStringGadget` class does not exist in
 //! Rust: it reads as an object of an unknown class, and no `__toString()`
 //! can run.
@@ -14,13 +14,14 @@ use php_pcre::Pcre;
 use php_value::Value;
 use rstest::rstest;
 use symfony_mime::address::AddressArg;
+use symfony_mime::header::{Header, MailboxListHeader};
 use symfony_mime::part::{Body, DataPart, File, MultipartPart, Part, TextPart};
 use symfony_mime::serialization::{
     serialize_message, serialize_message_data, serialize_payload, unserialize_message,
 };
 use symfony_mime::stream::Stream;
 use symfony_mime::test::constraint::{Constraint, EmailHeaderSame, Error};
-use symfony_mime::{Address, AnyMessage, Class, Email};
+use symfony_mime::{Address, AddressListEntry, AnyMessage, Class, Email, Group};
 
 use crate::common::{assert_matches_format, fixture, fixtures, gadget, std_class};
 
@@ -239,6 +240,64 @@ fn testFrom() {
 #[test]
 fn testReplyTo() {
     check_list(Email::reply_to, Email::add_reply_to, Email::get_reply_to);
+}
+
+/// `$e->getHeaders()->get('To')`.
+fn to_header(e: &Email) -> &MailboxListHeader {
+    match e.get_headers().get("To") {
+        Some(Header::MailboxList(header)) => header,
+        _ => panic!("no To header"),
+    }
+}
+
+#[test]
+fn testToWithAnEmptyGroup() {
+    let group = Group::empty("undisclosed-recipients").unwrap();
+    let mut e = Email::default();
+    e.from(["fabien@symfony.com"])
+        .unwrap()
+        .bcc(["helene@symfony.com"])
+        .unwrap()
+        .text(s("content"), "utf-8")
+        .unwrap();
+    e.get_headers_mut()
+        .add_mailbox_list_header("To", [group.clone()])
+        .unwrap();
+
+    assert_eq!(Vec::<Address>::new(), e.get_to());
+    assert_eq!(
+        [AddressListEntry::from(group)],
+        to_header(&e).get_address_list()
+    );
+    assert_eq!(
+        b"To: undisclosed-recipients:;".to_vec(),
+        to_header(&e).to_string().unwrap()
+    );
+
+    e.ensure_validity().unwrap();
+}
+
+#[test]
+fn testGetToFlattensTheGroups() {
+    let chair = Address::new("chair@symfony.com", "").unwrap();
+    let observer = Address::new("observer@symfony.com", "").unwrap();
+    let mut e = Email::default();
+    e.from(["fabien@symfony.com"]).unwrap();
+    e.get_headers_mut()
+        .add_mailbox_list_header(
+            "To",
+            [
+                AddressListEntry::from(Group::new("Board", [chair.clone()]).unwrap()),
+                observer.clone().into(),
+            ],
+        )
+        .unwrap();
+
+    assert_eq!(vec![chair, observer], e.get_to());
+    assert_eq!(
+        b"To: Board: chair@symfony.com;, observer@symfony.com".to_vec(),
+        to_header(&e).to_string().unwrap()
+    );
 }
 
 #[test]

@@ -149,7 +149,7 @@ impl MessageListener {
                     };
                     Headers::check_header_class(header)?;
                     if let Header::MailboxList(header) = header {
-                        existing.add_addresses(header.get_addresses().iter().cloned());
+                        existing.add_addresses(header.get_address_list().iter().cloned());
                     }
                 }
                 _ => {}

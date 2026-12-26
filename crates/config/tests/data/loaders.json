@@ -9376,6 +9376,8 @@
             "string": "glob.{root}10",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -9407,6 +9409,8 @@
             "string": "glob.{root}10",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -9440,6 +9444,8 @@
             "string": "glob.{root}10{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -9471,6 +9477,8 @@
             "string": "glob.{root}10{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -9502,6 +9510,8 @@
             "string": "glob.{root}10{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -9533,6 +9543,8 @@
             "string": "glob.{root}10{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -9674,6 +9686,8 @@
             "string": "glob.{root}1/*0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -9705,6 +9719,8 @@
             "string": "glob.{root}1/*0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -9738,6 +9754,8 @@
             "string": "glob.{root}1/*0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -9769,6 +9787,8 @@
             "string": "glob.{root}1/*0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -9800,6 +9820,8 @@
             "string": "glob.{root}1/*0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -9831,6 +9853,8 @@
             "string": "glob.{root}1/*0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -9860,6 +9884,7 @@
             "string": "glob.{root}1/*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -9879,6 +9904,7 @@
             "string": "glob.{root}1/*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -9984,6 +10010,7 @@
             "string": "glob.{root}0/*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10003,6 +10030,7 @@
             "string": "glob.{root}0/*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10022,6 +10050,8 @@
             "string": "glob.{root}1/**0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10053,6 +10083,8 @@
             "string": "glob.{root}1/**0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10086,6 +10118,8 @@
             "string": "glob.{root}1/**0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -10117,6 +10151,8 @@
             "string": "glob.{root}1/**0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -10148,6 +10184,8 @@
             "string": "glob.{root}1/**0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10179,6 +10217,8 @@
             "string": "glob.{root}1/**0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10208,6 +10248,7 @@
             "string": "glob.{root}1/**1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10227,6 +10268,7 @@
             "string": "glob.{root}1/**1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10332,6 +10374,7 @@
             "string": "glob.{root}0/**1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10351,6 +10394,7 @@
             "string": "glob.{root}0/**1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10370,6 +10414,8 @@
             "string": "glob.{root}1/**/*0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10401,6 +10447,8 @@
             "string": "glob.{root}1/**/*0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10434,6 +10482,8 @@
             "string": "glob.{root}1/**/*0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -10465,6 +10515,8 @@
             "string": "glob.{root}1/**/*0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -10496,6 +10548,8 @@
             "string": "glob.{root}1/**/*0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10527,6 +10581,8 @@
             "string": "glob.{root}1/**/*0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10556,6 +10612,7 @@
             "string": "glob.{root}1/**/*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10575,6 +10632,7 @@
             "string": "glob.{root}1/**/*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10594,6 +10652,8 @@
             "string": "glob.{root}0/**/*0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10625,6 +10685,8 @@
             "string": "glob.{root}0/**/*0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10658,6 +10720,8 @@
             "string": "glob.{root}0/**/*0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -10689,6 +10753,8 @@
             "string": "glob.{root}0/**/*0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -10720,6 +10786,8 @@
             "string": "glob.{root}0/**/*0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10751,6 +10819,8 @@
             "string": "glob.{root}0/**/*0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10780,6 +10850,7 @@
             "string": "glob.{root}0/**/*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10799,6 +10870,7 @@
             "string": "glob.{root}0/**/*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -10818,6 +10890,8 @@
             "string": "glob.{root}1/*/0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10847,6 +10921,8 @@
             "string": "glob.{root}1/*/0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10878,6 +10954,8 @@
             "string": "glob.{root}1/*/0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10909,6 +10987,8 @@
             "string": "glob.{root}1/*/0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10940,6 +11020,8 @@
             "string": "glob.{root}1/*/0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10969,6 +11051,8 @@
             "string": "glob.{root}1/*/0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -10996,6 +11080,7 @@
             "string": "glob.{root}1/*/1",
             "paths": [
                 "{root}/Again/",
+                "{root}/Configuration/",
                 "{root}/Exclude/",
                 "{root}/ExcludeTrailingSlash/",
                 "{root}/Include/",
@@ -11013,6 +11098,7 @@
             "string": "glob.{root}1/*/1",
             "paths": [
                 "{root}/Again/",
+                "{root}/Configuration/",
                 "{root}/Exclude/",
                 "{root}/ExcludeTrailingSlash/",
                 "{root}/Include/",
@@ -11098,6 +11184,7 @@
             "string": "glob.{root}0/*/1",
             "paths": [
                 "{root}/Again/",
+                "{root}/Configuration/",
                 "{root}/Exclude/",
                 "{root}/ExcludeTrailingSlash/",
                 "{root}/Include/",
@@ -11115,6 +11202,7 @@
             "string": "glob.{root}0/*/1",
             "paths": [
                 "{root}/Again/",
+                "{root}/Configuration/",
                 "{root}/Exclude/",
                 "{root}/ExcludeTrailingSlash/",
                 "{root}/Include/",
@@ -14354,6 +14442,8 @@
             "string": "glob.{root}1/[!IE]*0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/ConditionalClass.php",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util/document_type.xml",
@@ -14375,6 +14465,8 @@
             "string": "glob.{root}1/[!IE]*0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/ConditionalClass.php",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util/document_type.xml",
@@ -14398,6 +14490,8 @@
             "string": "glob.{root}1/[!IE]*0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/ConditionalClass.php",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util/document_type.xml",
@@ -14421,6 +14515,8 @@
             "string": "glob.{root}1/[!IE]*0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/ConditionalClass.php",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util/document_type.xml",
@@ -14444,6 +14540,8 @@
             "string": "glob.{root}1/[!IE]*0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/ConditionalClass.php",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util/document_type.xml",
@@ -14467,6 +14565,8 @@
             "string": "glob.{root}1/[!IE]*0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/ConditionalClass.php",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util/document_type.xml",
@@ -14488,6 +14588,7 @@
             "string": "glob.{root}1/[!IE]*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Resource",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util",
@@ -14504,6 +14605,7 @@
             "string": "glob.{root}1/[!IE]*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Resource",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util",
@@ -14606,6 +14708,7 @@
             "string": "glob.{root}0/[!IE]*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Resource",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util",
@@ -14622,6 +14725,7 @@
             "string": "glob.{root}0/[!IE]*1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Resource",
                 "{root}/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php",
                 "{root}/Util",
@@ -15023,6 +15127,8 @@
             "paths": [
                 "{root}/Resource/./ConditionalClass.php",
                 "{root}/Resource/../Again/foo.xml",
+                "{root}/Resource/../Configuration/ExampleConfiguration.schema.json",
+                "{root}/Resource/../Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/../Exclude/AnExcludedFile.txt",
                 "{root}/Resource/../Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/Resource/../ExcludeTrailingSlash/bar.txt",
@@ -15056,6 +15162,8 @@
             "paths": [
                 "{root}/Resource/./ConditionalClass.php",
                 "{root}/Resource/../Again/foo.xml",
+                "{root}/Resource/../Configuration/ExampleConfiguration.schema.json",
+                "{root}/Resource/../Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/../Exclude/AnExcludedFile.txt",
                 "{root}/Resource/../Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/Resource/../ExcludeTrailingSlash/bar.txt",
@@ -15091,6 +15199,8 @@
             "paths": [
                 "{root}/Resource/./ConditionalClass.php",
                 "{root}/Resource/../Again/foo.xml",
+                "{root}/Resource/../Configuration/ExampleConfiguration.schema.json",
+                "{root}/Resource/../Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/../Exclude/AnExcludedFile.txt",
                 "{root}/Resource/../Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/Resource/../ExcludeTrailingSlash/bar.txt",
@@ -15126,6 +15236,8 @@
             "paths": [
                 "{root}/Resource/./ConditionalClass.php",
                 "{root}/Resource/../Again/foo.xml",
+                "{root}/Resource/../Configuration/ExampleConfiguration.schema.json",
+                "{root}/Resource/../Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/../Exclude/AnExcludedFile.txt",
                 "{root}/Resource/../Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/Resource/../ExcludeTrailingSlash/bar.txt",
@@ -15161,6 +15273,8 @@
             "paths": [
                 "{root}/Resource/./ConditionalClass.php",
                 "{root}/Resource/../Again/foo.xml",
+                "{root}/Resource/../Configuration/ExampleConfiguration.schema.json",
+                "{root}/Resource/../Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/../Exclude/AnExcludedFile.txt",
                 "{root}/Resource/../Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/Resource/../ExcludeTrailingSlash/bar.txt",
@@ -15196,6 +15310,8 @@
             "paths": [
                 "{root}/Resource/./ConditionalClass.php",
                 "{root}/Resource/../Again/foo.xml",
+                "{root}/Resource/../Configuration/ExampleConfiguration.schema.json",
+                "{root}/Resource/../Configuration/ExampleConfiguration.yaml",
                 "{root}/Resource/../Exclude/AnExcludedFile.txt",
                 "{root}/Resource/../Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/Resource/../ExcludeTrailingSlash/bar.txt",
@@ -15824,6 +15940,8 @@
             "string": "glob.{root}1/**/0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -15855,6 +15973,8 @@
             "string": "glob.{root}1/**/0",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -15888,6 +16008,8 @@
             "string": "glob.{root}1/**/0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -15919,6 +16041,8 @@
             "string": "glob.{root}1/**/0{root}/Exclude",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/ExcludeTrailingSlash/bar.txt",
                 "{root}/ExcludeTrailingSlash/exclude/baz.txt",
                 "{root}/ExcludeTrailingSlash/foo.txt",
@@ -15950,6 +16074,8 @@
             "string": "glob.{root}1/**/0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -15981,6 +16107,8 @@
             "string": "glob.{root}1/**/0{root}/Include/SubDir",
             "paths": [
                 "{root}/Again/foo.xml",
+                "{root}/Configuration/ExampleConfiguration.schema.json",
+                "{root}/Configuration/ExampleConfiguration.yaml",
                 "{root}/Exclude/AnExcludedFile.txt",
                 "{root}/Exclude/ExcludeToo/AnotheExcludedFile.txt",
                 "{root}/ExcludeTrailingSlash/bar.txt",
@@ -16010,6 +16138,7 @@
             "string": "glob.{root}1/**/1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",
@@ -16029,6 +16158,7 @@
             "string": "glob.{root}1/**/1",
             "paths": [
                 "{root}/Again",
+                "{root}/Configuration",
                 "{root}/Exclude",
                 "{root}/ExcludeTrailingSlash",
                 "{root}/Include",

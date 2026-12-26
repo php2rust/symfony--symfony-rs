@@ -1,4 +1,4 @@
-//! BooleanNodeDefinitionTest.php at symfony/config v8.1.15. Names and
+//! BooleanNodeDefinitionTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/BooleanNodeDefinitionTest.php

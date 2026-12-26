@@ -1,4 +1,4 @@
-//! MessageTest.php at symfony/mime v8.1.10: testSymfonySerialize.
+//! MessageTest.php at symfony/mime v8.2.2: testSymfonySerialize.
 //!
 //! Upstream: symfony/mime Tests/MessageTest.php
 
@@ -41,7 +41,7 @@ const EXPECTED_JSON: &str = r#"{
                         "subtype": "plain",
                         "disposition": null,
                         "name": null,
-                        "encoding": "quoted-printable",
+                        "encoding": null,
                         "headers": [],
                         "class": "Symfony\\Component\\Mime\\Part\\TextPart"
                     },
@@ -51,7 +51,7 @@ const EXPECTED_JSON: &str = r#"{
                         "subtype": "html",
                         "disposition": null,
                         "name": null,
-                        "encoding": "quoted-printable",
+                        "encoding": null,
                         "headers": [],
                         "class": "Symfony\\Component\\Mime\\Part\\TextPart"
                     }
@@ -67,7 +67,7 @@ const EXPECTED_JSON: &str = r#"{
                 "subtype": "octet-stream",
                 "disposition": "attachment",
                 "name": "text.txt",
-                "encoding": "base64",
+                "encoding": null,
                 "headers": [],
                 "class": "Symfony\\Component\\Mime\\Part\\DataPart"
             }

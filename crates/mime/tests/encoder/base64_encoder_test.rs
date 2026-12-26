@@ -1,4 +1,4 @@
-//! Base64EncoderTest.php at symfony/mime v8.1.10. `random_int()` in
+//! Base64EncoderTest.php at symfony/mime v8.2.2. `random_int()` in
 //! testPadLength is a fixed linear congruential sequence here, so a
 //! failure can be repeated.
 //!

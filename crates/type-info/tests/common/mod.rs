@@ -607,6 +607,9 @@ fn declare_recorded_fixtures() {
         for m in json_list(class, "methods") {
             let mut method = MethodInfo::new(m["name"].as_str().expect("a method name"));
             method.class = json_text(m, "class").expect("a declaring class");
+            if m["private"] == true {
+                method = method.visibility(Visibility::Private);
+            }
             if let Some(ty) = m["return"].as_str() {
                 method = method.returns(ty);
             }
@@ -622,6 +625,9 @@ fn declare_recorded_fixtures() {
         for p in json_list(class, "properties") {
             let mut property = PropertyInfo::new(p["name"].as_str().expect("a property name"));
             property.class = json_text(p, "class").expect("a declaring class");
+            if p["private"] == true {
+                property = property.visibility(Visibility::Private);
+            }
             if let Some(ty) = p["type"].as_str() {
                 property = property.typed(ty);
             }
@@ -647,6 +653,15 @@ fn declare_recorded_fixtures() {
             traits: json_list(class, "traits")
                 .iter()
                 .filter_map(|t| t.as_str().map(str::to_owned))
+                .collect(),
+            trait_use_doc_comments: json_list(class, "trait_use_docs")
+                .iter()
+                .filter_map(|d| d.as_str().map(str::to_owned))
+                .collect(),
+            abstract_methods: json_list(class, "methods")
+                .iter()
+                .filter(|m| m["abstract"] == true)
+                .filter_map(|m| json_text(m, "name"))
                 .collect(),
             doc_comment: json_text(class, "doc"),
             method_doc_comments: json_doc_comments(class, "methods"),

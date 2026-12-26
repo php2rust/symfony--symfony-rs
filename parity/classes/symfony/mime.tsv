@@ -1,9 +1,12 @@
-# symfony/mime at ca9fd32aa7db6c4040516e7162e7fb9cb60d92e1: upstream file	classes	code lines	status	rust files
-Address.php	Address	105	ported	crates/mime/src/address.rs
+# symfony/mime at 22111da90250ee557ebd67161ae7e66cb7b95f90: upstream file	classes	code lines	status	rust files
+Address.php	Address	109	ported	crates/mime/src/address.rs
 BodyRendererInterface.php	BodyRendererInterface	5	ported	crates/mime/src/body_renderer_interface.rs
 CharacterStream.php	CharacterStream	168	ported	crates/mime/src/character_stream.rs
 Crypto/DkimOptions.php	DkimOptions	44	ported	crates/mime/src/crypto/dkim_options.rs
-Crypto/DkimSigner.php	DkimSigner	181	ported	crates/mime/src/crypto/dkim_signer.rs
+Crypto/DkimSigner.php	DkimSigner	182	ported	crates/mime/src/crypto/dkim_signer.rs
+Crypto/PgpEncrypter.php	PgpEncrypter	43	ported	crates/mime/src/crypto/pgp_encrypter.rs
+Crypto/PgpProcess.php	PgpProcess	194	ported	crates/mime/src/crypto/pgp_process.rs
+Crypto/PgpSigner.php	PgpSigner	47	ported	crates/mime/src/crypto/pgp_signer.rs
 Crypto/SMime.php	SMime	76	ported	crates/mime/src/crypto/smime.rs
 Crypto/SMimeEncrypter.php	SMimeEncrypter	35	ported	crates/mime/src/crypto/smime_encrypter.rs
 Crypto/SMimeSigner.php	SMimeSigner	34	ported	crates/mime/src/crypto/smime_signer.rs
@@ -19,49 +22,60 @@ Encoder/EightBitContentEncoder.php	EightBitContentEncoder	18	ported	crates/mime/
 Encoder/EncoderInterface.php	EncoderInterface	5	ported	crates/mime/src/encoder.rs
 Encoder/IdnAddressEncoder.php	IdnAddressEncoder	21	ported	crates/mime/src/encoder/idn_address.rs
 Encoder/MimeHeaderEncoderInterface.php	MimeHeaderEncoderInterface	5	ported	crates/mime/src/encoder.rs
-Encoder/QpContentEncoder.php	QpContentEncoder	29	ported	crates/mime/src/encoder/qp.rs
+Encoder/QpContentEncoder.php	QpContentEncoder	28	ported	crates/mime/src/encoder/qp.rs
 Encoder/QpEncoder.php	QpEncoder	132	ported	crates/mime/src/encoder/qp.rs
 Encoder/QpMimeHeaderEncoder.php	QpMimeHeaderEncoder	23	ported	crates/mime/src/encoder/qp.rs
 Encoder/Rfc2231Encoder.php	Rfc2231Encoder	27	ported	crates/mime/src/encoder/rfc2231.rs
 Exception/AddressEncoderException.php	AddressEncoderException	4	ported	crates/mime/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/mime/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/mime/src/exception.rs
+Exception/KeyNotFoundException.php	KeyNotFoundException	4	ported	crates/mime/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/mime/src/exception.rs
 Exception/RfcComplianceException.php	RfcComplianceException	4	ported	crates/mime/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/mime/src/exception.rs
 FileBinaryMimeTypeGuesser.php	FileBinaryMimeTypeGuesser	35	ported	crates/mime/src/file_binary_mime_type_guesser.rs
 FileinfoMimeTypeGuesser.php	FileinfoMimeTypeGuesser	36	ported	crates/mime/src/fileinfo_mime_type_guesser.rs
+Group.php	Group	23	ported	crates/mime/src/group.rs
 Header/AbstractHeader.php	AbstractHeader	203	ported	crates/mime/src/header/abstract_header.rs
 Header/DateHeader.php	DateHeader	30	ported	crates/mime/src/header/date_header.rs
 Header/HeaderInterface.php	HeaderInterface	15	ported	crates/mime/src/header.rs
-Header/Headers.php	Headers	214	ported	crates/mime/src/header/headers.rs
+Header/Headers.php	Headers	215	ported	crates/mime/src/header/headers.rs
 Header/IdentificationHeader.php	IdentificationHeader	50	ported	crates/mime/src/header/identification_header.rs
 Header/MailboxHeader.php	MailboxHeader	40	ported	crates/mime/src/header/mailbox_header.rs
-Header/MailboxListHeader.php	MailboxListHeader	59	ported	crates/mime/src/header/mailbox_list_header.rs
+Header/MailboxListHeader.php	MailboxListHeader	95	ported	crates/mime/src/header/mailbox_list_header.rs
 Header/ParameterizedHeader.php	ParameterizedHeader	114	ported	crates/mime/src/header/parameterized_header.rs
 Header/PathHeader.php	PathHeader	32	ported	crates/mime/src/header/path_header.rs
 Header/UnstructuredHeader.php	UnstructuredHeader	30	ported	crates/mime/src/header/unstructured_header.rs
 HtmlToTextConverter/DefaultHtmlToTextConverter.php	DefaultHtmlToTextConverter	16	ported	crates/mime/src/html_to_text_converter/default_html_to_text_converter.rs
 HtmlToTextConverter/HtmlToTextConverterInterface.php	HtmlToTextConverterInterface	5	ported	crates/mime/src/html_to_text_converter.rs
 HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	LeagueHtmlToMarkdownConverter	18	ported	crates/mime/src/html_to_text_converter/league_html_to_markdown_converter.rs
-Message.php	Message	111	ported	crates/mime/src/message.rs crates/mime/src/serialization.rs
+Message.php	Message	112	ported	crates/mime/src/message.rs crates/mime/src/serialization.rs
 MessageConverter.php	MessageConverter	87	ported	crates/mime/src/message_converter.rs
+MimeBundle.php	MimeBundle	31	pending	
 MimeTypeGuesserInterface.php	MimeTypeGuesserInterface	6	ported	crates/mime/src/mime_types.rs
 MimeTypes.php	MimeTypes	3796	ported	crates/mime/src/map.rs crates/mime/src/mime_types.rs
 MimeTypesInterface.php	MimeTypesInterface	6	ported	crates/mime/src/mime_types.rs
 Part/AbstractMultipartPart.php	AbstractMultipartPart	91	ported	crates/mime/src/part/abstract_multipart_part.rs crates/mime/src/serialization.rs
-Part/AbstractPart.php	AbstractPart	101	ported	crates/mime/src/part.rs crates/mime/src/serialization.rs
-Part/DataPart.php	DataPart	108	ported	crates/mime/src/part/data_part.rs crates/mime/src/serialization.rs
+Part/AbstractPart.php	AbstractPart	109	ported	crates/mime/src/part.rs crates/mime/src/serialization.rs
+Part/AbstractPgpPart.php	AbstractPgpPart	33	ported	crates/mime/src/part/pgp_part.rs crates/mime/src/serialization.rs
+Part/DataPart.php	DataPart	109	ported	crates/mime/src/part/data_part.rs crates/mime/src/serialization.rs
 Part/File.php	File	29	ported	crates/mime/src/part/file.rs
 Part/MessagePart.php	MessagePart	45	ported	crates/mime/src/part/message_part.rs crates/mime/src/serialization.rs
 Part/Multipart/AlternativePart.php	AlternativePart	9	ported	crates/mime/src/part/abstract_multipart_part.rs
 Part/Multipart/DigestPart.php	DigestPart	14	ported	crates/mime/src/part/abstract_multipart_part.rs
-Part/Multipart/FormDataPart.php	FormDataPart	77	ported	crates/mime/src/part/multipart/form_data_part.rs crates/mime/src/serialization.rs
+Part/Multipart/FormDataPart.php	FormDataPart	74	ported	crates/mime/src/part/multipart/form_data_part.rs crates/mime/src/serialization.rs
 Part/Multipart/MixedPart.php	MixedPart	9	ported	crates/mime/src/part/abstract_multipart_part.rs
+Part/Multipart/PgpEncryptedPart.php	PgpEncryptedPart	17	ported	crates/mime/src/part/abstract_multipart_part.rs
+Part/Multipart/PgpSignedPart.php	PgpSignedPart	18	ported	crates/mime/src/part/abstract_multipart_part.rs
 Part/Multipart/RelatedPart.php	RelatedPart	49	ported	crates/mime/src/part/abstract_multipart_part.rs crates/mime/src/serialization.rs
+Part/PgpEncryptedInitializationPart.php	PgpEncryptedInitializationPart	13	ported	crates/mime/src/part/pgp_part.rs
+Part/PgpEncryptedMessagePart.php	PgpEncryptedMessagePart	15	ported	crates/mime/src/part/pgp_part.rs
+Part/PgpKeyPart.php	PgpKeyPart	15	ported	crates/mime/src/part/pgp_part.rs
+Part/PgpSignaturePart.php	PgpSignaturePart	20	ported	crates/mime/src/part/pgp_part.rs
 Part/SMimePart.php	SMimePart	82	ported	crates/mime/src/part/smime_part.rs crates/mime/src/serialization.rs
 Part/TextPart.php	TextPart	201	ported	crates/mime/src/part/text_part.rs crates/mime/src/serialization.rs
 RawMessage.php	RawMessage	80	ported	crates/mime/src/raw_message.rs crates/mime/src/serialization.rs
+Resources/config/mime_type.php	-	12	pending	
 Test/Constraint/EmailAddressContains.php	EmailAddressContains	39	ported	crates/mime/src/test/constraint/email_address_contains.rs
 Test/Constraint/EmailAttachmentCount.php	EmailAttachmentCount	26	ported	crates/mime/src/test/constraint/email_attachment_count.rs
 Test/Constraint/EmailHasHeader.php	EmailHasHeader	25	ported	crates/mime/src/test/constraint/email_has_header.rs

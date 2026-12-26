@@ -1,4 +1,4 @@
-//! RawMessageTest.php at symfony/mime v8.1.10. `provideMessages()` is
+//! RawMessageTest.php at symfony/mime v8.2.2. `provideMessages()` is
 //! [`messages`]: an `ArrayObject` and an array are lists of chunks, a
 //! generator an iterator. testSerialization uses
 //! `symfony_mime::serialization`.

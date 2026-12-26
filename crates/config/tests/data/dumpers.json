@@ -10616,7 +10616,7 @@
         "shape": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Config\\Definition\\ArrayShapeGenerator::generateInlinePhpDocForNode(): Argument #1 ($node) must be of type Symfony\\Component\\Config\\Definition\\BaseNode, Oracle\\ConfigDumpers\\CustomNode given, called in /demo/vendor/symfony/config/Definition/ArrayShapeGenerator.php on line 74"
+            "Symfony\\Component\\Config\\Definition\\ArrayShapeGenerator::generateInlinePhpDocForNode(): Argument #1 ($node) must be of type Symfony\\Component\\Config\\Definition\\BaseNode, Oracle\\ConfigDumpers\\CustomNode given, called in /work/upstream/symfony/config/Definition/ArrayShapeGenerator.php on line 121"
         ]
     },
     {

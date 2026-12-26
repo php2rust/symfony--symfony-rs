@@ -7,6 +7,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -22,6 +23,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -42,6 +44,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template T\n *\n * @phpstan-type DummyList = list<DummyInDifferentNs>\n */",
         "uses": [],
@@ -49,6 +52,8 @@
             {
                 "name": "getNextDummy",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "private": false,
+                "abstract": false,
                 "return": "mixed",
                 "doc": "/**\n     * @param DummyInDifferentNs $dummy\n     *\n     * @return DummyInDifferentNs\n     */",
                 "parameters": [
@@ -63,6 +68,7 @@
             {
                 "name": "items",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "private": false,
                 "type": "array",
                 "promoted": false,
                 "doc": "/**\n     * @var list<T>\n     */"
@@ -70,6 +76,7 @@
             {
                 "name": "dummies",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "private": false,
                 "type": "array",
                 "promoted": false,
                 "doc": "/**\n     * @var DummyList\n     */"
@@ -77,6 +84,7 @@
             {
                 "name": "self",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var self\n     */"
@@ -84,6 +92,7 @@
             {
                 "name": "parent",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var parent\n     */"
@@ -99,6 +108,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -116,6 +126,7 @@
             {
                 "name": "dummyFromTrait",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitWithUses",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var Dummy\n     */"
@@ -123,6 +134,7 @@
             {
                 "name": "enumFromTrait",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitWithUses",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var DummyBackedEnum\n     */"
@@ -138,6 +150,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template T of DummyInDifferentNs\n *\n * @extends ParentDummyWithTemplate<T>\n */",
         "uses": [
@@ -158,6 +171,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -165,6 +179,8 @@
             {
                 "name": "getId",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+                "private": false,
+                "abstract": false,
                 "return": "int",
                 "doc": null,
                 "parameters": []
@@ -172,6 +188,8 @@
             {
                 "name": "setId",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -186,6 +204,7 @@
             {
                 "name": "id",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+                "private": true,
                 "type": "int",
                 "promoted": false,
                 "doc": null
@@ -204,6 +223,7 @@
         ],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": "string",
         "doc": null,
         "uses": [],
@@ -211,6 +231,8 @@
             {
                 "name": "cases",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "private": false,
+                "abstract": false,
                 "return": "array",
                 "doc": null,
                 "parameters": []
@@ -218,6 +240,8 @@
             {
                 "name": "from",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "private": false,
+                "abstract": false,
                 "return": "static",
                 "doc": null,
                 "parameters": [
@@ -230,6 +254,8 @@
             {
                 "name": "tryFrom",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "private": false,
+                "abstract": false,
                 "return": "?static",
                 "doc": null,
                 "parameters": [
@@ -244,6 +270,7 @@
             {
                 "name": "name",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "private": false,
                 "type": "string",
                 "promoted": false,
                 "doc": null
@@ -251,6 +278,7 @@
             {
                 "name": "value",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "private": false,
                 "type": "string",
                 "promoted": false,
                 "doc": null
@@ -269,6 +297,7 @@
         ],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -276,6 +305,8 @@
             {
                 "name": "from",
                 "class": "BackedEnum",
+                "private": false,
+                "abstract": true,
                 "return": "static",
                 "doc": null,
                 "parameters": [
@@ -288,6 +319,8 @@
             {
                 "name": "tryFrom",
                 "class": "BackedEnum",
+                "private": false,
+                "abstract": true,
                 "return": "?static",
                 "doc": null,
                 "parameters": [
@@ -300,6 +333,8 @@
             {
                 "name": "cases",
                 "class": "UnitEnum",
+                "private": false,
+                "abstract": true,
                 "return": "array",
                 "doc": null,
                 "parameters": []
@@ -319,6 +354,7 @@
         ],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template TKey of array-key\n * @template TValue\n */",
         "uses": [],
@@ -326,6 +362,8 @@
             {
                 "name": "getIterator",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyCollection",
+                "private": false,
+                "abstract": false,
                 "return": "Traversable",
                 "doc": null,
                 "parameters": []
@@ -344,6 +382,7 @@
         ],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -351,6 +390,8 @@
             {
                 "name": "cases",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+                "private": false,
+                "abstract": false,
                 "return": "array",
                 "doc": null,
                 "parameters": []
@@ -360,6 +401,7 @@
             {
                 "name": "name",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+                "private": false,
                 "type": "string",
                 "promoted": false,
                 "doc": null
@@ -375,6 +417,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template U of string\n */",
         "uses": [],
@@ -390,6 +433,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -407,6 +451,7 @@
         ],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template U of string\n */",
         "uses": [],
@@ -422,6 +467,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type Flags from DummyWithUnresolvableTypeAlias\n * @phpstan-import-type Name from DummyWithUnresolvableTypeAlias\n */",
         "uses": [],
@@ -437,6 +483,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template T of object\n */",
         "uses": [],
@@ -452,6 +499,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type Flags from DummyImportingUnresolvableTypeAlias\n * @phpstan-import-type Name from DummyImportingUnresolvableTypeAlias\n */",
         "uses": [],
@@ -474,6 +522,7 @@
                 "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs"
             ]
         ],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -486,6 +535,8 @@
             {
                 "name": "getNextDummy",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "private": false,
+                "abstract": false,
                 "return": "mixed",
                 "doc": "/**\n     * @param DummyInDifferentNs $dummy\n     *\n     * @return DummyInDifferentNs\n     */",
                 "parameters": [
@@ -500,6 +551,7 @@
             {
                 "name": "items",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "private": false,
                 "type": "array",
                 "promoted": false,
                 "doc": "/**\n     * @var list<T>\n     */"
@@ -507,6 +559,7 @@
             {
                 "name": "dummies",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "private": false,
                 "type": "array",
                 "promoted": false,
                 "doc": "/**\n     * @var DummyList\n     */"
@@ -514,6 +567,7 @@
             {
                 "name": "self",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var self\n     */"
@@ -521,6 +575,7 @@
             {
                 "name": "parent",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var parent\n     */"
@@ -538,6 +593,7 @@
             "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitWithUses"
         ],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -559,6 +615,7 @@
             {
                 "name": "dummy",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitWithUses",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var Dummy\n     */"
@@ -566,6 +623,7 @@
             {
                 "name": "dummyFromTrait",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitWithUses",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var Dummy\n     */"
@@ -573,9 +631,43 @@
             {
                 "name": "enumFromTrait",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitWithUses",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var DummyBackedEnum\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithConfiguredTypeAlias",
+        "kind": "class",
+        "file": "DummyWithConfiguredTypeAlias.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithConfiguredTypeAlias",
+                "private": false,
+                "type": "string",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "customAlias",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithConfiguredTypeAlias",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var CustomAlias\n     */"
             }
         ],
         "constants": []
@@ -588,6 +680,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -718,6 +811,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -741,6 +835,46 @@
         ]
     },
     {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithCovariantTemplates",
+        "kind": "class",
+        "file": "DummyWithCovariantTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template-covariant T of int|string\n * @template-covariant U\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getPrice",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithCovariantTemplates",
+                "private": false,
+                "abstract": false,
+                "return": "int|float",
+                "doc": "/**\n     * @template-covariant T of int|float\n     * @template-covariant V\n     *\n     * @return T\n     */",
+                "parameters": [
+                    {
+                        "name": "inCents",
+                        "type": "bool"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "price",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithCovariantTemplates",
+                "private": true,
+                "type": "int",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithImportedOnlyTypeAliases",
         "kind": "class",
         "file": "DummyWithTypeAliases.php",
@@ -748,6 +882,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type CustomInt from DummyWithPhpDoc\n */",
         "uses": [],
@@ -756,6 +891,7 @@
             {
                 "name": "externalAlias",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithImportedOnlyTypeAliases",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var CustomInt\n     */"
@@ -771,6 +907,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Invalid = SomethingInvalid\n */",
         "uses": [],
@@ -786,8 +923,25 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type Invalid from DummyWithTypeAliases\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithMixedTemplates",
+        "kind": "class",
+        "file": "DummyWithMixedTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template-contravariant S\n *\n * @template-covariant T\n *\n * @template U\n *\n * @phpstan-template V\n *\n * @psalm-template W\n *\n * @phpstan-template-contravariant X\n *\n * @psalm-template-contravariant Y\n */",
         "uses": [],
         "methods": [],
         "properties": [],
@@ -801,6 +955,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Foo = int\n *\n * @phpstan-import-type Bar from DummyWithMutuallyImportedTypeAliasesB\n */",
         "uses": [],
@@ -816,6 +971,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Bar = string\n *\n * @phpstan-import-type Foo from DummyWithMutuallyImportedTypeAliasesA\n */",
         "uses": [],
@@ -831,6 +987,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type CustomInt = int\n * @phpstan-type QuotedKeysArray = array{'it\\'s': int, 'quoted key': int}\n * @psalm-type PsalmCustomInt = int\n */",
         "uses": [],
@@ -838,6 +995,8 @@
             {
                 "name": "__construct",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
+                "abstract": false,
                 "return": null,
                 "doc": "/**\n     * @param bool $promoted\n     * @param bool $promotedVarAndParam\n     */",
                 "parameters": [
@@ -858,6 +1017,8 @@
             {
                 "name": "getNextDummy",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
+                "abstract": false,
                 "return": "mixed",
                 "doc": "/**\n     * @param Dummy $dummy\n     *\n     * @return Dummy\n     */",
                 "parameters": [
@@ -872,6 +1033,7 @@
             {
                 "name": "arrayOfDummies",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var array<Dummy>\n     */"
@@ -879,6 +1041,7 @@
             {
                 "name": "aliasedInt",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var CustomInt\n     */"
@@ -886,6 +1049,7 @@
             {
                 "name": "arrayShapeWithQuotedKeys",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var array{'it\\'s': int, 'quoted key': int}\n     */"
@@ -893,6 +1057,7 @@
             {
                 "name": "aliasedArrayShapeWithQuotedKeys",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var QuotedKeysArray\n     */"
@@ -900,6 +1065,7 @@
             {
                 "name": "literal",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var 'literal'\n     */"
@@ -907,6 +1073,7 @@
             {
                 "name": "promoted",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
                 "type": "mixed",
                 "promoted": true,
                 "doc": null
@@ -914,6 +1081,7 @@
             {
                 "name": "promotedVar",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
                 "type": "mixed",
                 "promoted": true,
                 "doc": "/**\n         * @var string\n         */"
@@ -921,9 +1089,50 @@
             {
                 "name": "promotedVarAndParam",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "private": false,
                 "type": "mixed",
                 "promoted": true,
                 "doc": "/**\n         * @var string\n         */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpstanCovariantTemplates",
+        "kind": "class",
+        "file": "DummyWithPhpstanCovariantTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-template-covariant T of int|string\n * @phpstan-template-covariant U\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getPrice",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpstanCovariantTemplates",
+                "private": false,
+                "abstract": false,
+                "return": "int|float",
+                "doc": "/**\n     * @phpstan-template-covariant T of int|float\n     * @phpstan-template-covariant V\n     *\n     * @return T\n     */",
+                "parameters": [
+                    {
+                        "name": "inCents",
+                        "type": "bool"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "price",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpstanCovariantTemplates",
+                "private": true,
+                "type": "int",
+                "promoted": false,
+                "doc": null
             }
         ],
         "constants": []
@@ -936,6 +1145,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-template T of int|string\n * @phpstan-template U\n */",
         "uses": [],
@@ -943,6 +1153,8 @@
             {
                 "name": "getPrice",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpstanTemplates",
+                "private": false,
+                "abstract": false,
                 "return": "int|float",
                 "doc": "/**\n     * @phpstan-template T of int|float\n     * @phpstan-template V\n     *\n     * @return T\n     */",
                 "parameters": [
@@ -957,6 +1169,47 @@
             {
                 "name": "price",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpstanTemplates",
+                "private": true,
+                "type": "int",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPsalmCovariantTemplates",
+        "kind": "class",
+        "file": "DummyWithPsalmCovariantTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @psalm-template-covariant T of int|string\n * @psalm-template-covariant U\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getPrice",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPsalmCovariantTemplates",
+                "private": false,
+                "abstract": false,
+                "return": "int|float",
+                "doc": "/**\n     * @psalm-template-covariant T of int|float\n     * @psalm-template-covariant V\n     *\n     * @return T\n     */",
+                "parameters": [
+                    {
+                        "name": "inCents",
+                        "type": "bool"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "price",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPsalmCovariantTemplates",
+                "private": true,
                 "type": "int",
                 "promoted": false,
                 "doc": null
@@ -972,6 +1225,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @psalm-template T of int|string\n * @psalm-template U\n */",
         "uses": [],
@@ -979,6 +1233,8 @@
             {
                 "name": "getPrice",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPsalmTemplates",
+                "private": false,
+                "abstract": false,
                 "return": "int|float",
                 "doc": "/**\n     * @psalm-template T of int|float\n     * @psalm-template V\n     *\n     * @return T\n     */",
                 "parameters": [
@@ -993,6 +1249,7 @@
             {
                 "name": "price",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPsalmTemplates",
+                "private": true,
                 "type": "int",
                 "promoted": false,
                 "doc": null
@@ -1008,11 +1265,37 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Foo = array{0: Bar}\n * @phpstan-type Bar = array{0: Foo}\n */",
         "uses": [],
         "methods": [],
         "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithSameTemplateNameAndUntaggedParent",
+        "kind": "class",
+        "file": "DummyWithSameTemplateNameAndUntaggedParent.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithIntTemplate",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T of string\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithIntTemplate",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
         "constants": []
     },
     {
@@ -1023,6 +1306,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type Foo from dummyWithSelfImportedTypeAlias\n */",
         "uses": [],
@@ -1038,6 +1322,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template T of DummyInDifferentNs\n *\n * @extends ParentDummyWithTemplate<T>\n */",
         "uses": [
@@ -1058,6 +1343,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template T\n *\n * @phpstan-type AliasWithTemplate = T\n */",
         "uses": [],
@@ -1066,6 +1352,7 @@
             {
                 "name": "foo",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplateTypeAlias",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var AliasWithTemplate\n     */"
@@ -1081,6 +1368,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template T of int|string\n * @template U\n */",
         "uses": [],
@@ -1088,6 +1376,8 @@
             {
                 "name": "getPrice",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplates",
+                "private": false,
+                "abstract": false,
                 "return": "int|float",
                 "doc": "/**\n     * @template T of int|float\n     * @template V\n     *\n     * @return T\n     */",
                 "parameters": [
@@ -1102,6 +1392,7 @@
             {
                 "name": "price",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplates",
+                "private": true,
                 "type": "int",
                 "promoted": false,
                 "doc": null
@@ -1117,6 +1408,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type Invalid from int\n */",
         "uses": [],
@@ -1132,6 +1424,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type CustomArray = array{0: CustomInt, 1: CustomString, 2: bool}\n * @phpstan-type CustomString = string\n *\n * @phpstan-import-type CustomInt from DummyWithPhpDoc\n * @phpstan-import-type CustomInt from DummyWithPhpDoc as AliasedCustomInt\n *\n * @psalm-type PsalmCustomArray = array{0: PsalmCustomInt, 1: PsalmCustomString, 2: bool}\n * @psalm-type PsalmCustomString = string\n *\n * @psalm-import-type PsalmCustomInt from DummyWithPhpDoc\n * @psalm-import-type PsalmCustomInt from DummyWithPhpDoc as PsalmAliasedCustomInt\n */",
         "uses": [],
@@ -1140,6 +1433,7 @@
             {
                 "name": "localAlias",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var CustomString\n     */"
@@ -1147,6 +1441,7 @@
             {
                 "name": "externalAlias",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var CustomInt\n     */"
@@ -1154,6 +1449,7 @@
             {
                 "name": "aliasedExternalAlias",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var AliasedCustomInt\n     */"
@@ -1161,6 +1457,7 @@
             {
                 "name": "psalmLocalAlias",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var PsalmCustomString\n     */"
@@ -1168,6 +1465,7 @@
             {
                 "name": "psalmExternalAlias",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var PsalmCustomInt\n     */"
@@ -1175,6 +1473,7 @@
             {
                 "name": "psalmOtherAliasedExternalAlias",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "private": false,
                 "type": "mixed",
                 "promoted": false,
                 "doc": "/**\n     * @var PsalmAliasedCustomInt\n     */"
@@ -1190,6 +1489,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Flags = int-mask-of<1|2|4>\n * @phpstan-type FlagList = list<Flags>\n * @phpstan-type InvalidKey = array<mixed, string>\n * @phpstan-type Name = string\n */",
         "uses": [],
@@ -1205,6 +1505,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -1229,6 +1530,8 @@
             {
                 "name": "setCreatedAt",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -1241,6 +1544,8 @@
             {
                 "name": "getType",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
+                "private": false,
+                "abstract": false,
                 "return": "Symfony\\Component\\TypeInfo\\Type",
                 "doc": null,
                 "parameters": []
@@ -1250,6 +1555,7 @@
             {
                 "name": "createdAt",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
+                "private": true,
                 "type": "DateTimeInterface",
                 "promoted": false,
                 "doc": null
@@ -1265,6 +1571,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -1285,6 +1592,8 @@
             {
                 "name": "setCreatedAt",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesWindowsLineEndings",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -1297,6 +1606,8 @@
             {
                 "name": "getType",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesWindowsLineEndings",
+                "private": false,
+                "abstract": false,
                 "return": "Symfony\\Component\\TypeInfo\\Type",
                 "doc": null,
                 "parameters": []
@@ -1306,9 +1617,707 @@
             {
                 "name": "createdAt",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesWindowsLineEndings",
+                "private": true,
                 "type": "DateTimeInterface",
                 "promoted": false,
                 "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\AbstractHolder",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Holder"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template U\n *\n * @implements Holder<U>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ChildEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n * @template U of Dummy\n *\n * @extends Envelope<U>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\DummyEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends Envelope<Dummy>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\DummyGrandChildEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\GrandChildEnvelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-extends GrandChildEnvelope<Dummy>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\DummyHolder",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\AbstractHolder",
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Holder"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends AbstractHolder<Dummy>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\DummyItemUser",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\HasItem"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [
+            "/** @use HasItem<Dummy> */"
+        ],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "item",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\DummyItemUser",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\DummyUntaggedHolder",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\UntaggedHolder",
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Holder"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends UntaggedHolder<Dummy>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\GrandChildEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ChildEnvelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template V of Dummy\n *\n * @template-extends ChildEnvelope<int, V>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\HasItem",
+        "kind": "trait",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "item",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\HasItem",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Holder",
+        "kind": "interface",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\IntListHolder",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ListHolder",
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Holder"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @implements ListHolder<int>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\IntListItemUser",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ListItemUser",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends ListItemUser<int>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "item",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ListItemUser",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\IntSameNameEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\SameNameEnvelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends SameNameEnvelope<int>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ListEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template V\n *\n * @extends Envelope<list<V>>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ListHolder",
+        "kind": "interface",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Holder"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template X\n *\n * @extends Holder<list<X>>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ListItemUser",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\HasItem"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [
+            "/**\n     * @use HasItem<list<U>>\n     */"
+        ],
+        "backing": null,
+        "doc": "/**\n * @template U\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "item",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\ListItemUser",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\MissingTypePair",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Pair",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends Pair<int>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\NestedPair",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Pair",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n *\n * @extends Pair<int, Pair<T, string>>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Pair",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template K\n * @template V\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\PhpStanPrefixedEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends Envelope<int>\n *\n * @phpstan-extends Envelope<string>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\SameNameEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\SwappedPair",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Pair",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template A\n * @template B\n *\n * @extends Pair<B, A>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\TooManyTypesEnvelope",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends Envelope<int, string>\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Envelope",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\UntaggedHolder",
+        "kind": "class",
+        "file": "InheritedTemplates.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\InheritedTemplates\\Holder"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n */",
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithIntTemplate",
+        "kind": "class",
+        "file": "ParentDummyWithIntTemplate.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template T of int\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithIntTemplate",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/** @var T */"
             }
         ],
         "constants": []
@@ -1321,10 +2330,3290 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
-        "doc": "/**\n * @template T of object\n */",
+        "doc": "/**\n * @template T of object\n *\n * @phpstan-type ParentInt = int\n */",
         "uses": [],
         "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\A",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AInterface",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<A>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractATrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractATrait",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<A>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractBTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractBTrait",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<B>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractConstructor",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractConstructor",
+                "private": false,
+                "abstract": true,
+                "return": null,
+                "doc": "/**\n     * @param list<Item> $items\n     */",
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractItemsTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractItemsTrait",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getSelves",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractItemsTrait",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<self>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getNativeSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractItemsTrait",
+                "private": false,
+                "abstract": true,
+                "return": "?self",
+                "doc": "/**\n     * @return self\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getHidden",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractItemsTrait",
+                "private": true,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractProperty",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractProperty",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AfterUseDocBlock",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericAbstractTrait"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [
+            "/**\n     * @use GenericAbstractTrait<Item>\n     */"
+        ],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AfterUseDocBlock",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @use GenericAbstractTrait<Item>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AfterUseDocBlockProperty",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\EmptyGenericTrait"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [
+            "/**\n     * @use EmptyGenericTrait<int>\n     */"
+        ],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "typed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AfterUseDocBlockProperty",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @use EmptyGenericTrait<int>\n     */"
+            },
+            {
+                "name": "untyped",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+                "private": false,
+                "type": null,
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            },
+            {
+                "name": "widened",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\B",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BInterface",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<B>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BoundChild",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericParent",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends GenericParent<Item>\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BoundChild",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BoundImplementation",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @implements GenericInterface<Item>\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BoundImplementation",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BoundLeaf",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericMiddle",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @extends GenericMiddle<Item>\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BoundLeaf",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getUntyped",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getAddedNative",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getDescribed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * Returns the items.\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getDeprecated",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @deprecated\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getInheritDoc",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * {@inheritDoc}\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOwn",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return array<string, Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getNullable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getIterable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getNativeSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "self",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getUnsupported",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "string|int",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "?int"
+                    }
+                ]
+            },
+            {
+                "name": "getPrivate",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "setRenamed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "values",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "setWidened",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "iterable"
+                    }
+                ]
+            },
+            {
+                "name": "merge",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @param array<Item> $second\n     */",
+                "parameters": [
+                    {
+                        "name": "first",
+                        "type": "array"
+                    },
+                    {
+                        "name": "second",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "getChain",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildOfImplementing",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsInterface",
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ItemsInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildOfImplementing",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsInterface",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildOfParentUsingDocumentedTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentUsingDocumentedTrait",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildOfParentUsingDocumentedTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildOfParentUsingGenericTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentUsingGenericTrait",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildOfParentUsingGenericTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPlain",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPlain",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPlain",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingAgain",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPromoting",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingAgain",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingAgain",
+                "private": false,
+                "type": "array",
+                "promoted": true,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingOwn",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPlain",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingOwn",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    },
+                    {
+                        "name": "name",
+                        "type": "string"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingOwn",
+                "private": false,
+                "type": "array",
+                "promoted": true,
+                "doc": null
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingOwn",
+                "private": false,
+                "type": "string",
+                "promoted": true,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingParentProperty",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithVar",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingParentProperty",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildPromotingParentProperty",
+                "private": false,
+                "type": "array",
+                "promoted": true,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildRedeclaringPromotedProperty",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPromoting",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildRedeclaringPromotedProperty",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildRedeclaringPromotedProperty",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildReordered",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPlain",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildReordered",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string"
+                    },
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildWithProperties",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\PropertyTrait"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "typed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildWithProperties",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "untyped",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildWithProperties",
+                "private": false,
+                "type": null,
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "widened",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildWithProperties",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "private",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildWithProperties",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "fromTrait",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildWithProperties",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildWithoutParameter",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPromoting",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ChildWithoutParameter",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPromoting",
+                "private": false,
+                "type": "array",
+                "promoted": true,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ConcreteItemsTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ConcreteItemsTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ConstructorInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ConstructorInterface",
+                "private": false,
+                "abstract": true,
+                "return": null,
+                "doc": "/**\n     * @param list<Item> $items\n     */",
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\DescribedParent",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\DescribedParent",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * Returns the items.\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\DescribedParentAndInterface",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\DescribedParent",
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ItemsInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\DescribedParentAndInterface",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\DescribedParentAndInterface",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\EmptyGenericTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template TValue\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+        "kind": "class",
+        "file": "PhpDocInheritance/Entity/ChildInEntity.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "ParentInModel",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel"
+            ]
+        ],
+        "methods": [
+            {
+                "name": "getThing",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getWidget",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getStatic",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getThis",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getSelfList",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getParentObject",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getAliased",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getGadget",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\ChildInEntity",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\Thing",
+        "kind": "class",
+        "file": "PhpDocInheritance/Entity/ChildInEntity.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "ParentInModel",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Entity\\Widget",
+        "kind": "class",
+        "file": "PhpDocInheritance/Entity/ChildInEntity.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "ParentInModel",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericAbstractTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template TItem\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericAbstractTrait",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<TItem>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template TItem\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericInterface",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<TItem>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericItemsTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template TItem\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericItemsTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<TItem>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericMiddle",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericParent",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template TValue\n *\n * @extends GenericParent<TValue>\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericMiddle",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericParent",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @template TItem\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericParent",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<TItem>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GrandChildDummy",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\MiddleDummy",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GrandChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getChain",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GrandChildDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getUntyped",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getAddedNative",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getDescribed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getDeprecated",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getInheritDoc",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOwn",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getNullable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "?array",
+                "doc": "/**\n     * @return list<Item>|null\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getIterable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "iterable",
+                "doc": "/**\n     * @return iterable<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getNativeSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "self",
+                "doc": "/**\n     * @return self\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getUnsupported",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "string|int",
+                "doc": "/**\n     * @return ($value is null ? int : string)\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "?int"
+                    }
+                ]
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "setRenamed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "setWidened",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "merge",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @param list<Item> $first\n     * @param list<Item> $second\n     *\n     * @return list<Item>\n     */",
+                "parameters": [
+                    {
+                        "name": "first",
+                        "type": "array"
+                    },
+                    {
+                        "name": "second",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAB",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AInterface",
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAB",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractConstructor",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractConstructor",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractConstructor",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractProperty",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractProperty",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractProperty",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractItemsTrait"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getSelves",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getNativeSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractTrait",
+                "private": false,
+                "abstract": false,
+                "return": "?self",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getHidden",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsBA",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BInterface",
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsBA",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsConstructorInterface",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ConstructorInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsConstructorInterface",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsInterface",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ItemsInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsInterface",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsInterface",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsPropertyInterface",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\PropertyInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsPropertyInterface",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsSub",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\SubInterface",
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsSub",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsUndocumentedFirst",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedInterface",
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsUndocumentedFirst",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\InterfaceVsAbstractTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BInterface"
+        ],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractATrait"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\InterfaceVsAbstractTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Item",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ItemsInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ItemsInterface",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ItemsInterface",
+                "private": false,
+                "abstract": true,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\MiddleDummy",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getChain",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\MiddleDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * Returns the items of the parent.\n     *\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getUntyped",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getAddedNative",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getDescribed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getDeprecated",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getInheritDoc",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOwn",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getNullable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "?array",
+                "doc": "/**\n     * @return list<Item>|null\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getIterable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "iterable",
+                "doc": "/**\n     * @return iterable<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getNativeSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "self",
+                "doc": "/**\n     * @return self\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getUnsupported",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "string|int",
+                "doc": "/**\n     * @return ($value is null ? int : string)\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "?int"
+                    }
+                ]
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "setRenamed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "setWidened",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "merge",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @param list<Item> $first\n     * @param list<Item> $second\n     *\n     * @return list<Item>\n     */",
+                "parameters": [
+                    {
+                        "name": "first",
+                        "type": "array"
+                    },
+                    {
+                        "name": "second",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\GrandParentInModel",
+        "kind": "class",
+        "file": "PhpDocInheritance/Model/ParentInModel.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "Item",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Item"
+            ],
+            [
+                "GadgetTrait",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\GadgetTrait"
+            ],
+            [
+                "Thing",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\Thing"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+        "kind": "class",
+        "file": "PhpDocInheritance/Model/ParentInModel.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\GrandParentInModel",
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\GadgetTrait"
+        ],
+        "method_traits": [
+            [
+                "getGadget",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\GadgetTrait"
+            ]
+        ],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type ItemList list<Item>\n */",
+        "uses": [
+            [
+                "Item",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Item"
+            ],
+            [
+                "GadgetTrait",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\GadgetTrait"
+            ],
+            [
+                "Thing",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\Thing"
+            ]
+        ],
+        "methods": [
+            {
+                "name": "getThing",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": "/**\n     * @return Thing\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getWidget",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": "/**\n     * @return Widget\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": "/**\n     * @return self\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getStatic",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": "/**\n     * @return static\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getThis",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": "/**\n     * @return $this\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getSelfList",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<self>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getParentObject",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": "/**\n     * @return parent\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getAliased",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return ItemList\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getGadget",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\ParentInModel",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": "/**\n     * @return Gadget\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\Gadget",
+        "kind": "class",
+        "file": "PhpDocInheritance/Model/Sub/GadgetTrait.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\GadgetTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance/Model/Sub/GadgetTrait.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getGadget",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\GadgetTrait",
+                "private": false,
+                "abstract": false,
+                "return": "object",
+                "doc": "/**\n     * @return Gadget\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\Thing",
+        "kind": "class",
+        "file": "PhpDocInheritance/Model/Sub/Thing.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Widget",
+        "kind": "class",
+        "file": "PhpDocInheritance/Model/ParentInModel.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "Item",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Item"
+            ],
+            [
+                "GadgetTrait",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\GadgetTrait"
+            ],
+            [
+                "Thing",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Model\\Sub\\Thing"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\OverridesConcreteTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ConcreteItemsTrait"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\OverridesConcreteTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentA",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentA",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<A>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentAImplementsB",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentA",
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\BInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentAImplementsB",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * Returns the items of the parent.\n     *\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getUntyped",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getAddedNative",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getDescribed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getDeprecated",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getInheritDoc",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOwn",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getChain",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getNullable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "?array",
+                "doc": "/**\n     * @return list<Item>|null\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getIterable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "iterable",
+                "doc": "/**\n     * @return iterable<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getNativeSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "self",
+                "doc": "/**\n     * @return self\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getUnsupported",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "string|int",
+                "doc": "/**\n     * @return ($value is null ? int : string)\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "?int"
+                    }
+                ]
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "setRenamed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "setWidened",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": "/**\n     * @param list<Item> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "merge",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @param list<Item> $first\n     * @param list<Item> $second\n     *\n     * @return list<Item>\n     */",
+                "parameters": [
+                    {
+                        "name": "first",
+                        "type": "array"
+                    },
+                    {
+                        "name": "second",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "getPrivate",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentDummy",
+                "private": true,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentKeptOverAbstractTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedParent",
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractBTrait"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedParent",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPlain",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPlain",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @param list<Item> $items\n     */",
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPromoting",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPromoting",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @param list<Item> $items\n     */",
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentPromoting",
+                "private": false,
+                "type": "array",
+                "promoted": true,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentUsingDocumentedTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ConcreteItemsTrait"
+        ],
+        "method_traits": [
+            [
+                "getItems",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ConcreteItemsTrait"
+            ]
+        ],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentUsingDocumentedTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<Item>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentUsingGenericTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericItemsTrait"
+        ],
+        "method_traits": [
+            [
+                "getItems",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericItemsTrait"
+            ]
+        ],
+        "trait_use_docs": [
+            "/**\n     * @use GenericItemsTrait<Item>\n     */"
+        ],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentUsingGenericTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": "/**\n     * @return list<TItem>\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentVsAbstractTrait",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentA",
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractBTrait"
+        ],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentVsAbstractTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "typed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            },
+            {
+                "name": "untyped",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+                "private": false,
+                "type": null,
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            },
+            {
+                "name": "widened",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            },
+            {
+                "name": "private",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithProperties",
+                "private": true,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithVar",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentWithVar",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\PropertyInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\PropertyInterface",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\PropertyTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "fromTrait",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\PropertyTrait",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<Item>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\SubInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\SubInterface",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UnboundChild",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\GenericParent",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UnboundChild",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedInterface",
+                "private": false,
+                "abstract": true,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedParent",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedParent",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTrait",
+        "kind": "trait",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTrait",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTraitWithInterface",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ItemsInterface"
+        ],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTrait"
+        ],
+        "method_traits": [
+            [
+                "getItems",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTrait"
+            ]
+        ],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTraitWithInterface",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array"
+                    }
+                ]
+            },
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTraitWithInterface",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTraitWithParent",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ParentA",
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTrait"
+        ],
+        "method_traits": [
+            [
+                "getItems",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTrait"
+            ]
+        ],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getItems",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\UndocumentedTraitWithParent",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
         "properties": [],
         "constants": []
     },
@@ -1336,6 +5625,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -1343,6 +5633,8 @@
             {
                 "name": "getBuiltin",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "int",
                 "doc": null,
                 "parameters": []
@@ -1350,6 +5642,8 @@
             {
                 "name": "getSelf",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "self",
                 "doc": null,
                 "parameters": []
@@ -1357,6 +5651,8 @@
             {
                 "name": "getStatic",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "static",
                 "doc": null,
                 "parameters": []
@@ -1364,6 +5660,8 @@
             {
                 "name": "getNullableStatic",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "?static",
                 "doc": null,
                 "parameters": []
@@ -1371,6 +5669,8 @@
             {
                 "name": "getSelfOrStatic",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "self|static",
                 "doc": null,
                 "parameters": []
@@ -1378,6 +5678,8 @@
             {
                 "name": "getNullableSelfOrStatic",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "self|static|null",
                 "doc": null,
                 "parameters": []
@@ -1385,6 +5687,8 @@
             {
                 "name": "getNothing",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": null,
                 "doc": null,
                 "parameters": []
@@ -1392,6 +5696,8 @@
             {
                 "name": "setBuiltin",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -1404,6 +5710,8 @@
             {
                 "name": "setSelf",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -1416,6 +5724,8 @@
             {
                 "name": "setNothing",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -1428,6 +5738,8 @@
             {
                 "name": "setOptional",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -1442,6 +5754,7 @@
             {
                 "name": "builtin",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "int",
                 "promoted": false,
                 "doc": null
@@ -1449,6 +5762,7 @@
             {
                 "name": "nullableBuiltin",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "?int",
                 "promoted": false,
                 "doc": null
@@ -1456,6 +5770,7 @@
             {
                 "name": "array",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "array",
                 "promoted": false,
                 "doc": null
@@ -1463,6 +5778,7 @@
             {
                 "name": "nullableArray",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "?array",
                 "promoted": false,
                 "doc": null
@@ -1470,6 +5786,7 @@
             {
                 "name": "iterable",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "iterable",
                 "promoted": false,
                 "doc": null
@@ -1477,6 +5794,7 @@
             {
                 "name": "nullableIterable",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "?iterable",
                 "promoted": false,
                 "doc": null
@@ -1484,6 +5802,7 @@
             {
                 "name": "class",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
                 "promoted": false,
                 "doc": null
@@ -1491,6 +5810,7 @@
             {
                 "name": "nullableClass",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "?Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
                 "promoted": false,
                 "doc": null
@@ -1498,6 +5818,7 @@
             {
                 "name": "self",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "self",
                 "promoted": false,
                 "doc": null
@@ -1505,6 +5826,7 @@
             {
                 "name": "nullableSelf",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "?self",
                 "promoted": false,
                 "doc": null
@@ -1512,6 +5834,7 @@
             {
                 "name": "parent",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "parent",
                 "promoted": false,
                 "doc": null
@@ -1519,6 +5842,7 @@
             {
                 "name": "nullableParent",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "?parent",
                 "promoted": false,
                 "doc": null
@@ -1526,6 +5850,7 @@
             {
                 "name": "enum",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
                 "promoted": false,
                 "doc": null
@@ -1533,6 +5858,7 @@
             {
                 "name": "nullableEnum",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "?Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
                 "promoted": false,
                 "doc": null
@@ -1540,6 +5866,7 @@
             {
                 "name": "backedEnum",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
                 "promoted": false,
                 "doc": null
@@ -1547,6 +5874,7 @@
             {
                 "name": "nullableBackedEnum",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "?Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
                 "promoted": false,
                 "doc": null
@@ -1554,6 +5882,7 @@
             {
                 "name": "backedEnumInterface",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnumInterface",
                 "promoted": false,
                 "doc": null
@@ -1561,6 +5890,7 @@
             {
                 "name": "union",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "string|int",
                 "promoted": false,
                 "doc": null
@@ -1568,6 +5898,7 @@
             {
                 "name": "intersection",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": "Traversable&Stringable",
                 "promoted": false,
                 "doc": null
@@ -1575,6 +5906,7 @@
             {
                 "name": "nothing",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "private": false,
                 "type": null,
                 "promoted": false,
                 "doc": null
@@ -1601,6 +5933,7 @@
                 "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait"
             ]
         ],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -1608,6 +5941,8 @@
             {
                 "name": "getSelf",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummyUsingTrait",
+                "private": false,
+                "abstract": false,
                 "return": "self",
                 "doc": null,
                 "parameters": []
@@ -1615,6 +5950,8 @@
             {
                 "name": "setSelf",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummyUsingTrait",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -1629,6 +5966,7 @@
             {
                 "name": "self",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummyUsingTrait",
+                "private": false,
                 "type": "self",
                 "promoted": false,
                 "doc": null
@@ -1644,6 +5982,7 @@
         "interfaces": [],
         "traits": [],
         "method_traits": [],
+        "trait_use_docs": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -1651,6 +5990,8 @@
             {
                 "name": "getSelf",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait",
+                "private": false,
+                "abstract": false,
                 "return": "self",
                 "doc": null,
                 "parameters": []
@@ -1658,6 +5999,8 @@
             {
                 "name": "setSelf",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait",
+                "private": false,
+                "abstract": false,
                 "return": "void",
                 "doc": null,
                 "parameters": [
@@ -1672,6 +6015,7 @@
             {
                 "name": "self",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait",
+                "private": false,
                 "type": "self",
                 "promoted": false,
                 "doc": null

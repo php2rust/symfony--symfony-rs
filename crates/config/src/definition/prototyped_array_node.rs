@@ -88,6 +88,10 @@ impl Node {
         })
     }
 
+    pub fn get_min_number_of_elements(&self) -> Result<i64, Error> {
+        self.with_prototyped("getMinNumberOfElements", |d| d.min_number_of_elements)
+    }
+
     /// `setKeyAttribute($attribute, $remove = true)`.
     pub fn set_key_attribute(&self, attribute: &[u8], remove: bool) -> Result<(), Error> {
         self.with_prototyped("setKeyAttribute", |d| {
@@ -299,8 +303,20 @@ pub(crate) fn normalize_value(
     if matches!(value, Value::Bool(false) | Value::Null) {
         return Ok(value);
     }
-    let value = remap_xml(array, expect_array(value, "foreach")?)?;
+    let mut value = remap_xml(array, expect_array(value, "foreach")?)?;
     let is_list = value.is_list();
+    if !is_list && node.has_attribute(b"wraps_arrays_into") {
+        let wrap_key = offset(&node.get_attribute(b"wraps_arrays_into", Value::Null))?;
+        for (k, v) in value.clone().iter() {
+            if let Value::Array(fields) = v
+                && fields.get(&wrap_key).is_none_or(Value::is_null)
+            {
+                let mut fields = fields.clone();
+                fields.insert(wrap_key.clone(), k.to_value());
+                value.insert(k.clone(), Value::Array(fields));
+            }
+        }
+    }
     let mut normalized = PhpArray::new();
     for (key, element) in value.iter() {
         let mut k = key.to_value();

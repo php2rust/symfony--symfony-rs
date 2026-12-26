@@ -185,10 +185,10 @@ impl CollectionType {
     /// `accepts()`; `this` is the type the collection is part of (an
     /// array shape is a collection too).
     pub(crate) fn accepts(&self, this: &Type, value: &Value) -> Result<bool, Thrown> {
-        if !base_accepts(this, value)? {
+        if self.is_list && !matches!(value, Value::Array(a) if a.is_list()) {
             return Ok(false);
         }
-        if self.is_list && !matches!(value, Value::Array(a) if a.is_list()) {
+        if !base_accepts(this, value)? {
             return Ok(false);
         }
         let key_type = self.get_collection_key_type();

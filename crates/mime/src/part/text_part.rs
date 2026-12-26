@@ -24,7 +24,12 @@ use crate::header::{HeaderBody, HeaderType, Headers};
 use crate::stream::Stream;
 
 /// `DEFAULT_ENCODERS`.
-const DEFAULT_ENCODERS: [&str; 3] = ["quoted-printable", "base64", "8bit"];
+const DEFAULT_ENCODERS: [&str; 4] = ["quoted-printable", "base64", "8bit", "binary"];
+
+/// `NON_OVERRIDABLE_ENCODERS`: `binary` is missing on purpose. It became a
+/// default encoder late, so projects that registered their own must keep
+/// being able to do so.
+const NON_OVERRIDABLE_ENCODERS: [&str; 3] = ["quoted-printable", "base64", "8bit"];
 
 /// A content encoder as `addEncoder()` takes it.
 pub type SharedContentEncoder = Arc<dyn ContentEncoderInterface>;
@@ -115,7 +120,9 @@ pub struct TextPart {
     subtype: String,
     disposition: Option<String>,
     name: Option<Vec<u8>>,
-    encoding: String,
+    /// `$encoding`: `None` when it is chosen from the disposition and the
+    /// charset at rendering.
+    encoding: Option<String>,
     /// `$seekable`: `None` unless the body is a stream.
     seekable: Option<bool>,
 }
@@ -150,33 +157,28 @@ impl TextPart {
             Body::Stream(stream) => Some(stream.is_seekable()),
             _ => None,
         };
-        let encoding = match encoding {
-            None if charset.is_none() => "base64".to_owned(),
-            None => "quoted-printable".to_owned(),
-            Some(encoding) => {
-                if !DEFAULT_ENCODERS.contains(&encoding) && custom_encoder(encoding).is_none() {
-                    let mut names: Vec<String> =
-                        DEFAULT_ENCODERS.iter().map(|&n| n.to_owned()).collect();
-                    for (name, _) in ENCODERS
-                        .read()
-                        .unwrap_or_else(PoisonError::into_inner)
-                        .iter()
-                    {
-                        if !names.contains(name) {
-                            names.push(name.clone());
-                        }
-                    }
-                    return Err(Error::new(
-                        Class::InvalidArgument,
-                        format!(
-                            "The encoding must be one of \"{}\" (\"{encoding}\" given).",
-                            names.join("\", \"")
-                        ),
-                    ));
+        if let Some(encoding) = encoding
+            && !DEFAULT_ENCODERS.contains(&encoding)
+            && custom_encoder(encoding).is_none()
+        {
+            let mut names: Vec<String> = DEFAULT_ENCODERS.iter().map(|&n| n.to_owned()).collect();
+            for (name, _) in ENCODERS
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .iter()
+            {
+                if !names.contains(name) {
+                    names.push(name.clone());
                 }
-                encoding.to_owned()
             }
-        };
+            return Err(Error::new(
+                Class::InvalidArgument,
+                format!(
+                    "The encoding must be one of \"{}\" (\"{encoding}\" given).",
+                    names.join("\", \"")
+                ),
+            ));
+        }
         Ok(Self {
             headers: Headers::default(),
             body,
@@ -184,13 +186,15 @@ impl TextPart {
             subtype: subtype.to_owned(),
             disposition: None,
             name: None,
-            encoding,
+            encoding: encoding.map(str::to_owned),
             seekable,
         })
     }
 
     /// A part made from stored properties, as `unserialize()` restores it
-    /// (no check of the encoding).
+    /// (no check of the encoding). The resolved encoding is stored for
+    /// older versions, and payloads created before Symfony 8.2 do not say
+    /// that it is explicit: the default is then an implicit one.
     pub(crate) fn from_raw(
         headers: Headers,
         body: Body,
@@ -198,18 +202,22 @@ impl TextPart {
         subtype: String,
         disposition: Option<String>,
         name: Option<Vec<u8>>,
-        encoding: String,
+        (encoding, explicit_encoding): (String, bool),
     ) -> Self {
-        Self {
+        let mut this = Self {
             headers,
             body,
             charset,
             subtype,
             disposition,
             name,
-            encoding,
+            encoding: Some(encoding),
             seekable: None,
+        };
+        if !explicit_encoding && this.encoding.as_deref() == Some(this.choose_encoding()) {
+            this.encoding = None;
         }
+        this
     }
 
     /// What `__serialize()` does first: a stream body becomes its
@@ -275,14 +283,29 @@ impl TextPart {
         self.charset.as_deref()
     }
 
-    /// The `Content-Transfer-Encoding` (`$encoding`).
-    pub fn get_encoding(&self) -> &str {
-        &self.encoding
+    /// `$encoding`: the `Content-Transfer-Encoding` given to the
+    /// constructor, if any.
+    pub fn get_explicit_encoding(&self) -> Option<&str> {
+        self.encoding.as_deref()
     }
 
-    /// `$encoding`, as `FormDataPart` sets it by reflection.
-    pub(crate) fn set_encoding(&mut self, encoding: &str) {
-        encoding.clone_into(&mut self.encoding);
+    /// The `Content-Transfer-Encoding`: `$encoding`, else
+    /// `chooseEncoding()`.
+    pub fn get_encoding(&self) -> &str {
+        self.encoding
+            .as_deref()
+            .unwrap_or_else(|| self.choose_encoding())
+    }
+
+    /// `chooseEncoding()`.
+    fn choose_encoding(&self) -> &'static str {
+        if self.disposition.as_deref() == Some("form-data") {
+            "8bit"
+        } else if self.charset.is_none() {
+            "base64"
+        } else {
+            "quoted-printable"
+        }
     }
 
     /// The body as given.
@@ -316,10 +339,13 @@ impl TextPart {
     }
 
     fn encoder(&self) -> Result<SharedContentEncoder> {
-        match self.encoding.as_str() {
+        match self.get_encoding() {
             "8bit" => Ok(Arc::new(EightBitContentEncoder)),
             "quoted-printable" => Ok(Arc::new(QpContentEncoder)),
             "base64" => Ok(Arc::new(Base64ContentEncoder)),
+            "binary" => {
+                Ok(custom_encoder("binary").unwrap_or_else(|| Arc::new(EightBitContentEncoder)))
+            }
             name => custom_encoder(name).ok_or_else(|| {
                 Error::new(
                     Class::Logic,
@@ -388,7 +414,7 @@ impl TextPart {
         headers.set_header_body(
             HeaderType::Text,
             "Content-Transfer-Encoding",
-            HeaderBody::Text(self.encoding.clone().into_bytes()),
+            HeaderBody::Text(self.get_encoding().as_bytes().to_vec()),
         )?;
         if !headers.has("Content-Disposition")
             && let Some(disposition) = &self.disposition
@@ -447,7 +473,7 @@ impl TextPart {
     /// `TextPart::addEncoder($encoder)`: refuses to replace a default one.
     pub fn add_encoder(encoder: SharedContentEncoder) -> Result<()> {
         let name = encoder.get_name();
-        if DEFAULT_ENCODERS.contains(&name) {
+        if NON_OVERRIDABLE_ENCODERS.contains(&name) {
             return Err(Error::new(
                 Class::InvalidArgument,
                 "You are not allowed to change the default encoders (\"quoted-printable\", \"base64\", and \"8bit\").",

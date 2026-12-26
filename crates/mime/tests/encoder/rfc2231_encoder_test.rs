@@ -1,4 +1,4 @@
-//! Rfc2231EncoderTest.php at symfony/mime v8.1.10. The samples of
+//! Rfc2231EncoderTest.php at symfony/mime v8.2.2. The samples of
 //! testEncodingAndDecodingSamples are upstream's Fixtures/samples/charsets
 //! (tests/fixtures/samples/charsets).
 //!

@@ -1,4 +1,4 @@
-//! NodeBuilderTest.php at symfony/config v8.1.15. Names and assertions
+//! NodeBuilderTest.php at symfony/config v8.2.2. Names and assertions
 //! are PHPUnit's. The test's `SomeNodeDefinition extends
 //! VariableNodeDefinition {}` is a [`NodeClass::Subclass`].
 //!
@@ -7,8 +7,9 @@
 use std::sync::Arc;
 
 use common::{TestResult, expect_class};
+use php_value::Key;
 use symfony_config::Class;
-use symfony_config::definition::builder::{Builtin, NodeBuilder, NodeClass};
+use symfony_config::definition::builder::{ArrayNodeDefinition, Builtin, NodeBuilder, NodeClass};
 
 use crate::common;
 
@@ -92,5 +93,29 @@ fn testStringNodeCreation() -> TestResult {
     let builder = NodeBuilder::new();
     let node = builder.string_node("foo bar")?;
     assert!(node.is_instance_of(Builtin::String.class()));
+    Ok(())
+}
+
+#[test]
+fn testAppendFromCallback() -> TestResult {
+    let parent = ArrayNodeDefinition::new("root");
+    let builder = NodeBuilder::new().set_parent(parent.clone());
+
+    let expected = builder.clone();
+    builder.append_from_callback(|callback_builder| {
+        assert!(callback_builder.same(&expected));
+
+        expected.scalar_node("foo")?.end().integer_node("bar")?.end();
+        Ok::<_, symfony_config::Error>(())
+    })?;
+
+    assert_eq!(
+        vec![Key::from("foo"), Key::from("bar")],
+        parent
+            .get_child_node_definitions()
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect::<Vec<_>>()
+    );
     Ok(())
 }

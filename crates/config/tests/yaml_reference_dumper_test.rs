@@ -1,4 +1,4 @@
-//! YamlReferenceDumperTest.php at symfony/config v8.1.15. Names and
+//! YamlReferenceDumperTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's; the data provider is a list of cases.
 //!
 //! Upstream: symfony/config Tests/Definition/Dumper/YamlReferenceDumperTest.php
@@ -23,7 +23,10 @@ fn testDumper() -> TestResult {
 
     assert_eq!(
         get_configuration_as_string(),
-        text(&dumper.dump(&configuration)?)
+        format!(
+            "# $schema: ExampleConfiguration.schema.json\n{}",
+            text(&dumper.dump(&configuration)?)
+        )
     );
     Ok(())
 }
@@ -190,72 +193,50 @@ fn testDumpQuotesKeysAndEmptyArraysOfDefaultValues() -> TestResult {
 }
 
 fn get_configuration_as_string() -> &'static str {
-    r#"acme_root:
-    boolean:              true
-    scalar_empty:         ~
-    scalar_null:          null
-    scalar_true:          true
-    scalar_false:         false
-    scalar_default:       default
-    scalar_array_empty:   []
-    scalar_array_defaults:
+    include_str!("fixtures/Configuration/ExampleConfiguration.yaml")
+}
 
-        # Defaults:
-        - elem1
-        - elem2
-    scalar_required:      ~ # Required
-    scalar_deprecated:    ~ # Deprecated (Since vendor/package 1.1: The child node "scalar_deprecated" at path "acme_root" is deprecated.)
-    scalar_deprecated_with_message: ~ # Deprecated (Since vendor/package 1.1: Deprecation custom message for "scalar_deprecated_with_message" at "acme_root")
-    node_with_a_looong_name: ~
-    enum_with_default:    this # One of "this"; "that"
-    enum:                 ~ # One of "this"; "that"; Symfony\Component\Config\Tests\Fixtures\TestEnum::Ccc
-    enum_with_class:      ~ # One of "foo"; "bar baz"
-    unit_enum_with_class: ~ # One of Symfony\Component\Config\Tests\Fixtures\TestEnum::Foo; Symfony\Component\Config\Tests\Fixtures\TestEnum::Bar; Symfony\Component\Config\Tests\Fixtures\TestEnum::Ccc
+#[test]
+fn testDumpTellsWhichConfigurationANodeIsAnAliasOf() -> TestResult {
+    let tree_builder = TreeBuilder::new("root")?;
+    tree_builder
+        .get_root_node()
+        .children()
+        .variable_node("cache")?
+        .alias_of("cache")
+        .end()
+        .end();
 
-    # some info
-    array:
-        child1:               ~
-        child2:               ~
+    assert_eq!(
+        "root:
+    cache:                ~ # Alias of the \"cache\" configuration
+",
+        text(&YamlReferenceDumper::new().dump_node(&tree_builder.build_tree()?)?)
+    );
+    Ok(())
+}
 
-        # this is a long
-        # multi-line info text
-        # which should be indented
-        child3:               ~ # Example: 'example setting'
-    scalar_prototyped:    []
-    string_list_default_null: ~
-    variable:             ~
+#[test]
+fn testDumpTellsWhichNodesResolveTheirEnvVarsAtCompileTime() -> TestResult {
+    let tree_builder = TreeBuilder::new("root")?;
+    tree_builder
+        .get_root_node()
+        .children()
+        .boolean_node("static")?
+        .default_false()?
+        .resolves_at_compile_time(true)
+        .end()
+        .boolean_node("dynamic")?
+        .default_false()?
+        .end()
+        .end();
 
-        # Examples:
-        # - foo
-        # - bar
-    parameters:
-
-        # Prototype: Parameter name
-        name:                 ~
-    connections:
-
-        # Prototype
-        -
-            user:                 ~
-            pass:                 ~
-    cms_pages:
-
-        # Prototype
-        page:
-
-            # Prototype
-            locale:
-                title:                ~ # Required
-                path:                 ~ # Required
-    pipou:
-
-        # Prototype
-        name:                 []
-    array_with_array_example_and_no_default_value: []
-
-        # Examples:
-        # - foo
-        # - bar
-    custom_node:          true
-"#
+    assert_eq!(
+        "root:
+    static:               false # Resolved at compile time
+    dynamic:              false
+",
+        text(&YamlReferenceDumper::new().dump_node(&tree_builder.build_tree()?)?)
+    );
+    Ok(())
 }

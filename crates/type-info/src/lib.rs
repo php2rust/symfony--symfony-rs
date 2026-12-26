@@ -18,8 +18,10 @@ pub mod ty;
 pub mod type_context;
 pub mod type_context_factory;
 mod type_identifier;
+mod type_mismatch;
 pub mod type_resolver;
 
 pub use exception::{Exception, Unsupported};
 pub use ty::{Identifier, IsList, ShapeItem, Traversal, Type};
 pub use type_identifier::{TypeIdentifier, ValueError};
+pub use type_mismatch::TypeMismatch;

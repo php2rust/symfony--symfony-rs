@@ -8,8 +8,6 @@
 //!
 //! Upstream: symfony/mime Message.php
 
-use php_date::DateTimeImmutable;
-
 use crate::address::Address;
 use crate::email::Email;
 use crate::exception::{Class, Error, Result};
@@ -35,7 +33,7 @@ impl Default for Message {
 }
 
 /// The addresses of a `MailboxListHeader`, or `None`.
-fn mailbox_list(header: Option<&Header>) -> Option<&[Address]> {
+fn mailbox_list(header: Option<&Header>) -> Option<Vec<Address>> {
     match header {
         Some(Header::MailboxList(h)) => Some(h.get_addresses()),
         _ => None,
@@ -55,6 +53,7 @@ fn empty_body(header: Option<&Header>) -> bool {
     header.is_none_or(|h| match h.get_body() {
         HeaderBody::Text(t) => t.is_empty() || t == b"0",
         HeaderBody::Addresses(a) => a.is_empty(),
+        HeaderBody::AddressList(a) => a.is_empty(),
         HeaderBody::Ids(i) => i.is_empty(),
         HeaderBody::Date(_) | HeaderBody::Address(_) => false,
     })
@@ -123,15 +122,15 @@ impl Message {
         }
 
         if !headers.has("Date") {
-            headers.add_date_header("Date", DateTimeImmutable::now())?;
+            headers.add_date_header("Date", crate::php::clock_now())?;
         }
 
         // determine the "real" sender
         if !headers.has("Sender")
             && let Some(froms) = mailbox_list(headers.get("From"))
-            && froms.len() > 1
+            && let [first, _, ..] = froms.as_slice()
         {
-            let first = froms[0].clone();
+            let first = first.clone();
             headers.add_mailbox_header("Sender", first)?;
         }
 
@@ -186,11 +185,11 @@ impl Message {
     /// domain.
     pub fn generate_message_id(&self) -> Result<String> {
         let sender = if self.headers.has("Sender") {
-            mailbox(self.headers.get("Sender"))
+            mailbox(self.headers.get("Sender")).cloned()
         } else if self.headers.has("From") {
-            match mailbox_list(self.headers.get("From")) {
-                Some([first, ..]) => Some(first),
-                _ => {
+            match mailbox_list(self.headers.get("From")).and_then(|f| f.into_iter().next()) {
+                Some(first) => Some(first),
+                None => {
                     return Err(logic(
                         "A \"From\" header must have at least one email address.",
                     ));
@@ -201,7 +200,7 @@ impl Message {
                 "An email must have a \"From\" or a \"Sender\" header.",
             ));
         };
-        let address = sender.map_or(&[][..], Address::get_address);
+        let address = sender.as_ref().map_or(&[][..], Address::get_address);
         let domain = address
             .iter()
             .position(|&b| b == b'@')

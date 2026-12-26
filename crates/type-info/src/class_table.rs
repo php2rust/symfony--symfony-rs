@@ -49,6 +49,9 @@ pub struct ClassSource {
     pub uses: Vec<(String, String)>,
     /// `getTraits()`: the traits the class uses itself.
     pub traits: Vec<String>,
+    /// The doc comments in front of the class's `use` statements for
+    /// traits, which can hold `@use` tags.
+    pub trait_use_doc_comments: Vec<String>,
     /// The methods that are written in a trait, with that trait (the inner
     /// one when a trait uses another): a class that uses a trait is the
     /// declaring class of its methods, so PHP finds the trait by the lines.
@@ -413,6 +416,43 @@ pub fn exists(name: &str) -> bool {
 /// `get_parent_class($class)`.
 pub fn get_parent_class(class: &str) -> Option<String> {
     get(class).and_then(|e| e.info.parent().map(str::to_owned))
+}
+
+/// `class_implements($class)`: all the interfaces of the class or the
+/// interface, those of its parents and of other interfaces too.
+pub fn class_implements(class: &str) -> Vec<String> {
+    let mut interfaces = Vec::new();
+    if let Some(entry) = get(class) {
+        add_interfaces(&entry, &mut interfaces);
+    }
+    interfaces
+}
+
+fn add_interfaces(entry: &ClassEntry, interfaces: &mut Vec<String>) {
+    for name in &entry.info.interfaces {
+        if interfaces.iter().any(|i| i.eq_ignore_ascii_case(name)) {
+            continue;
+        }
+        interfaces.push(name.clone());
+        if let Some(interface) = get(name) {
+            add_interfaces(&interface, interfaces);
+        }
+    }
+    if let Some(parent) = entry.info.parent().and_then(get) {
+        add_interfaces(&parent, interfaces);
+    }
+}
+
+/// The interfaces that the class or the interface names itself: without
+/// those that come from its parent class or from another interface.
+pub(crate) fn own_interfaces(class: &str) -> Vec<String> {
+    let mut interfaces = class_implements(class);
+    let mut inherited = get_parent_class(class).map_or_else(Vec::new, |p| class_implements(&p));
+    for interface in &interfaces {
+        inherited.extend(class_implements(interface));
+    }
+    interfaces.retain(|i| !inherited.iter().any(|n| n.eq_ignore_ascii_case(i)));
+    interfaces
 }
 
 /// `(new \ReflectionEnum($class))->getBackingType()`, for a backed enum.

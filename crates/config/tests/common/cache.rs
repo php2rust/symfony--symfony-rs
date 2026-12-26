@@ -8,19 +8,21 @@
 //! stores their private properties under mangled names
 //! (`"\0<class>\0<name>"`); [`classes()`] restores them from those.
 //!
-//! Upstream: symfony/config Tests/Resource/ResourceStub.php Tests/Fixtures/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php
+//! Upstream: symfony/config Tests/Resource/ResourceStub.php Tests/Fixtures/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php Tests/Fixtures/ResourceFailingOnUnserialize.php
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::{Key, PhpArray, Value};
 use symfony_config::resource::{ResourceInterface, SelfCheckingResourceInterface};
-use symfony_config::{Error, ResourceCheckerInterface, ResourceClasses};
+use symfony_config::{Class, Error, ResourceCheckerInterface, ResourceClasses};
 
 use super::fs::TempDir;
 
 pub const RESOURCE_STUB: &str = "Symfony\\Component\\Config\\Tests\\Resource\\ResourceStub";
 pub const LONG_NAME: &str = "Symfony\\Component\\Config\\Tests\\Fixtures\\ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName";
+pub const FAILING_ON_UNSERIALIZE: &str =
+    "Symfony\\Component\\Config\\Tests\\Fixtures\\ResourceFailingOnUnserialize";
 
 fn mangled(class: &str, name: &str) -> Key {
     let mut key = vec![0];
@@ -128,7 +130,25 @@ impl ResourceInterface for LongNameResource {
     }
 }
 
-/// Config's resources and the two fixtures, as the test autoloader finds
+/// `ResourceFailingOnUnserialize`.
+#[derive(Debug)]
+pub struct ResourceFailingOnUnserialize;
+
+impl ResourceInterface for ResourceFailingOnUnserialize {
+    fn class(&self) -> &str {
+        FAILING_ON_UNSERIALIZE
+    }
+
+    fn to_string(&self) -> Vec<u8> {
+        FAILING_ON_UNSERIALIZE.as_bytes().to_vec()
+    }
+
+    fn serialize(&self) -> Result<PhpArray, Error> {
+        Ok(PhpArray::new())
+    }
+}
+
+/// Config's resources and the three fixtures, as the test autoloader finds
 /// them.
 pub fn classes() -> ResourceClasses {
     let mut classes = ResourceClasses::default();
@@ -150,6 +170,12 @@ pub fn classes() -> ResourceClasses {
                 _ => Vec::new(),
             };
             Ok(Arc::new(LongNameResource::new(&resource)) as Arc<dyn ResourceInterface>)
+        }),
+    );
+    classes.register(
+        FAILING_ON_UNSERIALIZE,
+        Arc::new(|_: &PhpArray| {
+            Err(Error::new(Class::UnexpectedValue, "Cannot unserialize."))
         }),
     );
     classes

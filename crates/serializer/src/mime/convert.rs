@@ -11,6 +11,7 @@ use std::sync::{LazyLock, PoisonError, RwLock};
 
 use php_value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 use symfony_mime::address::Address;
+use symfony_mime::group::{AddressListEntry, Group};
 use symfony_mime::header::{
     DateHeader, Header, HeaderBody, Headers, IdentificationHeader, MailboxHeader,
     MailboxListHeader, ParameterizedHeader, PathHeader, UnstructuredHeader,
@@ -20,7 +21,7 @@ use symfony_mime::raw_message::{RawBody, RawMessage};
 use symfony_mime::{AnyMessage, Email, Message};
 
 use super::MimeObject;
-use super::classes::{self, ADDRESS, RFC2231_ENCODER};
+use super::classes::{self, ADDRESS, GROUP, RFC2231_ENCODER};
 use crate::php::date_child::DateChild;
 
 /// A Mime error as the PHP exception.
@@ -157,14 +158,52 @@ pub fn address_from_value(value: &Value) -> Result<Address, Thrown> {
     Address::new(address, name).map_err(|e| thrown(&e))
 }
 
-fn addresses_value(addresses: &[Address]) -> Value {
-    Value::Array(PhpArray::list(addresses.iter().map(address_to_value)))
+/// `new Group(...)` as a PHP object.
+fn group_to_value(group: &Group) -> Value {
+    let object = new_object(GROUP);
+    set(&object, "name", bytes(group.get_name()));
+    let addresses = group.get_addresses().iter().map(address_to_value);
+    set(
+        &object,
+        "addresses",
+        Value::Array(PhpArray::list(addresses)),
+    );
+    Value::Object(object)
 }
 
-fn addresses_of(value: &Value, what: &str) -> Result<Vec<Address>, Thrown> {
-    array_of(value, what)?
+/// The group a PHP `Group` object holds.
+fn group_from_value(value: &Value) -> Result<Group, Thrown> {
+    let object = object_of(value, GROUP, "The group")?;
+    let name = string_of(&get(object, "name"), "Group::$name")?;
+    let addresses = array_of(&get(object, "addresses"), "Group::$addresses")?
         .values()
         .map(address_from_value)
+        .collect::<Result<Vec<_>, _>>()?;
+    Group::new(name, addresses).map_err(|e| thrown(&e))
+}
+
+/// An address-list as PHP `Address` and `Group` objects.
+pub(super) fn address_list_value(entries: &[AddressListEntry]) -> Value {
+    Value::Array(PhpArray::list(entries.iter().map(|entry| match entry {
+        AddressListEntry::Address(address) => address_to_value(address),
+        AddressListEntry::Group(group) => group_to_value(group),
+    })))
+}
+
+/// An `Address` or a `Group` object.
+pub(super) fn address_list_entry_of(value: &Value) -> Result<AddressListEntry, Thrown> {
+    if matches!(value, Value::Object(object) if object.instance_of(GROUP)) {
+        group_from_value(value).map(AddressListEntry::Group)
+    } else {
+        address_from_value(value).map(AddressListEntry::Address)
+    }
+}
+
+/// An array of `Address` and `Group` objects.
+pub(super) fn address_list_of(value: &Value, what: &str) -> Result<Vec<AddressListEntry>, Thrown> {
+    array_of(value, what)?
+        .values()
+        .map(address_list_entry_of)
         .collect()
 }
 
@@ -203,7 +242,11 @@ pub(super) fn write_header(object: &Object, header: &Header) -> Result<(), Throw
         }
         Header::Mailbox(h) => set(object, "address", address_to_value(h.get_address())),
         Header::Path(h) => set(object, "address", address_to_value(h.get_address())),
-        Header::MailboxList(h) => set(object, "addresses", addresses_value(h.get_addresses())),
+        Header::MailboxList(h) => set(
+            object,
+            "addresses",
+            address_list_value(h.get_address_list()),
+        ),
         Header::Identification(h) => {
             let ids = h.get_ids();
             let as_addresses = ids
@@ -274,7 +317,8 @@ pub fn header_from_value(value: &Value) -> Result<Header, Thrown> {
         let address = address_from_value(&get(object, "address"))?;
         Header::Path(PathHeader::new(&name, address).map_err(e)?)
     } else if class == MailboxListHeader::CLASS {
-        let addresses = addresses_of(&get(object, "addresses"), "MailboxListHeader::$addresses")?;
+        let addresses =
+            address_list_of(&get(object, "addresses"), "MailboxListHeader::$addresses")?;
         Header::MailboxList(MailboxListHeader::new(&name, addresses).map_err(e)?)
     } else if class == IdentificationHeader::CLASS {
         let ids = array_of(&get(object, "ids"), "IdentificationHeader::$ids")?
@@ -362,7 +406,11 @@ fn write_text_part(object: &Object, part: &TextPart) -> Result<(), Thrown> {
     set(object, "subtype", Value::from(part.get_media_subtype()));
     set(object, "disposition", optional_str(part.get_disposition()));
     set(object, "name", optional_bytes(part.get_name()));
-    set(object, "encoding", Value::from(part.get_encoding()));
+    set(
+        object,
+        "encoding",
+        optional_str(part.get_explicit_encoding()),
+    );
     Ok(())
 }
 
@@ -421,8 +469,9 @@ fn text_part_of(object: &Object) -> Result<TextPart, Thrown> {
     let charset =
         optional_string_of(&get(object, "charset"), "TextPart::$charset")?.map(|s| utf8(&s));
     let subtype = utf8(&string_of(&get(object, "subtype"), "TextPart::$subtype")?);
-    let encoding = utf8(&string_of(&get(object, "encoding"), "TextPart::$encoding")?);
-    let mut part = TextPart::new(body, charset.as_deref(), &subtype, Some(&encoding))
+    let encoding =
+        optional_string_of(&get(object, "encoding"), "TextPart::$encoding")?.map(|s| utf8(&s));
+    let mut part = TextPart::new(body, charset.as_deref(), &subtype, encoding.as_deref())
         .map_err(|e| thrown(&e))?;
     fill_text_part(object, &mut part)?;
     Ok(part)
@@ -448,13 +497,14 @@ fn data_part_of(object: &Object) -> Result<DataPart, Thrown> {
         "DataPart::$mediaType",
     )?);
     let subtype = utf8(&string_of(&get(object, "subtype"), "TextPart::$subtype")?);
-    let encoding = utf8(&string_of(&get(object, "encoding"), "TextPart::$encoding")?);
+    let encoding =
+        optional_string_of(&get(object, "encoding"), "TextPart::$encoding")?.map(|s| utf8(&s));
     let filename = optional_string_of(&get(object, "filename"), "DataPart::$filename")?;
     let mut part = DataPart::new(
         body,
         filename.as_deref(),
         Some(&format!("{media_type}/{subtype}")),
-        Some(&encoding),
+        encoding.as_deref(),
     )
     .map_err(|e| thrown(&e))?;
     // the name and disposition are the ones the object holds now

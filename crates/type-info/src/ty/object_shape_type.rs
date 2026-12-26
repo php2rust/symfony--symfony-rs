@@ -8,7 +8,7 @@ use std::fmt;
 
 use php_value::array::compare_keys;
 use php_value::reflection::engine;
-use php_value::{Key, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use crate::TypeIdentifier;
 use crate::ty::array_shape_type::quote_key;
@@ -41,16 +41,21 @@ impl ObjectShapeType {
         })
     }
 
+    /// `get_object_vars($value)`: the public properties.
+    pub(crate) fn object_vars(object: &dyn PhpObject) -> PhpArray {
+        match (object.class_info(), object.property_store()) {
+            (Some(class), Some(store)) => engine::public_properties(class, store),
+            _ => object.properties(),
+        }
+    }
+
     /// `accepts()`: the public properties (`get_object_vars()`) match
     /// the shape.
     pub fn accepts(&self, value: &Value) -> Result<bool, Thrown> {
         let Value::Object(object) = value else {
             return Ok(false);
         };
-        let vars = match (object.class_info(), object.property_store()) {
-            (Some(class), Some(store)) => engine::public_properties(class, store),
-            _ => object.properties(),
-        };
+        let vars = Self::object_vars(&**object);
         for (key, item) in &self.shape {
             if !item.optional && !vars.contains_key(key) {
                 return Ok(false);

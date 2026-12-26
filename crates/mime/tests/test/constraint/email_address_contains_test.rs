@@ -1,4 +1,4 @@
-//! EmailAddressContainsTest.php at symfony/mime v8.1.10.
+//! EmailAddressContainsTest.php at symfony/mime v8.2.2.
 //!
 //! Upstream: symfony/mime Tests/Test/Constraint/EmailAddressContainsTest.php
 

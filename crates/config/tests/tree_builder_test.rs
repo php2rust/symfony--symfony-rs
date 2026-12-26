@@ -1,15 +1,15 @@
-//! TreeBuilderTest.php at symfony/config v8.1.15. Names and assertions
+//! TreeBuilderTest.php at symfony/config v8.2.2. Names and assertions
 //! are PHPUnit's; `assertInstanceOf()` is `is_instance_of()`.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/TreeBuilderTest.php
 
-use common::TestResult;
+use common::{TestResult, expect_exception};
 use common::builder::{
     BAR_NODE, BAR_NODE_DEFINITION, CUSTOM_NODE_BUILDER, VARIABLE_NODE_DEFINITION, bar_node,
     custom_node_builder,
 };
 use php_value::{Key, PhpArray, Value, php_array};
-use symfony_config::Node;
+use symfony_config::{Class, Node};
 use symfony_config::definition::base_node::BASE_NODE;
 use symfony_config::definition::builder::{Builtin, TreeBuilder};
 use symfony_config::definition::{ConfigurationInterface, Processor, boolean_node};
@@ -248,5 +248,116 @@ fn a_processed_tree_is_freed() -> TestResult {
     )?;
     assert_eq!(processed, config);
     assert_eq!(1, std::sync::Arc::strong_count(&configuration.0));
+    Ok(())
+}
+
+/// The attribute `alias_of` of the child "alias".
+fn alias_of(tree: &Node) -> Result<Value, symfony_config::Error> {
+    Ok(child(&tree.get_children()?, "alias").get_attribute(b"alias_of", Value::Null))
+}
+
+#[test]
+fn testAliasesCanBeDeclaredOnTheDirectChildrenOfTheRootNode() -> TestResult {
+    let builder = TreeBuilder::new("root")?;
+    builder
+        .get_root_node()
+        .children()
+        .variable_node("alias")?
+        .alias_of("target")
+        .end()
+        .end();
+
+    assert_eq!(Value::from("target"), alias_of(&builder.build_tree()?)?);
+    Ok(())
+}
+
+#[test]
+fn testAliasesCannotBeDeclaredOnNodesThatCannotHoldAnArray() -> TestResult {
+    let builder = TreeBuilder::new("root")?;
+    builder
+        .get_root_node()
+        .children()
+        .boolean_node("alias")?
+        .alias_of("target")
+        .end()
+        .end();
+
+    expect_exception(
+        builder.build_tree().map(|_| ()),
+        Class::InvalidDefinition,
+        "The value of a node declaring an \"alias_of\" attribute is forwarded as the configuration of the aliased extension, so the node must accept arrays, but \"root.alias\" does not.",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAliasesCanBeDeclaredOnArrayNodes() -> TestResult {
+    let builder = TreeBuilder::new("root")?;
+    builder
+        .get_root_node()
+        .children()
+        .array_node("alias", None)?
+        .alias_of("target")
+        .end()
+        .end();
+
+    assert_eq!(Value::from("target"), alias_of(&builder.build_tree()?)?);
+    Ok(())
+}
+
+#[test]
+fn testAliasesCannotBeDeclaredOnTheRootNode() -> TestResult {
+    let builder = TreeBuilder::new("root")?;
+    let _ = builder.get_root_node().alias_of("target");
+
+    expect_exception(
+        builder.build_tree().map(|_| ()),
+        Class::InvalidDefinition,
+        "Only the direct children of a root node can declare an \"alias_of\" attribute, but \"root\" does.",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAliasesCannotBeDeclaredOnNestedNodes() -> TestResult {
+    let builder = TreeBuilder::new("root")?;
+    builder
+        .get_root_node()
+        .children()
+        .array_node("nested", None)?
+        .children()
+        .variable_node("alias")?
+        .alias_of("target")
+        .end()
+        .end()
+        .end()
+        .end();
+
+    expect_exception(
+        builder.build_tree().map(|_| ()),
+        Class::InvalidDefinition,
+        "Only the direct children of a root node can declare an \"alias_of\" attribute, but \"root.nested.alias\" does.",
+    );
+    Ok(())
+}
+
+#[test]
+fn testAliasesCannotBeDeclaredOnPrototypes() -> TestResult {
+    let builder = TreeBuilder::new("root")?;
+    builder
+        .get_root_node()
+        .children()
+        .array_node("nested", None)?
+        .prototype("variable")?
+        .alias_of("target")
+        .end()
+        .end()
+        .end();
+
+    expect_exception(
+        builder.build_tree().map(|_| ()),
+        Class::InvalidDefinition,
+        "Only the direct children of a root node can declare an \"alias_of\" attribute, but \"root.nested[]\" does.",
+    );
     Ok(())
 }

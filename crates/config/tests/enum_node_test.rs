@@ -1,4 +1,4 @@
-//! EnumNodeTest.php at symfony/config v8.1.15. Names and assertions are
+//! EnumNodeTest.php at symfony/config v8.2.2. Names and assertions are
 //! PHPUnit's. The fixtures' enums are registered in a Registry
 //! (`common::enums`), as PHP's autoloader would load them. Placeholders are
 //! thread-local here, so each test starts from none; the two placeholder

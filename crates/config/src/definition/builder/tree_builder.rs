@@ -22,6 +22,8 @@ use crate::definition::builder::node_definition::{
     Def, Definition, IntoName, Parent, ParentHandle, class,
 };
 use crate::definition::exception::{Class, Error};
+use crate::definition::scalar_node;
+use crate::php::Msg;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\Builder\\TreeBuilder";
 
@@ -123,6 +125,7 @@ impl<C: class::Marker> TreeBuilder<C> {
             return Ok(tree);
         }
         let tree = root.get_node(true)?;
+        check_aliases(&tree, 0, &tree.get_path())?;
         self.lock().tree = Some(tree.clone());
         Ok(tree)
     }
@@ -136,4 +139,37 @@ impl<C: class::Marker> TreeBuilder<C> {
         };
         root.set_path_separator(separator.as_ref());
     }
+}
+
+/// `checkAliases()`: an "`alias_of`" attribute is for a direct child of a root
+/// node that accepts arrays.
+fn check_aliases(node: &Node, depth: usize, path: &[u8]) -> Result<(), Error> {
+    if node.is_base_node() && node.has_attribute(b"alias_of") {
+        if depth != 1 {
+            return Err(Error::new(
+                Class::InvalidDefinition,
+                Msg::new("Only the direct children of a root node can declare an \"alias_of\" attribute, but \"")
+                    .b(path)
+                    .s("\" does."),
+            ));
+        }
+
+        if node.is_instance_of(scalar_node::CLASS) {
+            return Err(Error::new(
+                Class::InvalidDefinition,
+                Msg::new("The value of a node declaring an \"alias_of\" attribute is forwarded as the configuration of the aliased extension, so the node must accept arrays, but \"")
+                    .b(path)
+                    .s("\" does not."),
+            ));
+        }
+    }
+
+    if node.is_prototyped_array_node() {
+        check_aliases(&node.get_prototype()?, 1 + depth, &[path, b"[]"].concat())?;
+    } else if node.is_array_node() {
+        for (_, child) in node.get_children()? {
+            check_aliases(&child, 1 + depth, &child.get_path())?;
+        }
+    }
+    Ok(())
 }

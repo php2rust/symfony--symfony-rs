@@ -6,6 +6,7 @@
 //!
 //! Upstream: symfony/type-info TypeResolver/TypeResolverInterface.php TypeResolver/TypeResolver.php
 
+mod overridden_members;
 mod php_doc_aware_reflection_type_resolver;
 mod reflection_parameter_type_resolver;
 mod reflection_property_type_resolver;

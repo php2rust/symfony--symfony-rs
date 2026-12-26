@@ -1,9 +1,10 @@
-//! MailboxListHeaderTest.php at symfony/mime v8.1.10.
+//! MailboxListHeaderTest.php at symfony/mime v8.2.2.
 //!
 //! Upstream: symfony/mime Tests/Header/MailboxListHeaderTest.php
 
-use symfony_mime::Address;
-use symfony_mime::header::{HeaderBody, MailboxListHeader};
+use symfony_mime::group::AddressListArg;
+use symfony_mime::header::{Header, HeaderBody, MailboxListHeader};
+use symfony_mime::{Address, AddressListEntry, Group};
 
 use super::{text, to_string};
 
@@ -252,4 +253,118 @@ fn testBackslashIsEncodedInNonAsciiName() {
         ],
         strings(&header)
     );
+}
+
+fn group(name: &str, addresses: &[Address]) -> Group {
+    Group::new(name, addresses.iter().cloned()).unwrap()
+}
+
+/// `$header->toString()`.
+fn rendered(header: MailboxListHeader) -> String {
+    to_string(Header::from(header).to_string())
+}
+
+fn list(name: &str, entries: Vec<AddressListEntry>) -> MailboxListHeader {
+    MailboxListHeader::new(name, entries).unwrap()
+}
+
+#[test]
+fn testToStringWithAGroup() {
+    let friends = group(
+        "Friends",
+        &[
+            address("chris@example.org", ""),
+            address("mark@example.org", "Mark Corbyn"),
+        ],
+    );
+    assert_eq!(
+        "To: Friends: chris@example.org, Mark Corbyn <mark@example.org>;",
+        rendered(list("To", vec![friends.into()]))
+    );
+}
+
+#[test]
+fn testToStringWithAnEmptyGroup() {
+    let undisclosed = group("undisclosed-recipients", &[]);
+    assert_eq!(
+        "To: undisclosed-recipients:;",
+        rendered(list("To", vec![undisclosed.into()]))
+    );
+}
+
+#[test]
+fn testToStringWithAGroupAndAMailbox() {
+    let friends = group("Friends", &[address("mark@example.org", "")]);
+    assert_eq!(
+        "To: chris@example.org, Friends: mark@example.org;",
+        rendered(list(
+            "To",
+            vec![address("chris@example.org", "").into(), friends.into()]
+        ))
+    );
+}
+
+#[test]
+fn testGroupNameIsEncodedIfNonAscii() {
+    let group = group("Câlins", &[address("chris@example.org", "")]);
+    assert_eq!(
+        "To: =?utf-8?Q?C=C3=A2lins?=: chris@example.org;",
+        rendered(list("To", vec![group.into()]))
+    );
+}
+
+#[test]
+fn testGroupNameIsQuotedIfItHasSpecials() {
+    let group = group("a:b;c", &[address("chris@example.org", "")]);
+    assert_eq!(
+        "To: \"a:b;c\": chris@example.org;",
+        rendered(list("To", vec![group.into()]))
+    );
+}
+
+#[test]
+fn testGetAddressesFlattensGroups() {
+    let chris = address("chris@example.org", "");
+    let mark = address("mark@example.org", "");
+    let entries: Vec<AddressListEntry> = vec![
+        chris.clone().into(),
+        group("Friends", std::slice::from_ref(&mark)).into(),
+        group("undisclosed-recipients", &[]).into(),
+    ];
+    let h = list("To", entries.clone());
+
+    assert_eq!(vec![chris.clone(), mark.clone()], h.get_addresses());
+    assert_eq!(HeaderBody::Addresses(vec![chris, mark]), h.get_body());
+    assert_eq!(entries, h.get_address_list());
+}
+
+#[test]
+fn testCreateAddressList() {
+    let mark = address("mark@example.org", "");
+    let friends = group("Friends", &[]);
+    let created = MailboxListHeader::create_address_list([
+        AddressListArg::from("chris@example.org"),
+        mark.clone().into(),
+        friends.clone().into(),
+    ])
+    .unwrap();
+
+    let expected: Vec<AddressListEntry> = vec![
+        address("chris@example.org", "").into(),
+        mark.into(),
+        friends.into(),
+    ];
+    assert_eq!(expected, created);
+}
+
+#[test]
+fn testAddAddressAcceptsAGroup() {
+    let chris = address("chris@example.org", "");
+    let group = group("Friends", &[address("mark@example.org", "")]);
+    let mut h = list("To", vec![]);
+    h.add_address(chris.clone());
+    h.add_address(group.clone());
+
+    let expected: Vec<AddressListEntry> = vec![chris.into(), group.into()];
+    assert_eq!(expected, h.get_address_list());
 }

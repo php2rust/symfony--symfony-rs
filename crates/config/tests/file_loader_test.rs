@@ -1,4 +1,4 @@
-//! FileLoaderTest.php at symfony/config v8.1.15. Names, providers and
+//! FileLoaderTest.php at symfony/config v8.2.2. Names, providers and
 //! assertions are PHPUnit's. `__DIR__` (Tests/Loader) is a private
 //! directory holding FileLoaderTest.php next to a copy of
 //! Tests/Fixtures; the stub locator returns its answers in turn, as

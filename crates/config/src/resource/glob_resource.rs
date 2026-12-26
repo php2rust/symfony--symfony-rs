@@ -12,25 +12,49 @@
 //! (`strnatcmp()` of the keys). The iterator's `SplFileInfo` values are
 //! represented by their path, which is all callers here read.
 //!
+//! With the hash of the list, `__serialize()` keeps the modification time,
+//! the inode and the entries of the directories that decide which paths
+//! match: while those are the same, `isFresh()` does not walk them again.
+//!
 //! `phar://` prefixes are refused: no PHP archive reader exists here.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/config Resource/GlobResource.php
 
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_finder::php::strnatcmp;
 use symfony_finder::{Finder, Glob, fs};
 
-use super::{ResourceInterface, SelfCheckingResourceInterface, resolve, xxh128};
+use super::{
+    ResourceInterface, SelfCheckingResourceInterface, is_reproducible_build, resolve, scandir,
+    time, xxh128,
+};
 use crate::{Class, Error, php};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Resource\\GlobResource";
 
 /// A path `glob()` found and the regex its walk filters with.
 type Candidate = (Vec<u8>, Option<Vec<u8>>);
+
+/// What `$directories` keeps of a directory: its modification time (`None`
+/// when it can change again within the same second), its inode, and the hash
+/// of its entries.
+type Snapshot = (Option<i64>, i64, Option<Vec<u8>>);
+
+/// `$directories`: the snapshots by path relative to the prefix.
+type Directories = Vec<(Vec<u8>, Snapshot)>;
+
+/// What is known of the paths found: `$hash` and `$directories`, which is
+/// `None` when the matching paths can change without any directory changing.
+#[derive(Debug, Clone)]
+struct Found {
+    hash: Vec<u8>,
+    directories: Option<Directories>,
+}
 
 /// `defined('GLOB_BRACE') ? GLOB_BRACE : 0` on the oracle's glibc.
 const GLOB_BRACE: bool = true;
@@ -44,7 +68,7 @@ pub struct GlobResource {
     prefix: Vec<u8>,
     pattern: Vec<u8>,
     recursive: bool,
-    hash: OnceLock<Vec<u8>>,
+    found: OnceLock<Found>,
     for_exclusion: bool,
     excluded_prefixes: PhpArray,
     glob_brace: bool,
@@ -52,15 +76,15 @@ pub struct GlobResource {
 
 impl Clone for GlobResource {
     fn clone(&self) -> Self {
-        let hash = OnceLock::new();
-        if let Some(h) = self.hash.get() {
-            let _ = hash.set(h.clone());
+        let found = OnceLock::new();
+        if let Some(f) = self.found.get() {
+            let _ = found.set(f.clone());
         }
         Self {
             prefix: self.prefix.clone(),
             pattern: self.pattern.clone(),
             recursive: self.recursive,
-            hash,
+            found,
             for_exclusion: self.for_exclusion,
             excluded_prefixes: self.excluded_prefixes.clone(),
             glob_brace: self.glob_brace,
@@ -106,7 +130,7 @@ impl GlobResource {
             prefix: resolved,
             pattern: pattern.to_vec(),
             recursive,
-            hash: OnceLock::new(),
+            found: OnceLock::new(),
             for_exclusion,
             excluded_prefixes,
             glob_brace: GLOB_BRACE,
@@ -114,8 +138,8 @@ impl GlobResource {
     }
 
     /// `__unserialize($data)`: the values in order (prefix, pattern,
-    /// recursive, hash, forExclusion, excludedPrefixes), whatever their
-    /// keys. An object among them is refused, as a Stringable one is
+    /// recursive, hash, forExclusion, excludedPrefixes, directories),
+    /// whatever their keys. An object among them is refused, as a Stringable one is
     /// upstream (none here converts to a string property).
     pub fn from_serialized(data: &PhpArray) -> Result<Self, Error> {
         if data.values().any(|v| matches!(v, Value::Object(_))) {
@@ -173,13 +197,27 @@ impl GlobResource {
                 ));
             }
         };
-        let cell = OnceLock::new();
-        let _ = cell.set(hash);
+        // payloads written before 8.2 have no directories
+        let directories = match values.next() {
+            None | Some(Value::Null) => None,
+            Some(Value::Array(directories)) => directories_from(directories),
+            Some(other) => {
+                return Err(Error::new(
+                    Class::TypeError,
+                    format!(
+                        "Cannot assign {} to property {CLASS}::$directories of type ?array",
+                        other.debug_type()
+                    ),
+                ));
+            }
+        };
+        let found = OnceLock::new();
+        let _ = found.set(Found { hash, directories });
         Ok(Self {
             prefix,
             pattern,
             recursive,
-            hash: cell,
+            found,
             for_exclusion,
             excluded_prefixes,
             glob_brace: GLOB_BRACE,
@@ -231,8 +269,8 @@ impl GlobResource {
         self.walk(false)
     }
 
-    /// `walk()`: for the hash, what a recursive search finds needs neither
-    /// an order nor to be a file (a broken link).
+    /// `walk()`: for the hash, what a recursive search finds needs no
+    /// order.
     fn walk(&self, for_hash: bool) -> Result<Vec<Vec<u8>>, Error> {
         let mut out = Vec::new();
         if (!self.recursive && self.pattern.is_empty()) || !fs::file_exists(&self.prefix) {
@@ -344,7 +382,7 @@ impl GlobResource {
                     continue;
                 }
                 let mut files = Vec::new();
-                self.descend(&path, rx, prefix_len, for_hash, &mut files)?;
+                self.descend(&path, rx, prefix_len, &mut files)?;
                 if !for_hash {
                     files.sort_by(|a, b| strnatcmp(a, b));
                 }
@@ -390,13 +428,12 @@ impl GlobResource {
 
     /// `RecursiveIteratorIterator(RecursiveCallbackFilterIterator(
     /// RecursiveDirectoryIterator($path, SKIP_DOTS | FOLLOW_SYMLINKS),
-    /// …), LEAVES_ONLY)`, keeping files, or every leaf for the hash.
+    /// …), LEAVES_ONLY)`, keeping files.
     fn descend(
         &self,
         dir: &[u8],
         rx: Option<&[u8]>,
         prefix_len: usize,
-        for_hash: bool,
         out: &mut Vec<Vec<u8>>,
     ) -> Result<(), Error> {
         let names = fs::read_dir(dir).map_err(|reason| {
@@ -422,8 +459,8 @@ impl GlobResource {
                 continue;
             }
             if is_dir {
-                self.descend(&path, rx, prefix_len, for_hash, out)?;
-            } else if for_hash || fs::is_file(&path) {
+                self.descend(&path, rx, prefix_len, out)?;
+            } else if fs::is_file(&path) {
                 out.push(path);
             }
         }
@@ -436,6 +473,108 @@ impl GlobResource {
         paths.sort_unstable();
         paths.dedup();
         Ok(xxh128(&paths.join(&b'\n')))
+    }
+
+    /// `snapshotDirectories()`: the modification time, the inode and the
+    /// entries of the directories that decide which paths match.
+    ///
+    /// A directory mtime changes when an entry is added, removed or renamed
+    /// in it, and its inode changes when another directory replaces it, so
+    /// unchanged mtimes and inodes mean unchanged matching paths. When they
+    /// did change, e.g. because a file was saved by renaming a temporary
+    /// file, comparing the entries of that directory is enough.
+    ///
+    /// `None` when the matching paths can change without any directory
+    /// changing, e.g. because of a symlink.
+    fn snapshot_directories(&self) -> Option<Directories> {
+        if !self.recursive && self.pattern.is_empty() {
+            return Some(Directories::new());
+        }
+
+        if php::contains(&self.prefix, b"://")
+            || self.prefix.iter().any(|c| b"*?[{".contains(c))
+            || !fs::is_dir(&self.prefix)
+            || (!self.pattern.is_empty() && !self.pattern.starts_with(b"/"))
+            || self.pattern.contains(&b'\\')
+        {
+            return None;
+        }
+
+        // Only mtimes older than the second before the scan are trusted: a directory can change again within the same second, and filesystem timestamps can lag behind time()
+        let mut scan = Scan {
+            time: time() - 1,
+            directories: Directories::new(),
+            children: HashMap::new(),
+        };
+        let mut scanned: HashSet<Vec<u8>> = HashSet::new();
+
+        for mut pattern in expand_glob(&self.pattern) {
+            if let Some(i) = find(&pattern, b"/**/") {
+                pattern.truncate(i);
+                pattern.extend_from_slice(b"/*");
+            }
+
+            if php::contains(&pattern, b"/.") || pattern.iter().any(|c| b"{}".contains(c)) {
+                return None;
+            }
+
+            let mut matches = vec![Vec::new()];
+            for segment in pattern.split(|c| *c == b'/').filter(|s| !s.is_empty()) {
+                for dir in std::mem::take(&mut matches) {
+                    for name in scan.children(&self.prefix, &dir)? {
+                        // Case-insensitive filesystems can match more than fnmatch() does
+                        if fs::fnmatch(segment, &name)
+                            || fs::fnmatch(
+                                &segment.to_ascii_lowercase(),
+                                &name.to_ascii_lowercase(),
+                            )
+                        {
+                            matches.push(child(&dir, &name));
+                        }
+                    }
+                }
+            }
+
+            while let Some(dir) = matches.pop() {
+                if !scanned.insert(dir.clone()) {
+                    continue;
+                }
+
+                for name in scan.children(&self.prefix, &dir)? {
+                    let path = child(&dir, &name);
+                    if !self.is_excluded(&normalize(&[&self.prefix[..], &path].concat())) {
+                        matches.push(path);
+                    }
+                }
+            }
+        }
+
+        Some(scan.directories)
+    }
+
+    /// `areDirectoriesUnchanged()`.
+    fn are_directories_unchanged(&self, directories: &Directories) -> bool {
+        directories.iter().all(|(dir, (mtime, inode, hash))| {
+            let path = [&self.prefix[..], dir].concat();
+            let same = mtime.is_some()
+                && fs::stat(&path).is_some_and(|s| Some(s.mtime) == *mtime && s.ino == *inode);
+            same || hash_directory(&path).0 == *hash
+        })
+    }
+
+    /// The hash and the directories, read now unless they are known.
+    fn found(&self) -> Result<&Found, Error> {
+        if let Some(found) = self.found.get() {
+            return Ok(found);
+        }
+        // mtimes and inodes differ from one checkout to another, so they are left out when a reproducible build is requested
+        let directories = if is_reproducible_build() {
+            None
+        } else {
+            self.snapshot_directories()
+        };
+        let hash = self.compute_hash()?;
+        Ok(self.found.get_or_init(|| Found { hash, directories }))
     }
 }
 
@@ -462,20 +601,18 @@ impl ResourceInterface for GlobResource {
     }
 
     fn serialize(&self) -> Result<PhpArray, Error> {
-        let hash = if let Some(h) = self.hash.get() {
-            h.clone()
-        } else {
-            let h = self.compute_hash()?;
-            let _ = self.hash.set(h.clone());
-            h
-        };
+        let found = self.found()?;
         Ok(php_array![
             "prefix" => Value::string(self.prefix.clone()),
             "pattern" => Value::string(self.pattern.clone()),
             "recursive" => self.recursive,
-            "hash" => Value::string(hash),
+            "hash" => Value::string(found.hash.clone()),
             "forExclusion" => self.for_exclusion,
             "excludedPrefixes" => Value::Array(self.excluded_prefixes.clone()),
+            "directories" => found
+                .directories
+                .as_ref()
+                .map_or(Value::Null, directories_value),
         ])
     }
 
@@ -486,8 +623,23 @@ impl ResourceInterface for GlobResource {
 
 impl SelfCheckingResourceInterface for GlobResource {
     fn is_fresh(&self, _timestamp: i64) -> Result<bool, Error> {
+        if let Some(Found {
+            directories: Some(directories),
+            ..
+        }) = self.found.get()
+            && self.are_directories_unchanged(directories)
+        {
+            return Ok(true);
+        }
+
         let hash = self.compute_hash()?;
-        let first = self.hash.get_or_init(|| hash.clone());
+        let first = &self
+            .found
+            .get_or_init(|| Found {
+                hash: hash.clone(),
+                directories: None,
+            })
+            .hash;
 
         Ok(*first == hash)
     }
@@ -503,6 +655,130 @@ fn normalize(path: &[u8]) -> Vec<u8> {
 /// `substr($s, $start)`, empty past the end.
 fn substr(s: &[u8], start: usize) -> &[u8] {
     s.get(start..).unwrap_or_default()
+}
+
+fn child(dir: &[u8], name: &[u8]) -> Vec<u8> {
+    [dir, b"/", name].concat()
+}
+
+/// The directories `snapshotDirectories()` has read.
+struct Scan {
+    time: i64,
+    directories: Directories,
+    children: HashMap<Vec<u8>, Vec<Vec<u8>>>,
+}
+
+impl Scan {
+    /// `$children[$dir] ??= $this->snapshotDirectory($dir, …)`: the names of
+    /// the subdirectories, or `None` when they are not known.
+    fn children(&mut self, prefix: &[u8], dir: &[u8]) -> Option<Vec<Vec<u8>>> {
+        if let Some(children) = self.children.get(dir) {
+            return Some(children.clone());
+        }
+        let path = [prefix, dir].concat();
+        let stat = fs::stat(&path)?;
+        let (hash, subdirectories) = hash_directory(&path);
+        let mtime = (stat.mtime < self.time).then_some(stat.mtime);
+        self.directories
+            .push((dir.to_vec(), (mtime, stat.ino, hash)));
+        let subdirectories = subdirectories?;
+        self.children.insert(dir.to_vec(), subdirectories.clone());
+        Some(subdirectories)
+    }
+}
+
+/// `hashDirectory()`: the hash of the names and types of the entries of a
+/// directory, ignoring hidden ones, and the names of its subdirectories, or
+/// `None` when an entry is a symlink.
+fn hash_directory(dir: &[u8]) -> (Option<Vec<u8>>, Option<Vec<Vec<u8>>>) {
+    let Some(names) = scandir(dir) else {
+        return (None, None);
+    };
+
+    let mut hashed = Vec::new();
+    let mut subdirectories = Vec::new();
+    let mut has_symlink = false;
+
+    for name in names {
+        if name.starts_with(b".") {
+            continue;
+        }
+
+        let file_type = file_type(&child(dir, &name));
+        hashed.extend_from_slice(&name);
+        hashed.push(0);
+        hashed.extend_from_slice(file_type.as_bytes());
+        hashed.push(0);
+
+        match file_type {
+            "dir" => subdirectories.push(name),
+            "link" => has_symlink = true,
+            _ => {}
+        }
+    }
+
+    (
+        Some(xxh128(&hashed)),
+        (!has_symlink).then_some(subdirectories),
+    )
+}
+
+/// `@filetype($path)`, "" being its false.
+fn file_type(path: &[u8]) -> &'static str {
+    match fs::lstat(path).map(|s| s.mode & fs::S_IFMT) {
+        None => "",
+        Some(fs::S_IFDIR) => "dir",
+        Some(fs::S_IFREG) => "file",
+        Some(fs::S_IFLNK) => "link",
+        Some(0o010_000) => "fifo",
+        Some(0o020_000) => "char",
+        Some(0o060_000) => "block",
+        Some(_) => "unknown",
+    }
+}
+
+/// `$directories` as `serialize()` stores it.
+fn directories_value(directories: &Directories) -> Value {
+    let mut array = PhpArray::new();
+    for (dir, (mtime, inode, hash)) in directories {
+        array.insert(
+            Key::from_bytes(dir),
+            Value::Array(PhpArray::list([
+                mtime.map_or(Value::Null, Value::Int),
+                Value::Int(*inode),
+                hash.as_ref()
+                    .map_or(Value::Null, |h| Value::string(h.clone())),
+            ])),
+        );
+    }
+    Value::Array(array)
+}
+
+/// The directories of a payload; `None` for one `__serialize()` does not
+/// write, whose files are then listed again.
+fn directories_from(array: &PhpArray) -> Option<Directories> {
+    array
+        .iter()
+        .map(|(dir, snapshot)| {
+            let Value::Array(snapshot) = snapshot else {
+                return None;
+            };
+            let mtime = match snapshot.get(&Key::Int(0))? {
+                Value::Int(mtime) => Some(*mtime),
+                Value::Null => None,
+                _ => return None,
+            };
+            let Some(Value::Int(inode)) = snapshot.get(&Key::Int(1)) else {
+                return None;
+            };
+            let hash = match snapshot.get(&Key::Int(2))? {
+                Value::String(hash) => Some(hash.as_bytes().to_vec()),
+                Value::Null => None,
+                _ => return None,
+            };
+            Some((dir.bytes().to_vec(), (mtime, *inode, hash)))
+        })
+        .collect()
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {

@@ -7,7 +7,7 @@
 //! Upstream: symfony/config Definition/ArrayShapeGenerator.php
 
 use php_value::json::JsonFlags;
-use php_value::{PhpString, Value};
+use php_value::{Key, PhpString, Value};
 
 use crate::definition::base_node::{BASE_NODE, Node};
 use crate::definition::exception::{Class, Error};
@@ -28,12 +28,24 @@ const TYPE_BACKED_ENUM: &[u8] = b"backed-enum";
 /// `final class ArrayShapeGenerator`.
 pub struct ArrayShapeGenerator;
 
+/// `$resolveAlias`: the name of the type describing the configuration rooted
+/// at the given name, or `None` when unknown.
+pub type ResolveAlias<'a> = &'a dyn Fn(&[u8]) -> Option<Vec<u8>>;
+
 impl ArrayShapeGenerator {
     /// `ArrayShapeGenerator::generate($node)`.
     pub fn generate(node: &Node) -> Result<Vec<u8>, Error> {
+        Self::generate_with_aliases(node, None)
+    }
+
+    /// `ArrayShapeGenerator::generate($node, $resolveAlias)`.
+    pub fn generate_with_aliases(
+        node: &Node,
+        resolve_alias: Option<ResolveAlias<'_>>,
+    ) -> Result<Vec<u8>, Error> {
         // "*/" anywhere in the shape (a comment, an enum value, a node name) would prematurely
         // close the surrounding doc block, so the slash is escaped to keep the value readable
-        let shape = do_generate_php_doc(node, 1)?;
+        let shape = do_generate_php_doc(node, 1, resolve_alias)?;
         let shape = replace(&shape, b"*/", b"*\\/");
         Ok(replace(&shape, b"\n", b"\n * "))
     }
@@ -69,58 +81,94 @@ fn or_null(node: &Node, type_string: &[u8]) -> Result<Vec<u8>, Error> {
     Ok([type_string, null].concat())
 }
 
-fn do_generate_php_doc(node: &Node, nesting_level: usize) -> Result<Vec<u8>, Error> {
-    if !node.is_array_node() {
-        let type_string: Vec<u8> = if node.is_instance_of(boolean_node::CLASS) {
-            if defaults_to_null(node)? {
-                b"bool|null".to_vec()
-            } else {
-                b"bool".to_vec()
-            }
-        } else if node.is_instance_of(string_node::CLASS) {
-            or_null(node, b"string")?
-        } else if node.is_instance_of(numeric_node::CLASS) {
-            or_null(node, handle_numeric_node(node))?
-        } else if node.is_instance_of(enum_node::CLASS) {
-            node.get_permissible_values(b"|", false)?
-        } else if node.is_instance_of(scalar_node::CLASS) {
-            b"scalar|null".to_vec()
+/// The type of the configuration a node declares it is an alias of.
+pub(crate) fn alias_type(node: &Node, resolve: Option<ResolveAlias<'_>>) -> Option<Vec<u8>> {
+    if !node.is_base_node() || !node.has_attribute(b"alias_of") {
+        return None;
+    }
+    resolve?(&php::to_bytes(
+        &node.get_attribute(b"alias_of", Value::Null),
+    ))
+}
+
+/// The type of a node that holds no array.
+fn leaf_type(node: &Node) -> Result<Vec<u8>, Error> {
+    let type_string: Vec<u8> = if node.is_instance_of(boolean_node::CLASS) {
+        if defaults_to_null(node)? {
+            b"bool|null".to_vec()
         } else {
-            b"mixed".to_vec()
-        };
-
-        if type_string == b"mixed" {
-            return Ok(type_string);
+            b"bool".to_vec()
         }
+    } else if node.is_instance_of(string_node::CLASS) {
+        or_null(node, b"string")?
+    } else if node.is_instance_of(numeric_node::CLASS) {
+        or_null(node, handle_numeric_node(node))?
+    } else if node.is_instance_of(enum_node::CLASS) {
+        node.get_permissible_values(b"|", false)?
+    } else if node.is_instance_of(scalar_node::CLASS) {
+        b"scalar|null".to_vec()
+    } else {
+        b"mixed".to_vec()
+    };
 
-        let param = format!("|\\{PARAM_CONFIGURATOR}");
-        if let Some(head) = type_string.strip_suffix(b"|null") {
-            let mut out = head.to_vec();
-            out.extend_from_slice(param.as_bytes());
-            out.extend_from_slice(b"|null");
-            return Ok(out);
-        }
+    if type_string == b"mixed" {
+        return Ok(type_string);
+    }
 
-        let mut out = type_string;
+    let param = format!("|\\{PARAM_CONFIGURATOR}");
+    if let Some(head) = type_string.strip_suffix(b"|null") {
+        let mut out = head.to_vec();
         out.extend_from_slice(param.as_bytes());
+        out.extend_from_slice(b"|null");
         return Ok(out);
     }
 
-    if node.is_prototyped_array_node() {
-        let is_hashmap = node
-            .get_key_attribute()?
-            .is_some_and(|k| php::truthy(&Value::String(k)));
-        let mut array_shape: Vec<u8> = if is_hashmap {
-            b"array<".to_vec()
-        } else {
-            b"list<".to_vec()
-        };
-        array_shape.extend(do_generate_php_doc(&node.get_prototype()?, nesting_level)?);
-        array_shape.push(b'>');
+    let mut out = type_string;
+    out.extend_from_slice(param.as_bytes());
+    Ok(out)
+}
 
-        let mut parts = get_normalized_types(node, &[b"array", b"any"])?;
-        parts.push(array_shape);
-        return Ok(php::implode(b"|", parts));
+/// The type of a list or map of the prototype's type.
+fn prototyped_array_type(
+    node: &Node,
+    nesting_level: usize,
+    resolve_alias: Option<ResolveAlias<'_>>,
+) -> Result<Vec<u8>, Error> {
+    let is_hashmap = node
+        .get_key_attribute()?
+        .is_some_and(|k| php::truthy(&Value::String(k)));
+    let mut array_shape: Vec<u8> = if is_hashmap {
+        b"array<".to_vec()
+    } else {
+        b"list<".to_vec()
+    };
+    array_shape.extend(do_generate_php_doc(
+        &node.get_prototype()?,
+        nesting_level,
+        resolve_alias,
+    )?);
+    array_shape.push(b'>');
+
+    let mut parts = get_normalized_types(node, &[b"array", b"any"])?;
+    parts.push(array_shape);
+    Ok(php::implode(b"|", parts))
+}
+
+fn do_generate_php_doc(
+    node: &Node,
+    nesting_level: usize,
+    resolve_alias: Option<ResolveAlias<'_>>,
+) -> Result<Vec<u8>, Error> {
+    if let Some(type_name) = alias_type(node, resolve_alias) {
+        return Ok(type_name);
+    }
+
+    if !node.is_array_node() {
+        return leaf_type(node);
+    }
+
+    if node.is_prototyped_array_node() {
+        return prototyped_array_type(node, nesting_level, resolve_alias);
     }
 
     let children = node.get_children()?;
@@ -142,25 +190,27 @@ fn do_generate_php_doc(node: &Node, nesting_level: usize) -> Result<Vec<u8>, Err
     array_shape.extend(generate_inline_php_doc_for_node(node)?);
     array_shape.push(b'\n');
 
-    for (_, child) in &children {
-        array_shape.extend(indent(nesting_level));
-        array_shape.extend(dump_node_key(child, node)?);
-        array_shape.extend_from_slice(b": ");
+    array_shape.extend(generate_array_shape_children(
+        node,
+        children.iter().map(|(_, child)| child),
+        nesting_level,
+        resolve_alias,
+    )?);
 
-        array_shape.extend(do_generate_php_doc(child, 1 + nesting_level)?);
-
-        array_shape.push(b',');
-        if !child.is_array_node() {
-            array_shape.extend(generate_inline_php_doc_for_node(child)?);
-        }
-        array_shape.push(b'\n');
-    }
+    let elements_at_parent_level: Vec<&Node> = children
+        .iter()
+        .map(|(_, child)| child)
+        .filter(|child| {
+            child.is_prototyped_array_node() && child.has_attribute(b"elements_at_parent_level")
+        })
+        .collect();
 
     if node.should_ignore_extra_keys()?
-        || node
-            .get_normalized_types()
-            .iter()
-            .any(|t| t.as_bytes() == TYPE_ANY)
+        || (elements_at_parent_level.is_empty()
+            && node
+                .get_normalized_types()
+                .iter()
+                .any(|t| t.as_bytes() == TYPE_ANY))
     {
         array_shape.extend(indent(nesting_level));
         array_shape.extend_from_slice(b"...<string, mixed>\n");
@@ -169,9 +219,79 @@ fn do_generate_php_doc(node: &Node, nesting_level: usize) -> Result<Vec<u8>, Err
     array_shape.extend(indent(nesting_level - 1));
     array_shape.push(b'}');
 
+    for child in elements_at_parent_level {
+        let element = child.get_prototype()?;
+
+        if !element.is_array_node() {
+            continue;
+        }
+
+        // the keys of the elements of the child are given in this node instead of in the child
+        let siblings = children
+            .iter()
+            .map(|(_, sibling)| sibling)
+            .filter(|sibling| !sibling.same(child));
+        // the key that names the elements is consumed by the child, so the elements cannot provide it
+        let key_attribute = child.get_key_attribute()?.map(Key::from);
+        let element_children = element.get_children()?;
+
+        array_shape.extend_from_slice(b"|array{\n");
+        array_shape.extend(generate_array_shape_children(
+            node,
+            siblings,
+            nesting_level,
+            resolve_alias,
+        )?);
+        array_shape.extend(generate_array_shape_children(
+            &element,
+            element_children
+                .iter()
+                .filter(|(name, _)| key_attribute.as_ref() != Some(name))
+                .map(|(_, child)| child),
+            nesting_level,
+            resolve_alias,
+        )?);
+        if element.should_ignore_extra_keys()? {
+            array_shape.extend(indent(nesting_level));
+            array_shape.extend_from_slice(b"...<string, mixed>\n");
+        }
+        array_shape.extend(indent(nesting_level - 1));
+        array_shape.push(b'}');
+    }
+
     let mut parts = get_normalized_types(node, &[b"array", b"any"])?;
     parts.push(array_shape);
     Ok(php::implode(b"|", parts))
+}
+
+/// `generateArrayShapeChildren()`.
+fn generate_array_shape_children<'a>(
+    parent: &Node,
+    children: impl Iterator<Item = &'a Node>,
+    nesting_level: usize,
+    resolve_alias: Option<ResolveAlias<'_>>,
+) -> Result<Vec<u8>, Error> {
+    let mut array_shape = Vec::new();
+
+    for child in children {
+        array_shape.extend(indent(nesting_level));
+        array_shape.extend(dump_node_key(child, parent)?);
+        array_shape.extend_from_slice(b": ");
+
+        array_shape.extend(do_generate_php_doc(
+            child,
+            1 + nesting_level,
+            resolve_alias,
+        )?);
+
+        array_shape.push(b',');
+        if !child.is_array_node() {
+            array_shape.extend(generate_inline_php_doc_for_node(child)?);
+        }
+        array_shape.push(b'\n');
+    }
+
+    Ok(array_shape)
 }
 
 fn dump_node_key(node: &Node, parent: &Node) -> Result<Vec<u8>, Error> {
@@ -257,6 +377,10 @@ fn generate_inline_php_doc_for_node(node: &Node) -> Result<Vec<u8>, Error> {
     if let Some(info) = node.hint() {
         comment.extend_from_slice(b" // ");
         comment.extend_from_slice(&info);
+    }
+
+    if node.resolves_at_compile_time() {
+        comment.extend_from_slice(b" // Resolved at compile time");
     }
 
     // `!$node instanceof ArrayNode || ($node = $node->getParent()) instanceof

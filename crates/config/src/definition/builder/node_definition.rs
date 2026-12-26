@@ -961,6 +961,33 @@ impl<C: class::Marker, P: Clone> Definition<C, P> {
         Ok(self.attribute(b"docUrl", Value::from(PhpString::from(url))))
     }
 
+    /// `aliasOf($alias)`: the value of this node belongs to the
+    /// configuration rooted at the given name. The value is not processed by
+    /// this tree, and dumpers reference that configuration instead of
+    /// describing the node. Only the direct children of a root node can be
+    /// aliases.
+    #[expect(
+        clippy::return_self_not_must_use,
+        reason = "a PHP fluent call: it changes the shared builder and returns $this"
+    )]
+    pub fn alias_of(&self, alias: impl AsRef<[u8]>) -> Self {
+        self.attribute(b"alias_of", Value::from(PhpString::from(alias.as_ref())))
+    }
+
+    /// `resolvesAtCompileTime($resolvesAtCompileTime)`: the value of this
+    /// node is needed while the container is compiled, so that its env vars
+    /// are resolved instead of passed as placeholders.
+    #[expect(
+        clippy::return_self_not_must_use,
+        reason = "a PHP fluent call: it changes the shared builder and returns $this"
+    )]
+    pub fn resolves_at_compile_time(&self, resolves_at_compile_time: bool) -> Self {
+        self.attribute(
+            b"resolves_at_compile_time",
+            Value::Bool(resolves_at_compile_time),
+        )
+    }
+
     /// `attribute($key, $value)`.
     #[expect(
         clippy::return_self_not_must_use,

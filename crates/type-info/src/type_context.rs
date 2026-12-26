@@ -18,6 +18,9 @@ pub struct TypeContext {
     pub uses: Vec<(String, String)>,
     pub templates: Vec<(String, Type)>,
     pub type_aliases: Vec<(String, Type)>,
+    /// The types that the called class gives to the templates of the
+    /// declaring class through `@extends`, `@implements` and `@use` tags.
+    pub inherited_template_types: Vec<(String, Type)>,
 }
 
 impl TypeContext {
@@ -30,6 +33,7 @@ impl TypeContext {
             uses: Vec::new(),
             templates: Vec::new(),
             type_aliases: Vec::new(),
+            inherited_template_types: Vec::new(),
         }
     }
 
@@ -43,6 +47,15 @@ impl TypeContext {
     /// The template named `name`.
     pub fn template(&self, name: &str) -> Option<&Type> {
         self.templates
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, t)| t)
+    }
+
+    /// The type that the called class gives to the template named `name` of
+    /// the declaring class.
+    pub fn inherited_template_type(&self, name: &str) -> Option<&Type> {
+        self.inherited_template_types
             .iter()
             .find(|(n, _)| n == name)
             .map(|(_, t)| t)

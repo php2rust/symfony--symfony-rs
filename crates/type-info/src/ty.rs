@@ -21,6 +21,8 @@ mod collection_type;
 mod enum_type;
 mod generic_type;
 mod intersection_type;
+mod mapping;
+mod mismatches;
 mod nullable_type;
 mod object_shape_type;
 mod object_type;

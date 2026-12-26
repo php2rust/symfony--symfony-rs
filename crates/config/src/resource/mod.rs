@@ -18,6 +18,7 @@
 //!
 //! Upstream: symfony/config Resource/ResourceInterface.php Resource/SelfCheckingResourceInterface.php
 
+use std::cell::Cell;
 use std::fmt;
 
 use php_value::{Key, PhpArray, Value};
@@ -108,6 +109,55 @@ pub(crate) fn string_property(data: &PhpArray, class: &str, name: &str) -> Resul
         )),
     }
 }
+
+thread_local! {
+    static REPRODUCIBLE: Cell<Option<bool>> = const { Cell::new(None) };
+}
+
+/// Sets whether `$_SERVER['SOURCE_DATE_EPOCH']` is set, for the resources
+/// this thread creates; `None` is the process's environment again.
+pub fn set_reproducible_build(reproducible: Option<bool>) {
+    REPRODUCIBLE.with(|r| r.set(reproducible));
+}
+
+/// `isset($_SERVER['SOURCE_DATE_EPOCH'])`: a reproducible build leaves out
+/// what differs from one checkout to another.
+pub(crate) fn is_reproducible_build() -> bool {
+    REPRODUCIBLE
+        .with(Cell::get)
+        .unwrap_or_else(|| std::env::var_os("SOURCE_DATE_EPOCH").is_some())
+}
+
+/// The property `name` of a serialized resource: a string or null, null
+/// when it is left out (its default).
+pub(crate) fn optional_string_property(
+    data: &PhpArray,
+    class: &str,
+    name: &str,
+) -> Result<Option<Vec<u8>>, Error> {
+    match data.get(&Key::from(name)) {
+        None | Some(Value::Null) => Ok(None),
+        Some(_) => string_property(data, class, name).map(Some),
+    }
+}
+
+/// `@hash_file('xxh128', $path)`.
+pub(crate) fn hash_file(path: &[u8]) -> Option<Vec<u8>> {
+    symfony_finder::fs::read(path).ok().map(|c| xxh128(&c))
+}
+
+/// `@scandir($path)`: the names of the entries, "." and ".." included, in
+/// PHP's order.
+pub(crate) fn scandir(path: &[u8]) -> Option<Vec<Vec<u8>>> {
+    let mut names = symfony_finder::fs::read_dir(path).ok()?;
+    names.extend([b".".to_vec(), b"..".to_vec()]);
+    names.sort_unstable();
+    Some(names)
+}
+
+/// `time()`: a test can mock the clock, as phpunit-bridge's `ClockMock`
+/// does.
+pub(crate) use php_value::clock::time;
 
 /// `hash('xxh128', $data)`.
 pub fn xxh128(data: &[u8]) -> Vec<u8> {

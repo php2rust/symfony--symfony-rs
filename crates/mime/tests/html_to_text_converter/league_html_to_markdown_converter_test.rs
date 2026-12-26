@@ -1,4 +1,4 @@
-//! LeagueHtmlToMarkdownConverterTest.php at symfony/mime v8.1.10 (feature
+//! LeagueHtmlToMarkdownConverterTest.php at symfony/mime v8.2.2 (feature
 //! `html-to-markdown`).
 //!
 //! Upstream: symfony/mime Tests/HtmlToTextConverter/LeagueHtmlToMarkdownConverterTest.php

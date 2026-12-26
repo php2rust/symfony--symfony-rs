@@ -1,4 +1,4 @@
-//! DefinitionFileLoaderTest.php at symfony/config v8.1.15. Names and
+//! DefinitionFileLoaderTest.php at symfony/config v8.2.2. Names and
 //! assertions are PHPUnit's. `Tests/Fixtures/Loader/node_simple.php` is
 //! loaded through its Rust port, registered on the loader under its path;
 //! the file is created (empty) in a private directory, so that

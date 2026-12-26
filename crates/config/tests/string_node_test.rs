@@ -1,4 +1,4 @@
-//! StringNodeTest.php at symfony/config v8.1.15. Names and assertions are
+//! StringNodeTest.php at symfony/config v8.2.2. Names and assertions are
 //! PHPUnit's; the `#[TestWith]` rows are upstream's.
 //!
 //! Upstream: symfony/config Tests/Definition/StringNodeTest.php

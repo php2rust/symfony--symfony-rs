@@ -1,5 +1,6 @@
-//! The Crypto namespace: DKIM signatures and S/MIME signing and
-//! encryption. What PHP's ext-openssl does with OpenSSL is done in Rust
+//! The Crypto namespace: DKIM signatures, S/MIME signing and encryption,
+//! and `OpenPGP` signing and encryption with the `gpg` program (feature
+//! `pgp`). What PHP's ext-openssl does with OpenSSL is done in Rust
 //! ([`pkcs7`], [`der`]), on the `RustCrypto` crates `rsa`, `sha2` and block cipher
 //! crates.
 //!
@@ -11,6 +12,12 @@
 pub mod der;
 pub mod dkim_options;
 pub mod dkim_signer;
+#[cfg(feature = "pgp")]
+pub mod pgp_encrypter;
+#[cfg(feature = "pgp")]
+pub mod pgp_process;
+#[cfg(feature = "pgp")]
+pub mod pgp_signer;
 pub mod pkcs7;
 pub mod smime;
 pub mod smime_encrypter;
@@ -18,6 +25,12 @@ pub mod smime_signer;
 
 pub use dkim_options::DkimOptions;
 pub use dkim_signer::DkimSigner;
+#[cfg(feature = "pgp")]
+pub use pgp_encrypter::PgpEncrypter;
+#[cfg(feature = "pgp")]
+pub use pgp_process::{PgpOptions, PgpProcess};
+#[cfg(feature = "pgp")]
+pub use pgp_signer::PgpSigner;
 pub use smime_encrypter::SMimeEncrypter;
 pub use smime_signer::SMimeSigner;
 
@@ -70,6 +83,17 @@ impl<'a> MessageRef<'a> {
             Self::Message(m) => Ok(m.get_body().cloned()),
             Self::Email(e) => e.get_body().map(Some),
         }
+    }
+
+    /// `getBody()` of a message that must have one.
+    #[cfg(feature = "pgp")]
+    pub(crate) fn body(self) -> Result<Part> {
+        self.get_body()?.ok_or_else(|| {
+            crate::exception::Error::new(
+                crate::exception::Class::PhpError,
+                "Call to a member function toString() on null",
+            )
+        })
     }
 
     /// `toIterable()`.

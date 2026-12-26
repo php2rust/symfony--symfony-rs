@@ -5,7 +5,7 @@
 use symfony_type_info::ty::GenericType;
 use symfony_type_info::{Type, TypeIdentifier};
 
-use crate::common::{TestResult, s, this};
+use crate::common::{TEST_CASE, TestResult, fixtures, s, this};
 
 const SELF: &str = "Symfony\\Component\\TypeInfo\\Tests\\Type\\GenericTypeTest";
 
@@ -38,6 +38,31 @@ fn testToString() -> TestResult {
         ],
     )?;
     assert_eq!(t.to_string(), format!("{SELF}<bool|string, int, float>"));
+    Ok(())
+}
+
+#[test]
+fn testIsIdentifiedBy() -> TestResult {
+    fixtures();
+    let t = Type::Generic(GenericType::new(
+        Type::builtin(TypeIdentifier::Array),
+        vec![Type::bool()],
+    )?);
+    assert!(t.is_identified_by(&[TypeIdentifier::Array.into()]));
+    assert!(t.is_identified_by(&["array".into()]));
+    assert!(t.is_identified_by(&[TypeIdentifier::Int.into(), TypeIdentifier::Array.into()]));
+    assert!(!t.is_identified_by(&[TypeIdentifier::Bool.into()]));
+    assert!(!t.is_identified_by(&[]));
+
+    let t = Type::Generic(GenericType::new(
+        Type::object_of(SELF),
+        vec![Type::string()],
+    )?);
+    assert!(t.is_identified_by(&[TypeIdentifier::Object.into()]));
+    assert!(t.is_identified_by(&[SELF.into()]));
+    assert!(t.is_identified_by(&[TEST_CASE.into()]));
+    assert!(!t.is_identified_by(&[TypeIdentifier::String.into()]));
+    assert!(!t.is_identified_by(&["stdClass".into()]));
     Ok(())
 }
 

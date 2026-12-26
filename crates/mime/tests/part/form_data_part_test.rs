@@ -1,4 +1,4 @@
-//! FormDataPartTest.php at symfony/mime v8.1.10. The fields are a PHP
+//! FormDataPartTest.php at symfony/mime v8.2.2. The fields are a PHP
 //! array of [`FormKey`]s and [`FormValue`]s, with the keys PHP gives them.
 //! testExceptionOnFormFieldsWithDisallowedTypesInsideArray and
 //! testGetPartsThrowsOnUnexpectedFieldType are `n/a` (Rust's types refuse
@@ -13,7 +13,9 @@ use php_pcre::Pcre;
 use php_value::{PhpArray, Value, base64};
 use symfony_mime::part::multipart::{FormKey, FormValue};
 use symfony_mime::part::{DataPart, File, MultipartPart, Part, TextPart};
-use symfony_mime::serialization::{serialize_part, serialize_payload, unserialize_part};
+use symfony_mime::serialization::{
+    serialize_part, serialize_part_data, serialize_payload, unserialize_part,
+};
 
 use crate::common::{fixture, new_headers};
 
@@ -308,4 +310,175 @@ fn testGivenPartsAreNotModified() {
         .unwrap();
 
     assert_eq!(expected, file.to_string().unwrap());
+}
+
+fn part(body: &str, filename: &str, encoding: Option<&str>) -> DataPart {
+    DataPart::new(
+        body,
+        Some(filename.as_bytes()),
+        Some("text/plain"),
+        encoding,
+    )
+    .unwrap()
+}
+
+/// The parts of a form with these files.
+fn parts_of<const N: usize>(files: [DataPart; N]) -> Vec<Part> {
+    let fields = files
+        .into_iter()
+        .enumerate()
+        .map(|(i, file)| (FormKey::from(format!("file{i}").as_str()), file.into()));
+    MultipartPart::form_data(fields).get_parts().unwrap()
+}
+
+fn transfer_encoding(part: &Part) -> String {
+    let headers = part.get_prepared_headers().unwrap();
+    let encoding = headers.get("Content-Transfer-Encoding").unwrap();
+    String::from_utf8(encoding.get_body_as_string().unwrap()).unwrap()
+}
+
+#[test]
+fn testExplicitEncodingIsKept() {
+    let text = TextPart::new("été", Some("utf-8"), "plain", Some("quoted-printable")).unwrap();
+    let f = MultipartPart::form_data([
+        (
+            FormKey::from("file"),
+            FormValue::from(part("Hello World", "hello.txt", Some("base64"))),
+        ),
+        (FormKey::from("text"), FormValue::from(text)),
+        (
+            FormKey::from("default"),
+            FormValue::from(part("Hello World", "default.txt", None)),
+        ),
+        (FormKey::from("field"), FormValue::from("value")),
+    ]);
+    let boundary = f
+        .get_prepared_headers()
+        .unwrap()
+        .get_header_parameter("Content-Type", "boundary")
+        .unwrap()
+        .unwrap();
+    let boundary = String::from_utf8(boundary).unwrap();
+    let expected = [
+        format!("--{boundary}").as_str(),
+        "Content-Type: text/plain",
+        "Content-Transfer-Encoding: base64",
+        "Content-Disposition: form-data; name=\"file\"; filename=\"hello.txt\"",
+        "",
+        "SGVsbG8gV29ybGQ=",
+        &format!("--{boundary}"),
+        "Content-Type: text/plain; charset=utf-8",
+        "Content-Transfer-Encoding: quoted-printable",
+        "Content-Disposition: form-data; name=\"text\"",
+        "",
+        "=C3=A9t=C3=A9",
+        &format!("--{boundary}"),
+        "Content-Type: text/plain",
+        "Content-Transfer-Encoding: 8bit",
+        "Content-Disposition: form-data; name=\"default\"; filename=\"default.txt\"",
+        "",
+        "Hello World",
+        &format!("--{boundary}"),
+        "Content-Type: text/plain; charset=utf-8",
+        "Content-Transfer-Encoding: 8bit",
+        "Content-Disposition: form-data; name=\"field\"",
+        "",
+        "value",
+        &format!("--{boundary}--"),
+        "",
+    ]
+    .join("\r\n");
+
+    for _ in 0..2 {
+        let body = String::from_utf8(f.body_to_string().unwrap()).unwrap();
+        assert_eq!(expected, body);
+    }
+}
+
+#[test]
+fn testFromPathWithExplicitEncodingIsKept() {
+    let file = fixture("mimetypes/test.gif");
+    let part = DataPart::from_path_with_encoding(&file, None, None, Some("base64")).unwrap();
+    let parts = parts_of([part]);
+
+    assert_eq!("base64", transfer_encoding(&parts[0]));
+    let content = std::fs::read(String::from_utf8(file).unwrap()).unwrap();
+    let Part::Data(part) = &parts[0] else {
+        panic!("not a DataPart");
+    };
+    let body = part.body_to_iterable().unwrap().concat();
+    assert_eq!(
+        base64::encode(&content),
+        String::from_utf8(body).unwrap().replace("\r\n", "")
+    );
+}
+
+#[test]
+fn testBinaryEncodingIsKept() {
+    let part = DataPart::new(
+        b"\xFF\x00raw".to_vec(),
+        Some(b"raw.bin"),
+        Some("application/octet-stream"),
+        Some("binary"),
+    )
+    .unwrap();
+    let parts = parts_of([part]);
+
+    assert_eq!("binary", transfer_encoding(&parts[0]));
+    assert_eq!(b"\xFF\x00raw".to_vec(), parts[0].body_to_string().unwrap());
+}
+
+/// PHP's form changes the caller's part object; here it changes a copy, so
+/// the caller's part keeps its default encoding all the time.
+#[test]
+fn testDefaultEncodingIsRestoredOutsideTheForm() {
+    let mut part = part("Hello World", "hello.txt", None);
+    parts_of([part.clone()]);
+    assert_eq!("base64", transfer_encoding(&part.clone().into()));
+
+    part.set_disposition("form-data");
+    part.set_disposition("attachment");
+    assert_eq!("base64", transfer_encoding(&part.into()));
+}
+
+fn round_trip(part: DataPart) -> DataPart {
+    match unserialize_part(&serialize_part(&mut part.into()).unwrap()).unwrap() {
+        Some(Part::Data(part)) => part,
+        _ => panic!("not a DataPart"),
+    }
+}
+
+#[test]
+fn testExplicitEncodingSurvivesSerialization() {
+    let parts = parts_of([
+        round_trip(part("Hello World", "explicit.txt", Some("base64"))),
+        round_trip(part("Hello World", "default.txt", None)),
+    ]);
+
+    assert_eq!("base64", transfer_encoding(&parts[0]));
+    assert_eq!(
+        b"SGVsbG8gV29ybGQ=".to_vec(),
+        parts[0].body_to_string().unwrap()
+    );
+    assert_eq!("8bit", transfer_encoding(&parts[1]));
+    assert_eq!(b"Hello World".to_vec(), parts[1].body_to_string().unwrap());
+}
+
+#[test]
+fn testPayloadSerializedBeforeSymfony82IsStillForcedTo8bit() {
+    // payloads serialized before Symfony 8.2 have no "explicitEncoding" key
+    let mut original = part("Hello World", "hello.txt", Some("base64")).into();
+    let mut data = serialize_part_data(&mut original).unwrap();
+    let Some(Value::Array(mut parent)) = data.get(&"_parent".into()).cloned() else {
+        panic!("no _parent");
+    };
+    assert!(parent.remove(&"explicitEncoding".into()).is_some());
+    data.insert("_parent", Value::Array(parent));
+
+    let Some(Part::Data(part)) =
+        unserialize_part(&serialize_payload(DataPart::CLASS, &data)).unwrap()
+    else {
+        panic!("not a DataPart");
+    };
+    assert_eq!("8bit", transfer_encoding(&parts_of([part])[0]));
 }
