@@ -33,8 +33,8 @@ Exception/BadMethodCallException.php	BadMethodCallException BadMethodCallExcepti
 Exception/CacheException.php	CacheException CacheException	12	ported	crates/cache/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException InvalidArgumentException	12	ported	crates/cache/src/exception.rs
 Exception/LogicException.php	LogicException LogicException	12	ported	crates/cache/src/exception.rs
-Internal/ChainAdapterCallback.php	ChainAdapterCallback	29	pending	
-Internal/TraceableAdapterCallback.php	TraceableAdapterCallback	19	pending	
+Internal/ChainAdapterCallback.php	ChainAdapterCallback	29	ported	crates/cache/src/contracts_trait.rs
+Internal/TraceableAdapterCallback.php	TraceableAdapterCallback	19	ported	crates/cache/src/traceable_adapter.rs
 LockRegistry.php	LockRegistry	138	ported	crates/cache/src/lock_registry.rs
 Marshaller/DefaultMarshaller.php	DefaultMarshaller	68	ported	crates/cache/src/marshaller.rs
 Marshaller/DeflateMarshaller.php	DeflateMarshaller	23	ported	crates/cache/src/deflate_marshaller.rs
@@ -70,18 +70,18 @@ Traits/Relay/Relay30Trait.php	Relay30Trait Relay30Trait	26	n/a: wraps the Relay 
 Traits/Relay/Relay40Trait.php	Relay40Trait Relay40Trait Relay40Trait Relay40Trait	66	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/Relay502Trait.php	Relay502Trait Relay502Trait Relay502Trait	326	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/Relay50Trait.php	Relay50Trait Relay50Trait	14	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
-Traits/Relay/Relay61Trait.php	Relay61Trait Relay61Trait	14	pending	
-Traits/Relay/Relay62Trait.php	Relay62Trait Relay62Trait	70	pending	
-Traits/Relay/Relay63Trait.php	Relay63Trait Relay63Trait	74	pending	
+Traits/Relay/Relay61Trait.php	Relay61Trait Relay61Trait	14	n/a: needs the relay extension; the port has no Relay client	
+Traits/Relay/Relay62Trait.php	Relay62Trait Relay62Trait	70	n/a: needs the relay extension; the port has no Relay client	
+Traits/Relay/Relay63Trait.php	Relay63Trait Relay63Trait	74	n/a: needs the relay extension; the port has no Relay client	
 Traits/Relay/RelayCluster20Trait.php	RelayCluster20Trait RelayCluster20Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster21Trait.php	RelayCluster21Trait RelayCluster21Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster30Trait.php	RelayCluster30Trait RelayCluster30Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster40Trait.php	RelayCluster40Trait RelayCluster40Trait RelayCluster40Trait RelayCluster40Trait	102	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster502Trait.php	RelayCluster502Trait RelayCluster502Trait RelayCluster502Trait	170	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster50Trait.php	RelayCluster50Trait RelayCluster50Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
-Traits/Relay/RelayCluster61Trait.php	RelayCluster61Trait RelayCluster61Trait	14	pending	
-Traits/Relay/RelayCluster62Trait.php	RelayCluster62Trait RelayCluster62Trait	82	pending	
-Traits/Relay/RelayCluster63Trait.php	RelayCluster63Trait RelayCluster63Trait	114	pending	
+Traits/Relay/RelayCluster61Trait.php	RelayCluster61Trait RelayCluster61Trait	14	n/a: needs the relay extension; the port has no Relay client	
+Traits/Relay/RelayCluster62Trait.php	RelayCluster62Trait RelayCluster62Trait	82	n/a: needs the relay extension; the port has no Relay client	
+Traits/Relay/RelayCluster63Trait.php	RelayCluster63Trait RelayCluster63Trait	114	n/a: needs the relay extension; the port has no Relay client	
 Traits/RelayClusterProxy.php	RelayClusterProxy	977	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/RelayProxy.php	RelayProxy	1263	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/ValueWrapper.php	\xA9	54	ported	crates/cache/src/value_wrapper.rs

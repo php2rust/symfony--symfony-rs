@@ -29,6 +29,8 @@ pub mod no_lock;
 pub use symfony_php_pdo as pdo;
 pub mod persisting_store_interface;
 pub mod php;
+#[cfg(feature = "rate-limiter")]
+mod rate_limiter;
 #[cfg(feature = "serializer")]
 pub mod serializer;
 pub mod store;

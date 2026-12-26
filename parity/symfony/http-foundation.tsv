@@ -844,19 +844,19 @@ Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTes
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testWriteDoesNotRecreateSessionDestroyedSinceRead	ported	crates/cache/tests/redis_session_handler_test.rs::testWriteDoesNotRecreateSessionDestroyedSinceRead
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testWriteSession	ported	crates/cache/tests/redis_session_handler_test.rs::testWriteSession
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testWriteSessionThatWasRead	ported	crates/cache/tests/redis_session_handler_test.rs::testWriteSessionThatWasRead
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testCloseSession	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testDestroySession	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testGcSession	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testOpenSession	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testReadSession	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testSupportedParam	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUpdateTimestamp	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUpdateTimestampWithEmptyDataDestroysSession	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUseSessionGcMaxLifetimeAsTimeToLive	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUseTtlOption	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testWriteDoesNotRecreateSessionDestroyedSinceRead	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testWriteSession	pending	
-Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testWriteSessionThatWasRead	pending	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testCloseSession	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testDestroySession	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testGcSession	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testOpenSession	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testReadSession	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testSupportedParam	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUpdateTimestamp	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUpdateTimestampWithEmptyDataDestroysSession	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUseSessionGcMaxLifetimeAsTimeToLive	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUseTtlOption	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testWriteDoesNotRecreateSessionDestroyedSinceRead	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testWriteSession	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testWriteSessionThatWasRead	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateFileHandler	ported	crates/http-foundation/tests/session_handler_factory_test.rs::testCreateFileHandler
 Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateHandlerWithUnsupportedDsnDoesNotLeakCredentials	ported	crates/http-foundation/tests/session_handler_factory_test.rs::testCreateHandlerWithUnsupportedDsnDoesNotLeakCredentials
 Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateRedisHandlerFromConnectionObject	ported	crates/cache/tests/session_handler_factory_test.rs::testCreateRedisHandlerFromConnectionObject

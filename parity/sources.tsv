@@ -287,6 +287,7 @@ crates/cache/src/array_adapter.rs	symfony/cache	Adapter/ArrayAdapter.php	9955e25
 crates/cache/src/cache_item.rs	symfony/cache	CacheItem.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/src/chain_adapter.rs	symfony/cache	Adapter/ChainAdapter.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/src/contracts_trait.rs	symfony/cache	Traits/ContractsTrait.php	9955e25447bb1952be769edbd0915312343e0942
+crates/cache/src/contracts_trait.rs	symfony/cache	Internal/ChainAdapterCallback.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/src/couchbase_collection_adapter.rs	symfony/cache	Adapter/CouchbaseCollectionAdapter.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/src/data_collector/cache_data_collector.rs	symfony/cache	DataCollector/CacheDataCollector.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/src/deflate_marshaller.rs	symfony/cache	Marshaller/DeflateMarshaller.php	9955e25447bb1952be769edbd0915312343e0942
@@ -339,6 +340,7 @@ crates/cache/src/tag_aware_adapter.rs	symfony/cache	Adapter/TagAwareAdapter.php	
 crates/cache/src/tag_aware_marshaller.rs	symfony/cache	Marshaller/TagAwareMarshaller.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/src/traceable_adapter.rs	symfony/cache	Adapter/TraceableAdapter.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/src/traceable_adapter.rs	symfony/cache	Adapter/TraceableTagAwareAdapter.php	9955e25447bb1952be769edbd0915312343e0942
+crates/cache/src/traceable_adapter.rs	symfony/cache	Internal/TraceableAdapterCallback.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/src/value_wrapper.rs	symfony/cache	Traits/ValueWrapper.php	9955e25447bb1952be769edbd0915312343e0942
 crates/cache/tests/abstract_redis_session_handler_test_case.rs	symfony/http-foundation	Tests/Session/Storage/Handler/AbstractRedisSessionHandlerTestCase.php	0eabb884b775ca1a9013466573135ea94063c220
 crates/cache/tests/adapter_test_case.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	9955e25447bb1952be769edbd0915312343e0942

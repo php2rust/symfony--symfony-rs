@@ -120,7 +120,7 @@ symfony-object-mapper = { path = "../object-mapper", features = ["dependency-inj
 symfony-messenger = { path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
 # The lock services (lock.php) and sys_get_temp_dir() of the flock store's
 # path (src/php_functions.rs).
-symfony-lock = { path = "../lock", features = ["dependency-injection"] }
+symfony-lock = { path = "../lock", features = ["dependency-injection", "rate-limiter"] }
 # hash('xxh64') of the flock store's path (src/php_functions.rs).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash64"] }
 # The scheduler services (scheduler.php), AddScheduleMessengerPass and

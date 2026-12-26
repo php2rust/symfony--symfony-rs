@@ -229,8 +229,6 @@ through the kernel's `getContainer()` and its `$privates` and
 - Early expiration of a cache pool through Messenger in a booted kernel
   (`CachePoolsTest::testTagAwareEarlyExpiration`):
   [issue 751](https://github.com/php2rust/symfony--symfony-rs/issues/751).
-- The `See profile` line of a profiled command:
-  [issue 752](https://github.com/php2rust/symfony--symfony-rs/issues/752).
 - The container constructors of some commands, asset services and mailer
   listeners:
   [issue 719](https://github.com/php2rust/symfony--symfony-rs/issues/719).

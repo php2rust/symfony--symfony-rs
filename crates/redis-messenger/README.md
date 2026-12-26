@@ -19,7 +19,7 @@ v8.1.15 (`3320a260`): the Redis Streams transport of symfony/messenger.
   upstream does; the connection is not persistent and TLS uses the system's
   root certificates (symfony-cache's client).
 - `Relay\Relay` is not ported: the 29 tests of `RelayExtIntegrationTest`
-  stay pending, as the Relay tests of symfony/cache and symfony/lock.
+  are n/a, as the Relay tests of symfony/cache and symfony/lock.
 
 ## Tests
 

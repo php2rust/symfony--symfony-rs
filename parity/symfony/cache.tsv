@@ -876,136 +876,136 @@ Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTes
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testTagsAreCleanedOnSave	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testTagsAreCleanedOnSave
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testTagsAreKeptOnSaveAfterConcurrentRemoval
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearPrefix	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithPrefix	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testCreateHostConnection	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testExpiration	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGet	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGetItemMissesRightAfterInvalidatingItsTag	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGetMetadata	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidKeyWithoutAssertions	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidTag	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidateCommits	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidateTags	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testLazyConnection	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNamespaces	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNamespacesAndTags	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testPrune	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testRefreshAfterExpires	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testTagItemExpiry	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testTagsAreCleanedOnDelete	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testTagsAreCleanedOnSave	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	pending	
-Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearPrefix	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithPrefix	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testExpiration	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testFailedCreateConnection	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testGet	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testGetMetadata	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidKeyWithoutAssertions	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidTag	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidateCommits	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidateTags	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNamespaces	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNamespacesAndTags	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testPrune	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testRefreshAfterExpires	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testTagItemExpiry	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testTagsAreCleanedOnDelete	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testTagsAreCleanedOnSave	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	pending	
-Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearPrefix	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithPrefix	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDefaultLifeTime	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testExpiration	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testGet	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testGetMetadata	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testInvalidKeyWithoutAssertions	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNamespaces	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNotUnserializable	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNullByteInKey	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testPrune	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testRecursiveGet	pending	
-Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearPrefix	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithPrefix	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testCreateHostConnection	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testExpiration	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testGet	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testGetMetadata	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testInvalidKeyWithoutAssertions	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testLazyConnection	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNamespaces	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testPrune	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearPrefix	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithPrefix	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testExpiration	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testFailedCreateConnection	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testGet	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testGetMetadata	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testInvalidKeyWithoutAssertions	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNamespaces	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testPrune	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearPrefixWithUnderscore	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithInvalidPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testCreateHostConnection	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDefaultLifeTime	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDontSaveWhenAskedNotTo	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testErrorsDontInvalidate	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGetItemMissesRightAfterInvalidatingItsTag	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGetMetadata	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidKeyWithoutAssertions	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidTag	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidateCommits	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidateTags	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testLazyConnection	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNamespaces	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNamespacesAndTags	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNotUnserializable	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNullByteInKey	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testPrune	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testRecursiveGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testRefreshAfterExpires	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testTagItemExpiry	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testTagsAreCleanedOnDelete	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testTagsAreCleanedOnSave	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearPrefixWithUnderscore	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithInvalidPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithSubNamespaceContainingSql	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDefaultLifeTime	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDontSaveWhenAskedNotTo	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testErrorsDontInvalidate	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testFailedCreateConnection	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testGetMetadata	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidKeyWithoutAssertions	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidTag	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidateCommits	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidateTags	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNamespaces	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNamespacesAndTags	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNotUnserializable	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNullByteInKey	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testPrune	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testRecursiveGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testRefreshAfterExpires	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testTagItemExpiry	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testTagsAreCleanedOnDelete	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testTagsAreCleanedOnSave	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testWeirdDataMatchingMetadataWrappedValues	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearPrefixWithUnderscore	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithInvalidPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithSubNamespaceContainingSql	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDefaultLifeTime	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDeleteItemsWhenKeyHoldsAnotherType	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDontSaveWhenAskedNotTo	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testErrorsDontInvalidate	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testGetMetadata	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testInvalidKeyWithoutAssertions	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNamespaces	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNotUnserializable	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNullByteInKey	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNumericKeysWorkAfterMemoryLeakPrevention	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testPrune	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testRecursiveGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testWeirdDataMatchingMetadataWrappedValues	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearPrefixWithUnderscore	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithInvalidPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testCreateHostConnection	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDefaultLifeTime	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDontSaveWhenAskedNotTo	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testErrorsDontInvalidate	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testGetMetadata	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testInvalidKeyWithoutAssertions	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testLazyConnection	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNamespaces	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNotUnserializable	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNullByteInKey	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testPrune	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testRecursiveGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearPrefixWithUnderscore	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithInvalidPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithPrefix	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithSubNamespaceContainingSql	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDefaultLifeTime	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDontSaveWhenAskedNotTo	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testErrorsDontInvalidate	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testFailedCreateConnection	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testGetMetadata	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testInvalidKeyWithoutAssertions	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNamespaces	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNotUnserializable	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNullByteInKey	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testPrune	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testRecursiveGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testWeirdDataMatchingMetadataWrappedValues	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testClearPrefix	ported	crates/cache/tests/tag_aware_adapter_test.rs::testClearPrefix
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/tag_aware_adapter_test.rs::testClearPrefixWithUnderscore
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/tag_aware_adapter_test.rs::testClearWithInvalidPrefix
@@ -1193,7 +1193,7 @@ Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTagAwareAdapter	port
 Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTtl	ported	crates/cache/tests/psr16_cache_test.rs::testGetMultipleWithTtl
 Tests/Psr16CacheTest.php	Psr16CacheTest::testNotUnserializable	ported	crates/cache/tests/psr16_cache_test.rs::testNotUnserializable
 Tests/Psr16CacheTest.php	Psr16CacheTest::testPrune	ported	crates/cache/tests/psr16_cache_test.rs::testPrune
-Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testCreateLazyRelayProxy	pending	
+Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testCreateLazyRelayProxy	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRedisProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayClusterProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
@@ -1208,7 +1208,7 @@ Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidBooleanParameters	por
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidDbIndexDsnParameter	ported	crates/cache/tests/redis_trait_test.rs::testInvalidDbIndexDsnParameter
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidHostQueryParameter	ported	crates/cache/tests/redis_trait_test.rs::testInvalidHostQueryParameter
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidNonStringSslOption	ported	crates/cache/tests/redis_trait_test.rs::testInvalidNonStringSslOption
-Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidRelayClusterContextOptions	pending	
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidRelayClusterContextOptions	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPconnectSelectsCorrectDatabase	ported	crates/cache/tests/redis_trait_test.rs::testPconnectSelectsCorrectDatabase
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPredisMasterAuthResolution	ported	crates/cache/tests/redis_trait_test.rs::testPredisMasterAuthResolution
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPredisSentinelAuthResolution	ported	crates/cache/tests/redis_trait_test.rs::testPredisSentinelAuthResolution

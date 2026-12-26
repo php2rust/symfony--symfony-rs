@@ -10,11 +10,8 @@
 //! registry, for `FormPass`: from the Rust extension when it is ported,
 //! else upstream's value.
 //!
-//! Not ported: the translator of the types (a `translator` service must
-//! be absent), `UploadValidatorExtension` (it needs a translator), the
-//! HTML sanitizer and data collector extensions, the type guessers
-//! other than the validator's, and form flows. Their
-//! classes have no constructor here.
+//! Not ported: the HTML sanitizer extension. Its class has no constructor
+//! here.
 //!
 //! Upstream: none
 
@@ -30,6 +27,8 @@ use symfony_dependency_injection::{ErrorKind, Result as DiResult};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_security_csrf::values::token_manager_of;
+use symfony_translation_contracts::TranslatorInterface;
+use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_validator::dependency_injection::validator_services::ValidatorObject;
 
 use super::FormPass;
@@ -37,6 +36,7 @@ use crate::choice_list::factory::{
     CachingFactoryDecorator, ChoiceListFactoryRef, DefaultChoiceListFactory,
     PropertyAccessDecorator,
 };
+use crate::enum_form_type_guesser::EnumFormTypeGuesser;
 use crate::exception::{Class, Error};
 use crate::extension::core::types::{
     ChoiceType, ColorType, FileType, FormType, TransformationFailureExtension,
@@ -46,10 +46,12 @@ use crate::extension::dependency_injection::{
     DependencyInjectionExtension, Services, TypeContainer,
 };
 use crate::extension::http_foundation::{
-    FormTypeHttpFoundationExtension, HttpFoundationRequestHandler,
+    FormFlowTypeSessionDataStorageExtension, FormTypeHttpFoundationExtension,
+    HttpFoundationRequestHandler, form_flow_type_session_data_storage_extension,
 };
 use crate::extension::validator::types::{
     FormTypeValidatorExtension, RepeatedTypeValidatorExtension, SubmitTypeValidatorExtension,
+    UploadValidatorExtension,
 };
 use crate::extension::validator::validator_type_guesser::ValidatorTypeGuesser;
 use crate::extension::validator::violation_mapper::{ViolationMapper, ViolationMapperInterface};
@@ -87,25 +89,12 @@ const COMPILER_PASS_INTERFACE: &str =
 
 const FORM_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType";
 const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType";
-const FORM_FLOW_TYPE: &str = "Symfony\\Component\\Form\\Flow\\Type\\FormFlowType";
+const FORM_FLOW_SESSION_EXTENSION: &str = form_flow_type_session_data_storage_extension::CLASS;
+const ENUM_FORM_TYPE_GUESSER: &str = "Symfony\\Component\\Form\\EnumFormTypeGuesser";
 
-/// The type extension classes of `form.php` and
-/// `form_debug.php` that are not ported, with what their static
-/// `getExtendedTypes()` returns upstream.
-const UNPORTED_TYPE_EXTENSIONS: &[(&str, &str)] = &[
-    (
-        "Symfony\\Component\\Form\\Extension\\HtmlSanitizer\\Type\\TextTypeHtmlSanitizerExtension",
-        TEXT_TYPE,
-    ),
-    (
-        "Symfony\\Component\\Form\\Extension\\HttpFoundation\\Type\\FormFlowTypeSessionDataStorageExtension",
-        FORM_FLOW_TYPE,
-    ),
-    (
-        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\UploadValidatorExtension",
-        FORM_TYPE,
-    ),
-];
+/// The type extension of `form.php` that has no constructor here.
+const HTML_SANITIZER_EXTENSION: &str =
+    "Symfony\\Component\\Form\\Extension\\HtmlSanitizer\\Type\\TextTypeHtmlSanitizerExtension";
 
 /// A method of a service object: its name and what it does.
 pub type Method<T> = (&'static str, fn(&T, &[Value]) -> Result<Value, Thrown>);
@@ -344,18 +333,22 @@ fn nullable<T>(
         .ok_or_else(|| type_error(class, position, name, expected, &value))
 }
 
-/// The `$translator` argument: only `null`, as translators are not
-/// ported for the form types.
-fn no_translator(class: &str, arguments: &PhpArray, position: i64) -> DiResult<()> {
-    if argument(arguments, position, "translator").is_null() {
-        return Ok(());
-    }
-    Err(symfony_dependency_injection::Error::new(
-        ErrorKind::Other("LogicException".to_owned()),
-        format!(
-            "{class}: a translator service is not ported for the form types; the \"translator\" service must be absent."
+/// The `?TranslatorInterface $translator` argument.
+fn translator_argument(
+    class: &str,
+    arguments: &PhpArray,
+    position: i64,
+) -> DiResult<Option<Arc<dyn TranslatorInterface>>> {
+    nullable(
+        arguments,
+        (
+            class,
+            position,
+            "translator",
+            "?Symfony\\Contracts\\Translation\\TranslatorInterface",
         ),
-    ))
+        TranslatorObject::of,
+    )
 }
 
 /// `new FormTypeCsrfExtension($defaultTokenManager, $defaultEnabled,
@@ -373,7 +366,10 @@ fn form_type_csrf_extension(arguments: &PhpArray) -> DiResult<Value> {
             &manager,
         ));
     }
-    no_translator(class, arguments, 3)?;
+    let translator = translator_argument(class, arguments, 3)?;
+    let translation_domain = arguments_value(arguments, 4, "translationDomain")
+        .and_then(|v| v.to_php_string())
+        .map(|domain| domain.to_string_lossy().into_owned());
     let server_params = nullable(
         arguments,
         (
@@ -384,9 +380,11 @@ fn form_type_csrf_extension(arguments: &PhpArray) -> DiResult<Value> {
         ),
         ServiceObject::<ServerParams>::of,
     )?;
-    let mut extension = FormTypeCsrfExtension::new(manager).with_default_enabled(
-        arguments_value(arguments, 1, "defaultEnabled").is_none_or(|v| v.is_truthy()),
-    );
+    let mut extension = FormTypeCsrfExtension::new(manager)
+        .with_default_enabled(
+            arguments_value(arguments, 1, "defaultEnabled").is_none_or(|v| v.is_truthy()),
+        )
+        .with_translator(translator, translation_domain.as_deref());
     if let Some(name) =
         arguments_value(arguments, 2, "defaultFieldName").and_then(|v| v.to_php_string())
     {
@@ -572,11 +570,31 @@ fn violation_mapper_of(value: &Value) -> Option<Arc<dyn ViolationMapperInterface
     ServiceObject::<dyn ViolationMapperInterface>::of(value)
 }
 
+/// `new UploadValidatorExtension($translator, $translationDomain)`.
+fn upload_validator_extension(arguments: &PhpArray) -> DiResult<Value> {
+    let class = UploadValidatorExtension::CLASS;
+    let translator = required(
+        arguments,
+        (
+            class,
+            0,
+            "translator",
+            "Symfony\\Contracts\\Translation\\TranslatorInterface",
+        ),
+        TranslatorObject::of,
+    )?;
+    let translation_domain = arguments_value(arguments, 1, "translationDomain")
+        .and_then(|v| v.to_php_string())
+        .map(|domain| domain.to_string_lossy().into_owned());
+    Ok(form_type_extension_value(Arc::new(
+        UploadValidatorExtension::new(translator, translation_domain),
+    )))
+}
+
 /// The constructors of the validator extension services of `form.php`
 /// (`form.type_extension.form.validator`, `.repeated.validator`,
 /// `.submit.validator`, `form.type_guesser.validator`,
-/// `form.violation_mapper`). A translator service is not ported: the
-/// `translator` arguments must be absent.
+/// `form.type_extension.upload.validator`, `form.violation_mapper`).
 fn register_validator_classes(registry: &mut ClassRegistry) {
     add(registry, VIOLATION_MAPPER, |arguments| {
         let renderer = nullable(
@@ -589,9 +607,9 @@ fn register_validator_classes(registry: &mut ClassRegistry) {
             ),
             form_renderer_of,
         )?;
-        no_translator(VIOLATION_MAPPER, arguments, 1)?;
+        let translator = translator_argument(VIOLATION_MAPPER, arguments, 1)?;
         let mapper: Arc<dyn ViolationMapperInterface> =
-            Arc::new(ViolationMapper::new(renderer, None));
+            Arc::new(ViolationMapper::new(renderer, translator));
         Ok(ServiceObject::value(
             VIOLATION_MAPPER,
             VIOLATION_MAPPER_INTERFACE,
@@ -630,14 +648,19 @@ fn register_validator_classes(registry: &mut ClassRegistry) {
             ),
             form_renderer_of,
         )?;
-        no_translator(class, arguments, 3)?;
+        let translator = translator_argument(class, arguments, 3)?;
         // The `Form` class with its attributes, and the `Form`
         // constraint, which PHP's autoloader gives the validator.
         crate::extension::validator::validator_extension::register_classes();
         Ok(form_type_extension_value(Arc::new(
-            FormTypeValidatorExtension::new(validator, mapper, renderer, None),
+            FormTypeValidatorExtension::new(validator, mapper, renderer, translator),
         )))
     });
+    add(
+        registry,
+        UploadValidatorExtension::CLASS,
+        upload_validator_extension,
+    );
     add(registry, RepeatedTypeValidatorExtension::CLASS, |_| {
         Ok(form_type_extension_value(Arc::new(
             RepeatedTypeValidatorExtension,
@@ -923,20 +946,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 ),
                 choice_list_factory_of,
             )?;
-            no_translator(class, arguments, 1)?;
-            Ok(form_type_value(Arc::new(ChoiceType::new(factory, None))))
+            let translator = translator_argument(class, arguments, 1)?;
+            Ok(form_type_value(Arc::new(ChoiceType::new(
+                factory, translator,
+            ))))
         },
     );
     add(
         registry,
         crate::extension::core::types::file_type::CLASS,
         |arguments| {
-            no_translator(
+            let translator = translator_argument(
                 crate::extension::core::types::file_type::CLASS,
                 arguments,
                 0,
             )?;
-            Ok(form_type_value(Arc::new(FileType::new(None))))
+            Ok(form_type_value(Arc::new(FileType::new(translator))))
         },
     );
 
@@ -944,20 +969,41 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry,
         crate::extension::core::types::color_type::CLASS,
         |arguments| {
-            no_translator(
+            let translator = translator_argument(
                 crate::extension::core::types::color_type::CLASS,
                 arguments,
                 0,
             )?;
-            Ok(form_type_value(Arc::new(ColorType::new(None))))
+            Ok(form_type_value(Arc::new(ColorType::new(translator))))
         },
     );
 
     add(registry, TRANSFORMATION_FAILURE_EXTENSION, |arguments| {
-        no_translator(TRANSFORMATION_FAILURE_EXTENSION, arguments, 0)?;
+        let translator = translator_argument(TRANSFORMATION_FAILURE_EXTENSION, arguments, 0)?;
         Ok(form_type_extension_value(Arc::new(
-            TransformationFailureExtension::new(None),
+            TransformationFailureExtension::new(translator),
         )))
+    });
+    add(registry, FORM_FLOW_SESSION_EXTENSION, |arguments| {
+        let request_stack = nullable(
+            arguments,
+            (
+                FORM_FLOW_SESSION_EXTENSION,
+                0,
+                "requestStack",
+                "?Symfony\\Component\\HttpFoundation\\RequestStack",
+            ),
+            RequestStackObject::stack,
+        )?;
+        Ok(form_type_extension_value(Arc::new(
+            FormFlowTypeSessionDataStorageExtension::new(request_stack),
+        )))
+    });
+    add(registry, ENUM_FORM_TYPE_GUESSER, |_| {
+        Ok(form_type_guesser_value(
+            ENUM_FORM_TYPE_GUESSER,
+            Arc::new(EnumFormTypeGuesser::new()),
+        ))
     });
     add(registry, FORM_TYPE_HTTP_FOUNDATION_EXTENSION, |arguments| {
         let handler = nullable(
@@ -1020,7 +1066,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 
     register_validator_classes(registry);
 
-    let ported: [FormTypeExtensionRef; 4] = [
+    let ported: [FormTypeExtensionRef; 5] = [
+        Arc::new(FormFlowTypeSessionDataStorageExtension::new(None)),
         Arc::new(TransformationFailureExtension::new(None)),
         Arc::new(FormTypeHttpFoundationExtension::new(None)),
         Arc::new(RepeatedTypeValidatorExtension),
@@ -1041,9 +1088,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         FormTypeValidatorExtension::CLASS,
         &[FORM_TYPE.to_owned()],
     );
-    for (class, type_) in UNPORTED_TYPE_EXTENSIONS {
-        extended_types(registry, class, &[(*type_).to_owned()]);
-    }
+    // `UploadValidatorExtension::getExtendedTypes()` (its instance needs a
+    // translator).
+    extended_types(
+        registry,
+        UploadValidatorExtension::CLASS,
+        &[FORM_TYPE.to_owned()],
+    );
+    extended_types(registry, HTML_SANITIZER_EXTENSION, &[TEXT_TYPE.to_owned()]);
     #[cfg(feature = "data-collector")]
     super::data_collector_services::register_classes(registry);
 }

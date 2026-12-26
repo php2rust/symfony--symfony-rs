@@ -12,7 +12,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/cache Adapter/TraceableAdapter.php Adapter/TraceableTagAwareAdapter.php
+//! Upstream: symfony/cache Adapter/TraceableAdapter.php Adapter/TraceableTagAwareAdapter.php Internal/TraceableAdapterCallback.php
 
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};

@@ -3,22 +3,20 @@
 //! [`CliRequest`] on the request stack), with its sub-commands' profiles
 //! as children.
 //!
-//! Not ported: the `See profile <token>` line a verbose run writes when a
-//! URL generator is given (issue 752 of php2rust/symfony--symfony-rs); the
-//! URL generator argument is accepted and not used.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/framework-bundle EventListener/ConsoleProfilerListener.php
 
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::Value;
+use php_value::{Value, php_array};
 use symfony_console::application::SharedCommand;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_error_event::ConsoleErrorEvent;
 use symfony_console::event::console_event::ConsoleEvent;
 use symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
+use symfony_console::output::output::OutputInterface;
+use symfony_console::output::shared_output::SharedOutput;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
@@ -27,6 +25,7 @@ use symfony_http_kernel::console::cli_request::{self, CliRequest};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::Profiler;
 use symfony_http_kernel::profiler::profile::ProfileRef;
+use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use symfony_stopwatch::Stopwatch;
 
 /// `ConsoleProfilerListener::class`.
@@ -45,6 +44,9 @@ struct State {
 /// the listener first uses it.
 pub type ProfilerFactory = Box<dyn Fn() -> Result<Arc<Mutex<Profiler>>, Throwable> + Send + Sync>;
 
+/// `?UrlGeneratorInterface $urlGenerator`.
+pub type UrlGenerator = Arc<dyn UrlGeneratorInterface + Send + Sync>;
+
 /// `ConsoleProfilerListener` (`@final`).
 pub struct ConsoleProfilerListener {
     profiler: OnceLock<Arc<Mutex<Profiler>>>,
@@ -52,6 +54,7 @@ pub struct ConsoleProfilerListener {
     request_stack: RequestStack,
     stopwatch: Arc<Stopwatch>,
     cli_mode: bool,
+    url_generator: Option<UrlGenerator>,
     state: Mutex<State>,
 }
 
@@ -65,8 +68,7 @@ impl std::fmt::Debug for ConsoleProfilerListener {
 
 impl ConsoleProfilerListener {
     /// `new ConsoleProfilerListener($profiler, $requestStack, $stopwatch,
-    /// $cliMode, $urlGenerator)`; the URL generator is not used (module
-    /// documentation).
+    /// $cliMode)`; see [`Self::with_url_generator`].
     pub fn new(
         profiler: Arc<Mutex<Profiler>>,
         request_stack: RequestStack,
@@ -79,6 +81,7 @@ impl ConsoleProfilerListener {
             request_stack,
             stopwatch,
             cli_mode,
+            url_generator: None,
             state: Mutex::new(State::default()),
         }
     }
@@ -98,8 +101,44 @@ impl ConsoleProfilerListener {
             request_stack,
             stopwatch,
             cli_mode,
+            url_generator: None,
             state: Mutex::new(State::default()),
         }
+    }
+
+    /// The constructor's `$urlGenerator`: a verbose run writes the link to
+    /// each saved profile.
+    #[must_use]
+    pub fn with_url_generator(mut self, url_generator: Option<UrlGenerator>) -> Self {
+        self.url_generator = url_generator;
+        self
+    }
+
+    /// `See profile <href=%s>%s</>`, to the error output of a verbose
+    /// `ConsoleOutputInterface`.
+    fn write_link(&self, event: &mut ConsoleTerminateEvent, token: &str) -> Result<(), Throwable> {
+        let Some(url_generator) = &self.url_generator else {
+            return Ok(());
+        };
+        if !event.output().has_error_output() || !event.output().is_verbose() {
+            return Ok(());
+        }
+        let url = url_generator
+            .generate(
+                b"_profiler",
+                php_array!["token" => token],
+                ReferenceType::AbsoluteUrl,
+            )
+            .map_err(|e| Arc::new(e) as Throwable)?;
+        let line = format!("See profile <href={}>{token}</>", url.to_string_lossy());
+        let written = if let Some(output) = event.shared_output() {
+            SharedOutput::error_output_of(output).with(|output| output.writeln(&line))
+        } else if let Some(output) = event.get_output().get_error_output() {
+            output.writeln(&line)
+        } else {
+            return Ok(());
+        };
+        written.map_err(|e| Arc::new(e) as Throwable)
     }
 
     /// `getSubscribedEvents()`.
@@ -282,6 +321,7 @@ impl ConsoleProfilerListener {
         // save profiles
         for (_, profile, _) in &profiles {
             self.profiler()?.save_profile(profile)?;
+            self.write_link(event, &profile.get_token())?;
         }
 
         Ok(())

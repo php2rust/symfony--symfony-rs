@@ -321,44 +321,44 @@ Tests/Store/RedisStoreTest.php	RedisStoreTest::testSharedLockWriteFirst	ported	c
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	ported	crates/lock/tests/redis_store_test.rs::testWriteMemberCannotBeDeletedByAnotherKey
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	ported	crates/lock/tests/redis_store_test.rs::testWriteMemberDoesNotGrantASecondWriteLock
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	ported	crates/lock/tests/redis_store_test.rs::testWriteMemberIsNotOwnedByTheKeyThatNamesIt
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testAbortAfterExpiration	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testBackwardCompatibility	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testDeleteIsolated	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExistsReportsErrorReplies	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpiration	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpiredLockCleaned	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testRefreshLock	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSave	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveReportsErrorReplies	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveTwice	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSetExpiration	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testAbortAfterExpiration	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testBackwardCompatibility	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testDeleteIsolated	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testExistsReportsErrorReplies	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpiration	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpiredLockCleaned	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testRefreshLock	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSave	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveReportsErrorReplies	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveTwice	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSetExpiration	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockDemote	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockPromote	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockPromoteAllowed	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockReadFirst	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockWriteFirst	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testAbortAfterExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testBackwardCompatibility	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testDeleteIsolated	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExistsReportsErrorReplies	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpiredLockCleaned	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testRefreshLock	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSave	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveReportsErrorReplies	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveTwice	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentKeysOnSameResources	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentResources	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSetExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testAbortAfterExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testBackwardCompatibility	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testDeleteIsolated	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testExistsReportsErrorReplies	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpiredLockCleaned	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testRefreshLock	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSave	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveReportsErrorReplies	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveTwice	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentKeysOnSameResources	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentResources	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSetExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockDemote	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockPromote	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockPromoteAllowed	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockReadFirst	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockWriteFirst	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testBlockingLocks	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
 Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testDeleteIsolated	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
 Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testProjectIdSeparatesLocks	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	

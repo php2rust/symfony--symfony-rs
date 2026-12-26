@@ -4,6 +4,8 @@ use std::any::Any;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
+use symfony_lock::LockFactory;
+use symfony_lock::store::InMemoryStore;
 use symfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
 use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
 use symfony_rate_limiter::storage::storage_interface::StorageInterface;
@@ -28,11 +30,12 @@ impl StorageInterface for StorageStub {
     }
 }
 
-/// `createFactory($options)`. symfony/lock is not ported: the factory
-/// takes no `LockFactory`.
+/// `createFactory($options)`.
 fn create_factory(options: &[(&str, Value)]) -> Result<RateLimiterFactory, Error> {
     let options: PhpArray = options.iter().cloned().collect();
-    RateLimiterFactory::new(&options, Arc::new(StorageStub))
+    let lock_factory = LockFactory::new(Arc::new(InMemoryStore::new()));
+    Ok(RateLimiterFactory::new(&options, Arc::new(StorageStub))?
+        .with_lock_factory(Some(Arc::new(lock_factory))))
 }
 
 #[test]

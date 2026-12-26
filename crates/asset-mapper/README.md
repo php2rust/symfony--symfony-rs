@@ -66,6 +66,3 @@ The tests' data providers are recorded from PHP
 - A cache file that does not hold a serialized `MappedAsset` is refused
   (`Unsupported`); one `JavaScriptImport` object added twice is written
   twice, not as a back-reference (imports are values here).
-- Not ported yet: the importmap manager,
-  the dev-server subscriber, compressors, commands, the remote package
-  downloader, resolver and audit.

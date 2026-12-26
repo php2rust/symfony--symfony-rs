@@ -1,7 +1,5 @@
 //! Port of Symfony\Component\RateLimiter\Policy\FixedWindowLimiter.php.
 //!
-//! No lock (symfony/lock is not ported; see the crate README).
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/rate-limiter Policy/FixedWindowLimiter.php
@@ -13,9 +11,10 @@ use php_value::date_interval::DateInterval;
 
 use crate::exception::Error;
 use crate::limiter_interface::{LimiterInterface, State, state_as};
+use crate::lock::LimiterLock;
 use crate::php;
 use crate::policy::calendar_aligned_window::CalendarAlignedWindow;
-use crate::policy::reset_limiter_trait;
+use crate::policy::reset_limiter_trait::{self, locked};
 use crate::policy::window::Window;
 use crate::rate_limit::RateLimit;
 use crate::reservation::Reservation;
@@ -29,6 +28,7 @@ pub struct FixedWindowLimiter {
     interval_in_seconds: i64,
     interval: DateInterval,
     storage: Arc<dyn StorageInterface>,
+    lock: Option<Arc<dyn LimiterLock>>,
     anchor_at: Option<DateTimeImmutable>,
 }
 
@@ -83,6 +83,13 @@ impl FixedWindow {
 impl FixedWindowLimiter {
     pub const CLASS: &'static str = "Symfony\\Component\\RateLimiter\\Policy\\FixedWindowLimiter";
 
+    /// The constructor's `$lock`: each call on the limiter holds it.
+    #[must_use]
+    pub fn with_lock(mut self, lock: Option<Arc<dyn LimiterLock>>) -> Self {
+        self.lock = lock;
+        self
+    }
+
     /// `new FixedWindowLimiter($id, $limit, $interval, $storage, null,
     /// $anchorAt)`.
     pub fn new(
@@ -119,6 +126,7 @@ impl FixedWindowLimiter {
             interval_in_seconds,
             interval,
             storage,
+            lock: None,
             anchor_at,
         })
     }
@@ -206,86 +214,88 @@ impl LimiterInterface for FixedWindowLimiter {
             )));
         }
 
-        let now = php::microtime();
-        let mut window = self.window(now)?;
+        locked(self.lock.as_deref(), || {
+            let now = php::microtime();
+            let mut window = self.window(now)?;
 
-        let available_tokens = window.get_available_tokens(now);
-        // the window rounds waits up to the second, so measuring them from the start of the current second gives the instant rounded up
-        let second = now.floor();
+            let available_tokens = window.get_available_tokens(now);
+            // the window rounds waits up to the second, so measuring them from the start of the current second gives the instant rounded up
+            let second = now.floor();
 
-        let reservation = if 0 == tokens {
-            let wait_duration = window.calculate_time_for_tokens(1, now)?;
-            let retry_after = if available_tokens > 0 {
-                second
+            let reservation = if 0 == tokens {
+                let wait_duration = window.calculate_time_for_tokens(1, now)?;
+                let retry_after = if available_tokens > 0 {
+                    second
+                } else {
+                    second + php::float(window.calculate_time_for_tokens(1, second)?)
+                };
+                Reservation::new(
+                    now + php::float(wait_duration),
+                    RateLimit::new(
+                        window.get_available_tokens(now),
+                        php::date_from_seconds(retry_after),
+                        true,
+                        self.limit,
+                    ),
+                )
+            } else if available_tokens >= tokens {
+                window.add(tokens, now);
+
+                let mut retry_after = second;
+                if available_tokens == tokens {
+                    retry_after += php::float(window.calculate_time_for_tokens(1, second)?);
+                }
+
+                Reservation::new(
+                    now,
+                    RateLimit::new(
+                        window.get_available_tokens(now),
+                        php::date_from_seconds(retry_after),
+                        true,
+                        self.limit,
+                    ),
+                )
             } else {
-                second + php::float(window.calculate_time_for_tokens(1, second)?)
-            };
-            Reservation::new(
-                now + php::float(wait_duration),
-                RateLimit::new(
-                    window.get_available_tokens(now),
-                    php::date_from_seconds(retry_after),
-                    true,
-                    self.limit,
-                ),
-            )
-        } else if available_tokens >= tokens {
-            window.add(tokens, now);
+                let wait_duration = window.calculate_time_for_tokens(tokens, now)?;
+                let retry_after = php::date_from_seconds(
+                    second + php::float(window.calculate_time_for_tokens(tokens, second)?),
+                );
 
-            let mut retry_after = second;
-            if available_tokens == tokens {
-                retry_after += php::float(window.calculate_time_for_tokens(1, second)?);
-            }
+                // the tokens are not available yet, even when the computed wait is 0 at the end of a window
+                if let Some(max_time) = max_time
+                    && (0.0 == max_time || php::float(wait_duration) > max_time)
+                {
+                    // process needs to wait longer than set interval
+                    return Err(Error::MaxWaitDurationExceeded {
+                        message: Self::message(wait_duration, max_time),
+                        rate_limit: Box::new(RateLimit::new(
+                            window.get_available_tokens(now),
+                            retry_after,
+                            false,
+                            self.limit,
+                        )),
+                    });
+                }
 
-            Reservation::new(
-                now,
-                RateLimit::new(
-                    window.get_available_tokens(now),
-                    php::date_from_seconds(retry_after),
-                    true,
-                    self.limit,
-                ),
-            )
-        } else {
-            let wait_duration = window.calculate_time_for_tokens(tokens, now)?;
-            let retry_after = php::date_from_seconds(
-                second + php::float(window.calculate_time_for_tokens(tokens, second)?),
-            );
+                window.add(tokens, now);
 
-            // the tokens are not available yet, even when the computed wait is 0 at the end of a window
-            if let Some(max_time) = max_time
-                && (0.0 == max_time || php::float(wait_duration) > max_time)
-            {
-                // process needs to wait longer than set interval
-                return Err(Error::MaxWaitDurationExceeded {
-                    message: Self::message(wait_duration, max_time),
-                    rate_limit: Box::new(RateLimit::new(
+                Reservation::new(
+                    now + php::float(wait_duration),
+                    RateLimit::new(
                         window.get_available_tokens(now),
                         retry_after,
                         false,
                         self.limit,
-                    )),
-                });
+                    ),
+                )
+            };
+
+            if 0 != tokens {
+                self.storage.save(&window.into_state())?;
             }
 
-            window.add(tokens, now);
-
-            Reservation::new(
-                now + php::float(wait_duration),
-                RateLimit::new(
-                    window.get_available_tokens(now),
-                    retry_after,
-                    false,
-                    self.limit,
-                ),
-            )
-        };
-
-        if 0 != tokens {
-            self.storage.save(&window.into_state())?;
-        }
-
-        Ok(reservation)
+            Ok(reservation)
+        })
     }
 
     fn consume(&self, tokens: i64) -> Result<RateLimit, Error> {
@@ -297,6 +307,6 @@ impl LimiterInterface for FixedWindowLimiter {
     }
 
     fn reset(&self) -> Result<(), Error> {
-        reset_limiter_trait::reset(&*self.storage, &self.id)
+        reset_limiter_trait::reset(self.lock.as_deref(), &*self.storage, &self.id)
     }
 }

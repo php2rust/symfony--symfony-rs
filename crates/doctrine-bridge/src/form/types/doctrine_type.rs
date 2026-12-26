@@ -33,7 +33,9 @@ use crate::form::choice_list::{
 };
 use crate::form::data_transformer::CollectionToArrayTransformer;
 use crate::form::event_listener::MergeDoctrineCollectionListener;
-use crate::form::values::ObjectManagerObject;
+use crate::form::values::{
+    EntityRepositoryObject, OBJECT_MANAGER, ObjectManagerObject, ObjectRepositoryObject,
+};
 
 /// `DoctrineType::class`.
 pub const CLASS: &str = "Symfony\\Bridge\\Doctrine\\Form\\Type\\DoctrineType";
@@ -101,6 +103,24 @@ pub trait DoctrineTypeLoader: Send + Sync + 'static {
     ) -> Result<Option<Value>, Error> {
         let _ = query_builder;
         Ok(None)
+    }
+
+    /// `$manager->getRepository($class)` as a PHP object, for a manager
+    /// that is not the ORM's: a `query_builder` callable gets it, and its
+    /// `createQueryBuilder('e')` gives the default query builder. The
+    /// default gives an [`ObjectRepositoryObject`], which has no
+    /// `createQueryBuilder()`: the loader then gets `null`.
+    ///
+    /// # Errors
+    ///
+    /// What the manager throws.
+    fn get_repository(
+        &self,
+        manager: &Arc<dyn ObjectManager>,
+        class: &str,
+    ) -> Result<Value, Error> {
+        let repository = manager.get_repository(class).map_err(Error::php)?;
+        Ok(ObjectRepositoryObject::value(repository))
     }
 }
 
@@ -290,10 +310,8 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
             let vary = Value::from(PhpArray::list(vary));
             let manager = manager_option(options)?;
             let query_builder = if query_builder.is_null() {
-                let repository = ObjectManagerObject::entity_manager_of(&em)
-                    .map(|em| crate::form::values::EntityRepositoryObject::value(em, &class));
-                match repository {
-                    Some(Value::Object(repository)) => repository
+                match repository_of(&state.loader, &em, &class).map_err(|e| closure_error(&e))? {
+                    Value::Object(repository) => repository
                         .call_method("createQueryBuilder", &[Value::from("e")])
                         .unwrap_or(Ok(Value::Null))
                         .map_err(thrown)?,
@@ -395,10 +413,11 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
 
         // Invoke the query builder closure so that we can cache choice lists
         // for equal query builders
-        let query_builder_normalizer = OptionClosure::new(|options, query_builder| {
+        let state = Arc::clone(&self.state);
+        let query_builder_normalizer = OptionClosure::new(move |options, query_builder| {
             match Callable::from_value(&query_builder) {
                 Some(callable) => {
-                    let repository = repository_option(options)?;
+                    let repository = repository_option(&state.loader, options)?;
                     callable.call(&[repository]).map_err(|e| closure_error(&e))
                 }
                 None => Ok(query_builder),
@@ -522,18 +541,26 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
     }
 }
 
+/// `$em->getRepository($class)` as a PHP object: the ORM's, or the one the
+/// type's loader makes.
+fn repository_of(loader: &dyn DoctrineTypeLoader, em: &Value, class: &str) -> Result<Value, Error> {
+    if let Some(em) = ObjectManagerObject::entity_manager_of(em) {
+        return Ok(EntityRepositoryObject::value(em, class));
+    }
+    match ObjectManagerObject::manager_of(em) {
+        Some(manager) => loader.get_repository(&manager, class),
+        None => Err(Error::unexpected_type(em, OBJECT_MANAGER)),
+    }
+}
+
 /// `$options['em']->getRepository($options['class'])` as a PHP object.
-fn repository_option(options: &OptionsResolver) -> Result<Value, ResolverError> {
+fn repository_option(
+    loader: &dyn DoctrineTypeLoader,
+    options: &OptionsResolver,
+) -> Result<Value, ResolverError> {
     let em = options.offset_get("em")?;
     let class = string_option(options, "class")?;
-    ObjectManagerObject::entity_manager_of(&em)
-        .map(|em| crate::form::values::EntityRepositoryObject::value(em, &class))
-        .ok_or_else(|| {
-            closure_error(&Error::unexpected_type(
-                &em,
-                "Doctrine\\ORM\\EntityManagerInterface",
-            ))
-        })
+    repository_of(loader, &em, &class).map_err(|e| closure_error(&e))
 }
 
 /// `$queryBuilder($options['em']->getRepository($options['class']))`, for
@@ -543,9 +570,10 @@ fn repository_option(options: &OptionsResolver) -> Result<Value, ResolverError> 
 ///
 /// What the resolver or the callable throws.
 pub fn call_query_builder(
+    loader: &dyn DoctrineTypeLoader,
     options: &OptionsResolver,
     callable: &Callable,
 ) -> Result<Value, ResolverError> {
-    let repository = repository_option(options)?;
+    let repository = repository_option(loader, options)?;
     callable.call(&[repository]).map_err(|e| closure_error(&e))
 }

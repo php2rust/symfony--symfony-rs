@@ -40,6 +40,7 @@ mod descriptor;
 mod descriptor_helper;
 mod dumper;
 mod error_listener;
+mod event_output;
 mod factory_command_loader;
 mod file_input_helper;
 mod file_question;
