@@ -6,7 +6,8 @@
 
 use symfony_property_info::{
     Context, PropertyAccessExtractor, PropertyDescriptionExtractor, PropertyInfoExtractorInterface,
-    PropertyInitializableExtractor, PropertyListExtractor, PropertyTypeExtractor,
+    PropertyInitializableExtractor, PropertyListExtractor, PropertyNameExtractor,
+    PropertyTypeExtractor,
 };
 use symfony_type_info::{Exception, Type};
 
@@ -19,6 +20,7 @@ where
         + PropertyTypeExtractor
         + PropertyDescriptionExtractor
         + PropertyAccessExtractor
+        + PropertyNameExtractor
         + PropertyInitializableExtractor,
 {
 }
@@ -45,25 +47,36 @@ pub fn check_get_type(property_info: &impl PropertyTypeExtractor) -> Result<(), 
     Ok(())
 }
 
-pub fn check_is_readable(property_info: &impl PropertyAccessExtractor) {
+pub fn check_is_readable(property_info: &impl PropertyAccessExtractor) -> Result<(), Exception> {
     assert_eq!(
         Some(true),
-        property_info.is_readable("Foo", "bar", &Context::default())
+        property_info.is_readable("Foo", "bar", &Context::default())?
     );
+    Ok(())
 }
 
-pub fn check_is_writable(property_info: &impl PropertyAccessExtractor) {
+pub fn check_is_writable(property_info: &impl PropertyAccessExtractor) -> Result<(), Exception> {
     assert_eq!(
         Some(true),
-        property_info.is_writable("Foo", "bar", &Context::default())
+        property_info.is_writable("Foo", "bar", &Context::default())?
     );
+    Ok(())
 }
 
-pub fn check_get_properties(property_info: &impl PropertyListExtractor) {
+pub fn check_get_properties(property_info: &impl PropertyListExtractor) -> Result<(), Exception> {
     assert_eq!(
         Some(vec!["a".to_owned(), "b".to_owned()]),
-        property_info.get_properties("Foo", &Context::default())
+        property_info.get_properties("Foo", &Context::default())?
     );
+    Ok(())
+}
+
+pub fn check_get_property(property_info: &impl PropertyNameExtractor) -> Result<(), Exception> {
+    assert_eq!(
+        Some("property".to_owned()),
+        property_info.get_property_name("Foo", "getBar", &Context::default())?
+    );
+    Ok(())
 }
 
 pub fn check_is_initializable(property_info: &impl PropertyInitializableExtractor) {
@@ -94,18 +107,23 @@ fn testGetType() -> Result<(), Exception> {
 }
 
 #[test]
-fn testIsReadable() {
-    check_is_readable(&property_info_extractor());
+fn testIsReadable() -> Result<(), Exception> {
+    check_is_readable(&property_info_extractor())
 }
 
 #[test]
-fn testIsWritable() {
-    check_is_writable(&property_info_extractor());
+fn testIsWritable() -> Result<(), Exception> {
+    check_is_writable(&property_info_extractor())
 }
 
 #[test]
-fn testGetProperties() {
-    check_get_properties(&property_info_extractor());
+fn testGetProperties() -> Result<(), Exception> {
+    check_get_properties(&property_info_extractor())
+}
+
+#[test]
+fn testGetProperty() -> Result<(), Exception> {
+    check_get_property(&property_info_extractor())
 }
 
 #[test]

@@ -105,7 +105,7 @@ fn property_info_context(context: &Context, keys: &[&str]) -> symfony_property_i
         enable_constructor_extraction: get("enable_constructor_extraction").map(Value::is_truthy),
         enable_adder_remover_extraction: get("enable_adder_remover_extraction")
             .map(Value::is_truthy),
-        serializer_groups: None,
+        ..symfony_property_info::Context::default()
     }
 }
 
@@ -268,9 +268,11 @@ impl ObjectNormalizer {
             enable_constructor_extraction: Some(false),
             ..symfony_property_info::Context::default()
         };
-        let adder_of = |name: &str| {
-            self.write_info_extractor
-                .get_write_info(&info, name, &info_context)
+        let adder_of = |name: &str| -> Result<Option<String>> {
+            let write_info =
+                self.write_info_extractor
+                    .get_write_info(&info, name, &info_context)?;
+            Ok(write_info
                 .filter(|write_info| write_info.get_type() == WriteType::AdderAndRemover)
                 .and_then(|write_info| {
                     Some(
@@ -281,9 +283,9 @@ impl ObjectNormalizer {
                             .ok()?
                             .to_owned(),
                     )
-                })
+                }))
         };
-        let Some(adder) = adder_of(attribute) else {
+        let Some(adder) = adder_of(attribute)? else {
             return Ok(false);
         };
         let made_of = adder.get(3..).unwrap_or_default();
@@ -294,7 +296,7 @@ impl ObjectNormalizer {
             names(&self.get_allowed_attributes(ClassOrObject::Class(class), context)?);
         let mut candidates = self
             .property_info_extractor
-            .get_properties(class, &symfony_property_info::Context::default())
+            .get_properties(class, &symfony_property_info::Context::default())?
             .unwrap_or_default();
         if let Some(ignored) = base.option(context, IGNORED_ATTRIBUTES) {
             candidates.extend(php::strings(ignored));
@@ -308,9 +310,9 @@ impl ObjectNormalizer {
                     .map(|metadata| metadata.get_name().to_owned()),
             );
         }
-        Ok(candidates.iter().any(|name| {
+        for name in &candidates {
             // the name the adder is made of, like "role" for addRole(), doesn't own the collection
-            name != attribute
+            if name != attribute
                 && !name.eq_ignore_ascii_case(made_of)
                 // a name that isn't a property, like "persons" for getPersons(), doesn't own the collection of a property like "people"
                 && (!is_collection_property || info.has_property(name))
@@ -318,30 +320,39 @@ impl ObjectNormalizer {
                     && allowed_attributes
                         .as_ref()
                         .is_none_or(|allowed| allowed.contains(name)))
-                && adder_of(name).is_some_and(|other| other.eq_ignore_ascii_case(&adder))
-        }))
+                && adder_of(name)?.is_some_and(|other| other.eq_ignore_ascii_case(&adder))
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// `isWrittenByMethod($class, $attribute, $context)`.
-    fn is_written_by_method(&self, class: &str, attribute: &str, context: &Context) -> bool {
+    fn is_written_by_method(
+        &self,
+        class: &str,
+        attribute: &str,
+        context: &Context,
+    ) -> Result<bool> {
         let Some(info) = php::class_info(class) else {
-            return false;
+            return Ok(false);
         };
         let mut info_context = property_info_context(context, &WRITE_KEYS);
         info_context.enable_constructor_extraction = Some(false);
         let Some(write_info) =
             self.write_info_extractor
-                .get_write_info(&info, attribute, &info_context)
+                .get_write_info(&info, attribute, &info_context)?
         else {
-            return false;
+            return Ok(false);
         };
-        match write_info.get_type() {
+        Ok(match write_info.get_type() {
             WriteType::Method => write_info
                 .get_name()
                 .is_ok_and(|name| info.has_method(name)),
             WriteType::AdderAndRemover => true,
             _ => false,
-        }
+        })
     }
 
     /// `getWriteInfoInsteadOfGetterSetter($object, $attribute, $value,
@@ -352,35 +363,43 @@ impl ObjectNormalizer {
         attribute: &str,
         value: &Value,
         context: &Context,
-    ) -> Option<symfony_property_info::PropertyWriteInfo> {
-        let info = Self::class_of(object, object.class())?;
+    ) -> Result<Option<symfony_property_info::PropertyWriteInfo>> {
+        let Some(info) = Self::class_of(object, object.class()) else {
+            return Ok(None);
+        };
         let method = without_separators(attribute);
         if info
             .get_method(&method)
             .is_none_or(|m| m.parameters.is_empty())
         {
-            return None;
+            return Ok(None);
         }
         let mut info_context = property_info_context(context, &READ_KEYS);
         info_context.enable_constructor_extraction = Some(false);
         info_context.enable_adder_remover_extraction = Some(php::is_iterable(value));
         let mut with_getter_setter = info_context.clone();
         with_getter_setter.enable_getter_setter_extraction = Some(true);
-        let write_info =
+        let Some(write_info) =
             self.write_info_extractor
-                .get_write_info(&info, attribute, &with_getter_setter)?;
+                .get_write_info(&info, attribute, &with_getter_setter)?
+        else {
+            return Ok(None);
+        };
         if write_info.get_type() != WriteType::Method {
-            return None;
+            return Ok(None);
         }
-        let without = self
-            .write_info_extractor
-            .get_write_info(&info, attribute, &info_context)?;
+        let Some(without) =
+            self.write_info_extractor
+                .get_write_info(&info, attribute, &info_context)?
+        else {
+            return Ok(None);
+        };
         if without.get_type() == WriteType::Method
             && write_info.get_name().ok() == without.get_name().ok()
         {
-            return None;
+            return Ok(None);
         }
-        Some(without)
+        Ok(Some(without))
     }
 }
 
@@ -431,7 +450,7 @@ impl NormalizerBehavior for ObjectNormalizer {
             let readable = is_property_path(attribute)
                 || self
                     .property_info_extractor
-                    .is_readable(&class, attribute, &info_context)
+                    .is_readable(&class, attribute, &info_context)?
                     .unwrap_or(false)
                 || Self::has_attribute_accessor_method(&class, attribute)
                 || match class_or_object {
@@ -453,7 +472,7 @@ impl NormalizerBehavior for ObjectNormalizer {
             let folded_attribute = without_separators(attribute).to_lowercase();
             for ignored_attribute in php::strings(&Value::Array(ignored_attributes.clone())) {
                 if folded_attribute == without_separators(&ignored_attribute).to_lowercase()
-                    && self.is_written_by_method(&class, attribute, context)
+                    && self.is_written_by_method(&class, attribute, context)?
                 {
                     return Ok(false);
                 }
@@ -501,17 +520,18 @@ impl NormalizerBehavior for ObjectNormalizer {
         if let Some(name) = Self::get_writable_attribute_name(&class, attribute)
             && self
                 .property_info_extractor
-                .is_writable(&class, &name, &info_context)
+                .is_writable(&class, &name, &info_context)?
                 .unwrap_or(false)
         {
             return Ok(store(true));
         }
-        let write_type = php::class_info(&class)
-            .and_then(|info| {
-                self.write_info_extractor
-                    .get_write_info(&info, attribute, &info_context)
-            })
-            .map(|info| info.get_type());
+        let write_type = match php::class_info(&class) {
+            Some(info) => self
+                .write_info_extractor
+                .get_write_info(&info, attribute, &info_context)?
+                .map(|info| info.get_type()),
+            None => None,
+        };
         let property_exists =
             php::class_info(&class).is_some_and(|info| info.has_property(attribute));
         Ok(store(
@@ -693,7 +713,7 @@ impl ObjectNormalizerBehavior for ObjectNormalizer {
     ) -> Result<()> {
         let _ = format;
         if let Some(write_info) =
-            self.get_write_info_instead_of_getter_setter(object, attribute, &value, context)
+            self.get_write_info_instead_of_getter_setter(object, attribute, &value, context)?
         {
             if write_info.get_type() == WriteType::Property
                 && let Ok(name) = write_info.get_name()

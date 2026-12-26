@@ -4,7 +4,13 @@
 //! symfony/property-access has it from the object. The property lists,
 //! types and access checks take a class name, as PHP does, and find the
 //! class in [`symfony_type_info::class_table`] (PHP's loaded classes); see
-//! `extraction.rs`.
+//! `extraction.rs`. The `#[WithAccessors]` attributes are in the class
+//! table too.
+//!
+//! PHP keeps the read info in a static cache, by class name, and the
+//! attributes in the extractor. Here a [`ClassInfo`] is an argument and the
+//! class table can change, so nothing is kept; symfony/property-access has
+//! its own cache.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -17,7 +23,10 @@ use std::fmt;
 use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo, Type, Visibility};
 use symfony_string::{EnglishInflector, Inflector};
 use symfony_type_info::type_resolver::TypeResolver;
+use symfony_type_info::{Exception, class_table};
 
+use crate::attribute::WithAccessors;
+use crate::exception::mapping_exception;
 use crate::{
     Context, PropertyReadInfo, PropertyReadInfoExtractor, PropertyWriteInfo,
     PropertyWriteInfoExtractor, ReadType, WriteType,
@@ -155,12 +164,33 @@ impl ReflectionExtractor {
     }
 
     /// `getReadInfo()`.
+    ///
+    /// # Errors
+    ///
+    /// An invalid `#[WithAccessors]` attribute on the property.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one function, as upstream's doGetReadInfo(), keeps the order of its checks easy to compare"
+    )]
     pub fn read_info(
         &self,
         class: &ClassInfo,
         property: &str,
         context: &Context,
-    ) -> Option<PropertyReadInfo> {
+    ) -> Result<Option<PropertyReadInfo>, Exception> {
+        if let Some(method_name) =
+            accessors_attribute(class, property, 0)?.and_then(|accessors| accessors.getter)
+            && let Some(method) = class.get_method(&method_name)
+        {
+            return Ok(Some(PropertyReadInfo::new(
+                ReadType::Method,
+                method_name.as_str(),
+                method.visibility,
+                method.binding,
+                false,
+            )));
+        }
+
         let allow_getter_setter = context.enable_getter_setter_extraction.unwrap_or(false);
         let magic_methods = context
             .enable_magic_methods_extraction
@@ -209,13 +239,13 @@ impl ReflectionExtractor {
                     continue;
                 }
 
-                return Some(PropertyReadInfo::new(
+                return Ok(Some(PropertyReadInfo::new(
                     ReadType::Method,
                     method_name.as_str(),
                     m.visibility,
                     m.binding,
                     false,
-                ));
+                )));
             }
         }
 
@@ -223,28 +253,34 @@ impl ReflectionExtractor {
             allow_magic_get && modifier(r.visibility) & self.method_reflection_flags != 0
         });
 
+        // PHP calls __get() for non-public and static properties
         if has_property
             && let Some(r) = class.get_property(property)
             && modifier(r.visibility) & self.property_reflection_flags != 0
-            && (magic_get.is_none()
-                || r.visibility == Visibility::Public && r.is_virtual() && !r.hooks.has_get())
+            && (magic_get.is_none() || r.visibility == Visibility::Public && !r.is_static())
         {
-            return Some(PropertyReadInfo::new(
-                ReadType::Property,
-                property,
-                read_visibility_for_property(r),
-                property_binding(r),
-                true,
+            return Ok(Some(
+                PropertyReadInfo::new(
+                    ReadType::Property,
+                    property,
+                    read_visibility_for_property(r),
+                    property_binding(r),
+                    true,
+                )
+                .with_hook(Some(r.hooks.has_get()), Some(r.is_virtual())),
             ));
         }
 
         if let Some(magic_get) = magic_get {
-            return Some(PropertyReadInfo::new(
-                ReadType::Property,
-                property,
-                Visibility::Public,
-                Binding::Instance,
-                magic_get.returns_reference,
+            return Ok(Some(
+                PropertyReadInfo::new(
+                    ReadType::Property,
+                    property,
+                    Visibility::Public,
+                    Binding::Instance,
+                    magic_get.returns_reference,
+                )
+                .with_hook(Some(false), Some(false)),
             ));
         }
 
@@ -252,21 +288,25 @@ impl ReflectionExtractor {
             && let Some(r) = class.get_method("__call")
             && modifier(r.visibility) & self.method_reflection_flags != 0
         {
-            return Some(PropertyReadInfo::new(
+            return Ok(Some(PropertyReadInfo::new(
                 ReadType::Method,
                 format!("get{camel_prop}"),
                 Visibility::Public,
                 Binding::Instance,
                 false,
-            ));
+            )));
         }
 
-        deferred_getsetter.map(|m| {
+        Ok(deferred_getsetter.map(|m| {
             PropertyReadInfo::new(ReadType::Method, getsetter, m.visibility, m.binding, false)
-        })
+        }))
     }
 
     /// `getWriteInfo()`.
+    ///
+    /// # Errors
+    ///
+    /// An invalid `#[WithAccessors]` attribute on the property.
     #[expect(
         clippy::too_many_lines,
         reason = "one function, as upstream's getWriteInfo(), keeps the order of its checks easy to compare"
@@ -276,7 +316,30 @@ impl ReflectionExtractor {
         class: &ClassInfo,
         property: &str,
         context: &Context,
-    ) -> PropertyWriteInfo {
+    ) -> Result<PropertyWriteInfo, Exception> {
+        let allow_adder_remover = context.enable_adder_remover_extraction.unwrap_or(true);
+
+        let accessors_attribute = accessors_attribute(class, property, 0)?;
+        let mut adder_access_name = accessors_attribute.as_ref().and_then(|a| a.adder.clone());
+        let mut remover_access_name = accessors_attribute.as_ref().and_then(|a| a.remover.clone());
+
+        if allow_adder_remover
+            && let (Some(adder), Some(remover)) = (&adder_access_name, &remover_access_name)
+            && let (Some(adder_method), Some(remover_method)) =
+                (class.get_method(adder), class.get_method(remover))
+        {
+            return Ok(adder_and_remover_info(
+                (adder, adder_method),
+                (remover, remover_method),
+            ));
+        }
+
+        if let Some(method_name) = accessors_attribute.and_then(|a| a.setter)
+            && let Some(method) = class.get_method(&method_name)
+        {
+            return Ok(method_info(&method_name, method));
+        }
+
         let allow_getter_setter = context.enable_getter_setter_extraction.unwrap_or(false);
         let magic_methods = context
             .enable_magic_methods_extraction
@@ -286,7 +349,6 @@ impl ReflectionExtractor {
         let allow_construct = context
             .enable_constructor_extraction
             .unwrap_or(self.enable_constructor_extraction);
-        let allow_adder_remover = context.enable_adder_remover_extraction.unwrap_or(true);
 
         let mut errors: Vec<Vec<String>> = Vec::new();
 
@@ -294,43 +356,38 @@ impl ReflectionExtractor {
             && allow_construct
             && constructor.parameters.iter().any(|p| p.name == property)
         {
-            return PropertyWriteInfo::new(
+            return Ok(PropertyWriteInfo::new(
                 WriteType::Constructor,
                 Some(property.to_owned()),
                 None,
                 None,
-            );
+            ));
         }
 
         let camelized = camelize(property);
         let non_camelized = ucfirst(property);
 
-        let (adder_access_name, remover_access_name, adder_and_remover_errors) =
-            self.find_adder_and_remover(class, &camelized);
-        if allow_adder_remover
-            && let (Some(adder), Some(remover)) = (&adder_access_name, &remover_access_name)
-            && let (Some(adder_method), Some(remover_method)) =
-                (class.get_method(adder), class.get_method(remover))
-            && !self.is_singular_with_exact_mutator(class, &camelized)
-        {
-            let mut mutator = PropertyWriteInfo::new(WriteType::AdderAndRemover, None, None, None);
-            mutator.set_adder_info(PropertyWriteInfo::named(
-                WriteType::Method,
-                adder,
-                adder_method.visibility,
-                adder_method.binding,
-            ));
-            mutator.set_remover_info(PropertyWriteInfo::named(
-                WriteType::Method,
-                remover,
-                remover_method.visibility,
-                remover_method.binding,
-            ));
+        let mut search_adder_and_remover =
+            adder_access_name.is_none() || remover_access_name.is_none();
 
-            return mutator;
+        if search_adder_and_remover && allow_adder_remover {
+            search_adder_and_remover = false;
+            let (adder_method, remover_method, adder_and_remover_errors) =
+                self.find_adder_and_remover(class, &camelized);
+            adder_access_name = adder_method.map(|m| m.name.clone());
+            remover_access_name = remover_method.map(|m| m.name.clone());
+
+            if let (Some(adder), Some(remover)) = (adder_method, remover_method)
+                && !self.is_singular_with_exact_mutator(class, &camelized)
+            {
+                return Ok(adder_and_remover_info(
+                    (&adder.name, adder),
+                    (&remover.name, remover),
+                ));
+            }
+
+            errors.push(adder_and_remover_errors);
         }
-
-        errors.push(adder_and_remover_errors);
 
         for mutator_prefix in &self.mutator_prefixes {
             let method_name = format!("{mutator_prefix}{camelized}");
@@ -345,12 +402,7 @@ impl ReflectionExtractor {
             if let Some(method) = class.get_method(&method_name)
                 && !self.array_mutator_prefixes.contains(mutator_prefix)
             {
-                return PropertyWriteInfo::named(
-                    WriteType::Method,
-                    &method_name,
-                    method.visibility,
-                    method.binding,
-                );
+                return Ok(method_info(&method_name, method));
             }
         }
 
@@ -368,12 +420,7 @@ impl ReflectionExtractor {
                 if let Some(method) = class.get_method(&method_name)
                     && !self.array_mutator_prefixes.contains(mutator_prefix)
                 {
-                    return PropertyWriteInfo::named(
-                        WriteType::Method,
-                        &method_name,
-                        method.visibility,
-                        method.binding,
-                    );
+                    return Ok(method_info(&method_name, method));
                 }
             }
         }
@@ -388,12 +435,7 @@ impl ReflectionExtractor {
                 self.is_method_accessible(class, &getsetter, 1);
             if accessible && let Some(method) = class.get_method(&getsetter) {
                 if !method.is_static() {
-                    return PropertyWriteInfo::named(
-                        WriteType::Method,
-                        &getsetter,
-                        method.visibility,
-                        Binding::Instance,
-                    );
+                    return Ok(method_info(&getsetter, method));
                 }
 
                 // a static method named after the property, e.g. a named constructor, must not win over any instance-based candidate; try it last
@@ -407,12 +449,7 @@ impl ReflectionExtractor {
                     self.is_method_accessible(class, &getsetter_non_camelized, 1);
                 if accessible && let Some(method) = class.get_method(&getsetter_non_camelized) {
                     if !method.is_static() {
-                        return PropertyWriteInfo::named(
-                            WriteType::Method,
-                            &getsetter_non_camelized,
-                            method.visibility,
-                            Binding::Instance,
-                        );
+                        return Ok(method_info(&getsetter_non_camelized, method));
                     }
 
                     static_getsetter
@@ -445,12 +482,13 @@ impl ReflectionExtractor {
             {
                 // PHP calls __set() for non-public properties, but never for
                 // public properties, even with private(set) or protected(set)
-                return PropertyWriteInfo::named(
+                return Ok(PropertyWriteInfo::named(
                     WriteType::Property,
                     property,
                     write_visibility_for_property(refl_property),
                     property_binding(refl_property),
-                );
+                )
+                .with_hook(Some(refl_property.hooks.has_set())));
             }
         }
 
@@ -458,12 +496,13 @@ impl ReflectionExtractor {
             let (accessible, method_accessible_errors) =
                 self.is_method_accessible(class, "__set", 2);
             if accessible {
-                return PropertyWriteInfo::named(
+                return Ok(PropertyWriteInfo::named(
                     WriteType::Property,
                     property,
                     Visibility::Public,
                     Binding::Instance,
-                );
+                )
+                .with_hook(Some(false)));
             }
 
             errors.push(method_accessible_errors);
@@ -473,15 +512,24 @@ impl ReflectionExtractor {
             let (accessible, method_accessible_errors) =
                 self.is_method_accessible(class, "__call", 2);
             if accessible {
-                return PropertyWriteInfo::named(
+                return Ok(PropertyWriteInfo::named(
                     WriteType::Method,
                     &format!("set{camelized}"),
                     Visibility::Public,
                     Binding::Instance,
-                );
+                ));
             }
 
             errors.push(method_accessible_errors);
+        }
+
+        if search_adder_and_remover {
+            // the search is only needed for the errors it reports, which are read when nothing else is writable
+            let (adder_method, remover_method, adder_and_remover_errors) =
+                self.find_adder_and_remover(class, &camelized);
+            adder_access_name = adder_method.map(|m| m.name.clone());
+            remover_access_name = remover_method.map(|m| m.name.clone());
+            errors.insert(0, adder_and_remover_errors);
         }
 
         if !allow_adder_remover
@@ -495,18 +543,13 @@ impl ReflectionExtractor {
         }
 
         if let Some((method_name, method)) = static_getsetter {
-            return PropertyWriteInfo::named(
-                WriteType::Method,
-                &method_name,
-                method.visibility,
-                Binding::Static,
-            );
+            return Ok(method_info(&method_name, method));
         }
 
         let mut none_property = PropertyWriteInfo::default();
         none_property.set_errors(errors.into_iter().flatten().collect());
 
-        none_property
+        Ok(none_property)
     }
 
     /// `isSingularWithExactMutator()`: whether the property has its own
@@ -543,11 +586,11 @@ impl ReflectionExtractor {
 
     /// `findAdderAndRemover()`: the adder, the remover, and the errors
     /// collected along the way.
-    fn find_adder_and_remover(
+    fn find_adder_and_remover<'a>(
         &self,
-        class: &ClassInfo,
+        class: &'a ClassInfo,
         property: &str,
-    ) -> (Option<String>, Option<String>, Vec<String>) {
+    ) -> (Option<&'a MethodInfo>, Option<&'a MethodInfo>, Vec<String>) {
         let [add_prefix, remove_prefix] = self.array_mutator_prefixes.as_slice() else {
             return (None, None, Vec::new());
         };
@@ -565,7 +608,11 @@ impl ReflectionExtractor {
             errors.push(remove_method_accessible_errors);
 
             if add_method_found && remove_method_found {
-                return (Some(add_method), Some(remove_method), Vec::new());
+                return (
+                    class.get_method(&add_method),
+                    class.get_method(&remove_method),
+                    Vec::new(),
+                );
             }
 
             if add_method_found && !remove_method_found {
@@ -584,7 +631,7 @@ impl ReflectionExtractor {
         (None, None, errors.into_iter().flatten().collect())
     }
 
-    /// `isMethodAccessible()`: whether the method is public and takes
+    /// `getAccessibleMethod()`: whether the method is public and takes
     /// `parameters` arguments, and the errors.
     fn is_method_accessible(
         &self,
@@ -623,7 +670,7 @@ impl PropertyReadInfoExtractor for ReflectionExtractor {
         class: &ClassInfo,
         property: &str,
         context: &Context,
-    ) -> Option<PropertyReadInfo> {
+    ) -> Result<Option<PropertyReadInfo>, Exception> {
         self.read_info(class, property, context)
     }
 }
@@ -634,9 +681,77 @@ impl PropertyWriteInfoExtractor for ReflectionExtractor {
         class: &ClassInfo,
         property: &str,
         context: &Context,
-    ) -> Option<PropertyWriteInfo> {
-        Some(self.write_info(class, property, context))
+    ) -> Result<Option<PropertyWriteInfo>, Exception> {
+        self.write_info(class, property, context).map(Some)
     }
+}
+
+/// `getAccessorsAttribute()`: the `#[WithAccessors]` attribute of the
+/// property, of a parent class for a property that the class does not have.
+///
+/// # Errors
+///
+/// What the constructor of the attribute throws, and a `MappingException`
+/// for a method that the class does not have.
+fn accessors_attribute(
+    ref_class: &ClassInfo,
+    property: &str,
+    depth: usize,
+) -> Result<Option<WithAccessors>, Exception> {
+    let Some(ref_property) = ref_class.get_property(property) else {
+        // A class cannot extend itself; the depth guards against a broken
+        // class table.
+        return match ref_class.parent().and_then(class_table::get) {
+            Some(parent) if depth < 64 => accessors_attribute(&parent.info, property, depth + 1),
+            _ => Ok(None),
+        };
+    };
+
+    let Some(declaring_class) = class_table::get(&ref_property.class) else {
+        return Ok(None);
+    };
+    let Some(ref_attribute) = declaring_class
+        .source
+        .property_attribute(property, WithAccessors::CLASS)
+    else {
+        return Ok(None);
+    };
+    let accessors_attribute = WithAccessors::from_arguments(&ref_attribute.arguments)?;
+
+    let invalid_accessors: Vec<String> = accessors_attribute
+        .names()
+        .filter(|accessor| !ref_class.has_method(accessor))
+        .map(str::to_owned)
+        .collect();
+    if !invalid_accessors.is_empty() {
+        return Err(Exception::Thrown(mapping_exception(
+            format!(
+                "Invalid #[WithAccessors] mapping on property \"{property}\" of class \"{}\". The following methods are missing: \"{}\".",
+                ref_class.name,
+                invalid_accessors.join("\", \"")
+            ),
+            &ref_class.name,
+            &invalid_accessors,
+        )));
+    }
+
+    Ok(Some(accessors_attribute))
+}
+
+/// A `TYPE_METHOD` write info.
+fn method_info(name: &str, method: &MethodInfo) -> PropertyWriteInfo {
+    PropertyWriteInfo::named(WriteType::Method, name, method.visibility, method.binding)
+}
+
+/// A `TYPE_ADDER_AND_REMOVER` write info.
+fn adder_and_remover_info(
+    (adder, adder_method): (&str, &MethodInfo),
+    (remover, remover_method): (&str, &MethodInfo),
+) -> PropertyWriteInfo {
+    let mut mutator = PropertyWriteInfo::new(WriteType::AdderAndRemover, None, None, None);
+    mutator.set_adder_info(method_info(adder, adder_method));
+    mutator.set_remover_info(method_info(remover, remover_method));
+    mutator
 }
 
 /// Whether the property is `static`.

@@ -34,6 +34,9 @@ use super::reflection_extractor::{
     DEFAULT_ACCESSOR_PREFIXES, DEFAULT_ARRAY_MUTATOR_PREFIXES, DEFAULT_MUTATOR_PREFIXES, ucfirst,
 };
 use crate::util::PhpDocTypeHelper;
+use crate::util::php_doc_inheritance::{
+    Member, constructor_parameter_of, has_same_native_type, is_promoted, overridden_members,
+};
 use crate::{
     ConstructorArgumentTypeExtractor, Context, PropertyDescriptionExtractor,
     PropertyDocBlockExtractor, PropertyTypeExtractor,
@@ -58,15 +61,41 @@ struct Found {
     source: Option<Source>,
     prefix: Option<String>,
     declaring_class: Option<String>,
+    /// Whether the doc block is the one of a member that this one overrides.
+    inherited: bool,
+}
+
+/// Whether a member without a type tag of its own inherits the doc block of
+/// the member that it overrides (`$inherit`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Inherit {
+    Yes,
+    No,
 }
 
 /// A doc block and its declaring class.
 type DocBlockData = (Arc<DocBlock>, String);
 
+/// What `getDocBlockFromConstructor()` returns.
+struct ConstructorDocBlock {
+    doc_block: Arc<DocBlock>,
+    declaring_class: String,
+    inherited: bool,
+}
+
+/// What `getInheritedDocBlock()` returns: the doc block, the tag to read
+/// and the class that `self` refers to in it.
+struct InheritedDocBlock {
+    doc_block: Arc<DocBlock>,
+    source: Source,
+    self_class: String,
+}
+
 /// Extracts data using a `PHPDoc` parser.
 pub struct PhpDocExtractor {
     doc_blocks: Cache<Found>,
     promoted_property_doc_blocks: Cache<Option<DocBlockData>>,
+    constructor_doc_blocks: Cache<Option<DocBlockData>>,
     contexts: Mutex<HashMap<String, DocContext>>,
     doc_block_factory: DocBlockFactory,
     context_factory: ContextFactory,
@@ -105,16 +134,6 @@ fn truthy(string: &str) -> bool {
 /// `new \ReflectionProperty($class, $property)`.
 fn reflection_property(class: &str, property: &str) -> Option<PropertyInfo> {
     class_table::get(class).and_then(|entry| entry.info.get_property(property).cloned())
-}
-
-/// `$reflectionProperty->isPromoted()`.
-fn is_promoted(property: &PropertyInfo) -> bool {
-    class_table::get(&property.class).is_some_and(|declaring| {
-        declaring
-            .source
-            .promoted_properties
-            .contains(&property.name)
-    })
 }
 
 /// `getDocComment()` of a property, from the class that declares it.
@@ -377,6 +396,26 @@ fn resolve_class_keywords(ty: &Type, type_context: &TypeContext) -> Result<Type,
     }
 }
 
+/// `hasUnknownClass()`: whether the type names a class that does not
+/// exist.
+fn has_unknown_class(ty: &Type) -> bool {
+    let unknown = |class_name: &str| {
+        !class_table::class_exists(class_name) && !class_table::interface_exists(class_name)
+    };
+    if let Some(class_name) = ty.get_class_name() {
+        return unknown(class_name);
+    }
+    if let Type::Generic(generic) = ty {
+        return has_unknown_class(generic.get_wrapped_type())
+            || generic.get_variable_types().iter().any(has_unknown_class);
+    }
+    if let Some(wrapped_type) = ty.get_wrapped_type() {
+        return has_unknown_class(wrapped_type);
+    }
+    ty.get_types()
+        .is_some_and(|types| types.iter().any(has_unknown_class))
+}
+
 impl PhpDocExtractor {
     /// `new PhpDocExtractor($docBlockFactory, $mutatorPrefixes,
     /// $accessorPrefixes, $arrayMutatorPrefixes)`; `None` takes
@@ -391,6 +430,7 @@ impl PhpDocExtractor {
         Self {
             doc_blocks: Cache::default(),
             promoted_property_doc_blocks: Cache::default(),
+            constructor_doc_blocks: Cache::default(),
             contexts: Mutex::new(HashMap::new()),
             doc_block_factory: doc_block_factory.unwrap_or_else(|| {
                 DocBlockFactory::new(
@@ -430,6 +470,38 @@ impl PhpDocExtractor {
             .create(doc_comment, Some(context), None)
     }
 
+    /// The doc block of the constructor of `class` and the class that
+    /// declares it, cached per class.
+    fn constructor_doc_block(&self, class: &str) -> Result<Option<DocBlockData>, Exception> {
+        if let Some(cached) = self.constructor_doc_blocks.get(class) {
+            return Ok(cached);
+        }
+
+        let Some(entry) = class_table::get(class) else {
+            return Ok(None);
+        };
+        let data = match entry.info.constructor() {
+            Some(reflection_constructor) => {
+                let context = self.create_from_method(reflection_constructor)?;
+                match self.create_doc_block(
+                    method_doc_comment(class, reflection_constructor).as_deref(),
+                    &context,
+                ) {
+                    Ok(doc_block) => {
+                        Some((Arc::new(doc_block), reflection_constructor.class.clone()))
+                    }
+                    Err(e) if is_invalid_argument(&e) => None,
+                    Err(e) => return Err(Exception::Thrown(e)),
+                }
+            }
+            None => None,
+        };
+
+        self.constructor_doc_blocks
+            .insert(class.to_owned(), data.clone());
+        Ok(data)
+    }
+
     /// `getDocBlockFromConstructor()`: the constructor's doc block with
     /// only the `@param` tags of `property`, and the class that declares
     /// the constructor.
@@ -437,74 +509,162 @@ impl PhpDocExtractor {
         &self,
         class: &str,
         property: &str,
-    ) -> Result<Option<DocBlockData>, Exception> {
-        let Some(entry) = class_table::get(class) else {
-            return Ok(None);
-        };
-        let Some(reflection_constructor) = entry.info.constructor() else {
-            return Ok(None);
-        };
-        let context = self.create_from_method(reflection_constructor)?;
+        inherit: Inherit,
+    ) -> Result<Option<ConstructorDocBlock>, Exception> {
+        let data = self
+            .constructor_doc_block(class)?
+            .map(|(doc_block, declaring_class)| ConstructorDocBlock {
+                doc_block: Arc::new(filter_doc_block_params(&doc_block, property)),
+                declaring_class,
+                inherited: false,
+            });
 
-        match self.create_doc_block(
-            method_doc_comment(class, reflection_constructor).as_deref(),
-            &context,
-        ) {
-            Ok(doc_block) => Ok(Some((
-                Arc::new(filter_doc_block_params(&doc_block, property)),
-                reflection_constructor.class.clone(),
-            ))),
-            Err(e) if is_invalid_argument(&e) => Ok(None),
-            Err(e) => Err(Exception::Thrown(e)),
+        if inherit == Inherit::No
+            || data
+                .as_ref()
+                .is_some_and(|data| data.doc_block.has_tag("param"))
+        {
+            return Ok(data);
         }
+        let Some(parameter) = constructor_parameter_of(class, property) else {
+            return Ok(data);
+        };
+
+        Ok(match self.inherited_doc_block(&parameter)? {
+            Some(inherited) => Some(ConstructorDocBlock {
+                doc_block: inherited.doc_block,
+                declaring_class: inherited.self_class,
+                inherited: true,
+            }),
+            None => data,
+        })
     }
 
     /// `findDocBlock()`, cached per class and property.
-    fn find_doc_block(&self, class: &str, property: &str) -> Result<Found, Exception> {
-        let property_hash = format!("{class}::{property}");
+    fn find_doc_block(
+        &self,
+        class: &str,
+        property: &str,
+        inherit: Inherit,
+    ) -> Result<Found, Exception> {
+        let mut property_hash = format!("{class}::{property}");
+        if inherit == Inherit::Yes {
+            property_hash.push_str(":inherit");
+        }
 
         if let Some(found) = self.doc_blocks.get(&property_hash) {
             return Ok(found);
         }
 
+        let data = self.search_doc_block(class, property, inherit)?;
+
+        self.doc_blocks.insert(property_hash, data.clone());
+        Ok(data)
+    }
+
+    /// The search of `findDocBlock()`.
+    fn search_doc_block(
+        &self,
+        class: &str,
+        property: &str,
+        inherit: Inherit,
+    ) -> Result<Found, Exception> {
         let reflection_property = reflection_property(class, property);
 
-        let uc_first_property = ucfirst(property);
-
-        let promoted = match reflection_property.as_ref().filter(|p| is_promoted(p)) {
-            Some(reflection_property) => {
-                self.doc_block_from_constructor(&reflection_property.class, property)?
+        if let Some(reflection_property) = reflection_property {
+            if is_promoted(&reflection_property) {
+                if let Some(found) =
+                    self.doc_block_from_constructor(&reflection_property.class, property, inherit)?
+                {
+                    return Ok(Found {
+                        doc_block: Some(found.doc_block),
+                        source: Some(Source::Mutator),
+                        prefix: None,
+                        declaring_class: Some(found.declaring_class),
+                        inherited: found.inherited,
+                    });
+                }
+            } else if inherit == Inherit::Yes
+                && !property_doc_comment(&reflection_property)
+                    .is_some_and(|doc| doc.contains("@var"))
+                && let Some(inherited) =
+                    self.inherited_doc_block(&Member::Property(reflection_property))?
+            {
+                return Ok(Found {
+                    doc_block: Some(inherited.doc_block),
+                    source: Some(inherited.source),
+                    prefix: None,
+                    declaring_class: Some(inherited.self_class),
+                    inherited: true,
+                });
             }
-            None => None,
-        };
+        }
 
-        let data = if let Some((doc_block, declaring_class)) = promoted {
-            Found {
-                doc_block: Some(doc_block),
-                source: Some(Source::Mutator),
-                prefix: None,
-                declaring_class: Some(declaring_class),
-            }
-        } else if let Some((doc_block, declaring_class)) =
+        if let Some((doc_block, declaring_class)) =
             self.doc_block_from_property(class, property, None)?
         {
-            Found {
+            return Ok(Found {
                 doc_block: Some(doc_block),
                 source: Some(Source::Property),
                 prefix: None,
                 declaring_class: Some(declaring_class),
-            }
-        } else if let Some(found) =
-            self.doc_block_from_method(class, &uc_first_property, Source::Accessor)?
-        {
-            found
-        } else {
-            self.doc_block_from_method(class, &uc_first_property, Source::Mutator)?
-                .unwrap_or_default()
-        };
+                inherited: false,
+            });
+        }
 
-        self.doc_blocks.insert(property_hash, data.clone());
-        Ok(data)
+        let uc_first_property = ucfirst(property);
+        for source in [Source::Accessor, Source::Mutator] {
+            if let Some(found) =
+                self.doc_block_from_method(class, &uc_first_property, source, inherit)?
+            {
+                return Ok(found);
+            }
+        }
+
+        Ok(Found::default())
+    }
+
+    /// `getInheritedDocBlock()`: the doc block that a member without a type
+    /// tag of its own inherits, with the tag to read and the class that
+    /// `self` refers to in it.
+    fn inherited_doc_block(&self, member: &Member) -> Result<Option<InheritedDocBlock>, Exception> {
+        for overridden in overridden_members(member, None) {
+            let context = class_table::get(&overridden.doc_class).map_or_else(
+                || Ok(DocContext::default()),
+                |entry| self.create_from_reflector(&entry),
+            )?;
+            let mut doc_block =
+                match self.create_doc_block(overridden.member.doc_comment().as_deref(), &context) {
+                    Ok(doc_block) => doc_block,
+                    Err(e) if is_invalid_argument(&e) || is_runtime_exception(&e) => continue,
+                    Err(e) => return Err(Exception::Thrown(e)),
+                };
+
+            let (tag, source) = match &overridden.member {
+                Member::Method(_) => ("return", Source::Accessor),
+                Member::Parameter { .. } => ("param", Source::Mutator),
+                Member::Property(_) => ("var", Source::Property),
+            };
+
+            if let Some(parameter) = overridden.member.as_parameter() {
+                doc_block = filter_doc_block_params(&doc_block, &parameter.name);
+            }
+
+            if doc_block.has_tag(tag) {
+                return Ok(has_same_native_type(
+                    member,
+                    &overridden.member,
+                    &overridden.self_class,
+                )
+                .then(|| InheritedDocBlock {
+                    doc_block: Arc::new(doc_block),
+                    source,
+                    self_class: overridden.self_class,
+                }));
+            }
+        }
+
+        Ok(None)
     }
 
     /// `getDocBlockFromProperty()`.
@@ -556,6 +716,7 @@ impl PhpDocExtractor {
         class: &str,
         uc_first_property: &str,
         source: Source,
+        inherit: Inherit,
     ) -> Result<Option<Found>, Exception> {
         let prefixes = if source == Source::Accessor {
             &self.accessor_prefixes
@@ -600,26 +761,36 @@ impl PhpDocExtractor {
 
         let declaring_class = method.class.clone();
 
-        // a method that implements an abstract trait method uses the docblock of
-        // the trait when its own docblock has no tag for the type, for example
-        // when PHP gives it the docblock of a "use" statement
-        let tag = if source == Source::Accessor {
-            "@return"
+        let (tag, prefix) = if source == Source::Accessor {
+            ("@return", None)
         } else {
-            "@param"
+            ("@param", Some(prefix))
         };
-        if !method_doc_comment(class, &method).is_some_and(|doc| doc.contains(tag))
-            && let Some(abstract_method) = abstract_trait_method(&method)
-        {
-            method = abstract_method;
+        if !method_doc_comment(class, &method).is_some_and(|doc| doc.contains(tag)) {
+            if inherit == Inherit::Yes {
+                let member = if source == Source::Accessor {
+                    Member::Method(method.clone())
+                } else {
+                    Member::parameter(method.clone(), 0)
+                };
+                if let Some(inherited) = self.inherited_doc_block(&member)? {
+                    return Ok(Some(Found {
+                        doc_block: Some(inherited.doc_block),
+                        source: Some(source),
+                        prefix,
+                        declaring_class: Some(inherited.self_class),
+                        inherited: true,
+                    }));
+                }
+            } else if let Some(abstract_method) = abstract_trait_method(&method) {
+                // a method that implements an abstract trait method uses the docblock of
+                // the trait when its own docblock has no tag for the type, for example
+                // when PHP gives it the docblock of a "use" statement
+                method = abstract_method;
+            }
         }
 
         let context = self.create_from_method(&method)?;
-        let prefix = if source == Source::Accessor {
-            None
-        } else {
-            Some(prefix)
-        };
 
         let raw_doc = method_doc_comment(class, &method);
         let doc_block = match self.create_doc_block(raw_doc.as_deref(), &context) {
@@ -645,6 +816,7 @@ impl PhpDocExtractor {
             source: Some(source),
             prefix,
             declaring_class: Some(declaring_class),
+            inherited: false,
         }))
     }
 
@@ -722,15 +894,11 @@ impl PhpDocExtractor {
         Ok(data)
     }
 
-    /// `getTypeFromDocBlock()`.
-    fn type_from_doc_block(
-        &self,
-        doc_block: &DocBlock,
-        source: Source,
-        class: &str,
-        declaring_class: Option<&str>,
-        prefix: Option<&str>,
-    ) -> Result<Option<Type>, Exception> {
+    /// `getTypeFromDocBlock()` of what [`Self::find_doc_block`] gives.
+    fn type_from_doc_block(&self, found: &Found, class: &str) -> Result<Option<Type>, Exception> {
+        let (Some(doc_block), Some(source)) = (&found.doc_block, found.source) else {
+            return Ok(None);
+        };
         let tag = match source {
             Source::Property => "var",
             Source::Accessor => "return",
@@ -738,9 +906,10 @@ impl PhpDocExtractor {
         };
 
         let mut types = Vec::new();
-        let type_context = self
-            .type_context_factory
-            .create_from_class_name(class, Some(declaring_class.unwrap_or(class)))?;
+        let type_context = self.type_context_factory.create_from_class_name(
+            class,
+            Some(found.declaring_class.as_deref().unwrap_or(class)),
+        )?;
 
         for tag in doc_block.get_tags_by_name(tag) {
             let Some(tag_type) = tag_type(tag) else {
@@ -761,8 +930,16 @@ impl PhpDocExtractor {
             return Ok(None);
         };
 
+        // templates and type aliases are read as class names, so an inherited type that names a class that doesn't exist is ignored
+        if found.inherited && has_unknown_class(&ty) {
+            return Ok(None);
+        }
+
         if source != Source::Mutator
-            || !prefix.is_some_and(|prefix| self.array_mutator_prefixes.iter().any(|p| p == prefix))
+            || !found
+                .prefix
+                .as_ref()
+                .is_some_and(|prefix| self.array_mutator_prefixes.contains(prefix))
         {
             return Ok(Some(ty));
         }
@@ -789,7 +966,10 @@ impl PropertyDescriptionExtractor for PhpDocExtractor {
             return Some(short_description);
         }
 
-        let doc_block = self.find_doc_block(class, property).ok()?.doc_block?;
+        let doc_block = self
+            .find_doc_block(class, property, Inherit::No)
+            .ok()?
+            .doc_block?;
 
         short_description_from_doc_block(&doc_block)
     }
@@ -807,7 +987,10 @@ impl PropertyDescriptionExtractor for PhpDocExtractor {
             }
         }
 
-        let doc_block = self.find_doc_block(class, property).ok()?.doc_block?;
+        let doc_block = self
+            .find_doc_block(class, property, Inherit::No)
+            .ok()?
+            .doc_block?;
 
         let contents = doc_block.get_description().render(None).unwrap_or_default();
 
@@ -825,33 +1008,20 @@ impl PropertyTypeExtractor for PhpDocExtractor {
         if let Some((property_doc_block, property_declaring_class)) =
             self.promoted_property_doc_block_data(class, property)?
             && let Some(ty) = self.type_from_doc_block(
-                &property_doc_block,
-                Source::Property,
+                &Found {
+                    doc_block: Some(property_doc_block),
+                    source: Some(Source::Property),
+                    declaring_class: Some(property_declaring_class),
+                    ..Found::default()
+                },
                 class,
-                Some(&property_declaring_class),
-                None,
             )?
         {
             return Ok(Some(ty));
         }
 
-        let Found {
-            doc_block,
-            source,
-            prefix,
-            declaring_class,
-        } = self.find_doc_block(class, property)?;
-        let (Some(doc_block), Some(source)) = (doc_block, source) else {
-            return Ok(None);
-        };
-
-        self.type_from_doc_block(
-            &doc_block,
-            source,
-            class,
-            declaring_class.as_deref(),
-            prefix.as_deref(),
-        )
+        let found = self.find_doc_block(class, property, Inherit::Yes)?;
+        self.type_from_doc_block(&found, class)
     }
 }
 
@@ -861,14 +1031,16 @@ impl ConstructorArgumentTypeExtractor for PhpDocExtractor {
         class: &str,
         property: &str,
     ) -> Result<Option<Type>, Exception> {
-        if let Some((doc_block, declaring_class)) =
-            self.doc_block_from_constructor(class, property)?
+        if let Some(found) = self.doc_block_from_constructor(class, property, Inherit::Yes)?
             && let Some(ty) = self.type_from_doc_block(
-                &doc_block,
-                Source::Mutator,
+                &Found {
+                    doc_block: Some(found.doc_block),
+                    source: Some(Source::Mutator),
+                    prefix: None,
+                    declaring_class: Some(found.declaring_class),
+                    inherited: found.inherited,
+                },
                 class,
-                Some(&declaring_class),
-                None,
             )?
         {
             return Ok(Some(ty));
@@ -890,7 +1062,7 @@ impl PropertyDocBlockExtractor for PhpDocExtractor {
         class: &str,
         property: &str,
     ) -> Result<Option<Arc<DocBlock>>, Exception> {
-        Ok(self.find_doc_block(class, property)?.doc_block)
+        Ok(self.find_doc_block(class, property, Inherit::No)?.doc_block)
     }
 }
 
@@ -915,7 +1087,7 @@ mod tests {
         assert!(
             extractor
                 .doc_blocks
-                .get(&format!("{class}::unknown1999"))
+                .get(&format!("{class}::unknown1999:inherit"))
                 .is_some()
         );
     }

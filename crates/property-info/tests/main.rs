@@ -19,4 +19,6 @@ mod property_info_cache_extractor_test;
 mod property_info_constructor_pass_test;
 mod property_info_pass_test;
 mod reflection_extractor_test;
+mod remove_property_info_cache_pass_test;
 mod serializer_extractor_test;
+mod with_accessors_test;

@@ -11,7 +11,7 @@ use php_value::{PhpArray, PhpObject, Value};
 
 use crate::{
     PropertyAccessExtractor, PropertyInitializableExtractor, PropertyListExtractor,
-    PropertyTypeExtractor,
+    PropertyNameExtractor, PropertyTypeExtractor,
 };
 
 const NAMESPACE: &str = "Symfony\\Component\\PropertyInfo\\";
@@ -32,6 +32,8 @@ pub struct ExtractorService {
     pub access: Option<Arc<dyn PropertyAccessExtractor>>,
     /// `PropertyInitializableExtractorInterface`.
     pub initializable: Option<Arc<dyn PropertyInitializableExtractor>>,
+    /// `PropertyNameExtractorInterface`.
+    pub names: Option<Arc<dyn PropertyNameExtractor>>,
 }
 
 impl fmt::Debug for ExtractorService {
@@ -87,6 +89,7 @@ impl PhpObject for ExtractorService {
             "PropertyTypeExtractorInterface" => self.types.is_some(),
             "PropertyAccessExtractorInterface" => self.access.is_some(),
             "PropertyInitializableExtractorInterface" => self.initializable.is_some(),
+            "PropertyNameExtractorInterface" => self.names.is_some(),
             _ => false,
         }
     }

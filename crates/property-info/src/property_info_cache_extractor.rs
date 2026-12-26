@@ -29,7 +29,8 @@ use symfony_type_info::{Exception, Type};
 
 use crate::{
     Context, PropertyAccessExtractor, PropertyDescriptionExtractor, PropertyInfoExtractorInterface,
-    PropertyInitializableExtractor, PropertyListExtractor, PropertyTypeExtractor,
+    PropertyInitializableExtractor, PropertyListExtractor, PropertyNameExtractor,
+    PropertyTypeExtractor,
 };
 
 /// A [`Type`] as the PHP object a cache stores.
@@ -188,11 +189,39 @@ where
     E: PropertyInfoExtractorInterface + PropertyInitializableExtractor,
     P: CacheItemPoolInterface,
 {
-    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
+    fn get_properties(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> Result<Option<Vec<String>>, Exception> {
         let key = cache_key("getProperties", class, None, context);
-        value_names(&self.extract_infallible(key, || {
-            names_value(self.property_info_extractor.get_properties(class, context))
-        }))
+        self.extract(key, || {
+            self.property_info_extractor
+                .get_properties(class, context)
+                .map(names_value)
+        })
+        .map(|value| value_names(&value))
+    }
+}
+
+impl<E, P> PropertyNameExtractor for PropertyInfoCacheExtractor<E, P>
+where
+    E: PropertyInfoExtractorInterface + PropertyInitializableExtractor + PropertyNameExtractor,
+    P: CacheItemPoolInterface,
+{
+    fn get_property_name(
+        &self,
+        class: &str,
+        method: &str,
+        context: &Context,
+    ) -> Result<Option<String>, Exception> {
+        let key = cache_key("getPropertyName", class, Some(method), context);
+        self.extract(key, || {
+            self.property_info_extractor
+                .get_property_name(class, method, context)
+                .map(string_value)
+        })
+        .map(|value| value_string(&value))
     }
 }
 
@@ -258,24 +287,34 @@ where
     E: PropertyInfoExtractorInterface + PropertyInitializableExtractor,
     P: CacheItemPoolInterface,
 {
-    fn is_readable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+    fn is_readable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<bool>, Exception> {
         let key = cache_key("isReadable", class, Some(property), context);
-        value_bool(&self.extract_infallible(key, || {
-            bool_value(
-                self.property_info_extractor
-                    .is_readable(class, property, context),
-            )
-        }))
+        self.extract(key, || {
+            self.property_info_extractor
+                .is_readable(class, property, context)
+                .map(bool_value)
+        })
+        .map(|value| value_bool(&value))
     }
 
-    fn is_writable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+    fn is_writable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<bool>, Exception> {
         let key = cache_key("isWritable", class, Some(property), context);
-        value_bool(&self.extract_infallible(key, || {
-            bool_value(
-                self.property_info_extractor
-                    .is_writable(class, property, context),
-            )
-        }))
+        self.extract(key, || {
+            self.property_info_extractor
+                .is_writable(class, property, context)
+                .map(bool_value)
+        })
+        .map(|value| value_bool(&value))
     }
 }
 

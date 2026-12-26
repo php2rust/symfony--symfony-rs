@@ -64,6 +64,10 @@ impl CompilerPassInterface for PropertyInfoPass {
             4_i64,
             IteratorArgument::new(initializable_extractors).to_value(),
         );
+
+        let name_extractors =
+            find_and_sort_tagged_services("property_info.name_extractor", container, &[])?;
+        definition.set_argument(5_i64, IteratorArgument::new(name_extractors).to_value());
         Ok(())
     }
 }

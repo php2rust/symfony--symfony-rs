@@ -1443,17 +1443,19 @@ impl PropertyAccessor {
             return Ok(info);
         }
 
-        let accessor = self.read_info_extractor.get_read_info(
-            class,
-            property,
-            &Context {
-                enable_getter_setter_extraction: Some(true),
-                enable_magic_methods_extraction: Some(self.magic_methods_flags),
-                enable_constructor_extraction: Some(false),
-                enable_adder_remover_extraction: None,
-                serializer_groups: None,
-            },
-        );
+        let accessor = self
+            .read_info_extractor
+            .get_read_info(
+                class,
+                property,
+                &Context {
+                    enable_getter_setter_extraction: Some(true),
+                    enable_magic_methods_extraction: Some(self.magic_methods_flags),
+                    enable_constructor_extraction: Some(false),
+                    ..Context::default()
+                },
+            )
+            .map_err(Thrown::from)?;
 
         let methods = match &accessor {
             Some(info) if info.get_type() == ReadType::Method => vec![info.get_name()],
@@ -1733,9 +1735,10 @@ impl PropertyAccessor {
                     enable_magic_methods_extraction: Some(self.magic_methods_flags),
                     enable_constructor_extraction: Some(false),
                     enable_adder_remover_extraction: Some(use_adder_and_remover),
-                    serializer_groups: None,
+                    ..Context::default()
                 },
             )
+            .map_err(Thrown::from)?
             .unwrap_or_default();
 
         if let Some(pool) = &self.cache_item_pool

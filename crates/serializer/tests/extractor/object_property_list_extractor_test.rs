@@ -16,6 +16,7 @@ use symfony_serializer::extractor::{
     ObjectPropertyListExtractor, ObjectPropertyListExtractorInterface,
 };
 use symfony_serializer::php::Callback;
+use symfony_type_info::Exception;
 
 /// `createMock(PropertyListExtractorInterface::class)` expecting one
 /// `getProperties($class, $context)` call.
@@ -36,11 +37,15 @@ impl PropertyListMock {
 }
 
 impl PropertyListExtractor for PropertyListMock {
-    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
+    fn get_properties(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> Result<Option<Vec<String>>, Exception> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         assert_eq!(self.class, class);
         assert_eq!(self.context, *context);
-        Some(properties())
+        Ok(Some(properties()))
     }
 }
 

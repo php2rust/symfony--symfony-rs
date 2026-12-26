@@ -8,7 +8,7 @@ use symfony_property_info::{PropertyInfoCacheExtractor, PropertyInfoExtractor};
 use symfony_type_info::Exception;
 
 use crate::abstract_property_info_extractor_test::{
-    assert_interfaces, check_get_long_description, check_get_properties,
+    assert_interfaces, check_get_long_description, check_get_properties, check_get_property,
     check_get_short_description, check_get_type, check_is_initializable, check_is_readable,
     check_is_writable,
 };
@@ -45,24 +45,31 @@ fn testGetType() -> Result<(), Exception> {
 }
 
 #[test]
-fn testIsReadable() {
+fn testIsReadable() -> Result<(), Exception> {
     let property_info = property_info();
-    check_is_readable(&property_info);
-    check_is_readable(&property_info);
+    check_is_readable(&property_info)?;
+    check_is_readable(&property_info)
 }
 
 #[test]
-fn testIsWritable() {
+fn testIsWritable() -> Result<(), Exception> {
     let property_info = property_info();
-    check_is_writable(&property_info);
-    check_is_writable(&property_info);
+    check_is_writable(&property_info)?;
+    check_is_writable(&property_info)
 }
 
 #[test]
-fn testGetProperties() {
+fn testGetProperties() -> Result<(), Exception> {
     let property_info = property_info();
-    check_get_properties(&property_info);
-    check_get_properties(&property_info);
+    check_get_properties(&property_info)?;
+    check_get_properties(&property_info)
+}
+
+#[test]
+fn testGetProperty() -> Result<(), Exception> {
+    let property_info = property_info();
+    check_get_property(&property_info)?;
+    check_get_property(&property_info)
 }
 
 #[test]

@@ -30,6 +30,7 @@ use symfony_property_info::{
     Context, PropertyReadInfo, PropertyReadInfoExtractor, PropertyWriteInfo,
     PropertyWriteInfoExtractor, ReadType, WriteType,
 };
+use symfony_type_info::Exception;
 
 use crate::fixtures::{
     ClassDef, CustomPropertyPath, NS, This, array, array_object_contents, asymmetric_visibility,
@@ -1424,12 +1425,12 @@ impl PropertyReadInfoExtractor for NullReadInfoExtractor {
         class: &ClassInfo,
         property: &str,
         _: &Context,
-    ) -> Option<PropertyReadInfo> {
+    ) -> Result<Option<PropertyReadInfo>, Exception> {
         self.calls
             .lock()
             .unwrap()
             .push((class.name.clone(), property.to_owned()));
-        None
+        Ok(None)
     }
 }
 
@@ -2295,14 +2296,24 @@ fn testCustomPropertyPathDoesNotUseStdClassPropertyWithDot() {
 struct Always<T>(T);
 
 impl PropertyReadInfoExtractor for Always<PropertyReadInfo> {
-    fn get_read_info(&self, _: &ClassInfo, _: &str, _: &Context) -> Option<PropertyReadInfo> {
-        Some(self.0.clone())
+    fn get_read_info(
+        &self,
+        _: &ClassInfo,
+        _: &str,
+        _: &Context,
+    ) -> Result<Option<PropertyReadInfo>, symfony_type_info::Exception> {
+        Ok(Some(self.0.clone()))
     }
 }
 
 impl PropertyWriteInfoExtractor for Always<PropertyWriteInfo> {
-    fn get_write_info(&self, _: &ClassInfo, _: &str, _: &Context) -> Option<PropertyWriteInfo> {
-        Some(self.0.clone())
+    fn get_write_info(
+        &self,
+        _: &ClassInfo,
+        _: &str,
+        _: &Context,
+    ) -> Result<Option<PropertyWriteInfo>, symfony_type_info::Exception> {
+        Ok(Some(self.0.clone()))
     }
 }
 

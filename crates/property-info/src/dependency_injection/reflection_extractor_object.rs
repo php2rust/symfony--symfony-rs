@@ -24,6 +24,7 @@ const TYPES: &[&str] = &[
     "Symfony\\Component\\PropertyInfo\\PropertyTypeExtractorInterface",
     "Symfony\\Component\\PropertyInfo\\PropertyAccessExtractorInterface",
     "Symfony\\Component\\PropertyInfo\\PropertyInitializableExtractorInterface",
+    "Symfony\\Component\\PropertyInfo\\PropertyNameExtractorInterface",
     "Symfony\\Component\\PropertyInfo\\PropertyReadInfoExtractorInterface",
     "Symfony\\Component\\PropertyInfo\\PropertyWriteInfoExtractorInterface",
     "Symfony\\Component\\PropertyInfo\\Extractor\\ConstructorArgumentTypeExtractorInterface",

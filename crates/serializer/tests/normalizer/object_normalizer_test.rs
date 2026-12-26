@@ -28,6 +28,9 @@ use crate::normalizer::features::{
 use crate::normalizer::stubs;
 use crate::normalizer::support::{self, component, serializer};
 
+/// What the property info extractors return.
+type TypeInfoResult<T> = std::result::Result<T, symfony_type_info::Exception>;
+
 fn features(name: &str) -> String {
     declared::class(&format!("Normalizer\\Features\\{name}"))
 }
@@ -989,8 +992,13 @@ impl symfony_property_info::PropertyDescriptionExtractor for ConversionExtractor
 }
 
 impl symfony_property_info::PropertyAccessExtractor for ConversionExtractor {
-    fn is_readable(&self, _: &str, _: &str, _: &symfony_property_info::Context) -> Option<bool> {
-        None
+    fn is_readable(
+        &self,
+        _: &str,
+        _: &str,
+        _: &symfony_property_info::Context,
+    ) -> TypeInfoResult<Option<bool>> {
+        Ok(None)
     }
 
     fn is_writable(
@@ -998,14 +1006,18 @@ impl symfony_property_info::PropertyAccessExtractor for ConversionExtractor {
         class: &str,
         property: &str,
         _: &symfony_property_info::Context,
-    ) -> Option<bool> {
-        Some(!is_conversion_attributes(class, property))
+    ) -> TypeInfoResult<Option<bool>> {
+        Ok(Some(!is_conversion_attributes(class, property)))
     }
 }
 
 impl symfony_property_info::PropertyListExtractor for ConversionExtractor {
-    fn get_properties(&self, _: &str, _: &symfony_property_info::Context) -> Option<Vec<String>> {
-        None
+    fn get_properties(
+        &self,
+        _: &str,
+        _: &symfony_property_info::Context,
+    ) -> TypeInfoResult<Option<Vec<String>>> {
+        Ok(None)
     }
 }
 
@@ -3360,7 +3372,7 @@ impl symfony_property_info::PropertyAccessExtractor for IsReadableExtractorMock 
         class: &str,
         property: &str,
         context: &symfony_property_info::Context,
-    ) -> Option<bool> {
+    ) -> TypeInfoResult<Option<bool>> {
         assert_eq!(
             symfony_property_info::Context {
                 enable_magic_methods_extraction: Some(0),
@@ -3373,17 +3385,26 @@ impl symfony_property_info::PropertyAccessExtractor for IsReadableExtractorMock 
             property.to_owned(),
             context.enable_magic_methods_extraction,
         ));
-        Some(false)
+        Ok(Some(false))
     }
 
-    fn is_writable(&self, _: &str, _: &str, _: &symfony_property_info::Context) -> Option<bool> {
+    fn is_writable(
+        &self,
+        _: &str,
+        _: &str,
+        _: &symfony_property_info::Context,
+    ) -> TypeInfoResult<Option<bool>> {
         panic!("isWritable() is not expected");
     }
 }
 
 impl symfony_property_info::PropertyListExtractor for IsReadableExtractorMock {
-    fn get_properties(&self, _: &str, _: &symfony_property_info::Context) -> Option<Vec<String>> {
-        None
+    fn get_properties(
+        &self,
+        _: &str,
+        _: &symfony_property_info::Context,
+    ) -> TypeInfoResult<Option<Vec<String>>> {
+        Ok(None)
     }
 }
 

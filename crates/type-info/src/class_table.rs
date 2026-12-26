@@ -77,6 +77,18 @@ pub struct ClassSource {
     /// `getReflectionConstants()`: name and value of each constant,
     /// inherited ones included, in PHP's order.
     pub constants: Vec<(String, php_value::Value)>,
+    /// `getAttributes()` of properties, by property name, in source order.
+    pub property_attributes: Vec<(String, AttributeSource)>,
+}
+
+/// A `ReflectionAttribute`: `getName()` and `getArguments()`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct AttributeSource {
+    /// The class name of the attribute.
+    pub name: String,
+    /// The arguments: positional ones with their index, named ones with
+    /// their name.
+    pub arguments: php_value::PhpArray,
 }
 
 impl ClassSource {
@@ -102,6 +114,15 @@ impl ClassSource {
             .iter()
             .find(|(p, _)| p == name)
             .map(|(_, d)| d.as_str())
+    }
+
+    /// The first attribute of class `attribute` on property `name`
+    /// (`getAttributes($attribute)[0] ?? null`).
+    pub fn property_attribute(&self, name: &str, attribute: &str) -> Option<&AttributeSource> {
+        self.property_attributes
+            .iter()
+            .find(|(p, a)| p == name && a.name.eq_ignore_ascii_case(attribute))
+            .map(|(_, a)| a)
     }
 
     /// The tentative return type of method `name`.

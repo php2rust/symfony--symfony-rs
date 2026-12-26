@@ -5,10 +5,12 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/property-info PropertyReadInfoExtractorInterface.php PropertyWriteInfoExtractorInterface.php PropertyListExtractorInterface.php PropertyTypeExtractorInterface.php PropertyAccessExtractorInterface.php PropertyInitializableExtractorInterface.php PropertyDescriptionExtractorInterface.php Extractor/ConstructorArgumentTypeExtractorInterface.php PropertyDocBlockExtractorInterface.php
+//! Upstream: symfony/property-info PropertyReadInfoExtractorInterface.php PropertyWriteInfoExtractorInterface.php PropertyListExtractorInterface.php PropertyTypeExtractorInterface.php PropertyAccessExtractorInterface.php PropertyInitializableExtractorInterface.php PropertyDescriptionExtractorInterface.php Extractor/ConstructorArgumentTypeExtractorInterface.php PropertyDocBlockExtractorInterface.php PropertyNameExtractorInterface.php
 
+pub mod attribute;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+pub mod exception;
 pub mod extractor;
 mod property_info_cache_extractor;
 mod property_info_extractor;
@@ -39,6 +41,9 @@ pub struct Context {
     /// `serializer_groups` (SerializerExtractor): the groups, `null` for
     /// any group.
     pub serializer_groups: Option<php_value::Value>,
+    /// `enable_default_groups` (SerializerExtractor): an attribute without
+    /// groups is in the groups `Default` and the short name of its class.
+    pub enable_default_groups: Option<bool>,
 }
 
 impl Context {
@@ -64,6 +69,9 @@ impl Context {
         if let Some(groups) = &self.serializer_groups {
             array.insert("serializer_groups", groups.clone());
         }
+        if let Some(enabled) = self.enable_default_groups {
+            array.insert("enable_default_groups", enabled.into());
+        }
         array
     }
 }
@@ -71,29 +79,61 @@ impl Context {
 /// `PropertyReadInfoExtractorInterface`.
 pub trait PropertyReadInfoExtractor: Send + Sync {
     /// How to read `property` of objects of `class`, or `None`.
+    ///
+    /// # Errors
+    ///
+    /// What the attributes of the class throw.
     fn get_read_info(
         &self,
         class: &ClassInfo,
         property: &str,
         context: &Context,
-    ) -> Option<PropertyReadInfo>;
+    ) -> Result<Option<PropertyReadInfo>, Exception>;
 }
 
 /// `PropertyWriteInfoExtractorInterface`.
 pub trait PropertyWriteInfoExtractor: Send + Sync {
     /// How to write `property` of objects of `class`, or `None`.
+    ///
+    /// # Errors
+    ///
+    /// What the attributes of the class throw.
     fn get_write_info(
         &self,
         class: &ClassInfo,
         property: &str,
         context: &Context,
-    ) -> Option<PropertyWriteInfo>;
+    ) -> Result<Option<PropertyWriteInfo>, Exception>;
 }
 
 /// `PropertyListExtractorInterface`.
 pub trait PropertyListExtractor: Send + Sync {
     /// The properties of `class`, or `None` when unknown.
-    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>>;
+    ///
+    /// # Errors
+    ///
+    /// What the attributes of the class throw.
+    fn get_properties(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> Result<Option<Vec<String>>, Exception>;
+}
+
+/// `PropertyNameExtractorInterface`: extracts the name of the property for
+/// the given accessor.
+pub trait PropertyNameExtractor: Send + Sync {
+    /// The property that `method` of `class` reads or writes, or `None`.
+    ///
+    /// # Errors
+    ///
+    /// What the attributes of the class throw.
+    fn get_property_name(
+        &self,
+        class: &str,
+        method: &str,
+        context: &Context,
+    ) -> Result<Option<String>, Exception>;
 }
 
 /// `PropertyTypeExtractorInterface`.
@@ -133,10 +173,28 @@ pub trait PropertyDescriptionExtractor: Send + Sync {
 /// `PropertyAccessExtractorInterface`.
 pub trait PropertyAccessExtractor: Send + Sync {
     /// Whether `property` is readable, or `None` when unknown.
-    fn is_readable(&self, class: &str, property: &str, context: &Context) -> Option<bool>;
+    ///
+    /// # Errors
+    ///
+    /// What the attributes of the class throw.
+    fn is_readable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<bool>, Exception>;
 
     /// Whether `property` is writable, or `None` when unknown.
-    fn is_writable(&self, class: &str, property: &str, context: &Context) -> Option<bool>;
+    ///
+    /// # Errors
+    ///
+    /// What the attributes of the class throw.
+    fn is_writable(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<bool>, Exception>;
 }
 
 /// `PropertyInitializableExtractorInterface`.

@@ -211,6 +211,7 @@ impl LoaderInterface for PropertyInfoLoader {
         let Some(properties) = self
             .list_extractor
             .get_properties(&class_name, &context)
+            .map_err(Thrown::from)?
             .filter(|properties| !properties.is_empty())
         else {
             return Ok(false);
@@ -223,6 +224,7 @@ impl LoaderInterface for PropertyInfoLoader {
             if self
                 .access_extractor
                 .is_writable(&class_name, &property, &context)
+                .map_err(Thrown::from)?
                 == Some(false)
             {
                 continue;

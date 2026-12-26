@@ -130,7 +130,9 @@ fn testGetProperties() {
     .map(str::to_owned)
     .to_vec();
     assert_eq!(
-        create_extractor().get_properties(&fixture("DoctrineDummy"), &Context::default()),
+        create_extractor()
+            .get_properties(&fixture("DoctrineDummy"), &Context::default())
+            .unwrap(),
         Some(expected)
     );
 }
@@ -138,7 +140,9 @@ fn testGetProperties() {
 #[rstest]
 fn testTestGetPropertiesWithEmbedded() {
     assert_eq!(
-        create_extractor().get_properties(&fixture("DoctrineWithEmbedded"), &Context::default()),
+        create_extractor()
+            .get_properties(&fixture("DoctrineWithEmbedded"), &Context::default())
+            .unwrap(),
         Some(vec!["id".to_owned(), "embedded".to_owned()])
     );
 }
@@ -146,7 +150,9 @@ fn testTestGetPropertiesWithEmbedded() {
 #[rstest]
 fn testGetPropertiesCatchException() {
     assert_eq!(
-        create_extractor().get_properties("Not\\Exist", &Context::default()),
+        create_extractor()
+            .get_properties("Not\\Exist", &Context::default())
+            .unwrap(),
         None
     );
 }
@@ -158,10 +164,10 @@ fn testGeneratedValueNotWritable() {
     let context = Context::default();
     assert_eq!(
         (
-            extractor.is_writable(&class, "id", &context),
-            extractor.is_readable(&class, "id", &context),
-            extractor.is_writable(&class, "foo", &context),
-            extractor.is_readable(&class, "foo", &context),
+            extractor.is_writable(&class, "id", &context).unwrap(),
+            extractor.is_readable(&class, "id", &context).unwrap(),
+            extractor.is_writable(&class, "foo", &context).unwrap(),
+            extractor.is_readable(&class, "foo", &context).unwrap(),
         ),
         (Some(false), None, None, None)
     );

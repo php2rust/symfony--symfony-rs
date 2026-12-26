@@ -37,11 +37,12 @@ fn testServicesAreOrderedAccordingToPriority() -> TestResult {
         (2, "property_info.description_extractor"),
         (3, "property_info.access_extractor"),
         (4, "property_info.initializable_extractor"),
+        (5, "property_info.name_extractor"),
     ] {
         let mut container = ContainerBuilder::new();
 
         let definition = container.register("property_info", None)?;
-        definition.set_arguments(PhpArray::list((0..5).map(|_| Value::Null)));
+        definition.set_arguments(PhpArray::list((0..6).map(|_| Value::Null)));
         container
             .register("n2", None)?
             .add_tag(tag, php_array!["priority" => 100]);
@@ -65,13 +66,13 @@ fn testReturningEmptyArrayWhenNoService() -> TestResult {
     let mut container = ContainerBuilder::new();
     let property_info_extractor_definition = container.register("property_info", None)?;
     property_info_extractor_definition.set_arguments(PhpArray::list(
-        (0..5).map(|_| Value::Array(PhpArray::new())),
+        (0..6).map(|_| Value::Array(PhpArray::new())),
     ));
 
     let mut property_info_pass = PropertyInfoPass::new();
     property_info_pass.process(&mut container)?;
 
-    for index in 0..5 {
+    for index in 0..6 {
         assert_iterator_argument(&[], &property_info_extractor_definition, index)?;
     }
     Ok(())
