@@ -1,6 +1,6 @@
 //! ext-mongodb's `MongoDB\Driver\Manager`, the part symfony/lock's
-//! `MongoDbStore` and symfony/http-foundation's `MongoDbSessionHandler`
-//! call: commands, bulk writes and queries over MongoDB's
+//! `MongoDbStore`, symfony/http-foundation's `MongoDbSessionHandler` and
+//! symfony/cache's `MongoDbAdapter` call: commands, bulk writes and queries over MongoDB's
 //! wire protocol (`OP_MSG` with BSON documents, MongoDB 3.6 and later),
 //! and the BSON types they use.
 //!
@@ -44,6 +44,8 @@ pub enum Bson {
     DateTime(i64),
     /// `null`.
     Null,
+    /// `MongoDB\BSON\Regex`: its pattern and flags.
+    Regex(String, String),
     /// A 32-bit integer.
     Int32(i32),
     /// A timestamp.
@@ -243,6 +245,7 @@ fn encode_element(name: &str, value: &Bson, out: &mut Vec<u8>) -> MongoResult<()
         Bson::Bool(_) => 0x08,
         Bson::DateTime(_) => 0x09,
         Bson::Null => 0x0a,
+        Bson::Regex(..) => 0x0b,
         Bson::Int32(_) => 0x10,
         Bson::Timestamp(_) => 0x11,
         Bson::Int64(_) => 0x12,
@@ -284,6 +287,10 @@ fn encode_element(name: &str, value: &Bson, out: &mut Vec<u8>) -> MongoResult<()
         Bson::Bool(v) => out.push(u8::from(*v)),
         Bson::DateTime(v) | Bson::Int64(v) => out.extend_from_slice(&v.to_le_bytes()),
         Bson::Null => {}
+        Bson::Regex(pattern, flags) => {
+            cstring(pattern, out)?;
+            cstring(flags, out)?;
+        }
         Bson::Int32(v) => out.extend_from_slice(&v.to_le_bytes()),
         Bson::Timestamp(v) => out.extend_from_slice(&v.to_le_bytes()),
     }
@@ -364,6 +371,7 @@ impl BsonReader<'_> {
             0x08 => Bson::Bool(self.take(1)?[0] != 0),
             0x09 => Bson::DateTime(i64::from_le_bytes(self.array()?)),
             0x0a => Bson::Null,
+            0x0b => Bson::Regex(self.cstring()?, self.cstring()?),
             0x10 => Bson::Int32(self.i32()?),
             0x11 => Bson::Timestamp(u64::from_le_bytes(self.array()?)),
             0x12 => Bson::Int64(i64::from_le_bytes(self.array()?)),
@@ -454,6 +462,7 @@ enum Write {
     Update {
         filter: Document,
         update: Document,
+        multi: bool,
         upsert: bool,
     },
     Delete {
@@ -462,33 +471,66 @@ enum Write {
     },
 }
 
-/// `MongoDB\Driver\BulkWrite` (ordered).
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct BulkWrite(Vec<Write>);
+/// `MongoDB\Driver\BulkWrite`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BulkWrite {
+    writes: Vec<Write>,
+    ordered: bool,
+}
+
+impl Default for BulkWrite {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl BulkWrite {
     /// `new BulkWrite()`.
     pub const fn new() -> Self {
-        Self(Vec::new())
+        Self {
+            writes: Vec::new(),
+            ordered: true,
+        }
+    }
+
+    /// `new BulkWrite(['ordered' => false])`: a write that fails does not
+    /// stop the next ones.
+    pub const fn unordered() -> Self {
+        Self {
+            writes: Vec::new(),
+            ordered: false,
+        }
     }
 
     /// `insert($document)`.
     pub fn insert(&mut self, document: Document) {
-        self.0.push(Write::Insert { document });
+        self.writes.push(Write::Insert { document });
     }
 
     /// `update($filter, $newObj, ['upsert' => $upsert])`.
     pub fn update(&mut self, filter: Document, update: Document, upsert: bool) {
-        self.0.push(Write::Update {
+        self.writes.push(Write::Update {
             filter,
             update,
+            multi: false,
             upsert,
+        });
+    }
+
+    /// `update($filter, $newObj, ['multi' => true])`: updates every
+    /// document that matches.
+    pub fn update_many(&mut self, filter: Document, update: Document) {
+        self.writes.push(Write::Update {
+            filter,
+            update,
+            multi: true,
+            upsert: false,
         });
     }
 
     /// `delete($filter, ['limit' => $limit ? 1 : 0])`.
     pub fn delete(&mut self, filter: Document, limit: bool) {
-        self.0.push(Write::Delete {
+        self.writes.push(Write::Delete {
             filter,
             limit: i32::from(limit),
         });
@@ -546,6 +588,39 @@ pub trait CollectionInterface: Send + Sync + std::fmt::Debug {
 
     /// `getCollectionName()`.
     fn get_collection_name(&self) -> String;
+}
+
+/// A `MongoDB\Collection` of a [`Manager`].
+#[derive(Debug, Clone)]
+pub struct Collection {
+    manager: std::sync::Arc<Manager>,
+    database: String,
+    name: String,
+}
+
+impl Collection {
+    /// `new Collection($manager, $databaseName, $collectionName)`.
+    pub fn new(manager: std::sync::Arc<Manager>, database: &str, name: &str) -> Self {
+        Self {
+            manager,
+            database: database.to_owned(),
+            name: name.to_owned(),
+        }
+    }
+}
+
+impl CollectionInterface for Collection {
+    fn get_manager(&self) -> std::sync::Arc<Manager> {
+        std::sync::Arc::clone(&self.manager)
+    }
+
+    fn get_database_name(&self) -> String {
+        self.database.clone()
+    }
+
+    fn get_collection_name(&self) -> String {
+        self.name.clone()
+    }
 }
 
 const OP_MSG: i32 = 2013;
@@ -790,7 +865,7 @@ impl Manager {
         write_concern: WriteConcern,
     ) -> MongoResult<WriteResult> {
         let (db, collection) = split_namespace(namespace)?;
-        if bulk.0.is_empty() {
+        if bulk.writes.is_empty() {
             return Err(MongoException::new(
                 "InvalidArgumentException",
                 "Cannot do an empty bulk write",
@@ -799,7 +874,8 @@ impl Manager {
         }
         let mut offset = 0;
         let mut result = WriteResult::default();
-        for group in bulk.0.chunk_by(|a, b| {
+        let mut failure: Option<MongoException> = None;
+        for group in bulk.writes.chunk_by(|a, b| {
             matches!(
                 (a, b),
                 (Write::Insert { .. }, Write::Insert { .. })
@@ -807,65 +883,21 @@ impl Manager {
                     | (Write::Delete { .. }, Write::Delete { .. })
             )
         }) {
-            let mut command = match group[0] {
-                Write::Insert { .. } => {
-                    let documents = group
-                        .iter()
-                        .filter_map(|write| match write {
-                            Write::Insert { document } => Some(Bson::Document(document.clone())),
-                            Write::Update { .. } | Write::Delete { .. } => None,
-                        })
-                        .collect::<Vec<_>>();
-                    Document::new()
-                        .with("insert", collection)
-                        .with("ordered", true)
-                        .with("documents", documents)
-                }
-                Write::Update { .. } => {
-                    let updates = group
-                        .iter()
-                        .filter_map(|write| match write {
-                            Write::Update {
-                                filter,
-                                update,
-                                upsert,
-                            } => Some(Bson::Document(
-                                Document::new()
-                                    .with("q", filter.clone())
-                                    .with("u", update.clone())
-                                    .with("upsert", *upsert),
-                            )),
-                            Write::Insert { .. } | Write::Delete { .. } => None,
-                        })
-                        .collect::<Vec<_>>();
-                    Document::new()
-                        .with("update", collection)
-                        .with("ordered", true)
-                        .with("updates", updates)
-                }
-                Write::Delete { .. } => {
-                    let deletes = group
-                        .iter()
-                        .filter_map(|write| match write {
-                            Write::Delete { filter, limit } => Some(Bson::Document(
-                                Document::new()
-                                    .with("q", filter.clone())
-                                    .with("limit", *limit),
-                            )),
-                            Write::Insert { .. } | Write::Update { .. } => None,
-                        })
-                        .collect::<Vec<_>>();
-                    Document::new()
-                        .with("delete", collection)
-                        .with("ordered", true)
-                        .with("deletes", deletes)
-                }
-            };
+            let mut command = write_command(collection, bulk.ordered, group);
             if write_concern == WriteConcern::Majority {
                 command = command.with("writeConcern", Document::new().with("w", "majority"));
             }
             let reply = self.execute_command(db, command)?;
-            bulk_write_errors(&reply, offset)?;
+            if let Err(e) = bulk_write_errors(&reply, offset) {
+                if bulk.ordered {
+                    return Err(e);
+                }
+                // the first message, and the write errors of every command
+                match &mut failure {
+                    Some(failure) => failure.write_errors.extend(e.write_errors),
+                    None => failure = Some(e),
+                }
+            }
             let n = reply.get("n").and_then(Bson::as_i64).unwrap_or_default();
             match group[0] {
                 Write::Insert { .. } => result.inserted += n,
@@ -886,7 +918,67 @@ impl Manager {
             }
             offset += group.len();
         }
-        Ok(result)
+        failure.map_or(Ok(result), Err)
+    }
+}
+
+/// The command for writes of one kind.
+fn write_command(collection: &str, ordered: bool, group: &[Write]) -> Document {
+    match group {
+        [Write::Insert { .. }, ..] => {
+            let documents = group
+                .iter()
+                .filter_map(|write| match write {
+                    Write::Insert { document } => Some(Bson::Document(document.clone())),
+                    Write::Update { .. } | Write::Delete { .. } => None,
+                })
+                .collect::<Vec<_>>();
+            Document::new()
+                .with("insert", collection)
+                .with("ordered", ordered)
+                .with("documents", documents)
+        }
+        [Write::Update { .. }, ..] => {
+            let updates = group
+                .iter()
+                .filter_map(|write| match write {
+                    Write::Update {
+                        filter,
+                        update,
+                        multi,
+                        upsert,
+                    } => Some(Bson::Document(
+                        Document::new()
+                            .with("q", filter.clone())
+                            .with("u", update.clone())
+                            .with("multi", *multi)
+                            .with("upsert", *upsert),
+                    )),
+                    Write::Insert { .. } | Write::Delete { .. } => None,
+                })
+                .collect::<Vec<_>>();
+            Document::new()
+                .with("update", collection)
+                .with("ordered", ordered)
+                .with("updates", updates)
+        }
+        [Write::Delete { .. }, ..] | [] => {
+            let deletes = group
+                .iter()
+                .filter_map(|write| match write {
+                    Write::Delete { filter, limit } => Some(Bson::Document(
+                        Document::new()
+                            .with("q", filter.clone())
+                            .with("limit", *limit),
+                    )),
+                    Write::Insert { .. } | Write::Update { .. } => None,
+                })
+                .collect::<Vec<_>>();
+            Document::new()
+                .with("delete", collection)
+                .with("ordered", ordered)
+                .with("deletes", deletes)
+        }
     }
 }
 

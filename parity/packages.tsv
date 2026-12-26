@@ -2,10 +2,10 @@
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/service-contracts (v3.8.1)
 # moved: symfony/asset-mapper symfony/doctrine-bridge symfony/runtime symfony/twig-bridge symfony/twig-bundle (v8.1.14)
-# moved: symfony/cache symfony/form symfony/framework-bundle symfony/http-client symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/form symfony/framework-bundle symfony/http-client symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
 # moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/stopwatch (v8.2.0)
 # moved: symfony/css-selector symfony/event-dispatcher symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/yaml (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -26,7 +26,7 @@ symfony/bluesky-notifier	v8.1.13	a414943eeeaae0f4b3927087d4a37e442690c841	https:
 symfony/brevo-mailer	v8.1.10	4c63f5e68a7572196f5814ea4f59f081151ab84c	https://github.com/symfony/brevo-mailer.git
 symfony/brevo-notifier	v8.1.12	ebc6b1d3c4d11f198806882cd40b405aeda14ace	https://github.com/symfony/brevo-notifier.git
 symfony/browser-kit	v8.2.2	e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80	https://github.com/symfony/browser-kit.git
-symfony/cache	v8.1.15	9955e25447bb1952be769edbd0915312343e0942	https://github.com/symfony/cache.git
+symfony/cache	v8.2.2	b3c064744fc37fd6f72f362efaec96005f944cf1	https://github.com/symfony/cache.git
 symfony/cache-contracts	v3.8.1	af26a91232085b7edd4e04be62f75e7c25159ece	https://github.com/symfony/cache-contracts.git
 symfony/chatwork-notifier	v8.1.0	663a20605435acbe9e11ee463bcd30d82e24dedd	https://github.com/symfony/chatwork-notifier.git
 symfony/click-send-notifier	v8.1.0	efde428ff834a4f843439ec2befb103968b1f804	https://github.com/symfony/click-send-notifier.git

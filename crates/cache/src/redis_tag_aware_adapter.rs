@@ -3,7 +3,8 @@
 //! of the items of each tag in a Redis set. The items get a TTL
 //! (`DEFAULT_CACHE_TTL` when they have none), so the server must not
 //! evict keys without one: the pool refuses to save unless the
-//! `maxmemory-policy` is `noeviction` or `volatile-*`.
+//! `maxmemory-policy` is `noeviction` or `volatile-*`. The sets keep the
+//! ids of expired or evicted items until `prune()` removes them.
 //!
 //! Only `\Redis` and `\RedisArray` connections are ported. The failures
 //! that upstream logs (`CacheItem::log()`) go to a silenced warning here:
@@ -18,16 +19,16 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::{Key, PhpArray, PhpString, Value};
 use psr_cache::Throwable;
 
-use crate::TagAwareAdapterInterface;
 use crate::abstract_adapter::{AbstractAdapter, Backend};
-use crate::abstract_tag_aware_adapter::{DeletedTags, TagData, TagStorage};
+use crate::abstract_tag_aware_adapter::{DeletedTags, TAGS_PREFIX, TagData, TagStorage};
 use crate::cache_item::CacheItem;
 use crate::exception::Exception;
 use crate::marshaller::{self, DefaultMarshaller, MarshallerInterface};
-use crate::php_redis::{Command, Redis};
+use crate::php_redis::{self, Command, Redis};
 use crate::redis_trait::{self, RedisConnection, RedisStorage};
 use crate::tag_aware_marshaller::TagAwareMarshaller;
 use crate::value_wrapper::Packed;
+use crate::{PruneableInterface, TagAwareAdapterInterface};
 
 /// `RedisTagAwareAdapter::class`.
 pub const CLASS: &str = "Symfony\\Component\\Cache\\Adapter\\RedisTagAwareAdapter";
@@ -48,6 +49,10 @@ const INVALIDATE_LUA: &str = include_str!("redis_tag_aware_adapter/invalidate.lu
 /// from the temporary set, and gives the next ones.
 const INVALIDATE_NEXT_LUA: &str = include_str!("redis_tag_aware_adapter/invalidate_next.lua");
 
+/// `pruneTagSet()`'s script: the next ids of a tag. It gives 0 for a key
+/// that is not a set, as an unrelated key can match the scanned pattern.
+const PRUNE_TAG_SET_LUA: &str = include_str!("redis_tag_aware_adapter/prune_tag_set.lua");
+
 /// `RedisTagAwareAdapter`: an `AbstractTagAwareAdapter` over Redis.
 pub type RedisTagAwareAdapter = AbstractAdapter<RedisTagAware>;
 
@@ -56,6 +61,8 @@ pub type RedisTagAwareAdapter = AbstractAdapter<RedisTagAware>;
 pub struct RedisTagAware {
     /// The connection and the [`TagAwareMarshaller`] (`RedisTrait`).
     redis: RedisStorage,
+    /// `$this->namespace`.
+    namespace: Vec<u8>,
     /// `$this->redisEvictionPolicy`, once known.
     eviction_policy: Mutex<Option<String>>,
 }
@@ -85,6 +92,7 @@ impl AbstractAdapter<RedisTagAware> {
                     redis: redis.without_predis_exceptions(),
                     marshaller,
                 },
+                namespace: namespace.to_vec(),
                 eviction_policy: Mutex::new(None),
             },
             namespace,
@@ -147,6 +155,158 @@ impl RedisTagAware {
             RedisConnection::Cluster(cluster) => cluster.prefix(),
             _ => self.hosts()?.first().map_or_else(Vec::new, |h| h.prefix()),
         })
+    }
+
+    /// The pattern of the keys of the tag sets, after the prefix of the
+    /// connection.
+    fn tag_set_pattern(&self, prefix: &[u8]) -> Vec<u8> {
+        let mut pattern = prefix.to_vec();
+        if !self.namespace.is_empty() {
+            pattern.extend_from_slice(&self.namespace);
+            pattern.push(Self::NS_SEPARATOR);
+        }
+        pattern.push(b'*');
+        pattern.extend_from_slice(TAGS_PREFIX);
+        pattern.push(b'*');
+        pattern
+    }
+
+    /// `prune()`.
+    ///
+    /// # Errors
+    ///
+    /// What the connection throws.
+    fn prune_tag_sets(&self) -> Result<bool, Throwable> {
+        let mut ok = true;
+        let mut prune = |keys: Vec<Vec<u8>>, prefix_len: usize| -> Result<(), Throwable> {
+            for key in keys {
+                let key = key.get(prefix_len..).unwrap_or_default();
+                ok = self.prune_tag_set(key)? && ok;
+            }
+            Ok(())
+        };
+
+        if let RedisConnection::Predis(client) = self.connection() {
+            let prefix = redis_trait::predis_prefix(client);
+            let pattern = self.tag_set_pattern(&prefix);
+            for host in redis_trait::predis_hosts(client)? {
+                let mut cursor = Value::Int(0);
+                loop {
+                    let reply = redis_trait::predis_call(
+                        &host,
+                        "SCAN",
+                        vec![
+                            cursor,
+                            Value::from("MATCH"),
+                            Value::String(pattern.clone().into()),
+                            Value::from("COUNT"),
+                            Value::Int(1000),
+                        ],
+                    )?;
+                    let Some((next, keys)) = scan_result(&reply) else {
+                        break;
+                    };
+                    prune(keys, prefix.len())?;
+                    if next == b"0" {
+                        break;
+                    }
+                    cursor = Value::String(next.into());
+                }
+            }
+            return Ok(ok);
+        }
+
+        for host in self.hosts()? {
+            let scan = php_value::ops::to_int(&host.get_option(php_redis::OPT_SCAN));
+            let prefix = host.prefix();
+            let pattern = self.tag_set_pattern(if scan & php_redis::SCAN_PREFIX == 0 {
+                &prefix
+            } else {
+                b""
+            });
+            let mut cursor = 0;
+            loop {
+                prune(host.scan(&mut cursor, &pattern, 1000)?, prefix.len())?;
+                if cursor == 0 {
+                    break;
+                }
+            }
+        }
+        Ok(ok)
+    }
+
+    /// The ids whose key exists (or does not).
+    fn existing(&self, ids: &[Vec<u8>], exists: bool) -> Result<Vec<Vec<u8>>, Throwable> {
+        let commands = ids
+            .iter()
+            .map(|id| {
+                let command = Command {
+                    name: "EXISTS",
+                    args: vec![id.clone()],
+                    keys: vec![0],
+                };
+                (id.clone(), command)
+            })
+            .collect();
+        Ok(self
+            .redis
+            .pipeline(commands)?
+            .into_iter()
+            .filter(|(_, reply)| {
+                // an error reply is an object, which is true
+                reply.as_ref().map_or(true, Value::is_truthy) == exists
+            })
+            .map(|(id, _)| id)
+            .collect())
+    }
+
+    /// `pruneTagSet($setId)`: removes the ids of the items that do not exist
+    /// any more from a tag.
+    fn prune_tag_set(&self, set_id: &[u8]) -> Result<bool, Throwable> {
+        let mut cursor = b"0".to_vec();
+        loop {
+            let results = self.redis.pipeline(vec![(
+                set_id.to_vec(),
+                Command::eval(PRUNE_TAG_SET_LUA, vec![set_id.to_vec(), cursor], 1),
+            )])?;
+            let ids = match results.into_iter().next() {
+                Some((_, Err(message))) => {
+                    log(
+                        &format!("Failed to prune tag set \"{{key}}\": {message}"),
+                        set_id,
+                    );
+                    return Ok(false);
+                }
+                Some((_, Ok(reply))) => scan_result(&reply),
+                None => None,
+            };
+            let Some((next, ids)) = ids else {
+                return Ok(true);
+            };
+            cursor = next;
+
+            let dead = self.existing(&ids, false)?;
+            if !dead.is_empty() {
+                let run = |name, ids| {
+                    self.redis
+                        .pipeline(vec![(set_id.to_vec(), set_command(name, set_id, ids))])
+                };
+                run("SREM", dead.clone())?;
+
+                // Items saved while pruning might have been removed from
+                // the set right after their reference was added to it;
+                // checking them again and restoring their reference makes
+                // no save be lost
+                let revived = self.existing(&dead, true)?;
+                if !revived.is_empty() {
+                    run("SADD", revived)?;
+                }
+            }
+
+            if cursor == b"0" {
+                return Ok(true);
+            }
+        }
     }
 }
 
@@ -324,12 +484,21 @@ impl Backend for RedisTagAware {
         Some(self)
     }
 
+    fn prune_storage(&self) -> Option<bool> {
+        Some(PruneableInterface::prune(self))
+    }
+
+    fn close_on_shutdown(&self) {
+        self.redis.redis.close_on_shutdown();
+    }
+
     fn duplicate(&self) -> Self {
         Self {
             redis: RedisStorage {
                 redis: self.redis.redis.clone(),
                 marshaller: Arc::clone(&self.redis.marshaller),
             },
+            namespace: self.namespace.clone(),
             eviction_policy: Mutex::new(
                 self.eviction_policy
                     .lock()
@@ -524,6 +693,15 @@ impl TagStorage for RedisTagAware {
             }
         }
         Ok(success)
+    }
+}
+
+impl PruneableInterface for RedisTagAware {
+    /// `prune()`: removes the references to expired or evicted items from
+    /// all the tag sets of the pool; Redis deletes the sets that are empty.
+    /// `false` when the connection throws, which upstream lets through.
+    fn prune(&self) -> bool {
+        self.prune_tag_sets().unwrap_or(false)
     }
 }
 

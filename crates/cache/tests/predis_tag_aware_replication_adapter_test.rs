@@ -7,7 +7,7 @@
 //! `AdapterTestCase`'s). The tests skip without
 //! `REDIS_REPLICATION_HOSTS`.
 //!
-//! Upstream: symfony/cache Tests/Adapter/PredisTagAwareReplicationAdapterTest.php Tests/Adapter/PredisRedisReplicationAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php
+//! Upstream: symfony/cache Tests/Adapter/PredisTagAwareReplicationAdapterTest.php Tests/Adapter/PredisRedisReplicationAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Adapter/RedisTagAwarePruneTestTrait.php
 
 use php_value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
@@ -18,7 +18,7 @@ use crate::adapter_test_case::{self as cases, Case as _};
 use crate::predis_redis_replication_adapter_test::shared_replication;
 use crate::predis_replication_adapter_test::replication_hosts;
 use crate::redis_adapter_test::{delete_items_when_key_holds_another_type, namespace};
-use crate::tag_aware_test_trait as tag_cases;
+use crate::{redis_tag_aware_prune_test_trait as prune_cases, tag_aware_test_trait as tag_cases};
 
 /// The namespace of upstream's pools.
 const CLASS: &str = "Symfony.Component.Cache.Tests.Adapter.PredisTagAwareReplicationAdapterTest";
@@ -70,6 +70,14 @@ fn testGetMetadata() {
         return;
     }
     tag_cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    if replication_hosts().is_none() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -239,4 +247,47 @@ fn testClearWithPrefix() {
 
     cache.clear();
     assert!(!cache.has_item(b"foo").unwrap());
+}
+
+#[test]
+fn testPruneRemovesDanglingReferencesFromTagSets() {
+    if replication_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_removes_dangling_references::<Case>(CLASS, &shared_replication());
+}
+
+#[test]
+fn testPruneRemovesOrphanedTagSets() {
+    if replication_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_removes_orphaned_tag_sets::<Case>(CLASS, &shared_replication());
+}
+
+#[test]
+fn testPruneRemovesDanglingReferencesToSubNamespacedItems() {
+    if replication_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_removes_references_to_sub_namespaced_items::<Case>(
+        CLASS,
+        &shared_replication(),
+    );
+}
+
+#[test]
+fn testPruneSkipsKeysThatAreNotTagSets() {
+    if replication_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_skips_keys_that_are_not_tag_sets::<Case>();
+}
+
+#[test]
+fn testPruneSkipsKeysThatAreNotTagSetsAfterACommandFailed() {
+    if replication_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_skips_keys_after_a_command_failed::<Case>(CLASS, &shared_replication());
 }

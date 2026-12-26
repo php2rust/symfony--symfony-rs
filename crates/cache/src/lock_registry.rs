@@ -104,8 +104,9 @@ fn is_signal(e: &Throwable) -> bool {
     error.downcast_ref::<Signal>().is_some()
 }
 
-/// `$setMetadata`: called on the item before a computed value is saved.
-pub type SetMetadata<'a> = dyn FnMut(&mut CacheItem) + 'a;
+/// `$setMetadata($item, $saved)`: called on the item before a computed value
+/// is saved (`None`), then with the result of `save()`.
+pub type SetMetadata<'a> = dyn FnMut(&mut CacheItem, Option<bool>) + 'a;
 
 /// `LockRegistry`.
 #[derive(Debug, Clone, Copy)]
@@ -183,11 +184,14 @@ impl LockRegistry {
                     let value = callback(item, save)?;
                     if *save {
                         if let Some(set_metadata) = set_metadata.as_deref_mut() {
-                            set_metadata(item);
+                            set_metadata(item, None);
                         }
                         item.set(value.clone());
-                        pool.save(item);
+                        let saved = pool.save(item);
                         *save = false;
+                        if let Some(set_metadata) = set_metadata.as_deref_mut() {
+                            set_metadata(item, Some(saved));
+                        }
                     }
                     return Ok(Outcome::Computed(value));
                 }

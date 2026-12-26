@@ -70,6 +70,14 @@ fn testGetMetadata() {
 }
 
 #[test]
+fn testGetReportsFailedSaves() {
+    if sentinel().is_none() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
+}
+
+#[test]
 fn testNotUnserializable() {
     if sentinel().is_none() {
         return;

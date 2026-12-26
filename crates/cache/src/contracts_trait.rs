@@ -18,7 +18,9 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_cache::{CacheItemPoolInterface, Throwable};
 use psr_log::LoggerInterface;
-use symfony_cache_contracts::{Callback, METADATA_CTIME, METADATA_EXPIRY, METADATA_TAGS};
+use symfony_cache_contracts::{
+    Callback, METADATA_CTIME, METADATA_EXPIRY, METADATA_SAVE_FAILED, METADATA_TAGS,
+};
 
 use crate::cache_item::{CacheItem, microtime};
 use crate::exception::Exception;
@@ -125,8 +127,10 @@ pub(crate) fn call_set_callback_wrapper(
 
 /// What a [`CallbackWrapper`] gets beside the callback and the item.
 pub struct WrapperContext<'a> {
-    /// `$setMetadata`: adds the expiry and the computation time to the
-    /// item, before a wrapper saves it itself.
+    /// `$setMetadata`: a wrapper that saves the item itself calls it with
+    /// `None` before the save, to add the expiry and the computation time to
+    /// the item, then with the result of `save()`, and sets `$save` to
+    /// `false`.
     pub set_metadata: &'a mut SetMetadata<'a>,
     /// `$logger`.
     pub logger: Option<&'a dyn LoggerInterface>,
@@ -239,6 +243,7 @@ where
         ));
     }
     let mut change = None;
+    let save_failed = Cell::new(false);
     let mut wrapped = |item: &mut CacheItem, save: &mut bool| -> Result<Value, Throwable> {
         // don't wrap nor save recursive calls
         if lock(computing).contains(key) {
@@ -254,8 +259,11 @@ where
                 item,
                 save,
                 &mut WrapperContext {
-                    set_metadata: &mut |item| {
-                        set_metadata(item, start_time);
+                    set_metadata: &mut |item, saved| match saved {
+                        None => {
+                            set_metadata(item, start_time);
+                        }
+                        Some(saved) => save_failed.set(save_failed.get() || !saved),
                     },
                     logger,
                     beta: Some(beta),
@@ -289,6 +297,9 @@ where
             }
         }
         None => {}
+    }
+    if save_failed.get() || metadata.remove(&Key::from(METADATA_SAVE_FAILED)).is_some() {
+        metadata.insert(METADATA_SAVE_FAILED, Value::Bool(true));
     }
     Ok(value)
 }

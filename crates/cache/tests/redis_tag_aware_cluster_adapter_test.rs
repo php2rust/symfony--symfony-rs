@@ -5,7 +5,7 @@
 //! AdapterTestCase.php (`adapter_test_case`) and TagAwareTestTrait.php
 //! (`tag_aware_test_trait`). The tests skip without `REDIS_CLUSTER_HOSTS`.
 //!
-//! Upstream: symfony/cache Tests/Adapter/RedisTagAwareClusterAdapterTest.php Tests/Adapter/RedisClusterAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php
+//! Upstream: symfony/cache Tests/Adapter/RedisTagAwareClusterAdapterTest.php Tests/Adapter/RedisClusterAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Adapter/RedisTagAwarePruneTestTrait.php
 
 use php_value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
@@ -16,7 +16,10 @@ use symfony_cache_contracts::ItemInterface;
 
 use crate::redis_adapter_test::{delete_items_when_key_holds_another_type, namespace, options};
 use crate::redis_cluster_adapter_test::{self as redis_cluster, cluster_hosts, shared_cluster};
-use crate::{adapter_test_case as cases, tag_aware_test_trait as tag_cases};
+use crate::{
+    adapter_test_case as cases, redis_tag_aware_prune_test_trait as prune_cases,
+    tag_aware_test_trait as tag_cases,
+};
 
 /// The namespace of upstream's pools.
 const CLASS: &str = "Symfony.Component.Cache.Tests.Adapter.RedisTagAwareClusterAdapterTest";
@@ -207,6 +210,14 @@ fn testGetMetadata() {
 }
 
 #[test]
+fn testGetReportsFailedSaves() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
+}
+
+#[test]
 fn testRefreshAfterExpires() {
     if cluster_hosts().is_none() {
         return;
@@ -270,4 +281,47 @@ fn testInvalidateTagsWithHashTagInPrefix() {
 
     assert!(pool.invalidate_tags(&[b"tag"]).unwrap());
     assert!(!pool.get_item(b"foo").unwrap().is_hit());
+}
+
+#[test]
+fn testPruneRemovesDanglingReferencesFromTagSets() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_removes_dangling_references::<Case>(CLASS, &shared_cluster());
+}
+
+#[test]
+fn testPruneRemovesOrphanedTagSets() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_removes_orphaned_tag_sets::<Case>(CLASS, &shared_cluster());
+}
+
+#[test]
+fn testPruneRemovesDanglingReferencesToSubNamespacedItems() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_removes_references_to_sub_namespaced_items::<Case>(
+        CLASS,
+        &shared_cluster(),
+    );
+}
+
+#[test]
+fn testPruneSkipsKeysThatAreNotTagSets() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_skips_keys_that_are_not_tag_sets::<Case>();
+}
+
+#[test]
+fn testPruneSkipsKeysThatAreNotTagSetsAfterACommandFailed() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    prune_cases::test_prune_skips_keys_after_a_command_failed::<Case>(CLASS, &shared_cluster());
 }

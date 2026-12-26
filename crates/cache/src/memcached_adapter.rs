@@ -213,6 +213,14 @@ impl Backend for MemcachedBackend {
         Ok(stored && failed.is_empty())
     }
 
+    /// `reset(true)`: closes the connections to the servers, unless the
+    /// client is persistent.
+    fn close_on_shutdown(&self) {
+        if !self.client.is_persistent() {
+            self.client.quit();
+        }
+    }
+
     fn duplicate(&self) -> Self {
         self.clone()
     }

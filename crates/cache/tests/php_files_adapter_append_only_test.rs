@@ -31,6 +31,11 @@ fn testGetMetadata() {
 }
 
 #[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
+}
+
+#[test]
 fn testNotUnserializable() {
     cases::test_not_unserializable::<Case>();
 }

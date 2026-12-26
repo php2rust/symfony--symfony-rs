@@ -74,6 +74,14 @@ fn testGetMetadata() {
 }
 
 #[test]
+fn testGetReportsFailedSaves() {
+    if skip() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
+}
+
+#[test]
 fn testNotUnserializable() {
     if skip() {
         return;

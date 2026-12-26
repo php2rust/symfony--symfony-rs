@@ -25,7 +25,7 @@ use php_value::{PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::{CacheInterface, Callback, NamespacedPoolInterface};
 
-use crate::adapter::SharedAdapter;
+use crate::adapter::{SharedAdapter, forward_reset};
 use crate::cache_item::{CacheItem, expiry_date, microtime};
 use crate::{AdapterInterface, PruneableInterface, ResettableInterface, contracts_trait};
 
@@ -375,6 +375,10 @@ impl AdapterInterface for ProxyAdapter {
         self.reset();
     }
 
+    fn reset_pool_with(&self, shutdown: bool) {
+        self.reset_with(shutdown);
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -478,10 +482,14 @@ impl PruneableInterface for ProxyAdapter {
 }
 
 impl ResettableInterface for ProxyAdapter {
-    /// `reset()` (`ProxyTrait`): resets the pool when it can be.
     fn reset(&self) {
+        self.reset_with(false);
+    }
+
+    /// `reset($shutdown)` (`ProxyTrait`): resets the pool when it can be.
+    fn reset_with(&self, shutdown: bool) {
         if let Some(adapter) = &self.adapter {
-            adapter.reset_pool();
+            forward_reset(&**adapter, shutdown);
         }
     }
 }

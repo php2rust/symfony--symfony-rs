@@ -13,6 +13,7 @@ use std::sync::{Mutex, OnceLock};
 use php_value::{Key, PhpArray, Value};
 use predis::Parameters;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use symfony_cache::ResettableInterface;
 use symfony_cache::exception::Exception;
 use symfony_cache::php_redis::Command;
 use symfony_cache::redis_adapter::RedisAdapter;
@@ -73,6 +74,14 @@ fn testGetMetadata() {
         return;
     }
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -536,4 +545,29 @@ fn testCreateSslSentinelConnection() {
 #[test]
 fn testCreateSslClusterConnection() {
     create_ssl_cluster_connection();
+}
+
+/// The client is the test's own: other tests use the shared one at the same
+/// time.
+#[test]
+fn testShutdownResetDisconnects() {
+    if !redis_available() {
+        return;
+    }
+    let client = predis_client("prefix_");
+    let namespace = format!("{CLASS}.shutdown");
+    let redis = RedisConnection::Predis(client.clone());
+    let cache = RedisAdapter::create(redis, namespace.as_bytes(), 0, None).unwrap();
+    let mut item = cache.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    cache.save(&item);
+    assert!(client.is_connected());
+
+    cache.reset();
+    assert!(client.is_connected());
+
+    cache.reset_with(true);
+    assert!(!client.is_connected());
+
+    assert_eq!(Value::from("bar"), cache.get_item(b"foo").unwrap().get());
 }

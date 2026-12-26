@@ -73,6 +73,14 @@ fn testGetMetadata() {
 }
 
 #[test]
+fn testGetReportsFailedSaves() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    cases::test_get_reports_failed_saves::<Case>();
+}
+
+#[test]
 fn testNotUnserializable() {
     if cluster_hosts().is_none() {
         return;

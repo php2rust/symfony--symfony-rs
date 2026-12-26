@@ -13,12 +13,15 @@ use php_value::date_interval::DateInterval;
 use php_value::{PhpArray, PhpObject, Value};
 use psr_simple_cache::{CacheInterface, Ttl};
 use symfony_cache::psr16_cache::Psr16Cache;
-use symfony_cache::{ArrayAdapter, FilesystemAdapter, PruneableInterface, TagAwareAdapter};
+use symfony_cache::{
+    ArrayAdapter, FilesystemAdapter, PruneableInterface, ResettableInterface as _, TagAwareAdapter,
+};
 
 use crate::adapter_test_case::{
     FileCase, FilesystemCase, Pool, create_cache_pool_with, time_sensitive,
 };
 use crate::external_adapter::ExternalAdapter;
+use crate::reset_adapters::reset_forwards_the_shutdown_flag;
 
 /// `createSimpleCache($defaultLifetime)`, and a `FilesystemAdapter` in
 /// the same directory and namespace, whose `getFile()` names the files of
@@ -277,4 +280,12 @@ fn testGetMultipleReturnsUsableKeys() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
+    reset_forwards_the_shutdown_flag(|inner| {
+        let pool = Psr16Cache::new(inner);
+        move |shutdown| pool.reset_with(shutdown)
+    });
 }

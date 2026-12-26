@@ -17,9 +17,13 @@ use std::sync::Arc;
 
 use php_value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
-use symfony_cache::{AdapterInterface, ArrayAdapter, CacheItem, FilesystemAdapter, ProxyAdapter};
+use symfony_cache::{
+    AdapterInterface, ArrayAdapter, CacheItem, FilesystemAdapter, ProxyAdapter,
+    ResettableInterface as _,
+};
 
 use crate::adapter_test_case as cases;
+use crate::reset_adapters::reset_forwards_the_shutdown_flag;
 
 /// `createCachePool($defaultLifetime, $testMethod)`.
 pub struct Case;
@@ -60,6 +64,11 @@ fn testDontSaveWhenAskedNotTo() {
 #[test]
 fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -199,4 +208,12 @@ pub fn proxyfied_item() {
 #[should_panic(expected = "OK bar")]
 fn testProxyfiedItem() {
     proxyfied_item();
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
+    reset_forwards_the_shutdown_flag(|inner| {
+        let pool = ProxyAdapter::new(inner, b"", 0).unwrap();
+        move |shutdown| pool.reset_with(shutdown)
+    });
 }

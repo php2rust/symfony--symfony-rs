@@ -20,7 +20,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry,
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 
 use crate::abstract_adapter::{self, AbstractAdapter, ObjectLogger};
-use crate::adapter::{AdapterInterface, SharedAdapter};
+use crate::adapter::{AdapterInterface, AdapterObject, SharedAdapter};
 use crate::array_adapter::{ArrayAdapter, ArrayAdapterObject};
 use crate::chain_adapter::{ChainAdapter, ChainAdapterObject};
 use crate::exception::Exception;
@@ -263,13 +263,16 @@ fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
 /// a `FilesystemAdapter`, a `FilesystemTagAwareAdapter`, a `ChainAdapter`, a
 /// `TagAwareAdapter`,
 /// a `NullAdapter`, a `RedisAdapter` (feature `redis`) or a
-/// `PhpArrayAdapter` made here.
+/// `PhpArrayAdapter` made here, or an application's [`AdapterObject`].
 pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     #[cfg(feature = "data-collector")]
     if let Some(pool) = super::data_collector_services::traceable_pool_of(value) {
         return Some(pool);
     }
     let object = value.as_object()?;
+    if let Some(pool) = object.downcast_ref::<AdapterObject>() {
+        return Some(pool.0.clone());
+    }
     if let Some(pool) = object.downcast_ref::<PhpFilesAdapterObject>() {
         return Some(pool.0.clone());
     }

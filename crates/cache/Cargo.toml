@@ -35,6 +35,9 @@ memcached = ["dep:md-5"]
 # Adapter/CouchbaseCollectionAdapter.php over an ext-couchbase 3 client of
 # our own (php_couchbase; PLAN.md stack row "Couchbase client").
 couchbase = ["dep:snap"]
+# Adapter/MongoDbAdapter.php and MongoDbTagAwareAdapter.php over an
+# ext-mongodb client of our own (symfony-php-mongodb).
+mongodb = ["dep:php-pcre", "dep:symfony-php-mongodb"]
 # Psr16Cache.php and Adapter/Psr16Adapter.php (psr/simple-cache is in
 # upstream's require-dev only).
 simple-cache = ["dep:psr-simple-cache"]
@@ -73,6 +76,8 @@ redis = { version = "1.8.5", default-features = false, optional = true }
 # client RedisTrait accepts.
 predis = { workspace = true, optional = true }
 php-date = { workspace = true }
+# MongoDbAdapter: preg_quote() of the namespaces it clears.
+php-pcre = { workspace = true, optional = true }
 php-value = { workspace = true }
 psr-cache = { workspace = true }
 psr-simple-cache = { workspace = true, optional = true }
@@ -86,6 +91,7 @@ symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesy
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-php-mongodb = { path = "../php-mongodb", optional = true }
 # CacheDataCollector: PHP's round() of the hit/read ratio.
 symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch", optional = true }
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
@@ -101,7 +107,7 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 psr-simple-cache = { workspace = true }
 # LockRegistryTest: abs(crc32($key)) % 2, the slot of a key.
 crc32fast = "1.5.0"
-symfony-cache = { path = ".", features = ["couchbase", "data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "pdo", "redis", "session", "simple-cache", "sodium"] }
+symfony-cache = { path = ".", features = ["couchbase", "data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "mongodb", "pdo", "redis", "session", "simple-cache", "sodium"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 # CachePoolPassTest dumps a compiled container (upstream's PhpDumper).
 symfony-di-emitter = { path = "../di-emitter" }

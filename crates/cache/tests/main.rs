@@ -10,6 +10,9 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod abstract_adapter_create_adapter_test;
+mod abstract_adapter_create_system_cache_test;
+mod abstract_pdo_adapter_test_case;
 mod abstract_redis_session_handler_test_case;
 mod adapter_test_case;
 mod apcu_adapter_test;
@@ -22,6 +25,7 @@ mod cache_pool_pass_test;
 mod cache_pool_pruner_pass_test;
 mod chain_adapter_early_expiration_test;
 mod chain_adapter_test;
+mod contracts_trait_test;
 mod couchbase_collection_adapter_test;
 mod default_marshaller_test;
 mod deflate_marshaller_test;
@@ -39,9 +43,13 @@ mod lock_registry_test;
 mod max_id_length_adapter_test;
 mod memcached_adapter_test;
 mod memcached_session_handler_test;
+mod mongo_db_adapter_dsn_test;
+mod mongo_db_adapter_test;
+mod mongo_db_tag_aware_adapter_test;
 mod namespaced_proxy_adapter_test;
 mod null_adapter;
 mod pdo_adapter_test;
+mod pdo_tag_aware_adapter_test;
 mod php;
 mod php_array_adapter_test;
 mod php_array_adapter_with_fallback_test;
@@ -79,8 +87,10 @@ mod redis_tag_aware_adapter_policy_test;
 mod redis_tag_aware_adapter_test;
 mod redis_tag_aware_array_adapter_test;
 mod redis_tag_aware_cluster_adapter_test;
+mod redis_tag_aware_prune_test_trait;
 mod redis_trait_tcp_keepalive_test;
 mod redis_trait_test;
+mod reset_adapters;
 mod session_handler_factory_test;
 mod sodium_marshaller_test;
 mod tag_aware_adapter_test;

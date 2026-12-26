@@ -143,6 +143,8 @@ pub enum ConnOrDsn {
 pub struct Dbal {
     /// `$this->conn`.
     conn: Arc<Connection>,
+    /// `$this->closeOnShutdown`: the connection was made here, from a DSN.
+    close_on_shutdown: bool,
     /// `$this->platformName`, once known.
     platform_name: OnceLock<String>,
     options: Options,
@@ -210,6 +212,7 @@ impl AbstractAdapter<Dbal> {
                 String::from_utf8_lossy(&[c])
             )));
         }
+        let close_on_shutdown = matches!(conn_or_dsn, ConnOrDsn::Dsn(_));
         let conn = match conn_or_dsn {
             ConnOrDsn::Connection(conn) => conn,
             ConnOrDsn::Dsn(dsn) => {
@@ -235,6 +238,7 @@ impl AbstractAdapter<Dbal> {
         };
         let backend = Dbal {
             conn,
+            close_on_shutdown,
             platform_name: OnceLock::new(),
             options,
             namespace: namespace.to_vec(),
@@ -787,9 +791,18 @@ impl Backend for Dbal {
         Some(PruneableInterface::prune(self))
     }
 
+    /// `reset(true)`: closes the connection that was made from a DSN; it
+    /// connects again when it is used.
+    fn close_on_shutdown(&self) {
+        if self.close_on_shutdown {
+            self.conn.close();
+        }
+    }
+
     fn duplicate(&self) -> Self {
         Self {
             conn: Arc::clone(&self.conn),
+            close_on_shutdown: self.close_on_shutdown,
             platform_name: self.platform_name.clone(),
             options: self.options.clone(),
             namespace: self.namespace.clone(),

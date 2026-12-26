@@ -17,13 +17,13 @@ use php_value::deep_clone::{DeepCloner, NotInstantiable};
 use php_value::object::{Closure, EnumCase};
 use php_value::serialize::serialize;
 use php_value::value::{Object, new_object, same_object};
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_cache::array_adapter::StoredValue;
 use symfony_cache::exception::{Exception, Kind};
 use symfony_cache::{AdapterInterface, ArrayAdapter};
-use symfony_cache_contracts::{CacheInterface, NamespacedPoolInterface};
+use symfony_cache_contracts::{CacheInterface, METADATA_SAVE_FAILED, NamespacedPoolInterface};
 use symfony_clock::MockClock;
 
 fn create_cache_pool(default_lifetime: i64) -> ArrayAdapter {
@@ -154,6 +154,33 @@ fn testRecursiveGet() {
     assert_eq!(counter.get(), 1);
     assert_eq!(int(&v), 1);
     assert_eq!(int(&get(&cache, b"k2", || Value::Int(2))), 1);
+}
+
+/// `$value = static fn () => null`, which cannot be serialized.
+#[test]
+fn testGetReportsFailedSaves() {
+    let _clock = time_sensitive();
+    let cache = create_cache_pool(0);
+    let failed = Key::from(METADATA_SAVE_FAILED);
+
+    let value = Closure::object(|_| Value::Null);
+    let mut metadata = PhpArray::new();
+    let got = cache
+        .get(b"foo", &mut |_, _| Ok(value.clone()), None, &mut metadata)
+        .unwrap();
+    assert!(got.identical(&value));
+    assert_eq!(Some(&Value::Bool(true)), metadata.get(&failed));
+
+    let got = cache
+        .get(
+            b"bar",
+            &mut |_, _| Ok(Value::from("bar")),
+            None,
+            &mut metadata,
+        )
+        .unwrap();
+    assert_eq!(Value::from("bar"), got);
+    assert!(!metadata.contains_key(&failed));
 }
 
 #[test]

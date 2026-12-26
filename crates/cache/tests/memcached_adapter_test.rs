@@ -16,6 +16,7 @@ use std::sync::{Arc, OnceLock};
 
 use php_value::{PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use symfony_cache::ResettableInterface;
 use symfony_cache::memcached_adapter::{self, MemcachedAdapter};
 use symfony_cache::php_memcached::{self as memcached, Memcached, Server};
 
@@ -122,6 +123,13 @@ fn testDontSaveWhenAskedNotTo() {
 fn testGetMetadata() {
     if available() {
         cases::test_get_metadata::<Case>();
+    }
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    if available() {
+        cases::test_get_reports_failed_saves::<Case>();
     }
 }
 
@@ -535,4 +543,33 @@ fn testLongKeyWithSlashInHashedId() {
     let item = pool.get_items(&[&key]).unwrap().pop().unwrap();
     assert!(item.is_hit());
     assert_eq!(Value::from("foobar"), item.get());
+}
+
+/// The client is asked if it is connected, where upstream's counts the calls
+/// of `quit()`.
+#[test]
+fn testShutdownResetClosesTheConnections() {
+    if !available() {
+        return;
+    }
+    let client = Arc::new(
+        memcached_adapter::create_connection(
+            &Value::from(format!("memcached://{}", memcached_host())),
+            &PhpArray::new(),
+        )
+        .unwrap(),
+    );
+    let namespace = format!("{CLASS}.shutdown");
+    let cache = MemcachedAdapter::create(client.clone(), namespace.as_bytes(), 0, None).unwrap();
+    let mut item = cache.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    cache.save(&item);
+
+    cache.reset();
+    assert!(client.is_connected());
+
+    cache.reset_with(true);
+    assert!(!client.is_connected());
+
+    assert_eq!(Value::from("bar"), cache.get_item(b"foo").unwrap().get());
 }

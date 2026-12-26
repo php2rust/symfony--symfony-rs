@@ -12,9 +12,10 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use symfony_cache::traceable_adapter::TraceableAdapterEvent;
-use symfony_cache::{FilesystemAdapter, TraceableAdapter};
+use symfony_cache::{FilesystemAdapter, ResettableInterface as _, TraceableAdapter};
 
 use crate::adapter_test_case::{self as cases, Pool, create_cache_pool};
+use crate::reset_adapters::reset_forwards_the_shutdown_flag;
 
 /// `createCachePool($defaultLifetime)`.
 pub struct Case;
@@ -48,6 +49,11 @@ fn testDontSaveWhenAskedNotTo() {
 #[test]
 fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -307,4 +313,12 @@ fn testSaveDeferredTrace() {
 #[test]
 fn testCommitTrace() {
     commit_trace::<Case>();
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
+    reset_forwards_the_shutdown_flag(|inner| {
+        let pool = TraceableAdapter::new(inner, None);
+        move |shutdown| pool.reset_with(shutdown)
+    });
 }

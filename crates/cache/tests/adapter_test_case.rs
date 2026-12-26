@@ -25,7 +25,8 @@ use symfony_cache::{
     AdapterInterface, CacheItem, FilesystemAdapter, PhpFilesAdapter, PruneableInterface,
 };
 use symfony_cache_contracts::{
-    CacheInterface, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, NamespacedPoolInterface,
+    CacheInterface, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, METADATA_SAVE_FAILED,
+    NamespacedPoolInterface,
 };
 
 /// A test class: the pool its `createCachePool()` makes.
@@ -349,6 +350,33 @@ pub fn test_get_metadata<C: Case>() {
         (int(expiry) - (9 + php_value::clock::time())).abs() <= 1,
         "{expiry:?}"
     );
+}
+
+/// `$value = static fn () => null`, which cannot be serialized.
+pub fn test_get_reports_failed_saves<C: Case>() {
+    let _clock = clock::<C>();
+    let cache = create_cache_pool::<C>("testGetReportsFailedSaves");
+    cache.delete_items(&[b"foo", b"bar"]).unwrap();
+    let failed = Key::from(METADATA_SAVE_FAILED);
+
+    let value = Closure::object(|_| Value::Null);
+    let mut metadata = PhpArray::new();
+    let got = cache
+        .get(b"foo", &mut |_, _| Ok(value.clone()), None, &mut metadata)
+        .unwrap();
+    assert!(got.identical(&value));
+    assert_eq!(Some(&Value::Bool(true)), metadata.get(&failed));
+
+    let got = cache
+        .get(
+            b"bar",
+            &mut |_, _| Ok(Value::from("bar")),
+            None,
+            &mut metadata,
+        )
+        .unwrap();
+    assert_eq!(Value::from("bar"), got);
+    assert!(!metadata.contains_key(&failed));
 }
 
 pub fn test_expiration<C: Case>() {

@@ -7,9 +7,11 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/PhpArrayAdapterWithFallbackTest.php Tests/Adapter/AdapterTestCase.php
 
-use symfony_cache::{FilesystemAdapter, PhpArrayAdapter};
+use symfony_cache::adapter::SharedAdapter;
+use symfony_cache::{AdapterInterface as _, FilesystemAdapter, PhpArrayAdapter};
 
 use crate::adapter_test_case as cases;
+use crate::reset_adapters::reset_forwards_the_shutdown_flag;
 
 /// `createCachePool($defaultLifetime)`.
 struct Case;
@@ -46,6 +48,11 @@ fn testDontSaveWhenAskedNotTo() {
 #[test]
 fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -101,4 +108,14 @@ fn testErrorsDontInvalidate() {
 #[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
+    reset_forwards_the_shutdown_flag(|inner| {
+        let file = std::env::temp_dir().join("symfony-rs-php-array-reset-no-file.php");
+        let file = php_value::path::from_path(&file);
+        let pool = PhpArrayAdapter::new(file, SharedAdapter(inner));
+        move |shutdown| pool.reset_pool_with(shutdown)
+    });
 }

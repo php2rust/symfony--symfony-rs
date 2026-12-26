@@ -18,8 +18,7 @@ use symfony_dependency_injection::{ContainerBuilder, Reference};
 const PRUNEABLE_INTERFACE: &str = "Symfony\\Component\\Cache\\PruneableInterface";
 const FILESYSTEM_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter";
 const PHP_FILES_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\PhpFilesAdapter";
-const CACHE_POOL_PRUNE_COMMAND: &str =
-    "Symfony\\Bundle\\FrameworkBundle\\Command\\CachePoolPruneCommand";
+const CACHE_POOL_PRUNE_COMMAND: &str = "Symfony\\Component\\Cache\\Command\\CachePoolPruneCommand";
 const PRUNEABLE_ADAPTER: &str =
     "Symfony\\Component\\Cache\\Tests\\DependencyInjection\\PruneableAdapter";
 const NON_PRUNEABLE_ADAPTER: &str =

@@ -6,6 +6,10 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/FilesystemAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
+use php_value::Value;
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use symfony_cache::FilesystemAdapter;
+
 use crate::adapter_test_case as cases;
 
 type Case = cases::FilesystemCase;
@@ -28,6 +32,11 @@ fn testDontSaveWhenAskedNotTo() {
 #[test]
 fn testGetMetadata() {
     cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testGetReportsFailedSaves() {
+    cases::test_get_reports_failed_saves::<Case>();
 }
 
 #[test]
@@ -104,4 +113,45 @@ fn testDeleteItemsWhenUnlinkFails() {
 #[test]
 fn testDeleteItemsWhenFileIsNotReadable() {
     cases::test_delete_items_when_file_is_not_readable::<Case>();
+}
+
+/// `sys_get_temp_dir().'/symfony-cache/'.__FUNCTION__`, removed.
+fn removed_directory(test: &str) -> std::path::PathBuf {
+    let directory = std::env::temp_dir().join(format!(
+        "symfony-rs-filesystem-{test}-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&directory);
+    directory
+}
+
+fn in_directory(directory: &std::path::Path) -> FilesystemAdapter {
+    let directory = php_value::path::from_path(directory);
+    FilesystemAdapter::create(b"ns", 0, Some(&directory), None).unwrap()
+}
+
+#[test]
+fn testConstructorCreatesTheDirectory() {
+    let directory = removed_directory("testConstructorCreatesTheDirectory");
+
+    in_directory(&directory);
+
+    assert!(directory.join("ns").is_dir());
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn testSaveWhenTheDirectoryWasRemoved() {
+    let directory = removed_directory("testSaveWhenTheDirectoryWasRemoved");
+    let cache = in_directory(&directory);
+    std::fs::remove_dir_all(&directory).unwrap();
+
+    let mut item = cache.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    assert!(cache.save(&item));
+    assert_eq!(
+        Value::from("bar"),
+        in_directory(&directory).get_item(b"foo").unwrap().get()
+    );
+    std::fs::remove_dir_all(directory).unwrap();
 }

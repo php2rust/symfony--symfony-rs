@@ -15,7 +15,9 @@ use php_value::{Key, PhpArray, Value, php_array};
 use psr_cache::CacheItemInterface;
 use symfony_cache::dependency_injection::{CachePoolPass, pool_of, register_classes};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
+use symfony_dependency_injection::compiler::{
+    CompilerPassInterface, Pass, PassType, ResolveChildDefinitionsPass,
+};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference,
 };
@@ -57,10 +59,11 @@ fn string(value: &Value) -> String {
     value.as_string().unwrap().to_string_lossy().into_owned()
 }
 
-/// `$definition->getArgument($i)` as a definition.
-fn definition_at(arguments: &Value, i: i64) -> Definition {
+/// `$container->getDefinition((string) $arguments[$i])`.
+fn definition_at(container: &ContainerBuilder, arguments: &Value, i: i64) -> Definition {
     let list = arguments.as_array().unwrap();
-    Definition::from_value(list.get(&Key::Int(i)).unwrap()).unwrap()
+    let id = Reference::from_value(list.get(&Key::Int(i)).unwrap()).unwrap();
+    container.get_definition(&id.to_string()).unwrap()
 }
 
 /// An abstract `app.cache_adapter` tagged `cache.pool`, aliased as
@@ -181,6 +184,154 @@ fn testArgsAreReplaced() {
 }
 
 #[test]
+fn testResetAttributePassesTheShutdownFlagToReset() {
+    let mut container = ContainerBuilder::new();
+    container
+        .set_parameter("kernel.container_class", Value::from("app"))
+        .unwrap();
+    container
+        .set_parameter("cache.prefix.seed", Value::from("foo"))
+        .unwrap();
+    container
+        .register("app.cache_pool", Some(ARRAY_ADAPTER))
+        .unwrap()
+        .add_tag("cache.pool", php_array!["reset" => "reset"]);
+    container
+        .register("app.custom_pool", Some(ARRAY_ADAPTER))
+        .unwrap()
+        .add_tag("cache.pool", php_array!["reset" => "clear"]);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        reset_with_the_flag(),
+        container
+            .get_definition("app.cache_pool")
+            .unwrap()
+            .tag("kernel.reset")
+    );
+    assert_eq!(
+        PhpArray::list([Value::Array(php_array!["method" => "clear"])]),
+        container
+            .get_definition("app.custom_pool")
+            .unwrap()
+            .tag("kernel.reset")
+    );
+}
+
+/// `[['method' => 'reset', 'on_shutdown' => 'flag']]`.
+fn reset_with_the_flag() -> PhpArray {
+    PhpArray::list([Value::Array(
+        php_array!["method" => "reset", "on_shutdown" => "flag"],
+    )])
+}
+
+/// The container of `testChainedAdaptersAreResetOnTheirOwn`.
+fn container_with_chains() -> ContainerBuilder {
+    let mut container = ContainerBuilder::new();
+    container
+        .set_parameter("kernel.container_class", Value::from("app"))
+        .unwrap();
+    container
+        .set_parameter("cache.prefix.seed", Value::from("foo"))
+        .unwrap();
+    let reset = || php_array!["reset" => "reset"];
+    container
+        .register("cache.adapter.array", Some(ARRAY_ADAPTER))
+        .unwrap()
+        .set_abstract(true)
+        .add_tag("cache.pool", reset());
+    container
+        .register("cache.adapter.filesystem", Some(FILESYSTEM_ADAPTER))
+        .unwrap()
+        .set_abstract(true)
+        .set_arguments(PhpArray::list([Value::Null, Value::Int(0), Value::Null]))
+        .add_tag("cache.pool", reset());
+    container
+        .set_definition(
+            "app.public_pool",
+            Definition::child("cache.adapter.filesystem"),
+        )
+        .unwrap()
+        .set_public(true)
+        .add_tag("cache.pool", PhpArray::new());
+    container
+        .register("app.chain", Some(CHAIN_ADAPTER))
+        .unwrap()
+        .set_arguments(PhpArray::list([
+            Value::Array(php_array!["cache.adapter.array", "app.public_pool"]),
+            Value::Int(0),
+        ]))
+        .add_tag("cache.pool", reset());
+    container
+        .register("app.chain_without_reset", Some(CHAIN_ADAPTER))
+        .unwrap()
+        .set_arguments(PhpArray::list([
+            Value::Array(php_array!["cache.adapter.array"]),
+            Value::Int(0),
+        ]))
+        .add_tag("cache.pool", PhpArray::new());
+    container
+        .register("console.command.cache_pool_list", None)
+        .unwrap()
+        .add_argument(Value::Array(PhpArray::new()));
+    container
+}
+
+#[test]
+fn testChainedAdaptersAreResetOnTheirOwn() {
+    let mut container = container_with_chains();
+
+    process(&mut container).unwrap();
+    ResolveChildDefinitionsPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    let chain = container.get_definition("app.chain").unwrap();
+    assert!(phpunit_equals(
+        &Value::Array(PhpArray::list([
+            Value::from(Reference::new(".app.chain.chained.0")),
+            Value::from(Reference::new(".app.chain.chained.1")),
+        ])),
+        &chain.argument(0).unwrap()
+    ));
+    assert_eq!(reset_with_the_flag(), chain.tag("kernel.reset"));
+
+    for (id, class) in [
+        (".app.chain.chained.0", ARRAY_ADAPTER),
+        (".app.chain.chained.1", FILESYSTEM_ADAPTER),
+    ] {
+        let adapter = container.get_definition(id).unwrap();
+        assert_eq!(Some(class.to_owned()), adapter.class());
+        assert!(!adapter.is_public());
+        assert_eq!(
+            php_array!["kernel.reset" => reset_with_the_flag()],
+            adapter.tags()
+        );
+    }
+
+    assert_eq!(
+        PhpArray::new(),
+        container
+            .get_definition(".app.chain_without_reset.chained.0")
+            .unwrap()
+            .tags()
+    );
+    assert_eq!(
+        Value::Array(php_array![
+            "app.public_pool",
+            "app.chain",
+            "app.chain_without_reset"
+        ]),
+        container
+            .get_definition("console.command.cache_pool_list")
+            .unwrap()
+            .argument(0)
+            .unwrap()
+    );
+}
+
+#[test]
 fn testWithNameAttribute() {
     let mut container = ContainerBuilder::new();
     container
@@ -278,10 +429,10 @@ fn testChainAdapterPool() {
     assert!(chain_cache_pool.is_child());
     let adapters = chain_cache_pool.argument(0).unwrap();
     assert_eq!(2, adapters.as_array().unwrap().len());
-    let first = definition_at(&adapters, 0);
+    let first = definition_at(&container, &adapters, 0);
     assert!(first.is_child());
     assert_eq!(Some("cache.adapter.array".to_owned()), first.parent());
-    let second = definition_at(&adapters, 1);
+    let second = definition_at(&container, &adapters, 1);
     assert!(second.is_child());
     assert_eq!(Some("cache.adapter.apcu".to_owned()), second.parent());
 
@@ -331,10 +482,10 @@ fn testChainChildDefinitionGetsOwnNamespace() {
     let parent_chain = container.get_definition("cache.parent.chain").unwrap();
     let child_chain = container.get_definition("foobar.chained.cache").unwrap();
 
-    let parent_namespace = definition_at(&parent_chain.argument(0).unwrap(), 0)
+    let parent_namespace = definition_at(&container, &parent_chain.argument(0).unwrap(), 0)
         .argument(0)
         .unwrap();
-    let child_namespace = definition_at(&child_chain.argument(0).unwrap(), 0)
+    let child_namespace = definition_at(&container, &child_chain.argument(0).unwrap(), 0)
         .argument(0)
         .unwrap();
 
@@ -433,13 +584,13 @@ fn testCustomMarshallerForPool() {
         .argument(0)
         .unwrap();
     assert!(
-        !definition_at(&adapters, 0)
+        !definition_at(&container, &adapters, 0)
             .arguments()
             .contains_key(&Key::from("index_3"))
     );
     assert!(phpunit_equals(
         &expected_marshaller_ref,
-        &definition_at(&adapters, 1).argument(3).unwrap()
+        &definition_at(&container, &adapters, 1).argument(3).unwrap()
     ));
 }
 
@@ -473,7 +624,10 @@ fn testChainAdapterNormalizesDefaultLifetimeDurationString() {
     let chain_pool = container.get_definition("cache.chain").unwrap();
     let adapters = chain_pool.argument(0).unwrap();
     for inner_adapter in adapters.as_array().unwrap().values() {
-        let inner_adapter = Definition::from_value(inner_adapter).expect("a Definition");
+        let inner_adapter = Reference::from_value(inner_adapter).expect("a Reference");
+        let inner_adapter = container
+            .get_definition(&inner_adapter.to_string())
+            .unwrap();
         let arguments = inner_adapter.arguments();
         let lifetime_arg = arguments.values().last().unwrap();
         let lifetime_arg = Definition::from_value(lifetime_arg).expect("a Definition");

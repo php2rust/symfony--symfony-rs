@@ -28,7 +28,7 @@ use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use psr_simple_cache::{CacheInterface, Throwable, Ttl};
 use symfony_cache_contracts::METADATA_CTIME;
 
-use crate::adapter::AdapterInterface;
+use crate::adapter::{AdapterInterface, forward_reset};
 use crate::cache_item::CacheItem;
 use crate::{PruneableInterface, ResettableInterface};
 
@@ -241,10 +241,15 @@ impl PruneableInterface for Psr16Cache {
 }
 
 impl ResettableInterface for Psr16Cache {
-    /// `ProxyTrait::reset()`: resets the pool when it is resettable.
     fn reset(&self) {
+        self.reset_with(false);
+    }
+
+    /// `ProxyTrait::reset($shutdown)`: resets the pool when it is
+    /// resettable.
+    fn reset_with(&self, shutdown: bool) {
         if let Some(pool) = &self.adapter {
-            pool.reset_pool();
+            forward_reset(&**pool, shutdown);
         }
     }
 }

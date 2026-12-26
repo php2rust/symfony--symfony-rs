@@ -58,6 +58,24 @@ impl RedisConnection {
         }
     }
 
+    /// What `RedisTrait::reset(true)` does: a lazy connection connects again
+    /// when used next; a Predis client of one server that is not persistent
+    /// disconnects.
+    pub(crate) fn close_on_shutdown(&self) {
+        if let Self::Predis(client) = self {
+            if let Some(node) = client.connection().as_node()
+                && !node
+                    .parameters()
+                    .get("persistent")
+                    .is_some_and(Value::is_truthy)
+            {
+                client.disconnect();
+            }
+        } else {
+            self.reset_lazy_object();
+        }
+    }
+
     /// `get_class()`.
     pub fn class(&self) -> &'static str {
         match self {

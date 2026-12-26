@@ -25,9 +25,12 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use indexmap::IndexMap;
 use php_value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
-use symfony_cache_contracts::{CacheInterface, Callback, METADATA_EXPIRY, NamespacedPoolInterface};
+use symfony_cache_contracts::{
+    CacheInterface, Callback, METADATA_EXPIRY, METADATA_SAVE_FAILED, NamespacedPoolInterface,
+};
 
-use crate::cache_item::{CacheItem, expiry_date};
+use crate::adapter::forward_reset;
+use crate::cache_item::{CacheItem, expiry_date, microtime};
 use crate::contracts_trait::{self, CallbackWrapper, ChainAdapterCallback, Wrapping};
 use crate::exception::{Exception, Kind};
 use crate::{AdapterInterface, PruneableInterface, ResettableInterface};
@@ -46,7 +49,8 @@ fn sync_item(
     source_metadata: Option<PhpArray>,
 ) -> CacheItem {
     source.is_taggable = false;
-    let metadata = source_metadata.unwrap_or_else(|| source.metadata.get());
+    let mut metadata = source_metadata.unwrap_or_else(|| source.metadata.get());
+    metadata.remove(&Key::from(METADATA_SAVE_FAILED));
 
     item.value = source.value.clone();
     item.is_hit = source.is_hit;
@@ -188,7 +192,14 @@ impl ChainAdapter {
             };
             self.do_get(call, adapter, &mut callback, call.beta, &mut metadata)
         };
-        *call.metadata.borrow_mut() = metadata;
+        // `$metadata` is one variable for every pool of the chain: it keeps
+        // the failed save of a next pool
+        let mut shared = call.metadata.borrow_mut();
+        if shared.contains_key(&Key::from(METADATA_SAVE_FAILED)) {
+            metadata.insert(METADATA_SAVE_FAILED, Value::Bool(true));
+        }
+        *shared = metadata;
+        drop(shared);
         let value = value?;
         if let Some(item) = item {
             let metadata = Some(call.metadata.borrow().clone());
@@ -375,6 +386,10 @@ impl AdapterInterface for ChainAdapter {
         self.reset();
     }
 
+    fn reset_pool_with(&self, shutdown: bool) {
+        self.reset_with(shutdown);
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -400,6 +415,23 @@ impl CacheInterface for ChainAdapter {
         beta: Option<f64>,
         metadata: &mut PhpArray,
     ) -> Result<Value, Throwable> {
+        // when other adapters follow, the first one is read with $beta = 0 below, so its hits need recomputing only once expired
+        if beta != Some(f64::INFINITY) && 1 < self.adapters.len() {
+            let item = self.adapters[0].get_item(key)?;
+            if item.is_hit() {
+                let item_metadata = item.metadata.get();
+                let expiry = item_metadata
+                    .get(&Key::from(METADATA_EXPIRY))
+                    .filter(|expiry| !expiry.is_null())
+                    .map_or(f64::INFINITY, php_value::ops::to_float);
+                if expiry > microtime() {
+                    *metadata = item_metadata;
+                    return Ok(item.get());
+                }
+            }
+        }
+
+        metadata.remove(&Key::from(METADATA_SAVE_FAILED));
         let call = GetCall {
             key,
             callback: RefCell::new(callback),
@@ -459,8 +491,12 @@ impl PruneableInterface for ChainAdapter {
 
 impl ResettableInterface for ChainAdapter {
     fn reset(&self) {
+        self.reset_with(false);
+    }
+
+    fn reset_with(&self, shutdown: bool) {
         for adapter in &self.adapters {
-            adapter.reset_pool();
+            forward_reset(&**adapter, shutdown);
         }
     }
 }

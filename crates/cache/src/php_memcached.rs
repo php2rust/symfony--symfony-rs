@@ -393,9 +393,11 @@ impl State {
 
 /// `new \Memcached($persistentId)`: the instances of one persistent id
 /// share their options, servers and connections.
+#[expect(clippy::struct_excessive_bools, reason = "PHP's two questions")]
 pub struct Memcached {
     state: Arc<Mutex<State>>,
     pristine: bool,
+    persistent: bool,
 }
 
 impl std::fmt::Debug for Memcached {
@@ -425,6 +427,7 @@ impl Memcached {
             return Self {
                 state: Arc::new(Mutex::new(State::new())),
                 pristine: true,
+                persistent: false,
             };
         };
         let mut persistent = lock(&PERSISTENT);
@@ -432,6 +435,7 @@ impl Memcached {
             return Self {
                 state: Arc::clone(state),
                 pristine: false,
+                persistent: true,
             };
         }
         let state = Arc::new(Mutex::new(State::new()));
@@ -439,6 +443,7 @@ impl Memcached {
         Self {
             state,
             pristine: true,
+            persistent: true,
         }
     }
 
@@ -450,6 +455,16 @@ impl Memcached {
     /// before.
     pub const fn is_pristine(&self) -> bool {
         self.pristine
+    }
+
+    /// `isPersistent()`: an instance of a persistent id.
+    pub const fn is_persistent(&self) -> bool {
+        self.persistent
+    }
+
+    /// Whether a connection to a server is open.
+    pub fn is_connected(&self) -> bool {
+        self.state().links.iter().any(|link| link.stream.is_some())
     }
 
     /// `getOption($option)`; `false` for an unknown option.

@@ -38,6 +38,9 @@ const TAG_AWARE_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\TagAwareAda
 const EARLY_EXPIRATION_DISPATCHER: &str =
     "Symfony\\Component\\Cache\\Messenger\\EarlyExpirationDispatcher";
 
+/// The service whose argument 0 has the pools of the configuration.
+const CONFIGURED_POOLS: &str = ".cache.configured_pools";
+
 /// `self::ADAPTERS_WITHOUT_PROVIDER`.
 const ADAPTERS_WITHOUT_PROVIDER: [&str; 6] = [
     APCU_ADAPTER,
@@ -211,6 +214,20 @@ fn invalid(message: String) -> Error {
     Error::invalid_argument(message)
 }
 
+/// `addResetTag($definition, $method)`.
+fn add_reset_tag(definition: &Definition, method: Value) {
+    let mut attributes = PhpArray::new();
+    if method == Value::from("reset") {
+        attributes.insert("method", method);
+        attributes.insert("on_shutdown", Value::from("flag"));
+    } else if method.is_truthy() {
+        attributes.insert("method", method);
+    } else {
+        return;
+    }
+    definition.add_tag("kernel.reset", attributes);
+}
+
 /// What one pool contributes after its tag is applied.
 struct PoolState {
     needs_message_handler: bool,
@@ -226,6 +243,17 @@ impl CompilerPassInterface for CachePoolPass {
         reason = "one upstream method, kept in its order"
     )]
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        if container.has_definition(CONFIGURED_POOLS) {
+            let configured = container.get_definition(CONFIGURED_POOLS)?.argument(0)?;
+            for (id, definition) in configured.as_array().into_iter().flat_map(PhpArray::iter) {
+                if let Some(definition) = Definition::from_value(definition) {
+                    container
+                        .set_definition(&to_php_string(&Value::from(id.clone())), definition)?;
+                }
+            }
+            container.remove_definition(CONFIGURED_POOLS);
+        }
+
         let seed = if container.has_parameter("cache.prefix.seed") {
             let seed = container.get_parameter("cache.prefix.seed")?;
             to_php_string(&container.get_parameter_bag().resolve_value(&seed, &[])?)
@@ -353,13 +381,7 @@ impl CompilerPassInterface for CachePoolPass {
             for attr in ATTRIBUTES {
                 if let Some(value) = attribute(&tags0, attr) {
                     match attr {
-                        "reset" => {
-                            if value.is_truthy() {
-                                let mut attributes = PhpArray::new();
-                                attributes.insert("method", value);
-                                pool.add_tag("kernel.reset", attributes);
-                            }
-                        }
+                        "reset" => add_reset_tag(&pool, value),
                         "early_expiration_message_bus" => {
                             state.needs_message_handler = true;
                             let callable = Definition::new(Some("callable"), PhpArray::new());
@@ -535,6 +557,7 @@ impl CachePoolPass {
             let (chained_pool, mut adapter) = match Definition::from_value(adapter) {
                 Some(child) if child.is_child() => (child.clone_object(), child),
                 _ => {
+                    // a parent chain lists its adapters as references
                     let child = Definition::child(&id_string(adapter));
                     (child.clone(), child)
                 }
@@ -599,7 +622,17 @@ impl CachePoolPass {
                 }
             }
 
-            adapters.push(chained_pool.to_value());
+            if attribute(tags0, "reset").is_some_and(|reset| reset.is_truthy()) {
+                add_reset_tag(
+                    &chained_pool,
+                    attribute(&chained_tags0, "reset").unwrap_or_default(),
+                );
+            }
+
+            chained_pool.set_public(false).set_shared(pool.is_shared());
+            let chained_id = format!(".{id}.chained.{}", adapters.len());
+            container.set_definition(&chained_id, chained_pool)?;
+            adapters.push(Value::from(Reference::new(chained_id)));
         }
 
         pool.replace_argument(0, Value::Array(PhpArray::list(adapters)))?;

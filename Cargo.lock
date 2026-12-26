@@ -6557,6 +6557,7 @@ dependencies = [
  "php2rs-rustfony-var-dumper",
  "php2rust-date",
  "php2rust-doctrine-dbal",
+ "php2rust-regex",
  "php2rust-value",
  "predis",
  "psr-cache",
@@ -6571,6 +6572,7 @@ dependencies = [
  "symfony-di-emitter",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-php-mongodb",
  "symfony-var-exporter",
  "twox-hash",
 ]
