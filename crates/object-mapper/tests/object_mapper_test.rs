@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use php_value::object::Closure;
 use php_value::reflection::{ClassInfo, Visibility, engine};
 use php_value::value::same_object;
 use php_value::{Key, Object, PhpArray, Thrown, Value};
@@ -17,7 +18,7 @@ use symfony_object_mapper::metadata::{
 };
 use symfony_object_mapper::object_mapper::{Config, PropertyAccessor};
 use symfony_object_mapper::object_mapper_interface::mapper_value;
-use symfony_object_mapper::php::{self, Attribute, Attributes, Body, Callback, UserClass};
+use symfony_object_mapper::php::{self, Attribute, Attributes, Body, UserClass};
 use symfony_object_mapper::{ObjectMapper, ObjectMapperInterface, Target};
 use symfony_property_access::PropertyAccess;
 
@@ -2772,8 +2773,11 @@ fn testClosuresCanBeUsedAsConditionsAndTransforms() {
         &fixture("ClosureCallable\\Source"),
         &[
             ("target", s(&target_class)),
-            ("if", Callback::value(|_| Ok(Value::Bool(true)))),
-            ("transform", Callback::value(|args| Ok(args[0].clone()))),
+            ("if", Closure::throwing_object(|_| Ok(Value::Bool(true)))),
+            (
+                "transform",
+                Closure::throwing_object(|args| Ok(args[0].clone())),
+            ),
         ],
         &[
             (
@@ -2782,7 +2786,7 @@ fn testClosuresCanBeUsedAsConditionsAndTransforms() {
                 Some(s("alice")),
                 &[(
                     "transform",
-                    Callback::value(|args| php::call(&s("strtoupper"), &args[..1])),
+                    Closure::throwing_object(|args| php::call(&s("strtoupper"), &args[..1])),
                 )],
             ),
             (
@@ -2791,7 +2795,7 @@ fn testClosuresCanBeUsedAsConditionsAndTransforms() {
                 Some(Value::Null),
                 &[(
                     "if",
-                    Callback::value(|args| Ok(Value::Bool(!args[0].is_null()))),
+                    Closure::throwing_object(|args| Ok(Value::Bool(!args[0].is_null()))),
                 )],
             ),
         ],

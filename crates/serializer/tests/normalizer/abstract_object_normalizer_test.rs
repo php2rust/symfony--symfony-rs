@@ -7,7 +7,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_date::DateTimeImmutable;
-use php_value::object::{ArrayObject, StdClass};
+use php_value::object::{ArrayObject, Closure, StdClass};
 use php_value::reflection::{ClassInfo, ParameterInfo, Visibility, engine};
 use php_value::{Key, Object, PhpArray, Value, php_array};
 use rstest::rstest;
@@ -4773,7 +4773,7 @@ fn testCallbacksApplyToOtherSpellingsOfTheAttribute(
         }
         _ => Arc::new(ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()),
     };
-    let lower = symfony_serializer::php::Callback::object(|args| {
+    let lower = Closure::throwing_object(|args| {
         let name = args[0].to_php_string().unwrap_or_default();
         Ok(Value::from(name.to_string_lossy().to_ascii_lowercase()))
     });

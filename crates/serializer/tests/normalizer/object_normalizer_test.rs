@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
+use php_value::object::{Closure, StdClass};
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_property_info::PropertyInfoExtractor;
@@ -16,7 +16,6 @@ use symfony_serializer::normalizer::{
     ArrayDenormalizer, DenormalizerInterface, NormalizerInterface, ObjectNormalizer,
     ObjectNormalizerArgs, SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::php::Callback;
 use symfony_serializer::{Component, Context, Result, Serializer, SerializerComponent};
 
 use crate::declared::{self, assert_equals};
@@ -3869,7 +3868,7 @@ fn metadata_normalizer(default_context: PhpArray) -> Component {
 
 #[test]
 fn testMaxDepthHandlerInDefaultContext() {
-    let handler = Callback::object(|args| {
+    let handler = Closure::throwing_object(|args| {
         Ok(if args[2] == Value::from("bar") {
             Value::from("handler")
         } else {
