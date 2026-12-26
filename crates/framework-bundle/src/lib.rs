@@ -15,6 +15,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod asset_mapper_services;
 pub mod asset_services;
 pub mod cache_warmer;
 mod caching_http_client_services;
@@ -24,9 +25,11 @@ pub mod console;
 pub mod controller;
 pub mod data_collector;
 pub mod dependency_injection;
+pub mod early_expiration_services;
 pub mod error_handler;
 pub mod event_listener;
 pub mod framework_bundle;
+pub mod html_sanitizer_services;
 pub mod http_cache;
 pub mod http_services;
 pub mod kernel;
@@ -101,6 +104,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_lock::dependency_injection::register_classes(&mut registry);
     php_functions::register_functions(&mut registry);
     console::services::register_classes(&mut registry);
+    early_expiration_services::register_classes(&mut registry);
     symfony_type_info::services::register_classes(&mut registry);
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);
@@ -121,11 +125,14 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
     symfony_dependency_injection::services_resetter::register_classes(&mut registry);
     symfony_dependency_injection::container::register_classes(&mut registry);
+    symfony_dependency_injection::reverse_container::register_classes(&mut registry);
     event_listener::register_classes(&mut registry);
     routing::register_classes(&mut registry);
+    html_sanitizer_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     caching_http_client_services::register_classes(&mut registry);
     asset_services::register_classes(&mut registry);
+    asset_mapper_services::register_classes(&mut registry);
     rate_limiter_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     symfony_dependency_injection::kernel::file_locator::register_classes(&mut registry);

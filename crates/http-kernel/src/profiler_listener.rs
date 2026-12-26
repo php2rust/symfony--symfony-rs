@@ -22,8 +22,8 @@ use symfony_event_dispatcher::{
 };
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
-use symfony_http_foundation::response::Response;
 
+use crate::controller::ResponseHandle;
 use crate::event::{ExceptionEvent, ResponseEvent, TerminateEvent};
 use crate::exception::{PhpClass, PhpException, Throwable};
 use crate::http_kernel::KernelEvents;
@@ -48,7 +48,7 @@ pub trait ProfilerListenerTarget: Send + Sync {
     fn collect(
         &self,
         request: &RequestHandle,
-        response: &mut Response,
+        response: &ResponseHandle,
         exception: Option<&Throwable>,
     ) -> Result<Option<ProfileRef>, Throwable>;
 
@@ -74,12 +74,12 @@ impl ProfilerListenerTarget for Mutex<Profiler> {
     fn collect(
         &self,
         request: &RequestHandle,
-        response: &mut Response,
+        response: &ResponseHandle,
         exception: Option<&Throwable>,
     ) -> Result<Option<ProfileRef>, Throwable> {
         self.lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .collect(request, response, exception)
+            .collect_shared(request, response, exception)
     }
 
     fn save_profile(&self, profile: &ProfileRef) -> Result<bool, Throwable> {
@@ -218,10 +218,9 @@ impl ProfilerListener {
             .as_ref()
             .map(|index| index.swap(i64::MIN, Ordering::SeqCst));
 
-        let profile = event.get_response().with_mut(|response| {
-            self.profiler
-                .collect(&request, response, exception.as_ref())
-        });
+        let profile = self
+            .profiler
+            .collect(&request, event.get_response(), exception.as_ref());
 
         if let (Some(index), Some(value)) = (usage_index, usage_index_value) {
             index.store(value, Ordering::SeqCst);

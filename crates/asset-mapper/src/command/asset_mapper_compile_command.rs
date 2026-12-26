@@ -30,7 +30,7 @@ pub struct AssetMapperCompileCommand {
     assets_filesystem: Arc<dyn PublicAssetsFilesystemInterface>,
     project_dir: Vec<u8>,
     is_debug: bool,
-    event_dispatcher: Option<Arc<dyn EventDispatcherInterface + Send + Sync>>,
+    event_dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
 }
 
 impl AssetMapperCompileCommand {
@@ -44,7 +44,7 @@ impl AssetMapperCompileCommand {
         assets_filesystem: Arc<dyn PublicAssetsFilesystemInterface>,
         project_dir: &[u8],
         is_debug: bool,
-        event_dispatcher: Option<Arc<dyn EventDispatcherInterface + Send + Sync>>,
+        event_dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     ) -> Result<Command> {
         Command::with_handler(
             Self {

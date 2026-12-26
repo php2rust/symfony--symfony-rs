@@ -25,6 +25,8 @@ use symfony_var_dumper::Data;
 use super::{DataCollector, DataCollectorInterface, LateDataCollectorInterface};
 use crate::exception::Throwable;
 use crate::profiler::ProfiledCollector;
+use crate::profiler::collector::string_argument;
+use crate::template_getters;
 
 /// The collector's class.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\DataCollector\\EventDataCollector";
@@ -347,6 +349,19 @@ impl LateDataCollectorInterface for EventDataCollector {
 impl ProfiledCollector for EventDataCollector {
     fn class(&self) -> &str {
         CLASS
+    }
+
+    template_getters! { self, arguments;
+        "getData" => self.get_data().clone(),
+        "getCalledListeners" => {
+            self.get_called_listeners(string_argument(arguments, 0).as_deref())
+        },
+        "getNotCalledListeners" => {
+            self.get_not_called_listeners(string_argument(arguments, 0).as_deref())
+        },
+        "getOrphanedEvents" => {
+            self.get_orphaned_events(string_argument(arguments, 0).as_deref())
+        },
     }
 
     fn serialize(&self) -> PhpArray {

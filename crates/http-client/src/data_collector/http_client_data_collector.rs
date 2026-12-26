@@ -19,6 +19,7 @@ use symfony_http_kernel::data_collector::{
 };
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::collector::ProfiledCollector;
+use symfony_http_kernel::template_getters;
 
 use crate::contracts::HttpClientInterface;
 use crate::http_client_trait::{json_encode, normalize_body};
@@ -471,6 +472,12 @@ impl DataCollectorInterface for HttpClientDataCollector {
 impl ProfiledCollector for HttpClientDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getClients" => Value::Array(self.get_clients()),
+        "getRequestCount" => Value::Int(self.get_request_count()),
+        "getErrorCount" => Value::Int(self.get_error_count()),
     }
 
     fn serialize(&self) -> PhpArray {

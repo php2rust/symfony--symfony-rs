@@ -5,9 +5,9 @@
 //! As a PHP object ([`PhpObject`]), `app` gives templates its getters of
 //! values (`app.environment`, `app.debug`, `app.enabled_locales`,
 //! `app.current_route`, `app.current_route_parameters`, `app.flashes`),
-//! `app.request` (a [`RequestObject`]) and a container its setters of
-//! values, `app.token`, `app.user` and `app.locale`. `app.session` is a
-//! Rust method only: the session is not a PHP value yet.
+//! `app.request` (a [`RequestObject`]), `app.session` (a
+//! [`SessionObject`]), `app.token`, `app.user` and `app.locale`, and a
+//! container its setters.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -24,6 +24,7 @@ use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::{self, RequestStackObject};
 use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session_object::SessionObject;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authentication::token::storage::token_storage::token_storage_of;
@@ -322,6 +323,7 @@ impl PhpObject for AppVariable {
             "setLocaleSwitcher",
             "setEnabledLocales",
             "getRequest",
+            "getSession",
             "getEnvironment",
             "getDebug",
             "getLocale",
@@ -358,6 +360,9 @@ impl PhpObject for AppVariable {
             "gettoken" => self
                 .get_token()
                 .map(|token| token.map_or(Value::Null, |token| token_value(&token))),
+            "getsession" => self
+                .get_session()
+                .map(|session| session.map_or(Value::Null, SessionObject::value)),
             "getuser" => self
                 .get_user()
                 .map(|user| user.map_or(Value::Null, |user| user_value(&user))),

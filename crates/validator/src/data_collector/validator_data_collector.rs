@@ -21,6 +21,7 @@ use symfony_http_kernel::data_collector::{
 };
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::collector::ProfiledCollector;
+use symfony_http_kernel::template_getters;
 use symfony_var_dumper::Data;
 use symfony_var_dumper::caster::caster::Caster;
 use symfony_var_dumper::caster::class_stub;
@@ -211,6 +212,11 @@ impl LateDataCollectorInterface for ValidatorDataCollector {
 impl ProfiledCollector for ValidatorDataCollector {
     fn class(&self) -> &str {
         CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getCalls" => self.get_calls().to_value(),
+        "getViolationsCount" => Value::Int(self.get_violations_count()),
     }
 
     fn serialize(&self) -> PhpArray {

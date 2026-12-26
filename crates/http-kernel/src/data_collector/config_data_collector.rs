@@ -28,6 +28,8 @@ use crate::bundle::BundleAdapter;
 use crate::exception::Throwable;
 use crate::kernel::{END_OF_LIFE, END_OF_MAINTENANCE, EXTRA_VERSION, MAJOR_VERSION, MINOR_VERSION};
 use crate::profiler::ProfiledCollector;
+use crate::profiler::collector::optional_string;
+use crate::template_getters;
 
 /// The collector's class.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\DataCollector\\ConfigDataCollector";
@@ -473,6 +475,34 @@ impl DataCollectorInterface for ConfigDataCollector {
 impl ProfiledCollector for ConfigDataCollector {
     fn class(&self) -> &str {
         CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getToken" => optional_string(self.get_token()),
+        "getSymfonyVersion" => self.get_symfony_version(),
+        "getSymfonyState" => Value::from(self.get_symfony_state().as_str()),
+        "getSymfonyMinorVersion" => Value::from(self.get_symfony_minor_version().as_str()),
+        "isSymfonyLts" => Value::Bool(self.is_symfony_lts()),
+        "getSymfonyEom" => Value::from(self.get_symfony_eom().as_str()),
+        "getSymfonyEol" => Value::from(self.get_symfony_eol().as_str()),
+        "getPhpVersion" => Value::from(self.get_php_version().as_str()),
+        "getPhpVersionExtra" => optional_string(self.get_php_version_extra()),
+        "getPhpArchitecture" => Value::Int(self.get_php_architecture()),
+        "getPhpIntlLocale" => Value::from(self.get_php_intl_locale().as_str()),
+        "getPhpTimezone" => Value::from(self.get_php_timezone().as_str()),
+        "getEnv" => Value::from(self.get_env().as_str()),
+        "isDebug" => self.is_debug(),
+        "hasXdebug" => Value::Bool(self.has_xdebug()),
+        // function_exists('xdebug_info'): no Xdebug in a Rust process
+        "hasXdebugInfo" => Value::Bool(false),
+        "getXdebugStatus" => Value::from(self.get_xdebug_status().as_str()),
+        "hasApcu" => Value::Bool(self.has_apcu()),
+        "getApcuStatus" => Value::from(self.get_apcu_status().as_str()),
+        "hasZendOpcache" => Value::Bool(self.has_zend_opcache()),
+        "getZendOpcacheStatus" => Value::from(self.get_zend_opcache_status().as_str()),
+        "getBundles" => self.get_bundles(),
+        "getSapiName" => Value::from(self.get_sapi_name().as_str()),
+        "getRunnerClass" => optional_string(self.get_runner_class()),
     }
 
     fn serialize(&self) -> PhpArray {

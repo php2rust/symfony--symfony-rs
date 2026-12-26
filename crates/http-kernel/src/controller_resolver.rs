@@ -596,7 +596,10 @@ impl Closure<'_> {
             Self::Declared(c) => c.controller.clone(),
             Self::Value(c) => {
                 let c = (*c).clone();
-                Controller::new(move |arguments| Ok(ControllerResult::Value(c.call(arguments))))
+                Controller::new(move |arguments| match c.call(arguments) {
+                    Ok(value) => Ok(ControllerResult::Value(value)),
+                    Err(thrown) => Err(Arc::new(thrown)),
+                })
             }
         }
     }

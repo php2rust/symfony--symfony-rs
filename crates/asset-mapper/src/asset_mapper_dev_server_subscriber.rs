@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/asset-mapper AssetMapperDevServerSubscriber.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Handle, PhpString, Value};
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface};
@@ -23,6 +23,7 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::event::{RequestEvent, ResponseEvent};
 use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::KernelEvents;
+use symfony_http_kernel::profiler::Profiler;
 
 use crate::{AssetMapperInterface, MappedAsset};
 
@@ -116,6 +117,7 @@ pub struct AssetMapperDevServerSubscriber {
     public_prefix: Vec<u8>,
     extensions_map: Vec<(Vec<u8>, Vec<u8>)>,
     cache_map_cache: Option<CacheMapCache>,
+    profiler: Option<Arc<Mutex<Profiler>>>,
 }
 
 impl std::fmt::Debug for AssetMapperDevServerSubscriber {
@@ -180,7 +182,16 @@ impl AssetMapperDevServerSubscriber {
             public_prefix: prefix,
             extensions_map: map,
             cache_map_cache,
+            profiler: None,
         }
+    }
+
+    /// The constructor's `$profiler`, disabled for the requests that the
+    /// subscriber answers.
+    #[must_use]
+    pub fn with_profiler(mut self, profiler: Option<Arc<Mutex<Profiler>>>) -> Self {
+        self.profiler = profiler;
+        self
     }
 
     /// `onKernelRequest($event)`.
@@ -205,6 +216,13 @@ impl AssetMapperDevServerSubscriber {
             )))
             .throwable());
         };
+
+        if let Some(profiler) = &self.profiler {
+            profiler
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .disable();
+        }
 
         let mut response = match &asset.content {
             Some(content) => ResponseHeaderBag::new::<&[u8], &str>([]).and_then(|headers| {

@@ -82,7 +82,9 @@ pub use adapter::{AdapterInterface, TagAwareAdapterInterface};
 pub use array_adapter::ArrayAdapter;
 pub use cache_item::CacheItem;
 pub use chain_adapter::ChainAdapter;
-pub use contracts_trait::{CallbackWrapper, ChainAdapterCallback, WrapperContext};
+pub use contracts_trait::{
+    CallbackWrapper, CallbackWrapperObject, ChainAdapterCallback, WrapperContext,
+};
 pub use exception::Exception;
 pub use filesystem_adapter::FilesystemAdapter;
 pub use filesystem_tag_aware_adapter::FilesystemTagAwareAdapter;

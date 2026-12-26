@@ -22,6 +22,8 @@ use crate::controller::Controller;
 use crate::event::ControllerEvent;
 use crate::exception::Throwable;
 use crate::profiler::ProfiledCollector;
+use crate::profiler::collector::optional_string;
+use crate::template_getters;
 
 /// A subclass's `guessRoute($request, $controller)`: `None` calls the
 /// parent's.
@@ -208,6 +210,12 @@ impl DataCollectorInterface for RouterDataCollector {
 impl ProfiledCollector for RouterDataCollector {
     fn class(&self) -> &str {
         self.class
+    }
+
+    template_getters! { self, _arguments;
+        "getRedirect" => Value::Bool(self.get_redirect()),
+        "getTargetUrl" => optional_string(self.get_target_url()),
+        "getTargetRoute" => optional_string(self.get_target_route()),
     }
 
     fn serialize(&self) -> PhpArray {

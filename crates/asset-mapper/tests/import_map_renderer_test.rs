@@ -10,9 +10,12 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Handle, Key, PhpArray, PhpString, Value};
 use symfony_asset::{PackageInterface, Packages};
 use symfony_asset_mapper::import_map::{ImportMapData, ImportMapRenderer};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestStack;
+use symfony_web_link::GenericLinkProvider;
 
 use crate::common::{TestResult, s};
 
@@ -486,6 +489,35 @@ fn testLoadersCanBeInlinedInSingleQuotedJavaScriptStrings() -> TestResult {
             "data:application/javascript,document.head.appendChild(Object.assign(document.createElement(`link`),{rel:`stylesheet`,href:`/assets/it%27s %5C`100%25%5C` %231 %5C%5C %5C${x}.css`}))"
         )
     );
+    Ok(())
+}
+
+#[test]
+fn testItAddsPreloadLinks() -> TestResult {
+    let request = Handle::new(Request::create("/foo")?);
+    let request_stack = RequestStack::default();
+    request_stack.push(request.clone());
+
+    let renderer = renderer(
+        Generator::new(preload_links_data()),
+        None,
+        None,
+        PhpArray::new(),
+    )?
+    .with_request_stack(Some(request_stack));
+    renderer.render(&[b"app"], &PhpArray::new())?;
+
+    let link_provider = request.with(|r| r.attributes().get("_links", Value::Null));
+    let link_provider = GenericLinkProvider::of(&link_provider).expect("a GenericLinkProvider");
+    let links = link_provider.get_links();
+    assert_eq!(1, links.len());
+    let link = links.first().expect("a link");
+    assert_eq!(vec!["preload".to_owned()], link.get_rels());
+    assert_eq!(
+        &attributes(&[("as", string("style"))]),
+        link.get_attributes()
+    );
+    assert_eq!("/assets/styles/app-preload-d1g35t.css", link.get_href());
     Ok(())
 }
 

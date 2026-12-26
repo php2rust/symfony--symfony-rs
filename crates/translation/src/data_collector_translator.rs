@@ -56,6 +56,11 @@ pub trait TranslatorBag: TranslatorInterface + Send + Sync {
     ) -> Option<Result<Vec<String>, Thrown>> {
         None
     }
+
+    /// The translator as a `DataCollectorTranslator`, when it is one.
+    fn data_collector_translator(self: Arc<Self>) -> Option<Arc<DataCollectorTranslator>> {
+        None
+    }
 }
 
 impl TranslatorBag for Translator {
@@ -201,6 +206,10 @@ impl TranslatorInterface for DataCollectorTranslator {
 }
 
 impl TranslatorBag for DataCollectorTranslator {
+    fn data_collector_translator(self: Arc<Self>) -> Option<Arc<Self>> {
+        Some(self)
+    }
+
     fn get_catalogue(&self, locale: Option<&str>) -> Result<MessageCatalogue, Thrown> {
         self.translator.get_catalogue(locale)
     }

@@ -26,6 +26,7 @@ use super::{DataCollector, DataCollectorInterface, LateDataCollectorInterface};
 use crate::exception::Throwable;
 use crate::log::DebugLoggerInterface;
 use crate::profiler::ProfiledCollector;
+use crate::template_getters;
 
 /// `E_DEPRECATED` and `E_USER_DEPRECATED`.
 const DEPRECATIONS: [i64; 2] = [8192, 16384];
@@ -687,6 +688,21 @@ impl LateDataCollectorInterface for LoggerDataCollector {
 impl ProfiledCollector for LoggerDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getLogs" => self.get_logs(),
+        "getProcessedLogs" => {
+            let logs = self.clone().get_processed_logs();
+            Value::Array(PhpArray::list(logs.into_iter().map(Value::Array)))
+        },
+        "getFilters" => Value::Array(self.clone().get_filters()),
+        "getPriorities" => self.get_priorities(),
+        "countErrors" => Value::Int(Self::count_errors(self)),
+        "countDeprecations" => Value::Int(self.count_deprecations()),
+        "countWarnings" => Value::Int(self.count_warnings()),
+        "countScreams" => Value::Int(self.count_screams()),
+        "getCompilerLogs" => self.clone().get_compiler_logs().to_value(),
     }
 
     fn serialize(&self) -> PhpArray {

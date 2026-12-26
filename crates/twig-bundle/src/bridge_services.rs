@@ -1,10 +1,11 @@
 //! The constructors of the run-time services `TwigBundle` defines
 //! (`Resources/config/twig.php`) that the Twig bridge gives:
 //! `twig.app_variable` (`AppVariable`), `twig.profile`,
+//! `twig.mime_body_renderer` (`BodyRenderer`),
 //! `twig.extension.profiler`, `twig.extension.trans`,
 //! `twig.extension.routing`, `twig.extension.httpkernel` with
 //! `twig.runtime.httpkernel` (`HttpKernelRuntime`),
-//! `twig.extension.httpfoundation`, `twig.extension.importmap` (the
+//! `twig.extension.httpfoundation`, `twig.extension.htmlsanitizer`, `twig.extension.importmap` (the
 //! `twig.runtime.importmap` runtime waits for a run-time
 //! `asset_mapper.importmap.renderer` service), the listener of the
 //! `#[Template]` attribute, and the form services
@@ -27,6 +28,8 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, PhpObject, Value};
 use symfony_asset::service_object::{PACKAGES, PackagesObject};
+use symfony_asset_mapper::import_map::ImportMapRenderer;
+use symfony_asset_mapper::service_object::{IMPORT_MAP_RENDERER, ServiceObject};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_object::initialize_lazy_object;
@@ -43,23 +46,33 @@ use symfony_http_kernel::profiler::services::{
 use symfony_http_kernel::services::{
     ErrorRendererObject, add_static, arc_of, renderer_debug, renderer_debug_value,
 };
+use symfony_mime::dependency_injection::mailer_objects::{
+    BodyRendererObject, HTML_TO_TEXT_CONVERTER_INTERFACE, converter_of,
+};
 pub use symfony_routing::service_url_generator::ServiceUrlGenerator;
+use symfony_translation::locale_switcher::LocaleSwitcherObject;
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::data_collector::TwigDataCollector;
 use symfony_twig_bridge::error_renderer::{TwigErrorRenderer, twig_error_renderer};
 use symfony_twig_bridge::event_listener::{TemplateAttributeListener, template_attribute_listener};
 use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HttpFoundationExtension,
-    HttpKernelExtension, ImportMapExtension, ProfilerExtension, RoutingExtension,
-    SerializerExtension, SerializerRuntime, StopwatchExtension, TranslationExtension,
-    WebLinkExtension, YamlExtension,
+    AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HtmlSanitizerExtension,
+    HttpFoundationExtension, HttpKernelExtension, ImportMapExtension, ImportMapRuntime,
+    ProfilerExtension, RoutingExtension, SerializerExtension, SerializerRuntime,
+    StopwatchExtension, TranslationExtension, WebLinkExtension, YamlExtension,
 };
-use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, RuntimeObject};
+use symfony_twig_bridge::mime::BodyRenderer;
+use symfony_twig_bridge::service::{
+    ENVIRONMENT, EnvironmentObject, ExtensionObject, RuntimeObject,
+};
 use twig::extension::Extension;
 use twig::profiler::profile::Profile;
 
 use crate::services::{add, argument, translator};
+
+/// `BodyRenderer::class`.
+const BODY_RENDERER: &str = "Symfony\\Bridge\\Twig\\Mime\\BodyRenderer";
 
 /// `Twig\Profiler\Profile`.
 pub const PROFILE: &str = "Twig\\Profiler\\Profile";
@@ -167,6 +180,7 @@ fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_error_renderer(registry);
     register_template_listener(registry);
+    register_html_sanitizer(registry);
     add(registry, PROFILE, |_| {
         Ok(Value::Object(Arc::new(ProfileObject::default())))
     });
@@ -224,6 +238,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }))
     });
     register_web_link_and_stopwatch(registry);
+    register_body_renderer(registry);
     add(registry, HttpFoundationExtension::CLASS, |arguments| {
         let given = argument(arguments, 0, "urlHelper")
             .cloned()
@@ -325,14 +340,32 @@ fn register_csrf(registry: &mut ClassRegistry) {
     });
 }
 
-/// `ImportMapExtension`. The `twig.runtime.importmap` service
-/// (`new ImportMapRuntime($importMapRenderer)`) waits for a run-time
-/// `asset_mapper.importmap.renderer` service.
+/// `ImportMapExtension` and the `twig.runtime.importmap` service
+/// (`new ImportMapRuntime($importMapRenderer)`).
 fn register_import_map(registry: &mut ClassRegistry) {
     add(registry, ImportMapExtension::CLASS, |_| {
         Ok(ExtensionObject::value(ImportMapExtension::CLASS, || {
             let extension: Rc<dyn Extension> = Rc::new(ImportMapExtension);
             Ok(extension)
+        }))
+    });
+    add(registry, ImportMapRuntime::CLASS, |arguments| {
+        let given = argument(arguments, 0, "importMapRenderer")
+            .cloned()
+            .unwrap_or_default();
+        let renderer = ServiceObject::<ImportMapRenderer>::of(&given).ok_or_else(|| {
+            type_error(
+                ImportMapRuntime::CLASS,
+                0,
+                "importMapRenderer",
+                IMPORT_MAP_RENDERER,
+                &given,
+            )
+        })?;
+        Ok(RuntimeObject::value(ImportMapRuntime::CLASS, move || {
+            let runtime: twig::runtime_loader::Runtime =
+                Rc::new(ImportMapRuntime::new(Box::new(Arc::clone(&renderer))));
+            Ok(runtime)
         }))
     });
 }
@@ -367,6 +400,37 @@ fn register_serializer(registry: &mut ClassRegistry) {
                     twig::Error::logic("The serializer is not a SerializerInterface.")
                 })?);
             Ok(runtime)
+        }))
+    });
+}
+
+/// `twig.extension.htmlsanitizer`: `new HtmlSanitizerExtension($sanitizers,
+/// $defaultSanitizer)`, the sanitizers a service locator.
+fn register_html_sanitizer(registry: &mut ClassRegistry) {
+    let class = HtmlSanitizerExtension::CLASS;
+    add(registry, class, move |arguments| {
+        let given = argument(arguments, 0, "sanitizers")
+            .cloned()
+            .unwrap_or_default();
+        let sanitizers = symfony_form::dependency_injection::services::sanitizers_of(&given)
+            .ok_or_else(|| {
+                type_error(
+                    class,
+                    0,
+                    "sanitizers",
+                    "Psr\\Container\\ContainerInterface",
+                    &given,
+                )
+            })?;
+        let default = argument(arguments, 1, "defaultSanitizer")
+            .and_then(Value::to_php_string)
+            .map(|name| name.to_string_lossy().into_owned());
+        Ok(ExtensionObject::value(class, move || {
+            let extension: Rc<dyn Extension> = Rc::new(HtmlSanitizerExtension::new(
+                Arc::clone(&sanitizers),
+                default.as_deref(),
+            ));
+            Ok(extension)
         }))
     });
 }
@@ -543,6 +607,54 @@ fn register_web_link_and_stopwatch(registry: &mut ClassRegistry) {
                     Rc::new(StopwatchExtension::new(stopwatch.clone(), enabled));
                 Ok(extension)
             },
+        ))
+    });
+}
+
+/// The `twig.mime_body_renderer` service (`new BodyRenderer($twig,
+/// $context, $converter, $localeSwitcher)`).
+fn register_body_renderer(registry: &mut ClassRegistry) {
+    add(registry, BODY_RENDERER, |arguments| {
+        let given = |position, name| {
+            argument(arguments, position, name)
+                .cloned()
+                .unwrap_or_default()
+        };
+        let twig = given(0, "twig");
+        let twig = arc_of::<EnvironmentObject>(&twig)
+            .ok_or_else(|| type_error(BODY_RENDERER, 0, "twig", ENVIRONMENT, &twig))?;
+        let context = given(1, "context").as_array().cloned().unwrap_or_default();
+        let converter = given(2, "converter");
+        let converter = if converter.is_null() {
+            None
+        } else {
+            Some(converter_of(&converter).ok_or_else(|| {
+                type_error(
+                    BODY_RENDERER,
+                    2,
+                    "converter",
+                    &format!("?{HTML_TO_TEXT_CONVERTER_INTERFACE}"),
+                    &converter,
+                )
+            })?)
+        };
+        let locale_switcher = given(3, "localeSwitcher");
+        let locale_switcher = if locale_switcher.is_null() {
+            None
+        } else {
+            Some(LocaleSwitcherObject::of(&locale_switcher).ok_or_else(|| {
+                type_error(
+                    BODY_RENDERER,
+                    3,
+                    "localeSwitcher",
+                    &format!("?{}", symfony_translation::locale_switcher::CLASS),
+                    &locale_switcher,
+                )
+            })?)
+        };
+        Ok(BodyRendererObject::value(
+            BODY_RENDERER,
+            Arc::new(BodyRenderer::new(twig, context, converter, locale_switcher)),
         ))
     });
 }

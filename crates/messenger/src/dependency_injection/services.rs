@@ -523,6 +523,45 @@ pub fn serializer_of(value: &Value) -> Option<Arc<dyn SerializerInterface>> {
     Some(Arc::clone(&object.serializer))
 }
 
+/// `new SigningSerializer($inner, $signingKey, $signedMessageTypes,
+/// $algorithm)`.
+fn new_signing_serializer(arguments: &PhpArray) -> Result<Value> {
+    use crate::transport::serialization::SigningSerializer;
+
+    let error = |position: i64, name: &str, expected: &str, given: &Value| {
+        let method = format!("{}::__construct", SigningSerializer::CLASS);
+        type_error(&method, position, name, expected, given)
+    };
+    let inner_value = argument(arguments, 0, "inner");
+    let inner = serializer_of(&inner_value).ok_or_else(|| {
+        let interface =
+            "Symfony\\Component\\Messenger\\Transport\\Serialization\\SerializerInterface";
+        error(1, "inner", interface, &inner_value)
+    })?;
+    let types = match argument(arguments, 2, "signedMessageTypes") {
+        Value::Array(types) => types
+            .values()
+            .filter_map(Value::to_php_string)
+            .map(|class| class.to_string_lossy().into_owned())
+            .collect(),
+        other => return Err(error(3, "signedMessageTypes", "array", &other)),
+    };
+    let algorithm = argument(arguments, 3, "algorithm").to_php_string();
+    let algorithm = algorithm.map(|algorithm| algorithm.to_string_lossy().into_owned());
+    let new = |key| SigningSerializer::new(inner, key, types, algorithm.as_deref());
+    let serializer = match argument(arguments, 1, "signingKey") {
+        Value::String(key) => new(key),
+        Value::Object(key) if key.instance_of("Stringable") => {
+            new(php_value::PhpString::default()).with_stringable_key(key)
+        }
+        other => return Err(error(2, "signingKey", "Stringable|string", &other)),
+    };
+    Ok(SerializerObject::value(
+        SigningSerializer::CLASS,
+        Arc::new(serializer),
+    ))
+}
+
 /// `new DeduplicateMiddleware($lockFactory)` (feature `lock`).
 #[cfg(feature = "lock")]
 fn new_deduplicate(arguments: &PhpArray) -> Result<Value> {
@@ -991,6 +1030,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry,
         crate::transport::serialization::PhpSerializer::CLASS,
         |_| Ok(transport::new_php_serializer()),
+    );
+    add(
+        registry,
+        crate::transport::serialization::SigningSerializer::CLASS,
+        new_signing_serializer,
     );
     #[cfg(feature = "serializer")]
     add(registry, SERIALIZER, transport::new_serializer);

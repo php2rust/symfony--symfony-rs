@@ -77,7 +77,7 @@ impl ProfilerListenerTarget for MockProfiler {
     fn collect(
         &self,
         _request: &RequestHandle,
-        _response: &mut Response,
+        _response: &ResponseHandle,
         _exception: Option<&Throwable>,
     ) -> Result<Option<ProfileRef>, Throwable> {
         self.collect.fetch_add(1, Ordering::SeqCst);

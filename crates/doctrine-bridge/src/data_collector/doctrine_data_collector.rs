@@ -29,6 +29,7 @@ use symfony_http_kernel::data_collector::{
 };
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_http_kernel::template_getters;
 use symfony_var_dumper::caster::caster::Caster;
 use symfony_var_dumper::{CasterFn, caster};
 
@@ -409,6 +410,14 @@ impl LateDataCollectorInterface for DoctrineDataCollector {
 impl ProfiledCollector for DoctrineDataCollector {
     fn class(&self) -> &str {
         CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getManagers" => Value::Array(self.get_managers()),
+        "getConnections" => Value::Array(self.get_connections()),
+        "getQueryCount" => Value::Int(self.get_query_count()),
+        "getQueries" => Value::Array(self.get_queries()),
+        "getTime" => Value::Float(self.get_time()),
     }
 
     fn serialize(&self) -> PhpArray {

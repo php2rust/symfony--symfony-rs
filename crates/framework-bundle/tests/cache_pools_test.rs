@@ -12,11 +12,22 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/CachePoolsTest.php
 #![allow(non_snake_case)]
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::time::Duration;
+
 use php_value::{Key, PhpArray, Value, php_array};
-use psr_cache::CacheItemInterface as _;
+use psr_cache::{CacheItemInterface as _, Ttl};
 use serde_json::Value as Json;
 use symfony_cache::dependency_injection::pool_of;
-use symfony_cache::php_redis;
+use symfony_cache::messenger::{CallbackObject, EarlyExpirationMessage, get as pool_get};
+use symfony_cache::{CacheItem, php_redis};
+use symfony_cache_contracts::ItemInterface as _;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_messenger::dependency_injection::services::{bus_of, transport_of};
+use symfony_messenger::stamp::{ReceivedStamp, stamp};
+use symfony_messenger::transport::in_memory::InMemoryTransport;
 
 use super::functional_app::{Case, data, with_test_case};
 
@@ -24,6 +35,45 @@ const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\CacheP
 
 /// `TagAwareAdapter::class`.
 const TAG_AWARE_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapter";
+
+/// `EarlyExpirationComputation::class`.
+const COMPUTATION: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Cache\\EarlyExpirationComputation";
+
+/// `EarlyExpirationConsumer::class`.
+const CONSUMER: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Cache\\EarlyExpirationConsumer";
+
+/// `new EarlyExpirationComputation()`: tags the item, gives it an hour and
+/// counts its calls, which are its value.
+fn computation() -> Value {
+    let calls = AtomicI64::new(0);
+    Value::new_object(CallbackObject::new(
+        COMPUTATION,
+        Arc::new(move |item: &mut CacheItem, _save: &mut bool| {
+            item.tag(&Value::from("group"))?;
+            item.expires_after(Some(Ttl::Seconds(3600)));
+            std::thread::sleep(Duration::from_millis(1));
+            Ok(Value::Int(calls.fetch_add(1, Ordering::SeqCst) + 1))
+        }),
+    ))
+}
+
+/// Declares the fixtures of the early expiration to `registry`.
+pub fn register_services(registry: &mut ClassRegistry) {
+    registry.add_implementation(
+        ClassMetadata::class(COMPUTATION).with_constructor(|_| Ok(computation())),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(CONSUMER).with_constructor(|arguments| {
+            let argument = |i: i64| arguments.get(&Key::Int(i)).cloned().unwrap_or_default();
+            Ok(ServiceObject::new(CONSUMER)
+                .with_property("cacheEarlyExpiration", argument(0))
+                .with_property("computation", argument(1))
+                .into_value())
+        }),
+    );
+}
 
 /// What PHP gave for `doTestCachePools()` of the default config.
 fn recorded() -> &'static Json {
@@ -194,4 +244,93 @@ fn testRedisCustomCachePools() {
         "redis_custom_config.yml",
         "custom_redis_cache",
     );
+}
+
+/// `testTagAwareEarlyExpiration($config, $poolId)`: the values in PHP's
+/// recording (`early_expiration_runs`) are those the test asserts. The
+/// calls of the computation are its values.
+fn tag_aware_early_expiration(config: &str, pool_id: &str) {
+    with_test_case(CLASS, "testTagAwareEarlyExpiration", |case| {
+        case.boot_kernel(&php_array!["test_case" => "CachePools", "root_config" => config])
+            .expect("bootKernel");
+        let consumer = get(case, CONSUMER);
+        let property = |name: &str| {
+            consumer
+                .as_object()
+                .and_then(|consumer| consumer.property(name.as_bytes()))
+                .unwrap_or_else(|| panic!("no property {name}"))
+        };
+        let pool = property("cacheEarlyExpiration");
+        let computation = property("computation");
+        let value = |beta: Option<f64>| {
+            pool_get(&pool, b"key", &computation, beta).unwrap_or_else(|e| panic!("get(): {e}"))
+        };
+        let transport = transport_of(&get(case, "messenger.transport.async")).expect("transport");
+        let transport = (transport as Arc<dyn std::any::Any + Send + Sync>)
+            .downcast::<InMemoryTransport>()
+            .expect("an in-memory transport");
+        let call = |name: &str, arguments: &[Value]| {
+            pool.as_object()
+                .and_then(|pool| pool.call_method(name, arguments))
+                .unwrap_or_else(|| panic!("no method {name}"))
+                .unwrap_or_else(|e| panic!("{name}(): {e:?}"))
+        };
+        call("clear", &[]);
+
+        assert_eq!(value(None), Value::Int(1));
+        assert_eq!(value(Some(f64::INFINITY)), Value::Int(1));
+        let sent = transport.get_sent().expect("getSent");
+        assert_eq!(sent.len(), 1);
+        let envelopes =
+            symfony_messenger::transport::receiver::ReceiverInterface::get(&*transport, None)
+                .expect("get");
+        let envelope = &envelopes[0];
+        let message = envelope
+            .get_message()
+            .downcast_ref::<EarlyExpirationMessage>()
+            .expect("an EarlyExpirationMessage");
+        assert_eq!(message.get_pool(), pool_id);
+        let recorded = &data("CachePoolsEarlyExpiration").expect("recorded")["kernels"][config]["early_expiration"];
+        assert_eq!(recorded["message"][0], EarlyExpirationMessage::CLASS);
+        assert_eq!(recorded["message"][1], message.get_pool());
+
+        bus_of(&get(case, "cache.bus"))
+            .expect("a bus")
+            .dispatch(
+                Arc::new(envelope.clone()),
+                vec![stamp(ReceivedStamp::new("async"))],
+            )
+            .unwrap_or_else(|e| panic!("dispatch(): {}", e.message().to_string_lossy()));
+
+        assert_eq!(value(Some(0.0)), Value::Int(2));
+
+        call(
+            "invalidateTags",
+            &[Value::Array(PhpArray::list([Value::from("group")]))],
+        );
+
+        assert_eq!(call("hasItem", &[Value::from("key")]), Value::Bool(false));
+        assert_eq!(value(Some(0.0)), Value::Int(3));
+    });
+}
+
+#[test]
+fn testTagAwareEarlyExpiration() {
+    for (config, pool_id) in [
+        ("early_expiration_tagged.yml", "cache.early_expiration"),
+        (
+            "early_expiration_tagged_chain.yml",
+            "cache.early_expiration",
+        ),
+        (
+            "early_expiration_taggable.yml",
+            ".cache.early_expiration.taggable",
+        ),
+        (
+            "early_expiration_taggable_chain.yml",
+            ".cache.early_expiration.taggable",
+        ),
+    ] {
+        tag_aware_early_expiration(config, pool_id);
+    }
 }

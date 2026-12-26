@@ -64,6 +64,7 @@ fn main() {
     println!("cargo:rerun-if-changed=src/profiler/code_extension/definition.rs");
     // The icon tests have one case per file (rstest `#[files]`).
     println!("cargo:rerun-if-changed=resources/views");
+    println!("cargo:rerun-if-changed=resources/security-views");
     compile_fixture("code_extension", vec![Rc::new(CodeExtension)]);
     compile_fixture("twig", vec![Rc::new(WebProfilerExtension)]);
     compile_views();
@@ -101,7 +102,8 @@ fn compile_fixture(fixture: &str, extensions: Vec<Rc<dyn Extension>>) {
 }
 
 /// Compiles the bundle's views (`resources/views`, as
-/// `@WebProfiler/...`) into `views.rs`, with the extensions whose
+/// `@WebProfiler/...`) and the profiler panel of `SecurityBundle`
+/// (`resources/security-views`, as `@Security/...`) into `views.rs`, with the extensions whose
 /// functions and filters they call.
 #[expect(
     clippy::disallowed_types,
@@ -139,6 +141,8 @@ fn compile_views() {
     let dir = Path::new("resources/views");
     let mut templates = Vec::new();
     collect(dir, "@WebProfiler", &mut templates);
+    let security_dir = Path::new("resources/security-views");
+    collect(security_dir, "@Security", &mut templates);
     templates.sort();
     let module =
         compiler::compile_set(&environment, &templates).unwrap_or_else(|e| panic!("views: {e}"));
@@ -147,13 +151,14 @@ fn compile_views() {
         module,
     )
     .unwrap();
-    view_files(dir);
+    view_files("view_files.rs", dir);
+    view_files("security_view_files.rs", security_dir);
 }
 
-/// Writes `view_files.rs`: `FILES`, each view file (the templates and the
-/// files they read with `source()`) by its path under `resources/views`,
-/// with its bytes, for the views embedded under `vendor://`.
-fn view_files(dir: &Path) {
+/// Writes `output`: `FILES`, each view file (the templates and the files
+/// they read with `source()`) by its path under `dir`, with its bytes, for
+/// the views embedded under `vendor://`.
+fn view_files(output: &str, dir: &Path) {
     let mut files = Vec::new();
     collect_files(dir, "", &mut files);
     files.sort();
@@ -169,7 +174,7 @@ fn view_files(dir: &Path) {
         .unwrap();
     }
     fs::write(
-        Path::new(&env::var("OUT_DIR").unwrap()).join("view_files.rs"),
+        Path::new(&env::var("OUT_DIR").unwrap()).join(output),
         format!("pub(crate) const FILES: &[(&str, &[u8])] = &[\n{entries}];\n"),
     )
     .unwrap();

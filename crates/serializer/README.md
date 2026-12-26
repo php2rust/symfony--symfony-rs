@@ -65,8 +65,9 @@ How the Rust form differs from PHP's:
   collects the cycle; Rust does not).
 - `ObjectNormalizer` keeps its readable/writable attribute caches per
   instance (PHP keeps some of them static).
-- `json_decode_detailed_errors` needs seld/jsonlint, which is not ported:
-  it throws upstream's `UnsupportedException`.
+- `json_decode_detailed_errors` needs the feature that takes seld/jsonlint
+  (upstream: an installed package); without it, upstream's
+  `UnsupportedException`.
 - `DateTimeNormalizer` creates `DateTimeImmutable`, `DateTime` and the
   subclasses of them that the class table declares
   (`php::date_child::DateChild`: the php-date object under the

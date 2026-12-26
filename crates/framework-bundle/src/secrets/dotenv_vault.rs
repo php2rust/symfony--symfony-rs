@@ -10,10 +10,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::path::to_path;
 use php_value::value::Thrown;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_dotenv::Globals;
 
-use super::{AbstractVault, get_pretty_path, validate_name};
+use super::{ABSTRACT_VAULT, AbstractVault, get_pretty_path, validate_name};
 
 /// `class DotenvVault extends AbstractVault`. The globals are those of
 /// the process (`$_ENV`, `$_SERVER`).
@@ -286,6 +286,34 @@ impl AbstractVault for DotenvVault {
         }
 
         Ok(secrets)
+    }
+}
+
+impl PhpObject for DotenvVault {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [Self::CLASS, ABSTRACT_VAULT]
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        super::VAULT_METHODS
+            .iter()
+            .map(|name| (*name).to_owned())
+            .collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        super::call_vault_method(self, name, arguments)
     }
 }
 

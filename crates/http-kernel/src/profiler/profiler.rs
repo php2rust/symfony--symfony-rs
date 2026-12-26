@@ -17,6 +17,7 @@ use symfony_http_foundation::response::Response;
 use super::collector::{Collector, collector};
 use super::profile::{Profile, ProfileRef};
 use super::profiler_storage_interface::{Find, ProfilerStorageInterface};
+use crate::controller::ResponseHandle;
 use crate::exception::{PhpClass, PhpException, Throwable};
 
 /// `Profiler` (a `ResetInterface`).
@@ -196,6 +197,46 @@ impl Profiler {
         response: &mut Response,
         exception: Option<&Throwable>,
     ) -> Result<Option<ProfileRef>, Throwable> {
+        let Some(profile) = self.start_profile(request, response, exception)? else {
+            return Ok(None);
+        };
+        self.fill_profile(profile, request, response, exception)
+            .map(Some)
+    }
+
+    /// `collect($request, $response, $exception)` of a response that others
+    /// hold too: a collector can read it by its own handle (the security
+    /// collector reads the response that a firewall listener set).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::collect`].
+    pub fn collect_shared(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+        exception: Option<&Throwable>,
+    ) -> Result<Option<ProfileRef>, Throwable> {
+        let profile =
+            response.with_mut(|response| self.start_profile(request, response, exception))?;
+        let Some(profile) = profile else {
+            return Ok(None);
+        };
+        // The response is not locked while the collectors work.
+        let mut copy = response.get();
+        let filled = self.fill_profile(profile, request, &mut copy, exception);
+        response.replace(copy);
+        filled.map(Some)
+    }
+
+    /// The new profile with what `collect()` reads itself, `None` when
+    /// disabled. The response gets its `X-Debug-Token`.
+    fn start_profile(
+        &self,
+        request: &RequestHandle,
+        response: &mut Response,
+        exception: Option<&Throwable>,
+    ) -> Result<Option<ProfileRef>, Throwable> {
         if !self.enabled {
             return Ok(None);
         }
@@ -247,7 +288,17 @@ impl Profiler {
             .headers_mut()
             .set(b"X-Debug-Token", PhpString::from(profile.get_token()), true)
             .map_err(foundation)?;
+        Ok(Some(profile))
+    }
 
+    /// Runs the collectors, and adds a copy of each to the profile.
+    fn fill_profile(
+        &self,
+        profile: ProfileRef,
+        request: &RequestHandle,
+        response: &mut Response,
+        exception: Option<&Throwable>,
+    ) -> Result<ProfileRef, Throwable> {
         for (_, shared) in &self.collectors {
             let mut collector_ref = shared.lock().unwrap_or_else(PoisonError::into_inner);
             collector_ref.try_collect_handle(request, response, exception)?;
@@ -256,7 +307,7 @@ impl Profiler {
             profile.add_collector(collector(collector_ref.clone_collector()));
         }
 
-        Ok(Some(profile))
+        Ok(profile)
     }
 
     /// `reset()`: the collectors are reset and the profiler is enabled as

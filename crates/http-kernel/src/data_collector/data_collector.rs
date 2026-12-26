@@ -8,9 +8,15 @@
 //!
 //! Upstream: symfony/http-kernel DataCollector/DataCollector.php
 
+use std::sync::Arc;
+
 use php_value::{Key, PhpArray, Value};
+use symfony_error_handler::FlattenException;
 use symfony_var_dumper::caster::cut_stub;
+use symfony_var_dumper::cloner::data;
 use symfony_var_dumper::{CasterFn, Data, StubObject, VarCloner, caster};
+
+use super::stopwatch_event_object::is_of_class;
 
 /// `DataCollector`'s `$data` and cloner.
 #[derive(Clone)]
@@ -113,8 +119,9 @@ impl DataCollector {
 }
 
 /// `$data` as `unserialize()` makes it with var-dumper's classes loaded:
-/// the `Data` objects that a storage read back as other objects (an
-/// `__PHP_Incomplete_Class` or a generic object) are `Data` again.
+/// the `Data` and `FlattenException` objects that a storage read back as
+/// other objects (an `__PHP_Incomplete_Class` or a generic object) are
+/// objects of their class again.
 fn restore_data(value: &Value) -> Value {
     match value {
         Value::Array(array) => Value::Array(
@@ -125,19 +132,38 @@ fn restore_data(value: &Value) -> Value {
         ),
         Value::Object(object) if object.downcast_ref::<Data>().is_none() => {
             let properties = object.properties();
-            let incomplete_name = properties
-                .get(&Key::from("__PHP_Incomplete_Class_Name"))
-                .and_then(Value::to_php_string);
-            let class = incomplete_name.map_or_else(
-                || object.class().to_owned(),
-                |name| name.to_string_lossy().into_owned(),
-            );
-            if class.eq_ignore_ascii_case(symfony_var_dumper::cloner::data::CLASS) {
-                Data::from_properties(&properties).map_or_else(|| value.clone(), |d| d.to_value())
+            let restored = if is_of_class(object, &properties, data::CLASS) {
+                Data::from_properties(&properties).map(|data| data.to_value())
             } else {
-                value.clone()
-            }
+                flatten_exception(value).map(|exception| Value::new_object((*exception).clone()))
+            };
+            restored.unwrap_or_else(|| value.clone())
         }
         _ => value.clone(),
     }
+}
+
+/// The `FlattenException` that a stored profile holds; `None` for another
+/// value, or for data that PHP's typed properties refuse.
+fn flatten_exception(value: &Value) -> Option<Arc<FlattenException>> {
+    let object = value.as_object()?;
+    if let Some(exception) = object.downcast_ref::<FlattenException>() {
+        return Some(Arc::new(exception.clone()));
+    }
+    let properties = object.properties();
+    if !is_of_class(object, &properties, FlattenException::CLASS) {
+        return None;
+    }
+    let prefix = format!("\0{}\0", FlattenException::CLASS);
+    let properties: Vec<(String, Value)> = properties
+        .iter()
+        .filter_map(|(key, value)| {
+            let key = key.bytes();
+            let name = key.strip_prefix(prefix.as_bytes())?;
+            Some((String::from_utf8_lossy(name).into_owned(), value.clone()))
+        })
+        .collect();
+    FlattenException::from_serialized_properties(&properties, &flatten_exception)
+        .ok()
+        .map(Arc::new)
 }

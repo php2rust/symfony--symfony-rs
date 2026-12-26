@@ -146,7 +146,7 @@ impl AssetMapperTestAppKernel {
             Box::new(move || {
                 let mapper: Arc<dyn AssetMapperInterface> =
                     slot.get().expect("the asset mapper is built").clone();
-                mapper
+                Ok(mapper)
             }),
         ));
         let factory = Arc::new(CachedMappedAssetFactory::new(

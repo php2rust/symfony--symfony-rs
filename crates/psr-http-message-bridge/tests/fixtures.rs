@@ -61,8 +61,8 @@ impl MessageInterface for Message {
         self.version.clone()
     }
 
-    fn with_protocol_version(&self, _version: &[u8]) -> Self {
-        panic!("{NOT_IMPLEMENTED}")
+    fn with_protocol_version(&self, _version: &[u8]) -> Result<Self, Thrown> {
+        Err(not_implemented())
     }
 
     fn get_headers(&self) -> Headers {
@@ -124,11 +124,11 @@ macro_rules! message_of {
                 self.message.get_protocol_version()
             }
 
-            fn with_protocol_version(&self, version: &[u8]) -> Self {
-                Self {
-                    message: self.message.with_protocol_version(version),
+            fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
+                Ok(Self {
+                    message: self.message.with_protocol_version(version)?,
                     ..self.clone()
-                }
+                })
             }
 
             fn get_headers(&self) -> Headers {
@@ -275,8 +275,8 @@ impl RequestInterface for ServerRequest {
         self.request_target.clone()
     }
 
-    fn with_request_target(&self, _request_target: &[u8]) -> Self {
-        panic!("{NOT_IMPLEMENTED}")
+    fn with_request_target(&self, _request_target: &[u8]) -> Result<Self, Thrown> {
+        Err(not_implemented())
     }
 
     fn get_method(&self) -> PhpString {
@@ -291,8 +291,8 @@ impl RequestInterface for ServerRequest {
         Arc::clone(&self.uri)
     }
 
-    fn with_uri(&self, _uri: PsrUri, _preserve_host: bool) -> Self {
-        panic!("{NOT_IMPLEMENTED}")
+    fn with_uri(&self, _uri: PsrUri, _preserve_host: bool) -> Result<Self, Thrown> {
+        Err(not_implemented())
     }
 }
 
@@ -375,19 +375,21 @@ impl Default for Stream {
 }
 
 impl StreamInterface for Stream {
-    fn to_php_string(&self) -> PhpString {
-        self.string_content.clone()
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
+        Ok(self.string_content.clone())
     }
 
-    fn close(&self) {}
+    fn close(&self) -> Result<(), Thrown> {
+        Ok(())
+    }
 
     /// `fopen('data://text/plain,'.$content, 'r')`.
     fn detach(&self) -> Option<Resource> {
         Some(temp_stream(self.string_content.as_bytes()))
     }
 
-    fn get_size(&self) -> Option<i64> {
-        None
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(None)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -581,8 +583,8 @@ impl UriInterface for Uri {
         Err(not_implemented())
     }
 
-    fn with_user_info(&self, _user: &[u8], _password: Option<&[u8]>) -> PsrUri {
-        panic!("{NOT_IMPLEMENTED}")
+    fn with_user_info(&self, _user: &[u8], _password: Option<&[u8]>) -> Result<PsrUri, Thrown> {
+        Err(not_implemented())
     }
 
     fn with_host(&self, _host: &[u8]) -> Result<PsrUri, Thrown> {

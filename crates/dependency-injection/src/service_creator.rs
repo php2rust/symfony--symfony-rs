@@ -24,7 +24,9 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value};
 pub use symfony_deprecation_contracts::trigger_deprecation;
 
-use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata, with_class_registry};
+use crate::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, SharedGlobals, with_class_registry, with_globals,
+};
 use crate::container_builder::object_creation_error;
 use crate::exception::{Error, ErrorKind, Result};
 use crate::service_object::{ServiceObject, call_method, method_exists};
@@ -89,11 +91,32 @@ type ClosureBody = dyn Fn(&[Value]) -> Result<Value> + Send + Sync;
 #[derive(Clone)]
 pub struct ServiceCreator {
     classes: Arc<ClassRegistry>,
+    globals: Option<SharedGlobals>,
 }
 
 impl ServiceCreator {
     pub fn new(classes: Arc<ClassRegistry>) -> Self {
-        Self { classes }
+        Self {
+            classes,
+            globals: None,
+        }
+    }
+
+    /// The `$_ENV` and `$_SERVER` the constructors read
+    /// ([`current_globals()`](crate::class_metadata::current_globals)).
+    #[must_use]
+    pub fn with_globals(mut self, globals: Option<SharedGlobals>) -> Self {
+        self.globals = globals;
+        self
+    }
+
+    /// Runs `f`, which creates an object, with the class registry and the
+    /// globals of this creator as the current ones.
+    fn scoped<T>(&self, f: impl FnOnce() -> T) -> T {
+        with_class_registry(&self.classes, || match &self.globals {
+            Some(globals) => with_globals(globals, f),
+            None => f(),
+        })
     }
 
     pub fn class_registry(&self) -> &Arc<ClassRegistry> {
@@ -161,9 +184,7 @@ impl ServiceCreator {
         definition_is_deprecated: bool,
     ) -> Result<Value> {
         let reflected = self.reflect_for_creation(class)?;
-        let service = with_class_registry(&self.classes, || {
-            instantiate(class, reflected.as_deref(), arguments)
-        })?;
+        let service = self.scoped(|| instantiate(class, reflected.as_deref(), arguments))?;
         if !definition_is_deprecated
             && let Some(reflected) = reflected
             && is_deprecated_class(&reflected)
@@ -292,7 +313,7 @@ impl ServiceCreator {
 
     /// `$factory(...$arguments)`.
     pub fn call_factory(&self, factory: &Factory, arguments: &PhpArray) -> Result<Value> {
-        with_class_registry(&self.classes, || self.do_call_factory(factory, arguments))
+        self.scoped(|| self.do_call_factory(factory, arguments))
     }
 
     fn do_call_factory(&self, factory: &Factory, arguments: &PhpArray) -> Result<Value> {

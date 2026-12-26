@@ -17,6 +17,7 @@ use symfony_http_foundation::response::Response;
 use super::{DataCollector, DataCollectorInterface};
 use crate::exception::Throwable;
 use crate::profiler::ProfiledCollector;
+use crate::template_getters;
 
 /// `MemoryDataCollector`.
 #[derive(Debug, Clone)]
@@ -189,6 +190,11 @@ impl DataCollectorInterface for MemoryDataCollector {
 impl ProfiledCollector for MemoryDataCollector {
     fn class(&self) -> &str {
         CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getMemory" => Value::Int(self.get_memory()),
+        "getMemoryLimit" => self.get_memory_limit(),
     }
 
     fn serialize(&self) -> PhpArray {

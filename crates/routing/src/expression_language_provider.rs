@@ -122,7 +122,7 @@ fn evaluate(function: &str, values: &PhpArray, args: &[Value]) -> Result<Value, 
         return Err(not_ported(&callable));
     };
     match object.downcast_ref::<Closure>() {
-        Some(closure) => Ok(closure.call(args)),
+        Some(closure) => closure.call(args).map_err(Error::from),
         None => Err(not_ported(&callable)),
     }
 }

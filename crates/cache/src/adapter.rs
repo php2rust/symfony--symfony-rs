@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+use php_value::Value;
 use psr_cache::{CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::CacheInterface;
 
@@ -131,4 +132,61 @@ impl AdapterInterface for SharedAdapter {
     fn as_cache(&self) -> Option<&dyn CacheInterface<Item = CacheItem>> {
         self.0.as_cache()
     }
+}
+
+/// The PHP methods [`call_pool_method`] calls by name.
+pub(crate) fn pool_methods() -> Vec<String> {
+    [
+        "clear",
+        "commit",
+        "deleteItem",
+        "deleteItems",
+        "hasItem",
+        "prune",
+        "reset",
+    ]
+    .map(str::to_owned)
+    .to_vec()
+}
+
+/// `$pool->$name(...$arguments)` on a pool that is a PHP object (a
+/// container service); `None` for another method.
+pub(crate) fn call_pool_method(
+    pool: &dyn AdapterInterface,
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, php_value::Thrown>> {
+    let thrown = |e: Throwable| crate::abstract_adapter::to_thrown(&e);
+    let string = |i: usize| -> Vec<u8> {
+        arguments
+            .get(i)
+            .and_then(Value::to_php_string)
+            .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+    };
+    Some(match name.to_ascii_lowercase().as_str() {
+        "clear" => Ok(Value::Bool(pool.clear_prefix(&string(0)))),
+        "commit" => Ok(Value::Bool(pool.commit())),
+        "prune" => Ok(Value::Bool(pool.prune_pool().unwrap_or(false))),
+        "reset" => {
+            pool.reset_pool();
+            Ok(Value::Null)
+        }
+        "hasitem" => pool.has_item(&string(0)).map(Value::Bool).map_err(thrown),
+        "deleteitem" => pool
+            .delete_item(&string(0))
+            .map(Value::Bool)
+            .map_err(thrown),
+        "deleteitems" => {
+            let keys: Vec<Vec<u8>> = match arguments.first() {
+                Some(Value::Array(keys)) => keys
+                    .values()
+                    .map(|k| k.to_php_string().unwrap_or_default().as_bytes().to_vec())
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
+            pool.delete_items(&keys).map(Value::Bool).map_err(thrown)
+        }
+        _ => return None,
+    })
 }

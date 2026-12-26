@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 
 use php_date::DateTimeImmutable;
 use php_value::date_interval::DateInterval;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_cache::{CacheItemInterface, Throwable, Ttl};
 use psr_log::{LoggerInterface, context};
 use symfony_cache_contracts::{ItemInterface, METADATA_EXPIRY, METADATA_TAGS, RESERVED_CHARACTERS};
@@ -253,6 +253,83 @@ impl CacheItem {
     /// `microtime(true)`.
     pub(crate) fn now(&self) -> f64 {
         now(self.clock.as_deref())
+    }
+}
+
+/// The key of a protected property in an object's array.
+fn protected(name: &str) -> Key {
+    Key::from_bytes(format!("\0*\0{name}").as_bytes())
+}
+
+/// The item as a PHP value, which `serialize()` writes in a message. Its
+/// `innerItem` (with its `poolHash`) and its `clock` are `null`: they are
+/// objects of the process that made the item.
+impl PhpObject for CacheItem {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let key = PhpString::from(self.key.clone());
+        [
+            ("key", Value::String(key)),
+            ("value", self.value.clone()),
+            ("isHit", Value::Bool(self.is_hit)),
+            ("expiry", self.expiry.map_or(Value::Null, Value::Float)),
+            ("metadata", Value::Array(self.metadata.get())),
+            ("newMetadata", Value::Array(self.new_metadata.clone())),
+            ("innerItem", Value::Null),
+            ("poolHash", Value::Null),
+            ("isTaggable", Value::Bool(self.is_taggable)),
+            ("clock", Value::Null),
+        ]
+        .into_iter()
+        .map(|(name, value)| (protected(name), value))
+        .collect()
+    }
+}
+
+impl CacheItem {
+    /// The item `unserialize()` rebuilds from the properties of a
+    /// serialized one.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `Error` when the data has no `key`.
+    pub fn from_properties(properties: &PhpArray) -> Result<Self, Thrown> {
+        let property = |name: &str| {
+            properties
+                .get(&protected(name))
+                .or_else(|| properties.get(&Key::from(name)))
+        };
+        let array = |name: &str| {
+            property(name)
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+        };
+        let Some(key) = property("key").and_then(Value::to_php_string) else {
+            return Err(Thrown::new(
+                "Error",
+                format!(
+                    "Typed property {}::$key must not be accessed before initialization",
+                    Self::CLASS
+                ),
+                0,
+            ));
+        };
+        Ok(Self {
+            key: key.as_bytes().to_vec(),
+            value: property("value").cloned().unwrap_or_default(),
+            is_hit: property("isHit").is_some_and(Value::is_truthy),
+            expiry: property("expiry")
+                .filter(|expiry| !expiry.is_null())
+                .map(php_value::ops::to_float),
+            metadata: SharedMetadata::from(array("metadata")),
+            new_metadata: array("newMetadata"),
+            is_taggable: property("isTaggable").is_some_and(Value::is_truthy),
+            ..Self::default()
+        })
     }
 }
 

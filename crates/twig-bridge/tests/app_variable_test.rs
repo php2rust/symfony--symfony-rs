@@ -444,7 +444,59 @@ fn template_getters() {
             .unwrap()
             .is_err_and(|e| e.class == "RuntimeException")
     );
-    assert!(app_variable.call_method("getSession", &[]).is_none());
+    assert!(
+        app_variable
+            .call_method("getSession", &[])
+            .unwrap()
+            .is_err_and(|e| e.class == "RuntimeException")
+    );
+}
+
+/// `app.session` in a template: `app.session.set()`, `app.session.get()`
+/// and `app.session.flashBag.get()`.
+#[test]
+fn the_session_has_its_methods_in_templates() {
+    let app_variable = set_up();
+    let session = Session::new(
+        Arc::new(MockArraySessionStorage::new("MOCKSESSID", None)),
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+    let request = request(PhpArray::new());
+    request.with_mut(|r| r.set_session(Arc::new(session) as Arc<dyn SessionInterface>));
+    set_request_stack(&app_variable, Some(request));
+
+    let call = |object: &Value, name: &str, arguments: &[Value]| {
+        object
+            .as_object()
+            .unwrap()
+            .call_method(name, arguments)
+            .unwrap()
+            .unwrap()
+    };
+    let session = app_variable
+        .call_method("getSession", &[])
+        .unwrap()
+        .unwrap();
+    call(&session, "set", &["theme".into(), "dark".into()]);
+    assert_eq!(
+        Value::from("dark"),
+        call(&session, "get", &["theme".into()])
+    );
+    assert_eq!(
+        Value::from("large"),
+        call(&session, "get", &["size".into(), "large".into()])
+    );
+    let flash_bag = call(&session, "getFlashBag", &[]);
+    call(&flash_bag, "add", &["notice".into(), "Saved".into()]);
+    let notices = Value::Array(PhpArray::list([Value::from("Saved")]));
+    assert_eq!(notices, call(&flash_bag, "get", &["notice".into()]));
+    assert_eq!(
+        Value::Bool(false),
+        call(&flash_bag, "has", &["notice".into()])
+    );
 }
 
 /// `setTokenStorage($user)`: a token storage that holds a

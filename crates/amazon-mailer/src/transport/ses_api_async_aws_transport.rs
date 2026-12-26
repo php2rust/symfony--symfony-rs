@@ -113,6 +113,7 @@ impl SesApiAsyncAwsTransport {
             },
             body: Body::default(),
             headers: None,
+            ..SesMessage::default()
         };
         let mut destination = Destination {
             to_addresses: Some(stringify_addresses(&Self::get_recipients(

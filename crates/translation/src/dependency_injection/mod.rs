@@ -13,6 +13,7 @@ pub mod translation_dumper_pass;
 pub mod translation_extractor_pass;
 pub mod translator_pass;
 pub mod translator_paths_pass;
+pub mod writer_services;
 
 pub use data_collector_translator_pass::DataCollectorTranslatorPass;
 pub use logging_translator_pass::LoggingTranslatorPass;
@@ -35,11 +36,11 @@ pub const TRANSLATOR_BAG_INTERFACE: &str =
 type PassFactory = (&'static str, fn() -> Pass);
 
 /// Declares to `registry` the constructors of the compiler passes and of
-/// the services (`services::register_classes`).and of
 /// the services (`services::register_classes`).
 pub fn register_classes(registry: &mut ClassRegistry) {
     services::register_classes(registry);
     extractor_services::register_classes(registry);
+    writer_services::register_classes(registry);
     let passes: [PassFactory; 6] = [
         (DataCollectorTranslatorPass::CLASS, || {
             Pass::new(DataCollectorTranslatorPass)
