@@ -17,6 +17,7 @@ use super::util::string_utils;
 use super::{AbstractWidget, Lines, ScheduledTickTrait, Widget, WidgetContext};
 use crate::ansi::AnsiUtils;
 use crate::r#loop::PeriodicStepper;
+use crate::php::to_single_line;
 use crate::render::RenderContext;
 use crate::{Exception, Result};
 
@@ -398,22 +399,4 @@ impl Widget for LoaderWidget {
     fn on_detach(&self) {
         self.detach_loader();
     }
-}
-
-/// `preg_replace('/[\r\n]+/', ' ', $text)`.
-fn to_single_line(text: &[u8]) -> Vec<u8> {
-    let mut result = Vec::with_capacity(text.len());
-    let mut in_break = false;
-    for &b in text {
-        if b == b'\r' || b == b'\n' {
-            if !in_break {
-                result.push(b' ');
-                in_break = true;
-            }
-        } else {
-            result.push(b);
-            in_break = false;
-        }
-    }
-    result
 }

@@ -316,7 +316,10 @@ fn testGapViaStylesheet() {
 
     let stylesheet = StyleSheet::new([(".spaced", Style::new().with_gap(2))]);
     let renderer = Renderer::with(Some(&stylesheet), None);
-    let lines = renderer.render(&(root as WidgetRef), 40, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 40, 24)
+        .unwrap()
+        .to_array();
 
     // With gap=2: First, 2 empty lines, Second = 4 total
     assert_eq!(4, lines.len());
@@ -340,7 +343,10 @@ fn testDirectionViaStylesheet() {
         Style::new().with_direction(Direction::Horizontal),
     )]);
     let renderer = Renderer::with(Some(&stylesheet), None);
-    let lines = renderer.render(&(root as WidgetRef), 40, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 40, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     assert_contains("Left", &lines[0]);
@@ -370,13 +376,13 @@ fn testResponsiveDirectionViaBreakpoint() {
     let renderer = Renderer::with(Some(&stylesheet), None);
 
     // Narrow terminal: vertical (2 lines)
-    let lines = renderer.render(&root, 60, 24).unwrap();
+    let lines = renderer.render_frame(&root, 60, 24).unwrap().to_array();
     assert_eq!(2, lines.len());
     assert_contains("A", &lines[0]);
     assert_contains("B", &lines[1]);
 
     // Wide terminal: horizontal (1 line)
-    let lines = renderer.render(&root, 120, 24).unwrap();
+    let lines = renderer.render_frame(&root, 120, 24).unwrap().to_array();
     assert_eq!(1, lines.len());
     assert_contains("A", &lines[0]);
     assert_contains("B", &lines[0]);
@@ -404,7 +410,10 @@ fn testHiddenWidgetIsNotRendered(#[case] stylesheet: Option<StyleSheet>) {
     root.add(container);
 
     let renderer = Renderer::with(stylesheet.as_ref(), None);
-    let lines = renderer.render(&(root as WidgetRef), 40, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 40, 24)
+        .unwrap()
+        .to_array();
 
     let text = implode(&strip_all(&lines));
     assert_contains("Visible", &text);
@@ -425,7 +434,10 @@ fn testHiddenWidgetTakesNoVerticalSpace() {
     root.add(container);
 
     let renderer = Renderer::new();
-    let lines = renderer.render(&(root as WidgetRef), 40, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 40, 24)
+        .unwrap()
+        .to_array();
 
     // A + gap + C = 3 lines (no gap for the hidden widget)
     assert_eq!(3, lines.len());
@@ -448,7 +460,10 @@ fn testHiddenWidgetTakesNoHorizontalSpace() {
     root.add(container);
 
     let renderer = Renderer::new();
-    let lines = renderer.render(&(root as WidgetRef), 40, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 40, 24)
+        .unwrap()
+        .to_array();
 
     // Hidden widget should not take column space: the visible widgets should share the full width
     assert_eq!(1, lines.len());
@@ -485,13 +500,13 @@ fn testHiddenWidgetViaBreakpoint() {
     let renderer = Renderer::with(Some(&stylesheet), None);
 
     // Narrow: both visible
-    let lines = renderer.render(&root, 60, 24).unwrap();
+    let lines = renderer.render_frame(&root, 60, 24).unwrap().to_array();
     let text = implode(&strip_all(&lines));
     assert_contains("Always", &text);
     assert_contains("Mobile Only", &text);
 
     // Wide: hint hidden
-    let lines = renderer.render(&root, 120, 24).unwrap();
+    let lines = renderer.render_frame(&root, 120, 24).unwrap().to_array();
     let text = implode(&strip_all(&lines));
     assert_contains("Always", &text);
     assert_not_contains("Mobile Only", &text);
@@ -513,7 +528,10 @@ fn testHiddenFalseOverridesInheritedHidden() {
 
     let stylesheet = StyleSheet::new([(".item", Style::new().with_hidden(true))]);
     let renderer = Renderer::with(Some(&stylesheet), None);
-    let lines = renderer.render(&(root as WidgetRef), 40, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 40, 24)
+        .unwrap()
+        .to_array();
 
     let text = implode(&strip_all(&lines));
     assert_contains("Visible", &text);
@@ -538,7 +556,10 @@ fn testHiddenContainerHidesAllChildren() {
     root.add(container);
 
     let renderer = Renderer::new();
-    let lines = renderer.render(&(root as WidgetRef), 40, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 40, 24)
+        .unwrap()
+        .to_array();
 
     let text = implode(&strip_all(&lines));
     assert_contains("Before", &text);
@@ -622,7 +643,10 @@ fn testBorderOuterStyleInheritsFromGrandparent() {
     root.add(outer);
 
     let renderer = Renderer::new();
-    let lines = renderer.render(&(root as WidgetRef), 30, 10).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 30, 10)
+        .unwrap()
+        .to_array();
 
     let border_line = &lines[0];
 
@@ -680,8 +704,9 @@ fn render_container(container: WidgetRef, columns: i64, rows: i64) -> Vec<Vec<u8
     let renderer = Renderer::new();
 
     renderer
-        .render(&(root as WidgetRef), columns, rows)
+        .render_frame(&(root as WidgetRef), columns, rows)
         .unwrap()
+        .to_array()
 }
 
 /// Test helper: a `ContainerWidget` subclass that updates child state in

@@ -6,6 +6,7 @@
 use indexmap::IndexMap;
 
 use super::KeyParser;
+use crate::Result;
 
 /// The bindings: action name to key identifiers, in PHP's insertion order.
 pub type Bindings = IndexMap<String, Vec<String>>;
@@ -19,8 +20,23 @@ pub struct Keybindings {
 
 impl Keybindings {
     /// `new Keybindings($bindings, $parser)`: without a parser, a new one.
-    #[must_use]
-    pub fn new(bindings: Bindings, parser: Option<KeyParser>) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` when a key id has no key, names an
+    /// unknown modifier or an unknown key.
+    pub fn new(bindings: Bindings, parser: Option<KeyParser>) -> Result<Self> {
+        let parser = parser.unwrap_or_default();
+        for key_id in bindings.values().flatten() {
+            parser.validate_key_id(key_id)?;
+        }
+
+        Ok(Self { bindings, parser })
+    }
+
+    /// The bindings of widgets and of checked `Keybindings` put together:
+    /// their keys are valid.
+    pub(crate) fn validated(bindings: Bindings, parser: Option<KeyParser>) -> Self {
         Self {
             bindings,
             parser: parser.unwrap_or_default(),

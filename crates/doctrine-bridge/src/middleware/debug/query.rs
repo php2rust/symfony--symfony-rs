@@ -1,5 +1,5 @@
 //! Port of `Middleware\Debug\Query`: a query, its parameters and types,
-//! and its duration.
+//! its duration, and whether it ran on the primary database.
 //!
 //! The duration is shared with the [`super::DebugDataHolder`] entry of
 //! the query (PHP stores `$query->getDuration(...)`), so a query stopped
@@ -14,8 +14,9 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Instant;
 
 use php_value::{Key, PhpArray, Value};
-use php2rust_doctrine_dbal::ParameterType;
+use php2rust_doctrine_dbal::connections::PrimaryReadReplicaConnection;
 use php2rust_doctrine_dbal::logging::parameter_type_value;
+use php2rust_doctrine_dbal::{Connection, ParameterType};
 
 /// `hrtime(true)`: nanoseconds of a monotonic clock. Under a mocked clock
 /// (`php_value::clock`), symfony/phpunit-bridge's `ClockMock::hrtime(true)`:
@@ -41,14 +42,32 @@ pub fn parameter_type(r#type: ParameterType) -> Value {
     parameter_type_value(r#type)
 }
 
+/// What `stop()` sets: `$duration` and `$ranOnPrimary`.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Outcome {
+    pub(crate) duration: Option<f64>,
+    pub(crate) ran_on_primary: Option<bool>,
+}
+
 /// `Query`.
-#[derive(Debug)]
 pub struct Query {
     sql: String,
     params: PhpArray,
     types: PhpArray,
     start: Option<i64>,
-    duration: Arc<Mutex<Option<f64>>>,
+    outcome: Arc<Mutex<Outcome>>,
+    connection: Option<Arc<Connection>>,
+}
+
+impl std::fmt::Debug for Query {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Query")
+            .field("sql", &self.sql)
+            .field("params", &self.params)
+            .field("types", &self.types)
+            .field("outcome", &self.outcome)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Clone for Query {
@@ -59,7 +78,8 @@ impl Clone for Query {
             params: self.params.clone(),
             types: self.types.clone(),
             start: self.start,
-            duration: Arc::new(Mutex::new(*self.lock_duration())),
+            outcome: Arc::new(Mutex::new(*self.lock_outcome())),
+            connection: self.connection.clone(),
         }
     }
 }
@@ -73,12 +93,23 @@ impl Query {
             params: PhpArray::new(),
             types: PhpArray::new(),
             start: None,
-            duration: Arc::new(Mutex::new(None)),
+            outcome: Arc::default(),
+            connection: None,
         }
     }
 
-    fn lock_duration(&self) -> std::sync::MutexGuard<'_, Option<f64>> {
-        self.duration.lock().unwrap_or_else(PoisonError::into_inner)
+    /// `new Query($sql, $connection)`: the connection tells whether the
+    /// query ran on the primary database.
+    #[must_use]
+    pub fn with_connection(sql: &str, connection: Option<Arc<Connection>>) -> Self {
+        Self {
+            connection,
+            ..Self::new(sql)
+        }
+    }
+
+    fn lock_outcome(&self) -> std::sync::MutexGuard<'_, Outcome> {
+        self.outcome.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// `start()`.
@@ -86,7 +117,8 @@ impl Query {
         self.start = Some(hrtime());
     }
 
-    /// `stop()`: the duration in seconds since `start()`.
+    /// `stop()`: the duration in seconds since `start()`, and whether a
+    /// primary/read-replica connection is on its primary database.
     pub fn stop(&self) {
         if let Some(start) = self.start {
             #[expect(
@@ -94,7 +126,16 @@ impl Query {
                 reason = "PHP divides the int nanoseconds by 1e9 as a float"
             )]
             let duration = (hrtime() - start) as f64 / 1e9;
-            *self.lock_duration() = Some(duration);
+            let ran_on_primary = self
+                .connection
+                .as_ref()
+                .filter(|connection| connection.instance_of(PrimaryReadReplicaConnection::CLASS))
+                .map(|connection| connection.is_connected_to_primary());
+            let mut outcome = self.lock_outcome();
+            outcome.duration = Some(duration);
+            if ran_on_primary.is_some() {
+                outcome.ran_on_primary = ran_on_primary;
+            }
         }
     }
 
@@ -137,11 +178,18 @@ impl Query {
     /// `getDuration()`: the duration in seconds.
     #[must_use]
     pub fn get_duration(&self) -> Option<f64> {
-        *self.lock_duration()
+        self.lock_outcome().duration
     }
 
-    /// What `getDuration(...)` reads: the duration, also once it is set.
-    pub(crate) fn duration_cell(&self) -> Arc<Mutex<Option<f64>>> {
-        Arc::clone(&self.duration)
+    /// `ranOnPrimary()`: `None` for a connection without replicas.
+    #[must_use]
+    pub fn ran_on_primary(&self) -> Option<bool> {
+        self.lock_outcome().ran_on_primary
+    }
+
+    /// What `getDuration(...)` and `ranOnPrimary(...)` read, also once
+    /// `stop()` set it.
+    pub(crate) fn outcome_cell(&self) -> Arc<Mutex<Outcome>> {
+        Arc::clone(&self.outcome)
     }
 }

@@ -1,6 +1,6 @@
 //! Port of the `SchemaListener` namespace: ORM `postGenerateSchema`
 //! listeners that add the tables of other DBAL users (cache adapter, lock
-//! store, messenger transport, session handler, remember-me token
+//! store, messenger transport and inbox, session handler, remember-me token
 //! provider) to the schema the ORM generates, without the tables the
 //! connection's schema assets filter excludes.
 //!
@@ -13,7 +13,13 @@
 //!
 //! Upstream: symfony/doctrine-bridge SchemaListener/AbstractSchemaListener.php
 
-#[cfg(any(feature = "cache", feature = "lock", feature = "security"))]
+#[cfg(any(
+    feature = "cache",
+    feature = "doctrine-messenger",
+    feature = "lock",
+    feature = "security",
+    feature = "session"
+))]
 mod configurators;
 mod listeners;
 
@@ -21,8 +27,8 @@ use std::sync::Arc;
 
 pub use listeners::{
     DoctrineDbalCacheAdapterSchemaListener, LockStoreSchemaListener,
-    MessengerTransportDoctrineSchemaListener, PdoSessionHandlerSchemaListener,
-    RememberMeTokenProviderDoctrineSchemaListener,
+    MessengerInboxDoctrineSchemaListener, MessengerTransportDoctrineSchemaListener,
+    PdoSessionHandlerSchemaListener, RememberMeTokenProviderDoctrineSchemaListener,
 };
 use php_value::url::bin2hex;
 use php_value::{PhpArray, Thrown, Value};

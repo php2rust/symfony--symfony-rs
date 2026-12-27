@@ -20,15 +20,21 @@ pub type Find = Box<dyn Fn(&Value) -> Result<Option<Object>, Thrown> + Send + Sy
 pub type Calls = Arc<Mutex<Vec<(String, PhpArray)>>>;
 pub type FindOneBy = Box<dyn Fn(&PhpArray) -> Result<Option<Object>, Thrown> + Send + Sync>;
 
-/// `createMock(ObjectRepository::class)`: `find()` and `findOneBy()` as
-/// configured (a call that is not configured fails the test); the calls
+/// What `findBy()` gets: the criteria, the order, the limit, the offset.
+pub type FindByArguments = (PhpArray, Option<PhpArray>, Option<i64>, Option<i64>);
+
+/// `createMock(ObjectRepository::class)`: `find()`, `findBy()` and
+/// `findOneBy()` as configured (a call that is not configured fails the test); the calls
 /// are recorded.
 #[derive(Default)]
 pub struct MockRepository {
     pub find: Option<Find>,
     pub find_one_by: Option<FindOneBy>,
+    /// What `findBy()` returns.
+    pub find_by: Option<Vec<Object>>,
     pub find_calls: Mutex<Vec<Value>>,
     pub find_one_by_calls: Mutex<Vec<PhpArray>>,
+    pub find_by_calls: Mutex<Vec<FindByArguments>>,
 }
 
 impl MockRepository {
@@ -38,6 +44,10 @@ impl MockRepository {
 
     pub fn find_one_by_calls(&self) -> Vec<PhpArray> {
         self.find_one_by_calls.lock().unwrap().clone()
+    }
+
+    pub fn find_by_calls(&self) -> Vec<FindByArguments> {
+        self.find_by_calls.lock().unwrap().clone()
     }
 }
 
@@ -53,12 +63,18 @@ impl ObjectRepository for MockRepository {
 
     fn find_by(
         &self,
-        _: &PhpArray,
-        _: Option<&PhpArray>,
-        _: Option<i64>,
-        _: Option<i64>,
+        criteria: &PhpArray,
+        order_by: Option<&PhpArray>,
+        limit: Option<i64>,
+        offset: Option<i64>,
     ) -> Result<Vec<Object>, Thrown> {
-        panic!("findBy() is not expected")
+        self.find_by_calls.lock().unwrap().push((
+            criteria.clone(),
+            order_by.cloned(),
+            limit,
+            offset,
+        ));
+        Ok(self.find_by.clone().expect("findBy() is not expected"))
     }
 
     fn find_one_by(&self, criteria: &PhpArray) -> Result<Option<Object>, Thrown> {

@@ -17,6 +17,13 @@
 //! [`php_value::dateparse::strtotime`], which reads texts in UTC and
 //! refuses ([`Unsupported`]) the texts it does not know.
 //!
+//! With the feature `clock`, this module's functions follow the
+//! `MockClock` that is set as the global clock
+//! (`symfony_clock::Clock::set()`) after the mock is enabled, for example
+//! by `ClockSensitiveTrait::mock_time()`. Code that reads
+//! [`php_value::clock`] itself does not follow it. The global clock is
+//! the one of the process, not of the thread.
+//!
 //! Upstream: symfony/phpunit-bridge ClockMock.php
 
 use std::cell::RefCell;
@@ -33,19 +40,86 @@ thread_local! {
     static GUARD: RefCell<Option<MockClock>> = const { RefCell::new(None) };
 }
 
+#[cfg(feature = "clock")]
+thread_local! {
+    /// `ClockMock::$initialGlobalClock`.
+    static INITIAL_GLOBAL_CLOCK: RefCell<Option<symfony_clock::SharedClock>> =
+        const { RefCell::new(None) };
+}
+
+/// `getMockClock()`: calls `f` with the global clock when it is a
+/// `MockClock` that was set after enabling the mock.
+#[cfg(feature = "clock")]
+fn with_global_mock_clock<R>(f: impl FnOnce(&symfony_clock::MockClock) -> R) -> Option<R> {
+    if GUARD.with(|guard| guard.borrow().is_none()) {
+        return None;
+    }
+    let clock = symfony_clock::Clock::get();
+    let is_initial = INITIAL_GLOBAL_CLOCK.with(|initial| {
+        initial
+            .borrow()
+            .as_ref()
+            .is_some_and(|initial| std::sync::Arc::ptr_eq(initial, &clock))
+    });
+    if is_initial {
+        return None;
+    }
+    clock.downcast_ref::<symfony_clock::MockClock>().map(f)
+}
+
+/// Keeps the global clock of the time when the mock is enabled.
+fn save_global_clock() {
+    #[cfg(feature = "clock")]
+    INITIAL_GLOBAL_CLOCK.with(|initial| {
+        *initial.borrow_mut() = Some(symfony_clock::Clock::get());
+    });
+}
+
+/// `now()` of the global `MockClock`, if it is followed.
+fn global_now() -> Option<f64> {
+    #[cfg(feature = "clock")]
+    return with_global_mock_clock(|clock| {
+        let now = clock.now();
+        float(now.get_timestamp()) + f64::from(now.get_microsecond()) / 1_000_000.0
+    });
+    #[cfg(not(feature = "clock"))]
+    None
+}
+
+/// `$clock->sleep($seconds)` on the global `MockClock`; `false` when it is
+/// not followed.
+#[cfg(feature = "clock")]
+fn global_sleep(seconds: f64) -> Result<bool, ClockMockError> {
+    with_global_mock_clock(|clock| clock.sleep(seconds))
+        .transpose()
+        .map(|slept| slept.is_some())
+        .map_err(|error| ClockMockError::Date(error.to_string()))
+}
+
+#[cfg(not(feature = "clock"))]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the function of the feature `clock` can fail"
+)]
+const fn global_sleep(_seconds: f64) -> Result<bool, ClockMockError> {
+    Ok(false)
+}
+
 /// The exceptions the clock functions throw.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ClockMockError {
     /// PHP's `\ValueError`: `sleep()` or `usleep()` of a negative time on
     /// the real clock.
     ValueError(String),
+    /// The date exception of the global `MockClock`'s `sleep()`.
+    Date(String),
 }
 
 impl ClockMockError {
     /// The PHP exception's message.
     pub fn message(&self) -> &str {
         match self {
-            Self::ValueError(message) => message,
+            Self::ValueError(message) | Self::Date(message) => message,
         }
     }
 }
@@ -63,6 +137,7 @@ impl std::error::Error for ClockMockError {}
 /// (PHP's `false`) gives the real clock back. A second call replaces the
 /// clock the first one set.
 pub fn with_clock_mock(now: Option<f64>) {
+    save_global_clock();
     GUARD.with(|guard| {
         // Restore the clock in place before this module's first call, so
         // that the new guard restores that one in its turn.
@@ -76,6 +151,7 @@ pub fn with_clock_mock(now: Option<f64>) {
 /// `ClockMock::withClockMock(true)`: fixes the clock of this thread at the
 /// real current time.
 pub fn with_clock_mock_now() {
+    save_global_clock();
     GUARD.with(|guard| {
         drop(guard.borrow_mut().take());
         *guard.borrow_mut() = Some(clock::mock_at(clock::microtime()));
@@ -90,7 +166,7 @@ pub fn is_clock_mocked() -> bool {
 
 /// The mocked clock, if any.
 fn mocked() -> Option<f64> {
-    clock::is_mocked().then(clock::microtime)
+    clock::is_mocked().then(|| global_now().unwrap_or_else(clock::microtime))
 }
 
 /// `(int) $float`: the integer part (saturating, as PHP 8 on 64-bit for
@@ -113,7 +189,7 @@ const fn float(value: i64) -> f64 {
 
 /// `time()`.
 pub fn time() -> i64 {
-    clock::time()
+    global_now().map_or_else(clock::time, int)
 }
 
 /// `sleep($seconds)`: on a mocked clock, moves it forward by `$seconds`
@@ -124,7 +200,9 @@ pub fn time() -> i64 {
 /// PHP's `\ValueError` for a negative time on the real clock.
 pub fn sleep(seconds: i64) -> Result<i64, ClockMockError> {
     if clock::is_mocked() {
-        clock::sleep(seconds);
+        if !global_sleep(float(seconds))? {
+            clock::sleep(seconds);
+        }
         return Ok(0);
     }
     let seconds = u64::try_from(seconds).map_err(|_| {
@@ -144,7 +222,9 @@ pub fn sleep(seconds: i64) -> Result<i64, ClockMockError> {
 /// PHP's `\ValueError` for a negative time on the real clock.
 pub fn usleep(microseconds: i64) -> Result<(), ClockMockError> {
     if clock::is_mocked() {
-        clock::usleep(microseconds);
+        if !global_sleep(float(microseconds) / 1_000_000.0)? {
+            clock::usleep(microseconds);
+        }
         return Ok(());
     }
     let microseconds = u64::try_from(microseconds).map_err(|_| {

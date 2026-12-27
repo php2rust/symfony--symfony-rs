@@ -63,6 +63,32 @@ pub const F11: &str = "f11";
 /// `Key::F12`.
 pub const F12: &str = "f12";
 
+/// `Key::LABELS`.
+const LABELS: [(&str, &str); 15] = [
+    (ESCAPE, "Esc"),
+    (ENTER, "↵"),
+    (TAB, "Tab"),
+    (SPACE, "Space"),
+    (BACKSPACE, "⌫"),
+    (DELETE, "Del"),
+    (INSERT, "Ins"),
+    (HOME, "Home"),
+    (END, "End"),
+    (PAGE_UP, "⇞"),
+    (PAGE_DOWN, "⇟"),
+    (UP, "▲"),
+    (DOWN, "▼"),
+    (LEFT, "◀"),
+    (RIGHT, "▶"),
+];
+
+/// `self::LABELS[$key] ?? null`.
+fn special_label(key: &str) -> Option<&'static str> {
+    LABELS
+        .iter()
+        .find_map(|(name, label)| (*name == key).then_some(*label))
+}
+
 /// `$prefix.strtolower($key)`: PHP's `strtolower()` only changes ASCII.
 fn with_prefix(prefix: &str, key: &str) -> String {
     format!("{prefix}{}", key.to_ascii_lowercase())
@@ -84,6 +110,12 @@ pub fn shift(key: &str) -> String {
 #[must_use]
 pub fn alt(key: &str) -> String {
     with_prefix("alt+", key)
+}
+
+/// `Key::super()`.
+#[must_use]
+pub fn super_(key: &str) -> String {
+    with_prefix("super+", key)
 }
 
 /// `Key::ctrlShift()`.
@@ -108,4 +140,26 @@ pub fn shift_alt(key: &str) -> String {
 #[must_use]
 pub fn ctrl_shift_alt(key: &str) -> String {
     with_prefix("ctrl+shift+alt+", key)
+}
+
+/// `Key::label()`: a human-readable display label for a key identifier,
+/// for example "▲" for [`UP`] or "Ctrl+C" for `ctrl("c")`.
+#[must_use]
+pub fn label(key: &str) -> String {
+    if let Some(label) = special_label(key) {
+        return label.to_owned();
+    }
+
+    key.split('+')
+        .map(|part| match part {
+            "ctrl" => "Ctrl".to_owned(),
+            "shift" => "Shift".to_owned(),
+            "alt" => "Alt".to_owned(),
+            "super" => "Super".to_owned(),
+            "hyper" => "Hyper".to_owned(),
+            "meta" => "Meta".to_owned(),
+            _ => special_label(part).map_or_else(|| part.to_uppercase(), str::to_owned),
+        })
+        .collect::<Vec<_>>()
+        .join("+")
 }

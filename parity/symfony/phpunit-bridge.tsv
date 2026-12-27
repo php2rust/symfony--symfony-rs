@@ -1,4 +1,4 @@
-# symfony/phpunit-bridge at 787a8c62569b9b119262c2ee04582a36f3b00d42: upstream test	method	status	rust test
+# symfony/phpunit-bridge at f8bbe317938491822a03b3939b677b9a31d4ced7: upstream test	method	status	rust test
 Tests/ClassExistsMockTest.php	ClassExistsMockTest::testClassExists	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testClassExists
 Tests/ClassExistsMockTest.php	ClassExistsMockTest::testClassExistsOnEnums	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testClassExistsOnEnums
 Tests/ClassExistsMockTest.php	ClassExistsMockTest::testEnumExists	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testEnumExists
@@ -6,11 +6,14 @@ Tests/ClassExistsMockTest.php	ClassExistsMockTest::testEnumExistsOnClasses	porte
 Tests/ClassExistsMockTest.php	ClassExistsMockTest::testInterfaceExists	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testInterfaceExists
 Tests/ClassExistsMockTest.php	ClassExistsMockTest::testTraitExists	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testTraitExists
 Tests/ClockMockTest.php	ClockMockTest::testDate	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testDate
+Tests/ClockMockTest.php	ClockMockTest::testFollowsTheGlobalMockClock	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testFollowsTheGlobalMockClock
 Tests/ClockMockTest.php	ClockMockTest::testGmDate	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testGmDate
 Tests/ClockMockTest.php	ClockMockTest::testHrTime	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testHrTime
 Tests/ClockMockTest.php	ClockMockTest::testHrTimeAsNumber	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testHrTimeAsNumber
 Tests/ClockMockTest.php	ClockMockTest::testHrTimeAsNumberWithLeadingZerosInTheNanoseconds	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testHrTimeAsNumberWithLeadingZerosInTheNanoseconds
 Tests/ClockMockTest.php	ClockMockTest::testHrTimeWithoutClockMock	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testHrTimeWithoutClockMock
+Tests/ClockMockTest.php	ClockMockTest::testIgnoresAGlobalMockClockSetBeforeEnablingTheMock	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testIgnoresAGlobalMockClockSetBeforeEnablingTheMock
+Tests/ClockMockTest.php	ClockMockTest::testIgnoresTheGlobalMockClockWhenDisabled	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testIgnoresTheGlobalMockClockWhenDisabled
 Tests/ClockMockTest.php	ClockMockTest::testMicrotime	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testMicrotime
 Tests/ClockMockTest.php	ClockMockTest::testMicrotimeAsFloat	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testMicrotimeAsFloat
 Tests/ClockMockTest.php	ClockMockTest::testSleep	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testSleep
@@ -18,6 +21,17 @@ Tests/ClockMockTest.php	ClockMockTest::testStrToTime	ported	crates/phpunit-bridg
 Tests/ClockMockTest.php	ClockMockTest::testTime	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testTime
 Tests/ClockMockTest.php	ClockMockTest::testUsleep	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testUsleep
 Tests/CoverageListenerTest.php	CoverageListenerTest::test	n/a: runs PHPUnit < 10 with the bridge's CoverageListener on fixture projects and checks its @covers output; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testClassifiesDebugClassLoaderDeprecationAsDirectWhenRegisteredThroughPhpunitConfiguration	n/a: runs the phpunit program with the resolver registered in its configuration and checks its output; PHPUnit's direct/indirect filter of issues has no Rust counterpart	
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testDoesNotResolveUnrelatedOrIncompleteTraces	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testDoesNotResolveUnrelatedOrIncompleteTraces
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testFiltersDebugClassLoaderDeprecationAsDirectWhenRegisteredThroughPhpunitConfiguration	n/a: runs the phpunit program with the resolver registered in its configuration and checks its output; PHPUnit's direct/indirect filter of issues has no Rust counterpart	
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testResolvesAnActualDebugClassLoaderDeprecation	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testResolvesAnActualDebugClassLoaderDeprecation
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testResolvesDebugClassLoaderDeprecations	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testResolvesDebugClassLoaderDeprecations
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testResolvesDeprecationTriggeredWhileLoadingAnAnonymousClass	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testResolvesDeprecationTriggeredWhileLoadingAnAnonymousClass
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testUsesDeclaringClassAsCalleeForReturnTypeDeprecations	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testUsesDeclaringClassAsCalleeForReturnTypeDeprecations
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testUsesFilePassedToDebugClassLoaderAsCaller	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testUsesFilePassedToDebugClassLoaderAsCaller
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testUsesInnermostRecursiveDebugClassLoaderFrame	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testUsesInnermostRecursiveDebugClassLoaderFrame
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testUsesLoadedClassAsCalleeForDeprecationsAboutThatClass	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testUsesLoadedClassAsCalleeForDeprecationsAboutThatClass
+Tests/DebugClassLoaderIssueTriggerResolverTest.php	DebugClassLoaderIssueTriggerResolverTest::testUsesLoadedClassAsCalleeForPhpInternalCallee	ported	crates/phpunit-bridge/tests/debug_class_loader_issue_trigger_resolver_test.rs::testUsesLoadedClassAsCalleeForPhpInternalCallee
 Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineArgumentException	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineArgumentException
 Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineFileException	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineFileException
 Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineFileWriteError	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineFileWriteError
@@ -78,16 +92,32 @@ Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneInIsolat
 Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneWithAnnotation	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
 Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testMany	n/a: the @expectedDeprecation annotation inside PHPUnit < 10's legacy group; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
 Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testOne	n/a: the @expectedDeprecation annotation inside PHPUnit < 10's legacy group; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/Extension/RecorderSubscriberTest.php	RecorderSubscriberTest::testIsAbsolutePath	ported	crates/phpunit-bridge/tests/extension/recorder_subscriber_test.rs::testIsAbsolutePath
+Tests/Extension/RecorderSubscriberTest.php	RecorderSubscriberTest::testResolveRecordPath	ported	crates/phpunit-bridge/tests/extension/recorder_subscriber_test.rs::testResolveRecordPath
 Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to see it fail, not a test of its own	
 Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOneInIsolation	n/a: a fixture test case that a .phpt file runs under PHPUnit to see it fail, not a test of its own	
 Tests/FailTests/NoAssertionsTestNotRisky.php	NoAssertionsTestNotRisky::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
 Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
 Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testTwo	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
+Tests/Fixtures/IssueTriggerResolverIntegration/IssueTrigger.php	IssueTrigger::testDebugClassLoaderDeprecation	n/a: a fixture test case that DebugClassLoaderIssueTriggerResolverTest runs under PHPUnit, not a test of the suite	
 Tests/Fixtures/coverage/tests/BarCovTest.php	BarCovTest::testBarCov	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
 Tests/Fixtures/coverage/tests/CoversDefaultClassTest.php	CoversDefaultClassTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
 Tests/Fixtures/coverage/tests/CoversNothingTest.php	CoversNothingTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
 Tests/Fixtures/coverage/tests/CoversTest.php	CoversTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
 Tests/Fixtures/coverage/tests/SutNotFoundTest.php	SutNotFoundTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/httprecorder/tests/HttpRecorded.php	HttpRecorded::testClassLevelRecord	ported	crates/phpunit-bridge/tests/httprecorder_test.rs::testClassLevelRecord
+Tests/Fixtures/httprecorder/tests/HttpRecorded.php	HttpRecorded::testCursorSurvivesTheClientBeingRecreated	ported	crates/phpunit-bridge/tests/httprecorder_test.rs::testCursorSurvivesTheClientBeingRecreated
+Tests/Fixtures/httprecorder/tests/HttpRecorded.php	HttpRecorded::testDataSet	ported	crates/phpunit-bridge/tests/httprecorder_test.rs::testDataSet
+Tests/Fixtures/httprecorder/tests/HttpRecorded.php	HttpRecorded::testMethodLevelRecord	ported	crates/phpunit-bridge/tests/httprecorder_test.rs::testMethodLevelRecord
+Tests/Fixtures/httprecorder/tests/HttpRecorded.php	HttpRecorded::testMissIsReportedEvenWhenCaught	ported	crates/phpunit-bridge/tests/httprecorder_test.rs::testMissIsReportedEvenWhenCaught
+Tests/Fixtures/httprecorder/tests/RecordMode.php	RecordMode::testRecorded	ported	crates/phpunit-bridge/tests/httprecorder_test.rs::testRecorded
+Tests/Fixtures/httprecorder/tests/RecordMode.php	RecordMode::testSkipped	ported	crates/phpunit-bridge/tests/httprecorder_test.rs::testSkipped
+Tests/Fixtures/httprecorder/tests/RecordsDirectory.php	RecordsDirectory::testRelativePathsStartFromTheRecordsDirectory	ported	crates/phpunit-bridge/tests/httprecorder_test.rs::testRelativePathsStartFromTheRecordsDirectory
+Tests/HttpRecorderTest.php	HttpRecorderTest::testConfigureIsVisibleFromEveryInstance	ported	crates/phpunit-bridge/tests/http_recorder_test.rs::testConfigureIsVisibleFromEveryInstance
+Tests/HttpRecorderTest.php	HttpRecorderTest::testConsumedEntriesAndMissesAreSharedByEveryInstanceUntilTheNextConfiguration	ported	crates/phpunit-bridge/tests/http_recorder_test.rs::testConsumedEntriesAndMissesAreSharedByEveryInstanceUntilTheNextConfiguration
+Tests/HttpRecorderTest.php	HttpRecorderTest::testDefaultValues	ported	crates/phpunit-bridge/tests/http_recorder_test.rs::testDefaultValues
+Tests/HttpRecorderTest.php	HttpRecorderTest::testRecordingContinuesTheEntriesRecordedEarlierIntoTheSameFile	ported	crates/phpunit-bridge/tests/http_recorder_test.rs::testRecordingContinuesTheEntriesRecordedEarlierIntoTheSameFile
+Tests/HttpRecorderTest.php	HttpRecorderTest::testReset	ported	crates/phpunit-bridge/tests/http_recorder_test.rs::testReset
 Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreCached	n/a: reads PHPUnit metadata attributes (#[Group], #[TimeSensitive]...) of test methods by reflection; Rust tests carry no PHPUnit metadata	
 Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreRead	n/a: reads PHPUnit metadata attributes (#[Group], #[TimeSensitive]...) of test methods by reflection; Rust tests carry no PHPUnit metadata	
 Tests/Metadata/Fixtures/FooBar.php	FooBar::testOne	n/a: a fixture class with PHPUnit metadata attributes for AttributeReaderTest, not a test of its own	

@@ -8,6 +8,7 @@
 mod abstract_schema_listener_test;
 mod doctrine_dbal_cache_adapter_schema_listener_test;
 mod lock_store_schema_listener_test;
+mod messenger_inbox_doctrine_schema_listener_test;
 mod messenger_transport_doctrine_schema_listener_test;
 mod pdo_session_handler_schema_listener_test;
 mod remember_me_token_provider_doctrine_schema_listener_test;

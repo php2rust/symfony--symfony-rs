@@ -349,9 +349,98 @@ fn testShiftedLettersStillMatchTheUppercaseByte() {
 fn testUnnameableModifierIsNotReportedAsAnUnmodifiedKey() {
     let parser = kitty();
 
-    // Modifier value 9 means the super bit is set, which has no key id.
-    assert_eq!(parser.parse(b"\x1b[97;9u"), None);
-    assert!(!parser.matches(b"\x1b[97;9u", "a"));
+    // Modifier value 257 sets bit 256, which the protocol does not define.
+    assert_eq!(parser.parse(b"\x1b[97;257u"), None);
+    assert!(!parser.matches(b"\x1b[97;257u", "a"));
+}
+
+#[rstest]
+#[case::super_c(b"\x1b[99;9u", "super+c", &["super"])]
+#[case::super_c_with_caps_lock(b"\x1b[99;73u", "super+c", &["super"])]
+#[case::shift_super_z(b"\x1b[122;10u", "shift+super+z", &["shift", "super"])]
+#[case::ctrl_alt_super_a(b"\x1b[97;15u", "ctrl+alt+super+a", &["ctrl", "alt", "super"])]
+#[case::hyper_a(b"\x1b[97;17u", "hyper+a", &["hyper"])]
+#[case::meta_a(b"\x1b[97;33u", "meta+a", &["meta"])]
+#[case::super_left(b"\x1b[1;9D", "super+left", &["super"])]
+#[case::super_enter(b"\x1b[13;9u", "super+enter", &["super"])]
+#[case::super_backspace(b"\x1b[127;9u", "super+backspace", &["super"])]
+#[case::super_delete(b"\x1b[3;9~", "super+delete", &["super"])]
+#[case::super_slash(b"\x1b[47;9u", "super+/", &["super"])]
+#[case::super_plus(b"\x1b[43;9u", "super++", &["super"])]
+#[case::super_double_quote(b"\x1b[34;9u", "super+\"", &["super"])]
+// As Ghostty sends them on an AZERTY layout, with the base layout key
+#[case::super_z_with_a_base_layout_key(b"\x1b[122::119;9u", "super+z", &["super"])]
+#[case::shift_super_z_with_shifted_and_base_layout_keys(b"\x1b[122:90:119;10u", "shift+super+z", &["shift", "super"])]
+fn testSuperHyperAndMetaAreParsed(
+    #[case] input: &[u8],
+    #[case] expected_key: &str,
+    #[case] expected_modifiers: &[&str],
+) {
+    let parser = kitty();
+
+    let result = parser.parse(input).unwrap();
+    assert_eq!(expected_key.as_bytes(), result.key);
+    let modifiers: Vec<&str> = result
+        .modifiers
+        .iter()
+        .map(|modifier| std::str::from_utf8(modifier).unwrap())
+        .collect();
+    assert_eq!(expected_modifiers, modifiers);
+    assert!(parser.matches(input, expected_key));
+}
+
+#[test]
+fn testSuperKeyIdDoesNotMatchTheBareKey() {
+    let parser = kitty();
+
+    assert!(!parser.matches(b"c", "super+c"));
+    assert!(!parser.matches(b"\x1b[99u", "super+c"));
+    assert!(!parser.matches(b"\x03", "super+c"));
+    assert!(!parser.matches(b"\x1b[99;5u", "super+c"));
+    assert!(!parser.matches(b"\x1b[99;9u", "c"));
+    assert!(!parser.matches(b"\x1b[99;9u", "ctrl+c"));
+    assert!(!parser.matches(b"\x1b[1;3D", "alt+super+left"));
+}
+
+#[test]
+fn testSuperMatchesTheKeypadEnterAndModifiedFunctionKeys() {
+    let parser = KeyParser::new();
+
+    assert!(parser.matches(b"\x1b[57414;9u", "super+enter"));
+    assert!(parser.matches(b"\x1b[1;9P", "super+f1"));
+    assert!(parser.matches(b"\x1b[15;9~", "super+f5"));
+    assert!(!parser.matches(b"\x1b[15~", "super+f5"));
+}
+
+#[test]
+fn testSuperFunctionKeyIsParsedAndMatchesRepeatsAndLockModifiers() {
+    let parser = KeyParser::new();
+
+    assert_eq!(key_of(&parser, b"\x1b[1;9P").as_deref(), Some("super+f1"));
+    assert_eq!(key_of(&parser, b"\x1b[15;9~").as_deref(), Some("super+f5"));
+    // Repeat event
+    assert!(parser.matches(b"\x1b[1;9:2P", "super+f1"));
+    assert!(parser.matches(b"\x1b[15;9:2~", "super+f5"));
+    // Caps Lock (64) and Num Lock (128) are ignored
+    assert!(parser.matches(b"\x1b[1;73P", "super+f1"));
+    assert!(parser.matches(b"\x1b[15;137~", "super+f5"));
+}
+
+#[test]
+fn testUnknownModifierInAKeyIdMatchesNothing() {
+    let parser = KeyParser::new();
+
+    assert!(!parser.matches(b"c", "cmd+c"));
+    assert!(!parser.matches(b"\x1b[99;9u", "cmd+c"));
+    assert!(!parser.matches(b"c", "foo+c"));
+}
+
+#[test]
+fn testSuperKeyIdNamingAKeyTheParserDoesNotNameMatchesNothing() {
+    let parser = kitty();
+
+    assert!(!parser.matches(b"\x1b[57414;9u", "super+kp_enter"));
+    assert!(!parser.matches(b"\x1b[32;9u", "super+ "));
 }
 
 #[test]
@@ -659,9 +748,9 @@ fn testCursorPositionReportIsNotF3WithTheKittyProtocol() {
 #[test]
 fn testFunctionKeyWithUnnameableModifierIsNotReported() {
     let parser = KeyParser::new();
-    // Modifier value 9 means the super bit is set, which has no key id.
-    assert_eq!(parser.parse(b"\x1b[1;9P"), None);
-    assert_eq!(parser.parse(b"\x1b[15;9~"), None);
+    // Modifier value 257 means bit 256 is set, which has no key id.
+    assert_eq!(parser.parse(b"\x1b[1;257P"), None);
+    assert_eq!(parser.parse(b"\x1b[15;257~"), None);
 }
 
 #[test]

@@ -41,7 +41,10 @@ fn testTextAlignment(#[case] style_class: &str, #[case] expected_visible: &str) 
     text.base().add_style_class(style_class);
     root.add(text);
 
-    let lines = renderer.render(&root_ref(&root), 10, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     assert_eq!(expected_visible, visible(&lines[0]));
@@ -58,7 +61,10 @@ fn testTextCenterWithPadding() {
     text.base().add_style_class("pr-1");
     root.add(text);
 
-    let lines = renderer.render(&root_ref(&root), 10, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     let visible = visible(&lines[0]);
@@ -77,7 +83,10 @@ fn testTextCenterMultipleLines() {
     text.base().add_style_class("text-center");
     root.add(text);
 
-    let lines = renderer.render(&root_ref(&root), 10, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(2, lines.len());
     let first_line = visible(&lines[0]);
@@ -100,7 +109,10 @@ fn testTextCenterWithColor() {
     text.base().add_style_class("text-red-500");
     root.add(text);
 
-    let lines = renderer.render(&root_ref(&root), 10, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     let visible = visible(&lines[0]);
@@ -121,7 +133,10 @@ fn testTextCenterMultipleLinesAlignAsBlock() {
     text.base().add_style_class("text-center");
     root.add(text);
 
-    let lines = renderer.render(&root_ref(&root), 20, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 20, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(3, lines.len());
 
@@ -150,7 +165,10 @@ fn testDefaultIsLeftAligned() {
     text.base().add_style_class("bg-blue-500");
     root.add(text);
 
-    let lines = renderer.render(&root_ref(&root), 10, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     let visible = visible(&lines[0]);

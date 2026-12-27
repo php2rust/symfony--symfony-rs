@@ -28,7 +28,7 @@ impl LoggerInterface for ArrayLogger {
 }
 
 #[rstest]
-fn testMiddlewareWrapsInTransactionAndFlushes() {
+fn testMiddlewareLogsUnclosedTransaction() {
     let logger = Arc::new(ArrayLogger::default());
     let connection = Arc::new(MockConnection {
         nesting_levels: Mutex::new(VecDeque::from([0, 1])),

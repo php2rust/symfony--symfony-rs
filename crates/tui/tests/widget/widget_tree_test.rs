@@ -1,14 +1,18 @@
 //! Upstream: symfony/tui Tests/Widget/WidgetTreeTest.php
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use symfony_tui::Tui;
+use symfony_tui::event::{EventClass, SubmitEvent};
 use symfony_tui::focus::FocusManager;
 use symfony_tui::input::Keybindings;
 use symfony_tui::render::{RenderRequestorInterface, Renderer};
 use symfony_tui::terminal::{SharedTerminal, VirtualTerminal};
-use symfony_tui::widget::{ContainerWidget, TextWidget, Widget, WidgetRef, WidgetTree};
+use symfony_tui::widget::abstract_widget::SharedListener;
+use symfony_tui::widget::{
+    ContainerWidget, InputWidget, TextWidget, Widget, WidgetRef, WidgetTree,
+};
 
 /// `$this->createStub(RenderRequestorInterface::class)`.
 struct RenderRequestorStub;
@@ -132,4 +136,141 @@ fn testDetachClearsParent() {
     f.tree.detach(&child);
 
     assert!(child.base().get_parent().is_none());
+}
+
+fn tui() -> Rc<Tui> {
+    Tui::new(Rc::new(RefCell::new(VirtualTerminal::new(40, 10, false))))
+}
+
+/// `static function () use (&$count) { ++$count; }`, and its count.
+fn counter() -> (Rc<Cell<i64>>, SharedListener<SubmitEvent>) {
+    let count = Rc::new(Cell::new(0));
+    let sink = Rc::clone(&count);
+    (
+        count,
+        Rc::new(move |_: &mut SubmitEvent| sink.set(sink.get() + 1)),
+    )
+}
+
+/// The listeners live on the widget and are dispatched from it, so taking
+/// it out of the tree and putting it back must not unhook them.
+#[test]
+fn testListenersSurviveBeingRemovedFromTheTree() {
+    let tui = tui();
+    let input = InputWidget::new();
+    let input_ref: WidgetRef = input.clone();
+
+    let submits = Rc::new(Cell::new(0));
+    let sink = Rc::clone(&submits);
+    input.on_submit(move |_| sink.set(sink.get() + 1));
+
+    tui.add(input_ref.clone());
+    input.handle_input(b"\r");
+    assert_eq!(1, submits.get());
+
+    tui.remove(&input_ref);
+    tui.add(input_ref);
+    input.handle_input(b"\r");
+
+    assert_eq!(2, submits.get());
+}
+
+#[test]
+fn testAWidgetOutOfTheTreeStillFiresItsListeners() {
+    let tui = tui();
+    let input = InputWidget::new();
+    let input_ref: WidgetRef = input.clone();
+
+    let submits = Rc::new(Cell::new(0));
+    let sink = Rc::clone(&submits);
+    input.on_submit(move |_| sink.set(sink.get() + 1));
+
+    tui.add(input_ref.clone());
+    tui.remove(&input_ref);
+    assert!(input.base().get_context().is_none());
+
+    input.handle_input(b"\r");
+
+    assert_eq!(1, submits.get());
+}
+
+#[test]
+fn testOffRemovesASingleListener() {
+    let tui = tui();
+    let input = InputWidget::new();
+
+    let (first, one) = counter();
+    let (second, two) = counter();
+    input.base().on_shared(&one);
+    input.base().on_shared(&two);
+
+    tui.add(input.clone());
+    input.handle_input(b"\r");
+    assert_eq!((1, 1), (first.get(), second.get()));
+
+    input.base().off_listener(&one);
+    input.handle_input(b"\r");
+
+    assert_eq!(
+        (1, 2),
+        (first.get(), second.get()),
+        "Only the listener that was passed is released."
+    );
+}
+
+/// PHP compares two `$counter->increment(...)` as equal. In Rust, the clones
+/// of one shared listener are equal.
+#[test]
+fn testOffRemovesAFirstClassCallable() {
+    let tui = tui();
+    let input = InputWidget::new();
+
+    let (count, increment) = counter();
+    input.base().on_shared(&Rc::clone(&increment));
+
+    tui.add(input.clone());
+    input.handle_input(b"\r");
+    assert_eq!(1, count.get());
+
+    input.base().off_listener(&increment);
+    input.handle_input(b"\r");
+
+    assert_eq!(1, count.get());
+    assert!(!input.base().has_listeners(SubmitEvent::CLASS));
+}
+
+#[test]
+fn testOffWithoutAListenerRemovesThemAll() {
+    let tui = tui();
+    let input = InputWidget::new();
+
+    let submits = Rc::new(Cell::new(0));
+    for _ in 0..2 {
+        let sink = Rc::clone(&submits);
+        input.on_submit(move |_| sink.set(sink.get() + 1));
+    }
+
+    tui.add(input.clone());
+    input.handle_input(b"\r");
+    assert_eq!(2, submits.get());
+
+    input.base().off::<SubmitEvent>();
+    input.handle_input(b"\r");
+
+    assert_eq!(2, submits.get());
+}
+
+#[test]
+fn testOffIsAcceptedForAnEventTypeThatWasNeverListenedTo() {
+    let input = InputWidget::new();
+    let (_, listener) = counter();
+
+    assert!(std::ptr::eq(
+        input.base(),
+        input.base().off::<SubmitEvent>()
+    ));
+    assert!(std::ptr::eq(
+        input.base(),
+        input.base().off_listener(&listener)
+    ));
 }

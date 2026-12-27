@@ -21,6 +21,7 @@ use std::fmt;
 use std::rc::Rc;
 
 use super::terminal_interface::{Callback, InputCallback, TerminalInterface};
+use crate::event::EventDispatcher;
 use crate::input::StdinBuffer;
 
 /// `VirtualTerminal`.
@@ -35,6 +36,7 @@ pub struct VirtualTerminal {
     columns: i64,
     rows: i64,
     kitty_protocol_active: bool,
+    event_dispatcher: Rc<EventDispatcher>,
 }
 
 impl fmt::Debug for VirtualTerminal {
@@ -60,6 +62,18 @@ impl VirtualTerminal {
     /// `new VirtualTerminal($columns, $rows, $kittyProtocolActive)`.
     #[must_use]
     pub fn new(columns: i64, rows: i64, kitty_protocol_active: bool) -> Self {
+        Self::with_event_dispatcher(columns, rows, kitty_protocol_active, Rc::default())
+    }
+
+    /// `new VirtualTerminal($columns, $rows, $kittyProtocolActive,
+    /// $eventDispatcher)`.
+    #[must_use]
+    pub fn with_event_dispatcher(
+        columns: i64,
+        rows: i64,
+        kitty_protocol_active: bool,
+        event_dispatcher: Rc<EventDispatcher>,
+    ) -> Self {
         Self {
             output: Vec::new(),
             stdin_buffer: None,
@@ -68,6 +82,7 @@ impl VirtualTerminal {
             columns,
             rows,
             kitty_protocol_active,
+            event_dispatcher,
         }
     }
 
@@ -130,6 +145,8 @@ impl VirtualTerminal {
 
         stdin_buffer.process(data);
         if terminal.borrow().generation != generation {
+            // What stop() does to the buffer it cannot see here
+            stdin_buffer.clear();
             return;
         }
         stdin_buffer.flush();
@@ -137,6 +154,9 @@ impl VirtualTerminal {
         let mut this = terminal.borrow_mut();
         if this.generation == generation {
             this.stdin_buffer = Some(stdin_buffer);
+        } else {
+            drop(this);
+            stdin_buffer.clear();
         }
     }
 
@@ -178,7 +198,8 @@ impl TerminalInterface for VirtualTerminal {
 
         // Set up StdinBuffer for input parsing (matches real Terminal behavior)
         let on_input = Rc::new(RefCell::new(on_input));
-        let mut stdin_buffer = StdinBuffer::new();
+        let mut stdin_buffer =
+            StdinBuffer::with_event_dispatcher(Rc::clone(&self.event_dispatcher));
         let on_data = Rc::clone(&on_input);
         stdin_buffer.on_data(move |data| (on_data.borrow_mut())(data));
 
@@ -189,10 +210,24 @@ impl TerminalInterface for VirtualTerminal {
         self.stdin_buffer = Some(stdin_buffer);
     }
 
+    fn get_event_dispatcher(&self) -> Rc<EventDispatcher> {
+        Rc::clone(&self.event_dispatcher)
+    }
+
     fn stop(&mut self) {
+        if let Some(dispatch) = self.stop_quietly() {
+            dispatch();
+        }
+    }
+
+    fn stop_quietly(&mut self) -> Option<Box<dyn FnOnce()>> {
         self.generation = self.generation.wrapping_add(1);
         self.on_resize = None;
-        self.stdin_buffer = None;
+
+        // An open paste is completed, which its listeners are told
+        self.stdin_buffer
+            .take()
+            .map(|mut stdin_buffer| -> Box<dyn FnOnce()> { Box::new(move || stdin_buffer.clear()) })
     }
 
     fn write(&mut self, data: &[u8]) {
@@ -209,59 +244,6 @@ impl TerminalInterface for VirtualTerminal {
 
     fn is_kitty_protocol_active(&self) -> bool {
         self.kitty_protocol_active
-    }
-
-    fn move_by(&mut self, lines: i64) {
-        if lines > 0 {
-            self.write(format!("\x1b[{lines}B").as_bytes());
-        } else if lines < 0 {
-            // PHP's -PHP_INT_MIN is a float
-            let up = lines
-                .checked_neg()
-                .map_or_else(|| "9.2233720368548E+18".to_owned(), |up| up.to_string());
-            self.write(format!("\x1b[{up}A").as_bytes());
-        }
-    }
-
-    fn hide_cursor(&mut self) {
-        self.write(b"\x1b[?25l");
-    }
-
-    fn show_cursor(&mut self) {
-        self.write(b"\x1b[?25h");
-    }
-
-    fn clear_line(&mut self) {
-        self.write(b"\x1b[2K");
-    }
-
-    fn clear_from_cursor(&mut self) {
-        self.write(b"\x1b[0J");
-    }
-
-    fn clear_screen(&mut self) {
-        self.write(b"\x1b[2J\x1b[H");
-    }
-
-    fn set_title(&mut self, title: &[u8]) {
-        // preg_replace("/[\x00-\x1f\x7f]|\xc2[\x80-\x9f]/", '', $title)
-        let mut safe = Vec::with_capacity(title.len());
-        let mut i = 0;
-        while let Some(&byte) = title.get(i) {
-            if byte < 0x20 || byte == 0x7f {
-                i += 1;
-            } else if byte == 0xc2
-                && title
-                    .get(i + 1)
-                    .is_some_and(|next| (0x80..=0x9f).contains(next))
-            {
-                i += 2;
-            } else {
-                safe.push(byte);
-                i += 1;
-            }
-        }
-        self.write(&[b"\x1b]0;", safe.as_slice(), b"\x07"].concat());
     }
 
     fn bell(&mut self) {

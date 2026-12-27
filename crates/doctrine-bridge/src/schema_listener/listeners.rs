@@ -1,10 +1,10 @@
-//! Port of the five concrete schema listeners. Each one calls
+//! Port of the six concrete schema listeners. Each one calls
 //! `configureSchema()` of its objects through
 //! [`filter_schema_changes`] and sets the event's schema.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/doctrine-bridge SchemaListener/DoctrineDbalCacheAdapterSchemaListener.php SchemaListener/LockStoreSchemaListener.php SchemaListener/MessengerTransportDoctrineSchemaListener.php SchemaListener/PdoSessionHandlerSchemaListener.php SchemaListener/RememberMeTokenProviderDoctrineSchemaListener.php
+//! Upstream: symfony/doctrine-bridge SchemaListener/DoctrineDbalCacheAdapterSchemaListener.php SchemaListener/LockStoreSchemaListener.php SchemaListener/MessengerInboxDoctrineSchemaListener.php SchemaListener/MessengerTransportDoctrineSchemaListener.php SchemaListener/PdoSessionHandlerSchemaListener.php SchemaListener/RememberMeTokenProviderDoctrineSchemaListener.php
 
 use std::sync::Arc;
 
@@ -97,6 +97,15 @@ listener!(
     /// `DoctrineDbalStore`.
     LockStoreSchemaListener,
     "Symfony\\Bridge\\Doctrine\\SchemaListener\\LockStoreSchemaListener",
+    dyn SchemaConfigurable,
+    configurable
+);
+
+listener!(
+    /// `MessengerInboxDoctrineSchemaListener`: the inboxes that are a
+    /// `DoctrineInbox`.
+    MessengerInboxDoctrineSchemaListener,
+    "Symfony\\Bridge\\Doctrine\\SchemaListener\\MessengerInboxDoctrineSchemaListener",
     dyn SchemaConfigurable,
     configurable
 );

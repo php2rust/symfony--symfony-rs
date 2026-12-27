@@ -27,10 +27,10 @@ use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::input::input::Input;
 
 use crate::argument_resolver::entity_value_resolver::{
-    ExpressionEvaluator, build_criteria_from_mapping, find_by_id, find_one_by_criteria,
-    find_via_expression, get_manager, key, strip_nulls,
+    ExpressionEvaluator, build_criteria_from_mapping, find_by_criteria, find_by_id,
+    find_one_by_criteria, find_via_closure, find_via_expression, get_manager, key, strip_nulls,
 };
-use crate::attribute::map_entity::{MAP_ENTITY, MapEntity};
+use crate::attribute::map_entity::{MAP_ENTITY, MapEntity, MapEntityExpr};
 
 /// `Console\EntityValueResolver::class`.
 pub const CONSOLE_ENTITY_VALUE_RESOLVER: &str =
@@ -248,6 +248,7 @@ impl ValueResolverInterface for EntityValueResolver {
         CONSOLE_ENTITY_VALUE_RESOLVER
     }
 
+    #[expect(clippy::too_many_lines, reason = "one step per PHP statement")]
     fn resolve(
         &self,
         argument_name: &str,
@@ -265,7 +266,7 @@ impl ValueResolverInterface for EntityValueResolver {
 
         let Some(type_name) = member
             .get_type_name()
-            .filter(|t| !Type::named(t).is_builtin())
+            .filter(|t| *t == "array" || !Type::named(t).is_builtin())
         else {
             return Ok(Vec::new());
         };
@@ -316,38 +317,63 @@ impl ValueResolverInterface for EntityValueResolver {
         };
 
         let mut message = String::new();
-        let object = if let Some(expr) = options.expr.clone() {
-            let mut variables = input.get_arguments();
-            for (name, value) in input.get_options().iter() {
-                variables.insert(name.clone(), value.clone());
+        let is_array = type_name == "array";
+        let object = match options.expr.clone() {
+            Some(MapEntityExpr::Closure(closure, _)) => {
+                let object = find_via_closure(
+                    &manager,
+                    &class,
+                    &closure,
+                    InputObject::value(input.clone()),
+                )
+                .map_err(console_error)?;
+                if object.is_null() {
+                    " The closure returned null.".clone_into(&mut message);
+                }
+                object
             }
-            variables.insert("input", InputObject::value(input.clone()));
-            let object = find_via_expression(
-                self.expression_language.as_ref(),
-                &manager,
-                &class,
-                &expr,
-                variables,
-            )
-            .map_err(console_error)?;
-            if object.is_null() {
-                message = format!(" The expression \"{expr}\" returned null.");
+            Some(MapEntityExpr::Expression(expr)) => {
+                let mut variables = input.get_arguments();
+                for (name, value) in input.get_options().iter() {
+                    variables.insert(name.clone(), value.clone());
+                }
+                variables.insert("input", InputObject::value(input.clone()));
+                let object = find_via_expression(
+                    self.expression_language.as_ref(),
+                    &manager,
+                    &class,
+                    &expr,
+                    variables,
+                )
+                .map_err(console_error)?;
+                if object.is_null() {
+                    message = format!(" The expression \"{expr}\" returned null.");
+                }
+                object
             }
-            object
-        } else {
-            let id = Self::get_identifier(&input_name, input, &options, is_option)?;
-            match find_by_id(&manager, &options, &class, &id).map_err(console_error)? {
-                Value::Bool(false) => {
+            None => {
+                let found = if is_array {
+                    Value::Bool(false)
+                } else {
+                    let id = Self::get_identifier(&input_name, input, &options, is_option)?;
+                    find_by_id(&manager, &options, &class, &id).map_err(console_error)?
+                };
+                if matches!(found, Value::Bool(false)) {
                     let criteria = Self::get_criteria(&input_name, input, &options, is_option)?;
                     if criteria.is_empty() {
                         return Err(near_miss(format!(
                             "Cannot find mapping for \"{class}\": use the #[MapEntity] attribute to configure entity resolution."
                         )));
                     }
-                    find_one_by_criteria(manager.as_ref(), &class, &criteria)
-                        .map_err(console_error)?
+                    if is_array {
+                        find_by_criteria(manager.as_ref(), &class, &criteria)
+                    } else {
+                        find_one_by_criteria(manager.as_ref(), &class, &criteria)
+                    }
+                    .map_err(console_error)?
+                } else {
+                    found
                 }
-                object => object,
             }
         };
 

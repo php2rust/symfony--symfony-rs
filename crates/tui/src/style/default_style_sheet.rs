@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/tui Style/DefaultStyleSheet.php
 
-use super::{CursorShape, Direction, Style, StyleSheet};
+use super::{Border, CursorShape, Direction, Padding, Style, StyleSheet};
 
 const CANCELLABLE_LOADER_WIDGET: &str = "Symfony\\Component\\Tui\\Widget\\CancellableLoaderWidget";
 const LOADER_WIDGET: &str = "Symfony\\Component\\Tui\\Widget\\LoaderWidget";
@@ -13,6 +13,10 @@ const SELECT_LIST_WIDGET: &str = "Symfony\\Component\\Tui\\Widget\\SelectListWid
 const SETTINGS_LIST_WIDGET: &str = "Symfony\\Component\\Tui\\Widget\\SettingsListWidget";
 const MARKDOWN_WIDGET: &str = "Symfony\\Component\\Tui\\Widget\\MarkdownWidget";
 
+const KEY_BINDING_WIDGET: &str = "Symfony\\Component\\Tui\\Widget\\KeyBindingWidget";
+const COLLAPSIBLE_WIDGET: &str = "Symfony\\Component\\Tui\\Widget\\CollapsibleWidget";
+const TABS_WIDGET: &str = "Symfony\\Component\\Tui\\Widget\\TabsWidget";
+
 /// `DefaultStyleSheet`.
 #[derive(Debug, Clone, Copy)]
 pub struct DefaultStyleSheet;
@@ -20,6 +24,7 @@ pub struct DefaultStyleSheet;
 impl DefaultStyleSheet {
     /// `DefaultStyleSheet::create()`.
     #[must_use]
+    #[expect(clippy::too_many_lines, reason = "upstream's one array of rules")]
     pub fn create() -> StyleSheet {
         let bold = || Style::new().with_bold(true);
 
@@ -86,6 +91,46 @@ impl DefaultStyleSheet {
                 color("gray"),
             ),
             (format!("{SETTINGS_LIST_WIDGET}::hint"), color("gray")),
+            // KeyBindingWidget
+            (KEY_BINDING_WIDGET.to_owned(), key_binding_box()),
+            (
+                format!("{KEY_BINDING_WIDGET}::key"),
+                on_background(bold(), "gray"),
+            ),
+            (format!("{KEY_BINDING_WIDGET}::action"), color("gray")),
+            (
+                format!("{KEY_BINDING_WIDGET}::global-key"),
+                on_background(bold(), "blue"),
+            ),
+            (
+                format!("{KEY_BINDING_WIDGET}::global-action"),
+                color("gray"),
+            ),
+            // CollapsibleWidget
+            (
+                format!("{COLLAPSIBLE_WIDGET}::symbol:focus"),
+                Style::new().with_reverse(true),
+            ),
+            (
+                format!("{COLLAPSIBLE_WIDGET}::summary:focus"),
+                Style::new().with_reverse(true),
+            ),
+            (format!("{COLLAPSIBLE_WIDGET}::description"), color("gray")),
+            // TabsWidget
+            (format!("{TABS_WIDGET}::tab"), color("gray")),
+            (
+                format!("{TABS_WIDGET}::tab-active"),
+                colored(bold(), "cyan"),
+            ),
+            (
+                format!("{TABS_WIDGET}::tab:focus"),
+                on_background(Style::new(), "#253041"),
+            ),
+            (
+                format!("{TABS_WIDGET}::tab-active:focus"),
+                on_background(colored(bold(), "cyan"), "#253041"),
+            ),
+            (format!("{TABS_WIDGET}::separator"), color("gray")),
             // MarkdownWidget
             (
                 format!("{MARKDOWN_WIDGET}::heading"),
@@ -130,4 +175,19 @@ fn color(name: &str) -> Style {
 /// valid: `withColor()` only fails for an unknown name.
 fn colored(style: Style, name: &str) -> Style {
     style.with_color(name).unwrap_or(style)
+}
+
+/// `$style->withBackground($color)`, for the valid colors above.
+fn on_background(style: Style, color: &str) -> Style {
+    style.with_background(color).unwrap_or(style)
+}
+
+/// `new Style(padding: Padding::from([0, 1]), border: Border::all(1))`: a
+/// border without a pattern or color of its own is always valid.
+fn key_binding_box() -> Style {
+    let style = Style::new().with_padding(Padding::xy(1, 0));
+    match Border::all(1, None, None) {
+        Ok(border) => style.with_border(border),
+        Err(_) => style,
+    }
 }

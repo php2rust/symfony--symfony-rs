@@ -293,6 +293,7 @@ fn render_widget(widget: &Rc<TextWidget>, columns: i64, rows: i64) -> Vec<Vec<u8
     let widget: WidgetRef = widget.clone();
 
     renderer
-        .render_widget(&widget, &RenderContext::new(columns, rows))
+        .render_widget_lines(&widget, &RenderContext::new(columns, rows))
         .unwrap()
+        .to_array()
 }

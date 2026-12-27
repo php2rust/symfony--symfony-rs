@@ -2348,6 +2348,22 @@ servers, and the AMQP ones against RabbitMQ 4; the full check runs without
 these servers. Not done: MessengerBundle, whose services name these
 transport factories, and TwigBundle.
 
+December 27: the Doctrine bridge, Tui and the PHPUnit bridge are at 8.2.
+Doctrine bridge: eight tests stay pending, because they need doctrine/orm
+3.9 (four `AbstractSchemaListenerTest` and four `SchemaToolTest` cases). The
+typed field mapper is registered when the container's class registry declares
+`Doctrine\ORM\Mapping\DefaultTypedFieldMapper`, which the DoctrineBundle
+port does not do yet. Tui: no pending tests; a widget's own default key that
+is not valid never matches in place of an exception, and the event for a
+completed paste at the stop of the terminal is sent after the terminal is
+released. PHPUnit bridge: `ClockMock`'s functions follow the global
+`MockClock` (feature `clock`), `HttpRecorder` and `RecorderSubscriber` run
+HTTP recordings for a test (feature `http-client`; the session is the one of
+the thread, and the test gives its `UseRecord` values), and
+`DebugClassLoaderIssueTriggerResolver` reads the checks that
+`DebugClassLoader` has in progress (feature `error-handler`). The PHPUnit
+extension itself stays n/a.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

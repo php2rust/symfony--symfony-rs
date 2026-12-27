@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod env;
+pub mod program_status;
 pub mod screen_buffer;
 pub mod tee_terminal;
 #[cfg(unix)]

@@ -56,14 +56,9 @@ impl ContainerWidget {
         reason = "the container keeps the widget, as PHP's add()"
     )]
     pub fn add(&self, widget: WidgetRef) -> &Self {
-        let this = self.base.this();
-        widget.base().set_parent(this.as_ref());
         self.children.borrow_mut().push(Rc::clone(&widget));
+        self.base.attach_child(&widget);
         self.base.invalidate();
-
-        if let (Some(context), Some(this)) = (self.base.get_context(), this) {
-            context.attach_child(&this, &widget);
-        }
 
         self
     }
@@ -77,10 +72,7 @@ impl ContainerWidget {
             .position(|child| same_widget(child, widget));
         if let Some(index) = index {
             let child = Rc::clone(&self.children.borrow()[index]);
-            child.base().set_parent(None);
-            if let Some(context) = self.base.get_context() {
-                context.detach_child(&child);
-            }
+            self.base.detach_child(&child);
             self.children.borrow_mut().remove(index);
             self.base.invalidate();
         }
@@ -92,10 +84,7 @@ impl ContainerWidget {
     pub fn clear(&self) -> &Self {
         let children = self.children.borrow().clone();
         for child in &children {
-            child.base().set_parent(None);
-            if let Some(context) = self.base.get_context() {
-                context.detach_child(child);
-            }
+            self.base.detach_child(child);
         }
 
         if !children.is_empty() {

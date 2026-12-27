@@ -8,13 +8,14 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
-use php2rust_doctrine_dbal::Exception;
+use php_value::{PhpString, Thrown, Value};
 use php2rust_doctrine_dbal::driver::middleware::AbstractConnectionMiddleware;
 use php2rust_doctrine_dbal::driver::{
     BoxFuture, Connection as ConnectionInterface, NativeConnection, Result,
     Statement as DriverStatement,
 };
+use php2rust_doctrine_dbal::{Connection as DbalConnection, Exception};
+use php2rust_doctrine_persistence::ConnectionRegistry;
 use symfony_stopwatch::Stopwatch;
 
 use super::{DebugDataHolder, Query, Statement};
@@ -26,24 +27,46 @@ pub struct Connection {
     debug_data_holder: Arc<DebugDataHolder>,
     stopwatch: Option<Arc<Stopwatch>>,
     connection_name: String,
+    connection_registry: Option<Arc<dyn ConnectionRegistry>>,
 }
 
 impl Connection {
     /// `new Connection($connection, $debugDataHolder, $stopwatch,
-    /// $connectionName)`.
+    /// $connectionName, $connectionRegistry)`.
     #[must_use]
     pub fn new(
         connection: Arc<dyn ConnectionInterface>,
         debug_data_holder: Arc<DebugDataHolder>,
         stopwatch: Option<Arc<Stopwatch>>,
         connection_name: &str,
+        connection_registry: Option<Arc<dyn ConnectionRegistry>>,
     ) -> Self {
         Self {
             parent: AbstractConnectionMiddleware::new(connection),
             debug_data_holder,
             stopwatch,
             connection_name: connection_name.to_owned(),
+            connection_registry,
         }
+    }
+
+    /// `$this->connectionRegistry?->getConnection($this->connectionName)`.
+    fn dbal_connection(&self) -> std::result::Result<Option<Arc<DbalConnection>>, Exception> {
+        let Some(registry) = &self.connection_registry else {
+            return Ok(None);
+        };
+        registry
+            .get_connection(Some(&self.connection_name))?
+            .downcast::<DbalConnection>()
+            .map(Some)
+            .map_err(|_| {
+                Thrown::new(
+                    "TypeError",
+                    "Symfony\\Bridge\\Doctrine\\Middleware\\Debug\\Query::__construct(): Argument #2 ($connection) must be of type ?Doctrine\\DBAL\\Connection",
+                    0,
+                )
+                .into()
+            })
     }
 
     /// Adds the query, then runs `run` between `$query->start()` and
@@ -53,7 +76,7 @@ impl Connection {
         sql: &str,
         run: impl Future<Output = std::result::Result<T, Exception>>,
     ) -> std::result::Result<T, Exception> {
-        let mut query = Query::new(sql);
+        let mut query = Query::with_connection(sql, self.dbal_connection()?);
         self.debug_data_holder
             .add_query(&self.connection_name, &query);
         start_stopwatch(self.stopwatch.as_deref());
@@ -86,12 +109,14 @@ impl ConnectionInterface for Connection {
         sql: &'a str,
     ) -> BoxFuture<'a, std::result::Result<Box<dyn DriverStatement>, Exception>> {
         Box::pin(async move {
+            let statement = self.parent.prepare(sql).await?;
             Ok(Box::new(Statement::new(
-                self.parent.prepare(sql).await?,
+                statement,
                 Arc::clone(&self.debug_data_holder),
                 &self.connection_name,
                 sql,
                 self.stopwatch.clone(),
+                self.dbal_connection()?,
             )) as Box<dyn DriverStatement>)
         })
     }

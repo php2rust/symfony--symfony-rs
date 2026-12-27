@@ -13,8 +13,8 @@ use std::ops::Deref;
 use std::rc::Rc;
 
 use super::{
-    AbstractWidget, FocusableInterface, FocusableTrait, InputCallback, KeybindingsTrait, Lines,
-    LoaderWidget, Widget, WidgetContext,
+    AbstractWidget, FocusableInterface, FocusableTrait, InputCallback, KeybindingLabels,
+    KeybindingsTrait, Lines, LoaderWidget, Widget, WidgetContext,
 };
 use crate::Result;
 use crate::event::CancelEvent;
@@ -120,6 +120,19 @@ impl CancellableLoaderWidget {
         self
     }
 
+    /// `getKeybindingLabels()`.
+    #[must_use]
+    pub fn get_keybinding_labels(&self) -> KeybindingLabels {
+        self.keybindings.get_keybinding_labels().unwrap_or_default()
+    }
+
+    /// `setKeybindingLabels()`.
+    pub fn set_keybinding_labels(&self, labels: Option<KeybindingLabels>) -> &Self {
+        self.keybindings
+            .set_keybinding_labels(self.loader.base(), labels);
+        self
+    }
+
     /// `onInput()`.
     pub fn on_input(&self, callback: Option<InputCallback>) -> &Self {
         self.keybindings.on_input(callback);
@@ -195,5 +208,13 @@ impl FocusableInterface for CancellableLoaderWidget {
 
     fn set_keybindings(&self, keybindings: Option<Rc<Keybindings>>) {
         Self::set_keybindings(self, keybindings);
+    }
+
+    fn get_keybinding_labels(&self) -> KeybindingLabels {
+        Self::get_keybinding_labels(self)
+    }
+
+    fn set_keybinding_labels(&self, labels: Option<KeybindingLabels>) {
+        Self::set_keybinding_labels(self, labels);
     }
 }

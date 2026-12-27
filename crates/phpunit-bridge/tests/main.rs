@@ -12,6 +12,14 @@
 
 mod class_exists_mock_test;
 mod clock_mock_test;
+#[cfg(feature = "error-handler")]
+mod debug_class_loader_issue_trigger_resolver_test;
 mod deprecation_error_handler;
 mod dns_mock_test;
 mod enum_exists_mock_test;
+#[cfg(feature = "http-client")]
+mod extension;
+#[cfg(feature = "http-client")]
+mod http_recorder_test;
+#[cfg(feature = "http-client")]
+mod httprecorder_test;

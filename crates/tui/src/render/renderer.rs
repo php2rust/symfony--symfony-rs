@@ -12,17 +12,19 @@
 )]
 
 use std::cell::{Cell, Ref, RefCell};
+use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 
+use super::line_buffer_interface::line_count as count;
 use super::{
-    ChromeApplier, LayoutEngine, PositionTracker, RenderContext, WidgetRect,
-    WidgetRendererInterface,
+    ArrayLineBuffer, ChromeApplier, ConcatenatedLineBuffer, LayoutEngine, LineBufferInterface,
+    PositionTracker, RenderContext, SharedLineBuffer, WidgetRect, WidgetRendererInterface,
 };
 use crate::ansi::AnsiUtils;
 use crate::php::mb_scrub;
 use crate::style::{Align, DefaultStyleSheet, Direction, Style, StyleSheet};
 use crate::widget::figlet::FontRegistry;
-use crate::widget::{ContainerWidget, Lines, WidgetRef};
+use crate::widget::{ContainerWidget, Widget, WidgetRef};
 use crate::{Exception, RenderException, Result};
 
 /// The width of a line, as an int.
@@ -30,9 +32,13 @@ fn width(line: &[u8]) -> i64 {
     i64::try_from(AnsiUtils::visible_width(line)).unwrap_or(i64::MAX)
 }
 
-/// The number of lines, as an int.
-fn count(lines: &[Vec<u8>]) -> i64 {
-    i64::try_from(lines.len()).unwrap_or(i64::MAX)
+/// A widget's resolved style, valid for one render revision, so that a
+/// style changed from `before_render()` is picked up. The weak reference
+/// keeps the widget's address, the key of the cache, from being reused.
+struct CachedStyle {
+    widget: Weak<dyn Widget>,
+    revision: i64,
+    style: Rc<Style>,
 }
 
 /// `Renderer`.
@@ -43,6 +49,8 @@ pub struct Renderer {
     layout_engine: LayoutEngine,
     chrome_applier: ChromeApplier,
     current_columns: Cell<Option<i64>>,
+    /// The styles resolved in the current frame.
+    style_cache: RefCell<HashMap<usize, CachedStyle>>,
 }
 
 impl Renderer {
@@ -84,6 +92,7 @@ impl Renderer {
                 font_registry,
                 position_tracker,
                 current_columns: Cell::new(None),
+                style_cache: RefCell::new(HashMap::new()),
             }
         })
     }
@@ -105,13 +114,26 @@ impl Renderer {
         self.position_tracker.borrow().get_widget_rect(widget)
     }
 
+    /// Forget the position of a widget and of its descendants, as they
+    /// left the widget tree.
+    pub fn remove_widget_rect(&self, widget: &WidgetRef) {
+        self.position_tracker
+            .borrow_mut()
+            .remove_widget_rect(widget);
+    }
+
     /// Render a widget tree into lines of `columns` columns at most.
     ///
     /// # Errors
     ///
     /// A `RenderException` for a line wider than its widget's columns, or
     /// what a widget's render throws.
-    pub fn render(&self, root: &WidgetRef, columns: i64, rows: i64) -> Result<Lines> {
+    pub fn render_frame(
+        &self,
+        root: &WidgetRef,
+        columns: i64,
+        rows: i64,
+    ) -> Result<SharedLineBuffer> {
         let context = RenderContext::with(
             columns,
             rows,
@@ -120,12 +142,13 @@ impl Renderer {
             true,
         );
         self.current_columns.set(Some(columns));
+        self.style_cache.borrow_mut().clear();
         self.position_tracker.borrow_mut().reset();
-        let result = self.render_widget(root, &context)?;
+        let result = self.render_widget_lines(root, &context)?;
 
         self.position_tracker
             .borrow_mut()
-            .set_widget_rect(root, WidgetRect::new(0, 0, columns, count(&result)));
+            .set_widget_rect(root, WidgetRect::new(0, 0, columns, count(&*result)));
 
         Ok(result)
     }
@@ -136,27 +159,37 @@ impl Renderer {
         &self.font_registry
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "upstream's method, layout and alignment in one"
+    )]
     fn render_container(
         &self,
         widget: &WidgetRef,
         container: &ContainerWidget,
         context: &RenderContext,
         resolved_style: &Style,
-    ) -> Result<Lines> {
+    ) -> Result<SharedLineBuffer> {
         // Hidden children take no layout space.
-        let children: Vec<WidgetRef> = container
-            .all()
-            .into_iter()
-            .filter(|child| self.resolve_style(child).get_hidden() != Some(true))
-            .collect();
+        let mut children = Vec::new();
+        for child in container.all() {
+            if self.resolve_style(&child).get_hidden() != Some(true) {
+                children.push(child);
+            } else if self.position_tracker.borrow().is_active() {
+                self.remove_widget_rect(&child);
+            }
+        }
 
         let columns = context.get_columns();
         let rows = context.get_rows();
 
         if children.is_empty() {
-            return Ok(self
-                .chrome_applier
-                .apply(Vec::new(), columns, resolved_style, widget));
+            return Ok(self.chrome_applier.apply(
+                ArrayLineBuffer::shared(Vec::new()),
+                columns,
+                resolved_style,
+                widget,
+            ));
         }
 
         let (inner_columns, inner_rows) =
@@ -211,17 +244,19 @@ impl Renderer {
 
         // The vertical alignment, when the widget owns its rows.
         if let Some(vertical_align) = vertical_align
-            && count(&child_lines) < inner_rows
+            && count(&*child_lines) < inner_rows
             && (context.should_fill_rows() || container.is_vertically_expanded())
         {
             let vertical_offset = self.layout_engine.compute_vertical_align_offset(
-                count(&child_lines),
+                count(&*child_lines),
                 inner_rows,
                 vertical_align,
             );
             if vertical_offset > 0 {
-                let top_pad = vec![Vec::new(); usize::try_from(vertical_offset).unwrap_or(0)];
-                child_lines.splice(0..0, top_pad);
+                child_lines = ConcatenatedLineBuffer::shared([
+                    ArrayLineBuffer::filled(vertical_offset, b""),
+                    child_lines,
+                ]);
                 self.position_tracker.borrow_mut().shift_content_positions(
                     &children,
                     0,
@@ -236,17 +271,21 @@ impl Renderer {
         // render pads only with a vertical alignment.
         let should_pad = (container.is_vertically_expanded() && !context.should_fill_rows())
             || (context.should_fill_rows() && vertical_align.is_some());
-        while should_pad && count(&child_lines) < inner_rows {
-            child_lines.push(Vec::new());
+        let missing_rows = inner_rows - count(&*child_lines);
+        if should_pad && missing_rows > 0 {
+            child_lines = ConcatenatedLineBuffer::shared([
+                child_lines,
+                ArrayLineBuffer::filled(missing_rows, b""),
+            ]);
         }
 
         // The horizontal alignment, moving the tracked positions.
         if has_align && let Some(align) = align {
             let align_offset =
                 self.layout_engine
-                    .compute_align_offset(&child_lines, inner_columns, align);
+                    .compute_align_offset(&*child_lines, inner_columns, align);
             if align_offset > 0 {
-                child_lines = self.layout_engine.shift_lines(&child_lines, align_offset);
+                child_lines = self.layout_engine.shift_lines(&*child_lines, align_offset);
                 self.position_tracker.borrow_mut().shift_content_positions(
                     &children,
                     align_offset,
@@ -262,7 +301,11 @@ impl Renderer {
 }
 
 impl WidgetRendererInterface for Renderer {
-    fn render_widget(&self, widget: &WidgetRef, context: &RenderContext) -> Result<Lines> {
+    fn render_widget_lines(
+        &self,
+        widget: &WidgetRef,
+        context: &RenderContext,
+    ) -> Result<SharedLineBuffer> {
         // The widget syncs its state before rendering.
         widget.before_render();
 
@@ -279,10 +322,11 @@ impl WidgetRendererInterface for Renderer {
 
         // Hidden widgets have no output and take no space.
         if resolved_style.get_hidden() == Some(true) {
+            let lines = ArrayLineBuffer::shared(Vec::new());
             widget
                 .base()
-                .set_render_cache(Vec::new(), cache_columns, cache_rows);
-            return Ok(Vec::new());
+                .set_render_cache(Rc::clone(&lines), cache_columns, cache_rows);
+            return Ok(lines);
         }
 
         // 2. The max columns.
@@ -297,7 +341,7 @@ impl WidgetRendererInterface for Renderer {
         // 3. The context with the resolved style.
         let styled_context = context.with_style(Rc::clone(&resolved_style));
 
-        let lines = if let Some(container) = widget.as_container() {
+        let mut lines = if let Some(container) = widget.as_container() {
             // 4. A container is laid out.
             self.render_container(widget, container, &styled_context, &resolved_style)?
         } else {
@@ -307,50 +351,53 @@ impl WidgetRendererInterface for Renderer {
                 .chrome_applier
                 .compute_inner_context(&styled_context, &resolved_style);
             let lines = widget.render(&inner_context)?;
-            self.chrome_applier
-                .apply(lines, context.get_columns(), &resolved_style, widget)
+            self.chrome_applier.apply(
+                ArrayLineBuffer::shared(lines),
+                context.get_columns(),
+                &resolved_style,
+                widget,
+            )
         };
 
-        // No line may be wider than the columns: this catches widget bugs
-        // at the source, not in the ScreenWriter where the widget is
-        // unknown. Image lines are excluded: their width is meaningless.
-        let available_columns = context.get_columns();
-        for (i, line) in lines.iter().enumerate() {
-            if line.is_empty() || AnsiUtils::contains_image(line) {
-                continue;
-            }
-
-            let line_width = width(line);
-            if line_width > available_columns {
-                let preview: String = mb_scrub(&AnsiUtils::strip_ansi_codes(line))
-                    .chars()
-                    .take(100)
-                    .collect();
-                let line_number = i64::try_from(i).unwrap_or(i64::MAX);
-                return Err(Exception::Render(RenderException::new(
-                    format!(
-                        "Widget \"{}\" rendered line {line_number} with width {line_width}, exceeding the available {available_columns} columns.\nLine preview: \"{preview}\".",
-                        widget.base().class()
-                    ),
-                    line_number,
-                    line_width,
-                    available_columns,
-                )));
-            }
+        // 6. The widget's own changes to the finished box.
+        if let Some(post_rendered) = widget.post_render(&*lines, &context)? {
+            lines = ArrayLineBuffer::shared(post_rendered);
         }
+
+        validate_lines(widget, &*lines, context.get_columns())?;
 
         widget
             .base()
-            .set_render_cache(lines.clone(), cache_columns, cache_rows);
+            .set_render_cache(Rc::clone(&lines), cache_columns, cache_rows);
         self.position_tracker.borrow_mut().mark_rendered(widget);
 
         Ok(lines)
     }
 
     fn resolve_style(&self, widget: &WidgetRef) -> Rc<Style> {
-        self.style_sheet
+        let key = Rc::as_ptr(widget).cast::<()>().addr();
+        let revision = widget.base().get_render_revision();
+        if let Some(cached) = self.style_cache.borrow().get(&key)
+            && cached.revision == revision
+            && cached.widget.strong_count() > 0
+        {
+            return Rc::clone(&cached.style);
+        }
+
+        let style = self
+            .style_sheet
             .borrow()
-            .resolve(&**widget, self.current_columns.get())
+            .resolve(&**widget, self.current_columns.get());
+        self.style_cache.borrow_mut().insert(
+            key,
+            CachedStyle {
+                widget: Rc::downgrade(widget),
+                revision,
+                style: Rc::clone(&style),
+            },
+        );
+
+        style
     }
 
     fn measure_intrinsic_width(
@@ -436,4 +483,43 @@ impl WidgetRendererInterface for Renderer {
 /// The number of widgets, as an int.
 fn count_widgets(widgets: &[WidgetRef]) -> i64 {
     i64::try_from(widgets.len()).unwrap_or(i64::MAX)
+}
+
+/// `validateLines()`: no line may be wider than the columns. This catches
+/// widget bugs at the source, not in the `ScreenWriter` where the widget is
+/// unknown. Image lines are excluded: their width is meaningless.
+fn validate_lines(
+    widget: &WidgetRef,
+    lines: &dyn LineBufferInterface,
+    available_columns: i64,
+) -> Result<()> {
+    if lines.get_max_visible_width() <= available_columns {
+        return Ok(());
+    }
+
+    for (i, line) in lines.iter().enumerate() {
+        if line.is_empty() || AnsiUtils::contains_image(line) {
+            continue;
+        }
+
+        let line_width = width(line);
+        if line_width > available_columns {
+            let preview: String = mb_scrub(&AnsiUtils::strip_ansi_codes(line))
+                .chars()
+                .take(100)
+                .collect();
+            let line_number = i64::try_from(i).unwrap_or(i64::MAX);
+            return Err(Exception::Render(RenderException::new(
+                format!(
+                    "Widget \"{}\" rendered line {line_number} with width {line_width}, exceeding the available {available_columns} columns.\nLine preview: \"{preview}\".",
+                    widget.base().class()
+                ),
+                line_number,
+                line_width,
+                available_columns,
+            )));
+        }
+    }
+
+    Ok(())
 }

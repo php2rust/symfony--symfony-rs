@@ -34,7 +34,10 @@ fn testLayoutVerticalSingleChild() {
     let root = ContainerWidget::new();
     root.add(TextWidget::new("Hello"));
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     assert_contains("Hello", &result[0]);
@@ -47,7 +50,10 @@ fn testLayoutVerticalMultipleChildren() {
     root.add(TextWidget::new("First"));
     root.add(TextWidget::new("Second"));
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(2, result.len());
     assert_contains("First", &result[0]);
@@ -63,7 +69,10 @@ fn testLayoutVerticalWithGap() {
     root.add(TextWidget::new("First"));
     root.add(TextWidget::new("Second"));
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(4, result.len());
     assert_contains("First", &result[0]);
@@ -82,7 +91,10 @@ fn testLayoutHorizontalMultipleChildren() {
     root.add(TextWidget::new("Left"));
     root.add(TextWidget::new("Right"));
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     assert_contains("Left", &result[0]);
@@ -101,7 +113,10 @@ fn testLayoutHorizontalWithGap() {
     root.add(TextWidget::new("A"));
     root.add(TextWidget::new("B"));
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     // Gap of 4 spaces between the two columns
@@ -143,12 +158,18 @@ fn testLayoutVerticalFillDistributesRemainderRows() {
     root.add(fill3);
 
     // With 10 rows: 1 for header, 9 remaining for 3 fill children (no remainder)
-    let result = renderer.render(&root_ref(&root), 20, 10).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 20, 10)
+        .unwrap()
+        .to_array();
     assert_eq!(10, result.len());
 
     // With 11 rows: 1 for header, 10 remaining for 3 fill children
     // base=3, extra=1 => first fill gets 4, others get 3 => 1+4+3+3 = 11
-    let result = renderer.render(&root_ref(&root), 20, 11).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 20, 11)
+        .unwrap()
+        .to_array();
     assert_eq!(
         11,
         result.len(),
@@ -157,7 +178,10 @@ fn testLayoutVerticalFillDistributesRemainderRows() {
 
     // With 12 rows: 1 for header, 11 remaining for 3 fill children
     // base=3, extra=2 => first two fills get 4, last gets 3 => 1+4+4+3 = 12
-    let result = renderer.render(&root_ref(&root), 20, 12).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 20, 12)
+        .unwrap()
+        .to_array();
     assert_eq!(
         12,
         result.len(),
@@ -182,7 +206,10 @@ fn testHorizontalFlexProportionalDistribution() {
     root.add(center);
     root.add(right);
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     // L starts at position 0, C at position 20, R at position 60
@@ -207,7 +234,10 @@ fn testHorizontalFlexZeroUsesIntrinsicWidth() {
     root.add(sidebar);
     root.add(content);
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     // "Menu" is 4 chars; sidebar gets intrinsic width (4)
@@ -235,7 +265,10 @@ fn testHorizontalFlexZeroWithMaxColumns() {
     root.add(sidebar);
     root.add(content);
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Text wraps within the 10-column constraint; content starts at column 10
     assert_eq!(b'M', result[0][10]);
@@ -257,7 +290,10 @@ fn testHorizontalFlexMixedWithNullTreatsNullAsFlex1() {
     root.add(left);
     root.add(right);
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     // Both get equal space: 40 each
@@ -279,7 +315,10 @@ fn testHorizontalNoFlexSetEqualDistribution() {
     root.add(TextWidget::new("B"));
     root.add(TextWidget::new("C"));
 
-    let result = renderer.render(&root_ref(&root), 90, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 90, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     // 90 / 3 = 30 each
@@ -305,7 +344,10 @@ fn testHorizontalFlexWithGap() {
     root.add(left);
     root.add(right);
 
-    let result = renderer.render(&root_ref(&root), 82, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 82, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     // Available = 82 - 2 gap = 80, each gets 40
@@ -335,7 +377,10 @@ fn testHorizontalFlexZeroWithPadding() {
     root.add(sidebar);
     root.add(content);
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     // "Hi" = 2 chars + 2 pad left + 2 pad right = 6 cols
@@ -362,7 +407,10 @@ fn testHorizontalFlexZeroWithBorder() {
     root.add(sidebar);
     root.add(content);
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     // "Hi" = 2 chars + 1 border left + 1 border right = 4 cols
     // Border chars are multibyte; use mb_substr for character-level position
@@ -391,7 +439,10 @@ fn testHorizontalFlexZeroWithBorderAndPadding() {
     root.add(sidebar);
     root.add(content);
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     // "Hi" = 2 + 1 border-left + 1 pad-left + 1 pad-right + 1 border-right = 6
     let stripped = AnsiUtils::strip_ansi_codes(&result[0]);
@@ -416,7 +467,10 @@ fn testHorizontalFlexZeroAndProportionalWithGap() {
     root.add(main);
     root.add(aside);
 
-    let result = renderer.render(&root_ref(&root), 80, 24).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, result.len());
     // Gap total = 2 * 2 = 4, available = 80 - 4 = 76
@@ -442,7 +496,10 @@ fn testIntrinsicChildrenAreClampedToTheAvailableColumns() {
         root.add(styled(text, Style::new().with_flex(Some(0))));
     }
 
-    let result = renderer.render(&root_ref(&root), 10, 1).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 10, 1)
+        .unwrap()
+        .to_array();
 
     assert_eq!(10, AnsiUtils::visible_width(&result[0]));
     for line in &result {
@@ -464,7 +521,10 @@ fn testClampedIntrinsicChildrenStillFillTheRow() {
         root.add(styled(text, Style::new().with_flex(Some(0))));
     }
 
-    let result = renderer.render(&root_ref(&root), 10, 1).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 10, 1)
+        .unwrap()
+        .to_array();
 
     assert_eq!(
         b"aaabbbbbcc".as_slice(),
@@ -486,7 +546,10 @@ fn testFlexChildrenLeaveAColumnForEachRemainingSibling() {
         root.add(styled("Hello", Style::new().with_flex(flex)));
     }
 
-    let result = renderer.render(&root_ref(&root), 5, 1).unwrap();
+    let result = renderer
+        .render_frame(&root_ref(&root), 5, 1)
+        .unwrap()
+        .to_array();
 
     assert_eq!(5, AnsiUtils::visible_width(&result[0]));
     for line in &result {

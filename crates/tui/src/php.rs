@@ -309,3 +309,21 @@ pub(crate) fn rtrim(s: &[u8]) -> &[u8] {
         .map_or(0, |end| end + 1);
     &s[..end]
 }
+
+/// `preg_replace('/[\r\n]+/', ' ', $text)`.
+pub(crate) fn to_single_line(text: &[u8]) -> Vec<u8> {
+    let mut result = Vec::with_capacity(text.len());
+    let mut in_break = false;
+    for &b in text {
+        if b == b'\r' || b == b'\n' {
+            if !in_break {
+                result.push(b' ');
+                in_break = true;
+            }
+        } else {
+            result.push(b);
+            in_break = false;
+        }
+    }
+    result
+}

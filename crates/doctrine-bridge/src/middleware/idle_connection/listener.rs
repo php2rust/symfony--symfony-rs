@@ -16,10 +16,12 @@ use php_value::clock::time;
 use php_value::{Thrown, Value};
 use symfony_dependency_injection::{ContainerInterface, InvalidBehavior};
 use symfony_event_dispatcher::{
-    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
+    Subscription, UndefinedMethod,
 };
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_http_kernel::session_listener;
 
 use super::ConnectionExpiries;
 
@@ -113,7 +115,12 @@ impl Listener {
         // before session listeners since they could use the DB
         vec![(
             KernelEvents::REQUEST,
-            Subscription::Prioritized("onKernelRequest", 192),
+            Subscription::Keyed(SubscribedMethod {
+                method: "onKernelRequest",
+                priority: Some(192),
+                before: vec![session_listener::CLASS],
+                after: Vec::new(),
+            }),
         )]
     }
 }

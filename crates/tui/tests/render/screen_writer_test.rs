@@ -1,14 +1,18 @@
 //! Upstream: symfony/tui Tests/Render/ScreenWriterTest.php
 
+use std::rc::Rc;
+
 use rstest::rstest;
 use symfony_tui::Exception;
 use symfony_tui::ansi::ansi_utils::{self, SEGMENT_RESET, TAB_WIDTH};
-use symfony_tui::render::{ScreenWriter, State};
+use symfony_tui::event::EventDispatcher;
+use symfony_tui::render::{ArrayLineBuffer, ScreenWriter, State};
 use symfony_tui::style::CursorShape;
 use symfony_tui::terminal::{
     Callback, InputCallback, ScreenBuffer, TerminalInterface, VirtualTerminal,
 };
 
+use super::counting_line_buffer::{CountingLineBuffer, after_transcript};
 use crate::support::{assert_contains, assert_not_contains, count};
 
 const SYNC_START: &[u8] = b"\x1b[?2026h";
@@ -89,6 +93,10 @@ impl TerminalInterface for StubTerminal {
     fn is_virtual(&self) -> bool {
         self.is_virtual
     }
+
+    fn get_event_dispatcher(&self) -> Rc<EventDispatcher> {
+        Rc::default()
+    }
 }
 
 fn virtual_writer(columns: i64, rows: i64) -> ScreenWriter<VirtualTerminal> {
@@ -104,7 +112,16 @@ fn clear_output(writer: &mut ScreenWriter<VirtualTerminal>) {
 }
 
 fn write<L: AsRef<[u8]>>(writer: &mut ScreenWriter<impl TerminalInterface>, lines: &[L]) {
-    writer.write_lines(lines).expect("lines that fit");
+    write_lines(writer, lines).expect("lines that fit");
+}
+
+/// `writeFrame(new ArrayLineBuffer($lines))`.
+fn write_lines<L: AsRef<[u8]>>(
+    writer: &mut ScreenWriter<impl TerminalInterface>,
+    lines: &[L],
+) -> symfony_tui::Result<()> {
+    let lines = lines.iter().map(|line| line.as_ref().to_vec()).collect();
+    writer.write_frame(&ArrayLineBuffer::shared(lines))
 }
 
 fn marker() -> Vec<u8> {
@@ -243,6 +260,26 @@ fn testIdenticalLinesProduceNoContentOutput() {
 }
 
 // --- Differential render ---
+
+#[test]
+fn testFrameDiffDoesNotReadAnUnchangedPrefix() {
+    let mut writer = virtual_writer(80, 24);
+    let transcript = CountingLineBuffer::new(100);
+
+    writer
+        .write_frame(&after_transcript(&transcript, &["footer 1"]))
+        .unwrap();
+    transcript.reset_read_count();
+    clear_output(&mut writer);
+
+    writer
+        .write_frame(&after_transcript(&transcript, &["footer 2"]))
+        .unwrap();
+
+    assert_eq!(0, transcript.get_read_count());
+    assert_contains("footer 2", output(&writer));
+    assert_not_contains("transcript", output(&writer));
+}
 
 #[test]
 fn testOnlyChangedLinesAreRewritten() {
@@ -452,6 +489,19 @@ fn testCursorMarkerIsDetectedAndStripped() {
     // Both parts of the line should be present
     assert_contains("Hello", &output);
     assert_contains("World", &output);
+}
+
+#[test]
+fn testCursorIsShownWhenContentShrinkMakesItVisible() {
+    let mut writer = virtual_writer(80, 2);
+    let first = cat(&[&marker(), b"Cursor"]);
+
+    write(&mut writer, &[&first[..], b"Second", b"Third"]);
+    clear_output(&mut writer);
+
+    write(&mut writer, &[&first[..], b"Second"]);
+
+    assert_contains(SHOW_CURSOR, output(&writer));
 }
 
 #[test]
@@ -665,7 +715,7 @@ fn testRenderExceptionLeavesTheTerminalUsable() {
     clear_output(&mut screen_writer);
 
     // Second render triggers differential path with a line that exceeds width
-    match screen_writer.write_lines(&["Hello".to_owned(), "X".repeat(30)]) {
+    match write_lines(&mut screen_writer, &["Hello".to_owned(), "X".repeat(30)]) {
         Err(Exception::Render(e)) => {
             assert_eq!(e.get_line_number(), 1);
             assert_eq!(e.get_line_width(), 30);
@@ -687,7 +737,7 @@ fn testScreenWriterCanRenderAfterRenderException() {
     write(&mut screen_writer, &["Hello", "World"]);
 
     // Trigger exception with oversized line
-    let result = screen_writer.write_lines(&["Hello".to_owned(), "X".repeat(30)]);
+    let result = write_lines(&mut screen_writer, &["Hello".to_owned(), "X".repeat(30)]);
     assert!(matches!(result, Err(Exception::Render(_))));
 
     clear_output(&mut screen_writer);
@@ -712,7 +762,7 @@ fn testStateAfterRenderExceptionDescribesTheScreen(
     let mut screen_writer = virtual_writer(20, 24);
     write(&mut screen_writer, previous_lines);
 
-    let result = screen_writer.write_lines(&lines);
+    let result = write_lines(&mut screen_writer, &lines);
     assert!(
         matches!(result, Err(Exception::Render(_))),
         "Expected RenderException was not thrown"
@@ -729,7 +779,7 @@ fn testRenderExceptionOnFirstChangedLine() {
     write(&mut screen_writer, &["Hello", "World"]);
 
     // The first changed line itself is oversized
-    match screen_writer.write_lines(&["X".repeat(30), "World".to_owned()]) {
+    match write_lines(&mut screen_writer, &["X".repeat(30), "World".to_owned()]) {
         Err(Exception::Render(e)) => assert_eq!(e.get_line_number(), 0),
         other => panic!("Expected RenderException was not thrown: {other:?}"),
     }
@@ -843,6 +893,39 @@ fn testRestoresTheCursorBeforeEndingSynchronizedOutput(
     assert!(output.starts_with(&cat(&[SYNC_START, HIDE_CURSOR])));
     assert!(output.ends_with(&cat(&[SHOW_CURSOR, SYNC_END])));
     assert_eq!(count(&output, SYNC_END), 1);
+}
+
+#[test]
+fn testShrinkingOverflowingContentDoesNotReadUnchangedPrefix() {
+    assert_unchanged_prefix_is_not_read(
+        &["A", "B", "C", "D", "E", "F", "G"],
+        &["A", "B", "C", "D", "E", "F"],
+    );
+}
+
+#[test]
+fn testGrowingOverflowingContentDoesNotReadUnchangedPrefix() {
+    assert_unchanged_prefix_is_not_read(
+        &["A", "B", "C", "D", "E", "F"],
+        &["A", "B", "C", "D", "E", "F", "G"],
+    );
+}
+
+/// Draws `before` then `after` below a transcript that must not be read
+/// for the second frame.
+fn assert_unchanged_prefix_is_not_read(before: &[&str], after: &[&str]) {
+    let transcript = CountingLineBuffer::new(100);
+    let mut writer = ScreenWriter::new(StubTerminal::new(20, 5, false, None));
+
+    writer
+        .write_frame(&after_transcript(&transcript, before))
+        .unwrap();
+    transcript.reset_read_count();
+    writer
+        .write_frame(&after_transcript(&transcript, after))
+        .unwrap();
+
+    assert_eq!(0, transcript.get_read_count());
 }
 
 #[rstest]
@@ -1131,6 +1214,25 @@ fn termux_steps() -> Vec<TermuxCase> {
             [l(11, 23), blank(), l(25, 30)].concat(),
         ),
         (
+            "cursor pushed above the screen on shrink",
+            vec![
+                Lines([lines(&["L0"]), vec![cursor("L1")], l(2, 19)].concat()),
+                Rows(12),
+                Lines(
+                    [
+                        lines(&["L0"]),
+                        vec![cursor("L1")],
+                        l(2, 18),
+                        lines(&["L19x"]),
+                    ]
+                    .concat(),
+                ),
+            ],
+            false,
+            l(0, 7),
+            [l(8, 18), lines(&["L19x"])].concat(),
+        ),
+        (
             "coalesced shrinks with a blank row between non-blank rows below the cursor marker",
             vec![
                 Lines([l(0, 19), vec![cursor("L20")], l(21, 23), blank(), l(25, 29)].concat()),
@@ -1187,12 +1289,13 @@ fn termux_steps() -> Vec<TermuxCase> {
 #[case::content_taller_than_the_screen_shrunk_while_the_screen_is_shorter(2)]
 #[case::blank_rows_below_the_cursor_dropped_on_shrink(3)]
 #[case::blank_row_between_non_blank_rows_below_the_cursor_marker(4)]
-#[case::coalesced_shrinks_with_a_blank_row_between_non_blank_rows_below_the_cursor_marker(5)]
-#[case::coalesced_shrinks_with_blank_rows_at_the_bottom_only(6)]
-#[case::content_drawn_after_an_empty_frame(7)]
+#[case::cursor_pushed_above_the_screen_on_shrink(5)]
+#[case::coalesced_shrinks_with_a_blank_row_between_non_blank_rows_below_the_cursor_marker(6)]
+#[case::coalesced_shrinks_with_blank_rows_at_the_bottom_only(7)]
+#[case::content_drawn_after_an_empty_frame(8)]
 fn testFollowsTheRowsTermuxMovesOnAHeightChange(#[case] case: usize) {
     let cases = termux_steps();
-    assert_eq!(cases.len(), 8);
+    assert_eq!(cases.len(), 9);
     {
         let (name, steps, repaints, expected_scrollback, expected_screen) =
             cases.into_iter().nth(case).expect("a case");

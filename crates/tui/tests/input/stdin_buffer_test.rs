@@ -9,6 +9,7 @@ use std::fmt::Write as _;
 use std::rc::Rc;
 
 use rstest::rstest;
+use symfony_tui::event::{EventDispatcher, PasteCompletedEvent, PasteStartedEvent};
 use symfony_tui::input::StdinBuffer;
 
 /// What a callback received, in order.
@@ -378,6 +379,79 @@ fn testIncrementalPaste() {
     // Send paste end
     buffer.process(b"\x1b[201~");
     assert_eq!(bytes(&[b"Hello World"]), *pastes.borrow());
+}
+
+/// A buffer whose dispatcher records the paste events, in order.
+fn with_paste_events() -> (StdinBuffer, Rc<RefCell<Vec<&'static str>>>) {
+    let dispatcher = Rc::new(EventDispatcher::default());
+    let events = Rc::new(RefCell::new(Vec::new()));
+    let sink = Rc::clone(&events);
+    dispatcher.listen(
+        move |_: &mut PasteStartedEvent| sink.borrow_mut().push("started"),
+        0,
+    );
+    let sink = Rc::clone(&events);
+    dispatcher.listen(
+        move |_: &mut PasteCompletedEvent| sink.borrow_mut().push("completed"),
+        0,
+    );
+    (StdinBuffer::with_event_dispatcher(dispatcher), events)
+}
+
+#[test]
+fn testPasteLifecycleEventsAreDispatched() {
+    let (mut buffer, events) = with_paste_events();
+    let pastes = on_paste(&mut buffer);
+
+    buffer.process(b"\x1b[200~Hello");
+
+    assert_eq!(["started"], **events.borrow());
+    assert_eq!(bytes(&[]), *pastes.borrow());
+
+    buffer.process(b" World\x1b[201~");
+
+    assert_eq!(["started", "completed"], **events.borrow());
+    assert_eq!(bytes(&[b"Hello World"]), *pastes.borrow());
+}
+
+#[test]
+fn testPasteLifecycleEventsAreDispatchedOnOverflow() {
+    let (mut buffer, events) = with_paste_events();
+    buffer.on_data(|_| {});
+    buffer.on_paste(|_| {});
+
+    buffer.process(b"\x1b[200~");
+    buffer.process(&vec![b'A'; 17 * 1024 * 1024]);
+
+    assert_eq!(["started"], **events.borrow());
+
+    buffer.process(b"\x1b[201~");
+
+    assert_eq!(["started", "completed"], **events.borrow());
+}
+
+#[test]
+fn testClearMidPasteDispatchesPasteCompleted() {
+    let (mut buffer, events) = with_paste_events();
+    let pastes = on_paste(&mut buffer);
+
+    buffer.process(b"\x1b[200~partial");
+    buffer.clear();
+
+    assert_eq!(["started", "completed"], **events.borrow());
+    assert_eq!(
+        bytes(&[]),
+        *pastes.borrow(),
+        "A discarded paste must not reach the paste callback"
+    );
+
+    buffer.clear();
+
+    assert_eq!(
+        ["started", "completed"],
+        **events.borrow(),
+        "Clearing outside a paste must not dispatch events"
+    );
 }
 
 #[test]

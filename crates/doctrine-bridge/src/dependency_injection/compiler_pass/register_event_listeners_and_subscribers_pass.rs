@@ -9,7 +9,11 @@
 use std::collections::BTreeMap;
 
 use php_value::{Key, PhpArray, Value};
+use symfony_dependency_injection::compiler::before_after_sorter::{
+    BeforeAfterSorter, Constraint, Names, constraint_of, prefixed_error, resolve_container_aliases,
+};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
+use symfony_dependency_injection::id_map::IdMap;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference, Result};
 
 /// `Symfony\Bridge\Doctrine\ContainerAwareEventManager::class`.
@@ -29,6 +33,127 @@ pub struct RegisterEventListenersAndSubscribersPass {
 fn string(v: &Value) -> String {
     v.to_php_string()
         .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+}
+
+/// A listener of one event on one connection.
+#[derive(Debug, Clone)]
+struct Registration {
+    connection: String,
+    id: String,
+    event: Value,
+    priority: Option<i64>,
+    constraint: Constraint,
+}
+
+/// `getClass($container, $definition)`: the class of the definition or of
+/// its nearest parent that has one.
+fn get_class(container: &ContainerBuilder, definition: &Definition) -> Result<Option<String>> {
+    let mut definition = definition.clone();
+    while definition.class().is_none() && definition.is_child() {
+        definition = container.find_definition(&definition.parent().unwrap_or_default())?;
+    }
+    definition
+        .class()
+        .map(|class| {
+            Ok(string(
+                &container
+                    .get_parameter_bag()
+                    .resolve_value(&Value::from(class), &[])?,
+            ))
+        })
+        .transpose()
+}
+
+/// `sortByConstraints($container, $registrations, $group)`: reorders the
+/// listeners of one event on one connection so that their
+/// "before"/"after" constraints are met; `None` when they have none.
+///
+/// A declared priority is never crossed; a listener without one is placed
+/// by its constraints.
+fn sort_by_constraints(
+    container: &ContainerBuilder,
+    group: &[Registration],
+) -> Result<Option<Vec<Registration>>> {
+    let mut registrations: IdMap<Registration> = IdMap::new();
+    let mut priorities = IdMap::new();
+    let mut constraints = IdMap::new();
+    let mut keys_by_id: IdMap<Vec<String>> = IdMap::new();
+
+    for registration in group {
+        // keys show up in error messages: the service id, then a counter when it listens more than once
+        let mut key = registration.id.clone();
+        let mut n = 1;
+        while registrations.contains_key(&key) {
+            key = format!("{}#{n}", registration.id);
+            n += 1;
+        }
+
+        priorities.insert(key.as_str(), registration.priority);
+        keys_by_id
+            .get_or_insert_with(&registration.id, Vec::new)
+            .push(key.clone());
+        if !registration.constraint.is_empty() {
+            constraints.insert(key.as_str(), registration.constraint.clone());
+        }
+        registrations.insert(key, registration.clone());
+    }
+
+    let Some(first) = group.first().filter(|_| !constraints.is_empty()) else {
+        return Ok(None);
+    };
+
+    let mut classes: IdMap<Vec<String>> = IdMap::new();
+    for (key, registration) in registrations.iter() {
+        if let Some(class) = get_class(container, &container.get_definition(&registration.id)?)?
+            .filter(|class| !class.is_empty())
+        {
+            classes
+                .get_or_insert_with(&class, Vec::new)
+                .push(key.to_owned());
+        }
+    }
+
+    // a container alias designates the registrations of the service it points to
+    let mut aliases = IdMap::new();
+    resolve_container_aliases(
+        container,
+        &constraints,
+        &keys_by_id,
+        Names::default(),
+        |key| {
+            registrations
+                .get(key)
+                .map_or_default(|registration| registration.id.clone())
+        },
+        &mut aliases,
+    )?;
+    // a service id always designates its own registrations, whatever class it shares a name with
+    aliases.union(&keys_by_id);
+    aliases.union(&classes);
+
+    let sorted = BeforeAfterSorter::sort_with_priorities(
+        &priorities,
+        &constraints,
+        &aliases,
+        Names::default(),
+    )
+    .map_err(|error| {
+        prefixed_error(
+            &format!(
+                "Cannot order the listeners of event \"{}\" on connection \"{}\": ",
+                string(&first.event),
+                first.connection
+            ),
+            error,
+        )
+    })?;
+
+    Ok(Some(
+        sorted
+            .iter()
+            .filter_map(|(key, _)| registrations.get(key).cloned())
+            .collect(),
+    ))
 }
 
 impl RegisterEventListenersAndSubscribersPass {
@@ -51,12 +176,15 @@ impl RegisterEventListenersAndSubscribersPass {
 
     /// `addTaggedServices($container)`: the listener references by
     /// connection.
+    #[expect(clippy::too_many_lines, reason = "one step per kind of tag, as in PHP")]
     fn add_tagged_services(
         &mut self,
         container: &mut ContainerBuilder,
     ) -> Result<Vec<(String, PhpArray)>> {
         let mut listener_refs: Vec<(String, PhpArray)> = Vec::new();
-        let mut manager_defs: Vec<(String, Definition, Option<String>)> = Vec::new();
+        let mut registrations: Vec<Registration> = Vec::new();
+        let mut groups: Vec<((String, String), Vec<usize>)> = Vec::new();
+        let mut manager_defs: Vec<(String, Definition, bool)> = Vec::new();
         for (id, tag) in self.find_and_sort_tags(container)? {
             let connection = tag.get(&Key::from("connection")).filter(|c| !c.is_null());
             let connections: Vec<String> = match connection {
@@ -97,37 +225,19 @@ impl RegisterEventListenersAndSubscribersPass {
                     )));
                 }
 
-                let (manager_def, manager_class) = if let Some((_, def, class)) =
+                let is_container_aware = if let Some((_, _, is_container_aware)) =
                     manager_defs.iter().find(|(c, _, _)| *c == con)
                 {
-                    (def.clone(), class.clone())
+                    *is_container_aware
                 } else {
                     let manager_def = self.get_event_manager_def(container, &con)?;
-                    let mut parent_def = manager_def.clone();
-                    while parent_def.class().is_none() && parent_def.is_child() {
-                        let parent = parent_def.parent().unwrap_or_default();
-                        parent_def = container.find_definition(&parent)?;
-                    }
-                    let manager_class = match parent_def.class() {
-                        Some(class) => Some(string(
-                            &container
-                                .get_parameter_bag()
-                                .resolve_value(&Value::from(class), &[])?,
-                        )),
-                        None => None,
-                    };
-                    manager_defs.push((con.clone(), manager_def.clone(), manager_class.clone()));
-                    (manager_def, manager_class)
+                    let is_container_aware = get_class(container, &manager_def)?.as_deref()
+                        == Some(CONTAINER_AWARE_EVENT_MANAGER);
+                    manager_defs.push((con.clone(), manager_def, is_container_aware));
+                    is_container_aware
                 };
 
-                let events = Value::Array(PhpArray::list([event.clone()]));
-                if manager_class.as_deref() == Some(CONTAINER_AWARE_EVENT_MANAGER) {
-                    let mut refs = manager_def
-                        .arguments()
-                        .get(&Key::Int(1))
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default();
+                if is_container_aware {
                     let index =
                         if let Some(index) = listener_refs.iter().position(|(c, _)| *c == con) {
                             index
@@ -138,18 +248,66 @@ impl RegisterEventListenersAndSubscribersPass {
                     listener_refs[index]
                         .1
                         .insert(id.as_str(), Value::from(Reference::new(id.clone())));
-                    let _ = refs.push(Value::Array(PhpArray::list([
-                        events,
-                        Value::from(id.as_str()),
-                    ])));
-                    manager_def.set_argument(1, Value::Array(refs));
-                } else {
-                    manager_def.add_method_call(
-                        "addEventListener",
-                        PhpArray::list([events, Value::from(Reference::new(id.clone()))]),
-                        false,
-                    )?;
                 }
+
+                let group = (con.clone(), string(&event));
+                match groups.iter_mut().find(|(key, _)| *key == group) {
+                    Some((_, indexes)) => indexes.push(registrations.len()),
+                    None => groups.push((group, vec![registrations.len()])),
+                }
+                registrations.push(Registration {
+                    connection: con,
+                    id: id.clone(),
+                    event: event.clone(),
+                    priority: tag
+                        .get(&Key::from("priority"))
+                        .filter(|priority| !priority.is_null())
+                        .map(php_value::ops::to_int),
+                    constraint: constraint_of(&tag, Names::default()),
+                });
+            }
+        }
+
+        // the event managers keep the registration order of each event, so each group is reordered within its own slots
+        for (_, indexes) in &groups {
+            let group: Vec<Registration> = indexes
+                .iter()
+                .filter_map(|&index| registrations.get(index).cloned())
+                .collect();
+            for (&index, registration) in indexes
+                .iter()
+                .zip(sort_by_constraints(container, &group)?.unwrap_or_default())
+            {
+                registrations[index] = registration;
+            }
+        }
+
+        for registration in registrations {
+            let Some((_, manager_def, is_container_aware)) = manager_defs
+                .iter()
+                .find(|(connection, _, _)| *connection == registration.connection)
+            else {
+                continue;
+            };
+            let events = Value::Array(PhpArray::list([registration.event]));
+            if *is_container_aware {
+                let mut refs = manager_def
+                    .arguments()
+                    .get(&Key::Int(1))
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
+                let _ = refs.push(Value::Array(PhpArray::list([
+                    events,
+                    Value::from(registration.id.as_str()),
+                ])));
+                manager_def.set_argument(1, Value::Array(refs));
+            } else {
+                manager_def.add_method_call(
+                    "addEventListener",
+                    PhpArray::list([events, Value::from(Reference::new(registration.id))]),
+                    false,
+                )?;
             }
         }
 

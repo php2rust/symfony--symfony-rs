@@ -13,6 +13,18 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# `ClockMock` follows a `MockClock` that is set as the global clock
+# (symfony/clock is in upstream's require-dev only).
+clock = ["dep:symfony-clock"]
+# `HttpRecorder`, `UseRecord` and `RecorderSubscriber`, for http-client's
+# `RecorderHttpClient` (symfony/http-client is in upstream's require-dev
+# only).
+http-client = ["dep:symfony-http-client"]
+# `DebugClassLoaderIssueTriggerResolver` (symfony/error-handler is in
+# upstream's require-dev only).
+error-handler = ["dep:symfony-error-handler"]
+
 [dependencies]
 # The mocked clock that the workspace's time-sensitive tests share
 # (php_value::clock), PHP values for the deprecation handler.
@@ -23,6 +35,9 @@ php-date = { workspace = true }
 php-pcre = { workspace = true }
 # class_exists(), interface_exists(), trait_exists() and enum_exists().
 symfony-php-classes = { path = "../php-classes" }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-http-client = { path = "../http-client", optional = true }
+symfony-error-handler = { path = "../error-handler", optional = true }
 
 [dev-dependencies]
 rstest = "0.26.1"

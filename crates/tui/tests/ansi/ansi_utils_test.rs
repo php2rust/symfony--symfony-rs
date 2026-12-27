@@ -2,8 +2,9 @@
 
 use rstest::rstest;
 use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::ansi::ansi_utils::Slice;
+use symfony_tui::ansi::ansi_utils::{Slice, TAB_WIDTH};
 use symfony_tui::ansi::text_wrapper::TextWrapper;
+use symfony_tui::style::CursorShape;
 
 use crate::support::{cat, position};
 
@@ -895,5 +896,205 @@ fn testMeasuringAndTruncatingKeepZwjSequencesWholeAcrossChunks() {
                 false
             )
         );
+    }
+}
+
+#[rstest]
+#[case::plain_ascii(b"hello world")]
+#[case::empty_string(b"")]
+#[case::csi_colors(b"\x1b[1;31mred\x1b[0m plain")]
+#[case::wide_characters("日本語テキスト".as_bytes())]
+#[case::mixed_widths("a\x1b[42m日b本\x1b[49mc".as_bytes())]
+#[case::combining_mark("e\u{301}cole".as_bytes())]
+#[case::osc_8_hyperlink(b"\x1b]8;;https://symfony.com\x07link\x1b]8;;\x07 after")]
+#[case::apc_cursor_marker(&cat(&[&AnsiUtils::cursor_marker(CursorShape::Block), b"ab"]))]
+#[case::tab(b"a\tb")]
+#[case::emoji("😀x".as_bytes())]
+#[case::trailing_escape(b"ab\x1b[0m")]
+#[case::lone_trailing_esc_byte(b"ab\x1b")]
+#[case::charset_designation(b"\x1b(Bab")]
+fn testWalkCellsRebuildsTheLine(#[case] line: &[u8]) {
+    let rebuilt: Vec<u8> = AnsiUtils::walk_cells(line)
+        .flat_map(|token| token.text.to_vec())
+        .collect();
+
+    assert_eq!(line, rebuilt);
+}
+
+/// `iterator_to_array(AnsiUtils::walkCells($line), false)`, as tuples of
+/// the text, the column, the width and the background.
+fn cells(line: &str) -> Vec<(String, i64, i64, bool)> {
+    AnsiUtils::walk_cells(line.as_bytes())
+        .map(|cell| {
+            (
+                String::from_utf8(cell.text.to_vec()).unwrap(),
+                cell.col,
+                cell.width,
+                cell.bg,
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn testWalkCellsReportsColumnsAndWidths() {
+    assert_eq!(
+        vec![
+            ("a".to_owned(), 0, 1, false),
+            ("日".to_owned(), 1, 2, false),
+            ("b".to_owned(), 3, 1, false),
+        ],
+        cells("a日b")
+    );
+}
+
+#[test]
+fn testWalkCellsKeepsACombiningMarkWithItsBase() {
+    assert_eq!(
+        vec![
+            ("e\u{301}".to_owned(), 0, 1, false),
+            ("c".to_owned(), 1, 1, false),
+        ],
+        cells("e\u{301}c")
+    );
+}
+
+#[test]
+fn testWalkCellsYieldsEscapeSequencesAsZeroWidthTokens() {
+    let marker = String::from_utf8(AnsiUtils::cursor_marker(CursorShape::Block)).unwrap();
+    let line = format!("\x1b]8;;https://symfony.com\x07li\x1b]8;;\x07{marker}nk");
+    let (escapes, cells): (Vec<_>, Vec<_>) = cells(&line)
+        .into_iter()
+        .partition(|(_, _, width, _)| *width == 0);
+    let cells: Vec<_> = cells
+        .iter()
+        .map(|(text, col, _, _)| (text.as_str(), *col))
+        .collect();
+
+    assert_eq!(3, escapes.len());
+    assert_eq!(vec![("l", 0), ("i", 1), ("n", 2), ("k", 3)], cells);
+}
+
+#[test]
+fn testWalkCellsCountsATabAsTabWidthColumns() {
+    let tab_width = i64::try_from(TAB_WIDTH).unwrap();
+
+    assert_eq!(
+        vec![
+            ("a".to_owned(), 0, 1, false),
+            ("\t".to_owned(), 1, tab_width, false),
+            ("b".to_owned(), 1 + tab_width, 1, false),
+        ],
+        cells("a\tb")
+    );
+}
+
+/// `$bgByCell`: the background of each cell with a width.
+fn bg_by_cell(line: &str) -> Vec<(String, bool)> {
+    cells(line)
+        .into_iter()
+        .filter(|(_, _, width, _)| *width != 0)
+        .map(|(text, _, _, bg)| (text, bg))
+        .collect()
+}
+
+#[test]
+fn testWalkCellsTracksTheActiveBackground() {
+    let line = "a\x1b[41mb\x1b[49mc\x1b[48;2;10;20;30md\x1b[0me\x1b[38;2;0;0;0mf\x1b[107mg\x1b[mh";
+
+    assert_eq!(
+        vec![
+            ("a".to_owned(), false), // nothing set yet
+            ("b".to_owned(), true),  // standard bg color
+            ("c".to_owned(), false), // SGR 49 resets the background
+            ("d".to_owned(), true),  // truecolor bg
+            ("e".to_owned(), false), // SGR 0 full reset
+            ("f".to_owned(), false), // truecolor fg: the 0 channels are payload, not SGR 0
+            ("g".to_owned(), true),  // bright bg color
+            ("h".to_owned(), false), // bare ESC[m is SGR 0
+        ],
+        bg_by_cell(line)
+    );
+}
+
+#[test]
+fn testWalkCellsLeavesTheBackgroundUntouchedForNonSgrSequences() {
+    // ESC[2K and ESC[0K are erase sequences, not SGR: their parameters
+    // must not be read as color codes even though 0 would mean a reset
+    let line = "\x1b[41ma\x1b[2Kb\x1b[0Kc\x1b]8;;x\x07d";
+
+    assert_eq!(
+        vec![
+            ("a".to_owned(), true),
+            ("b".to_owned(), true),
+            ("c".to_owned(), true),
+            ("d".to_owned(), true),
+        ],
+        bg_by_cell(line)
+    );
+}
+
+#[rstest]
+#[case::ascii_inner_range("abcdef", 1, 3, "bcd")]
+#[case::ascii_full_line("abc", 0, 3, "abc")]
+#[case::short_line_is_padded("ab", 0, 5, "ab   ")]
+#[case::range_past_the_end_is_spaces("ab", 4, 3, "   ")]
+#[case::zero_length("abc", 0, 0, "")]
+#[case::wide_char_fully_inside("a日b", 1, 2, "日")]
+#[case::wide_char_cut_at_the_right_edge("a日b", 0, 2, "a ")]
+#[case::wide_char_cut_at_the_left_edge("a日b", 2, 2, " b")]
+#[case::wide_char_cut_on_both_sides("日本語", 1, 2, "  ")]
+#[case::ansi_codes_before_the_range_still_apply("\x1b[31mabc\x1b[0mdef", 1, 2, "\x1b[31mbc")]
+#[case::ansi_codes_inside_the_range_are_kept("ab\x1b[31mcd", 1, 2, "b\x1b[31mc")]
+#[case::tab_cut_at_the_right_edge("\tx", 0, 2, "  ")]
+fn testSliceToWidth(
+    #[case] line: &str,
+    #[case] start_col: i64,
+    #[case] length: i64,
+    #[case] expected: &str,
+) {
+    assert_eq!(
+        expected.as_bytes(),
+        AnsiUtils::slice_to_width(line.as_bytes(), start_col, length)
+    );
+}
+
+#[test]
+fn testSliceToWidthAlwaysReturnsTheRequestedWidth() {
+    let lines = [
+        "日本語テキスト",
+        "a日b本c語d",
+        "\x1b[31m日本\x1b[42m語テ\x1b[0mキ",
+        "😀😀😀",
+        "e\u{301}日e\u{301}本",
+        "ab\tcd日",
+    ];
+
+    for line in lines {
+        let line_width = i64::try_from(width(line)).unwrap();
+        for start_col in 0..=line_width + 2 {
+            for length in 1..=6 {
+                let slice = AnsiUtils::slice_to_width(line.as_bytes(), start_col, length);
+                assert_eq!(
+                    usize::try_from(length).unwrap(),
+                    width(&slice),
+                    "sliceToWidth({line:?}, {start_col}, {length}) returned {:?}",
+                    String::from_utf8_lossy(&slice)
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn testSlicesToWidthComposeIntoTheFullLine() {
+    // Cutting a line into adjacent fixed-width slices must cover every
+    // column exactly once: this is what a transition or a split-screen
+    // widget relies on to keep neighbouring regions aligned.
+    let line = "a日b本c".as_bytes();
+    for split in [1, 2, 3, 4] {
+        let left = AnsiUtils::slice_to_width(line, 0, split);
+        let right = AnsiUtils::slice_to_width(line, split, 7 - split);
+        assert_eq!(7, width(cat(&[&left, &right])), "split at {split}");
     }
 }

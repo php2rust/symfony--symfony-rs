@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/doctrine-bridge Attribute/MapEntity.php
 
+use php_value::object::Closure;
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use php2rust_doctrine_persistence::php_reflection::{class_exists, interface_exists};
 use symfony_http_kernel::argument_resolver::VALUE_RESOLVER_CLASS;
@@ -14,6 +15,67 @@ use crate::argument_resolver::entity_value_resolver::ENTITY_VALUE_RESOLVER;
 /// `MapEntity::class`.
 pub const MAP_ENTITY: &str = "Symfony\\Bridge\\Doctrine\\Attribute\\MapEntity";
 
+/// The `$expr` of a [`MapEntity`]: how to fetch the entity.
+#[derive(Debug, Clone)]
+pub enum MapEntityExpr {
+    /// An expression of the `ExpressionLanguage` component: any request
+    /// attribute is a variable, and the entity repository is `repository`.
+    Expression(String),
+    /// A closure: it gets the request (a `RequestObject`) or the console
+    /// input (an `InputObject`), then the entity repository.
+    Closure(Closure, Value),
+}
+
+impl MapEntityExpr {
+    /// `static fn ($context, $repository) => ...`.
+    pub fn closure(
+        closure: impl Fn(&Value, &Value) -> Result<Value, Thrown> + Send + Sync + 'static,
+    ) -> Self {
+        Self::of_closure(Closure::throwing(move |arguments| {
+            let argument = |index: usize| arguments.get(index).unwrap_or(&Value::Null);
+            closure(argument(0), argument(1))
+        }))
+    }
+
+    /// A PHP closure.
+    #[must_use]
+    pub fn of_closure(closure: Closure) -> Self {
+        let object = Value::new_object(closure.clone());
+        Self::Closure(closure, object)
+    }
+
+    /// `string|\Closure $expr` of a PHP value.
+    fn of(value: &Value) -> Option<Self> {
+        if let Some(closure) = value
+            .as_object()
+            .and_then(|object| object.downcast_ref::<Closure>())
+        {
+            return Some(Self::Closure(closure.clone(), value.clone()));
+        }
+        string(value).map(Self::Expression)
+    }
+
+    fn to_value(&self) -> Value {
+        match self {
+            Self::Expression(expression) => Value::string(expression.as_str()),
+            Self::Closure(_, object) => object.clone(),
+        }
+    }
+}
+
+impl PartialEq for MapEntityExpr {
+    /// `===`: closures are equal when they are the same object.
+    fn eq(&self, other: &Self) -> bool {
+        self.to_value().identical(&other.to_value())
+    }
+}
+
+impl From<&str> for MapEntityExpr {
+    fn from(expression: &str) -> Self {
+        Self::Expression(expression.to_owned())
+    }
+}
+
 /// `#[MapEntity]` (`extends ValueResolver`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MapEntity {
@@ -21,11 +83,12 @@ pub struct MapEntity {
     pub class: Option<String>,
     /// The object manager used to retrieve the entity.
     pub object_manager: Option<String>,
-    /// An expression to fetch the entity.
-    pub expr: Option<String>,
-    /// Route placeholder name => Doctrine property name, for `findOneBy()`.
+    /// An expression or a closure to fetch the entity.
+    pub expr: Option<MapEntityExpr>,
+    /// Route placeholder name => Doctrine property name, for `findOneBy()`
+    /// or `findBy()`.
     pub mapping: Option<PhpArray>,
-    /// The properties that are not used in `findOneBy()`.
+    /// The properties that are not used in `findOneBy()` or `findBy()`.
     pub exclude: Option<Vec<String>>,
     /// Whether to prevent null values from being used as parameters.
     pub strip_null: Option<bool>,
@@ -108,7 +171,7 @@ impl MapEntity {
                 "objectManager" => {
                     map_entity.object_manager = Some(string(&value).ok_or_else(wrong)?);
                 }
-                "expr" => map_entity.expr = Some(string(&value).ok_or_else(wrong)?),
+                "expr" => map_entity.expr = Some(MapEntityExpr::of(&value).ok_or_else(wrong)?),
                 "mapping" => match &value {
                     Value::Array(array) => map_entity.mapping = Some(array.clone()),
                     _ => return Err(wrong()),
@@ -267,7 +330,12 @@ impl PhpObject for MapEntity {
             "objectManager",
             optional_string(self.object_manager.as_ref()),
         );
-        properties.insert("expr", optional_string(self.expr.as_ref()));
+        properties.insert(
+            "expr",
+            self.expr
+                .as_ref()
+                .map_or(Value::Null, MapEntityExpr::to_value),
+        );
         properties.insert(
             "mapping",
             self.mapping.clone().map_or(Value::Null, Value::Array),

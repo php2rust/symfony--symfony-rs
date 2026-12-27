@@ -10,8 +10,32 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use indexmap::IndexMap;
+
 use super::{AbstractWidget, InputCallback};
 use crate::input::{Bindings, Keybindings};
+
+/// The display labels of keybindings, in the order they are shown: action
+/// name to label.
+pub type KeybindingLabels = IndexMap<String, String>;
+
+/// `$a === $b`: the same labels in the same order.
+pub(super) fn same_labels(a: &KeybindingLabels, b: &KeybindingLabels) -> bool {
+    a.iter().eq(b)
+}
+
+/// The `getDefaultKeybindings()` array of a widget.
+pub(super) fn bindings(bindings: &[(&str, &[&str])]) -> Bindings {
+    bindings
+        .iter()
+        .map(|&(action, keys)| {
+            (
+                action.to_owned(),
+                keys.iter().map(|&key| key.to_owned()).collect(),
+            )
+        })
+        .collect()
+}
 
 /// `KeybindingsTrait`: a focusable widget holds one and forwards
 /// `getKeybindings()`, `setKeybindings()` and `onInput()` to it.
@@ -19,12 +43,17 @@ use crate::input::{Bindings, Keybindings};
 pub struct KeybindingsTrait {
     keybindings: RefCell<Option<Rc<Keybindings>>>,
     on_input: RefCell<Option<InputCallback>>,
+    keybinding_labels: RefCell<Option<KeybindingLabels>>,
 }
 
 impl KeybindingsTrait {
     /// `getKeybindings()`: the widget's `getDefaultKeybindings()`, then
     /// the application's keybindings, then the widget's own, later ones
     /// replacing an action's keys, with the application's key parser.
+    ///
+    /// The first key of an action is the primary one, which
+    /// `KeyBindingWidget` displays; the others are functional aliases (e.g.
+    /// Emacs-style alternatives).
     #[must_use]
     pub fn get_keybindings(&self, base: &AbstractWidget, defaults: Bindings) -> Keybindings {
         let context = base.get_context().map(|context| context.keybindings());
@@ -40,7 +69,7 @@ impl KeybindingsTrait {
             }
         }
 
-        Keybindings::new(
+        Keybindings::validated(
             bindings,
             context.map(|context| context.get_parser().clone()),
         )
@@ -55,6 +84,26 @@ impl KeybindingsTrait {
         };
         if !same {
             self.keybindings.replace(keybindings);
+            base.invalidate();
+        }
+    }
+
+    /// The labels set with [`Self::set_keybinding_labels()`]; without them,
+    /// `getKeybindingLabels()` gives the widget's defaults.
+    #[must_use]
+    pub fn get_keybinding_labels(&self) -> Option<KeybindingLabels> {
+        self.keybinding_labels.borrow().clone()
+    }
+
+    /// `setKeybindingLabels()`: a change invalidates the widget.
+    pub fn set_keybinding_labels(&self, base: &AbstractWidget, labels: Option<KeybindingLabels>) {
+        let same = match (&*self.keybinding_labels.borrow(), &labels) {
+            (Some(current), Some(labels)) => same_labels(current, labels),
+            (None, None) => true,
+            _ => false,
+        };
+        if !same {
+            self.keybinding_labels.replace(labels);
             base.invalidate();
         }
     }

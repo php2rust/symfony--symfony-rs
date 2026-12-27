@@ -1,6 +1,6 @@
 //! Port of the `Middleware\Debug` namespace: a DBAL driver middleware that
-//! records each query (its SQL, parameters, types and duration) in a
-//! [`DebugDataHolder`], and times it with a stopwatch.
+//! records each query (its SQL, parameters, types and duration, and whether
+//! it ran on the primary database) in a [`DebugDataHolder`], and times it with a stopwatch.
 //!
 //! The wrappers follow the DBAL's own logging middleware: each holds the
 //! abstract middleware it extends and delegates the methods it does not
@@ -28,6 +28,7 @@ use php2rust_doctrine_dbal::driver::{
     BoxFuture, Connection as ConnectionInterface, Driver as DriverInterface, PlatformBox,
 };
 use php2rust_doctrine_dbal::{Exception, ServerVersionProvider};
+use php2rust_doctrine_persistence::ConnectionRegistry;
 pub use query::{Query, hrtime, parameter_type};
 pub use statement::Statement;
 use symfony_stopwatch::Stopwatch;
@@ -38,6 +39,7 @@ pub struct Middleware {
     debug_data_holder: Arc<DebugDataHolder>,
     stopwatch: Option<Arc<Stopwatch>>,
     connection_name: String,
+    connection_registry: Option<Arc<dyn ConnectionRegistry>>,
 }
 
 impl std::fmt::Debug for Middleware {
@@ -60,6 +62,17 @@ impl Middleware {
             debug_data_holder,
             stopwatch,
             connection_name: connection_name.to_owned(),
+            connection_registry: None,
+        }
+    }
+
+    /// The `$connectionRegistry` argument: with it, the data of a query
+    /// tells whether it ran on the primary database.
+    #[must_use]
+    pub fn with_connection_registry(self, registry: Arc<dyn ConnectionRegistry>) -> Self {
+        Self {
+            connection_registry: Some(registry),
+            ..self
         }
     }
 }
@@ -71,6 +84,7 @@ impl MiddlewareInterface for Middleware {
             debug_data_holder: Arc::clone(&self.debug_data_holder),
             stopwatch: self.stopwatch.clone(),
             connection_name: self.connection_name.clone(),
+            connection_registry: self.connection_registry.clone(),
         })
     }
 }
@@ -81,6 +95,7 @@ pub struct Driver {
     debug_data_holder: Arc<DebugDataHolder>,
     stopwatch: Option<Arc<Stopwatch>>,
     connection_name: String,
+    connection_registry: Option<Arc<dyn ConnectionRegistry>>,
 }
 
 impl Driver {
@@ -105,6 +120,7 @@ impl DriverInterface for Driver {
                 Arc::clone(&self.debug_data_holder),
                 self.stopwatch.clone(),
                 &self.connection_name,
+                self.connection_registry.clone(),
             )) as Arc<dyn ConnectionInterface>)
         })
     }

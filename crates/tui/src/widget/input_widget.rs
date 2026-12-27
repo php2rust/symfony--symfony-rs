@@ -13,7 +13,7 @@ use std::rc::Rc;
 use super::util::{Line, string_utils};
 use super::{
     AbstractWidget, BracketedPasteTrait, FocusableInterface, FocusableTrait, InputCallback,
-    KeybindingsTrait, Lines, Widget,
+    KeybindingLabels, KeybindingsTrait, Lines, Widget,
 };
 use crate::Result;
 use crate::ansi::AnsiUtils;
@@ -163,6 +163,18 @@ impl InputWidget {
     /// `setKeybindings()`.
     pub fn set_keybindings(&self, keybindings: Option<Rc<Keybindings>>) -> &Self {
         self.keybindings.set_keybindings(&self.base, keybindings);
+        self
+    }
+
+    /// `getKeybindingLabels()`.
+    #[must_use]
+    pub fn get_keybinding_labels(&self) -> KeybindingLabels {
+        self.keybindings.get_keybinding_labels().unwrap_or_default()
+    }
+
+    /// `setKeybindingLabels()`.
+    pub fn set_keybinding_labels(&self, labels: Option<KeybindingLabels>) -> &Self {
+        self.keybindings.set_keybinding_labels(&self.base, labels);
         self
     }
 
@@ -475,6 +487,14 @@ impl FocusableInterface for InputWidget {
 
     fn set_keybindings(&self, keybindings: Option<Rc<Keybindings>>) {
         Self::set_keybindings(self, keybindings);
+    }
+
+    fn get_keybinding_labels(&self) -> KeybindingLabels {
+        Self::get_keybinding_labels(self)
+    }
+
+    fn set_keybinding_labels(&self, labels: Option<KeybindingLabels>) {
+        Self::set_keybinding_labels(self, labels);
     }
 }
 

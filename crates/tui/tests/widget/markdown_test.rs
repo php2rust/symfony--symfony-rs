@@ -36,7 +36,8 @@ fn create_markdown_with_blue_code(text: &str) -> (Rc<Tui>, Rc<MarkdownWidget>) {
             )])),
             ..TuiOptions::default()
         },
-    );
+    )
+    .unwrap();
     let md = MarkdownWidget::new(text);
     tui.add(md.clone());
     (tui, md)
@@ -52,8 +53,9 @@ fn render_through_renderer(widget: &Rc<MarkdownWidget>, columns: i64, rows: i64)
     let renderer = Renderer::new();
     let widget: WidgetRef = widget.clone();
     renderer
-        .render_widget(&widget, &RenderContext::new(columns, rows))
+        .render_widget_lines(&widget, &RenderContext::new(columns, rows))
         .unwrap()
+        .to_array()
 }
 
 fn set_style(md: &MarkdownWidget, style: Style) {

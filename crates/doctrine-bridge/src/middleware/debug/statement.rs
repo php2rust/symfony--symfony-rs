@@ -12,7 +12,7 @@ use php2rust_doctrine_dbal::driver::middleware::AbstractStatementMiddleware;
 use php2rust_doctrine_dbal::driver::{
     BoxFuture, Result as ResultInterface, Statement as StatementInterface,
 };
-use php2rust_doctrine_dbal::{Exception, ParameterType};
+use php2rust_doctrine_dbal::{Connection, Exception, ParameterType};
 use symfony_stopwatch::Stopwatch;
 
 use super::connection::{start_stopwatch, stop_stopwatch};
@@ -30,7 +30,7 @@ pub struct Statement {
 
 impl Statement {
     /// `new Statement($statement, $debugDataHolder, $connectionName, $sql,
-    /// $stopwatch)`.
+    /// $stopwatch, $connection)`.
     #[must_use]
     pub fn new(
         statement: Box<dyn StatementInterface>,
@@ -38,13 +38,14 @@ impl Statement {
         connection_name: &str,
         sql: &str,
         stopwatch: Option<Arc<Stopwatch>>,
+        connection: Option<Arc<Connection>>,
     ) -> Self {
         Self {
             parent: AbstractStatementMiddleware::new(statement),
             debug_data_holder,
             connection_name: connection_name.to_owned(),
             stopwatch,
-            query: Query::new(sql),
+            query: Query::with_connection(sql, connection),
         }
     }
 }
