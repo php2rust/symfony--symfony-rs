@@ -146,10 +146,9 @@ pub(crate) fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
     let mut classes = crate::kernel_recorded::classes();
     symfony_dependency_injection::service_locator::register_classes(&mut classes);
     symfony_http_kernel::cache_warmer::register_classes(&mut classes);
-    symfony_framework_bundle::cache_warmer::register_classes(&mut classes);
     symfony_http_kernel::cache_clearer::register_classes(&mut classes);
     symfony_framework_bundle::secrets::register_classes(&mut classes);
-    symfony_framework_bundle::routing::register_classes(&mut classes);
+    symfony_routing::dependency_injection::register_classes(&mut classes);
     symfony_dependency_injection::kernel::file_locator::register_classes(&mut classes);
     symfony_dependency_injection::config::run_time::register_classes(&mut classes);
     symfony_dependency_injection::parameter_bag::container_bag_object::register_classes(

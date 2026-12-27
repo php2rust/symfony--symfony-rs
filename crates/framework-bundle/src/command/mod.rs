@@ -8,20 +8,15 @@ pub mod abstract_config_command;
 pub mod assets_install_command;
 pub mod build_debug_container_trait;
 pub mod cache_clear_command;
-pub mod cache_pool_clear_command;
-pub mod cache_pool_delete_command;
-pub mod cache_pool_invalidate_tags_command;
-pub mod cache_pool_list_command;
-pub mod cache_pool_prune_command;
 pub mod cache_warmup_command;
 pub mod config_debug_command;
 pub mod config_dump_reference_command;
 pub mod container_debug_command;
 pub mod container_lint_command;
+pub mod debug_autoconfiguration_command;
 pub mod debug_autowiring_command;
 pub mod event_dispatcher_debug_command;
 pub mod router_debug_command;
-pub mod router_match_command;
 pub mod secrets_decrypt_to_local_command;
 pub mod secrets_encrypt_from_local_command;
 pub mod secrets_generate_keys_command;
@@ -29,11 +24,10 @@ pub mod secrets_list_command;
 pub mod secrets_remove_command;
 pub mod secrets_reveal_command;
 pub mod secrets_set_command;
-pub mod translation_debug_command;
-pub mod translation_extract_command;
-mod translation_paths;
+pub mod session_clear_command;
 pub mod xliff_lint_command;
 pub mod yaml_lint_command;
+pub mod yaml_lint_schema_resolver;
 
 use std::sync::Arc;
 
@@ -44,12 +38,9 @@ use php_value::{PhpArray, Value};
 use symfony_console::application::{ApplicationHandle, SharedCommand};
 use symfony_console::command::command::Command;
 use symfony_console::exception::{ConsoleError, Result};
-use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::{Error, ErrorKind};
-use symfony_http_kernel::cache_clearer::Psr6CacheClearer;
 use symfony_http_kernel::kernel::KernelInterface;
-use symfony_http_kernel::services::arc_of;
 
 use crate::console::application::kernel_of;
 use crate::secrets::{ABSTRACT_VAULT, vault_of};
@@ -58,24 +49,18 @@ use crate::secrets::{ABSTRACT_VAULT, vault_of};
 pub fn register_classes(registry: &mut ClassRegistry) {
     about_command::register_classes(registry);
     assets_install_command::register_classes(registry);
-    cache_pool_clear_command::register_classes(registry);
-    cache_pool_delete_command::register_classes(registry);
-    cache_pool_invalidate_tags_command::register_classes(registry);
-    cache_pool_list_command::register_classes(registry);
-    cache_pool_prune_command::register_classes(registry);
     cache_clear_command::register_classes(registry);
     cache_warmup_command::register_classes(registry);
     config_debug_command::register_classes(registry);
     config_dump_reference_command::register_classes(registry);
     container_debug_command::register_classes(registry);
     container_lint_command::register_classes(registry);
+    debug_autoconfiguration_command::register_classes(registry);
     debug_autowiring_command::register_classes(registry);
     event_dispatcher_debug_command::register_classes(registry);
     router_debug_command::register_classes(registry);
-    router_match_command::register_classes(registry);
     register_secrets_commands(registry);
-    translation_debug_command::register_classes(registry);
-    translation_extract_command::register_classes(registry);
+    session_clear_command::register_classes(registry);
     xliff_lint_command::register_classes(registry);
     yaml_lint_command::register_classes(registry);
 }
@@ -234,23 +219,11 @@ fn call_method(value: &Value, method: &str, arguments: &[Value]) -> Result<Value
     }
 }
 
-/// `$value instanceof $class`.
-fn instance_of(value: &Value, class: &str) -> bool {
-    value.as_object().is_some_and(|o| o.instance_of(class))
-}
-
 /// `(string) $value`.
 fn text(value: &Value) -> String {
     value
         .to_php_string()
         .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
-}
-
-/// The strings of an array argument or option, in order.
-fn strings(value: &Value) -> Vec<String> {
-    value
-        .as_array()
-        .map_or_default(|array| array.values().map(text).collect())
 }
 
 /// A constructor argument, by position or by name.
@@ -259,65 +232,6 @@ fn argument(arguments: &PhpArray, position: i64, name: &str) -> Option<Value> {
         .get(&Key::Int(position))
         .or_else(|| arguments.get(&Key::from(name)))
         .cloned()
-}
-
-/// The `Psr6CacheClearer` a constructor argument holds, or PHP's
-/// `TypeError`.
-fn pool_clearer(class: &str, value: &Value) -> Result<Arc<Psr6CacheClearer>> {
-    arc_of::<Psr6CacheClearer>(value).ok_or_else(|| {
-        ConsoleError::Thrown(Thrown::new(
-            "TypeError",
-            format!(
-                "{class}::__construct(): Argument #1 ($poolClearer) must be of type {}, {} given",
-                Psr6CacheClearer::CLASS,
-                value.value_name()
-            ),
-            0,
-        ))
-    })
-}
-
-/// A `?array $poolNames` argument: `None` for null, or PHP's `TypeError`.
-fn pool_names(class: &str, position: usize, value: Option<&Value>) -> Result<Option<Vec<String>>> {
-    match value {
-        None | Some(Value::Null) => Ok(None),
-        Some(value @ Value::Array(_)) => Ok(Some(strings(value))),
-        Some(other) => Err(ConsoleError::Thrown(Thrown::new(
-            "TypeError",
-            format!(
-                "{class}::__construct(): Argument #{position} ($poolNames) must be of type ?array, {} given",
-                other.value_name()
-            ),
-            0,
-        ))),
-    }
-}
-
-/// `foreach ($iterable as $key => $value)` over a `RewindableGenerator`
-/// or an array.
-fn iterable_entries(value: &Value) -> Result<Vec<(String, Value)>> {
-    if let Some(generator) =
-        symfony_dependency_injection::object::downcast::<RewindableGenerator>(value)
-    {
-        let mut entries = Vec::new();
-        for pair in generator.get_iterator() {
-            let (key, service) = pair.map_err(|e| di_error(&e))?;
-            entries.push((text(&key), service));
-        }
-        return Ok(entries);
-    }
-    Ok(value.as_array().map_or_default(|array| {
-        array
-            .iter()
-            .map(|(k, v)| {
-                let key = match k {
-                    Key::Int(i) => i.to_string(),
-                    Key::Str(s) => s.to_string_lossy().into_owned(),
-                };
-                (key, v.clone())
-            })
-            .collect()
-    }))
 }
 
 /// A container error as the exception PHP throws.

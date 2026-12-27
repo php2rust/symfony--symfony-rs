@@ -94,3 +94,19 @@ fn testDumpHeaderIsDisplayedAfterResetFollowingATemplateError(#[case] by_service
 
     assert!(render().contains(NEEDLE));
 }
+
+/// `provideBytes()`.
+#[rstest]
+#[case::zero(Value::from(0), "0 bytes")]
+#[case::below_a_kilobyte(Value::from(999), "999 bytes")]
+#[case::a_kilobyte(Value::from(1000), "1.00 kB")]
+#[case::kilobytes(Value::from(1536), "1.54 kB")]
+#[case::below_a_megabyte(Value::from(999_999), "1,000.00 kB")]
+#[case::a_megabyte(Value::from(1_000_000), "1.00 MB")]
+#[case::gigabytes(Value::from(1.5e9), "1.50 GB")]
+#[case::terabytes(Value::from(2.5e12), "2.50 TB")]
+#[case::a_petabyte(Value::from(1_000_000_000_000_000_i64), "1.00 PB")]
+#[case::petabytes(Value::from(1_000_000_000_000_000_000_i64), "1,000.00 PB")]
+fn testFormatBytes(#[case] bytes: Value, #[case] expected: &str) {
+    assert_eq!(expected, WebProfilerExtension::format_bytes(&bytes));
+}

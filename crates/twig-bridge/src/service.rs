@@ -35,7 +35,7 @@ mod template_wrapper_object;
 
 pub use array_loader_object::{ArrayLoaderObject, CLASS as ARRAY_LOADER};
 pub use chain_loader_object::{CLASS as CHAIN_LOADER, ChainLoaderObject};
-pub use environment_object::{CLASS as ENVIRONMENT, EnvironmentObject};
+pub use environment_object::{CLASS as ENVIRONMENT, EnvironmentObject, LazyObjects};
 pub use extension_object::ExtensionObject;
 pub use filesystem_loader_object::{
     CLASS as FILESYSTEM_LOADER, FilesystemLoaderObject, Templates,
@@ -57,6 +57,19 @@ pub fn thrown(error: &twig::Error) -> Thrown {
         Some(previous) => thrown.append_previous(self::thrown(previous)),
         None => thrown,
     }
+}
+
+/// The `LoaderError` for a template that no loader has, with what each
+/// loader said.
+fn not_defined(name: &[u8], exceptions: &[Vec<u8>]) -> twig::Error {
+    let mut message = [b"Template \"", name, b"\" is not defined"].concat();
+    if !exceptions.is_empty() {
+        message.extend_from_slice(b" (");
+        message.extend(exceptions.join(&b", "[..]));
+        message.push(b')');
+    }
+    message.push(b'.');
+    twig::Error::loader(message, -1, None)
 }
 
 /// The object of a value, as `T`.

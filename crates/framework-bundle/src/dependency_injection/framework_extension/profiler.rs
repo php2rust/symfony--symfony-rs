@@ -4,7 +4,7 @@
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
 use php_value::{PhpArray, php_array};
-use symfony_dependency_injection::{InvalidBehavior, Result};
+use symfony_dependency_injection::Result;
 
 use super::php::{get, php_logic, string};
 use super::{Ctx, FrameworkExtension};
@@ -29,42 +29,6 @@ impl FrameworkExtension {
 
         if self.is_initialized_config_enabled("form")? {
             ctx.load("form_debug.php")?;
-        }
-
-        if self.is_initialized_config_enabled("validation")? {
-            ctx.load("validator_debug.php")?;
-        }
-
-        if self.is_initialized_config_enabled("translator")? {
-            ctx.load("translation_debug.php")?;
-
-            ctx.c()
-                .get_definition("translator.data_collector")?
-                .set_decorated_service(Some("translator"), None, 0, InvalidBehavior::Exception)?;
-        }
-
-        if self.is_initialized_config_enabled("messenger")? {
-            ctx.load("messenger_debug.php")?;
-        }
-
-        if self.is_initialized_config_enabled("mailer")? {
-            ctx.load("mailer_debug.php")?;
-        }
-
-        if self.is_initialized_config_enabled("workflows")? {
-            ctx.load("workflow_debug.php")?;
-        }
-
-        if self.is_initialized_config_enabled("http_client")? {
-            ctx.load("http_client_debug.php")?;
-        }
-
-        if self.is_initialized_config_enabled("notifier")? {
-            ctx.load("notifier_debug.php")?;
-        }
-
-        if self.is_initialized_config_enabled("serializer")? {
-            ctx.load("serializer_debug.php")?;
         }
 
         let mut c = ctx.c();
@@ -93,7 +57,9 @@ impl FrameworkExtension {
             .add_tag("kernel.reset", php_array!["method" => "reset"]);
 
         c.get_definition("profiler_listener")?
-            .add_argument(get(config, "collect_parameter").clone());
+            .add_argument(get(config, "collect_parameter").clone())
+            .add_argument(get(config, "excluded_paths").clone())
+            .add_argument(get(config, "excluded_http_codes").clone());
 
         if !c.get_parameter("kernel.debug")?.is_truthy()
             || !Self::has_console(ctx)

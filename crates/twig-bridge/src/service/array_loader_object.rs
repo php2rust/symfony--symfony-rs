@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use twig::loader::{CompiledArrayLoader, CompiledEntry};
 
 /// `ArrayLoader::class`.
@@ -73,5 +73,34 @@ impl PhpObject for ArrayLoaderObject {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(CLASS)
             || class.eq_ignore_ascii_case("Twig\\Loader\\LoaderInterface")
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["getCacheKey", "exists"].map(str::to_owned).to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let template = || {
+            let template = arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .unwrap_or_default();
+            let entry = self
+                .templates
+                .iter()
+                .find(|(name, ..)| *name == template.as_bytes());
+            (template, entry)
+        };
+        match name.to_ascii_lowercase().as_str() {
+            "exists" => Some(Ok(Value::Bool(template().1.is_some()))),
+            "getcachekey" => Some(match template() {
+                (name, Some((_, _, _, code))) => {
+                    let key = [name.as_bytes(), b":", code].concat();
+                    Ok(Value::from(PhpString::from(key)))
+                }
+                (name, None) => Err(super::thrown(&super::not_defined(name.as_bytes(), &[]))),
+            }),
+            _ => None,
+        }
     }
 }

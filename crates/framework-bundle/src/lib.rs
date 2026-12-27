@@ -1,10 +1,8 @@
-//! symfony/framework-bundle. So far: the bundle (`FrameworkBundle`), its
-//! own compiler passes
-//! (`DependencyInjection\Compiler\*` and
-//! `DependencyInjection\VirtualRequestStackPass`), its configuration tree
-//! (`DependencyInjection\Configuration`), its service files
-//! (`Resources/config/*.php`, in [`resources::config`]) and most of its
-//! extension (`DependencyInjection\FrameworkExtension`).
+//! symfony/framework-bundle: the bundle (`FrameworkBundle`), its compiler
+//! passes, configuration tree, service files and extension, its console
+//! application and commands, its controllers and its test classes. The
+//! services of the components are in the components' own bundles, which
+//! `FrameworkBundle` requires.
 //!
 //! The passes work on symfony-dependency-injection's `ContainerBuilder`,
 //! which runs no PHP: a class is its class metadata in the container's
@@ -17,7 +15,6 @@
 
 pub use symfony_asset::bundle::services as asset_services;
 pub mod cache_warmer;
-mod caching_http_client_services;
 pub mod clock_services;
 pub mod command;
 pub mod console;
@@ -33,6 +30,7 @@ pub mod http_cache;
 pub mod http_services;
 pub mod kernel;
 pub mod kernel_browser;
+pub mod moved_classes;
 pub mod payload_services;
 pub use symfony_dependency_injection::bundle_support::php_functions;
 pub mod rate_limiter_services;
@@ -67,31 +65,45 @@ fn is_visible_id(id: &str) -> bool {
     !id.is_empty() && id != "0" && !id.starts_with('.')
 }
 
-/// PHP's `Error` (a call on `null`, for example).
-fn php_error(message: String) -> Error {
-    Error::new(ErrorKind::Other("Error".to_string()), message)
+/// `(string) $value`.
+fn string_of(value: &Value) -> String {
+    value
+        .to_php_string()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
-/// The Rust constructors of the run-time classes a `FrameworkBundle`
-/// kernel's services use: the cache warmers and clearers, the secrets
-/// vault, `LazyString::fromCallable()`, the test container, the form
-/// services (`FormPass` and the services of `form.php`), the
-/// property-access, property-info, serializer and validator services (their compiler passes and
-/// the services of `property_info.php`, `serializer.php` and `validator.php`; `property_info.cache`, a
-/// `PropertyInfoCacheExtractor` over a cache pool of symfony/cache), the
-/// `mime_types` service and `AddMimeTypeGuesserPass`, and the `slugger`
-/// service's locale (`string_services`), and the CSRF services
-/// (`security_csrf_services`), and an empty `Container`.
-/// `FrameworkBundle::build()` gives them to the classes its container's
-/// registry declares.
+/// PHP's `Error` (a call on `null`, for example).
+fn php_error(message: impl Into<String>) -> Error {
+    php_error_of("Error", message)
+}
+
+/// An exception of the PHP class `class`.
+fn php_error_of(class: &str, message: impl Into<String>) -> Error {
+    Error::new(ErrorKind::Other(class.to_owned()), message.into())
+}
+
+/// The Rust constructors of the run-time classes that the services of a
+/// `FrameworkBundle` kernel use: the bundle's own, and those of the
+/// component bundles that it requires. `FrameworkBundle::build()` gives
+/// them to the classes its container's registry declares.
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
     let mut registry = symfony_dependency_injection::class_metadata::ClassRegistry::new();
     symfony_http_kernel::cache_warmer::register_classes(&mut registry);
     command::register_classes(&mut registry);
     symfony_http_kernel::cache_clearer::register_classes(&mut registry);
-    cache_warmer::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
     symfony_cache::dependency_injection::register_classes(&mut registry);
+    symfony_cache::command::register_classes(&mut registry);
+    symfony_web_link::bundle::services::register_classes(&mut registry);
+    symfony_remote_event::bundle::services::register_classes(&mut registry);
+    symfony_uid::bundle::services::register_classes(&mut registry);
+    symfony_webhook::bundle::services::register_classes(&mut registry);
+    symfony_semaphore::bundle::services::register_classes(&mut registry);
+    symfony_json_path::bundle::services::register_classes(&mut registry);
+    symfony_json_schema::bundle::services::register_classes(&mut registry);
+    symfony_key_management::dependency_injection::services::register_classes(&mut registry);
+    symfony_process_dependency_injection::services::register_classes(&mut registry);
+    symfony_rate_limiter_dependency_injection::services::register_classes(&mut registry);
     symfony_http_client::dependency_injection::register_classes(&mut registry);
     symfony_messenger::dependency_injection::services::register_classes(&mut registry);
     symfony_mailer::dependency_injection::register_classes(&mut registry);
@@ -126,10 +138,10 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_dependency_injection::container::register_classes(&mut registry);
     symfony_dependency_injection::reverse_container::register_classes(&mut registry);
     event_listener::register_classes(&mut registry);
-    routing::register_classes(&mut registry);
+    symfony_routing::dependency_injection::register_classes(&mut registry);
+    controller::services::register_classes(&mut registry);
     html_sanitizer_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
-    caching_http_client_services::register_classes(&mut registry);
     asset_services::register_classes(&mut registry);
     symfony_asset_mapper::dependency_injection::register_classes(&mut registry);
     rate_limiter_services::register_classes(&mut registry);
@@ -153,9 +165,9 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     security_csrf_services::register_classes(&mut registry);
     clock_services::register_classes(&mut registry);
     symfony_translation::dependency_injection::register_classes(&mut registry);
-    translation::translator_object::register_classes(&mut registry);
     data_collector::router_data_collector::register_classes(&mut registry);
     register_consider_profiler_enabled(&mut registry);
+    moved_classes::register_aliases(&mut registry);
     registry
 }
 

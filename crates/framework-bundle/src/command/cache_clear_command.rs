@@ -446,8 +446,8 @@ impl CommandHandler for CacheClearCommand {
             "The <info>%command.name%</info> command clears and warms up the application cache for a given environment\n",
             "and debug mode:\n",
             "\n",
-            "  <info>php %command.full_name% --env=dev</info>\n",
-            "  <info>php %command.full_name% --env=prod --no-debug</info>",
+            "  <info>%command.invocation% --env=dev</info>\n",
+            "  <info>%command.invocation% --env=prod --no-debug</info>",
         ));
         Ok(())
     }

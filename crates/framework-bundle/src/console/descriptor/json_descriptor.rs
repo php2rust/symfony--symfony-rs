@@ -10,10 +10,11 @@
 use php_value::array::Key;
 use php_value::json::{self, EncodeFailure, JSON_PRETTY_PRINT};
 use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, php_array};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::argument::{
-    AbstractArgument, Argument, EnvClosureArgument, ServiceClosureArgument,
+    AbstractArgument, Argument, EnvClosureArgument, LazyProxyArgument, ServiceClosureArgument,
+    TaggedClassMapArgument,
 };
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
@@ -668,6 +669,26 @@ fn describe_value(
         let mut data = PhpArray::new();
         data.insert("type", Value::from("abstract"));
         data.insert("text", Value::from(argument.text().as_str()));
+        return Ok(Value::Array(data));
+    }
+
+    if let Some(class_map) = TaggedClassMapArgument::from_value(&value) {
+        return Ok(Value::Array(php_array![
+            "type" => "tagged_class_map",
+            "tag" => class_map.tag(),
+            "map" => class_map.values()
+        ]));
+    }
+
+    if let Some(lazy_proxy) = LazyProxyArgument::from_value(&value) {
+        let mut data = php_array![
+            "type" => "lazy_proxy",
+            "id" => lazy_proxy.service().id()
+        ];
+        let interfaces = lazy_proxy.interfaces();
+        if !interfaces.is_empty() {
+            data.insert("interfaces", Value::Array(interfaces));
+        }
         return Ok(Value::Array(data));
     }
 

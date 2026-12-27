@@ -33,7 +33,7 @@ pub const CLASS: &str = "Symfony\\Bundle\\TwigBundle\\Command\\LintCommand";
 const BUNDLE_HELP: &str = "
 Or all template files in a bundle:
 
-  <info>php %command.full_name% @AcmeDemoBundle</info>
+  <info>%command.invocation% @AcmeDemoBundle</info>
 ";
 
 /// The application the command was added to.

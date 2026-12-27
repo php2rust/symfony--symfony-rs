@@ -32,6 +32,14 @@ pub struct ExtensionObject {
     make: Box<Make>,
     reset: Option<Box<Reset>>,
     configure: Option<fn(&Environment)>,
+    /// The lazy object that stands for the service until it is used.
+    lazy: Option<Lazy>,
+}
+
+/// A lazy object and what creates the service behind it.
+struct Lazy {
+    object: Value,
+    initialize: fn(&Value) -> Result<Value, Thrown>,
 }
 
 impl fmt::Debug for ExtensionObject {
@@ -54,7 +62,50 @@ impl ExtensionObject {
             make: Box::new(make),
             reset: None,
             configure: None,
+            lazy: None,
         }
+    }
+
+    /// The extension a lazy object stands for: `initialize` creates the
+    /// service when an environment needs the extension.
+    pub(super) fn lazy(object: Value, initialize: fn(&Value) -> Result<Value, Thrown>) -> Self {
+        let class = match &object {
+            Value::Object(object) => object.class().to_owned(),
+            other => other.debug_type(),
+        };
+        let mut extension = Self::new(class, || {
+            Err(twig::Error::logic("A lazy extension makes nothing itself."))
+        });
+        extension.lazy = Some(Lazy { object, initialize });
+        extension
+    }
+
+    /// The service itself: the one that a lazy object creates, now.
+    ///
+    /// # Errors
+    ///
+    /// What creating the service throws, and a `LogicException` when it is
+    /// no extension of the container.
+    pub(super) fn real(self: &Arc<Self>) -> Result<Arc<Self>, twig::Error> {
+        let Some(lazy) = &self.lazy else {
+            return Ok(Arc::clone(self));
+        };
+        let service = (lazy.initialize)(&lazy.object)
+            .map_err(|e| twig::Error::exception(e.class, e.message.as_bytes().to_vec()))?;
+        Self::of(&service).ok_or_else(|| {
+            twig::Error::logic(format!(
+                "The lazy extension \"{}\" has no Rust counterpart.",
+                self.class
+            ))
+        })
+    }
+
+    /// The object that PHP code sees: the service, or its lazy object.
+    pub(super) fn object(self: &Arc<Self>) -> Value {
+        self.lazy.as_ref().map_or_else(
+            || Value::Object(Arc::<Self>::clone(self)),
+            |lazy| lazy.object.clone(),
+        )
     }
 
     /// The service with the PHP method `reset()`, which `reset` runs.

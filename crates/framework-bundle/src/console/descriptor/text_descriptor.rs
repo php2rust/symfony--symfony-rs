@@ -26,8 +26,8 @@ use symfony_console::helper::table::{Row, Table};
 use symfony_console::helper::table_cell::{Cell, CellOption, TableCell};
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_dependency_injection::argument::{
-    AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    AbstractArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument,
+    ServiceClosureArgument, ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
@@ -1043,6 +1043,8 @@ impl Descriptor for TextDescriptor {
                                 )),
                             ]),
                             Row::cells([cell("<info>Processed value</>"), cell(processed)]),
+                            Row::cells([cell("<info>Used</>"), cell(yes_or_no(env.used))]),
+                            Row::cells([cell("<info>Inlined</>"), cell(yes_or_no(env.inlined))]),
                         ],
                     )?;
                 }
@@ -1075,6 +1077,7 @@ impl Descriptor for TextDescriptor {
             );
         }
 
+        let mut has_inlined = false;
         let mut names: Vec<&str> = Vec::new();
         let mut rows = Vec::new();
         let mut missing: Vec<&str> = Vec::new();
@@ -1083,6 +1086,9 @@ impl Descriptor for TextDescriptor {
                 continue;
             }
             names.push(&env.name);
+            let same_name = || envs.iter().filter(|other| other.name == env.name);
+            let is_inlined = same_name().any(|other| other.inlined);
+            has_inlined |= is_inlined;
 
             rows.push(Row::cells([
                 cell(env.name.as_str()),
@@ -1096,9 +1102,13 @@ impl Descriptor for TextDescriptor {
                     env.runtime_available,
                     &env.runtime_value,
                 )),
+                cell(yes_or_no(same_name().any(|other| other.used))),
+                cell(yes_or_no(is_inlined)),
             ]));
+            // the "default" processor carries the fallback, so an unset variable is not missing
             if !env.default_available
                 && !env.runtime_available
+                && !env.processor.split(':').any(|p| p == "default")
                 && !missing.contains(&env.name.as_str())
             {
                 missing.push(&env.name);
@@ -1106,10 +1116,15 @@ impl Descriptor for TextDescriptor {
         }
 
         io.table(
-            vec![cell("Name"), cell("Default value"), cell("Real value")],
+            ["Name", "Default value", "Real value", "Used", "Inlined"]
+                .map(cell)
+                .to_vec(),
             rows,
         )?;
         io.comment(&["Note real values might be different between web and CLI."])?;
+        if has_inlined {
+            io.comment(&["Inlined variables were read in at least one place when the container was compiled, so the container must be rebuilt for a new value to apply."])?;
+        }
 
         if !missing.is_empty() {
             io.warning(&["The following variables are missing:"])?;
@@ -1233,6 +1248,25 @@ fn deprecation_row(deprecation: &ParameterDeprecationText) -> Result<Row> {
     Ok(Row::cells([Cell::Table(deprecation)]))
 }
 
+/// `formatLazyProxyArgument($argument)`.
+fn format_lazy_proxy_argument(argument: &LazyProxyArgument) -> String {
+    let interfaces: Vec<String> = argument.interfaces().values().map(string).collect();
+    format!(
+        "Lazy Proxy for Service({}){}",
+        argument.service().id(),
+        if interfaces.is_empty() {
+            String::new()
+        } else {
+            format!(" implementing \"{}\"", interfaces.join("\", \""))
+        }
+    )
+}
+
+/// `yes` or `no`.
+const fn yes_or_no(yes: bool) -> &'static str {
+    if yes { "yes" } else { "no" }
+}
+
 /// The lines `describeContainerDefinition()` gives an argument.
 fn argument_information(argument: &Value, is_debug: bool) -> Vec<String> {
     let argument = match ServiceClosureArgument::from_value(argument) {
@@ -1264,11 +1298,41 @@ fn argument_information(argument: &Value, is_debug: bool) -> Vec<String> {
         }];
 
         for reference in values.values() {
-            let reference = Reference::from_value(reference)
-                .map_or_else(|| string(reference), |r| r.id().to_owned());
-            lines.push(format!("- Service({reference})"));
+            let line = LazyProxyArgument::from_value(reference).map_or_else(
+                || {
+                    let reference = Reference::from_value(reference)
+                        .map_or_else(|| string(reference), |r| r.id().to_owned());
+                    format!("Service({reference})")
+                },
+                |lazy_proxy| format_lazy_proxy_argument(&lazy_proxy),
+            );
+            lines.push(format!("- {line}"));
         }
         return lines;
+    }
+    if let Some(class_map) = TaggedClassMapArgument::from_value(&argument) {
+        let values = class_map.values();
+        let count = if is_debug {
+            String::new()
+        } else {
+            format!(" ({} element(s))", values.len())
+        };
+        let mut lines = vec![format!(
+            "Tagged class map for \"{}\"{count}",
+            class_map.tag()
+        )];
+
+        for (key, class) in values.iter() {
+            lines.push(format!(
+                "- {} => {}",
+                string(&key.to_value()),
+                string(class)
+            ));
+        }
+        return lines;
+    }
+    if let Some(lazy_proxy) = LazyProxyArgument::from_value(&argument) {
+        return vec![format_lazy_proxy_argument(&lazy_proxy)];
     }
     if let Some(locator) = ServiceLocatorArgument::from_value(&argument) {
         return vec![format!(

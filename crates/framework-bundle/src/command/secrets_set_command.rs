@@ -123,7 +123,7 @@ impl CommandHandler for SecretsSetCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command stores a secret in the vault.\n",
             "\n",
-            "    <info>%command.full_name% <name></info>\n",
+            "    <info>%command.invocation% <name></info>\n",
             "\n",
             "To reference secrets in services.yaml or any other config\n",
             "files, use <info>\"%env(<name>)%\"</info>.\n",
@@ -131,11 +131,11 @@ impl CommandHandler for SecretsSetCommand {
             "By default, the secret value should be entered interactively.\n",
             "Alternatively, provide a file where to read the secret from:\n",
             "\n",
-            "    <info>php %command.full_name% <name> filename</info>\n",
+            "    <info>%command.invocation% <name> filename</info>\n",
             "\n",
             "Use \"-\" as a file name to read from STDIN:\n",
             "\n",
-            "    <info>cat filename | php %command.full_name% <name> -</info>\n",
+            "    <info>cat filename | %command.invocation% <name> -</info>\n",
             "\n",
             "Use <info>--local</info> to override secrets for local needs.",
         ));
@@ -283,6 +283,8 @@ impl CommandHandler for SecretsSetCommand {
     ) -> Result<()> {
         if input.must_suggest_argument_values_for("name") {
             suggestions.suggest_values(&names(&self.vault));
+        } else if input.must_suggest_argument_values_for("file") {
+            suggestions.suggest_paths();
         }
         Ok(())
     }

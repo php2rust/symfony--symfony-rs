@@ -20,6 +20,7 @@ mod minify_test;
 mod panel_macro_calls_test;
 mod profiler_controller_kernel_test;
 mod profiler_controller_test;
+mod profiler_link_log_listener_test;
 mod router_controller_test;
 mod support;
 mod template_manager_test;

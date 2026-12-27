@@ -271,7 +271,8 @@ pub struct MicroKernel<K> {
 impl<K: MicroKernelSubclass> MicroKernel<K> {
     /// The kernel `inner`, with `FrameworkBundle` and the
     /// `ServicesBundle` it requires among its bundle classes (PHP's
-    /// autoloader finds both) unless it names them itself.
+    /// autoloader finds both) unless it names them itself, and the
+    /// component bundles that `FrameworkBundle` requires.
     pub fn new(inner: K) -> Self {
         let mut bundle_classes = inner.bundle_classes();
         if !bundle_classes.exists(SERVICES_BUNDLE) {
@@ -287,6 +288,7 @@ impl<K: MicroKernelSubclass> MicroKernel<K> {
                 move || Arc::new(FrameworkBundle::new(platform.clone())),
             );
         }
+        let bundle_classes = FrameworkBundle::component_bundles(bundle_classes);
         symfony_console::command::command::register_code_resolver(kernel_command::<K>);
         Self {
             inner,

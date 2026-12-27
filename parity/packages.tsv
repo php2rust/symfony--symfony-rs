@@ -1,11 +1,10 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
-# moved: symfony/twig-bundle (v8.1.14)
-# moved: symfony/framework-bundle symfony/security-bundle symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/security-bundle (v8.1.15)
 # moved: symfony/clock symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
-# moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-core symfony/security-http symfony/string symfony/translation symfony/validator symfony/var-exporter symfony/yaml (v8.2.2)
+# moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.2.1)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-core symfony/security-http symfony/string symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -67,7 +66,7 @@ symfony/firebase-notifier	v8.2.2	5cdae19bcb33b621cc0526e85f0709aff57d64ad	https:
 symfony/flysystem-key-management	v8.2.0	af0a08ccb012825736a9b53436ef2dced54efdf2	https://github.com/symfony/flysystem-key-management.git
 symfony/form	v8.2.2	8e0f74297704b33a2821f33ac42d54170a81b2ec	https://github.com/symfony/form.git
 symfony/forty-six-elks-notifier	v8.2.0	e6849c5cd5744ca6182365c52af01cbc97cc1766	https://github.com/symfony/forty-six-elks-notifier.git
-symfony/framework-bundle	v8.1.15	8440cb1e1464709603e9709e04e220720b349822	https://github.com/symfony/framework-bundle.git
+symfony/framework-bundle	v8.2.2	7edb6bae60b02210cef78d86ca72ed18730769ba	https://github.com/symfony/framework-bundle.git
 symfony/free-mobile-notifier	v8.2.1	bb705cb3b32723ef372447b4bc3675de2edf4d28	https://github.com/symfony/free-mobile-notifier.git
 symfony/gateway-api-notifier	v8.2.0	424275b9c9f7801bff316b358484b427efefeb7f	https://github.com/symfony/gateway-api-notifier.git
 symfony/go-ip-notifier	v8.2.1	033b4b6a105cdd4b0e79ec76fd383c0c36e4677b	https://github.com/symfony/go-ip-notifier.git
@@ -197,7 +196,7 @@ symfony/tui	v8.2.2	948982c96d82beba9139819ad58058f9ea799fae	https://github.com/s
 symfony/turbo-sms-notifier	v8.2.0	dbb3acd488c30d61557b701fa5c3d8deb11295fa	https://github.com/symfony/turbo-sms-notifier.git
 symfony/turbo-smtp-mailer	v8.2.0	47ac2dd02bbac12612f24638babd1d484e2f0793	https://github.com/symfony/turbo-smtp-mailer.git
 symfony/twig-bridge	v8.2.1	c466b3e1ea5ac09e330766bab2e60015a4b65c93	https://github.com/symfony/twig-bridge.git
-symfony/twig-bundle	v8.1.14	bfcb50ab0e7a5a93e4f73b2a600235578219e708	https://github.com/symfony/twig-bundle.git
+symfony/twig-bundle	v8.2.1	4300e642c55ad3b05f45e128c6896087b998634b	https://github.com/symfony/twig-bundle.git
 symfony/twilio-notifier	v8.2.0	76744546714d1f62865da55044090842fc75df98	https://github.com/symfony/twilio-notifier.git
 symfony/twitter-notifier	v8.2.0	438c8beb9f2013a9781d0f5bbe6f54a9335dfc94	https://github.com/symfony/twitter-notifier.git
 symfony/type-info	v8.2.1	4fa285725e6920c2e86600018b34f78770759839	https://github.com/symfony/type-info.git
@@ -208,7 +207,7 @@ symfony/var-dumper	v8.2.1	83dab7c8b27fd78a4394c5ae91411003bf9a5252	https://githu
 symfony/var-exporter	v8.2.2	c92a25ec1bd1533bf3459ef1f7e20453c61f903a	https://github.com/symfony/var-exporter.git
 symfony/vonage-notifier	v8.2.0	197d0dacf3d0053aebcd3c77462c2d7d3da5e1f5	https://github.com/symfony/vonage-notifier.git
 symfony/web-link	v8.2.2	5a8a847d3f86ef695a46d10d3591c9eb0ba35dde	https://github.com/symfony/web-link.git
-symfony/web-profiler-bundle	v8.1.15	f61955fd41ac1f7a414d3f2f02a3f03b83600c93	https://github.com/symfony/web-profiler-bundle.git
+symfony/web-profiler-bundle	v8.2.2	a1262cba6b5b9e3e3bb2662d8b318258cd0a181b	https://github.com/symfony/web-profiler-bundle.git
 symfony/webhook	v8.2.2	172eedc0d3fae8b209a0777a354139bc074e65ec	https://github.com/symfony/webhook.git
 symfony/whats-app-notifier	v8.2.0	ba8db3e3c44dc013cc321c6df5fcdbc5e6a1c8e5	https://github.com/symfony/whats-app-notifier.git
 symfony/workflow	v8.2.2	265efe2ee0d0d03e1b155dd483603c7a618163b5	https://github.com/symfony/workflow.git

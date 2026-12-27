@@ -52,6 +52,48 @@ impl ChainLoaderObject {
     }
 }
 
+impl ChainLoaderObject {
+    /// `getCacheKey($name)`: the key of the first loader that has the
+    /// template.
+    fn cache_key(&self, name: &Value) -> Result<Value, Thrown> {
+        let mut exceptions: Vec<Vec<u8>> = Vec::new();
+        for loader in self.loaders() {
+            if !exists(&loader, name) {
+                continue;
+            }
+            match call(&loader, "getCacheKey", name) {
+                Some(Err(error)) if error.class == "Twig\\Error\\LoaderError" => {
+                    let class = loader.debug_type();
+                    let message = error.message.as_bytes();
+                    exceptions.push([class.as_bytes(), b": ", message].concat());
+                }
+                Some(key) => return key,
+                None => {}
+            }
+        }
+        let name = name.to_php_string().unwrap_or_default();
+        Err(super::thrown(&super::not_defined(
+            name.as_bytes(),
+            &exceptions,
+        )))
+    }
+}
+
+/// `$loader->$method($name)`.
+fn call(loader: &Value, method: &str, name: &Value) -> Option<Result<Value, Thrown>> {
+    match loader {
+        Value::Object(loader) => loader.call_method(method, std::slice::from_ref(name)),
+        _ => None,
+    }
+}
+
+/// `$loader->exists($name)`.
+fn exists(loader: &Value, name: &Value) -> bool {
+    call(loader, "exists", name)
+        .and_then(Result::ok)
+        .is_some_and(|exists| exists.is_truthy())
+}
+
 impl PhpObject for ChainLoaderObject {
     fn class(&self) -> &str {
         CLASS
@@ -68,7 +110,9 @@ impl PhpObject for ChainLoaderObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["getLoaders", "addLoader"].map(str::to_owned).to_vec()
+        ["getLoaders", "addLoader", "getCacheKey", "exists"]
+            .map(str::to_owned)
+            .to_vec()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -78,6 +122,13 @@ impl PhpObject for ChainLoaderObject {
                 self.add_loader(arguments.first().cloned().unwrap_or(Value::Null));
                 Some(Ok(Value::Null))
             }
+            "exists" => {
+                let name = arguments.first().cloned().unwrap_or_default();
+                Some(Ok(Value::Bool(
+                    self.loaders().iter().any(|loader| exists(loader, &name)),
+                )))
+            }
+            "getcachekey" => Some(self.cache_key(&arguments.first().cloned().unwrap_or_default())),
             _ => None,
         }
     }

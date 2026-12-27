@@ -23,10 +23,15 @@ use php_value::object::EnumCase;
 use php_value::vectors::decode;
 use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
+use symfony_asset_mapper::bundle::AssetMapperBundle;
+use symfony_cache::bundle::CacheBundle;
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{AddBehaviorDescribingTagsPass, Pass};
+use symfony_dependency_injection::compiler::{
+    AddBehaviorDescribingTagsPass, MergeExtensionConfigurationPass, Pass, PassType,
+    RemoveMissingDependenciesPass,
+};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
 use symfony_dependency_injection::loader::closure_loader::LoaderClosure;
@@ -36,9 +41,21 @@ use symfony_dependency_injection::loader::{
 use symfony_dependency_injection::{
     ContainerBuilder, Error, ParameterBag, Result, recorded_classes,
 };
+use symfony_framework_bundle::dependency_injection::compiler::{
+    DefaultMessageBusPass, ReportMissingDependenciesPass,
+};
 use symfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
+use symfony_http_client::bundle::HttpClientBundle;
 use symfony_http_kernel::dependency_injection::LoggerPass;
+use symfony_json_streamer::bundle::JsonStreamerBundle;
+use symfony_lock::bundle::LockBundle;
+use symfony_mailer::bundle::MailerBundle;
+use symfony_messenger::bundle::MessengerBundle;
+use symfony_property_info::bundle::PropertyInfoBundle;
+use symfony_rate_limiter_dependency_injection::{DefaultLockFactoryPass, RateLimiterBundle};
+use symfony_scheduler::bundle::SchedulerBundle;
 use symfony_validator::dependency_injection::AddConstraintValidatorsPass;
+use symfony_webhook::bundle::WebhookBundle;
 use symfony_yaml::inline::Environment;
 
 static DATA: LazyLock<Json> = LazyLock::new(|| {
@@ -61,6 +78,14 @@ static ROOT: LazyLock<Option<String>> = LazyLock::new(|| {
     }
     let real = symfony_finder::fs::realpath(dir.as_bytes()).expect("realpath");
     Some(String::from_utf8(real).expect("UTF-8 root"))
+});
+
+/// `$tmpDir`: the cache, build and share directory.
+static TMP_DIR: LazyLock<String> = LazyLock::new(|| {
+    std::env::temp_dir()
+        .join("sf_framework-bundle_extension")
+        .to_string_lossy()
+        .replace('\\', "/")
 });
 
 /// The constants and enums the YAML fixtures name with `!php/const` and
@@ -93,8 +118,6 @@ static CLASSES: LazyLock<Option<Arc<ClassRegistry>>> = LazyLock::new(|| {
     let root = ROOT.as_ref()?;
     let mut registry = recorded_classes::registry(&DATA["classes"], root);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
-    // `Fixtures\Workflow\Validator\DefinitionValidator` (testWorkflows).
-    crate::test_case::register_definition_validator(&mut registry);
     // `$container->get()` of a compiled container (testValidationService).
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     let versions = recorded_classes::installed_versions(&DATA["versions"]);
@@ -137,24 +160,7 @@ pub fn dir() -> Option<String> {
 
 /// What the configuration tree and the extension read from PHP.
 pub fn platform() -> Platform {
-    let pairs = |json: &Json| -> Vec<(String, i64)> {
-        json.as_array()
-            .expect("pairs")
-            .iter()
-            .map(|p| {
-                (
-                    p[0].as_str().expect("name").to_owned(),
-                    p[1].as_i64().expect("value"),
-                )
-            })
-            .collect()
-    };
-    let platform = &DATA["platform"];
-    let signals = pairs(&platform["pcntl_signals"]);
     Platform {
-        semaphore_supported: platform["semaphore_supported"].as_bool() == Some(true),
-        openssl_ciphers: pairs(&platform["openssl_ciphers"]),
-        pcntl_constants: (!signals.is_empty()).then_some(signals),
         extensions: DATA["extensions"]
             .as_array()
             .expect("extensions")
@@ -191,6 +197,8 @@ pub struct FromFile {
     pub reset_compiler_passes: bool,
     pub compile: bool,
     pub extension: Option<Arc<dyn ExtensionInterface>>,
+    /// Extensions a forwarded configuration key needs.
+    pub extra_extensions: Vec<Arc<dyn ExtensionInterface>>,
 }
 
 impl Default for FromFile {
@@ -200,6 +208,7 @@ impl Default for FromFile {
             reset_compiler_passes: true,
             compile: true,
             extension: None,
+            extra_extensions: Vec::new(),
         }
     }
 }
@@ -274,6 +283,25 @@ impl Case {
         .unwrap_or_else(|e| panic!("{file}: {}: {}", e.class(), e.message()))
     }
 
+    /// `createContainerFromFile($file, $data, true, true, null,
+    /// $extraExtensions)`.
+    pub fn create_container_from_file_and(
+        &self,
+        file: &str,
+        data: PhpArray,
+        extra_extensions: Vec<Arc<dyn ExtensionInterface>>,
+    ) -> ContainerBuilder {
+        self.try_create_container_from_file(
+            file,
+            FromFile {
+                data,
+                extra_extensions,
+                ..FromFile::default()
+            },
+        )
+        .unwrap_or_else(|e| panic!("{file}: {}: {}", e.class(), e.message()))
+    }
+
     /// `createContainerFromFile($file, ...)`, or what it throws.
     pub fn try_create_container_from_file(
         &self,
@@ -286,6 +314,9 @@ impl Case {
                 .extension
                 .unwrap_or_else(|| Arc::new(FrameworkExtension::new(platform()))),
         );
+        for extension in options.extra_extensions {
+            container.register_extension(extension);
+        }
         let mut container = self.load_from_file(container, file)?;
         let config = container.get_compiler_pass_config();
         if options.reset_compiler_passes {
@@ -293,10 +324,12 @@ impl Case {
             config.set_removing_passes(Vec::new());
             config.set_after_removing_passes(Vec::new());
         }
-        config.set_before_optimization_passes(vec![
+        let mut passes = vec![
             Pass::new(AddBehaviorDescribingTagsPass::default()),
             Pass::new(LoggerPass::new()),
-        ]);
+        ];
+        passes.extend(bundle_passes());
+        config.set_before_optimization_passes(passes);
         config.set_before_removing_passes(vec![
             Pass::new(AddConstraintValidatorsPass),
             Pass::new(symfony_translation::dependency_injection::TranslatorPass),
@@ -308,8 +341,34 @@ impl Case {
     }
 }
 
+/// `$bundle->getContainerExtension()`.
+pub fn extension_of(bundle: &dyn BundleInterface) -> Arc<dyn ExtensionInterface> {
+    bundle
+        .get_container_extension()
+        .expect("extension")
+        .expect("the bundle's extension")
+}
+
+/// `bundlePasses()`: the passes that the kernel's bundles add.
+fn bundle_passes() -> Vec<Pass> {
+    vec![
+        Pass::new(RemoveMissingDependenciesPass),
+        Pass::new(DefaultLockFactoryPass),
+        Pass::new(DefaultMessageBusPass),
+        Pass::new(symfony_messenger::dependency_injection::RemoveMissingDependenciesPass),
+        Pass::new(symfony_asset_mapper::dependency_injection::RemoveMissingDependenciesPass),
+        Pass::new(symfony_webhook::dependency_injection::RemoveMissingDependenciesPass),
+        Pass::new(symfony_mailer::dependency_injection::RemoveMissingDependenciesPass),
+        Pass::new(symfony_notifier::dependency_injection::RemoveMissingDependenciesPass),
+        Pass::new(symfony_validator::dependency_injection::RemoveMissingDependenciesPass),
+        Pass::new(symfony_translation::dependency_injection::RemoveMissingDependenciesPass),
+        Pass::new(ReportMissingDependenciesPass),
+    ]
+}
+
 /// `createContainer($data)`: the kernel parameters, `$data` over them,
-/// and `ServicesBundle`'s extension loaded.
+/// `ServicesBundle`'s extension loaded and the extensions of the bundles
+/// that `FrameworkBundle` requires registered.
 pub fn create_container(data: &PhpArray) -> ContainerBuilder {
     let dir = dir().expect("upstream/");
     let mut parameters = php_value::php_array! {
@@ -322,9 +381,9 @@ pub fn create_container(data: &PhpArray) -> ContainerBuilder {
                 "path" => format!("{dir}/../.."),
             },
         },
-        "kernel.cache_dir" => dir.clone(),
-        "kernel.build_dir" => dir.clone(),
-        "kernel.share_dir" => dir.clone(),
+        "kernel.cache_dir" => TMP_DIR.as_str(),
+        "kernel.build_dir" => TMP_DIR.as_str(),
+        "kernel.share_dir" => TMP_DIR.as_str(),
         "kernel.project_dir" => dir,
         "kernel.debug" => false,
         "kernel.environment" => "test",
@@ -349,6 +408,29 @@ pub fn create_container(data: &PhpArray) -> ContainerBuilder {
         .expect("ServicesBundle's extension")
         .load(&[], &mut container)
         .expect("ServicesBundle's extension loads");
+    let cache = CacheBundle::bundle();
+    cache.build(&mut container).expect("CacheBundle builds");
+    let bundles: [&dyn BundleInterface; 11] = [
+        &cache,
+        &LockBundle::bundle(),
+        &MessengerBundle::bundle(),
+        &SchedulerBundle::bundle(),
+        &JsonStreamerBundle::bundle(),
+        &PropertyInfoBundle::bundle(),
+        &AssetMapperBundle::bundle(),
+        &RateLimiterBundle::bundle(),
+        &WebhookBundle::bundle(),
+        &HttpClientBundle::bundle(),
+        &MailerBundle::bundle(),
+    ];
+    for bundle in bundles {
+        container.register_extension(extension_of(bundle));
+    }
+    container
+        .get_compiler_pass_config()
+        .set_merge_pass(Pass::new(MergeExtensionConfigurationPass::with_extensions(
+            vec!["cache".to_owned()],
+        )));
     container
 }
 
@@ -383,6 +465,9 @@ pub fn try_create_container_from_closure(
         .into_inner()
         .unwrap_or_else(PoisonError::into_inner);
     result.map_err(|e| symfony_dependency_injection::loader::from_config_error(&e))?;
+    for pass in bundle_passes() {
+        container.add_compiler_pass(pass, PassType::BeforeOptimization, 0)?;
+    }
     let config = container.get_compiler_pass_config();
     config.set_optimization_passes(Vec::new());
     config.set_removing_passes(Vec::new());

@@ -1,7 +1,6 @@
 //! Port of Symfony\Bundle\FrameworkBundle\DependencyInjection\FrameworkExtension.php: its HTTP
 //! sections: `registerRequestConfiguration()`,
-//! `registerAssetsConfiguration()` (with `createPackageDefinition()` and
-//! `createVersion()`), `registerHttpCacheConfiguration()`,
+//! `registerHttpCacheConfiguration()`,
 //! `registerEsiConfiguration()`, `registerSsiConfiguration()`,
 //! `registerFragmentsConfiguration()` and `registerSessionConfiguration()`.
 //!
@@ -9,13 +8,12 @@
 
 use php_value::{Key, PhpArray, Value};
 use symfony_dependency_injection::container_builder::EnvFormat;
-use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
+use symfony_dependency_injection::{Reference, Result};
 
-use super::php::{array, get, isset, opt_string, php_logic, string, truthy};
+use super::php::{get, isset, string, truthy};
 use super::{Ctx, FrameworkExtension, definition};
 
 const REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Request";
-const PACKAGE_INTERFACE: &str = "Symfony\\Component\\Asset\\PackageInterface";
 
 /// `registerRequestConfiguration($config, $container, $loader)`.
 pub(super) fn register_request_configuration(config: &PhpArray, ctx: &Ctx) -> Result<()> {
@@ -27,162 +25,13 @@ pub(super) fn register_request_configuration(config: &PhpArray, ctx: &Ctx) -> Re
             .get_definition("request.add_request_formats_listener")?;
         listener.replace_argument(0, get(config, "formats").clone())?;
     }
-    Ok(())
-}
 
-/// `registerAssetsConfiguration($config, $container, $loader)`.
-pub(super) fn register_assets_configuration(config: &PhpArray, ctx: &Ctx) -> Result<()> {
-    ctx.load("assets.php")?;
-
-    let mut c = ctx.c();
-    let version_format = opt_string(config, "version_format");
-    let default_version = if truthy(config, "version_strategy") {
-        Reference::new(string(get(config, "version_strategy")))
-    } else {
-        create_version(
-            &mut c,
-            opt_string(config, "version").as_deref(),
-            version_format.as_deref(),
-            opt_string(config, "json_manifest_path").as_deref(),
-            "_default",
-            truthy(config, "strict_mode"),
-        )?
-    };
-
-    let base_path = opt_string(config, "base_path");
-    let base_urls = array(config, "base_urls");
-    let default_package =
-        create_package_definition(base_path.as_deref(), &base_urls, default_version.clone())?;
-    c.set_definition("assets._default_package", default_package)?;
-
-    // used by the asset mapper for the assets it resolves itself, which already carry a content hash
-    c.set_definition(
-        "assets._default_package_without_version",
-        create_package_definition(
-            base_path.as_deref(),
-            &base_urls,
-            Reference::new("assets.empty_version_strategy"),
-        )?,
-    )?;
-
-    for (name, package) in array(config, "packages").iter() {
-        let name = key_string(name);
-        let Some(package) = package.as_array() else {
-            continue;
-        };
-        let version = if isset(package, "version_strategy") {
-            Reference::new(string(get(package, "version_strategy")))
-        } else if !package.contains_key(&Key::from("version"))
-            && !isset(package, "json_manifest_path")
-        {
-            // if neither version nor json_manifest_path are specified, use the default
-            default_version.clone()
-        } else {
-            // let format fallback to main version_format
-            let format = if truthy(package, "version_format") {
-                opt_string(package, "version_format")
-            } else {
-                version_format.clone()
-            };
-            create_version(
-                &mut c,
-                opt_string(package, "version").as_deref(),
-                format.as_deref(),
-                opt_string(package, "json_manifest_path").as_deref(),
-                &name,
-                truthy(package, "strict_mode"),
-            )?
-        };
-
-        let package_definition = create_package_definition(
-            opt_string(package, "base_path").as_deref(),
-            &array(package, "base_urls"),
-            version,
-        )?;
-        package_definition.add_tag(
-            "assets.package",
-            php_value::php_array!["package" => name.as_str()],
-        );
-        c.set_definition(&format!("assets._package_{name}"), package_definition)?;
-        c.register_alias_for_argument(
-            &format!("assets._package_{name}"),
-            PACKAGE_INTERFACE,
-            Some(&format!("{name}.package")),
-            Some(&name),
-        )?;
+    if isset(config, "serializer") {
+        ctx.c()
+            .get_definition("argument_resolver.request_payload")?
+            .replace_argument(0, Reference::new(string(get(config, "serializer"))))?;
     }
     Ok(())
-}
-
-/// A key as `(string)` gives it.
-pub(super) fn key_string(key: &Key) -> String {
-    match key {
-        Key::Int(i) => i.to_string(),
-        Key::Str(s) => s.to_string_lossy().into_owned(),
-    }
-}
-
-/// `createPackageDefinition($basePath, $baseUrls, $version)`.
-fn create_package_definition(
-    base_path: Option<&str>,
-    base_urls: &PhpArray,
-    version: Reference,
-) -> Result<Definition> {
-    let has_base_path = base_path.is_some_and(|p| !p.is_empty() && p != "0");
-    if has_base_path && !base_urls.is_empty() {
-        return Err(php_logic(
-            "An asset package cannot have base URLs and base paths.",
-        ));
-    }
-
-    let package = Definition::child(if base_urls.is_empty() {
-        "assets.path_package"
-    } else {
-        "assets.url_package"
-    });
-    package
-        .replace_argument(
-            0,
-            if base_urls.is_empty() {
-                base_path.map_or(Value::Null, Value::from)
-            } else {
-                Value::Array(base_urls.clone())
-            },
-        )?
-        .replace_argument(1, version)?;
-
-    Ok(package)
-}
-
-/// `createVersion($container, $version, $format, $jsonManifestPath, $name, $strictMode)`.
-fn create_version(
-    container: &mut ContainerBuilder,
-    version: Option<&str>,
-    format: Option<&str>,
-    json_manifest_path: Option<&str>,
-    name: &str,
-    strict_mode: bool,
-) -> Result<Reference> {
-    // Configuration prevents $version and $jsonManifestPath from being set
-    if let Some(version) = version {
-        let def = Definition::child("assets.static_version_strategy");
-        def.replace_argument(0, version)?
-            .replace_argument(1, format.map_or(Value::Null, Value::from))?;
-        container.set_definition(&format!("assets._version_{name}"), def)?;
-
-        return Ok(Reference::new(format!("assets._version_{name}")));
-    }
-
-    if let Some(json_manifest_path) = json_manifest_path {
-        let def = Definition::child("assets.json_manifest_version_strategy");
-        def.replace_argument(0, json_manifest_path)?;
-        def.replace_argument(2, strict_mode)?;
-        container.set_definition(&format!("assets._version_{name}"), def)?;
-
-        return Ok(Reference::new(format!("assets._version_{name}")));
-    }
-
-    Ok(Reference::new("assets.empty_version_strategy"))
 }
 
 /// `registerHttpCacheConfiguration($config, $container, $httpMethodOverride, $allowedHttpMethodOverride)`.
@@ -262,10 +111,20 @@ impl FrameworkExtension {
         }
         let config = config.as_array().cloned().unwrap_or_default();
 
-        ctx.c().set_parameter(
-            "fragment.renderer.hinclude.global_template",
-            get(&config, "hinclude_default_template").clone(),
-        )?;
+        {
+            let template = get(&config, "hinclude_default_template").clone();
+            let mut c = ctx.c();
+            c.get_definition("fragment.renderer.hinclude")?
+                .replace_argument(2, template.clone())?;
+
+            c.set_parameter("fragment.renderer.hinclude.global_template", template)?;
+            c.deprecate_parameter(
+                "fragment.renderer.hinclude.global_template",
+                "symfony/framework-bundle",
+                "8.2",
+                Some("The \"%s\" parameter is deprecated. It will be removed in version 9.0."),
+            )?;
+        }
 
         ctx.load("fragment_listener.php")?;
         ctx.c()
@@ -345,18 +204,8 @@ pub(super) fn register_session_configuration(config: &PhpArray, ctx: &Ctx) -> Re
         let handler_id = string(&handler_id);
 
         if !used_envs.is_empty() || handler_id.contains("://") {
-            let id = format!(
-                ".cache_connection.{}",
-                ContainerBuilder::hash(&Value::from(handler_id.as_str()))
-            );
-
-            let argument = if c.has_definition(&id) {
-                Value::from(Reference::new(id))
-            } else {
-                Value::from(handler_id.as_str())
-            };
             c.get_definition("session.abstract_handler")?
-                .replace_argument(0, argument)?;
+                .replace_argument(0, handler_id.as_str())?;
 
             c.set_alias("session.handler", "session.abstract_handler")?;
         } else {
@@ -369,5 +218,9 @@ pub(super) fn register_session_configuration(config: &PhpArray, ctx: &Ctx) -> Re
     c.set_parameter(
         "session.metadata.update_threshold",
         get(&config, "metadata_update_threshold").clone(),
-    )
+    )?;
+
+    c.get_definition("session.attribute_bag")?
+        .replace_argument(1, get(&config, "isolate_attributes").clone())?;
+    Ok(())
 }

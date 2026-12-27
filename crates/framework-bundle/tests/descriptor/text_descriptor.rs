@@ -232,6 +232,14 @@ fn testDescribeContainerExistingClassDefinition() {
 }
 
 #[test]
+fn testDescribeContainerDefinitionWithTaggedClassMap() {
+    super::describe_container_definition_with_tagged_class_map(
+        FORMAT,
+        assert_container_description,
+    );
+}
+
+#[test]
 fn testDescribeContainerDefinition() {
     super::describe_container_definition(FORMAT, assert_container_description);
 }

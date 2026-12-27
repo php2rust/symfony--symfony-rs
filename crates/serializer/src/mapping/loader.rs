@@ -59,6 +59,13 @@ pub trait LoaderInterface: Send + Sync {
     }
 }
 
+/// `schema/serialization.schema.json`: the JSON Schema of the YAML files that
+/// `YamlFileLoader` reads.
+pub const YAML_SCHEMA: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/resources/schema/serialization.schema.json"
+));
+
 /// `LoaderChainAwareInterface`: a loader that can defer work until all
 /// the loaders of a chain have run.
 ///

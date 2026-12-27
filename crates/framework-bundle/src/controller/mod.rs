@@ -7,11 +7,8 @@
 pub mod abstract_controller;
 pub mod controller_helper;
 pub mod controller_resolver;
-pub mod redirect_controller;
 pub mod services;
-pub mod template_controller;
 
 pub use abstract_controller::{AbstractController, Error};
 pub use controller_helper::ControllerHelper;
-pub use redirect_controller::{IgnoreAttributes, RedirectController};
-pub use template_controller::TemplateController;
+pub use symfony_routing::controller::redirect_controller::{IgnoreAttributes, RedirectController};

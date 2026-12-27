@@ -558,6 +558,38 @@ pub fn assert_not_empty(crawler: &Crawler, message: &str) -> Result<(), Assertio
     )))
 }
 
+/// `assertCount($count, $array, $message)` of an array of `actual`
+/// elements.
+///
+/// # Errors
+///
+/// The array has another number of elements.
+pub fn assert_count(count: usize, actual: usize, message: &str) -> Result<(), AssertionError> {
+    if actual == count {
+        return Ok(());
+    }
+    Err(AssertionError::expectation_failed(prefixed(
+        message,
+        format!("Failed asserting that actual size {actual} matches expected size {count}."),
+    )))
+}
+
+/// The failure of `assertEmpty($array, $message)`.
+pub(crate) fn not_empty_array(message: &str) -> AssertionError {
+    AssertionError::expectation_failed(prefixed(
+        message,
+        "Failed asserting that an array is empty.".to_owned(),
+    ))
+}
+
+/// The failure of `assertNotEmpty($array, $message)`.
+pub(crate) fn empty_array(message: &str) -> AssertionError {
+    AssertionError::expectation_failed(prefixed(
+        message,
+        "Failed asserting that an array is not empty.".to_owned(),
+    ))
+}
+
 /// The assertion's message, on its own line before the failure.
 fn prefixed(message: &str, failure: String) -> String {
     if message.is_empty() {

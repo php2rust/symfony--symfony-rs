@@ -19,9 +19,11 @@ pub mod attribute_extension;
 pub mod bridge_services;
 pub mod cache_warmer;
 pub mod command;
+pub mod controller;
 pub mod dependency_injection;
 pub mod form_services;
 pub mod resources;
+pub mod routing;
 pub mod services;
 mod template_iterator;
 mod twig_bundle;
@@ -34,8 +36,8 @@ pub use twig_bundle::TwigBundle;
 
 use crate::cache_warmer::{TEMPLATE_CACHE_WARMER, TemplateCacheWarmer};
 use crate::dependency_injection::compiler::{
-    AttributeExtensionPass, ExtensionPass, RuntimeLoaderPass, SafeClassPass, TwigEnvironmentPass,
-    TwigLoaderPass,
+    AttributeExtensionPass, ExtensionPass, LazyExtensionPass, RuntimeLoaderPass, SafeClassPass,
+    TwigEnvironmentPass, TwigLoaderPass,
 };
 use crate::dependency_injection::configuration;
 
@@ -75,6 +77,46 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_class(
         ClassMetadata::class(configuration::CLASS).with_interfaces(&[CONFIGURATION_INTERFACE]),
     );
+    register_template_classes(registry);
+    let passes: [PassClass; 7] = [
+        (AttributeExtensionPass::CLASS, || {
+            Pass::new(AttributeExtensionPass::new())
+        }),
+        (ExtensionPass::CLASS, || Pass::new(ExtensionPass::new())),
+        (LazyExtensionPass::CLASS, || {
+            Pass::new(LazyExtensionPass::new())
+        }),
+        (RuntimeLoaderPass::CLASS, || {
+            Pass::new(RuntimeLoaderPass::new())
+        }),
+        (SafeClassPass::CLASS, || Pass::new(SafeClassPass::new())),
+        (TwigEnvironmentPass::CLASS, || {
+            Pass::new(TwigEnvironmentPass::new())
+        }),
+        (TwigLoaderPass::CLASS, || Pass::new(TwigLoaderPass::new())),
+    ];
+    for (class, pass) in passes {
+        registry.add_class(
+            ClassMetadata::class(class)
+                .with_interfaces(&[COMPILER_PASS_INTERFACE])
+                .with_constructor(move |_| Ok(pass().to_value())),
+        );
+    }
+    services::register_classes(registry);
+    bridge_services::register_classes(registry);
+    attribute_extension::register_classes(registry);
+    command::register_classes(registry);
+    controller::template_controller::register_classes(registry);
+    routing::template_route_processor::register_classes(registry);
+    // class_alias(TemplateController::class, 'Symfony\Bundle\FrameworkBundle\Controller\TemplateController')
+    registry.add_class_alias(
+        controller::template_controller::CLASS,
+        "Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController",
+    );
+}
+
+/// Registers `TemplateCacheWarmer` and `TemplateIterator`.
+fn register_template_classes(registry: &mut ClassRegistry) {
     // TemplateCacheWarmer::getSubscribedServices()
     let warmer = registry
         .class(TEMPLATE_CACHE_WARMER)
@@ -128,34 +170,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 paths,
                 default_path,
                 name_patterns,
+                argument(arguments, 4, "formThemesPath")
+                    .filter(|p| !p.is_null())
+                    .map(|p| text(&p)),
+                match argument(arguments, 5, "formThemes") {
+                    Some(Value::Array(themes)) => themes.values().map(text).collect(),
+                    _ => Vec::new(),
+                },
             )))
         });
     registry.add_class(iterator);
-    let passes: [PassClass; 6] = [
-        (AttributeExtensionPass::CLASS, || {
-            Pass::new(AttributeExtensionPass::new())
-        }),
-        (ExtensionPass::CLASS, || Pass::new(ExtensionPass::new())),
-        (RuntimeLoaderPass::CLASS, || {
-            Pass::new(RuntimeLoaderPass::new())
-        }),
-        (SafeClassPass::CLASS, || Pass::new(SafeClassPass::new())),
-        (TwigEnvironmentPass::CLASS, || {
-            Pass::new(TwigEnvironmentPass::new())
-        }),
-        (TwigLoaderPass::CLASS, || Pass::new(TwigLoaderPass::new())),
-    ];
-    for (class, pass) in passes {
-        registry.add_class(
-            ClassMetadata::class(class)
-                .with_interfaces(&[COMPILER_PASS_INTERFACE])
-                .with_constructor(move |_| Ok(pass().to_value())),
-        );
-    }
-    services::register_classes(registry);
-    bridge_services::register_classes(registry);
-    attribute_extension::register_classes(registry);
-    command::register_classes(registry);
 }
 
 /// A constructor argument, by position or by name.

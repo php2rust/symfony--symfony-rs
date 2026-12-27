@@ -19,6 +19,21 @@ fn function(name: &str, method: &str, parameters: Vec<Parameter>) -> TwigCallabl
         .rust(&format!("{PATH}{name}"), parameters)
 }
 
+/// `getFilters()`.
+#[must_use]
+pub fn filters() -> Vec<TwigCallable> {
+    vec![
+        TwigCallable::filter(
+            "profiler_format_bytes",
+            Some(&format!("{CLASS}::formatBytes")),
+        )
+        .rust(
+            &format!("{PATH}profiler_format_bytes"),
+            vec![Parameter::required("bytes")],
+        ),
+    ]
+}
+
 /// `getFunctions()`.
 #[must_use]
 pub fn functions() -> Vec<TwigCallable> {

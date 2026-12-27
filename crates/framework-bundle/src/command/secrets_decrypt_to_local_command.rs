@@ -65,11 +65,11 @@ impl CommandHandler for SecretsDecryptToLocalCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command decrypts all secrets and copies them in the local vault.\n",
             "\n",
-            "    <info>%command.full_name%</info>\n",
+            "    <info>%command.invocation%</info>\n",
             "\n",
             "When the <info>--force</info> option is provided, secrets that already exist in the local vault are overridden.\n",
             "\n",
-            "    <info>%command.full_name% --force</info>",
+            "    <info>%command.invocation% --force</info>",
         ));
         Ok(())
     }

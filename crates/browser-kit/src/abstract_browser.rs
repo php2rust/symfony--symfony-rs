@@ -76,6 +76,19 @@ pub trait Client {
     /// The response cannot be converted.
     fn filter_response(&mut self, response: &Self::Response) -> Result<Response, Error>;
 
+    /// Called by `insulate($insulated)` before the browser's own checks.
+    ///
+    /// # Errors
+    ///
+    /// What the client's `insulate()` throws.
+    fn insulate(&mut self, insulated: bool) -> Result<(), Error> {
+        let _ = insulated;
+        Ok(())
+    }
+
+    /// Called by `restart()`, once the cookies and the history are cleared.
+    fn restart(&mut self) {}
+
     /// `getScript($request)`: the PHP script that sends the request in
     /// another process.
     ///
@@ -243,8 +256,8 @@ impl<C: Client> AbstractBrowser<C> {
     ///
     /// `LogicException` for `true`: requests cannot run in another PHP
     /// process here, as upstream without the Process component.
-    #[expect(clippy::unused_self, reason = "upstream's method")]
     pub fn insulate(&mut self, insulated: bool) -> Result<(), Error> {
+        self.client.insulate(insulated)?;
         if insulated {
             return Err(Error::Logic("Unable to isolate requests as the Symfony Process Component is not installed. Try running \"composer require symfony/process\".".to_owned()));
         }
@@ -869,6 +882,7 @@ impl<C: Client> AbstractBrowser<C> {
     pub fn restart(&mut self) {
         self.cookie_jar.clear();
         self.history.clear();
+        self.client.restart();
     }
 
     /// `getAbsoluteUri($uri)`: `uri` resolved against the current request,

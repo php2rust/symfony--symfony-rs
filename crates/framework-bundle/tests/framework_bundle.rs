@@ -9,15 +9,12 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassConfig};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::compiler::{Pass, PassConfig};
 use symfony_dependency_injection::kernel::BundleInterface as _;
-use symfony_dependency_injection::{
-    Container, ContainerBuilder, ContainerInterface, ParameterBag, Result,
-};
+use symfony_dependency_injection::{Container, ContainerBuilder, ContainerInterface, ParameterBag};
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::Platform;
-use symfony_framework_bundle::framework_bundle::optional_passes;
 use symfony_http_foundation::request::Request;
 
 /// The short names of `passes`, leaving out those in `defaults`.
@@ -159,55 +156,6 @@ fn build_adds_the_reference_dump_pass_with_the_config_dir() {
             .iter()
             .any(|p| p.class().ends_with("\\PhpConfigReferenceDumpPass"))
     );
-}
-
-/// A pass of a component this port does not link.
-struct ApplicationPass(&'static str);
-
-impl CompilerPassInterface for ApplicationPass {
-    fn class(&self) -> &str {
-        self.0
-    }
-
-    fn process(&mut self, _container: &mut ContainerBuilder) -> Result<()> {
-        Ok(())
-    }
-}
-
-#[test]
-fn build_adds_the_passes_the_class_registry_knows() {
-    let mut registry = ClassRegistry::new();
-    for class in [
-        optional_passes::FORM_PASS,
-        optional_passes::TRANSLATOR_PATHS_PASS,
-    ] {
-        registry.add_class(
-            ClassMetadata::class(class)
-                .with_constructor(move |_| Ok(Pass::new(ApplicationPass(class)).to_value())),
-        );
-    }
-    let (before_optimization, _, after_removing) = built(false, registry);
-    let form = before_optimization.iter().position(|p| p == "FormPass");
-    let locale = before_optimization
-        .iter()
-        .position(|p| p == "RegisterLocaleAwareServicesPass");
-    // FormPass comes right before RegisterLocaleAwareServicesPass.
-    assert_eq!(form.map(|f| f + 1), locale);
-    assert_eq!(
-        Some(&"TranslatorPathsPass".to_owned()),
-        after_removing.first()
-    );
-}
-
-#[test]
-fn build_gives_a_known_pass_its_run_time_constructor() {
-    // The registry declares StreamablePass without a constructor, as a
-    // registry recorded from PHP does; every pass FrameworkBundle knows
-    // has a constructor in `run_time_classes()`, which build() adopts.
-    let mut registry = ClassRegistry::new();
-    registry.add_class(ClassMetadata::class(optional_passes::STREAMABLE_PASS));
-    let (before_optimization, _, _) = built(false, registry);
-    assert!(before_optimization.iter().any(|p| p == "StreamablePass"));
 }
 
 #[test]

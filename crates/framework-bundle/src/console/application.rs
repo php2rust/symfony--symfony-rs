@@ -229,9 +229,27 @@ impl FrameworkApplication {
 
         let container = self.container()?;
 
-        // `foreach ($this->kernel->getBundles() as $bundle)`: a `Bundle`
-        // whose class overrides `registerCommands()` answers the hook.
-        for (_, bundle) in self.kernel.get_bundles() {
+        let command_bundles: Vec<_> = if container.has_parameter("console.command.bundles") {
+            let names = parameter(&*container, "console.command.bundles")?;
+            names
+                .as_array()
+                .into_iter()
+                .flat_map(php_value::PhpArray::values)
+                .map(|name| {
+                    let name = name.to_php_string().unwrap_or_default();
+                    self.kernel
+                        .get_bundle(&name.to_string_lossy())
+                        .map_err(|e| console_error(&e))
+                })
+                .collect::<Result<_>>()?
+        } else {
+            let bundles = self.kernel.get_bundles();
+            bundles.into_iter().map(|(_, bundle)| bundle).collect()
+        };
+
+        // A `Bundle` whose class overrides `registerCommands()` answers the
+        // hook.
+        for bundle in command_bundles {
             let Some(result) = bundle.register_commands(application) else {
                 continue;
             };

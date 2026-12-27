@@ -24,7 +24,8 @@ use symfony_console::input::input::Input;
 use symfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_dependency_injection::argument::{
-    AbstractArgument, EnvClosureArgument, IteratorArgument,
+    AbstractArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument,
+    TaggedClassMapArgument,
 };
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, with_class_registry,
@@ -345,6 +346,11 @@ pub fn fixture_classes() -> Arc<ClassRegistry> {
         ClassMetadata::class(&format!("{NS}ClassWithTagOnlyDocComment"))
             .with_doc_comment("/** @template T of object */"),
     );
+    registry.add_class(
+        ClassMetadata::class(&format!("{NS}ClassWithDocCommentWithInlineTags")).with_doc_comment(
+            "/**\n * Decrypts what an {@see EncrypterInterface} produced, as {@link https://example.com/spec the spec} says.\n */",
+        ),
+    );
     let mut tagged_item = ClassMetadata::class(TAGGED_ITEM_WITH_PRIORITY_CLASS);
     tagged_item.attributes.push(as_tagged_item(30));
     registry.add_class(tagged_item);
@@ -547,6 +553,22 @@ pub fn container_definitions_with_existing_classes() -> Vec<(&'static str, Defin
     ]
 }
 
+/// `ObjectsProvider::getContainerDefinitionsWithTaggedClassMap()`.
+fn container_definitions_with_tagged_class_map() -> Vec<(&'static str, Definition)> {
+    let tagged_class_map = TaggedClassMapArgument::new("app.message", Some("format"), Vec::new());
+    tagged_class_map.set_values(map(vec![(
+        "foo",
+        Value::from("Full\\Qualified\\FooMessage"),
+    )]));
+
+    let definition = Definition::with_class("Full\\Qualified\\Class1");
+    definition
+        .set_public(true)
+        .add_argument(tagged_class_map.to_value());
+
+    vec![("definition_tagged_class_map", definition)]
+}
+
 /// `new Reference($id)`.
 fn reference(id: &str) -> Value {
     Value::from(Reference::new(id))
@@ -555,6 +577,13 @@ fn reference(id: &str) -> Value {
 /// `$definition->addTag($name, $attributes)`.
 fn tag(definition: &Definition, name: &str, attributes: Vec<(&str, Value)>) {
     definition.add_tag(name, map(attributes));
+}
+
+/// `new LazyProxyArgument(new Reference('.definition_2'), $interfaces)`.
+fn lazy_proxy(interfaces: PhpArray) -> Value {
+    LazyProxyArgument::new(Reference::new(".definition_2"), &Value::Array(interfaces))
+        .unwrap()
+        .to_value()
 }
 
 /// `ObjectsProvider::getContainerDefinitions()`.
@@ -582,8 +611,14 @@ pub fn container_definitions() -> Vec<(&'static str, Definition)> {
         .add_argument(IteratorArgument::new(PhpArray::list([
             reference("definition_1"),
             reference(".definition_2"),
+            lazy_proxy(PhpArray::new()),
         ])))
         .add_argument(AbstractArgument::new("placeholder").to_value())
+        .add_argument(lazy_proxy(PhpArray::new()))
+        .add_argument(lazy_proxy(PhpArray::list([
+            Value::from("Full\\Qualified\\Interface1"),
+            Value::from("Full\\Qualified\\Interface2"),
+        ])))
         .add_argument(EnvClosureArgument::new("%env(FOO)%", Value::Null, false).unwrap())
         .add_argument(EnvClosureArgument::new("%env(BAR)%", Value::from("baz"), true).unwrap())
         .set_factory(list(vec![
@@ -824,6 +859,10 @@ pub fn class_descriptions() -> Vec<(String, &'static str)> {
             format!("{NS}ClassWithDocComment"),
             "This is a class with a doc comment.",
         ),
+        (
+            format!("{NS}ClassWithDocCommentWithInlineTags"),
+            "Decrypts what an EncrypterInterface produced, as the spec says.",
+        ),
         (format!("{NS}ClassWithTagOnlyDocComment"), ""),
     ]
 }
@@ -861,6 +900,17 @@ pub fn describe_container_builder(format: &str, assert: Assert) {
 /// `testDescribeContainerExistingClassDefinition`.
 pub fn describe_container_existing_class_definition(format: &str, assert: Assert) {
     for (name, definition) in container_definitions_with_existing_classes() {
+        assert(
+            &fixture(&fixture_name(name, format)),
+            Describable::Definition(&definition),
+            raw_text(),
+        );
+    }
+}
+
+/// `testDescribeContainerDefinitionWithTaggedClassMap`.
+pub fn describe_container_definition_with_tagged_class_map(format: &str, assert: Assert) {
+    for (name, definition) in container_definitions_with_tagged_class_map() {
         assert(
             &fixture(&fixture_name(name, format)),
             Describable::Definition(&definition),

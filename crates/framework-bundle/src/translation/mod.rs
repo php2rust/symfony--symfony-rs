@@ -1,11 +1,9 @@
-//! Port of Symfony\Bundle\FrameworkBundle\Translation: the translator the
-//! `translator.default` service is.
+//! The `Translation` namespace: the translator that 8.2 moved to the
+//! Translation component, under its old path ([`crate::moved_classes`]).
 //!
-//! Upstream: symfony/framework-bundle Translation/Translator.php
+//! Upstream: none
 
-pub mod translator;
-
-pub use translator::Translator;
-pub mod translator_object;
-
-pub use translator_object::{LocatorContainer, TRANSLATOR, translator_value};
+pub use symfony_translation::dependency_injection::Translator;
+pub use symfony_translation::dependency_injection::translator_object::{
+    LocatorContainer, TRANSLATOR, translator_value,
+};

@@ -19,8 +19,8 @@ use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 
 use crate::dependency_injection::TwigExtension;
 use crate::dependency_injection::compiler::{
-    AttributeExtensionPass, ExtensionPass, RuntimeLoaderPass, SafeClassPass, TwigEnvironmentPass,
-    TwigLoaderPass,
+    AttributeExtensionPass, ExtensionPass, LazyExtensionPass, RuntimeLoaderPass, SafeClassPass,
+    TwigEnvironmentPass, TwigLoaderPass,
 };
 
 /// `class TwigBundle extends Bundle`.
@@ -69,6 +69,11 @@ impl BundleSubclass for TwigBundle {
         )?;
         container.add_compiler_pass(
             Pass::new(SafeClassPass::new()),
+            PassType::BeforeRemoving,
+            0,
+        )?;
+        container.add_compiler_pass(
+            Pass::new(LazyExtensionPass::new()),
             PassType::BeforeRemoving,
             0,
         )?;

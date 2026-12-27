@@ -102,6 +102,16 @@ thread_local! {
     static ENVIRONMENTS: RefCell<HashMap<usize, Rc<Environment>>> = RefCell::default();
 }
 
+/// How the environment meets lazy objects (a container's `lazy: true`
+/// services), of whose kind this crate knows nothing.
+#[derive(Debug, Clone, Copy)]
+pub struct LazyObjects {
+    /// Whether a value is a lazy object.
+    pub is_lazy: fn(&Value) -> bool,
+    /// The service a lazy object stands for, created at the first call.
+    pub initialize: fn(&Value) -> Result<Value, Thrown>,
+}
+
 /// The `twig` service: the constructor's loader and options and what the
 /// container called on it. A thread that uses it builds its own
 /// [`Environment`] from them once ([`Self::with_environment`]).
@@ -114,6 +124,7 @@ pub struct EnvironmentObject {
     /// Whether a thread built an environment: the extensions are then
     /// initialized, as far as `addExtension()` knows.
     built: AtomicBool,
+    lazy: Option<LazyObjects>,
     this: Weak<Self>,
 }
 
@@ -151,6 +162,18 @@ impl EnvironmentObject {
     /// `new Environment($loader, $options)`.
     #[must_use]
     pub fn new(loader: Value, options: PhpArray) -> Arc<Self> {
+        Self::with_lazy_objects(loader, options, None)
+    }
+
+    /// `new Environment($loader, $options)`, whose extensions may be lazy
+    /// objects: such an extension is created when a thread builds an
+    /// environment.
+    #[must_use]
+    pub fn with_lazy_objects(
+        loader: Value,
+        options: PhpArray,
+        lazy: Option<LazyObjects>,
+    ) -> Arc<Self> {
         static NEXT_ID: AtomicUsize = AtomicUsize::new(1);
         let cache = option(&options, "cache")
             .cloned()
@@ -162,6 +185,7 @@ impl EnvironmentObject {
             cache: Mutex::new(cache),
             setup: Mutex::new(Vec::new()),
             built: AtomicBool::new(false),
+            lazy,
             this: this.clone(),
         })
     }
@@ -316,13 +340,25 @@ impl EnvironmentObject {
                 .is_some_and(Value::is_truthy),
             ..EnvironmentOptions::default()
         };
+        // creating a lazy extension runs the container: not under the lock
+        let services: Vec<Arc<ExtensionObject>> = self
+            .setup()
+            .iter()
+            .filter_map(|item| match item {
+                Setup::Extension(extension) => Some(Arc::clone(extension)),
+                _ => None,
+            })
+            .collect();
+        let services = services
+            .iter()
+            .map(ExtensionObject::real)
+            .collect::<Result<Vec<_>, _>>()?;
+        let extensions = services
+            .iter()
+            .map(|extension| extension.extension())
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut services = services.iter();
         let setup = self.setup();
-        let mut extensions = Vec::new();
-        for item in setup.iter() {
-            if let Setup::Extension(extension) = item {
-                extensions.push(extension.extension()?);
-            }
-        }
         let mut environment = Environment::with_options(extensions, options)?;
         if let Some(lexer) = setup.iter().rev().find_map(|item| match item {
             Setup::Lexer(lexer) => Some(lexer),
@@ -345,7 +381,11 @@ impl EnvironmentObject {
         for item in setup.iter() {
             match item {
                 Setup::Lexer(_) => {}
-                Setup::Extension(extension) => extension.configure(&environment),
+                Setup::Extension(_) => {
+                    if let Some(extension) = services.next() {
+                        extension.configure(&environment);
+                    }
+                }
                 Setup::Global(name, value) => environment.add_global(name, value.clone())?,
                 Setup::RuntimeLoader(loader) => environment.add_runtime_loader(loader.loader()),
                 Setup::Configure(configure) => configure(&environment),
@@ -446,7 +486,15 @@ impl EnvironmentObject {
             }
             "addextension" => match arguments.first().and_then(ExtensionObject::of) {
                 Some(extension) => self.add_extension(extension).map(|()| Value::Null),
-                None => missing("an extension"),
+                None => match (arguments.first(), self.lazy) {
+                    (Some(object), Some(lazy)) if (lazy.is_lazy)(object) => self
+                        .add_extension(Arc::new(ExtensionObject::lazy(
+                            object.clone(),
+                            lazy.initialize,
+                        )))
+                        .map(|()| Value::Null),
+                    _ => missing("an extension"),
+                },
             },
             "addglobal" => {
                 let name = string(0).to_string_lossy().into_owned();
@@ -533,12 +581,15 @@ impl EnvironmentObject {
             "getextension" => {
                 let class = string(0).to_string_lossy().into_owned();
                 let class = class.trim_start_matches('\\');
-                self.with_environment(|environment| environment.extension(class).map(|_| ()))
-                    .and_then(|()| {
-                        self.extension_object(class).map_or_else(
+                // the runtime, for an extension whose attributes declare its
+                // callables
+                self.with_environment(|environment| environment.extension_object(class))
+                    .and_then(|extension| match extension.downcast::<Value>() {
+                        Ok(runtime) => Ok((*runtime).clone()),
+                        Err(_) => self.extension_object(class).map_or_else(
                             || missing("an extension"),
-                            |extension| Ok(Value::Object(extension)),
-                        )
+                            |extension| Ok(extension.object()),
+                        ),
                     })
             }
             "getruntime" => {

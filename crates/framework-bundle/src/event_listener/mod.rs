@@ -3,13 +3,16 @@
 //!
 //! Upstream: none
 
+pub mod console_locale_listener;
 pub mod console_profiler_listener;
 pub mod suggest_missing_package_subscriber;
 
 use std::sync::Arc;
 
+pub use console_locale_listener::ConsoleLocaleListener;
 use php_value::{Key, PhpArray, Value};
 pub use suggest_missing_package_subscriber::SuggestMissingPackageSubscriber;
+use symfony_dependency_injection::bundle_support::service;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_event_dispatcher::dependency_injection::CallableObject;
@@ -25,6 +28,32 @@ const EVENT_SUBSCRIBER_INTERFACE: &str =
 /// Declares to `registry` the listener classes with their constructors,
 /// which give the listener objects an event dispatcher calls.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    registry.add_implementation(
+        ClassMetadata::class(console_locale_listener::CLASS)
+            .with_interfaces(&[EVENT_SUBSCRIBER_INTERFACE])
+            .with_constructor(|arguments| {
+                let default_locale = argument(arguments, 0, "defaultLocale")
+                    .to_php_string()
+                    .unwrap_or_default();
+                let stack = argument(arguments, 1, "requestStack");
+                let stack = RequestStackObject::stack(&stack).ok_or_else(|| {
+                    service::type_error(
+                        console_locale_listener::CLASS,
+                        1,
+                        "requestStack",
+                        "Symfony\\Component\\HttpFoundation\\RequestStack",
+                        &stack,
+                    )
+                })?;
+                Ok(
+                    CallableObject::subscriber(Arc::new(ConsoleLocaleListener::new(
+                        default_locale,
+                        stack,
+                    )))
+                    .into_value(),
+                )
+            }),
+    );
     registry.add_implementation(
         ClassMetadata::class(console_profiler_listener::CLASS)
             .with_interfaces(&[EVENT_SUBSCRIBER_INTERFACE])

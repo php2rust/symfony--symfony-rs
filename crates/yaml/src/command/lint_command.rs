@@ -49,7 +49,7 @@ use crate::exception::SchemaError;
 use crate::schema::file_header_schema_resolver::getcwd;
 use crate::schema::{
     FileHeaderSchemaResolver, NONE, SchemaResolverInterface, SchemaValidator,
-    SchemaValidatorInterface, file_uri, is_remote,
+    SchemaValidatorInterface, embedded, file_uri, is_remote,
 };
 use crate::{Environment, Flags, Inline, Parser};
 
@@ -716,10 +716,12 @@ fn is_local_file(schema: &PhpString) -> bool {
         Some(schema.clone())
     };
 
-    path.filter(|path| !path.contains(&0))
-        .and_then(|path| realpath(&path))
-        .and_then(|path| to_path(&path))
-        .is_some_and(|path| path.is_file())
+    path.filter(|path| !path.contains(&0)).is_some_and(|path| {
+        embedded::contents(&path).is_some()
+            || realpath(&path)
+                .and_then(|path| to_path(&path))
+                .is_some_and(|path| path.is_file())
+    })
 }
 
 /// `displayGitlab($io, $filesInfo)`.

@@ -29,6 +29,7 @@ use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::formatter::output_formatter::OutputFormatter;
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
@@ -47,7 +48,7 @@ use symfony_http_kernel::kernel::KernelInterface;
 
 use super::abstract_config_command::{
     config_error, find_extension, get_doc_url, has_configuration, list_bundles,
-    list_non_bundle_extensions, logic_exception, validate_configuration,
+    list_non_bundle_extensions, logic_exception, resolve_aliased_path, validate_configuration,
 };
 use super::build_debug_container_trait::BuildDebugContainer;
 use super::{application_kernel, argument, constructor_error, di_error, text};
@@ -245,24 +246,31 @@ impl ConfigDebugCommand {
     }
 }
 
-/// `getConfigForPath($config, $path, $alias)`.
+/// `getConfigForPath($config, $path, $alias)`: the configuration at the
+/// last step of `path`.
 fn get_config_for_path(config: &Value, path: &str, alias: &str) -> Result<Value> {
-    let mut config = config.clone();
+    let steps: Vec<&str> = path.split('.').collect();
+    resolve_path(config, &steps).cloned().ok_or_else(|| {
+        ConsoleError::Logic(format!(
+            "Unable to find configuration for \"{alias}.{path}\"."
+        ))
+    })
+}
 
-    for step in path.split('.') {
-        let next = config
-            .as_array()
-            .and_then(|array| array.get(&Key::from_value(&Value::from(step))?).cloned());
-        let Some(next) = next else {
-            return Err(ConsoleError::Logic(format!(
-                "Unable to find configuration for \"{alias}.{path}\"."
-            )));
-        };
-
-        config = next;
+/// `resolvePath($config, $steps)`: resolves the steps of a path against the
+/// configuration, joining consecutive steps when a key contains dots, for
+/// example `options.option.main` for the `option.main` key.
+fn resolve_path<'a>(config: &'a Value, steps: &[&str]) -> Option<&'a Value> {
+    if steps.is_empty() {
+        return Some(config);
     }
+    let config = config.as_array()?;
 
-    Ok(config)
+    // shortest key first, so that a path made of single steps resolves without backtracking
+    (1..=steps.len()).find_map(|i| {
+        let next = config.get(&Key::from(steps[..i].join(".").as_str()))?;
+        resolve_path(next, &steps[i..])
+    })
 }
 
 /// `buildPathsCompletion($paths, $prefix)`.
@@ -350,23 +358,23 @@ impl CommandHandler for ConfigDebugCommand {
             "\n",
             "Either the extension alias or bundle name can be used:\n",
             "\n",
-            "  <info>php %command.full_name% framework</info>\n",
-            "  <info>php %command.full_name% FrameworkBundle</info>\n",
+            "  <info>%command.invocation% framework</info>\n",
+            "  <info>%command.invocation% FrameworkBundle</info>\n",
             "\n",
             "The <info>--format</info> option specifies the format of the command output:\n",
             "\n",
-            "  <info>php %command.full_name% framework --format=json</info>\n",
+            "  <info>%command.invocation% framework --format=json</info>\n",
             "\n",
             "For dumping a specific option, add its path as second argument:\n",
             "\n",
-            "  <info>php %command.full_name% framework serializer.enabled</info>\n",
+            "  <info>%command.invocation% framework serializer.enabled</info>\n",
         ));
         Ok(())
     }
 
     fn execute(
         &mut self,
-        _command: &mut Command,
+        command: &mut Command,
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
@@ -375,28 +383,44 @@ impl CommandHandler for ConfigDebugCommand {
         let path = input.get_argument("path")?;
         let resolve_env = input.get_option("resolve-env")?.is_truthy();
         let format = text(&input.get_option("format")?);
-        let io = SymfonyStyle::new(input, output)?;
 
         if name.is_null() {
-            let mut error_io = io.get_error_style()?;
+            let mut error_io = SymfonyStyle::new(input, output)?.get_error_style()?;
             list_bundles(&mut error_io, kernel.as_ref())?;
             list_non_bundle_extensions(&mut error_io, kernel.as_ref(), &mut self.debug_container)?;
 
-            error_io.comment(&["Provide the name of a bundle as the first argument of this command to dump its configuration. (e.g. <comment>debug:config FrameworkBundle</comment>)"])?;
-            error_io.comment(&["For dumping a specific option, add its path as the second argument of this command. (e.g. <comment>debug:config FrameworkBundle serializer</comment> to dump the <comment>framework.serializer</comment> configuration)"])?;
+            let invocation = format_escaped(Invoked::Command(command), None);
+            error_io.comment(&[&format!("Provide the name of a bundle as the first argument of this command to dump its configuration. (e.g. <comment>{invocation} FrameworkBundle</comment>)")])?;
+            error_io.comment(&[&format!("For dumping a specific option, add its path as the second argument of this command. (e.g. <comment>{invocation} FrameworkBundle serializer</comment> to dump the <comment>framework.serializer</comment> configuration)")])?;
 
             return Ok(0);
         }
-        let name = text(&name);
+        let mut name = text(&name);
 
-        let extension = find_extension(&name, kernel.as_ref(), &mut self.debug_container)?;
-        let extension_alias = extension.get_alias();
+        let mut extension = find_extension(&name, kernel.as_ref(), &mut self.debug_container)?;
         let container = self.compile_container(kernel.as_ref())?;
+        let mut path = (!path.is_null()).then(|| text(&path));
+
+        let aliased = match &path {
+            Some(path) => resolve_aliased_path(extension.as_ref(), path, &lock(&container))?,
+            None => None,
+        };
+        if let Some((target, rest, alias_path)) = aliased {
+            extension = target;
+            path = rest;
+            name = extension.get_alias();
+            let io = SymfonyStyle::new(input, output)?;
+            io.get_error_style()?.comment(&[&format!(
+                "\"{alias_path}\" is an alias of the \"{name}\" configuration."
+            )])?;
+        }
+
+        let extension_alias = extension.get_alias();
 
         let config = Self::get_config(extension.as_ref(), &container, resolve_env)?;
 
-        let mut io = io;
-        if path.is_null() {
+        let mut io = SymfonyStyle::new(input, output)?;
+        let Some(path) = path else {
             if format == "txt" {
                 io.title(&format!(
                     "Current configuration for {}",
@@ -425,8 +449,7 @@ impl CommandHandler for ConfigDebugCommand {
             )?;
 
             return Ok(0);
-        }
-        let path = text(&path);
+        };
 
         let config = match get_config_for_path(&config, &path, &extension_alias) {
             Ok(config) => config,

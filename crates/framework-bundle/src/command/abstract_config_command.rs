@@ -16,9 +16,9 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::Value;
 use php_value::string::levenshtein;
 use php_value::value::Thrown;
+use php_value::{Key, Value};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::helper::table::Row;
@@ -202,6 +202,57 @@ pub fn validate_configuration(
             extension.get_alias()
         ))
     })
+}
+
+/// What [`resolve_aliased_path`] gives: the extension of the alias, the
+/// path below it, and the path of the aliased node.
+pub type AliasedPath = (Arc<dyn ExtensionInterface>, Option<String>, String);
+
+/// `resolveAliasedPath($extension, $path, $container)`: the extension that
+/// a node of `path` is an alias of (its `alias_of` attribute), if any.
+pub fn resolve_aliased_path(
+    extension: &dyn ExtensionInterface,
+    path: &str,
+    container: &ContainerBuilder,
+) -> Result<Option<AliasedPath>> {
+    let Some(configuration) = extension.get_configuration(&[], container) else {
+        return Ok(None);
+    };
+
+    let mut node = configuration
+        .get_config_tree_builder()
+        .and_then(|tree_builder| tree_builder.build_tree())
+        .map_err(|e| config_error(&e))?;
+    let steps: Vec<&str> = path.split('.').collect();
+
+    for (i, step) in steps.iter().enumerate() {
+        // `$node instanceof ArrayNode`
+        let Ok(children) = node.get_children() else {
+            return Ok(None);
+        };
+        let key = Key::from(*step);
+        let Some((_, child)) = children.into_iter().find(|(name, _)| *name == key) else {
+            return Ok(None);
+        };
+        node = child;
+
+        let alias = node.get_attribute(b"alias_of", Value::Null);
+        if alias.is_null() {
+            continue;
+        }
+        let alias = super::text(&alias);
+        if container.has_extension(&alias) {
+            let rest = steps[i + 1..].join(".");
+
+            return Ok(Some((
+                container.get_extension(&alias).map_err(|e| di_error(&e))?,
+                (!rest.is_empty()).then_some(rest),
+                format!("{}.{}", extension.get_alias(), steps[..=i].join(".")),
+            )));
+        }
+    }
+
+    Ok(None)
 }
 
 /// `initializeBundles()`: the kernel's bundles, built again in the debug

@@ -129,7 +129,9 @@ mod with_opis {
         let mut schema = schema.clone();
         if !schema.starts_with(b"file:")
             && !schema.contains(&0)
-            && let Some(path) = realpath(&schema)
+            && let Some(path) = crate::schema::embedded::contents(&schema)
+                .map(|_| schema.as_bytes().to_vec())
+                .or_else(|| realpath(&schema))
         {
             // A "file://" id makes relative "$ref" resolve against the location of the file.
             schema = file_uri::from_path(&path);
@@ -262,6 +264,9 @@ mod with_opis {
     /// of reference that is followed.
     fn load_file(uri: &Uri) -> Option<Resolved> {
         let path = file_uri::to_path(uri.to_string().as_bytes())?;
+        if let Some(schema) = crate::schema::embedded::contents(&path) {
+            return Some(Resolved::Data(Value::from(schema)));
+        }
         let path = to_path(&path).filter(|path| path.is_file())?;
         let content = std::fs::read(path).ok()?;
         Some(Resolved::Data(Value::String(PhpString::from(content))))

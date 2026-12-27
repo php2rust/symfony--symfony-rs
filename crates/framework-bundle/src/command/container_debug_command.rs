@@ -22,6 +22,7 @@ use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::{ConsoleError, Result};
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
@@ -433,52 +434,52 @@ impl CommandHandler for ContainerDebugCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command displays all configured <comment>public</comment> services:\n",
             "\n",
-            "  <info>php %command.full_name%</info>\n",
+            "  <info>%command.invocation%</info>\n",
             "\n",
             "To see deprecations generated during container compilation and cache warmup, use the <info>--deprecations</info> option:\n",
             "\n",
-            "  <info>php %command.full_name% --deprecations</info>\n",
+            "  <info>%command.invocation% --deprecations</info>\n",
             "\n",
             "To get specific information about a service, specify its name:\n",
             "\n",
-            "  <info>php %command.full_name% validator</info>\n",
+            "  <info>%command.invocation% validator</info>\n",
             "\n",
             "To see available types that can be used for autowiring, use the <info>--types</info> flag:\n",
             "\n",
-            "  <info>php %command.full_name% --types</info>\n",
+            "  <info>%command.invocation% --types</info>\n",
             "\n",
             "To see environment variables used by the container, use the <info>--env-vars</info> flag:\n",
             "\n",
-            "  <info>php %command.full_name% --env-vars</info>\n",
+            "  <info>%command.invocation% --env-vars</info>\n",
             "\n",
             "Display a specific environment variable by specifying its name with the <info>--env-var</info> option:\n",
             "\n",
-            "  <info>php %command.full_name% --env-var=APP_ENV</info>\n",
+            "  <info>%command.invocation% --env-var=APP_ENV</info>\n",
             "\n",
             "Use the --tags option to display tagged <comment>public</comment> services grouped by tag:\n",
             "\n",
-            "  <info>php %command.full_name% --tags</info>\n",
+            "  <info>%command.invocation% --tags</info>\n",
             "\n",
             "Find all services with a specific tag by specifying the tag name with the <info>--tag</info> option:\n",
             "\n",
-            "  <info>php %command.full_name% --tag=form.type</info>\n",
+            "  <info>%command.invocation% --tag=form.type</info>\n",
             "\n",
             "Use the <info>--parameters</info> option to display all parameters:\n",
             "\n",
-            "  <info>php %command.full_name% --parameters</info>\n",
+            "  <info>%command.invocation% --parameters</info>\n",
             "\n",
             "Display a specific parameter by specifying its name with the <info>--parameter</info> option:\n",
             "\n",
-            "  <info>php %command.full_name% --parameter=kernel.debug</info>\n",
+            "  <info>%command.invocation% --parameter=kernel.debug</info>\n",
             "\n",
             "By default, internal services are hidden. You can display them\n",
             "using the <info>--show-hidden</info> flag:\n",
             "\n",
-            "  <info>php %command.full_name% --show-hidden</info>\n",
+            "  <info>%command.invocation% --show-hidden</info>\n",
             "\n",
             "The <info>--format</info> option specifies the format of the command output:\n",
             "\n",
-            "  <info>php %command.full_name% --format=json</info>",
+            "  <info>%command.invocation% --format=json</info>",
         ));
         Ok(())
     }
@@ -486,7 +487,7 @@ impl CommandHandler for ContainerDebugCommand {
     #[expect(clippy::too_many_lines, reason = "upstream's execute()")]
     fn execute(
         &mut self,
-        _command: &mut Command,
+        command: &mut Command,
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
@@ -626,12 +627,13 @@ impl CommandHandler for ContainerDebugCommand {
             && !env_vars
             && interactive
         {
+            let invocation = format_escaped(Invoked::Command(command), None);
             if group_by.is_some() {
-                error_io.comment(&["To search for a specific tag, re-run this command with a search term. (e.g. <comment>debug:container --tag=form.type</comment>)"])?;
+                error_io.comment(&[&format!("To search for a specific tag, re-run this command with a search term. (e.g. <comment>{invocation} --tag=form.type</comment>)")])?;
             } else if parameters.is_some() {
-                error_io.comment(&["To search for a specific parameter, re-run this command with a search term. (e.g. <comment>debug:container --parameter=kernel.debug</comment>)"])?;
+                error_io.comment(&[&format!("To search for a specific parameter, re-run this command with a search term. (e.g. <comment>{invocation} --parameter=kernel.debug</comment>)")])?;
             } else if !deprecations_flag {
-                error_io.comment(&["To search for a specific service, re-run this command with a search term. (e.g. <comment>debug:container log</comment>)"])?;
+                error_io.comment(&[&format!("To search for a specific service, re-run this command with a search term. (e.g. <comment>{invocation} log</comment>)")])?;
             }
         }
 

@@ -13,27 +13,13 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
-mod asset_mapper;
 mod autoconfiguration;
-mod cache;
-mod components;
 mod debug;
 mod form;
-mod html_sanitizer;
 mod http;
-mod http_client;
-mod lock;
-mod mailer;
-mod messenger;
-mod notifier;
 use symfony_dependency_injection::bundle_support::config as php;
 mod profiler;
-mod router;
 mod security;
-mod serializer;
-mod translator;
-mod validation;
-mod workflow;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -42,6 +28,7 @@ use php_value::{Key, PhpArray, Value};
 use symfony_config::FileLocator;
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::loader::LoaderInterface;
+use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::extension::extension_trait::with_shared;
 use symfony_dependency_injection::extension::{Extension, ExtensionInterface};
@@ -65,10 +52,8 @@ const APPLICATION: &str = "Symfony\\Component\\Console\\Application";
 const VALIDATION: &str = "Symfony\\Component\\Validator\\Validation";
 const TRANSLATOR: &str = "Symfony\\Component\\Translation\\Translator";
 const EXPRESSION_LANGUAGE: &str = "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage";
-const SERIALIZER: &str = "Symfony\\Component\\Serializer\\Serializer";
 const FORM: &str = "Symfony\\Component\\Form\\Form";
 const FULL_STACK: &str = "Symfony\\Bundle\\FullStack";
-const MAILER_TEST_COMMAND: &str = "Symfony\\Component\\Mailer\\Command\\MailerTestCommand";
 
 /// `class FrameworkExtension extends Extension`.
 #[derive(Debug)]
@@ -168,14 +153,11 @@ impl FrameworkExtension {
         ctx.has_console = self.has_console;
         let classes = ctx.classes.clone();
 
-        if !classes.will_be_available(
-            "symfony/validator",
-            VALIDATION,
-            &["symfony/framework-bundle", "symfony/form"],
-        ) {
-            ctx.c()
-                .set_parameter("validator.translation_domain", "validators")?;
-        }
+        // ValidationBundle overrides this with the configured domain; the default has to exist either
+        // way, because services such as argument_resolver.request_payload reference it whether or not
+        // validation is enabled
+        ctx.c()
+            .set_parameter("validator.translation_domain", "validators")?;
 
         ctx.load("web.php")?;
         ctx.load("services.php")?;
@@ -201,15 +183,10 @@ impl FrameworkExtension {
             EXPRESSION_LANGUAGE,
             &["symfony/framework-bundle"],
         ) {
-            ctx.c().remove_definition("controller.expression_language");
-        }
-
-        ctx.load("process.php")?;
-
-        if !classes.class_exists("Symfony\\Component\\Process\\Messenger\\RunProcessMessageHandler")
-        {
-            ctx.c()
-                .remove_definition("process.messenger.process_message_handler");
+            let mut c = ctx.c();
+            c.remove_definition("controller.expression_language");
+            c.remove_definition("expression_language.collector");
+            c.remove_definition("expression_language.cache_warmer");
         }
 
         if Self::has_console(&ctx) {
@@ -221,12 +198,18 @@ impl FrameworkExtension {
             }
             if !classes.class_exists("Symfony\\Component\\Yaml\\Command\\LintCommand") {
                 c.remove_definition("console.command.yaml_lint");
-            }
-
-            if !classes
-                .class_exists("Symfony\\Component\\Translation\\Command\\TranslationLintCommand")
-            {
-                c.remove_definition("console.command.translation_lint");
+            } else if !classes.will_be_available(
+                "symfony/yaml",
+                "Symfony\\Component\\Yaml\\Schema\\SchemaResolverInterface",
+                &["symfony/framework-bundle"],
+            ) {
+                c.get_definition("console.command.yaml_lint")?
+                    .set_arguments(PhpArray::new());
+            } else if c.has_parameter(".kernel.config_dir") {
+                let resolver = c.get_definition("console.command.yaml_lint")?.argument(0)?;
+                if let Some(resolver) = Definition::from_value(&resolver) {
+                    resolver.replace_argument(0, c.get_parameter(".kernel.config_dir")?)?;
+                }
             }
 
             if !classes
@@ -237,9 +220,6 @@ impl FrameworkExtension {
             }
         }
 
-        // Load Cache configuration first as it is used by other components
-        ctx.load("cache.php")?;
-
         let debug = ctx.c().get_parameter("kernel.debug")?.is_truthy();
         if debug {
             // clears the pools that cache metadata read from mapping files, so that editing one of
@@ -247,35 +227,12 @@ impl FrameworkExtension {
             ctx.load("cache_debug.php")?;
         }
 
-        let configuration = Configuration::new(debug, classes.0.clone(), self.platform.clone());
+        let configuration = Configuration::new(None, classes.0.clone());
         let mut config = Value::Array(self.base.process_configuration(&configuration, configs)?);
         let config = &mut config;
 
         // warmup config enabled
-        self.read_config_enabled("translator", &ctx, at(config, "translator"))?;
-        self.read_config_enabled("property_access", &ctx, at(config, "property_access"))?;
         self.read_config_enabled("profiler", &ctx, at(config, "profiler"))?;
-        self.read_config_enabled("workflows", &ctx, at(config, "workflows"))?;
-
-        // A translator must always be registered (as support is included by
-        // default in the Form and Validator component). If disabled, an identity
-        // translator will be used and everything will still work as expected.
-        if self.read_config_enabled("translator", &ctx, at(config, "translator"))?
-            || self.read_config_enabled("form", &ctx, at(config, "form"))?
-            || self.read_config_enabled("validation", &ctx, at(config, "validation"))?
-        {
-            if !classes.class_exists(TRANSLATOR)
-                && self.read_config_enabled("translator", &ctx, at(config, "translator"))?
-            {
-                return Err(Error::logic(
-                    "Translation support cannot be enabled as the Translation component is not installed. Try running \"composer require symfony/translation\".",
-                ));
-            }
-
-            if classes.class_exists(TRANSLATOR) {
-                ctx.load("identity_translator.php")?;
-            }
-        }
 
         {
             let c = ctx.c();
@@ -401,7 +358,15 @@ impl FrameworkExtension {
             }
 
             if !c.has_parameter("debug.file_link_format") {
-                c.set_parameter("debug.file_link_format", at(config, "ide").clone())?;
+                let ide = at(config, "ide").clone();
+                c.set_parameter(
+                    "debug.file_link_format",
+                    if ide.is_null() && debug {
+                        Value::from("%env(default::SYMFONY_IDE)%")
+                    } else {
+                        ide
+                    },
+                )?;
             }
         }
 
@@ -418,52 +383,30 @@ impl FrameworkExtension {
             http::register_request_configuration(&array_of(config, "request"), &ctx)?;
         }
 
-        if self.read_config_enabled("assets", &ctx, at(config, "assets"))? {
-            if !classes.class_exists("Symfony\\Component\\Asset\\Package") {
-                return Err(Error::logic(
-                    "Asset support cannot be enabled as the Asset component is not installed. Try running \"composer require symfony/asset\".",
-                ));
-            }
-
-            http::register_assets_configuration(&array_of(config, "assets"), &ctx)?;
+        let response_serializer = at(at(config, "response"), "serializer");
+        if !response_serializer.is_null()
+            && ctx
+                .c()
+                .has_definition("serialize_controller_result_listener")
+        {
+            ctx.c()
+                .get_definition("serialize_controller_result_listener")?
+                .replace_argument(
+                    0,
+                    ServiceClosureArgument::new(
+                        Reference::new(php::string(response_serializer)).into(),
+                    ),
+                )?;
         }
 
-        if self.read_config_enabled("asset_mapper", &ctx, at(config, "asset_mapper"))? {
-            if !classes.class_exists("Symfony\\Component\\AssetMapper\\AssetMapper") {
-                return Err(Error::logic(
-                    "AssetMapper support cannot be enabled as the AssetMapper component is not installed. Try running \"composer require symfony/asset-mapper\".",
-                ));
-            }
-
-            let assets = self.read_config_enabled("assets", &ctx, at(config, "assets"))?;
-            let http_client =
-                self.read_config_enabled("http_client", &ctx, at(config, "http_client"))?;
-            asset_mapper::register_asset_mapper_configuration(
-                &array_of(config, "asset_mapper"),
-                &ctx,
-                assets,
-                http_client,
-            )?;
-        } else {
-            ctx.c().remove_definition("cache.asset_mapper");
+        if debug {
+            // return types are read from the controllers at runtime, so they cannot be cached in debug mode
+            let mut c = ctx.c();
+            c.remove_definition("serialize_controller_result_listener.cache_warmer");
+            c.remove_definition("serialize_controller_result_listener.type_cache");
+            c.remove_definition("cache.serialize_controller_result");
         }
 
-        if self.read_config_enabled("http_client", &ctx, at(config, "http_client"))? {
-            self.read_config_enabled("rate_limiter", &ctx, at(config, "rate_limiter"))?; // makes sure that isInitializedConfigEnabled() will work
-            self.register_http_client_configuration(&array_of(config, "http_client"), &ctx)?;
-        }
-
-        if self.read_config_enabled("mailer", &ctx, at(config, "mailer"))? {
-            let webhook = self.read_config_enabled("webhook", &ctx, at(config, "webhook"))?;
-            mailer::register_mailer_configuration(&array_of(config, "mailer"), &ctx, webhook)?;
-
-            if !Self::has_console(&ctx) || !classes.class_exists(MAILER_TEST_COMMAND) {
-                ctx.c().remove_definition("console.command.mailer_test");
-            }
-        }
-
-        let property_info_enabled =
-            self.read_config_enabled("property_info", &ctx, at(config, "property_info"))?;
         http::register_http_cache_configuration(
             &array_of(config, "http_cache"),
             &ctx,
@@ -473,20 +416,17 @@ impl FrameworkExtension {
         self.register_esi_configuration(at(config, "esi"), &ctx)?;
         self.register_ssi_configuration(at(config, "ssi"), &ctx)?;
         self.register_fragments_configuration(at(config, "fragments"), &ctx)?;
-        self.register_translator_configuration(
-            at(config, "translator"),
-            &ctx,
-            &php::string(at(config, "default_locale")),
-            &array_of(config, "enabled_locales"),
-        )?;
-        workflow::register_workflow_configuration(at(config, "workflows"), &ctx)?;
+        {
+            let uri_signer = ctx.c().get_definition("uri_signer")?;
+            uri_signer.add_argument(at(at(config, "uri_signer"), "expiration").clone());
+
+            let secret = at(at(config, "uri_signer"), "secret");
+            if secret.is_truthy() {
+                uri_signer.replace_argument(0, secret.clone())?;
+            }
+        }
+
         debug::register_debug_configuration(&array_of(config, "php_errors"), &ctx)?;
-        self.register_router_configuration(
-            at(config, "router"),
-            &ctx,
-            &array_of(config, "enabled_locales"),
-        )?;
-        self.register_property_access_configuration(at(config, "property_access"), &ctx)?;
         self.register_secrets_configuration(at(config, "secrets"), &ctx, at(config, "secret"))?;
 
         {
@@ -516,105 +456,6 @@ impl FrameworkExtension {
                 .set_argument(4, Value::Array(loggers));
         }
 
-        if self.read_config_enabled("serializer", &ctx, at(config, "serializer"))? {
-            if !classes.class_exists(SERIALIZER) {
-                return Err(Error::logic(
-                    "Serializer support cannot be enabled as the Serializer component is not installed. Try running \"composer require symfony/serializer-pack\".",
-                ));
-            }
-
-            self.register_serializer_configuration(at(config, "serializer"), &ctx)?;
-        } else {
-            let mut c = ctx.c();
-            c.get_definition("argument_resolver.request_payload")?
-                .set_arguments(PhpArray::new())
-                .add_error(DefinitionError::Text(format!(
-                    "You can neither use \"#[MapRequestPayload]\" nor \"#[MapQueryString]\" since the Serializer component is not {}",
-                    if classes.class_exists(SERIALIZER) {
-                        "enabled. Try setting \"framework.serializer.enabled\" to true."
-                    } else {
-                        "installed. Try running \"composer require symfony/serializer-pack\"."
-                    }
-                )))
-                .add_tag("container.error", PhpArray::new())
-                .clear_tag("kernel.event_subscriber");
-
-            c.remove_definition("console.command.serializer_debug");
-        }
-
-        let type_info_enabled =
-            self.read_config_enabled("type_info", &ctx, at(config, "type_info"))?;
-        if type_info_enabled {
-            Self::register_type_info_configuration(&array_of(config, "type_info"), &ctx)?;
-        }
-
-        if property_info_enabled {
-            Self::register_property_info_configuration(&array_of(config, "property_info"), &ctx)?;
-        }
-
-        if self.read_config_enabled("json_streamer", &ctx, at(config, "json_streamer"))? {
-            if !type_info_enabled {
-                return Err(Error::logic(format!(
-                    "JsonStreamer support cannot be enabled as the TypeInfo component is not {}",
-                    if classes.interface_exists(
-                        "Symfony\\Component\\TypeInfo\\TypeResolver\\TypeResolverInterface"
-                    ) {
-                        "enabled."
-                    } else {
-                        "installed. Try running \"composer require symfony/type-info\"."
-                    }
-                )));
-            }
-
-            serializer::register_json_streamer_configuration(
-                &array_of(config, "json_streamer"),
-                &ctx,
-            )?;
-        }
-
-        if self.read_config_enabled("lock", &ctx, at(config, "lock"))? {
-            lock::register_lock_configuration(&array_of(config, "lock"), &ctx)?;
-        }
-
-        if self.read_config_enabled("semaphore", &ctx, at(config, "semaphore"))? {
-            lock::register_semaphore_configuration(&array_of(config, "semaphore"), &ctx)?;
-        }
-
-        if self.read_config_enabled("rate_limiter", &ctx, at(config, "rate_limiter"))? {
-            if !classes.interface_exists("Symfony\\Component\\RateLimiter\\LimiterInterface") {
-                return Err(Error::logic(
-                    "Rate limiter support cannot be enabled as the RateLimiter component is not installed. Try running \"composer require symfony/rate-limiter\".",
-                ));
-            }
-
-            self.register_rate_limiter_configuration(&array_of(config, "rate_limiter"), &ctx)?;
-        }
-
-        if self.read_config_enabled("web_link", &ctx, at(config, "web_link"))? {
-            if !classes.class_exists("Symfony\\Component\\WebLink\\HttpHeaderSerializer") {
-                return Err(Error::logic(
-                    "WebLink support cannot be enabled as the WebLink component is not installed. Try running \"composer require symfony/web-link\".",
-                ));
-            }
-
-            ctx.load("web_link.php")?;
-        }
-
-        if self.read_config_enabled("uid", &ctx, at(config, "uid"))? {
-            if !classes.class_exists("Symfony\\Component\\Uid\\Factory\\UuidFactory") {
-                return Err(Error::logic(
-                    "Uid support cannot be enabled as the Uid component is not installed. Try running \"composer require symfony/uid\".",
-                ));
-            }
-
-            Self::register_uid_configuration(&array_of(config, "uid"), &ctx)?;
-        } else {
-            ctx.c().remove_definition("argument_resolver.uid");
-        }
-
-        // register cache before session so both can share the connection services
-        cache::register_cache_configuration(&array_of(config, "cache"), &ctx)?;
-
         if self.read_config_enabled("session", &ctx, at(config, "session"))? {
             if !self.extension_loaded("session") {
                 return Err(Error::logic(
@@ -622,6 +463,18 @@ impl FrameworkExtension {
                 ));
             }
 
+            if at(at(config, "session"), "storage_factory_id").is_null()
+                && let Some(Value::Array(session)) = entry(config, "session")
+            {
+                session.insert(
+                    "storage_factory_id",
+                    Value::from(if test {
+                        "session.storage.factory.mock_file"
+                    } else {
+                        "session.storage.factory.native"
+                    }),
+                );
+            }
             http::register_session_configuration(&array_of(config, "session"), &ctx)?;
             if test {
                 // test listener will replace the existing session listener
@@ -659,176 +512,28 @@ impl FrameworkExtension {
 
             self.register_form_configuration(config, &ctx)?;
 
-            if classes.will_be_available(
+            if !classes.will_be_available(
                 "symfony/validator",
                 VALIDATION,
                 &["symfony/framework-bundle", "symfony/form"],
             ) {
-                if let Some(validation) = entry(config, "validation") {
-                    self.write_config_enabled("validation", true, validation)?;
-                }
-            } else {
                 let mut c = ctx.c();
                 c.remove_definition("form.type_extension.form.validator");
                 c.remove_definition("form.type_guesser.validator");
-            }
-            if !self.read_config_enabled("html_sanitizer", &ctx, at(config, "html_sanitizer"))? {
-                ctx.c()
-                    .remove_definition("form.type_extension.form.html_sanitizer");
             }
         } else {
             ctx.c().remove_definition("console.command.form_debug");
         }
 
-        // validation depends on form, annotations being registered
-        self.register_validation_configuration(
-            at(config, "validation"),
-            &ctx,
-            property_info_enabled,
-        )?;
-
-        let messenger_enabled =
-            self.read_config_enabled("messenger", &ctx, at(config, "messenger"))?;
-
-        if self.read_config_enabled("scheduler", &ctx, at(config, "scheduler"))? {
-            if !messenger_enabled {
-                return Err(Error::logic(format!(
-                    "Scheduler support cannot be enabled as the Messenger component is not {}",
-                    if classes
-                        .interface_exists("Symfony\\Component\\Messenger\\MessageBusInterface")
-                    {
-                        "enabled."
-                    } else {
-                        "installed. Try running \"composer require symfony/messenger\"."
-                    }
-                )));
-            }
-            Self::register_scheduler_configuration(&ctx)?;
-        } else {
-            let mut c = ctx.c();
-            c.remove_definition("cache.scheduler");
-            c.remove_definition("console.command.scheduler_debug");
-        }
-
-        // messenger depends on validation, and lock being registered
-        if messenger_enabled {
-            let validation_enabled =
-                self.read_config_enabled("validation", &ctx, at(config, "validation"))?;
-            let lock_enabled = self.read_config_enabled("lock", &ctx, at(config, "lock"))?
-                && at(at(at(config, "lock"), "resources"), "default").is_truthy();
-            Self::register_messenger_configuration(
-                &array_of(config, "messenger"),
-                &ctx,
-                validation_enabled,
-                lock_enabled,
-            )?;
-        } else {
-            let mut c = ctx.c();
-            for id in [
-                "console.command.messenger_consume_messages",
-                "console.command.messenger_stats",
-                "console.command.messenger_debug",
-                "console.command.messenger_stop_workers",
-                "console.command.messenger_setup_transports",
-                "console.command.messenger_failed_messages_retry",
-                "console.command.messenger_failed_messages_show",
-                "console.command.messenger_failed_messages_remove",
-                "cache.messenger.restart_workers_signal",
-            ] {
-                c.remove_definition(id);
-            }
-        }
-
-        // notifier depends on messenger, mailer being registered
-        if self.read_config_enabled("notifier", &ctx, at(config, "notifier"))? {
-            let webhook_enabled =
-                self.read_config_enabled("webhook", &ctx, at(config, "webhook"))?;
-            self.register_notifier_configuration(
-                &array_of(config, "notifier"),
-                &ctx,
-                webhook_enabled,
-            )?;
-        }
-
-        // profiler depends on form, validation, translation, messenger, mailer, http-client, notifier, serializer being registered. console is optional
+        // profiler depends on form, validation, translation and serializer being registered
         self.register_profiler_configuration(&array_of(config, "profiler"), &ctx)?;
 
-        // These listeners keep every message, attachments included, for the
-        // lifetime of the process. Only the profiler and the test assertions
-        // consume them, so drop them when neither is around, and let them skip
-        // messages nobody will collect otherwise. Test mode keeps collecting
-        // unconditionally because the assertions read the listeners directly.
-        if !test {
-            let logger_listeners = [
-                ("mailer", "mailer.message_logger_listener"),
-                ("notifier", "notifier.notification_logger_listener"),
-            ];
+        autoconfiguration::register(&ctx);
 
-            for (extension, id) in logger_listeners {
-                if !self.is_initialized_config_enabled(extension)? {
-                    continue;
-                }
-
-                if self.is_initialized_config_enabled("profiler")? {
-                    ctx.c().get_definition(id)?.set_argument(
-                        0,
-                        Reference::with_behavior(
-                            "profiler.is_disabled_state_checker",
-                            InvalidBehavior::Null,
-                        ),
-                    );
-                } else {
-                    ctx.c().remove_definition(id);
-                }
-            }
-        }
-
-        if self.read_config_enabled("webhook", &ctx, at(config, "webhook"))? {
-            let serializer_enabled =
-                self.read_config_enabled("serializer", &ctx, at(config, "serializer"))?;
-            notifier::register_webhook_configuration(
-                &array_of(config, "webhook"),
-                &ctx,
-                serializer_enabled,
-            )?;
-
-            // If Webhook is installed but the HttpClient component is not available, we should throw an error
-            if !self.read_config_enabled("http_client", &ctx, at(config, "http_client"))? {
-                ctx.c()
-                    .get_definition("webhook.transport")?
-                    .set_arguments(PhpArray::new())
-                    .add_error(DefinitionError::Text(format!(
-                        "You cannot use the \"webhook transport\" service since the HttpClient component is not {}",
-                        if classes.class_exists("Symfony\\Component\\HttpClient\\ScopingHttpClient") {
-                            "enabled. Try setting \"framework.http_client.enabled\" to true."
-                        } else {
-                            "installed. Try running \"composer require symfony/http-client\"."
-                        }
-                    )))
-                    .add_tag("container.error", PhpArray::new());
-            }
-        }
-
-        if self.read_config_enabled("remote_event", &ctx, at(config, "remote_event"))? {
-            notifier::register_remote_event_configuration(&ctx)?;
-        }
-
-        if self.read_config_enabled("html_sanitizer", &ctx, at(config, "html_sanitizer"))? {
-            if !classes.class_exists("Symfony\\Component\\HtmlSanitizer\\HtmlSanitizerConfig") {
-                return Err(Error::logic(
-                    "HtmlSanitizer support cannot be enabled as the HtmlSanitizer component is not installed. Try running \"composer require symfony/html-sanitizer\".",
-                ));
-            }
-
-            html_sanitizer::register_html_sanitizer_configuration(
-                &array_of(config, "html_sanitizer"),
-                &ctx,
-            )?;
-        }
-
-        autoconfiguration::register(&ctx)?;
-
-        if !at(config, "disallow_search_engine_index").is_truthy() {
+        let disallow_search_engine_index = at(config, "disallow_search_engine_index");
+        if !(disallow_search_engine_index.is_truthy()
+            || (disallow_search_engine_index.is_null() && debug))
+        {
             ctx.c()
                 .remove_definition("disallow_search_engine_index_response_listener");
         }
@@ -841,13 +546,8 @@ impl FrameworkExtension {
     }
 
     /// `getConfiguration($config, $container)`.
-    pub fn configuration(&self, container: &ContainerBuilder) -> Result<Configuration> {
-        let debug = container.get_parameter("kernel.debug")?.is_truthy();
-        Ok(Configuration::new(
-            debug,
-            container.class_registry(),
-            self.platform.clone(),
-        ))
+    pub fn configuration(container: &ContainerBuilder) -> Configuration {
+        Configuration::new(None, container.class_registry())
     }
 }
 
@@ -981,9 +681,7 @@ impl ExtensionInterface for FrameworkExtension {
         _config: &[Value],
         container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
-        self.configuration(container)
-            .ok()
-            .map(|c| Box::new(c) as Box<dyn ConfigurationInterface>)
+        Some(Box::new(Self::configuration(container)))
     }
 }
 

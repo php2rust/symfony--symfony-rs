@@ -1,5 +1,4 @@
-//! Port of Symfony\Bundle\FrameworkBundle\Resources\config\console.php: the
-//! service definitions `FrameworkExtension` loads from it.
+//! The service definitions of `Resources/config/console.php`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -8,8 +7,64 @@
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::loader::configurator::{
-    ContainerConfigurator, abstract_arg, param, service, tagged_iterator, tagged_locator,
+    ContainerConfigurator, abstract_arg, inline_service, param, service, tagged_locator,
 };
+
+const ABOUT_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\AboutCommand";
+const APPLICATION: &str = "Symfony\\Bundle\\FrameworkBundle\\Console\\Application";
+const ASSETS_INSTALL_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\AssetsInstallCommand";
+const CACHE_CLEAR_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\CacheClearCommand";
+const CACHE_WARMUP_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\CacheWarmupCommand";
+const COMMAND_DEBUG_COMMAND: &str = "Symfony\\Component\\Validator\\Command\\DebugCommand";
+const CONFIG_DEBUG_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\ConfigDebugCommand";
+const CONFIG_DUMP_REFERENCE_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\ConfigDumpReferenceCommand";
+const CONSOLE_LOCALE_LISTENER: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\EventListener\\ConsoleLocaleListener";
+const CONTAINER_DEBUG_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\ContainerDebugCommand";
+const CONTAINER_LINT_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\ContainerLintCommand";
+const DEBUG_AUTOCONFIGURATION_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\DebugAutoconfigurationCommand";
+const DEBUG_AUTOWIRING_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\DebugAutowiringCommand";
+const DEBUG_COMMAND: &str = "Symfony\\Component\\Serializer\\Command\\DebugCommand";
+const ENTRYPOINT_LOOKUP_INTERFACE: &str =
+    "Symfony\\WebpackEncoreBundle\\Asset\\EntrypointLookupInterface";
+const ERROR_DUMP_COMMAND: &str = "Symfony\\Component\\ErrorHandler\\Command\\ErrorDumpCommand";
+const EVENT_DISPATCHER_DEBUG_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\EventDispatcherDebugCommand";
+const EXPRESSION_LINT_COMMAND: &str =
+    "Symfony\\Component\\HttpKernel\\Command\\ExpressionLintCommand";
+const FILE_HEADER_SCHEMA_RESOLVER: &str =
+    "Symfony\\Component\\Yaml\\Schema\\FileHeaderSchemaResolver";
+const FORM_COMMAND_DEBUG_COMMAND: &str = "Symfony\\Component\\Form\\Command\\DebugCommand";
+const ROUTER_DEBUG_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\RouterDebugCommand";
+const RUN_COMMAND_MESSAGE_HANDLER: &str =
+    "Symfony\\Component\\Console\\Messenger\\RunCommandMessageHandler";
+const SCHEMA_VALIDATOR: &str = "Symfony\\Component\\Yaml\\Schema\\SchemaValidator";
+const SECRETS_DECRYPT_TO_LOCAL_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsDecryptToLocalCommand";
+const SECRETS_ENCRYPT_FROM_LOCAL_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsEncryptFromLocalCommand";
+const SECRETS_GENERATE_KEYS_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsGenerateKeysCommand";
+const SECRETS_LIST_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsListCommand";
+const SECRETS_REMOVE_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsRemoveCommand";
+const SECRETS_REVEAL_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsRevealCommand";
+const SECRETS_SET_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsSetCommand";
+const SUGGEST_MISSING_PACKAGE_SUBSCRIBER: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\EventListener\\SuggestMissingPackageSubscriber";
+const VALIDATE_QUESTION_INPUT_LISTENER: &str =
+    "Symfony\\Component\\Console\\EventListener\\ValidateQuestionInputListener";
+const XLIFF_LINT_COMMAND: &str = "Symfony\\Component\\Translation\\Command\\XliffLintCommand";
+const YAML_LINT_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\YamlLintCommand";
+const YAML_LINT_SCHEMA_RESOLVER: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\YamlLintSchemaResolver";
 
 /// `return static function (ContainerConfigurator $container) { ... }`.
 #[expect(clippy::too_many_lines, reason = "upstream's service list")]
@@ -18,487 +73,276 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("console.suggest_missing_package_subscriber"),
-            Some(
-                "Symfony\\Bundle\\FrameworkBundle\\EventListener\\SuggestMissingPackageSubscriber",
-            ),
+            Some(SUGGEST_MISSING_PACKAGE_SUBSCRIBER),
         )?
         .tag("kernel.event_subscriber", PhpArray::new())?;
     services
         .set(
             Some(".console.validate_question_input_listener"),
-            Some("Symfony\\Component\\Console\\EventListener\\ValidateQuestionInputListener"),
+            Some(VALIDATE_QUESTION_INPUT_LISTENER),
         )?
         .args(php_array![service("validator")])?
-        .tag("kernel.event_subscriber", PhpArray::new())?;
+        .tag("kernel.event_subscriber", PhpArray::new())?
+        .tag(
+            "container.remove_if_missing",
+            php_array!["service" => "validator"],
+        )?;
     services
         .set(
-            Some("console.command.about"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\AboutCommand"),
+            Some(".console.locale_listener"),
+            Some(CONSOLE_LOCALE_LISTENER),
         )?
+        .args(php_array![
+            param("kernel.default_locale"),
+            service("request_stack")
+        ])?
+        .tag("kernel.event_subscriber", PhpArray::new())?;
+    services
+        .set(Some("console.command.about"), Some(ABOUT_COMMAND))?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.assets_install"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\AssetsInstallCommand"),
+            Some(ASSETS_INSTALL_COMMAND),
         )?
         .args(php_array![
             service("filesystem"),
-            param("kernel.project_dir"),
+            param("kernel.project_dir")
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.cache_clear"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\CacheClearCommand"),
+            Some(CACHE_CLEAR_COMMAND),
         )?
         .args(php_array![service("cache_clearer"), service("filesystem")])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
-            Some("console.command.cache_pool_clear"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\CachePoolClearCommand"),
-        )?
-        .args(php_array![service("cache.global_clearer")])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.cache_pool_prune"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\CachePoolPruneCommand"),
-        )?
-        .args(php_array![PhpArray::new()])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.cache_pool_invalidate_tags"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\CachePoolInvalidateTagsCommand"),
-        )?
-        .args(php_array![tagged_locator(
-            "cache.taggable",
-            Some("pool"),
-            PhpArray::new(),
-            true
-        ),])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.cache_pool_delete"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\CachePoolDeleteCommand"),
-        )?
-        .args(php_array![service("cache.global_clearer")])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.cache_pool_list"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\CachePoolListCommand"),
-        )?
-        .args(php_array![Value::Null])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
             Some("console.command.cache_warmup"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\CacheWarmupCommand"),
+            Some(CACHE_WARMUP_COMMAND),
         )?
         .args(php_array![service("cache_warmer")])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.config_debug"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\ConfigDebugCommand"),
+            Some(CONFIG_DEBUG_COMMAND),
         )?
         .args(php_array![service("container.env_var_processors_locator")])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.config_dump_reference"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\ConfigDumpReferenceCommand"),
+            Some(CONFIG_DUMP_REFERENCE_COMMAND),
         )?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.container_debug"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\ContainerDebugCommand"),
+            Some(CONTAINER_DEBUG_COMMAND),
         )?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.container_lint"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\ContainerLintCommand"),
+            Some(CONTAINER_LINT_COMMAND),
+        )?
+        .tag("console.command", PhpArray::new())?;
+    services
+        .set(
+            Some("console.command.expression_lint"),
+            Some(EXPRESSION_LINT_COMMAND),
+        )?
+        .args(php_array![
+            abstract_arg("expression languages, set in RegisterCompiledExpressionLanguagesPass"),
+            service("expression_language.collector")
+        ])?
+        .tag("console.command", PhpArray::new())?;
+    services
+        .set(
+            Some("console.command.debug_autoconfiguration"),
+            Some(DEBUG_AUTOCONFIGURATION_COMMAND),
         )?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.debug_autowiring"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\DebugAutowiringCommand"),
+            Some(DEBUG_AUTOWIRING_COMMAND),
         )?
         .args(php_array![
             Value::Null,
-            service("debug.file_link_formatter").null_on_invalid(),
+            service("debug.file_link_formatter").null_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.event_dispatcher_debug"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\EventDispatcherDebugCommand"),
+            Some(EVENT_DISPATCHER_DEBUG_COMMAND),
         )?
         .args(php_array![tagged_locator(
             "event_dispatcher.dispatcher",
             Some("name"),
             PhpArray::new(),
             true
-        ),])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.messenger_consume_messages"),
-            Some("Symfony\\Component\\Messenger\\Command\\ConsumeMessagesCommand"),
-        )?
-        .args(php_array![
-            abstract_arg("Routable message bus"),
-            service("messenger.receiver_locator"),
-            service("event_dispatcher"),
-            service("logger").null_on_invalid(),
-            PhpArray::new(), // Receiver names
-            service("messenger.listener.reset_services").null_on_invalid(),
-            PhpArray::new(), // Bus names
-            service("messenger.rate_limiter_locator").null_on_invalid(),
-            Value::Null,
-        ])?
-        .tag("console.command", PhpArray::new())?
-        .tag("monolog.logger", php_array!["channel" => "messenger"])?;
-    services
-        .set(
-            Some("console.command.messenger_setup_transports"),
-            Some("Symfony\\Component\\Messenger\\Command\\SetupTransportsCommand"),
-        )?
-        .args(php_array![
-            service("messenger.receiver_locator"),
-            PhpArray::new(), // Receiver names
-        ])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.messenger_debug"),
-            Some("Symfony\\Component\\Messenger\\Command\\DebugCommand"),
-        )?
-        .args(php_array![
-            PhpArray::new(), // Message to handlers mapping
-        ])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.messenger_stop_workers"),
-            Some("Symfony\\Component\\Messenger\\Command\\StopWorkersCommand"),
-        )?
-        .args(php_array![service(
-            "cache.messenger.restart_workers_signal"
         )])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
-            Some("console.command.messenger_failed_messages_retry"),
-            Some("Symfony\\Component\\Messenger\\Command\\FailedMessagesRetryCommand"),
+            Some("console.command.router_debug"),
+            Some(ROUTER_DEBUG_COMMAND),
         )?
         .args(php_array![
-            abstract_arg("Default failure receiver name"),
-            abstract_arg("Receivers"),
-            service("messenger.routable_message_bus"),
-            service("event_dispatcher"),
-            service("logger").null_on_invalid(),
-            service(".messenger.transport.native_php_serializer").null_on_invalid(),
-            Value::Null,
+            service("router"),
+            service("debug.file_link_formatter").null_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?
-        .tag("monolog.logger", php_array!["channel" => "messenger"])?;
-    services
-        .set(
-            Some("console.command.messenger_failed_messages_show"),
-            Some("Symfony\\Component\\Messenger\\Command\\FailedMessagesShowCommand"),
-        )?
-        .args(php_array![
-            abstract_arg("Default failure receiver name"),
-            abstract_arg("Receivers"),
-            service(".messenger.transport.native_php_serializer").null_on_invalid(),
-        ])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.messenger_failed_messages_remove"),
-            Some("Symfony\\Component\\Messenger\\Command\\FailedMessagesRemoveCommand"),
-        )?
-        .args(php_array![
-            abstract_arg("Default failure receiver name"),
-            abstract_arg("Receivers"),
-            service(".messenger.transport.native_php_serializer").null_on_invalid(),
-        ])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.messenger_stats"),
-            Some("Symfony\\Component\\Messenger\\Command\\StatsCommand"),
-        )?
-        .args(php_array![
-            service("messenger.receiver_locator"),
-            abstract_arg("Receivers names"),
-        ])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.scheduler_debug"),
-            Some("Symfony\\Component\\Scheduler\\Command\\DebugCommand"),
-        )?
-        .args(php_array![tagged_locator(
-            "scheduler.schedule_provider",
-            Some("name"),
-            PhpArray::new(),
-            true
-        ),])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.router_debug"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\RouterDebugCommand"),
-        )?
-        .args(php_array![
-            service("router"),
-            service("debug.file_link_formatter").null_on_invalid(),
-        ])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.router_match"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\RouterMatchCommand"),
-        )?
-        .args(php_array![
-            service("router"),
-            tagged_iterator(
-                "routing.expression_language_provider",
-                None,
-                PhpArray::new(),
-                true
-            ),
-        ])?
-        .tag("console.command", PhpArray::new())?;
+        .tag(
+            "container.remove_if_missing",
+            php_array!["service" => "router"],
+        )?;
     services
         .set(
             Some("console.command.serializer_debug"),
-            Some("Symfony\\Component\\Serializer\\Command\\DebugCommand"),
+            Some(DEBUG_COMMAND),
         )?
         .args(php_array![service(
             "serializer.mapping.class_metadata_factory"
-        ),])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.translation_debug"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\TranslationDebugCommand"),
-        )?
-        .args(php_array![
-            service("translator"),
-            service("translation.reader"),
-            service("translation.extractor"),
-            param("translator.default_path"),
-            Value::Null,     // twig.default_path
-            PhpArray::new(), // Translator paths
-            PhpArray::new(), // Twig paths
-            param("kernel.enabled_locales"),
-        ])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.translation_extract"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\TranslationExtractCommand"),
-        )?
-        .args(php_array![
-            service("translation.writer"),
-            service("translation.reader"),
-            service("translation.extractor"),
-            param("kernel.default_locale"),
-            param("translator.default_path"),
-            Value::Null,     // twig.default_path
-            PhpArray::new(), // Translator paths
-            PhpArray::new(), // Twig paths
-            param("kernel.enabled_locales"),
-        ])?
-        .tag("console.command", PhpArray::new())?;
+        )])?
+        .tag("console.command", PhpArray::new())?
+        .tag(
+            "container.remove_if_missing",
+            php_array!["service" => "serializer"],
+        )?;
     services
         .set(
             Some("console.command.validator_debug"),
-            Some("Symfony\\Component\\Validator\\Command\\DebugCommand"),
+            Some(COMMAND_DEBUG_COMMAND),
         )?
         .args(php_array![service("validator")])?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.translation_pull"),
-            Some("Symfony\\Component\\Translation\\Command\\TranslationPullCommand"),
-        )?
-        .args(php_array![
-            service("translation.provider_collection"),
-            service("translation.writer"),
-            service("translation.reader"),
-            param("kernel.default_locale"),
-            PhpArray::new(), // Translator paths
-            PhpArray::new(), // Enabled locales
-        ])?
+        .tag("console.command", PhpArray::new())?
         .tag(
-            "console.command",
-            php_array!["command" => "translation:pull"],
+            "container.remove_if_missing",
+            php_array!["service" => "validator"],
         )?;
     services
-        .set(
-            Some("console.command.translation_push"),
-            Some("Symfony\\Component\\Translation\\Command\\TranslationPushCommand"),
-        )?
-        .args(php_array![
-            service("translation.provider_collection"),
-            service("translation.reader"),
-            PhpArray::new(), // Translator paths
-            PhpArray::new(), // Enabled locales
-        ])?
-        .tag(
-            "console.command",
-            php_array!["command" => "translation:push"],
-        )?;
-    services
-        .set(
-            Some("console.command.workflow_dump"),
-            Some("Symfony\\Component\\Workflow\\Command\\WorkflowDumpCommand"),
-        )?
-        .args(php_array![
-            tagged_locator("workflow", Some("name"), PhpArray::new(), true),
-            service("event_dispatcher").null_on_invalid(),
-        ])?
+        .set(Some("console.command.xliff_lint"), Some(XLIFF_LINT_COMMAND))?
         .tag("console.command", PhpArray::new())?;
     services
-        .set(
-            Some("console.command.xliff_lint"),
-            Some("Symfony\\Component\\Translation\\Command\\XliffLintCommand"),
-        )?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.yaml_lint"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\YamlLintCommand"),
-        )?
-        .tag("console.command", PhpArray::new())?;
-    services
-        .set(
-            Some("console.command.translation_lint"),
-            Some("Symfony\\Component\\Translation\\Command\\TranslationLintCommand"),
-        )?
+        .set(Some("console.command.yaml_lint"), Some(YAML_LINT_COMMAND))?
         .args(php_array![
-            service("translator"),
-            param("kernel.enabled_locales"),
+            inline_service(Some(YAML_LINT_SCHEMA_RESOLVER)).args(php_array![
+                Value::Null,
+                inline_service(Some(FILE_HEADER_SCHEMA_RESOLVER))
+            ])?,
+            inline_service(Some(SCHEMA_VALIDATOR)),
+            param("kernel.project_dir")
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.form_debug"),
-            Some("Symfony\\Component\\Form\\Command\\DebugCommand"),
+            Some(FORM_COMMAND_DEBUG_COMMAND),
         )?
         .args(php_array![
             service("form.registry"),
-            PhpArray::new(), // All form types namespaces are stored here by FormPass
-            PhpArray::new(), // All services form types are stored here by FormPass
-            PhpArray::new(), // All type extensions are stored here by FormPass
-            PhpArray::new(), // All type guessers are stored here by FormPass
-            service("debug.file_link_formatter").null_on_invalid(),
+            PhpArray::new(),
+            PhpArray::new(),
+            PhpArray::new(),
+            PhpArray::new(),
+            service("debug.file_link_formatter").null_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.secrets_set"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsSetCommand"),
+            Some(SECRETS_SET_COMMAND),
         )?
         .args(php_array![
             service("secrets.vault"),
-            service("secrets.local_vault").null_on_invalid(),
+            service("secrets.local_vault").null_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.secrets_remove"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsRemoveCommand"),
+            Some(SECRETS_REMOVE_COMMAND),
         )?
         .args(php_array![
             service("secrets.vault"),
-            service("secrets.local_vault").null_on_invalid(),
+            service("secrets.local_vault").null_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.secrets_generate_key"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsGenerateKeysCommand"),
+            Some(SECRETS_GENERATE_KEYS_COMMAND),
         )?
         .args(php_array![
             service("secrets.vault"),
-            service("secrets.local_vault").ignore_on_invalid(),
+            service("secrets.local_vault").ignore_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.secrets_list"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsListCommand"),
+            Some(SECRETS_LIST_COMMAND),
         )?
         .args(php_array![
             service("secrets.vault"),
-            service("secrets.local_vault").ignore_on_invalid(),
+            service("secrets.local_vault").ignore_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.secrets_reveal"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsRevealCommand"),
+            Some(SECRETS_REVEAL_COMMAND),
         )?
         .args(php_array![
             service("secrets.vault"),
-            service("secrets.local_vault").ignore_on_invalid(),
+            service("secrets.local_vault").ignore_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.secrets_decrypt_to_local"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsDecryptToLocalCommand"),
+            Some(SECRETS_DECRYPT_TO_LOCAL_COMMAND),
         )?
         .args(php_array![
             service("secrets.vault"),
-            service("secrets.local_vault").ignore_on_invalid(),
+            service("secrets.local_vault").ignore_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.secrets_encrypt_from_local"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Command\\SecretsEncryptFromLocalCommand"),
+            Some(SECRETS_ENCRYPT_FROM_LOCAL_COMMAND),
         )?
         .args(php_array![
             service("secrets.vault"),
-            service("secrets.local_vault").ignore_on_invalid(),
+            service("secrets.local_vault").ignore_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
         .set(
             Some("console.command.error_dumper"),
-            Some("Symfony\\Component\\ErrorHandler\\Command\\ErrorDumpCommand"),
+            Some(ERROR_DUMP_COMMAND),
         )?
         .args(php_array![
             service("filesystem"),
             service("error_renderer.html"),
-            service("Symfony\\WebpackEncoreBundle\\Asset\\EntrypointLookupInterface")
-                .null_on_invalid(),
+            service(ENTRYPOINT_LOOKUP_INTERFACE).null_on_invalid()
         ])?
         .tag("console.command", PhpArray::new())?;
     services
-        .set(
-            Some("console.messenger.application"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\Console\\Application"),
-        )?
+        .set(Some("console.messenger.application"), Some(APPLICATION))?
         .share(false)?
         .call("setAutoExit", php_array![false], false)?
         .args(php_array![service("kernel")])?;
     services
         .set(
             Some("console.messenger.execute_command_handler"),
-            Some("Symfony\\Component\\Console\\Messenger\\RunCommandMessageHandler"),
+            Some(RUN_COMMAND_MESSAGE_HANDLER),
         )?
         .args(php_array![service("console.messenger.application")])?
         .tag("messenger.message_handler", php_array!["sign" => true])?;

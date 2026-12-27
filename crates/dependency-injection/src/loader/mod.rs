@@ -54,6 +54,13 @@ pub use php_file_loader::{
 pub use undefined_extension_handler::UndefinedExtensionHandler;
 pub use yaml_file_loader::YamlFileLoader;
 
+/// `schema/services.schema.json`: the JSON Schema of the YAML files that
+/// `YamlFileLoader` reads.
+pub const YAML_SCHEMA: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/resources/schema/services.schema.json"
+));
+
 /// The container the loaders of one build fill (PHP passes the same
 /// `ContainerBuilder` object to each).
 pub type SharedContainer = Arc<Mutex<ContainerBuilder>>;

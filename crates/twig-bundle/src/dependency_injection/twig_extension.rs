@@ -105,6 +105,15 @@ impl TwigExtension {
 
         ctx.load("twig.php")?;
 
+        // the enabled locales come from a bundle this one does not require
+        {
+            let c = ctx.c();
+            if !c.has_parameter("kernel.enabled_locales") {
+                c.get_definition("twig.app_variable")?
+                    .remove_method_call("setEnabledLocales");
+            }
+        }
+
         if available("symfony/form", FORM) {
             ctx.load("form.php")?;
         }
@@ -226,12 +235,13 @@ impl TwigExtension {
             )?;
         }
 
+        // the directories below are known to exist, false tells the loader not to check them again on each request
         for (name, paths) in bundle_template_paths(&mut c, &config)? {
             let namespace = normalize_bundle_name(&name);
             for path in &paths {
                 loader.add_method_call(
                     "addPath",
-                    PhpArray::list([path.clone(), Value::from(namespace)]),
+                    PhpArray::list([path.clone(), Value::from(namespace), Value::Bool(false)]),
                     false,
                 )?;
             }
@@ -240,7 +250,11 @@ impl TwigExtension {
                 // the last path must be the bundle views directory
                 loader.add_method_call(
                     "addPath",
-                    PhpArray::list([path.clone(), Value::from(format!("!{namespace}"))]),
+                    PhpArray::list([
+                        path.clone(),
+                        Value::from(format!("!{namespace}")),
+                        Value::Bool(false),
+                    ]),
                     false,
                 )?;
             }
@@ -251,7 +265,11 @@ impl TwigExtension {
             let escaped = c
                 .get_parameter_bag()
                 .escape_value(&Value::from(default_twig_path.as_str()));
-            loader.add_method_call("addPath", PhpArray::list([escaped]), false)?;
+            loader.add_method_call(
+                "addPath",
+                PhpArray::list([escaped, Value::from("__main__"), Value::Bool(false)]),
+                false,
+            )?;
         }
         c.add_resource(Arc::new(FileExistenceResource::new(
             default_twig_path.as_bytes(),

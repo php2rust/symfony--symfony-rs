@@ -41,6 +41,7 @@ use twig::util::callable_arguments::Parameter;
 
 use crate::services::{add, argument};
 
+const EXTENSION_INTERFACE: &str = "Twig\\Extension\\ExtensionInterface";
 const AS_TWIG_FILTER: &str = "Twig\\Attribute\\AsTwigFilter";
 const AS_TWIG_FUNCTION: &str = "Twig\\Attribute\\AsTwigFunction";
 const AS_TWIG_TEST: &str = "Twig\\Attribute\\AsTwigTest";
@@ -94,7 +95,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             move || {
                 let metadata = class_metadata(classes.as_deref(), &class)
                     .map_err(|e| twig::Error::logic(e.to_string()))?;
-                let extension: Rc<dyn Extension> = Rc::new(AttributeExtension::new(metadata));
+                let mut extension = AttributeExtension::new(metadata);
+                if classes
+                    .as_ref()
+                    .is_some_and(|classes| classes.is_a(&class, EXTENSION_INTERFACE))
+                {
+                    extension = extension.of_extension();
+                }
+                let extension: Rc<dyn Extension> = Rc::new(extension);
                 Ok(extension)
             },
         ))

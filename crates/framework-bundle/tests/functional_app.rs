@@ -600,7 +600,6 @@ fn platform(data: &Json) -> Platform {
             .iter()
             .filter_map(|e| e.as_str().map(str::to_owned))
             .collect(),
-        ..Platform::default()
     }
 }
 

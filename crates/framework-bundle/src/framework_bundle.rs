@@ -5,23 +5,19 @@
 //!
 //! What PHP decides with `class_exists()` in `addCompilerPassIfExists()`
 //! is decided by the container's class registry (the autoloader of a
-//! converted application): the pass is added when the registry knows its
+//! converted application): `FormPass` is added when the registry knows its
 //! class, whose constructor must give the pass. The passes of components
-//! this port links (routing, http-kernel, framework-bundle) always exist,
-//! so they are added directly; the passes of components not ported here
-//! (translation, validator, serializer, property-info, form, workflow,
-//! mime, messenger, http-client, scheduler, json-streamer, object-mapper)
-//! come from the registry. symfony-config has no
-//! `ClassExistenceResource`, so `addCompilerPassIfExists()` tracks no
-//! resource (see symfony-dependency-injection's `ContainerBuilder`).
-//! `WorkflowEvents::ALIASES` is not merged: symfony/workflow is not
-//! ported.
+//! this port links always exist, so they are added directly.
+//! symfony-config has no `ClassExistenceResource`, so
+//! `addCompilerPassIfExists()` tracks no resource (see
+//! symfony-dependency-injection's `ContainerBuilder`). The components'
+//! other passes are added by the components' own bundles, which this
+//! bundle requires ([`FrameworkBundle::required_bundles`]).
 //!
 //! `boot()` does not set `$_ENV['DOCTRINE_DEPRECATIONS']` (a bundle cannot
 //! reach the kernel's globals, and Rust cannot change the process
 //! environment safely while other threads run), and does not configure an
-//! `ErrorHandler` (symfony/error-handler is not ported, so there is no
-//! handler for `debug.error_handler_configurator` to configure).
+//! `ErrorHandler` (there is no handler for `debug.error_handler_configurator` to configure).
 //! `considerProfilerEnabled()` reads `$GLOBALS['app']` and `$_SERVER`,
 //! which a build-time port does not have; it is not ported.
 //!
@@ -33,17 +29,15 @@ use std::sync::Arc;
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
-use symfony_cache::dependency_injection::{
-    CacheCollectorPass, CachePoolClearerPass, CachePoolPass, CachePoolPrunerPass,
-};
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassRegistry};
 use symfony_dependency_injection::compiler::{
     AddBehaviorDescribingTagsPass, Pass, PassType, RegisterReverseContainerPass,
 };
-use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::kernel::{RequiredBundle, SERVICES_BUNDLE};
-use symfony_dependency_injection::parameter_bag::unescape_value;
+use symfony_dependency_injection::kernel::{
+    BundleClasses, BundleInterface, RequiredBundle, SERVICES_BUNDLE,
+};
+use symfony_dependency_injection::loader::undefined_extension_handler::UndefinedExtensionHandler;
 use symfony_dependency_injection::{ContainerBuilder, Error, Result};
 use symfony_event_dispatcher::dependency_injection::AddEventAliasesPass;
 use symfony_http_foundation::binary_file_response;
@@ -51,8 +45,8 @@ use symfony_http_foundation::request::Request;
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 use symfony_http_kernel::dependency_injection::{
     ControllerArgumentValueResolverPass, ControllerAttributesListenerPass, FragmentRendererPass,
-    LoggerPass, RegisterControllerArgumentLocatorsPass, RegisterLocaleAwareServicesPass,
-    RemoveEmptyControllerArgumentLocatorsPass,
+    LoggerPass, RegisterCompiledExpressionLanguagesPass, RegisterControllerArgumentLocatorsPass,
+    RegisterLocaleAwareServicesPass, RemoveEmptyControllerArgumentLocatorsPass,
 };
 use symfony_http_kernel::http_kernel::KernelEvents;
 use symfony_routing::dependency_injection::{
@@ -60,102 +54,225 @@ use symfony_routing::dependency_injection::{
 };
 
 use crate::dependency_injection::compiler::{
-    AddDebugLogProcessorPass, AssetsContextPass, ContainerBuilderDebugDumpPass,
-    DeprecateJsonStreamerValueTransformerTagPass, ErrorLoggerCompilerPass, JsonPathPass,
-    PhpConfigReferenceDumpPass, ProfilerPass, RemoveUnusedSessionMarshallingHandlerPass,
-    TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass, TranslationLintCommandPass,
-    TranslationUpdateCommandPass, UnusedTagsPass,
+    AddDebugLogProcessorPass, ContainerBuilderDebugDumpPass, DefaultCachePoolsPass,
+    DefaultMessageBusPass, ErrorLoggerCompilerPass, FindCommandBundlesPass, ProfilerPass,
+    RemoveSecretsLoaderWithoutVaultPass, RemoveUnusedSessionMarshallingHandlerPass,
+    ReportMissingDependenciesPass, TestServiceContainerRealRefPass,
+    TestServiceContainerWeakRefPass, TestStatePass, UnusedTagsPass,
 };
 use crate::dependency_injection::{FrameworkExtension, Platform, VirtualRequestStackPass};
-use crate::php_error;
 use crate::resources::config;
+use crate::{php_error, string_of};
 
-/// `ConsoleBundle::class`.
-const CONSOLE_BUNDLE: &str = "Symfony\\Component\\Console\\ConsoleBundle";
+/// The component bundles that `FrameworkBundle` requires after
+/// `ServicesBundle`, in the order of its `#[RequiredBundle]` attributes:
+/// the class, whether its absence is ignored, its own required bundles
+/// and its constructor.
+const COMPONENT_BUNDLES: [ComponentBundle; 32] = [
+    ComponentBundle {
+        class: symfony_routing::bundle::ROUTER_BUNDLE,
+        ignore_on_invalid: false,
+        required: symfony_routing::bundle::RouterBundle::required_bundles,
+        new: || Arc::new(symfony_routing::bundle::RouterBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_cache::bundle::CACHE_BUNDLE,
+        ignore_on_invalid: false,
+        required: symfony_cache::bundle::CacheBundle::required_bundles,
+        new: || Arc::new(symfony_cache::bundle::CacheBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_console_dependency_injection::CONSOLE_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_console_dependency_injection::ConsoleBundle::required_bundles,
+        new: || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_asset::bundle::ASSET_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_asset::bundle::AssetBundle::required_bundles,
+        new: || Arc::new(symfony_asset::bundle::AssetBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_serializer::bundle::SERIALIZER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_serializer::bundle::SerializerBundle::required_bundles,
+        new: || Arc::new(symfony_serializer::bundle::SerializerBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_validator::bundle::VALIDATION_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_validator::bundle::ValidationBundle::required_bundles,
+        new: || Arc::new(symfony_validator::bundle::ValidationBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_translation::bundle::TRANSLATION_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_translation::bundle::TranslationBundle::required_bundles,
+        new: || Arc::new(symfony_translation::bundle::TranslationBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_web_link::bundle::WEB_LINK_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_web_link::bundle::WebLinkBundle::required_bundles,
+        new: || Arc::new(symfony_web_link::bundle::WebLinkBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_lock::bundle::LOCK_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_lock::bundle::LockBundle::required_bundles,
+        new: || Arc::new(symfony_lock::bundle::LockBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_messenger::bundle::MESSENGER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_messenger::bundle::MessengerBundle::required_bundles,
+        new: || Arc::new(symfony_messenger::bundle::MessengerBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_semaphore::bundle::SEMAPHORE_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_semaphore::bundle::SemaphoreBundle::required_bundles,
+        new: || Arc::new(symfony_semaphore::bundle::SemaphoreBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_workflow::bundle::WORKFLOW_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_workflow::bundle::WorkflowBundle::required_bundles,
+        new: || Arc::new(symfony_workflow::bundle::WorkflowBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_remote_event::bundle::REMOTE_EVENT_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_remote_event::bundle::RemoteEventBundle::required_bundles,
+        new: || Arc::new(symfony_remote_event::bundle::RemoteEventBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_html_sanitizer::bundle::HTML_SANITIZER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_html_sanitizer::bundle::HtmlSanitizerBundle::required_bundles,
+        new: || Arc::new(symfony_html_sanitizer::bundle::HtmlSanitizerBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_type_info::bundle::TYPE_INFO_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_type_info::bundle::TypeInfoBundle::required_bundles,
+        new: || Arc::new(symfony_type_info::bundle::TypeInfoBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_property_access::bundle::PROPERTY_ACCESS_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_property_access::bundle::PropertyAccessBundle::required_bundles,
+        new: || Arc::new(symfony_property_access::bundle::PropertyAccessBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_property_info::bundle::PROPERTY_INFO_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_property_info::bundle::PropertyInfoBundle::required_bundles,
+        new: || Arc::new(symfony_property_info::bundle::PropertyInfoBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_uid::bundle::UID_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_uid::bundle::UidBundle::required_bundles,
+        new: || Arc::new(symfony_uid::bundle::UidBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_scheduler::bundle::SCHEDULER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_scheduler::bundle::SchedulerBundle::required_bundles,
+        new: || Arc::new(symfony_scheduler::bundle::SchedulerBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_json_streamer::bundle::JSON_STREAMER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_json_streamer::bundle::JsonStreamerBundle::required_bundles,
+        new: || Arc::new(symfony_json_streamer::bundle::JsonStreamerBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_asset_mapper::bundle::ASSET_MAPPER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_asset_mapper::bundle::AssetMapperBundle::required_bundles,
+        new: || Arc::new(symfony_asset_mapper::bundle::AssetMapperBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_rate_limiter_dependency_injection::bundle::RATE_LIMITER_BUNDLE,
+        ignore_on_invalid: true,
+        required:
+            symfony_rate_limiter_dependency_injection::bundle::RateLimiterBundle::required_bundles,
+        new: || {
+            Arc::new(symfony_rate_limiter_dependency_injection::bundle::RateLimiterBundle::bundle())
+        },
+    },
+    ComponentBundle {
+        class: symfony_webhook::bundle::WEBHOOK_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_webhook::bundle::WebhookBundle::required_bundles,
+        new: || Arc::new(symfony_webhook::bundle::WebhookBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_http_client::bundle::HTTP_CLIENT_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_http_client::bundle::HttpClientBundle::required_bundles,
+        new: || Arc::new(symfony_http_client::bundle::HttpClientBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_mailer::bundle::MAILER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_mailer::bundle::MailerBundle::required_bundles,
+        new: || Arc::new(symfony_mailer::bundle::MailerBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_notifier::bundle::NOTIFIER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_notifier::bundle::NotifierBundle::required_bundles,
+        new: || Arc::new(symfony_notifier::bundle::NotifierBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_process_dependency_injection::PROCESS_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_process_dependency_injection::ProcessBundle::required_bundles,
+        new: || Arc::new(symfony_process_dependency_injection::ProcessBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_json_path::bundle::JSON_PATH_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_json_path::bundle::JsonPathBundle::required_bundles,
+        new: || Arc::new(symfony_json_path::bundle::JsonPathBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_mime::bundle::MIME_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_mime::bundle::MimeBundle::required_bundles,
+        new: || Arc::new(symfony_mime::bundle::MimeBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_object_mapper::bundle::OBJECT_MAPPER_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_object_mapper::bundle::ObjectMapperBundle::required_bundles,
+        new: || Arc::new(symfony_object_mapper::bundle::ObjectMapperBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_key_management::bundle::KEY_MANAGEMENT_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_key_management::bundle::KeyManagementBundle::required_bundles,
+        new: || Arc::new(symfony_key_management::bundle::KeyManagementBundle::bundle()),
+    },
+    ComponentBundle {
+        class: symfony_json_schema::bundle::JSON_SCHEMA_BUNDLE,
+        ignore_on_invalid: true,
+        required: symfony_json_schema::bundle::JsonSchemaBundle::required_bundles,
+        new: || Arc::new(symfony_json_schema::bundle::JsonSchemaBundle::bundle()),
+    },
+];
 
-/// The passes of components this port does not link, by class: added
-/// when the class registry knows them. In `build()` order.
-pub mod optional_passes {
-    /// `DataCollectorTranslatorPass::class`.
-    pub const DATA_COLLECTOR_TRANSLATOR_PASS: &str =
-        "Symfony\\Component\\Translation\\DependencyInjection\\DataCollectorTranslatorPass";
-    /// `AddConstraintValidatorsPass::class`.
-    pub const ADD_CONSTRAINT_VALIDATORS_PASS: &str =
-        "Symfony\\Component\\Validator\\DependencyInjection\\AddConstraintValidatorsPass";
-    /// `AddValidatorInitializersPass::class`.
-    pub const ADD_VALIDATOR_INITIALIZERS_PASS: &str =
-        "Symfony\\Component\\Validator\\DependencyInjection\\AddValidatorInitializersPass";
-    /// `Validator\DependencyInjection\AttributeMetadataPass::class`.
-    pub const ATTRIBUTE_METADATA_PASS: &str =
-        "Symfony\\Component\\Validator\\DependencyInjection\\AttributeMetadataPass";
-    /// `TranslatorPass::class`.
-    pub const TRANSLATOR_PASS: &str =
-        "Symfony\\Component\\Translation\\DependencyInjection\\TranslatorPass";
-    /// `TranslatorPathsPass::class`.
-    pub const TRANSLATOR_PATHS_PASS: &str =
-        "Symfony\\Component\\Translation\\DependencyInjection\\TranslatorPathsPass";
-    /// `LoggingTranslatorPass::class`.
-    pub const LOGGING_TRANSLATOR_PASS: &str =
-        "Symfony\\Component\\Translation\\DependencyInjection\\LoggingTranslatorPass";
-    /// `TranslationExtractorPass::class`.
-    pub const TRANSLATION_EXTRACTOR_PASS: &str =
-        "Symfony\\Component\\Translation\\DependencyInjection\\TranslationExtractorPass";
-    /// `TranslationDumperPass::class`.
-    pub const TRANSLATION_DUMPER_PASS: &str =
-        "Symfony\\Component\\Translation\\DependencyInjection\\TranslationDumperPass";
-    /// `SerializerPass::class`.
-    pub const SERIALIZER_PASS: &str =
-        "Symfony\\Component\\Serializer\\DependencyInjection\\SerializerPass";
-    /// `NamedSerializerNestedNormalizersPass::class`.
-    pub const NAMED_SERIALIZER_NESTED_NORMALIZERS_PASS: &str =
-        "Symfony\\Component\\Serializer\\DependencyInjection\\NamedSerializerNestedNormalizersPass";
-    /// `Serializer\DependencyInjection\AttributeMetadataPass::class`.
-    pub const SERIALIZER_ATTRIBUTE_METADATA_PASS: &str =
-        "Symfony\\Component\\Serializer\\DependencyInjection\\AttributeMetadataPass";
-    /// `PropertyInfoPass::class`.
-    pub const PROPERTY_INFO_PASS: &str =
-        "Symfony\\Component\\PropertyInfo\\DependencyInjection\\PropertyInfoPass";
-    /// `PropertyInfoConstructorPass::class`.
-    pub const PROPERTY_INFO_CONSTRUCTOR_PASS: &str =
-        "Symfony\\Component\\PropertyInfo\\DependencyInjection\\PropertyInfoConstructorPass";
-    /// `FormPass::class`.
-    pub const FORM_PASS: &str = "Symfony\\Component\\Form\\DependencyInjection\\FormPass";
-    /// `WorkflowGuardListenerPass::class`.
-    pub const WORKFLOW_GUARD_LISTENER_PASS: &str =
-        "Symfony\\Component\\Workflow\\DependencyInjection\\WorkflowGuardListenerPass";
-    /// `WorkflowValidatorPass::class`.
-    pub const WORKFLOW_VALIDATOR_PASS: &str =
-        "Symfony\\Component\\Workflow\\DependencyInjection\\WorkflowValidatorPass";
-    /// `AddMimeTypeGuesserPass::class`.
-    pub const ADD_MIME_TYPE_GUESSER_PASS: &str =
-        "Symfony\\Component\\Mime\\DependencyInjection\\AddMimeTypeGuesserPass";
-    /// `AddScheduleMessengerPass::class`.
-    pub const ADD_SCHEDULE_MESSENGER_PASS: &str =
-        "Symfony\\Component\\Scheduler\\DependencyInjection\\AddScheduleMessengerPass";
-    /// `MessengerPass::class`.
-    pub const MESSENGER_PASS: &str =
-        "Symfony\\Component\\Messenger\\DependencyInjection\\MessengerPass";
-    /// `HttpClientPass::class`.
-    pub const HTTP_CLIENT_PASS: &str =
-        "Symfony\\Component\\HttpClient\\DependencyInjection\\HttpClientPass";
-    /// `AddAutoMappingConfigurationPass::class`.
-    pub const ADD_AUTO_MAPPING_CONFIGURATION_PASS: &str =
-        "Symfony\\Component\\Validator\\DependencyInjection\\AddAutoMappingConfigurationPass";
-    /// `StreamablePass::class`.
-    pub const STREAMABLE_PASS: &str =
-        "Symfony\\Component\\JsonStreamer\\DependencyInjection\\StreamablePass";
-    /// `TransformerPass::class`.
-    pub const TRANSFORMER_PASS: &str =
-        "Symfony\\Component\\JsonStreamer\\DependencyInjection\\TransformerPass";
-    /// `ReverseMappingPass::class`.
-    pub const REVERSE_MAPPING_PASS: &str =
-        "Symfony\\Component\\ObjectMapper\\DependencyInjection\\ReverseMappingPass";
-    /// `WorkflowDebugPass::class`.
-    pub const WORKFLOW_DEBUG_PASS: &str =
-        "Symfony\\Component\\Workflow\\DependencyInjection\\WorkflowDebugPass";
+/// A bundle of [`COMPONENT_BUNDLES`].
+struct ComponentBundle {
+    class: &'static str,
+    ignore_on_invalid: bool,
+    required: fn() -> Vec<RequiredBundle>,
+    new: fn() -> Arc<dyn BundleInterface>,
 }
-
-use optional_passes as optional;
 
 /// `class FrameworkBundle extends Bundle`: the subclass's state;
 /// [`FrameworkBundle::new`] is `new FrameworkBundle()`.
@@ -176,15 +293,65 @@ impl FrameworkBundle {
         Bundle::new(Self::CLASS, Self { platform })
     }
 
-    /// `#[RequiredBundle(ServicesBundle::class)]` and
-    /// `#[RequiredBundle(ConsoleBundle::class, ignoreOnInvalid: true)]`.
+    /// The `#[RequiredBundle]` attributes: `ServicesBundle`, the bundles of
+    /// Routing and Cache, and those of the components that are installed.
     pub fn required_bundles() -> Vec<RequiredBundle> {
-        vec![
-            RequiredBundle::new(SERVICES_BUNDLE, false),
-            RequiredBundle::new(CONSOLE_BUNDLE, true),
-        ]
+        std::iter::once(RequiredBundle::new(SERVICES_BUNDLE, false))
+            .chain(
+                COMPONENT_BUNDLES
+                    .iter()
+                    .map(|bundle| RequiredBundle::new(bundle.class, bundle.ignore_on_invalid)),
+            )
+            .collect()
+    }
+
+    /// Declares to `classes` the bundles of the components that
+    /// `FrameworkBundle` requires and that `classes` lacks, as PHP's
+    /// autoloader finds them when all the components are installed.
+    #[must_use]
+    pub fn component_bundles(mut classes: BundleClasses) -> BundleClasses {
+        for bundle in &COMPONENT_BUNDLES {
+            if !classes.exists(bundle.class) {
+                classes = classes.with(bundle.class, (bundle.required)(), bundle.new);
+            }
+        }
+        classes
     }
 }
+
+/// The packages of the component extensions, so that a missing extension
+/// can be reported with the package that provides it. "cache" is
+/// deliberately absent, it is a hard requirement of this bundle and its
+/// bundle is always registered, so suggesting to require it could never
+/// help.
+const EXTENSION_PACKAGES: [(&str, &str); 23] = [
+    ("asset", "symfony/asset"),
+    ("asset_mapper", "symfony/asset-mapper"),
+    ("html_sanitizer", "symfony/html-sanitizer"),
+    ("http_client", "symfony/http-client"),
+    ("json_streamer", "symfony/json-streamer"),
+    ("lock", "symfony/lock"),
+    ("mailer", "symfony/mailer"),
+    ("messenger", "symfony/messenger"),
+    ("notifier", "symfony/notifier"),
+    ("property_access", "symfony/property-access"),
+    ("property_info", "symfony/property-info"),
+    ("rate_limiter", "symfony/rate-limiter"),
+    ("remote_event", "symfony/remote-event"),
+    ("scheduler", "symfony/scheduler"),
+    ("semaphore", "symfony/semaphore"),
+    ("serializer", "symfony/serializer"),
+    ("translation", "symfony/translation"),
+    ("type_info", "symfony/type-info"),
+    ("uid", "symfony/uid"),
+    ("validation", "symfony/validator"),
+    ("web_link", "symfony/web-link"),
+    ("webhook", "symfony/webhook"),
+    ("workflow", "symfony/workflow"),
+];
+
+/// `FormPass::class`.
+pub const FORM_PASS: &str = "Symfony\\Component\\Form\\DependencyInjection\\FormPass";
 
 /// `Symfony\Component\Form\FormEvents`.
 const FORM_EVENTS: &str = "Symfony\\Component\\Form\\FormEvents";
@@ -232,13 +399,6 @@ fn list(values: &[&str]) -> PhpArray {
     PhpArray::list(values.iter().map(|v| Value::from(*v)))
 }
 
-/// `(string) $value`.
-fn string_of(value: &Value) -> String {
-    value
-        .to_php_string()
-        .map_or_default(|s| s.to_string_lossy().into_owned())
-}
-
 impl BundleSubclass for FrameworkBundle {
     fn file_name(&self) -> String {
         "vendor://symfony/framework-bundle/FrameworkBundle.php".to_owned()
@@ -275,20 +435,6 @@ impl BundleSubclass for FrameworkBundle {
             binary_file_response::trust_x_sendfile_type_header();
         }
 
-        // Instantiate the mime_types service so its setDefault() call fires.
-        // The service is made public by AddMimeTypeGuesserPass only when custom guessers are tagged.
-        //
-        // The kernel's container here is the compiled ContainerBuilder,
-        // which keeps the definition of a private service that other
-        // services reference; PHP's is the dumped container, whose has()
-        // is false for such a removed id.
-        let removed = container
-            .as_container()
-            .is_some_and(|c| c.get_removed_ids().iter().any(|id| id == "mime_types"));
-        if container.has("mime_types") && !removed {
-            container.get("mime_types", InvalidBehavior::Exception)?;
-        }
-
         Ok(())
     }
 
@@ -307,7 +453,10 @@ impl BundleSubclass for FrameworkBundle {
         // installed.
         let mut classes = (*container.class_registry()).clone();
         classes.adopt_implementations(&crate::run_time_classes());
+        crate::moved_classes::register_aliases(&mut classes);
         container.set_class_registry(std::sync::Arc::new(classes));
+
+        UndefinedExtensionHandler::add_packages(container, &EXTENSION_PACKAGES)?;
 
         let form_events = class_exists(&container.class_registry(), FORM_EVENTS);
         let form_aliases: &[(&str, &str)] = if form_events {
@@ -347,7 +496,7 @@ impl BundleSubclass for FrameworkBundle {
         )?;
         add(
             container,
-            Pass::new(AssetsContextPass::new()),
+            Pass::new(FindCommandBundlesPass::new()),
             BeforeOptimization,
             0,
         )?;
@@ -361,6 +510,12 @@ impl BundleSubclass for FrameworkBundle {
         add(
             container,
             Pass::new(RegisterControllerArgumentLocatorsPass::new()),
+            BeforeOptimization,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(RegisterCompiledExpressionLanguagesPass),
             BeforeOptimization,
             0,
         )?;
@@ -382,12 +537,6 @@ impl BundleSubclass for FrameworkBundle {
             BeforeOptimization,
             0,
         )?;
-        add_compiler_pass_if_exists(
-            container,
-            optional::DATA_COLLECTOR_TRANSLATOR_PASS,
-            BeforeOptimization,
-            0,
-        )?;
         add(
             container,
             Pass::new(ProfilerPass::new()),
@@ -400,49 +549,9 @@ impl BundleSubclass for FrameworkBundle {
             BeforeRemoving,
             0,
         )?;
-        for class in [
-            optional::ADD_CONSTRAINT_VALIDATORS_PASS,
-            optional::ADD_VALIDATOR_INITIALIZERS_PASS,
-            optional::ATTRIBUTE_METADATA_PASS,
-        ] {
-            add_compiler_pass_if_exists(container, class, BeforeOptimization, 0)?;
-        }
-        add(
-            container,
-            Pass::new(TranslationLintCommandPass::new()),
-            BeforeRemoving,
-            10,
-        )?;
-        // must be registered as late as possible to get access to all Twig paths registered in
-        // twig.template_iterator definition
-        add_compiler_pass_if_exists(
-            container,
-            optional::TRANSLATOR_PASS,
-            BeforeOptimization,
-            -32,
-        )?;
-        add_compiler_pass_if_exists(container, optional::TRANSLATOR_PATHS_PASS, AfterRemoving, 0)?;
-        add_compiler_pass_if_exists(
-            container,
-            optional::LOGGING_TRANSLATOR_PASS,
-            BeforeOptimization,
-            0,
-        )?;
         add(
             container,
             Pass::new(AddExpressionLanguageProvidersPass::new()),
-            BeforeOptimization,
-            0,
-        )?;
-        add_compiler_pass_if_exists(
-            container,
-            optional::TRANSLATION_EXTRACTOR_PASS,
-            BeforeOptimization,
-            0,
-        )?;
-        add_compiler_pass_if_exists(
-            container,
-            optional::TRANSLATION_DUMPER_PASS,
             BeforeOptimization,
             0,
         )?;
@@ -452,20 +561,6 @@ impl BundleSubclass for FrameworkBundle {
             BeforeOptimization,
             0,
         )?;
-        add_compiler_pass_if_exists(container, optional::SERIALIZER_PASS, BeforeOptimization, 0)?;
-        add_compiler_pass_if_exists(
-            container,
-            optional::NAMED_SERIALIZER_NESTED_NORMALIZERS_PASS,
-            BeforeRemoving,
-            0,
-        )?;
-        for class in [
-            optional::SERIALIZER_ATTRIBUTE_METADATA_PASS,
-            optional::PROPERTY_INFO_PASS,
-            optional::PROPERTY_INFO_CONSTRUCTOR_PASS,
-        ] {
-            add_compiler_pass_if_exists(container, class, BeforeOptimization, 0)?;
-        }
         add(
             container,
             Pass::new(ControllerArgumentValueResolverPass::new()),
@@ -474,29 +569,23 @@ impl BundleSubclass for FrameworkBundle {
         )?;
         add(
             container,
-            Pass::new(CachePoolPass::new()),
+            Pass::new(DefaultCachePoolsPass::new()),
             BeforeOptimization,
-            32,
-        )?;
-        add(
-            container,
-            Pass::new(CachePoolClearerPass::new()),
-            AfterRemoving,
             0,
         )?;
         add(
             container,
-            Pass::new(CachePoolPrunerPass::new()),
-            AfterRemoving,
+            Pass::new(DefaultMessageBusPass::new()),
+            BeforeOptimization,
+            33,
+        )?;
+        add(
+            container,
+            Pass::new(ReportMissingDependenciesPass::new()),
+            BeforeOptimization,
             0,
         )?;
-        for class in [
-            optional::FORM_PASS,
-            optional::WORKFLOW_GUARD_LISTENER_PASS,
-            optional::WORKFLOW_VALIDATOR_PASS,
-        ] {
-            add_compiler_pass_if_exists(container, class, BeforeOptimization, 0)?;
-        }
+        add_compiler_pass_if_exists(container, FORM_PASS, BeforeOptimization, 0)?;
         add(
             container,
             Pass::new(RegisterLocaleAwareServicesPass::new()),
@@ -515,15 +604,13 @@ impl BundleSubclass for FrameworkBundle {
             AfterRemoving,
             0,
         )?;
-        for class in [
-            optional::ADD_MIME_TYPE_GUESSER_PASS,
-            optional::ADD_SCHEDULE_MESSENGER_PASS,
-            optional::MESSENGER_PASS,
-            optional::HTTP_CLIENT_PASS,
-            optional::ADD_AUTO_MAPPING_CONFIGURATION_PASS,
-        ] {
-            add_compiler_pass_if_exists(container, class, BeforeOptimization, 0)?;
-        }
+        add(
+            container,
+            Pass::new(TestStatePass::new()),
+            BeforeRemoving,
+            0,
+        )?;
+        // must run before CachePoolPass, which wires the pools this pass can still remove
         add(
             container,
             Pass::new(RegisterReverseContainerPass::new(true)),
@@ -542,6 +629,12 @@ impl BundleSubclass for FrameworkBundle {
             BeforeOptimization,
             0,
         )?;
+        add(
+            container,
+            Pass::new(RemoveSecretsLoaderWithoutVaultPass::new()),
+            BeforeOptimization,
+            0,
+        )?;
         // must be registered after MonologBundle's LoggerChannelPass
         add(
             container,
@@ -555,63 +648,8 @@ impl BundleSubclass for FrameworkBundle {
             BeforeOptimization,
             0,
         )?;
-        add(
-            container,
-            Pass::new(TranslationUpdateCommandPass::new()),
-            BeforeRemoving,
-            0,
-        )?;
-        add(
-            container,
-            Pass::new(DeprecateJsonStreamerValueTransformerTagPass::new()),
-            BeforeOptimization,
-            0,
-        )?;
-        for class in [
-            optional::STREAMABLE_PASS,
-            optional::TRANSFORMER_PASS,
-            optional::REVERSE_MAPPING_PASS,
-        ] {
-            add_compiler_pass_if_exists(container, class, BeforeOptimization, 0)?;
-        }
-        add(
-            container,
-            Pass::new(JsonPathPass::new()),
-            BeforeOptimization,
-            0,
-        )?;
 
         if container.get_parameter("kernel.debug")?.is_truthy() {
-            if container.has_parameter(".kernel.config_dir")
-                && container.has_parameter(".kernel.bundles_definition")
-            {
-                let config_dir = string_of(&unescape_value(
-                    &container.get_parameter(".kernel.config_dir")?,
-                ));
-                let bundles_definition = match container
-                    .get_parameter(".kernel.bundles_definition")?
-                {
-                    Value::Array(definition) => definition,
-                    other => {
-                        return Err(Error::new(
-                            symfony_dependency_injection::ErrorKind::Other("TypeError".to_owned()),
-                            format!(
-                                "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\PhpConfigReferenceDumpPass::__construct(): Argument #2 ($bundlesDefinition) must be of type array, {} given",
-                                other.debug_type()
-                            ),
-                        ));
-                    }
-                };
-                add(
-                    container,
-                    Pass::new(PhpConfigReferenceDumpPass::new(
-                        format!("{config_dir}/reference.php"),
-                        bundles_definition,
-                    )),
-                    BeforeOptimization,
-                    0,
-                )?;
-            }
             add(
                 container,
                 Pass::new(AddDebugLogProcessorPass::new()),
@@ -629,18 +667,6 @@ impl BundleSubclass for FrameworkBundle {
                 Pass::new(ContainerBuilderDebugDumpPass::new()),
                 BeforeRemoving,
                 -255,
-            )?;
-            add(
-                container,
-                Pass::new(CacheCollectorPass::new()),
-                BeforeRemoving,
-                0,
-            )?;
-            add_compiler_pass_if_exists(
-                container,
-                optional::WORKFLOW_DEBUG_PASS,
-                BeforeOptimization,
-                0,
             )?;
         }
 

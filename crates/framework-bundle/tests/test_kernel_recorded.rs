@@ -67,7 +67,6 @@ fn classes() -> ClassRegistry {
     symfony_http_kernel::cache_clearer::register_classes(&mut registry);
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
-    symfony_framework_bundle::cache_warmer::register_classes(&mut registry);
     symfony_framework_bundle::test::register_classes(&mut registry);
     symfony_framework_bundle::secrets::register_classes(&mut registry);
     symfony_cache::dependency_injection::register_classes(&mut registry);

@@ -755,9 +755,16 @@ fn new_message_logger_listener(arguments: &PhpArray) -> Result<Value> {
             disabled.invoke(&[]).is_ok_and(|v| v.is_truthy())
         }))
     };
-    let listener = Arc::new(MessageLoggerListener::new(disabled));
+    Ok(message_logger_listener_value(Arc::new(
+        MessageLoggerListener::new(disabled),
+    )))
+}
+
+/// The PHP object of `listener`, whose clone has its own events.
+fn message_logger_listener_value(listener: Arc<MessageLoggerListener>) -> Value {
     let reset = Arc::clone(&listener);
-    Ok(CallableObject::subscriber(listener)
+    let copied = Arc::clone(&listener);
+    CallableObject::subscriber(listener)
         .with_interfaces(&[RESET_INTERFACE])
         .with_methods(&["reset"], move |name, _| {
             name.eq_ignore_ascii_case("reset").then(|| {
@@ -765,7 +772,8 @@ fn new_message_logger_listener(arguments: &PhpArray) -> Result<Value> {
                 Ok(Value::Null)
             })
         })
-        .into_value())
+        .with_clone(move || message_logger_listener_value(Arc::new((*copied).clone())))
+        .into_value()
 }
 
 /// The `MessageLoggerListener` a PHP value holds, if it is one.

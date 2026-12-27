@@ -70,7 +70,7 @@ pub use components::{
 pub use transport::{
     IN_MEMORY_TRANSPORT_FACTORY, ROUTABLE_MESSAGE_BUS, SERIALIZER, SYNC_TRANSPORT_FACTORY,
     TRANSPORT_FACTORY, TRANSPORT_FACTORY_INTERFACE, TRANSPORT_INTERFACE, TransportFactoryObject,
-    TransportObject, receiver_of, transport_factory_of, transport_of,
+    TransportObject, in_memory_transport, receiver_of, transport_factory_of, transport_of,
 };
 
 /// `MessageBusInterface::class`.

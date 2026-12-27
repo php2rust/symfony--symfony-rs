@@ -154,6 +154,7 @@ impl DebugAutowiringCommand {
         let mut previous_id = "-".to_owned();
         let mut skip_reflection = false;
         let mut service_ids_nb = 0;
+        let mut deprecated_aliases_nb = 0;
         for service_id in service_ids {
             if container.has_definition(service_id)
                 && container
@@ -165,6 +166,16 @@ impl DebugAutowiringCommand {
             }
             // the alias targets a service that was removed, it is listed as is
             if find_definition(container, service_id)?.is_some_and(|d| d.is_abstract()) {
+                continue;
+            }
+            if !all
+                && container.has_alias(service_id)
+                && container
+                    .get_alias(service_id)
+                    .map_err(|e| di_error(&e))?
+                    .is_deprecated()
+            {
+                deprecated_aliases_nb += 1;
                 continue;
             }
             let mut text = Vec::new();
@@ -310,10 +321,23 @@ impl DebugAutowiringCommand {
 
         io.new_line(1)?;
 
+        let mut hidden = Vec::new();
         if service_ids_nb > 0 {
-            io.text(&[&format!(
-                "{service_ids_nb} more concrete service{} would be displayed when adding the \"--all\" option.",
+            hidden.push(format!(
+                "{service_ids_nb} more concrete service{}",
                 if service_ids_nb > 1 { "s" } else { "" }
+            ));
+        }
+        if deprecated_aliases_nb > 0 {
+            hidden.push(format!(
+                "{deprecated_aliases_nb} deprecated alias{}",
+                if deprecated_aliases_nb > 1 { "es" } else { "" }
+            ));
+        }
+        if !hidden.is_empty() {
+            io.text(&[&format!(
+                "{} would be displayed when adding the \"--all\" option.",
+                hidden.join(" and ")
             )])?;
         }
         if all {
@@ -373,7 +397,7 @@ impl CommandHandler for DebugAutowiringCommand {
                 "all",
                 Shortcut::None,
                 Some(VALUE_NONE),
-                "Show also services that are not aliased",
+                "Show also services that are not aliased, and deprecated aliases",
                 Value::Null,
                 SuggestedValues::None,
             )?
@@ -383,11 +407,11 @@ impl CommandHandler for DebugAutowiringCommand {
             "The <info>%command.name%</info> command displays the classes and interfaces that\n",
             "you can use as type-hints for autowiring:\n",
             "\n",
-            "  <info>php %command.full_name%</info>\n",
+            "  <info>%command.invocation%</info>\n",
             "\n",
             "You can also pass a search term to filter the list:\n",
             "\n",
-            "  <info>php %command.full_name% log</info>\n",
+            "  <info>%command.invocation% log</info>\n",
         ));
         Ok(())
     }

@@ -13,9 +13,11 @@
 //! their absence: the port has neither (its kernels build their container
 //! in memory on each boot), so nothing is reset. `gc_collect_cycles()`
 //! has no counterpart: a service is dropped when the container forgets
-//! it, and the container when the kernel does. `ConsoleCommandAssertionsTrait` is in `console_command_assertions`;
-//! the other assertion traits (`MailerAssertionsTrait`,
-//! `NotificationAssertionsTrait`) are not ported.
+//! it, and the container when the kernel does. The assertion traits
+//! (`ConsoleCommandAssertionsTrait`, `MailerAssertionsTrait`,
+//! `MessengerAssertionsTrait`, `NotificationAssertionsTrait` and
+//! `WebhookAssertionsTrait`) are methods of [`KernelTestCase`], each in its
+//! own module.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -165,16 +167,17 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
         Arc::clone(&self.globals)
     }
 
-    /// `$_ENV[$name] ?? $_SERVER[$name]`.
-    fn env_or_server(&self, name: &str) -> Option<Value> {
+    /// `$_SERVER[$name] ?? $_ENV[$name]`.
+    fn server_or_env(&self, name: &str) -> Option<Value> {
         let globals = self.globals.lock().unwrap_or_else(PoisonError::into_inner);
         let key = Key::from(name);
-        globals
-            .env
-            .get(&key)
-            .or_else(|| globals.server.get(&key))
-            .filter(|v| !matches!(v, Value::Null))
-            .cloned()
+        let isset = |variables: &PhpArray| {
+            variables
+                .get(&key)
+                .filter(|v| !matches!(v, Value::Null))
+                .cloned()
+        };
+        isset(&globals.server).or_else(|| isset(&globals.env))
     }
 
     /// `tearDown()` and `tearDownAfterClass()`.
@@ -187,10 +190,10 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
         result
     }
 
-    /// `KernelTestCase::getKernelClass()`: `KERNEL_CLASS` from `$_ENV`
-    /// or `$_SERVER`.
+    /// `KernelTestCase::getKernelClass()`: `KERNEL_CLASS` from
+    /// `$_SERVER` or `$_ENV`.
     pub fn do_get_kernel_class(&self) -> Result<String> {
-        let Some(class) = self.env_or_server("KERNEL_CLASS") else {
+        let Some(class) = self.server_or_env("KERNEL_CLASS") else {
             return Err(global(
                 "LogicException",
                 format!(
@@ -285,10 +288,10 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
                 .cloned()
         };
         let env = option("environment")
-            .or_else(|| self.env_or_server("APP_ENV"))
+            .or_else(|| self.server_or_env("APP_ENV"))
             .map_or_else(|| "test".to_owned(), |v| text(&v));
         let debug = option("debug")
-            .or_else(|| self.env_or_server("APP_DEBUG"))
+            .or_else(|| self.server_or_env("APP_DEBUG"))
             .is_none_or(|v| v.is_truthy());
 
         self.hooks
@@ -305,14 +308,22 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
         kernel.boot()?;
         let container = kernel.get_container()?;
 
-        let http_cache_dir = if container.has("http_cache") {
-            Some(format!(
-                "{}/http_cache",
-                kernel.get_share_dir().unwrap_or_default()
-            ))
-        } else {
-            None
-        };
+        if container.has("test.service_container") {
+            // resetting the container removes the kernel, but the state that services keep outside of the container still has to be reset
+            if !container.initialized("kernel")
+                && let Some(kernel) = kernel.object()
+            {
+                container.set("kernel", Some(kernel))?;
+            }
+
+            let test_container =
+                container.get("test.service_container", InvalidBehavior::Exception)?;
+            if let Some(test_container) =
+                test_container.as_ref().and_then(TestContainer::from_value)
+            {
+                test_container.reset_state()?;
+            }
+        }
 
         if container.has("services_resetter") {
             // Instantiate the service because Container::reset() only
@@ -331,20 +342,6 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
             container.reset();
         }
 
-        if let Some(dir) = http_cache_dir
-            && php_value::path::to_path(dir.as_bytes()).is_some_and(|p| p.is_dir())
-        {
-            {
-                symfony_filesystem::Filesystem::new()
-                    .remove(&[dir.as_bytes()])
-                    .map_err(|e| {
-                        global(
-                            "Symfony\\Component\\Filesystem\\Exception\\IOException",
-                            e.to_string(),
-                        )
-                    })?;
-            }
-        }
         Ok(())
     }
 }

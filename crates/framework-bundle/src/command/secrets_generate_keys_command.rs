@@ -73,13 +73,13 @@ impl CommandHandler for SecretsGenerateKeysCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command generates a new encryption key.\n",
             "\n",
-            "    <info>%command.full_name%</info>\n",
+            "    <info>%command.invocation%</info>\n",
             "\n",
             "If encryption keys already exist, the command must be called with\n",
             "the <info>--rotate</info> option in order to override those keys and re-encrypt\n",
             "existing secrets.\n",
             "\n",
-            "    <info>%command.full_name% --rotate</info>",
+            "    <info>%command.invocation% --rotate</info>",
         ));
         Ok(())
     }

@@ -85,6 +85,13 @@ pub use psr4_directory_loader::Psr4DirectoryLoader;
 #[cfg(feature = "yaml")]
 pub use yaml_file_loader::YamlFileLoader;
 
+/// `schema/routing.schema.json`: the JSON Schema of the YAML files that
+/// `YamlFileLoader` reads.
+pub const YAML_SCHEMA: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/resources/schema/routing.schema.json"
+));
+
 #[cfg(feature = "config")]
 mod errors {
     use std::sync::Arc;

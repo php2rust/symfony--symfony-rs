@@ -86,6 +86,12 @@ pub trait KernelInterface: Send + Sync {
         None
     }
 
+    /// The kernel as the PHP object its container holds (`$kernel`): `None`
+    /// for a kernel that is none.
+    fn object(&self) -> Option<Value> {
+        None
+    }
+
     /// `$_SERVER[$name] ?? null` of the globals the kernel reads and
     /// writes (PHP's superglobals): `None` for a kernel without them.
     fn server_value(&self, _name: &str) -> Option<Value> {

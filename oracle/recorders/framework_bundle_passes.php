@@ -89,7 +89,6 @@ namespace App {
 namespace {
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\AddDebugLogProcessorPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\AssetsContextPass;
-    use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\DeprecateJsonStreamerValueTransformerTagPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\ErrorLoggerCompilerPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\ProfilerPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\RemoveUnusedSessionMarshallingHandlerPass;
@@ -443,25 +442,6 @@ namespace {
     $case('translation_lint_no_translator', static function (ContainerBuilder $c) {
         $c->register('console.command.translation_lint');
         (new TranslationLintCommandPass())->process($c);
-    });
-
-    // DeprecateJsonStreamerValueTransformerTagPass
-    $case('json_streamer_tags', static function (ContainerBuilder $c) {
-        $c->register('json_streamer.stream_writer')->setArguments([null]);
-        $c->register('deprecated_tag_service')->addTag('json_streamer.value_transformer');
-        $c->register('deprecated_and_new_tag_service')->addTag('json_streamer.value_transformer')->addTag('json_streamer.property_value_transformer');
-        $c->register('second_deprecated')->addTag('json_streamer.value_transformer', ['priority' => 3]);
-        (new DeprecateJsonStreamerValueTransformerTagPass())->process($c);
-    });
-    $case('json_streamer_abstract', static function (ContainerBuilder $c) {
-        $c->register('json_streamer.stream_writer')->setArguments([null]);
-        $c->register('deprecated_tag_service')->addTag('json_streamer.value_transformer');
-        $c->register('abstract_service')->setAbstract(true)->addTag('json_streamer.value_transformer');
-        (new DeprecateJsonStreamerValueTransformerTagPass())->process($c);
-    });
-    $case('json_streamer_no_writer', static function (ContainerBuilder $c) {
-        $c->register('deprecated_tag_service')->addTag('json_streamer.value_transformer');
-        (new DeprecateJsonStreamerValueTransformerTagPass())->process($c);
     });
 
     echo json_encode($cases, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR), "\n";

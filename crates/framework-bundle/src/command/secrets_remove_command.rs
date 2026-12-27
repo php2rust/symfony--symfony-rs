@@ -76,7 +76,7 @@ impl CommandHandler for SecretsRemoveCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command removes a secret from the vault.\n",
             "\n",
-            "    <info>%command.full_name% <name></info>",
+            "    <info>%command.invocation% <name></info>",
         ));
         Ok(())
     }

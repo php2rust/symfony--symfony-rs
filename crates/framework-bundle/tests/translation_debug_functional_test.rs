@@ -10,11 +10,11 @@
 
 use php_value::php_array;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::translation_debug_command::{
-    EXIT_CODE_MISSING, EXIT_CODE_UNUSED,
-};
 use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::test::KernelTestCaseHooks as _;
+use symfony_translation::command::translation_debug_command::{
+    EXIT_CODE_MISSING, EXIT_CODE_UNUSED,
+};
 
 use super::functional_app::{Case, data, with_test_case};
 

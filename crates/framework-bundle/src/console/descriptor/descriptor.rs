@@ -22,7 +22,7 @@
 //! Upstream: symfony/framework-bundle Console/Descriptor/Descriptor.php
 
 use std::cmp::Ordering;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::array::Key;
@@ -293,7 +293,16 @@ pub struct ContainerEnvVar {
     pub runtime_value: Value,
     /// `processed_value`.
     pub processed_value: Value,
+    /// `used`: whether the container or Symfony itself reads it.
+    pub used: bool,
+    /// `inlined`: whether it was read when the container was compiled.
+    pub inlined: bool,
 }
+
+/// The names of the env vars that the container uses.
+const ENV_VARS: &str = ".debug.container.env_vars";
+/// The names of those that were read when it was compiled.
+const INLINED_ENV_VARS: &str = ".debug.container.inlined_env_vars";
 
 /// The output a descriptor writes to, and the `output` option.
 pub enum DescriptorOutput<'o, 's> {
@@ -506,43 +515,79 @@ pub fn describe<D: Descriptor + ?Sized>(
     }
 }
 
-/// `getContainerEnvVars($container)`: the env vars of the dumped
-/// container (`debug.container.dump`), with their default, run-time and
-/// processed values.
+/// The env vars that Symfony reads itself, outside the container, and that
+/// apps set in their .env files.
+const ENV_VARS_READ_OUTSIDE_THE_CONTAINER: [&str; 15] = [
+    // the runtime and the kernel
+    "APP_ENV",
+    "APP_DEBUG",
+    "APP_RUNTIME",
+    "APP_RUNTIME_OPTIONS",
+    "APP_CACHE_DIR",
+    "APP_BUILD_DIR",
+    "APP_SHARE_DIR",
+    "APP_LOG_DIR",
+    // the console, the error handler and the dumper
+    "SHELL_VERBOSITY",
+    "SYMFONY_IDE",
+    "VAR_DUMPER_FORMAT",
+    "VAR_DUMPER_SERVER",
+    // the tests
+    "KERNEL_CLASS",
+    "SYMFONY_DEPRECATIONS_HELPER",
+    "SYMFONY_HTTP_RECORDER",
+];
+
+/// `getParameter($name)`, a list of strings; empty without the parameter.
+fn list_parameter(container: &Mutex<ContainerBuilder>, name: &str) -> Result<Vec<String>> {
+    let builder = container.lock().unwrap_or_else(PoisonError::into_inner);
+    if !builder.has_parameter(name) {
+        return Ok(Vec::new());
+    }
+    let list = builder.get_parameter(name).map_err(|e| di_error(&e))?;
+    Ok(list
+        .as_array()
+        .map_or_default(|list| list.values().map(string).collect()))
+}
+
+/// `getContainerEnvVars($container)`: the env vars the container uses
+/// (`.debug.container.env_vars`) and those the .env files declare, with
+/// their default, run-time and processed values.
 pub fn get_container_env_vars(container: &Mutex<ContainerBuilder>) -> Result<Vec<ContainerEnvVar>> {
-    let found = {
-        let builder = container.lock().unwrap_or_else(PoisonError::into_inner);
-        if !builder.has_parameter("debug.container.dump") {
-            return Ok(Vec::new());
-        }
-        let file = builder
-            .get_parameter("debug.container.dump")
-            .map_err(|e| di_error(&e))?;
-        if !file.is_truthy() {
-            return Ok(Vec::new());
-        }
-        let file = string(&file);
-        if !std::path::Path::new(&file).is_file() {
-            return Ok(Vec::new());
-        }
-        let Ok(contents) = std::fs::read(&file) else {
-            return Ok(Vec::new());
-        };
-        let mut found: Vec<String> = Vec::new();
-        for env in env_placeholders(&contents) {
-            if !found.contains(&env) {
-                found.push(env);
-            }
-        }
-        found
-    };
+    if !container
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .has_parameter(ENV_VARS)
+    {
+        return Ok(Vec::new());
+    }
+
+    // a chain ending on the separator, as in "not:default:kernel.runtime_mode.web:", reads a
+    // container parameter rather than the environment, so it has no name to report
+    let mut found = list_parameter(container, ENV_VARS)?;
+    found.retain(|env| !split_env_name(env).0.is_empty());
+
+    let mut used: BTreeSet<String> = found
+        .iter()
+        .map(|env| split_env_name(env).0.to_owned())
+        .collect();
+
+    // variables declared in .env that the container never references: they are the point of
+    // the listing, and the compiler knows nothing about them
+    found.extend(
+        get_dotenv_vars()
+            .into_iter()
+            .filter(|name| !used.contains(name)),
+    );
+
+    used.extend(ENV_VARS_READ_OUTSIDE_THE_CONTAINER.map(str::to_owned));
+
+    let inlined = list_parameter(container, INLINED_ENV_VARS)?;
 
     let mut envs = BTreeMap::new();
     for env in found {
-        let (name, processor) = match env.rfind(':') {
-            Some(i) => (env[i + 1..].to_owned(), env[..i].to_owned()),
-            None => (env.clone(), "string".to_owned()),
-        };
+        let (name, processor) = split_env_name(&env);
+        let (name, processor) = (name.to_owned(), processor.to_owned());
         let (has_default, default_value) = {
             let builder = container.lock().unwrap_or_else(PoisonError::into_inner);
             let parameter = format!("env({name})");
@@ -574,6 +619,8 @@ pub fn get_container_env_vars(container: &Mutex<ContainerBuilder>) -> Result<Vec
         } else {
             Value::Null
         };
+        let is_used = used.contains(&name);
+        let is_inlined = inlined.contains(&env);
         envs.insert(
             format!("{name}{processor}"),
             ContainerEnvVar {
@@ -584,6 +631,8 @@ pub fn get_container_env_vars(container: &Mutex<ContainerBuilder>) -> Result<Vec
                 runtime_available: has_runtime,
                 runtime_value,
                 processed_value,
+                used: is_used,
+                inlined: is_inlined,
             },
         );
     }
@@ -591,35 +640,24 @@ pub fn get_container_env_vars(container: &Mutex<ContainerBuilder>) -> Result<Vec
     Ok(envs.into_values().collect())
 }
 
-/// `preg_match_all('{%env\(((?:\w++:)*+\w++)\)%}', $file)`: the names
-/// in the `%env()%` placeholders of `contents`.
-fn env_placeholders(contents: &[u8]) -> Vec<String> {
-    const OPEN: &[u8] = b"%env(";
-    let is_word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
-    let mut names = Vec::new();
-    let mut i = 0;
-    while let Some(start) = contents[i..]
-        .windows(OPEN.len())
-        .position(|w| w == OPEN)
-        .map(|p| i + p + OPEN.len())
-    {
-        let end = start
-            + contents[start..]
-                .iter()
-                .take_while(|&&b| is_word(b) || b == b':')
-                .count();
-        let name = &contents[start..end];
-        let valid = !name.is_empty()
-            && name.split(|&b| b == b':').all(|part| !part.is_empty())
-            && contents[end..].starts_with(b")%");
-        if valid {
-            names.push(String::from_utf8_lossy(name).into_owned());
-            i = end + 2;
-        } else {
-            i = start - OPEN.len() + 1;
-        }
-    }
-    names
+/// `splitEnvName($env)`: the variable name and the processor chain applied
+/// to it.
+fn split_env_name(env: &str) -> (&str, &str) {
+    env.rsplit_once(':')
+        .map_or((env, "string"), |(processor, name)| (name, processor))
+}
+
+/// `getDotenvVars()`: the variables that the .env files declare.
+fn get_dotenv_vars() -> Vec<String> {
+    symfony_console::env::server("SYMFONY_DOTENV_VARS")
+        .or_else(|| symfony_console::env::env("SYMFONY_DOTENV_VARS"))
+        .map_or_default(|names| {
+            names
+                .split(',')
+                .filter(|name| !name.is_empty() && *name != "0")
+                .map(str::to_owned)
+                .collect()
+        })
 }
 
 /// `describe()` of a `ContainerBuilder`.
@@ -1247,6 +1285,7 @@ pub fn get_class_description(class: &str, registry: Option<&ClassRegistry>) -> S
     let inner = doc_comment
         .get(3..doc_comment.len().saturating_sub(2))
         .unwrap_or_default();
+    let inner = &replace_inline_tags(inner);
     // preg_split('#\n\s*\*\s*[\n@]#', ..., 2)[0]
     let first = split_paragraph(inner);
 
@@ -1256,6 +1295,54 @@ pub fn get_class_description(class: &str, registry: Option<&ClassRegistry>) -> S
 
     // trim(preg_replace('#\s*\n\s*\*\s*#', ' ', $docComment))
     join_lines(first).trim_matches(PHP_WHITESPACE).to_owned()
+}
+
+/// `{@see Target text}` and `{@link target text}` as their text, or their
+/// target without a text: `preg_replace_callback(
+/// '#\{@(?:see|link)\s++([^\s}]++)\s*+([^}]*)\}#', …)`.
+fn replace_inline_tags(text: &str) -> String {
+    let mut replaced = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find("{@") {
+        replaced.push_str(&rest[..start]);
+        let tag = &rest[start..];
+        if let Some((replacement, length)) = inline_tag(tag) {
+            replaced.push_str(replacement);
+            rest = &tag[length..];
+        } else {
+            replaced.push_str("{@");
+            rest = &tag[2..];
+        }
+    }
+    replaced.push_str(rest);
+    replaced
+}
+
+/// What replaces the inline tag at the start of `tag`, and the tag's
+/// length.
+fn inline_tag(tag: &str) -> Option<(&str, usize)> {
+    let body = tag
+        .strip_prefix("{@see")
+        .or_else(|| tag.strip_prefix("{@link"))?;
+    let end = body.find('}')?;
+    let content = body[..end]
+        .strip_prefix(is_pcre_space)?
+        .trim_start_matches(is_pcre_space);
+    let (target, text) = content
+        .split_once(is_pcre_space)
+        .map_or((content, ""), |(target, text)| {
+            (target, text.trim_start_matches(is_pcre_space))
+        });
+    if target.is_empty() {
+        return None;
+    }
+    let text = text.trim_end_matches(PHP_WHITESPACE);
+    let replacement = if text.is_empty() || text == "0" {
+        target
+    } else {
+        text
+    };
+    Some((replacement, tag.len() - body.len() + end + 1))
 }
 
 /// The characters `trim()` takes away.

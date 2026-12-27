@@ -100,4 +100,13 @@ impl ExceptionPanelController {
     pub fn stylesheet(&self) -> Result<Response, Throwable> {
         response(self.error_renderer.get_stylesheet(), "text/css")
     }
+
+    /// `javascript()`: the exception panel's JavaScript.
+    ///
+    /// # Errors
+    ///
+    /// What the response throws (none for these headers).
+    pub fn javascript(&self) -> Result<Response, Throwable> {
+        response(self.error_renderer.get_java_script(), "text/javascript")
+    }
 }

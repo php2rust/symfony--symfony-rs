@@ -4,6 +4,7 @@
 
 use std::fmt;
 
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use crate::class_metadata::{ClassMetadata, ClassRegistry};
@@ -19,6 +20,7 @@ pub struct Service<T> {
     interfaces: &'static [&'static str],
     methods: &'static [&'static str],
     call: Option<Call<T>>,
+    clone: Option<fn(&T) -> T>,
     value: T,
 }
 
@@ -30,6 +32,7 @@ impl<T: Send + Sync + 'static> Service<T> {
             interfaces: &[],
             methods: &[],
             call: None,
+            clone: None,
             value,
         }
     }
@@ -47,6 +50,14 @@ impl<T: Send + Sync + 'static> Service<T> {
     pub const fn with_methods(mut self, methods: &'static [&'static str], call: Call<T>) -> Self {
         self.methods = methods;
         self.call = Some(call);
+        self
+    }
+
+    /// `clone $service`: the state of the copy. Without it, the object
+    /// cannot be cloned.
+    #[must_use]
+    pub const fn with_clone(mut self, clone: fn(&T) -> T) -> Self {
+        self.clone = Some(clone);
         self
     }
 
@@ -71,6 +82,23 @@ impl<T> fmt::Debug for Service<T> {
 }
 
 impl<T: Send + Sync + 'static> PhpObject for Service<T> {
+    fn deep_clone(
+        &self,
+        _: &mut DeepCloner,
+    ) -> std::result::Result<php_value::value::Object, NotInstantiable> {
+        let Some(clone) = self.clone else {
+            return Err(NotInstantiable::of_type(&self.class));
+        };
+        Ok(php_value::value::new_object(Self {
+            class: self.class.clone(),
+            interfaces: self.interfaces,
+            methods: self.methods,
+            call: self.call,
+            clone: self.clone,
+            value: clone(&self.value),
+        }))
+    }
+
     fn class(&self) -> &str {
         &self.class
     }

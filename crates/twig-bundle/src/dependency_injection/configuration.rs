@@ -142,8 +142,10 @@ fn add_globals_section(root: &Root) -> Result<(), Error> {
         .end()?
         .children()
         .scalar_node("id")?
+        .resolves_at_compile_time(true)
         .end()
         .scalar_node("type")?
+        .resolves_at_compile_time(true)
         .validate()
         .if_not_in_array(vec![Value::from("service")])
         .then_invalid("The %s type is not supported")
@@ -171,29 +173,34 @@ fn is_service_or_value(array: &PhpArray) -> bool {
 fn add_twig_options(root: &Root) -> Result<(), Error> {
     root.children()
         .scalar_node("autoescape_service")?
+        .resolves_at_compile_time(true)
         .default_null()?
         .end()
         .scalar_node("autoescape_service_method")?
         .default_null()?
         .end()
         .scalar_node("cache")?
+        .resolves_at_compile_time(true)
         .default_true()?
         .end()
         .scalar_node("charset")?
         .default_value(Value::from("%kernel.charset%"))?
         .end()
         .boolean_node("debug")?
+        .resolves_at_compile_time(true)
         .default_value(Value::from("%kernel.debug%"))?
         .end()
         .boolean_node("strict_variables")?
         .default_value(Value::from("%kernel.debug%"))?
         .end()
         .scalar_node("auto_reload")?
+        .resolves_at_compile_time(true)
         .end()
         .integer_node("optimizations")?
         .min(-1)?
         .end()
         .scalar_node("default_path")?
+        .resolves_at_compile_time(true)
         .info("The default path used to load templates.")
         .default_value(Value::from("%kernel.project_dir%/templates"))?
         .end()
@@ -205,6 +212,7 @@ fn add_twig_options(root: &Root) -> Result<(), Error> {
         .end()
         .end()
         .array_node("paths", Some("path"))?
+        .resolves_at_compile_time(true)
         .normalize_keys(false)
         .use_attribute_as_key("paths", true)
         .before_normalization()
@@ -315,6 +323,7 @@ fn add_mailer_section(root: &Root) -> Result<(), Error> {
         .array_node("mailer", None)?
         .children()
         .scalar_node("html_to_text_converter")?
+        .resolves_at_compile_time(true)
         .info(format!(
             "A service implementing the \"{HTML_TO_TEXT_CONVERTER_INTERFACE}\"."
         ))

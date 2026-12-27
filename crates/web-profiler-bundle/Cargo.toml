@@ -33,6 +33,8 @@ symfony-error-handler = { path = "../error-handler" }
 symfony-config = { path = "../config" }
 # preg_replace() in CodeExtension.
 php-pcre = { workspace = true }
+# The logger of ProfilerLinkLogListener.
+psr-log = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing", features = ["config"] }

@@ -42,6 +42,13 @@ pub use yaml_files_loader::yaml_files_loader;
 use crate::exception::Error;
 use crate::mapping::class_metadata::ClassMetadata;
 
+/// `schema/validation.schema.json`: the JSON Schema of the YAML files that
+/// `YamlFileLoader` reads.
+pub const YAML_SCHEMA: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/resources/schema/validation.schema.json"
+));
+
 /// `LoaderInterface`: fills the metadata of a class.
 pub trait LoaderInterface: Send + Sync {
     /// `loadClassMetadata($metadata)`: whether the loader loaded anything.

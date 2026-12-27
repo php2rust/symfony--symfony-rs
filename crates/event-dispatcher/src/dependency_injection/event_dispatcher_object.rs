@@ -24,6 +24,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::array::Key;
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::closure::Closure;
@@ -335,6 +336,8 @@ pub struct CallableObject {
     /// The object's other methods, by name, for callers that call them
     /// through `PhpObject` (a services resetter's `reset()`).
     methods: Option<(Vec<String>, Arc<Methods>)>,
+    /// `clone $object`.
+    clone: Option<Arc<dyn Fn() -> Value + Send + Sync>>,
 }
 
 /// The methods of a listener object other than its listener methods:
@@ -349,6 +352,7 @@ impl CallableObject {
             subscriber: None,
             interfaces: &[],
             methods: None,
+            clone: None,
         }
     }
 
@@ -359,6 +363,7 @@ impl CallableObject {
             subscriber: Some(subscriber),
             interfaces: &[],
             methods: None,
+            clone: None,
         }
     }
 
@@ -384,6 +389,14 @@ impl CallableObject {
         self
     }
 
+    /// `clone $object`: the copy that `clone` makes. Without it, the
+    /// object cannot be cloned.
+    #[must_use]
+    pub fn with_clone(mut self, clone: impl Fn() -> Value + Send + Sync + 'static) -> Self {
+        self.clone = Some(Arc::new(clone));
+        self
+    }
+
     /// The object as a PHP value.
     pub fn into_value(self) -> Value {
         Value::new_object(self)
@@ -404,6 +417,13 @@ impl fmt::Debug for CallableObject {
 }
 
 impl PhpObject for CallableObject {
+    fn deep_clone(&self, _: &mut DeepCloner) -> Result<php_value::value::Object, NotInstantiable> {
+        self.clone
+            .as_ref()
+            .and_then(|clone| clone().as_object().cloned())
+            .ok_or_else(|| NotInstantiable::of_type(self.object.class()))
+    }
+
     fn class(&self) -> &str {
         self.object.class()
     }

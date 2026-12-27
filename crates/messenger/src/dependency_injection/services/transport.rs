@@ -19,6 +19,7 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::logger_object::logger_of;
@@ -30,7 +31,7 @@ use super::{
 };
 use crate::MessageBusInterface;
 use crate::routable_message_bus::RoutableMessageBus;
-use crate::transport::in_memory::InMemoryTransportFactory;
+use crate::transport::in_memory::{InMemoryTransport, InMemoryTransportFactory};
 use crate::transport::receiver::ReceiverInterface;
 use crate::transport::sender::SenderInterface;
 use crate::transport::serialization::PhpSerializer;
@@ -144,7 +145,31 @@ impl TransportObject {
     }
 }
 
+/// The in-memory transport `transport` is, if it is one.
+pub fn in_memory_transport(transport: &Transport) -> Option<Arc<InMemoryTransport>> {
+    let transport: Arc<dyn std::any::Any + Send + Sync> = Arc::clone(transport) as _;
+    transport.downcast::<InMemoryTransport>().ok()
+}
+
 impl PhpObject for TransportObject {
+    /// Only an in-memory transport can be cloned (tests keep a copy of
+    /// its messages).
+    fn deep_clone(
+        &self,
+        _: &mut DeepCloner,
+    ) -> std::result::Result<php_value::value::Object, NotInstantiable> {
+        let transport = self
+            .transport()
+            .map_err(|error| NotInstantiable(error.message))?;
+        in_memory_transport(&transport)
+            .and_then(|transport| {
+                Self::value(Arc::new((*transport).clone()))
+                    .as_object()
+                    .cloned()
+            })
+            .ok_or_else(|| NotInstantiable::of_type(&transport.class()))
+    }
+
     fn class(&self) -> &str {
         match &self.state {
             TransportState::Ready(class, _) => class,

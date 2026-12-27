@@ -1,17 +1,13 @@
-//! `RedirectController` and `TemplateController` as a booted application
-//! uses them: the container makes the service, and the controller
+//! `RedirectController` as a booted application
+//! uses it: the container makes the service, and the controller
 //! resolver finds the action that a route names.
 //!
 //! Upstream: none
 
-use std::sync::Arc;
-
 use php_value::{Handle, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::container::Container;
-use symfony_framework_bundle::controller::{
-    controller_resolver, redirect_controller, template_controller,
-};
+use symfony_framework_bundle::controller::controller_resolver;
 use symfony_framework_bundle::run_time_classes;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -19,8 +15,8 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{
     Controller, ControllerResolverInterface as _, ControllerResult, request_value,
 };
-use symfony_http_kernel::exception::to_thrown;
 use symfony_http_kernel::services::{ControllerResolverObject, arc_of};
+use symfony_routing::controller::redirect_controller;
 
 /// The controller that the resolver gives for `$class::$method`, with
 /// the service `$class` in the container.
@@ -108,20 +104,4 @@ fn the_parameters_are_those_of_php() {
         "keepRequestMethod",
     ];
     assert_eq!(expected, names.as_slice());
-}
-
-#[rstest]
-#[case("templateAction")]
-#[case("__invoke")]
-fn a_template_needs_twig(#[case] method: &str) {
-    let (controller, _) = controller(template_controller::CLASS, method, &PhpArray::new());
-
-    let error = controller.call(&["a.html.twig".into()]).unwrap_err();
-
-    let error = to_thrown(&*Arc::clone(&error));
-    assert_eq!("LogicException", error.class);
-    assert_eq!(
-        "You cannot use the TemplateController if the Twig Bundle is not available. Try running \"composer require symfony/twig-bundle\".",
-        error.message.to_string_lossy()
-    );
 }

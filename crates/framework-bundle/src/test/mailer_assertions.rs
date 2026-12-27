@@ -131,17 +131,26 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
     pub fn get_message_mailer_events(&self) -> Result<MessageEvents, AssertionError> {
         let found = self
             .with_test_container(|container| {
-                if !container.has("mailer.message_logger_listener")? {
+                let id = "mailer.message_logger_listener";
+                if !container.has(id)? {
                     return Ok(None);
                 }
-                Ok(container
-                    .get("mailer.message_logger_listener", InvalidBehavior::Exception)?
-                    .as_ref()
-                    .and_then(message_logger_listener_of))
+                let listener = container.get(id, InvalidBehavior::Exception)?;
+                let mut listeners = container.get_kept_state(id);
+                listeners.extend(listener);
+                Ok(Some(listeners))
             })
             .map_err(|e| AssertionError::Thrown(Box::new(e)))?;
         match found {
-            Some(listener) => Ok(listener.get_events()),
+            Some(listeners) => {
+                let mut events = MessageEvents::new();
+                for listener in listeners.iter().filter_map(message_logger_listener_of) {
+                    for event in listener.get_events().get_events(None) {
+                        events.add(event.clone());
+                    }
+                }
+                Ok(events)
+            }
             None => fail(NO_MAILER),
         }
     }

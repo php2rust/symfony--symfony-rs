@@ -1,5 +1,4 @@
-//! Compiles the templates that `TemplateControllerTest` gives its
-//! `ArrayLoader` (`tests/fixtures/template_controller`) and the bundle
+//! Compiles the bundle
 //! templates `BundlePathsTest` renders (`tests/fixtures/bundle_paths`,
 //! the code of the Legacy and Modern bundles' `index.html.twig`) and the
 //! template `FragmentTest` renders (`tests/fixtures/fragment`, a copy of
@@ -31,7 +30,6 @@ use twig::{Environment, compiler};
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn main() {
-    compile("template_controller", Vec::new());
     compile("bundle_paths", Vec::new());
     compile("fragment", vec![Rc::new(HttpKernelExtension)]);
 }
