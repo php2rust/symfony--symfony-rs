@@ -149,6 +149,9 @@ pub struct Parser<'a> {
     pos: usize,
     /// `__FILE__`, when the source is a file's.
     file: Option<&'a [u8]>,
+    /// Inside the payload of a `\deepclone_from_array()` call, which can
+    /// name enum cases.
+    exported: bool,
 }
 
 impl<'a> Parser<'a> {
@@ -158,6 +161,7 @@ impl<'a> Parser<'a> {
             src,
             pos: 0,
             file: None,
+            exported: false,
         }
     }
 
@@ -300,7 +304,10 @@ impl<'a> Parser<'a> {
         if !self.eat(b'(') {
             return Err(self.error("expected `(`"));
         }
-        let Value::Array(payload) = self.expression()? else {
+        let exported = std::mem::replace(&mut self.exported, true);
+        let payload = self.expression();
+        self.exported = exported;
+        let Value::Array(payload) = payload? else {
             return Err(self.error("deepclone_from_array() takes an array"));
         };
         for word in [&b","[..], b"null", b",", b"true", b")"] {
@@ -353,6 +360,25 @@ impl<'a> Parser<'a> {
         }
         self.pos = start;
         None
+    }
+
+    /// `\App\Suit::Hearts` in exported code, for an enum that
+    /// [`deep_clone::register_enum`] declares.
+    fn enum_case(&mut self) -> Option<Result<Value, Unsupported>> {
+        if !self.exported || self.peek() != Some(b'\\') {
+            return None;
+        }
+        let rest = self.src.get(self.pos + 1..)?;
+        let end = rest
+            .iter()
+            .position(|b| !(b.is_ascii_alphanumeric() || matches!(b, b'_' | b'\\' | b':' | 0x80..)))
+            .unwrap_or(rest.len());
+        let (class, name) = std::str::from_utf8(rest.get(..end)?)
+            .ok()?
+            .split_once("::")?;
+        let case = deep_clone::enum_case(class, name)?;
+        self.pos += 1 + end;
+        Some(Ok(case))
     }
 
     fn dirname(&mut self) -> Result<Value, Unsupported> {
@@ -460,7 +486,7 @@ impl<'a> Parser<'a> {
                     }
                     self.array(b')')
                 } else {
-                    self.path().unwrap_or_else(|| {
+                    self.path().or_else(|| self.enum_case()).unwrap_or_else(|| {
                         Err(self.error("only literals and arrays are supported"))
                     })
                 }

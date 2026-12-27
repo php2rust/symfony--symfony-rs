@@ -191,6 +191,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
 | [`symfony-process-dependency-injection`](crates/process-dependency-injection/README.md) | `symfony/process` (`ProcessBundle`) | ProcessBundle with its configuration, and the container constructor of RunProcessMessageHandler |
+| [`symfony-rate-limiter-dependency-injection`](crates/rate-limiter-dependency-injection/README.md) | `symfony/rate-limiter` (`RateLimiterBundle`) | RateLimiterBundle with its configuration, `DefaultLockFactoryPass`, and the container constructors of the limiter factories and storages |
 | [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass, RemoveEmptyCommandArgumentLocatorsPass, ConsoleBundle |
 | [`symfony-framework-bundle`](crates/framework-bundle/README.md) | `symfony/framework-bundle` | The bundle's own compiler passes (`DependencyInjection\Compiler\*` but JsonPathPass, PhpConfigReferenceDumpPass and ContainerBuilderDebugDumpPass; VirtualRequestStackPass), `Console\Application`, SuggestMissingPackageSubscriber, the `cache:pool:*` commands, `debug:router`, `debug:container`, `debug:autowiring`, `lint:container`, `debug:config`, `config:dump-reference`, the route and container descriptors |
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
@@ -438,7 +439,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/amazon-sqs-messenger | 120 | 116 | 4 | 0 |
 | symfony/amqp-messenger | 181 | 179 | 2 | 0 |
 | symfony/asset-mapper | 259 | 232 | 2 | 25 |
-| symfony/asset | 42 | 34 | 0 | 8 |
+| symfony/asset | 42 | 42 | 0 | 0 |
 | symfony/aws-key-management | 42 | 42 | 0 | 0 |
 | symfony/azure-keyvault-key-management | 94 | 94 | 0 | 0 |
 | symfony/azure-mailer | 19 | 19 | 0 | 0 |
@@ -495,7 +496,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/google-cloud-key-management | 80 | 80 | 0 | 0 |
 | symfony/google-mailer | 22 | 22 | 0 | 0 |
 | symfony/hashicorp-vault-key-management | 80 | 80 | 0 | 0 |
-| symfony/html-sanitizer | 131 | 125 | 0 | 6 |
+| symfony/html-sanitizer | 131 | 131 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 1,482 | 1,221 | 237 | 24 |
 | symfony/http-foundation | 1,146 | 1,110 | 36 | 0 |
@@ -508,7 +509,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/isendpro-notifier | 14 | 14 | 0 | 0 |
 | symfony/json-path | 264 | 261 | 3 | 0 |
 | symfony/json-schema | 225 | 215 | 2 | 8 |
-| symfony/json-streamer | 331 | 316 | 5 | 10 |
+| symfony/json-streamer | 331 | 326 | 5 | 0 |
 | symfony/kaz-info-teh-notifier | 15 | 15 | 0 | 0 |
 | symfony/key-management | 561 | 445 | 8 | 108 |
 | symfony/kmip-key-management | 155 | 151 | 4 | 0 |
@@ -545,7 +546,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/notifier | 103 | 84 | 1 | 18 |
 | symfony/novu-notifier | 15 | 15 | 0 | 0 |
 | symfony/ntfy-notifier | 17 | 17 | 0 | 0 |
-| symfony/object-mapper | 321 | 304 | 0 | 17 |
+| symfony/object-mapper | 321 | 321 | 0 | 0 |
 | symfony/octopush-notifier | 14 | 14 | 0 | 0 |
 | symfony/one-signal-notifier | 17 | 17 | 0 | 0 |
 | symfony/options-resolver | 236 | 235 | 1 | 0 |
@@ -561,13 +562,13 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/prelude-notifier | 14 | 14 | 0 | 0 |
 | symfony/primotexto-notifier | 5 | 5 | 0 | 0 |
 | symfony/process | 188 | 174 | 14 | 0 |
-| symfony/property-access | 290 | 272 | 10 | 8 |
-| symfony/property-info | 220 | 202 | 2 | 16 |
+| symfony/property-access | 290 | 280 | 10 | 0 |
+| symfony/property-info | 220 | 218 | 2 | 0 |
 | symfony/psr-http-message-bridge | 38 | 37 | 1 | 0 |
 | symfony/puffer-post-mailer | 25 | 25 | 0 | 0 |
 | symfony/pushover-notifier | 12 | 12 | 0 | 0 |
 | symfony/pushy-notifier | 20 | 19 | 1 | 0 |
-| symfony/rate-limiter | 179 | 162 | 0 | 17 |
+| symfony/rate-limiter | 179 | 179 | 0 | 0 |
 | symfony/redis-messenger | 202 | 169 | 33 | 0 |
 | symfony/redlink-notifier | 12 | 12 | 0 | 0 |
 | symfony/remote-event | 3 | 3 | 0 | 0 |
@@ -636,7 +637,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **38,284** | **36,099** | **1,370** | **815** |
+| **Total** | **38,284** | **36,181** | **1,370** | **733** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

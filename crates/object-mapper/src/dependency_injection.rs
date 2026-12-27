@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+pub mod factory_services;
 pub mod reverse_mapping_pass;
 pub mod services;
 

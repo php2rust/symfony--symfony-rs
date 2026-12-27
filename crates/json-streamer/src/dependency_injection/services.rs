@@ -16,6 +16,7 @@ use std::sync::Arc;
 
 use php_value::object::GenericObject;
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use symfony_dependency_injection::bundle_support::service::add_class;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::config::run_time::ConfigCacheFactoryObject;
@@ -379,22 +380,6 @@ fn streamable(array: &PhpArray) -> Vec<(String, Streamable)> {
         .collect()
 }
 
-fn add(
-    registry: &mut ClassRegistry,
-    class: &str,
-    interfaces: &[&str],
-    constructor: impl Fn(&PhpArray) -> DiResult<Value> + Send + Sync + 'static,
-) {
-    let metadata = registry
-        .class(class)
-        .map_or_else(
-            || ClassMetadata::class(class).with_interfaces(interfaces),
-            |c| (*c).clone(),
-        )
-        .with_constructor(constructor);
-    registry.add_class(metadata);
-}
-
 /// A value object transformer class: its constructor and its static
 /// `getValueObjectClassName()`.
 fn add_value_object_transformer(registry: &mut ClassRegistry, transformer: Transformer) {
@@ -425,25 +410,25 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             registry.add_class(ClassMetadata::interface(interface));
         }
     }
-    add(
+    add_class(
         registry,
         StreamablePass::CLASS,
         &[COMPILER_PASS_INTERFACE],
         |_| Ok(Pass::new(StreamablePass::new()).to_value()),
     );
-    add(
+    add_class(
         registry,
         TransformerPass::CLASS,
         &[COMPILER_PASS_INTERFACE],
         |_| Ok(Pass::new(TransformerPass::new()).to_value()),
     );
-    add(
+    add_class(
         registry,
         CheckTypeInfoPass::CLASS,
         &[COMPILER_PASS_INTERFACE],
         |_| Ok(Pass::new(CheckTypeInfoPass::new()).to_value()),
     );
-    add(
+    add_class(
         registry,
         DeprecateValueTransformerTagPass::CLASS,
         &[COMPILER_PASS_INTERFACE],
@@ -465,7 +450,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     ] {
         let class = format!("{NAMESPACE}ValueTransformer\\{short}");
         let object_class = class.clone();
-        add(
+        add_class(
             registry,
             &class,
             &[
@@ -484,7 +469,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     register_streams(registry);
     // `#[JsonStreamable]`: the attribute object FrameworkBundle's
     // autoconfiguration reads.
-    add(registry, json_streamable::CLASS, &[], |arguments| {
+    add_class(registry, json_streamable::CLASS, &[], |arguments| {
         let vars = JsonStreamable::from_arguments(arguments).vars();
         Ok(Value::new_object(GenericObject::new(
             json_streamable::CLASS,
@@ -506,7 +491,7 @@ fn register_loaders(registry: &mut ClassRegistry) {
     const READ_DATE_TIME: &str =
         "Symfony\\Component\\JsonStreamer\\Mapping\\Read\\DateTimeTypePropertyMetadataLoader";
     let interfaces = &[PROPERTY_METADATA_LOADER_INTERFACE];
-    add(registry, LOADER, interfaces, |raw| {
+    add_class(registry, LOADER, interfaces, |raw| {
         let args = arguments(raw, LOADER);
         let resolver = args.type_resolver(0, "typeResolver")?;
         Ok(loader_value(
@@ -514,7 +499,7 @@ fn register_loaders(registry: &mut ClassRegistry) {
             Arc::new(PropertyMetadataLoader::new(resolver)),
         ))
     });
-    add(registry, GENERIC, interfaces, |raw| {
+    add_class(registry, GENERIC, interfaces, |raw| {
         let args = arguments(raw, GENERIC);
         let decorated = args.loader(0, "decorated")?;
         let factory = args.value(1, "typeContextFactory");
@@ -532,7 +517,7 @@ fn register_loaders(registry: &mut ClassRegistry) {
             Arc::new(GenericTypePropertyMetadataLoader::new(decorated, factory)),
         ))
     });
-    add(registry, WRITE_ATTRIBUTE, interfaces, |raw| {
+    add_class(registry, WRITE_ATTRIBUTE, interfaces, |raw| {
         let args = arguments(raw, WRITE_ATTRIBUTE);
         Ok(loader_value(
             WRITE_ATTRIBUTE,
@@ -543,7 +528,7 @@ fn register_loaders(registry: &mut ClassRegistry) {
             )),
         ))
     });
-    add(registry, READ_ATTRIBUTE, interfaces, |raw| {
+    add_class(registry, READ_ATTRIBUTE, interfaces, |raw| {
         let args = arguments(raw, READ_ATTRIBUTE);
         Ok(loader_value(
             READ_ATTRIBUTE,
@@ -554,7 +539,7 @@ fn register_loaders(registry: &mut ClassRegistry) {
             )),
         ))
     });
-    add(registry, WRITE_DATE_TIME, interfaces, |raw| {
+    add_class(registry, WRITE_DATE_TIME, interfaces, |raw| {
         let args = arguments(raw, WRITE_DATE_TIME);
         Ok(loader_value(
             WRITE_DATE_TIME,
@@ -563,7 +548,7 @@ fn register_loaders(registry: &mut ClassRegistry) {
             )),
         ))
     });
-    add(registry, READ_DATE_TIME, interfaces, |raw| {
+    add_class(registry, READ_DATE_TIME, interfaces, |raw| {
         let args = arguments(raw, READ_DATE_TIME);
         Ok(loader_value(
             READ_DATE_TIME,
@@ -575,7 +560,7 @@ fn register_loaders(registry: &mut ClassRegistry) {
 }
 
 fn register_streams(registry: &mut ClassRegistry) {
-    add(
+    add_class(
         registry,
         JSON_STREAM_WRITER,
         &["Symfony\\Component\\JsonStreamer\\StreamWriterInterface"],
@@ -593,7 +578,7 @@ fn register_streams(registry: &mut ClassRegistry) {
             ))))
         },
     );
-    add(
+    add_class(
         registry,
         JSON_STREAM_READER,
         &["Symfony\\Component\\JsonStreamer\\StreamReaderInterface"],
@@ -611,7 +596,7 @@ fn register_streams(registry: &mut ClassRegistry) {
             ))))
         },
     );
-    add(
+    add_class(
         registry,
         STREAMER_CACHE_WARMER,
         &[CACHE_WARMER_INTERFACE, WARMABLE_INTERFACE],

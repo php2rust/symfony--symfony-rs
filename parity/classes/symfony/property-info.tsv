@@ -1,6 +1,6 @@
 # symfony/property-info at 6d9c343088d6f58e9f63c32adc2885165b521990: upstream file	classes	code lines	status	rust files
 Attribute/WithAccessors.php	WithAccessors	19	ported	crates/property-info/src/attribute/with_accessors.rs
-CacheWarmer/PropertyInfoCacheWarmer.php	PropertyInfoCacheWarmer	52	pending	
+CacheWarmer/PropertyInfoCacheWarmer.php	PropertyInfoCacheWarmer	52	ported	crates/property-info/src/cache_warmer/property_info_cache_warmer.rs
 DependencyInjection/PropertyInfoConstructorPass.php	PropertyInfoConstructorPass	18	ported	crates/property-info/src/dependency_injection/property_info_constructor_pass.rs
 DependencyInjection/PropertyInfoPass.php	PropertyInfoPass	28	ported	crates/property-info/src/dependency_injection/property_info_pass.rs
 DependencyInjection/RemovePropertyInfoCachePass.php	RemovePropertyInfoCachePass	15	ported	crates/property-info/src/dependency_injection/remove_property_info_cache_pass.rs
@@ -16,7 +16,7 @@ Extractor/SerializerExtractor.php	SerializerExtractor	42	ported	crates/serialize
 PropertyAccessExtractorInterface.php	PropertyAccessExtractorInterface	6	ported	crates/property-info/src/lib.rs
 PropertyDescriptionExtractorInterface.php	PropertyDescriptionExtractorInterface	6	ported	crates/property-info/src/lib.rs
 PropertyDocBlockExtractorInterface.php	PropertyDocBlockExtractorInterface	6	ported	crates/property-info/src/lib.rs
-PropertyInfoBundle.php	PropertyInfoBundle	89	pending	
+PropertyInfoBundle.php	PropertyInfoBundle	89	ported	crates/property-info/src/bundle/mod.rs
 PropertyInfoCacheExtractor.php	PropertyInfoCacheExtractor	80	ported	crates/property-info/src/property_info_cache_extractor.rs
 PropertyInfoExtractor.php	PropertyInfoExtractor	60	ported	crates/property-info/src/property_info_extractor.rs
 PropertyInfoExtractorInterface.php	PropertyInfoExtractorInterface	4	ported	crates/property-info/src/property_info_extractor.rs
@@ -28,6 +28,6 @@ PropertyReadInfoExtractorInterface.php	PropertyReadInfoExtractorInterface	5	port
 PropertyTypeExtractorInterface.php	PropertyTypeExtractorInterface	6	ported	crates/property-info/src/lib.rs
 PropertyWriteInfo.php	PropertyWriteInfo	86	ported	crates/property-info/src/property_write_info.rs
 PropertyWriteInfoExtractorInterface.php	PropertyWriteInfoExtractorInterface	5	ported	crates/property-info/src/lib.rs
-Resources/config/property_info.php	-	54	pending	
+Resources/config/property_info.php	-	54	ported	crates/property-info/src/bundle/property_info_config.rs
 Util/PhpDocInheritance.php	PhpDocInheritance	94	ported	crates/property-info/src/util/php_doc_inheritance.rs
 Util/PhpDocTypeHelper.php	PhpDocTypeHelper	200	ported	crates/property-info/src/util/php_doc_type_helper.rs

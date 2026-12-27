@@ -1,6 +1,6 @@
 # symfony/object-mapper at 6c6a49c3fcf000f0ea52b98306037482e8c98d84: upstream file	classes	code lines	status	rust files
 Attribute/Map.php	Map	12	ported	crates/object-mapper/src/attribute/map.rs
-CacheWarmer/ObjectMapperCacheWarmer.php	ObjectMapperCacheWarmer	83	pending	
+CacheWarmer/ObjectMapperCacheWarmer.php	ObjectMapperCacheWarmer	83	ported	crates/object-mapper/src/cache_warmer.rs
 ClassHierarchyTrait.php	ClassHierarchyTrait	42	ported	crates/object-mapper/src/class_hierarchy.rs
 Condition/ClassRule.php	ClassRule	31	ported	crates/object-mapper/src/condition/class_rule.rs
 Condition/ClassRuleConditionCallableInterface.php	ClassRuleConditionCallableInterface	5	ported	crates/object-mapper/src/condition/class_rule_condition_callable_interface.rs
@@ -41,9 +41,9 @@ Metadata/SharedPropertyMetadataFactory.php	SharedPropertyMetadataFactory	14	port
 Metadata/SharedPropertyNameCollectionFactory.php	SharedPropertyNameCollectionFactory	14	ported	crates/object-mapper/src/metadata/shared_property_name_collection_factory.rs
 ObjectMapper.php	ObjectMapper	542	ported	crates/object-mapper/src/object_mapper.rs
 ObjectMapperAwareInterface.php	ObjectMapperAwareInterface	5	ported	crates/object-mapper/src/object_mapper_aware_interface.rs
-ObjectMapperBundle.php	ObjectMapperBundle	57	pending	
+ObjectMapperBundle.php	ObjectMapperBundle	57	ported	crates/object-mapper/src/bundle/mod.rs
 ObjectMapperInterface.php	ObjectMapperInterface	8	ported	crates/object-mapper/src/object_mapper_interface.rs
-Resources/config/object_mapper.php	-	110	pending	
+Resources/config/object_mapper.php	-	110	ported	crates/object-mapper/src/bundle/object_mapper.rs
 Transform/MapCollection.php	MapCollection	32	ported	crates/object-mapper/src/transform/map_collection.rs
 Transform/MapEnum.php	MapEnum	24	ported	crates/object-mapper/src/transform/map_enum.rs
 TransformCallableInterface.php	TransformCallableInterface	5	ported	crates/object-mapper/src/transform_callable_interface.rs

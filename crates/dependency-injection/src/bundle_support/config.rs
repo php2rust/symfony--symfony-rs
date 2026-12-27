@@ -91,6 +91,14 @@ pub fn unique_values(array: &PhpArray) -> PhpArray {
     out
 }
 
+/// An array key as PHP's string interpolation writes it.
+pub fn key(key: &Key) -> String {
+    match key {
+        Key::Int(i) => i.to_string(),
+        Key::Str(s) => s.to_string_lossy().into_owned(),
+    }
+}
+
 /// PHP's `\LogicException`.
 pub fn php_logic(message: impl Into<String>) -> Error {
     Error::new(ErrorKind::Other("LogicException".to_owned()), message)

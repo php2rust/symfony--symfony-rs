@@ -1,4 +1,4 @@
-//! Port of Symfony\Bundle\FrameworkBundle\CacheWarmer\AbstractPhpFileCacheWarmer.php:
+//! Port of Symfony\Component\Cache\CacheWarmer\AbstractPhpFileCacheWarmer.php:
 //! `warmUp()` fills an `ArrayAdapter` (the subclass's `doWarmUp()`), then
 //! writes its values to the `PhpArrayAdapter` file.
 //!
@@ -10,19 +10,24 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/framework-bundle CacheWarmer/AbstractPhpFileCacheWarmer.php
+//! Upstream: symfony/cache CacheWarmer/AbstractPhpFileCacheWarmer.php
 
 use php_value::deep_clone::deep_clone;
 use php_value::value::Thrown;
-use php_value::{Key, PhpArray};
-use symfony_cache::array_adapter::StoredValue;
-use symfony_cache::null_adapter::NullAdapter;
-use symfony_cache::php_array_adapter::PhpArrayAdapter;
-use symfony_cache::{ArrayAdapter, Exception};
+use php_value::{Key, PhpArray, Value};
 use symfony_type_info::class_table;
 
+use crate::array_adapter::StoredValue;
+use crate::null_adapter::NullAdapter;
+use crate::php_array_adapter::PhpArrayAdapter;
+use crate::{ArrayAdapter, Exception};
+
+/// `AbstractPhpFileCacheWarmer::class`.
+pub const ABSTRACT_PHP_FILE_CACHE_WARMER: &str =
+    "Symfony\\Component\\Cache\\CacheWarmer\\AbstractPhpFileCacheWarmer";
+
 /// A cache error as the exception PHP throws.
-pub(super) fn cache_thrown(error: &psr_cache::Throwable) -> Thrown {
+pub fn cache_thrown(error: &psr_cache::Throwable) -> Thrown {
     match Exception::of(error.as_ref()) {
         Some(exception) => Thrown::new(exception.class(), exception.message.clone(), 0),
         None => Thrown::new("Exception", error.to_string(), 0),
@@ -31,7 +36,7 @@ pub(super) fn cache_thrown(error: &psr_cache::Throwable) -> Thrown {
 
 /// `warmUp($cacheDir, $buildDir)`: `do_warm_up` is `doWarmUp()` over the
 /// `ArrayAdapter` (false when there is nothing to warm up); the values
-/// that are not `null` are written. Returns the
+/// that were looked up but not saved are left out. Returns the
 /// classes to preload (none: `PhpArrayAdapter::warmUp()` does not find
 /// them).
 ///
@@ -39,7 +44,7 @@ pub(super) fn cache_thrown(error: &psr_cache::Throwable) -> Thrown {
 ///
 /// What `doWarmUp()` throws, and the adapter's errors (a file that cannot
 /// be written, a value that cannot be exported).
-pub(super) fn warm_up(
+pub fn warm_up(
     php_array_file: &str,
     do_warm_up: impl FnOnce(&ArrayAdapter) -> Result<bool, Thrown>,
 ) -> Result<Vec<String>, Thrown> {
@@ -54,7 +59,7 @@ pub(super) fn warm_up(
     let mut values = PhpArray::new();
     for (key, value) in array_adapter.get_values(true) {
         let value = match value {
-            StoredValue::Miss => continue,
+            StoredValue::Miss | StoredValue::Plain(Value::Null) => continue,
             StoredValue::Plain(value) => value,
             StoredValue::Cloner(value) => deep_clone(&value).map_err(|e| {
                 Thrown::new(
@@ -64,9 +69,6 @@ pub(super) fn warm_up(
                 )
             })?,
         };
-        if value.is_null() {
-            continue;
-        }
         values.insert(Key::from_bytes(&key), value);
     }
 
@@ -82,9 +84,36 @@ pub(super) fn warm_up(
 /// # Errors
 ///
 /// `exception`, when the class exists.
-pub(super) fn ignore_autoload_exception(class: &str, exception: Thrown) -> Result<(), Thrown> {
+pub fn ignore_autoload_exception(class: &str, exception: Thrown) -> Result<(), Thrown> {
     if class_table::exists(class) {
         return Err(exception);
     }
     Ok(())
+}
+
+/// `warmUp()` and `isOptional()` of a warmer as methods of a PHP object
+/// (its [`php_value::PhpObject::call_method`]).
+pub fn call_method(
+    name: &str,
+    arguments: &[Value],
+    warm_up: impl FnOnce(&str, Option<&str>) -> Result<Vec<String>, Thrown>,
+) -> Option<Result<Value, Thrown>> {
+    let string = |value: &Value| {
+        value
+            .to_php_string()
+            .map(|s| s.to_string_lossy().into_owned())
+    };
+    match name.to_ascii_lowercase().as_str() {
+        "warmup" => {
+            let cache_dir = arguments.first().and_then(string).unwrap_or_default();
+            let build_dir = arguments.get(1).filter(|v| !v.is_null()).and_then(string);
+            Some(
+                warm_up(&cache_dir, build_dir.as_deref()).map(|classes| {
+                    Value::Array(PhpArray::list(classes.into_iter().map(Value::from)))
+                }),
+            )
+        }
+        "isoptional" => Some(Ok(Value::Bool(true))),
+        _ => None,
+    }
 }

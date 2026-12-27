@@ -9,6 +9,10 @@
 #![forbid(unsafe_code)]
 
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
+#[cfg(feature = "dependency-injection")]
+pub mod cache_warmer;
 pub mod class_hierarchy;
 pub mod condition;
 pub mod condition_callable_interface;

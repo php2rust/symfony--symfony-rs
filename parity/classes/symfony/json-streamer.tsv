@@ -29,7 +29,7 @@ Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/
 Exception/UnsupportedException.php	UnsupportedException	4	ported	crates/json-streamer/src/exception.rs
 JsonStreamReader.php	JsonStreamReader	86	ported	crates/json-streamer/src/json_stream_reader.rs
 JsonStreamWriter.php	JsonStreamWriter	100	ported	crates/json-streamer/src/json_stream_writer.rs
-JsonStreamerBundle.php	JsonStreamerBundle	81	pending	
+JsonStreamerBundle.php	JsonStreamerBundle	81	ported	crates/json-streamer/src/bundle/mod.rs
 Mapping/GenericTypePropertyMetadataLoader.php	GenericTypePropertyMetadataLoader	83	ported	crates/json-streamer/src/mapping/generic_type_property_metadata_loader.rs
 Mapping/PropertyMetadata.php	PropertyMetadata	46	ported	crates/json-streamer/src/mapping/property_metadata.rs
 Mapping/PropertyMetadataLoader.php	PropertyMetadataLoader	34	ported	crates/json-streamer/src/mapping/property_metadata_loader.rs
@@ -44,7 +44,7 @@ Read/LazyInstantiator.php	LazyInstantiator	22	ported	crates/json-streamer/src/re
 Read/PhpGenerator.php	PhpGenerator	670	ported	crates/json-streamer/src/read/php_generator.rs
 Read/Splitter.php	Splitter	375	ported	crates/json-streamer/src/read/splitter.rs
 Read/StreamReaderGenerator.php	StreamReaderGenerator	206	ported	crates/json-streamer/src/indistinguishable_types.rs crates/json-streamer/src/read/stream_reader_generator.rs crates/json-streamer/src/read/type_check.rs
-Resources/config/json_streamer.php	-	110	pending	
+Resources/config/json_streamer.php	-	110	ported	crates/json-streamer/src/bundle/json_streamer.rs
 StreamReaderInterface.php	StreamReaderInterface	6	ported	crates/json-streamer/src/read/stream_reader.rs
 StreamWriterInterface.php	StreamWriterInterface	6	ported	crates/json-streamer/src/write/stream_writer.rs
 StreamerDumper.php	StreamerDumper	69	ported	crates/json-streamer/src/streamer_dumper.rs

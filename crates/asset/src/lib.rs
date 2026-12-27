@@ -6,6 +6,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod context;
 pub mod exception;
 mod package;

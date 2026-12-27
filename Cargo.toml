@@ -9,6 +9,7 @@ members = [
     "crates/event-dispatcher",
     "crates/stopwatch",
     "crates/rate-limiter",
+    "crates/rate-limiter-dependency-injection",
     "crates/lock",
     "crates/psr-http-message-bridge",
     "crates/remote-event",

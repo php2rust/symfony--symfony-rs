@@ -34,15 +34,14 @@ assert!(mapper.map(&source, Target::None).is_err());
 | `MapCollection`, `MappingAwareTransformCallableInterface` | `Transform/MapCollection.php`, `MappingAwareTransformCallableInterface.php` | ObjectMapperTest |
 | The exceptions as one error with a class | `Exception/*.php` | ObjectMapperTest |
 | `ReverseMappingPass` and the run-time constructors of FrameworkBundle's `object_mapper.php` services: `ObjectMapper`, the metadata factories, `MapCollection` (feature `dependency-injection`) | `DependencyInjection/ReverseMappingPass.php` | ReverseMappingPassTest, FrameworkBundle's ObjectMapperTest |
+| `ObjectMapperBundle`, `ObjectMapperCacheWarmer` and `Resources/config/object_mapper.php` (feature `dependency-injection`), with the container constructors of the metadata factories | `ObjectMapperBundle.php`, `CacheWarmer/ObjectMapperCacheWarmer.php` | ObjectMapperBundleTest, ObjectMapperCacheWarmerTest; the tests boot a kernel (`symfony-bundle-test`) |
 
 The test fixtures (`Tests/Fixtures`) are declared from a recording of
 PHP's reflection (`scripts/record.sh object-mapper-fixtures`, into
 `tests/data/fixtures.json`); their method bodies that are more than
 plain statements are Rust in `tests/bodies.rs`.
 
-304 of the 321 upstream tests are ported. The 17 others are `pending`:
-`ObjectMapperBundle` and `ObjectMapperCacheWarmer`, which come with the
-bundles of the components.
+All 321 upstream tests are ported.
 
 - PHP 8.4 records the fixtures. It cannot read closures in attributes, so
   the two `ClosureCallable` classes are declared by hand in the test.

@@ -40,7 +40,7 @@ use symfony_dependency_injection::loader::{
     shared,
 };
 use symfony_dependency_injection::{
-    ContainerBuilder, Error, InvalidBehavior, Result, bundle_support,
+    ContainerBuilder, Error, InvalidBehavior, Reference, Result, bundle_support,
 };
 
 const LOADER_INTERFACE: &str = "Symfony\\Component\\Config\\Loader\\LoaderInterface";
@@ -101,6 +101,7 @@ pub struct TestKernel {
     var_dir: Arc<VarDir>,
     classes: BundleClasses,
     registry: Arc<ClassRegistry>,
+    debug: bool,
     bundles: Box<Bundles>,
     build: Option<Box<Build>>,
     configure: Option<Box<Configure>>,
@@ -122,6 +123,7 @@ impl TestKernel {
                 Arc::new(ServicesBundle::bundle())
             }),
             registry: Arc::clone(registry),
+            debug: true,
             bundles: Box::new(move || bundles().into_iter().collect()),
             build: None,
             configure: None,
@@ -159,6 +161,13 @@ impl TestKernel {
         self
     }
 
+    /// `new TestXKernel('test', false)`.
+    #[must_use]
+    pub fn without_debug(mut self) -> Self {
+        self.debug = false;
+        self
+    }
+
     /// `configureContainer(ContainerConfigurator $container)`.
     #[must_use]
     pub fn with_configuration(
@@ -171,7 +180,7 @@ impl TestKernel {
 
     /// `new TestXKernel('test', true)`.
     pub fn create(self) -> Arc<AbstractKernel<Self>> {
-        AbstractKernel::new("test", true, self).expect("new TestKernel()")
+        AbstractKernel::new("test", self.debug, self).expect("new TestKernel()")
     }
 
     /// The kernel booted, or what `boot()` throws.
@@ -293,6 +302,43 @@ pub fn process<B: ConfigurableInterface + 'static>(
         &Configuration::new(Arc::new(bundle), None, alias),
         &PhpArray::list(configs),
     )
+}
+
+/// `$this->expectException(InvalidConfigurationException::class)` and
+/// `$this->expectExceptionMessage($message)`.
+#[track_caller]
+pub fn assert_invalid_configuration(
+    message: &str,
+    processed: std::result::Result<PhpArray, symfony_config::Error>,
+) {
+    let e = processed.expect_err("an InvalidConfigurationException");
+    assert_eq!(
+        "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+        e.class().name()
+    );
+    assert!(e.to_string().contains(message), "{e}");
+}
+
+/// The id of the reference `value`.
+#[track_caller]
+pub fn reference_id(value: &Value) -> String {
+    let reference = Reference::from_value(value).expect("a reference");
+    reference.id().to_owned()
+}
+
+/// The arguments with a reference written as `@id`.
+pub fn plain(arguments: &PhpArray) -> PhpArray {
+    arguments
+        .iter()
+        .map(|(key, value)| {
+            let value = match (Reference::from_value(value), value) {
+                (Some(reference), _) => Value::from(format!("@{}", reference.id())),
+                (None, Value::Array(array)) => Value::Array(plain(array)),
+                (None, value) => value.clone(),
+            };
+            (key.clone(), value)
+        })
+        .collect()
 }
 
 /// What the compiler runs in [`container_from`].

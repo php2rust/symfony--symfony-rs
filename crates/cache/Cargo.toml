@@ -11,8 +11,8 @@ description = "Port of symfony/cache: CacheItem, the exceptions, the adapter int
 # The DependencyInjection namespace (CachePoolPass, CachePoolClearerPass,
 # CachePoolPrunerPass, CacheCollectorPass), which reads container
 # definitions (symfony/dependency-injection is in upstream's require-dev
-# only).
-dependency-injection = ["dep:symfony-dependency-injection"]
+# only), and the CacheWarmer namespace (TypeInfo's types can be exported).
+dependency-injection = ["dep:symfony-dependency-injection", "dep:symfony-type-info"]
 # Messenger/EarlyExpirationMessage.php, whose ids come from a
 # ReverseContainer.
 messenger = ["dependency-injection"]
@@ -97,6 +97,7 @@ symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatc
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
 # PhpArrayAdapter: VarExporter::export() of the values, and php_file to read
 # the generated file back.
+symfony-type-info = { path = "../type-info", optional = true }
 symfony-var-exporter = { path = "../var-exporter" }
 # hash('xxh128') (PLAN.md stack row): the pools' namespaces, and
 # PhpArrayAdapter's deduplication of values.

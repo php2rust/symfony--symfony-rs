@@ -4,7 +4,10 @@
 //!
 //! Upstream: symfony/rate-limiter Policy/Window.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use std::sync::Arc;
+
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
+use php_value::{Object, PhpArray, PhpObject, Value};
 
 use crate::limiter_interface::{LIMITER_STATE_INTERFACE, LimiterStateInterface};
 use crate::php;
@@ -150,6 +153,10 @@ impl LimiterStateInterface for Window {
 
 /// `__serialize()`: the properties `serialize()` writes.
 impl PhpObject for Window {
+    fn deep_clone(&self, _cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(Arc::new(self.clone()))
+    }
+
     fn class(&self) -> &str {
         Self::CLASS
     }

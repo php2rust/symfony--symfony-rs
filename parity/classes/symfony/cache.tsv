@@ -28,7 +28,7 @@ Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	ported	c
 Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	ported	crates/cache/src/traceable_adapter.rs
 CacheBundle.php	CacheBundle	278	pending	
 CacheItem.php	CacheItem	150	ported	crates/cache/src/cache_item.rs
-CacheWarmer/AbstractPhpFileCacheWarmer.php	AbstractPhpFileCacheWarmer	56	pending	
+CacheWarmer/AbstractPhpFileCacheWarmer.php	AbstractPhpFileCacheWarmer	56	ported	crates/cache/src/cache_warmer/abstract_php_file_cache_warmer.rs
 CacheWarmer/CachePoolClearerCacheWarmer.php	CachePoolClearerCacheWarmer	27	pending	
 Command/CachePoolClearCommand.php	CachePoolClearCommand	110	pending	
 Command/CachePoolDeleteCommand.php	CachePoolDeleteCommand	60	pending	

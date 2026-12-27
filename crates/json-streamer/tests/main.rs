@@ -20,6 +20,8 @@ mod dependency_injection;
 mod fixtures;
 mod json_stream_reader_test;
 mod json_stream_writer_test;
+#[cfg(feature = "dependency-injection")]
+mod json_streamer_bundle_test;
 mod mapping;
 mod read;
 mod streamer_dumper_test;

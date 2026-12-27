@@ -2394,6 +2394,16 @@ bundle before. `symfony-bundle-test` (tests only) has the test kernel.
 FrameworkBundle stays on 8.1 with its own copy of this configuration until
 all component bundles are there.
 
+December 27: the component bundles of 8.2, second group: RateLimiter,
+HtmlSanitizer, Asset, PropertyAccess, PropertyInfo, ObjectMapper and
+JsonStreamer. RateLimiterBundle has its own crate
+(`symfony-rate-limiter-dependency-injection`), because lock, cache and
+http-kernel depend on the component. `AbstractPhpFileCacheWarmer` moved from
+the framework bundle to `symfony_cache::cache_warmer`, as upstream. PHP writes
+a TypeInfo type into a cache file by reflection; here
+`Type::php_properties()` and `Type::from_php_properties()` give its
+properties to `symfony-var-exporter`.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

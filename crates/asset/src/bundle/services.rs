@@ -1,4 +1,4 @@
-//! The constructors of the asset services of `FrameworkBundle`
+//! The constructors of the asset services of `AssetBundle`
 //! (`Resources/config/assets.php`): `Packages`, the packages (`Package`,
 //! `PathPackage`, `UrlPackage`), the version strategies (`Empty`,
 //! `Static`, `JsonManifest`) and `RequestStackContext`, as symfony-asset's
@@ -8,26 +8,28 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use symfony_asset::context::{ContextInterface, RequestStackContext};
-use symfony_asset::service_object::{
-    CONTEXT_INTERFACE, ContextObject, PACKAGE_INTERFACE, PACKAGES, PackageObject, PackagesObject,
-    VERSION_STRATEGY_INTERFACE, VersionStrategyObject,
-};
-use symfony_asset::version_strategy::{
-    EmptyVersionStrategy, JsonManifestVersionStrategy, StaticVersionStrategy,
-    VersionStrategyInterface,
-};
-use symfony_asset::{Package, PackageInterface, Packages, PathPackage, UrlPackage};
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::bundle_support::service::{add_class, argument, type_error};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_dependency_injection::object::arc_of;
 use symfony_http_client::HttpClientInterface;
 use symfony_http_client::dependency_injection::services::{
     HTTP_CLIENT_INTERFACE, HttpClientObject,
 };
 use symfony_http_foundation::request_stack_object::RequestStackObject;
-use symfony_http_kernel::services::arc_of;
+
+use crate::context::{ContextInterface, RequestStackContext};
+use crate::service_object::{
+    CONTEXT_INTERFACE, ContextObject, PACKAGE_INTERFACE, PACKAGES, PackageObject, PackagesObject,
+    VERSION_STRATEGY_INTERFACE, VersionStrategyObject,
+};
+use crate::version_strategy::{
+    EmptyVersionStrategy, JsonManifestVersionStrategy, StaticVersionStrategy,
+    VersionStrategyInterface,
+};
+use crate::{Package, PackageInterface, Packages, PathPackage, UrlPackage};
 
 const PACKAGE: &str = "Symfony\\Component\\Asset\\Package";
 const PATH_PACKAGE: &str = "Symfony\\Component\\Asset\\PathPackage";
@@ -40,41 +42,8 @@ const STATIC_VERSION_STRATEGY: &str =
 const JSON_MANIFEST_VERSION_STRATEGY: &str =
     "Symfony\\Component\\Asset\\VersionStrategy\\JsonManifestVersionStrategy";
 
-fn add(
-    registry: &mut ClassRegistry,
-    class: &str,
-    constructor: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
-) {
-    let metadata = registry
-        .class(class)
-        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
-        .with_constructor(constructor);
-    registry.add_class(metadata);
-}
-
-/// The argument at `position`, or named `name`; `null` when not given.
-fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
-    arguments
-        .get(&Key::Int(position))
-        .or_else(|| arguments.get(&Key::from(name)))
-        .cloned()
-        .unwrap_or_default()
-}
-
-/// A constructor argument of the wrong type, as PHP's `TypeError`.
-fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Value) -> Error {
-    Error::new(
-        ErrorKind::Other("TypeError".to_owned()),
-        format!(
-            "{class}::__construct(): Argument #{} (${name}) must be of type {ty}, {} given",
-            position + 1,
-            given.debug_type()
-        ),
-    )
-}
-
 /// An error of symfony/asset, as the container throws it.
-fn container_error(error: &symfony_asset::exception::Error) -> Error {
+fn container_error(error: &crate::exception::Error) -> Error {
     Error::new(
         ErrorKind::Other(error.class().name().to_owned()),
         String::from_utf8_lossy(error.get_message()).into_owned(),
@@ -181,8 +150,8 @@ fn packages(arguments: &PhpArray) -> Result<Value> {
 
 /// Declares to `registry` the constructors of the asset services.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    add(registry, PACKAGES, packages);
-    add(registry, PACKAGE, |arguments| {
+    add_class(registry, PACKAGES, &[], packages);
+    add_class(registry, PACKAGE, &[], |arguments| {
         let strategy = version_strategy(arguments, PACKAGE, 0)?;
         let context = context(arguments, PACKAGE, 1)?;
         Ok(PackageObject::value(
@@ -190,7 +159,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(Package::new(strategy, context)),
         ))
     });
-    add(registry, PATH_PACKAGE, |arguments| {
+    add_class(registry, PATH_PACKAGE, &[], |arguments| {
         let base_path = bytes(&argument(arguments, 0, "basePath"));
         let strategy = version_strategy(arguments, PATH_PACKAGE, 1)?;
         let context = context(arguments, PATH_PACKAGE, 2)?;
@@ -199,7 +168,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(PathPackage::new(&base_path, strategy, context)),
         ))
     });
-    add(registry, URL_PACKAGE, |arguments| {
+    add_class(registry, URL_PACKAGE, &[], |arguments| {
         // `string|array $baseUrls`.
         let base_urls: Vec<Vec<u8>> = match argument(arguments, 0, "baseUrls") {
             Value::Array(urls) => urls.values().map(bytes).collect(),
@@ -211,7 +180,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         let package = UrlPackage::new(&urls, strategy, context).map_err(|e| container_error(&e))?;
         Ok(PackageObject::value(URL_PACKAGE, Arc::new(package)))
     });
-    add(registry, REQUEST_STACK_CONTEXT, |arguments| {
+    add_class(registry, REQUEST_STACK_CONTEXT, &[], |arguments| {
         let stack = argument(arguments, 0, "requestStack");
         let Some(stack) = RequestStackObject::stack(&stack) else {
             return Err(type_error(
@@ -229,13 +198,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(RequestStackContext::new(stack, base_path, secure)),
         ))
     });
-    add(registry, EMPTY_VERSION_STRATEGY, |_| {
+    add_class(registry, EMPTY_VERSION_STRATEGY, &[], |_| {
         Ok(VersionStrategyObject::value(
             EMPTY_VERSION_STRATEGY,
             Arc::new(EmptyVersionStrategy),
         ))
     });
-    add(registry, STATIC_VERSION_STRATEGY, |arguments| {
+    add_class(registry, STATIC_VERSION_STRATEGY, &[], |arguments| {
         let version = bytes(&argument(arguments, 0, "version"));
         let format = argument(arguments, 1, "format");
         let format = (!format.is_null()).then(|| bytes(&format));
@@ -244,7 +213,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(StaticVersionStrategy::new(version, format.as_deref())),
         ))
     });
-    add(registry, JSON_MANIFEST_VERSION_STRATEGY, |arguments| {
+    add_class(registry, JSON_MANIFEST_VERSION_STRATEGY, &[], |arguments| {
         let given = argument(arguments, 1, "httpClient");
         let client = if given.is_null() {
             None

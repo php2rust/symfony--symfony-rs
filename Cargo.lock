@@ -6439,7 +6439,11 @@ dependencies = [
  "crc32fast",
  "php2rs-rustfony-finder",
  "php2rust-value",
+ "rstest",
+ "symfony-asset",
+ "symfony-bundle-test",
  "symfony-config",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-client-contracts",
  "symfony-http-foundation",
@@ -6661,6 +6665,7 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-php-mongodb",
+ "symfony-type-info",
  "symfony-var-exporter",
  "twox-hash",
 ]
@@ -7264,6 +7269,7 @@ dependencies = [
  "symfony-property-access",
  "symfony-property-info",
  "symfony-rate-limiter",
+ "symfony-rate-limiter-dependency-injection",
  "symfony-routing",
  "symfony-scheduler",
  "symfony-security-bundle",
@@ -7377,9 +7383,14 @@ version = "0.1.0"
 dependencies = [
  "idna",
  "indexmap",
+ "php2rust-value",
  "regex",
  "rstest",
  "serde_json",
+ "symfony-bundle-test",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-html-sanitizer",
  "symfony-php-html5",
 ]
 
@@ -7639,6 +7650,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "serde_json",
+ "symfony-bundle-test",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-php-call-stack",
@@ -8273,7 +8285,9 @@ dependencies = [
  "psr-cache",
  "rstest",
  "serde_json",
+ "symfony-bundle-test",
  "symfony-cache",
+ "symfony-config",
  "symfony-dependency-injection",
  "symfony-http-kernel",
  "symfony-php-classes",
@@ -8540,7 +8554,9 @@ dependencies = [
  "php2rust-value",
  "psr-cache",
  "rstest",
+ "symfony-bundle-test",
  "symfony-cache",
+ "symfony-config",
  "symfony-dependency-injection",
  "symfony-php-classes",
  "symfony-property-info",
@@ -8560,8 +8576,11 @@ dependencies = [
  "psr-cache",
  "rstest",
  "serde_json",
+ "symfony-bundle-test",
  "symfony-cache",
+ "symfony-config",
  "symfony-dependency-injection",
+ "symfony-http-kernel",
  "symfony-property-info",
  "symfony-serializer",
  "symfony-type-info",
@@ -8630,6 +8649,19 @@ dependencies = [
  "sha1 0.11.0",
  "symfony-lock",
  "symfony-options-resolver",
+]
+
+[[package]]
+name = "symfony-rate-limiter-dependency-injection"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "symfony-bundle-test",
+ "symfony-cache",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-lock",
+ "symfony-rate-limiter",
 ]
 
 [[package]]

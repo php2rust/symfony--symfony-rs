@@ -15,10 +15,9 @@ use php_value::object::EnumCase;
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::{Error, ErrorKind, Result};
-use symfony_html_sanitizer::html_sanitizer_config::Names;
-use symfony_html_sanitizer::{
-    AttributeSanitizer, HtmlSanitizer, HtmlSanitizerAction, HtmlSanitizerConfig,
-};
+
+use crate::html_sanitizer_config::Names;
+use crate::{AttributeSanitizer, HtmlSanitizer, HtmlSanitizerAction, HtmlSanitizerConfig};
 
 /// `HtmlSanitizerConfig::class`.
 pub const HTML_SANITIZER_CONFIG: &str = "Symfony\\Component\\HtmlSanitizer\\HtmlSanitizerConfig";
