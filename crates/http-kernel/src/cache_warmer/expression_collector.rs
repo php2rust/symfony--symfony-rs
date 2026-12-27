@@ -108,7 +108,6 @@ impl ExpressionCollector {
                 }) else {
                     continue;
                 };
-                let values = object.properties();
                 for (property, options) in
                     properties.as_array().into_iter().flat_map(PhpArray::iter)
                 {
@@ -119,7 +118,7 @@ impl ExpressionCollector {
                         key_text(property),
                         get_short_name(object.class())
                     );
-                    let value = values.get(property).cloned().unwrap_or_default();
+                    let value = object.property(&property.bytes()).unwrap_or_default();
 
                     let found = if strings_are_expressions && matches!(value, Value::String(_)) {
                         vec![value]

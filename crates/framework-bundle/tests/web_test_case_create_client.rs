@@ -189,7 +189,7 @@ fn create_client_after_booting_the_kernel_fails() {
         };
         assert_eq!("LogicException", error.class());
         assert_eq!(
-            "Booting the kernel before calling \"Symfony\\Bundle\\FrameworkBundle\\Test\\WebTestCase::createClient()\" is not supported, the kernel should only be booted once.",
+            "Booting the kernel before calling \"Symfony\\Bundle\\FrameworkBundle\\Test\\WebTestCase::createClient()\" is not supported, the kernel should only be booted once. To set up services before the requests, use the \"configure_container\" option instead.",
             error.message()
         );
     });

@@ -10,6 +10,8 @@ pub mod abstract_renderer_engine;
 pub mod attribute;
 pub mod button;
 pub mod button_builder;
+#[cfg(feature = "dependency-injection")]
+pub mod cache_warmer;
 pub mod callable;
 pub mod callback_transformer;
 pub mod choice_list;

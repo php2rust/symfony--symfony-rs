@@ -428,3 +428,77 @@ pub fn container(registry: &Arc<ClassRegistry>, parameters: &PhpArray) -> Result
     }
     Ok(container)
 }
+
+/// The classes, with their interfaces, that
+/// [`declare_later_classes`] declares.
+const LATER_CLASSES: &[(&str, &[&str])] = &[
+    (
+        "Symfony\\Bundle\\FrameworkBundle\\Test\\TestContainer",
+        &["Symfony\\Component\\DependencyInjection\\ContainerInterface"],
+    ),
+    (
+        "Symfony\\Component\\Cache\\CacheWarmer\\CachePoolClearerCacheWarmer",
+        &["Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface"],
+    ),
+    (
+        "Symfony\\Component\\Cache\\Marshaller\\DefaultMarshaller",
+        &["Symfony\\Component\\Cache\\Marshaller\\MarshallerInterface"],
+    ),
+    (
+        "Symfony\\Component\\HttpKernel\\HttpCache\\Store",
+        &["Symfony\\Component\\HttpKernel\\HttpCache\\StoreInterface"],
+    ),
+    (
+        "Symfony\\Bundle\\FrameworkBundle\\HttpCache\\HttpCache",
+        &["Symfony\\Component\\HttpKernel\\HttpKernelInterface"],
+    ),
+    ("Symfony\\Component\\Console\\Command\\LazyCommand", &[]),
+    (
+        "Symfony\\Component\\Console\\CommandLoader\\ContainerCommandLoader",
+        &["Symfony\\Component\\Console\\CommandLoader\\CommandLoaderInterface"],
+    ),
+    (
+        "Symfony\\Component\\Form\\CacheWarmer\\TypeInfoFormTypeGuesserCacheWarmer",
+        &["Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface"],
+    ),
+    (
+        "Symfony\\Component\\HttpKernel\\CacheWarmer\\SerializeControllerResultCacheWarmer",
+        &["Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface"],
+    ),
+    (
+        "Symfony\\Component\\Messenger\\Handler\\HandlerDescriptor",
+        &[],
+    ),
+    (
+        "Symfony\\Component\\PropertyInfo\\CacheWarmer\\PropertyInfoCacheWarmer",
+        &["Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface"],
+    ),
+    (
+        "Symfony\\Component\\PropertyInfo\\PropertyInfoCacheExtractor",
+        &[
+            "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface",
+            "Symfony\\Component\\PropertyInfo\\PropertyInitializableExtractorInterface",
+        ],
+    ),
+];
+
+/// Declares, for a kernel with recorded classes, the classes that PHP
+/// had not loaded when it recorded them: its autoloader loads them at
+/// their first use, and here they come from the `FrameworkBundle`'s
+/// `run_time_classes`. A class that the recording has stays as it is.
+pub fn declare_later_classes(registry: &mut ClassRegistry, run_time_classes: &ClassRegistry) {
+    for (class, interfaces) in LATER_CLASSES {
+        if registry.class(class).is_some() {
+            continue;
+        }
+        let Some(class) = run_time_classes.class(class) else {
+            continue;
+        };
+        for interface in *interfaces {
+            if registry.class(interface).is_none() {
+                registry.add_class(ClassMetadata::interface(interface));
+            }
+        }
+        registry.add_class((*class).clone().with_interfaces(interfaces));
+    }
+}

@@ -486,7 +486,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/finder | 160 | 154 | 6 | 0 |
 | symfony/firebase-notifier | 29 | 29 | 0 | 0 |
 | symfony/flysystem-key-management | 29 | 29 | 0 | 0 |
-| symfony/form | 3,240 | 3,219 | 18 | 3 |
+| symfony/form | 3,240 | 3,222 | 18 | 0 |
 | symfony/forty-six-elks-notifier | 13 | 13 | 0 | 0 |
 | symfony/framework-bundle | 1,091 | 1,076 | 14 | 1 |
 | symfony/free-mobile-notifier | 14 | 14 | 0 | 0 |
@@ -500,7 +500,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 1,482 | 1,245 | 237 | 0 |
 | symfony/http-foundation | 1,146 | 1,110 | 36 | 0 |
-| symfony/http-kernel | 1,531 | 1,488 | 41 | 2 |
+| symfony/http-kernel | 1,531 | 1,490 | 41 | 0 |
 | symfony/infobip-mailer | 27 | 27 | 0 | 0 |
 | symfony/infobip-notifier | 12 | 12 | 0 | 0 |
 | symfony/instagram-notifier | 28 | 28 | 0 | 0 |
@@ -637,7 +637,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **38,272** | **36,854** | **1,381** | **37** |
+| **Total** | **38,272** | **36,859** | **1,381** | **32** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

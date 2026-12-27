@@ -101,17 +101,17 @@ pub fn assertion_failure<T: Debug>(result: Result<T, AssertionError>) -> String 
 pub struct SymfonyCli;
 
 impl SymfonyCli {
-    const VARIABLES: [(&str, &str); 3] = [
-        ("SCRIPT_FILENAME", "/console.php"),
-        ("SYMFONY_CLI_CONSOLE_COMMAND", "[\"symfony\",\"console\"]"),
-        ("SYMFONY_CLI_CONSOLE_SCRIPT", "/console.php"),
-    ];
+    const COMMAND: &str = "SYMFONY_CLI_CONSOLE_COMMAND";
+    /// The entries with the console's script: a file that exists.
+    const SCRIPTS: [&str; 2] = ["SCRIPT_FILENAME", "SYMFONY_CLI_CONSOLE_SCRIPT"];
 
     /// Writes the entries.
     #[must_use]
     pub fn start() -> Self {
-        for (name, value) in Self::VARIABLES {
-            symfony_console::env::set_server(name, Some(value));
+        let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/functional_client.rs");
+        symfony_console::env::set_server(Self::COMMAND, Some("[\"symfony\",\"console\"]"));
+        for name in Self::SCRIPTS {
+            symfony_console::env::set_server(name, Some(script));
         }
         Self
     }
@@ -119,7 +119,8 @@ impl SymfonyCli {
 
 impl Drop for SymfonyCli {
     fn drop(&mut self) {
-        for (name, _) in Self::VARIABLES {
+        symfony_console::env::set_server(Self::COMMAND, None);
+        for name in Self::SCRIPTS {
             symfony_console::env::set_server(name, None);
         }
     }

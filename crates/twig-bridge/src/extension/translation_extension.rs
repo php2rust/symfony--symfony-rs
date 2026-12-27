@@ -415,16 +415,9 @@ fn with_extension<T>(
     env: &Environment,
     f: impl FnOnce(&TranslationExtension) -> Result<T, Error>,
 ) -> Result<T, Error> {
-    let extension = env.extension(TranslationExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<TranslationExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                TranslationExtension::CLASS
-            ))
-        })?;
+    let extension =
+        crate::service::extension_of::<TranslationExtension>(env, TranslationExtension::CLASS)?;
+    let extension = &*extension;
     f(extension)
 }
 

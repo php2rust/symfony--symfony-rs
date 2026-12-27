@@ -128,9 +128,13 @@ function declared_classes(callable $root): array
             ];
         }
         $constants = [];
+        $constantAttributes = [];
         foreach ($r->getReflectionConstants() as $constant) {
             if ($constant->class !== $r->name) {
                 continue;
+            }
+            foreach (attributes_of($constant->getAttributes()) as $attribute) {
+                $constantAttributes[] = [$constant->name, $attribute];
             }
             try {
                 $constants[] = [$constant->name, typed_value($constant->getValue())];
@@ -153,7 +157,7 @@ function declared_classes(callable $root): array
             'methods' => $methods,
             'properties' => $properties,
             'constants' => $constants,
-        ];
+        ] + ($constantAttributes ? ['constant_attributes' => $constantAttributes] : []);
     }
     usort($classes, static fn ($a, $b) => strcmp($a['name'], $b['name']));
 

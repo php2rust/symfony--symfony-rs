@@ -598,11 +598,23 @@ fn test_bundle_files(root: &str) {
 /// the Twig loader registers.
 fn resource_dirs(root: &str) {
     let upstream = Path::new(UPSTREAM_APP).join("../../../..");
+    // what a glob of a service file finds: the names only
+    let sources = upstream.join("workflow/Validator");
+    let validators = format!("{root}/vendor/symfony/workflow/Validator");
+    if sources.is_dir() && !Path::new(&validators).is_dir() {
+        std::fs::create_dir_all(&validators).expect("workflow's validators");
+        for entry in std::fs::read_dir(&sources).expect("workflow's validators") {
+            let name = entry.expect("a validator").file_name();
+            std::fs::write(Path::new(&validators).join(name), b"").expect("a validator");
+        }
+    }
     for (package, dir) in [
         ("validator", "Resources/translations"),
         ("form", "Resources/translations"),
         ("security-core", "Resources/translations"),
         ("twig-bridge", "Resources/views"),
+        // the form types that use the translator
+        ("form", "Extension/Core/Type"),
     ] {
         let source = upstream.join(format!("{package}/{dir}"));
         let target = format!("{root}/vendor/symfony/{package}/{dir}");
@@ -715,7 +727,11 @@ fn public_service(arguments: &PhpArray) -> Value {
 fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
     install_files(root, data);
-    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    let run_time_classes = symfony_framework_bundle::run_time_classes();
+    registry.adopt_implementations(&run_time_classes);
+    // Classes of services that PHP had not made when it recorded the
+    // declared classes: its autoloader loads them at their first use.
+    symfony_bundle_test::declare_later_classes(&mut registry, &run_time_classes);
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     let mut twig_bundle = ClassRegistry::new();
     symfony_twig_bundle::register_classes(&mut twig_bundle);

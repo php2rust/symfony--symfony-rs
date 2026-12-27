@@ -5,8 +5,8 @@
 //! PHP's process state is passed in, not read from globals:
 //!
 //! - `$_ENV`, `$_SERVER` and `getenv()` are a symfony-dotenv
-//!   [`Globals`], shared behind a lock (the CLI's own superglobals by
-//!   default, [`Globals::from_process`]). The lookup order is upstream's:
+//!   [`Globals`], shared behind a lock (by default the current
+//!   kernel's, else the CLI's own superglobals, [`Globals::from_process`]). The lookup order is upstream's:
 //!   `$_ENV`, then `$_SERVER`, then `getenv()`, then the loaders, then
 //!   the container's `env(NAME)` parameter. For an `HTTP_*` name, `$_ENV`
 //!   counts only when Dotenv set the value, and `$_SERVER` never.
@@ -31,7 +31,7 @@
 mod builtins;
 pub mod mt_rand;
 
-use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use php_value::constants::Registry;
 use php_value::filter::{FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var};
@@ -40,6 +40,7 @@ use php_value::object::{EnumFromError, backed_enum_from};
 use php_value::{Key, PhpArray, PhpString, Value, base64, json, url, vars};
 use symfony_dotenv::{Dotenv, Globals};
 
+use crate::class_metadata::{SharedGlobals, current_globals};
 use crate::container::{ENV_VAR_PROCESSORS_LOCATOR, EnvProcessorObject};
 use crate::container_interface::{ContainerInterface, InvalidBehavior};
 use crate::env_var_loader_interface::EnvVarLoaderInterface;
@@ -100,7 +101,7 @@ pub struct EnvVarProcessor {
     loaders: Mutex<Option<Arc<dyn EnvVarLoaders>>>,
     original_loaders: Option<Arc<dyn EnvVarLoaders>>,
     loaded_vars: Mutex<Vec<PhpArray>>,
-    globals: Arc<RwLock<Globals>>,
+    globals: SharedGlobals,
     constants: Registry,
     /// `$resolvesPlainEnvVars`.
     resolves_plain_env_vars: OnceLock<bool>,
@@ -236,7 +237,7 @@ impl EnvVarProcessor {
             loaders: Mutex::new(loaders.clone()),
             original_loaders: loaders,
             loaded_vars: Mutex::new(Vec::new()),
-            globals: Arc::new(RwLock::new(Globals::from_process(true))),
+            globals: current_globals(),
             constants: Registry::with_core(),
             resolves_plain_env_vars: OnceLock::new(),
         }
@@ -244,7 +245,7 @@ impl EnvVarProcessor {
 
     /// Reads `$_ENV`, `$_SERVER` and `getenv()` from `globals`.
     #[must_use]
-    pub fn with_globals(mut self, globals: Arc<RwLock<Globals>>) -> Self {
+    pub fn with_globals(mut self, globals: SharedGlobals) -> Self {
         self.globals = globals;
         self
     }
@@ -269,7 +270,7 @@ impl EnvVarProcessor {
     fn lookup(&self, name: &str) -> Result<Value> {
         let key = Key::from(name);
         let mut env = {
-            let globals = self.globals.read().unwrap_or_else(PoisonError::into_inner);
+            let globals = lock(&self.globals);
             // web servers pass request headers as HTTP_* vars, which some
             // SAPIs also expose in $_ENV and getenv()
             let found = if name.starts_with("HTTP_") {
@@ -287,7 +288,7 @@ impl EnvVarProcessor {
             false
         } else {
             if env.is_null() {
-                let globals = self.globals.read().unwrap_or_else(PoisonError::into_inner);
+                let globals = lock(&self.globals);
                 env = globals
                     .getenv(name.as_bytes())
                     .map_or(Value::Bool(false), bytes);
@@ -506,7 +507,7 @@ impl EnvVarProcessor {
 
         let key = Key::from(name);
         {
-            let globals = self.globals.read().unwrap_or_else(PoisonError::into_inner);
+            let globals = lock(&self.globals);
             let found = if name.starts_with("HTTP_") {
                 is_loaded_by_dotenv(&globals, name)
                     .then(|| get_set(&globals.env, &key))

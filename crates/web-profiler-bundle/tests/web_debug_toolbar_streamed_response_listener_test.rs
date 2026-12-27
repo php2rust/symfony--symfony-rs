@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use php_value::Handle;
 use rstest::rstest;
-use symfony_event_dispatcher::Subscription;
+use symfony_event_dispatcher::{SubscribedMethod, Subscription};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
@@ -277,14 +277,27 @@ fn testListenerPriorityIsLowerThanProfilerListener() {
         .iter()
         .find(|(name, _)| *name == KernelEvents::RESPONSE)
         .map(|(_, subscription)| subscription);
-    let Some(Subscription::Methods(methods)) = response else {
+    let Some(Subscription::KeyedMethods(methods)) = response else {
         panic!("not a list of methods");
     };
+    let method = |method, priority, before, after| SubscribedMethod {
+        method,
+        priority: Some(priority),
+        before,
+        after,
+    };
+    let session = "Symfony\\Component\\HttpKernel\\EventListener\\SessionListener";
+    let profiler = "Symfony\\Component\\HttpKernel\\EventListener\\ProfilerListener";
     assert_eq!(
         &[
-            ("keepFlashesOfInterceptedRedirects", -999),
-            ("applyCspNoncesToDumps", -1023),
-            ("onKernelResponse", -2048),
+            method(
+                "keepFlashesOfInterceptedRedirects",
+                -999,
+                vec![session],
+                vec![]
+            ),
+            method("applyCspNoncesToDumps", -1023, vec![profiler], vec![]),
+            method("onKernelResponse", -2048, vec![], vec![profiler]),
         ],
         methods.as_slice()
     );

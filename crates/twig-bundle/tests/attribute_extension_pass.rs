@@ -165,7 +165,7 @@ fn an_extension_class_with_attributes_is_not_an_attribute_extension() {
     let container = boot(&[EXTENSION_CLASS]).expect("boot");
 
     assert_eq!(
-        vec!["twig.extension".to_owned(), "twig.runtime".to_owned()],
+        vec!["twig.runtime".to_owned(), "twig.extension".to_owned()],
         tag_names(&container, EXTENSION_CLASS)
     );
     assert!(!container.has_definition(&format!(".twig.extension.{EXTENSION_CLASS}")));

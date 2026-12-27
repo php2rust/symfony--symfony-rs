@@ -68,7 +68,7 @@ type RestrictedFields = Option<Vec<String>>;
 /// `CacheAttributeListener`.
 #[derive(Default)]
 pub struct CacheAttributeListener {
-    expression_language: OnceLock<ExpressionLanguage>,
+    expression_language: OnceLock<Arc<ExpressionLanguage>>,
     /// `$hasPublicOrPrivateCacheControlDirective`: whether the public or
     /// private directive of a response was set by the controller or by a
     /// more specific attribute.
@@ -83,9 +83,11 @@ impl CacheAttributeListener {
     }
 
     /// `new CacheAttributeListener($expressionLanguage)`.
-    pub fn with_expression_language(expression_language: ExpressionLanguage) -> Self {
+    pub fn with_expression_language(
+        expression_language: impl Into<Arc<ExpressionLanguage>>,
+    ) -> Self {
         let listener = Self::default();
-        let _ = listener.expression_language.set(expression_language);
+        let _ = listener.expression_language.set(expression_language.into());
         listener
     }
 
@@ -616,7 +618,7 @@ impl CacheAttributeListener {
         )
         .map_err(error)?;
         let language = ExpressionLanguage::with(None, &[&constants]).map_err(error)?;
-        Ok(self.expression_language.get_or_init(|| language))
+        Ok(self.expression_language.get_or_init(|| Arc::new(language)))
     }
 }
 

@@ -166,7 +166,7 @@ fn testLintFileNotReadable(mut files: Files) {
 fn testGetHelp() {
     let command: Command = YamlLintCommand::command(None, None, None).unwrap();
     let expected =
-        "Or find all files in a bundle:\n\n  <info>php %command.full_name% @AcmeDemoBundle</info>";
+        "Or find all files in a bundle:\n\n  <info>%command.invocation% @AcmeDemoBundle</info>";
 
     assert!(command.get_help().contains(expected));
 }

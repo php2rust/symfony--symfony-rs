@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
+use php_value::{PhpArray, php_array};
 use rstest::rstest;
 use symfony_console::application::SharedCommand;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
@@ -96,20 +96,43 @@ fn testDispatchersOption() {
 
 /// The commands that the container makes, and the names they have.
 #[rstest]
-#[case::event_dispatcher("EventDispatcherDebugCommand", "debug:event-dispatcher")]
-#[case::router_match("RouterMatchCommand", "router:match")]
-#[case::yaml_lint("YamlLintCommand", "lint:yaml")]
-#[case::xliff_lint("XliffLintCommand", "lint:xliff")]
-fn the_container_makes_the_command(#[case] class: &str, #[case] name: &str) {
-    let class = format!("Symfony\\Bundle\\FrameworkBundle\\Command\\{class}");
-    let locator = ServiceLocator::new(Vec::new()).into_value();
+#[case::event_dispatcher(
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\EventDispatcherDebugCommand",
+    "debug:event-dispatcher",
+    true
+)]
+#[case::router_match(
+    "Symfony\\Component\\Routing\\Command\\RouterMatchCommand",
+    "router:match",
+    true
+)]
+#[case::yaml_lint(
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\YamlLintCommand",
+    "lint:yaml",
+    false
+)]
+#[case::xliff_lint(
+    "Symfony\\Bundle\\FrameworkBundle\\Command\\XliffLintCommand",
+    "lint:xliff",
+    true
+)]
+fn the_container_makes_the_command(
+    #[case] class: &str,
+    #[case] name: &str,
+    #[case] with_locator: bool,
+) {
+    let arguments = if with_locator {
+        PhpArray::list([ServiceLocator::new(Vec::new()).into_value()])
+    } else {
+        PhpArray::new()
+    };
     let service = run_time_classes()
-        .class(&class)
+        .class(class)
         .unwrap()
         .constructor
         .as_ref()
         .unwrap()
-        .call(&php_array![locator])
+        .call(&arguments)
         .unwrap();
 
     let command = SharedCommand::from_value(&service).unwrap();

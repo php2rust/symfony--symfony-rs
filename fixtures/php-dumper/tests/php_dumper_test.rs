@@ -24,7 +24,7 @@
 
 #![allow(non_snake_case, reason = "test names are PHPUnit's")]
 
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, Mutex};
 
 use php_dumper_fixture::classes::{
     CIRCULAR_SETTER_B, COMPILER_FOO, DEPENDENCY_CONTAINER, DEPENDENCY_CONTAINER_INTERFACE,
@@ -289,7 +289,7 @@ fn testCircularDynamicEnv() {
     let container = circular_dynamic_env::container(registry()).unwrap();
     let mut globals = Globals::new();
     globals.putenv(b"DUMMY_ENV_VAR=%foo%");
-    let globals = Arc::new(RwLock::new(globals));
+    let globals = Arc::new(Mutex::new(globals));
     container.set_default_env_var_processor(Arc::new(move |c: &Container| {
         let this = c.downgrade().upgrade().expect("the container is alive");
         Arc::new(EnvVarProcessor::new(this, None).with_globals(globals.clone()))
@@ -806,7 +806,7 @@ fn testEnvExpressionFunction() {
     let mut globals = Globals::new();
     // $_ENV['BAR_FOO'] = 'Foo value';
     globals.env.insert("BAR_FOO", Value::from("Foo value"));
-    let globals = Arc::new(RwLock::new(globals));
+    let globals = Arc::new(Mutex::new(globals));
     container.set_default_env_var_processor(Arc::new(move |c: &Container| {
         let this = c.downgrade().upgrade().expect("the container is alive");
         Arc::new(EnvVarProcessor::new(this, None).with_globals(globals.clone()))
@@ -1287,7 +1287,7 @@ fn testEnvParameter() {
     let rand = i64::from(std::process::id());
     let mut globals = Globals::new();
     globals.putenv(format!("Baz={rand}").as_bytes());
-    let globals = Arc::new(RwLock::new(globals));
+    let globals = Arc::new(Mutex::new(globals));
     let container = env_parameters::container(registry()).unwrap();
     container.set_default_env_var_processor(Arc::new(move |c: &Container| {
         let this = c.downgrade().upgrade().expect("the container is alive");
@@ -1333,7 +1333,7 @@ fn testExportMultilineAndConcatenatedEnvParameters(
     for variable in env {
         globals.putenv(variable.as_bytes());
     }
-    let globals = Arc::new(RwLock::new(globals));
+    let globals = Arc::new(Mutex::new(globals));
     let container = env_export::container(registry()).unwrap();
     container.set_default_env_var_processor(Arc::new(move |c: &Container| {
         let this = c.downgrade().upgrade().expect("the container is alive");

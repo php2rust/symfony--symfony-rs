@@ -71,16 +71,9 @@ impl Extension for StopwatchExtension {
 
 /// `$this->env->getExtension(StopwatchExtension::class)->getStopwatch()`.
 fn stopwatch(env: &Environment) -> Result<Arc<Stopwatch>, Error> {
-    let extension = env.extension(StopwatchExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<StopwatchExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                StopwatchExtension::CLASS
-            ))
-        })?;
+    let extension =
+        crate::service::extension_of::<StopwatchExtension>(env, StopwatchExtension::CLASS)?;
+    let extension = &*extension;
     extension.get_stopwatch().cloned().ok_or_else(|| {
         Error::exception(
             "TypeError",

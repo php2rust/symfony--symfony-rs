@@ -363,16 +363,9 @@ fn with_extension(
     method: &str,
     f: impl FnOnce(&WorkflowExtension, &Arguments<'_>) -> R,
 ) -> R {
-    let extension = call.env.extension(WorkflowExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<WorkflowExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                WorkflowExtension::CLASS
-            ))
-        })?;
+    let extension =
+        crate::service::extension_of::<WorkflowExtension>(call.env, WorkflowExtension::CLASS)?;
+    let extension = &*extension;
     f(
         extension,
         &Arguments {

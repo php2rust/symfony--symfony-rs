@@ -2833,7 +2833,7 @@ impl EnvVarResolver for GlobalsEnvVarResolver {
             .snapshot();
         let container = Arc::new(BuilderParameters(std::sync::Mutex::new(parameters.clone())));
         let processor = crate::env_var_processor::EnvVarProcessor::new(container.clone(), None)
-            .with_globals(Arc::new(std::sync::RwLock::new(globals)));
+            .with_globals(Arc::new(std::sync::Mutex::new(globals)));
         let get_env = std::cell::RefCell::new(get_env);
         // A name without a prefix is a `string:` one.
         let prefix = if prefix.is_empty() { "string" } else { prefix };

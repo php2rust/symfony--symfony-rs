@@ -64,7 +64,7 @@ symfony-dom-crawler = { path = "../dom-crawler" }
 symfony-http-kernel = { path = "../http-kernel" }
 # The FileLinkFormatter of the text descriptor (debug:router).
 symfony-error-handler = { path = "../error-handler" }
-symfony-routing = { path = "../routing", features = ["attribute", "dependency-injection", "yaml"] }
+symfony-routing = { path = "../routing", features = ["attribute", "console", "dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }
 # FormPass and the constructors of the form services.
 symfony-form = { path = "../form", features = ["dependency-injection", "data-collector"] }
@@ -125,7 +125,7 @@ symfony-object-mapper = { path = "../object-mapper", features = ["dependency-inj
 symfony-messenger = { path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
 # The lock services (lock.php) and sys_get_temp_dir() of the flock store's
 # path (src/php_functions.rs).
-symfony-lock = { path = "../lock", features = ["dependency-injection", "rate-limiter"] }
+symfony-lock = { path = "../lock", features = ["dependency-injection", "http-kernel", "rate-limiter"] }
 # The scheduler services (scheduler.php), AddScheduleMessengerPass and
 # what it defines for each schedule.
 symfony-scheduler = { path = "../scheduler", features = ["dependency-injection"] }

@@ -135,11 +135,16 @@ fn testProcessAddsTheBridgePathsWithoutRuntimeCheck() {
         Value::from(format!("{view_dir}/Form")),
         template_iterator.argument(4).unwrap()
     );
-    // assertDirectoryExists(): the bridge's templates are in its crate
+    // assertDirectoryExists(): in the bridge's package as Symfony
+    // releases it. The bridge's crate has the Form templates only.
     let bridge = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../twig-bridge/resources/views"
+        "/../../upstream/symfony/twig-bridge/Resources/views"
     );
+    if !std::path::Path::new(bridge).is_dir() {
+        eprintln!("skipped the directories: upstream/ is not fetched");
+        return;
+    }
     for dir in ["Email", "Form"] {
         assert!(std::path::Path::new(bridge).join(dir).is_dir(), "{dir}");
     }

@@ -16,7 +16,7 @@ use sha2::{Digest as _, Sha256};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::secrets::{AbstractVault as _, SodiumVault};
-use symfony_framework_bundle::test::TestKernel;
+use symfony_framework_bundle::test::{KernelTestCaseHooks as _, TestKernel};
 
 use super::functional_app::{Case, project_dir, with_test_case};
 
@@ -58,15 +58,12 @@ fn parameter(case: &Case, name: &str) -> symfony_dependency_injection::Result<Va
 }
 
 /// The key that `include 'vault.decrypt.private.php'` gives: the file
-/// returns one string of `\xHH` escapes.
+/// returns one string, the URL-encoded key with `\x` in place of `%`.
 fn decryption_key(vault: &Path) -> Vec<u8> {
     let source = std::fs::read_to_string(vault.join("vault.decrypt.private.php"))
         .expect("the decryption key");
-    source
-        .split("\\x")
-        .skip(1)
-        .map(|hex| u8::from_str_radix(&hex[..2], 16).expect("a byte"))
-        .collect()
+    let encoded = source.split('"').nth(1).expect("a string literal");
+    php_value::url::rawurldecode(encoded.replace("\\x", "%").as_bytes())
 }
 
 /// `$application->find($name)`'s tester, run with `input`; its display.
@@ -153,7 +150,10 @@ fn testSecretsSetCreatesTheFirstVault() {
     with_vaults("testSetCreates", |case, _| {
         let options =
             php_array!["test_case" => "Secrets", "environment" => "new_vault", "debug" => true];
-        let kernel = case.do_create_kernel(&options).expect("createKernel");
+        let kernel = case
+            .hooks()
+            .create_kernel(case, &options)
+            .expect("createKernel");
 
         let display = run(&kernel, "secrets:list", PhpArray::new());
         assert!(!display.contains("SECRETS_TEST_FOO"), "{display}");

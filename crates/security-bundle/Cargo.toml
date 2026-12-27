@@ -93,6 +93,7 @@ symfony-routing = { path = "../routing" }
 symfony-security-http = { path = "../security-http" }
 
 [dev-dependencies]
+symfony-bundle-test = { path = "../bundle-test" }
 # CsrfFormLoginBundle's UserLoginType::configureOptions().
 symfony-options-resolver = { path = "../options-resolver" }
 # SecurityTest's mock event dispatcher.

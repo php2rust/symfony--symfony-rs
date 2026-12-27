@@ -16,7 +16,7 @@
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, Mutex};
 
 use php_value::constants::PHP_EOL;
 use php_value::vectors::{base64, decode};
@@ -148,7 +148,7 @@ fn env_var_processor_matches_php() {
         }
         let label = format!("#{index} {prefix}:{name} {value:?}");
         let processor = EnvVarProcessor::new(container.clone(), None)
-            .with_globals(Arc::new(RwLock::new(Globals::new())));
+            .with_globals(Arc::new(Mutex::new(Globals::new())));
         let calls = Mutex::new(Vec::<String>::new());
         let actual = processor.get_env(prefix, name, &|n| {
             calls.lock().unwrap().push(n.to_owned());
@@ -206,7 +206,7 @@ fn env_var_processor_matches_php() {
             globals.env, globals.server, case["putenv"]
         );
         let processor = EnvVarProcessor::new(container.clone(), None)
-            .with_globals(Arc::new(RwLock::new(globals)));
+            .with_globals(Arc::new(Mutex::new(globals)));
         let actual = processor.get_env(prefix, name, &|_| {
             Err(Error::new(
                 ErrorKind::Other("LogicException".to_owned()),

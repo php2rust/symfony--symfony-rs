@@ -148,7 +148,7 @@ impl RoutingExtension {
     clippy::unnecessary_wraps,
     reason = "the safe callback's type: `None` is not safe for any context"
 )]
-fn is_url_generation_safe(args_node: &Node) -> Option<Vec<Vec<u8>>> {
+pub fn is_url_generation_safe(args_node: &Node) -> Option<Vec<Vec<u8>>> {
     Some(RoutingExtension::is_url_generation_safe(args_node))
 }
 
@@ -200,16 +200,9 @@ fn call_generator(
     flag: &str,
     generate: Generate,
 ) -> R {
-    let extension = call.env.extension(RoutingExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<RoutingExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                RoutingExtension::CLASS
-            ))
-        })?;
+    let extension =
+        crate::service::extension_of::<RoutingExtension>(call.env, RoutingExtension::CLASS)?;
+    let extension = &*extension;
     let argument = |i: usize| arguments.get(i).cloned();
     let name = php::string(&argument(0).unwrap_or(Value::Null), method, 1, "name")?;
     let parameters = match argument(1) {

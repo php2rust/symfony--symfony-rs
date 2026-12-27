@@ -44,6 +44,7 @@ pub mod error_listener;
 pub mod event;
 pub mod exception;
 pub mod expression_lint_command;
+pub mod expression_services;
 pub mod fragment;
 pub mod fragment_listener;
 pub mod http_cache;

@@ -102,6 +102,10 @@ fn classes() -> ClassRegistry {
     ] {
         registry.add_class(ClassMetadata::class(&class(name)));
     }
+    // services.yml's controller, which these tests do not use.
+    registry.add_class(ClassMetadata::class(
+        "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Controller\\TestStateController",
+    ));
     registry.add_class(
         ClassMetadata::class(&class("PrivateService")).with_property(PropertyMetadata {
             name: "inner".to_owned(),

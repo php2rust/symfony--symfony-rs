@@ -12,6 +12,7 @@ use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_event_dispatcher::dependency_injection::CallableObject;
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::expression_services::ExpressionLanguageObject;
 use symfony_http_kernel::rate_limit_attribute_listener::{
     self, RateLimitAttributeListener, RateLimiterProvider,
 };
@@ -56,9 +57,7 @@ impl RateLimiterProvider for LocatedLimiters {
 /// Declares the constructors to `registry`.
 pub fn register_classes(registry: &mut ClassRegistry) {
     symfony_rate_limiter_dependency_injection::services::register_classes(registry);
-    // `new RateLimitAttributeListener($limiters, $expressionLanguage)`: the
-    // listener makes its own `ExpressionLanguage`; the container's (with a
-    // cache pool) only caches the parsed expressions.
+    // `new RateLimitAttributeListener($limiters, $expressionLanguage)`.
     add_class(
         registry,
         rate_limit_attribute_listener::CLASS,
@@ -74,8 +73,10 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                     &given,
                 )
             })?;
-            let listener =
-                RateLimitAttributeListener::new(Arc::new(LocatedLimiters(limiters)), None);
+            let listener = RateLimitAttributeListener::new(
+                Arc::new(LocatedLimiters(limiters)),
+                ExpressionLanguageObject::created(&argument(arguments, 1, "expressionLanguage"))?,
+            );
             Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
         },
     );

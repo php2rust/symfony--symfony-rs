@@ -82,7 +82,9 @@ symfony-lock = { path = "../lock", features = ["http-kernel"] }
 # The object mapper of #[Serialize(map: ...)] (the same cycle).
 symfony-object-mapper = { path = "../object-mapper", features = ["http-kernel"] }
 # The cache of the controllers' return types (the same cycle).
-symfony-cache = { path = "../cache" }
+symfony-cache = { path = "../cache", features = ["dependency-injection"] }
+# SerializeControllerResultCacheWarmerTest's directory (the same cycle).
+symfony-bundle-test = { path = "../bundle-test" }
 # The kernel's $_ENV and $_SERVER in the Kernel tests.
 symfony-dotenv = { path = "../dotenv" }
 base64 = "0.23.1"

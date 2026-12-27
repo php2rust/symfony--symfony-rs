@@ -192,7 +192,7 @@ $cases = [
         'context_reset' => true,
     ],
     'Session' => [
-        'requires' => ['symfony/browser-kit', 'symfony/uid'],
+        'requires' => ['symfony/browser-kit', 'symfony/uid', 'symfony/clock'],
         'var_dir' => 'FBSessionTest',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbsessiontestsession', false],
@@ -226,7 +226,7 @@ $cases = [
         'logins' => true,
     ],
     'CacheAttributeListener' => [
-        'requires' => ['symfony/browser-kit', 'symfony/security-bundle', 'symfony/expression-language'],
+        'requires' => ['symfony/browser-kit', 'symfony/security-bundle', 'symfony/expression-language', 'symfony/console'],
         'var_dir' => 'FBCacheAttributeListenerTest',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbcacheattributelistenertestcacheattributelistener', false],
@@ -714,7 +714,7 @@ $cases = [
         ],
     ],
     'ConfigureContainer' => [
-        'requires' => ['symfony/browser-kit', 'symfony/dom-crawler'],
+        'requires' => ['symfony/browser-kit', 'symfony/dom-crawler', 'symfony/webhook', 'symfony/messenger', 'symfony/http-client'],
         'var_dir' => 'FBConfigureContainerTest',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbconfigurecontainertestconfigurecontainer', false],

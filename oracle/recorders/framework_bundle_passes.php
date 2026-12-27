@@ -88,14 +88,14 @@ namespace App {
 
 namespace {
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\AddDebugLogProcessorPass;
-    use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\AssetsContextPass;
+    use Symfony\Component\Asset\DependencyInjection\AssetsContextPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\ErrorLoggerCompilerPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\ProfilerPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\RemoveUnusedSessionMarshallingHandlerPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\TestServiceContainerRealRefPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\TestServiceContainerWeakRefPass;
-    use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\TranslationLintCommandPass;
-    use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\TranslationUpdateCommandPass;
+    use Symfony\Component\Translation\DependencyInjection\TranslationLintCommandPass;
+    use Symfony\Component\Translation\DependencyInjection\TranslationUpdateCommandPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\UnusedTagsPass;
     use Symfony\Bundle\FrameworkBundle\DependencyInjection\VirtualRequestStackPass;
     use Symfony\Bundle\FrameworkBundle\Test\TestContainer;

@@ -2227,9 +2227,7 @@
             ]
         },
         "log": [],
-        "deprecations": [
-            "Since symfony/framework-bundle 8.2: The \"Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\AssetsContextPass\" class is deprecated, use \"Symfony\\Component\\Asset\\DependencyInjection\\AssetsContextPass\" instead."
-        ]
+        "deprecations": []
     },
     {
         "name": "assets_no_router",
@@ -3484,9 +3482,7 @@
         "aliases": [],
         "parameters": [],
         "log": [],
-        "deprecations": [
-            "Since symfony/framework-bundle 8.2: The \"Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\TranslationUpdateCommandPass\" class is deprecated, use \"Symfony\\Component\\Translation\\DependencyInjection\\TranslationUpdateCommandPass\" instead."
-        ]
+        "deprecations": []
     },
     {
         "name": "translation_update_without_formats",
@@ -3631,9 +3627,7 @@
         ],
         "parameters": [],
         "log": [],
-        "deprecations": [
-            "Since symfony/framework-bundle 8.2: The \"Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\TranslationLintCommandPass\" class is deprecated, use \"Symfony\\Component\\Translation\\DependencyInjection\\TranslationLintCommandPass\" instead."
-        ]
+        "deprecations": []
     },
     {
         "name": "translation_lint_plain",

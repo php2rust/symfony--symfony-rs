@@ -16,7 +16,7 @@ use symfony_http_kernel::controller_services::{
     self, Action, ControllerObject, class, class_of, flag, given, int, is_true, optional, request,
     request_of, string,
 };
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use symfony_http_kernel::program;
 use symfony_http_kernel::services::argument;
 use symfony_routing::controller::redirect_controller::{
@@ -24,6 +24,7 @@ use symfony_routing::controller::redirect_controller::{
 };
 use symfony_webhook::bundle::services::{WEBHOOK_CONTROLLER, controller_of};
 use symfony_webhook::controller::WebhookController;
+use symfony_webhook::exception::ExceptionClass;
 
 use super::abstract_controller::Error;
 
@@ -109,6 +110,27 @@ fn redirect_class() -> Class {
     class(redirect_controller::CLASS, actions)
 }
 
+/// What the webhook controller throws: a `RejectWebhookException` is an
+/// `HttpException`, which the kernel answers with its status.
+fn webhook_throwable(error: symfony_webhook::exception::Error) -> Throwable {
+    let Some(rejected) = error
+        .as_webhook()
+        .filter(|e| e.class() == ExceptionClass::RejectWebhook)
+    else {
+        return Arc::new(error);
+    };
+    HttpException::subclass(
+        rejected.class().name(),
+        rejected.get_status_code(),
+        HttpArgs {
+            previous: rejected.previous().cloned(),
+            headers: rejected.get_headers().clone(),
+            ..HttpArgs::message(rejected.message())
+        },
+    )
+    .throwable()
+}
+
 fn webhook_class() -> Class {
     let handle = Action {
         name: "handle",
@@ -118,7 +140,7 @@ fn webhook_class() -> Class {
             let r#type = string(arguments, 0).unwrap_or_default();
             request
                 .with_mut(|request| controller.handle(&r#type, request))
-                .map_err(|error| Arc::new(error) as Throwable)
+                .map_err(webhook_throwable)
         },
     };
     class_of(WEBHOOK_CONTROLLER, vec![handle], controller_of)

@@ -178,7 +178,13 @@ fn testDescribingDeprecatedTypesDoesNotTriggerTheirDeprecation() {
             run(&kernel, Some("DeprecatedAutoconfigured"))
         });
         assert_eq!(0, status, "{display}");
-        assert_eq!(0, deprecations.len(), "{deprecations:?}");
+        // without PHPUnit, the extension also asks for `intl`
+        assert!(
+            deprecations
+                .iter()
+                .all(|d| d.message.starts_with(b"Please install the \"intl\"")),
+            "{deprecations:?}"
+        );
         assert_contains(
             &format!(
                 "\n {FIXTURES}DeprecatedAutoconfiguredInterface\n   A deprecated interface that autoconfiguration applies to.\n   tag app.deprecated\n"

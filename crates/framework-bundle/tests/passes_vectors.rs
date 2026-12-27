@@ -560,7 +560,7 @@ fn dump(c: &mut ContainerBuilder, parameters: &[String]) -> Json {
 fn passes_as_in_php() {
     let data: Json = serde_json::from_str(include_str!("data/passes.json")).unwrap();
     let cases = data.as_array().unwrap();
-    assert_eq!(43, cases.len());
+    assert_eq!(40, cases.len());
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let parameters: Vec<String> = case["parameters"]

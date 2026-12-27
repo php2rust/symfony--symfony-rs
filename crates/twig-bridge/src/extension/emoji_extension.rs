@@ -132,16 +132,9 @@ pub fn emojify(call: &Call<'_>, arguments: Vec<Value>) -> R {
         None | Some(Value::Null) => None,
         Some(value) => Some(php::string(value, EMOJIFY, 2, "catalog")?),
     };
-    let extension = call.env.extension(EmojiExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<EmojiExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                EmojiExtension::CLASS
-            ))
-        })?;
+    let extension =
+        crate::service::extension_of::<EmojiExtension>(call.env, EmojiExtension::CLASS)?;
+    let extension = &*extension;
     let emojified = extension.emojify(
         &string.to_string_lossy(),
         catalog.map(|s| s.to_string_lossy().into_owned()).as_deref(),

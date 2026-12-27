@@ -29,10 +29,21 @@ use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 /// `Symfony\Bridge\Twig\Extension\HttpFoundationExtension`.
-#[derive(Debug)]
 pub struct HttpFoundationExtension {
     url_helper: UrlHelper,
-    uri_signer: Option<Arc<UriSigner>>,
+    uri_signer: Option<Box<SignerSource>>,
+}
+
+/// What gives the extension's signer: a lazy service is created at the
+/// first signature.
+type SignerSource = dyn Fn() -> Result<Arc<UriSigner>, Error>;
+
+impl std::fmt::Debug for HttpFoundationExtension {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HttpFoundationExtension")
+            .field("url_helper", &self.url_helper)
+            .finish_non_exhaustive()
+    }
 }
 
 /// `UriSigner::class`.
@@ -77,7 +88,19 @@ impl HttpFoundationExtension {
     /// The constructor's `$uriSigner`.
     #[must_use]
     pub fn with_uri_signer(mut self, uri_signer: Option<Arc<UriSigner>>) -> Self {
-        self.uri_signer = uri_signer;
+        self.uri_signer =
+            uri_signer.map(|signer| Box::new(move || Ok(Arc::clone(&signer))) as Box<SignerSource>);
+        self
+    }
+
+    /// The constructor's `$uriSigner` as a lazy object, which `create`
+    /// makes at each use of the `sign_url` filter.
+    #[must_use]
+    pub fn with_lazy_uri_signer(
+        mut self,
+        create: impl Fn() -> Result<Arc<UriSigner>, Error> + 'static,
+    ) -> Self {
+        self.uri_signer = Some(Box::new(create));
         self
     }
 
@@ -124,7 +147,7 @@ impl HttpFoundationExtension {
             ));
         }
 
-        uri_signer
+        uri_signer()?
             .sign(url, expiration, None)
             .map_err(|e| http_error(&e))
     }
@@ -193,16 +216,11 @@ fn with_extension(
     name: &str,
     f: impl FnOnce(&HttpFoundationExtension, &[u8]) -> Result<PhpString, Error>,
 ) -> R {
-    let extension = call.env.extension(HttpFoundationExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<HttpFoundationExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                HttpFoundationExtension::CLASS
-            ))
-        })?;
+    let extension = crate::service::extension_of::<HttpFoundationExtension>(
+        call.env,
+        HttpFoundationExtension::CLASS,
+    )?;
+    let extension = &*extension;
     let path = php::string(arguments.first().unwrap_or(&Value::Null), method, 1, name)?;
     Ok(Value::String(f(extension, path.as_bytes())?))
 }

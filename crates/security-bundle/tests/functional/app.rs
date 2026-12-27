@@ -319,7 +319,9 @@ fn platform(data: &Json) -> Platform {
 fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
     install_files(root, data);
-    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    let run_time_classes = symfony_framework_bundle::run_time_classes();
+    registry.adopt_implementations(&run_time_classes);
+    symfony_bundle_test::declare_later_classes(&mut registry, &run_time_classes);
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     let mut twig_bundle = ClassRegistry::new();
     symfony_twig_bundle::register_classes(&mut twig_bundle);

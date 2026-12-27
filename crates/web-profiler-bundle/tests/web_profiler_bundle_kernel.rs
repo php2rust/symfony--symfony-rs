@@ -90,7 +90,9 @@ fn platform() -> Platform {
 /// classes.
 fn classes(root: &str) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&DATA["classes"], root);
-    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    let run_time_classes = symfony_framework_bundle::run_time_classes();
+    registry.adopt_implementations(&run_time_classes);
+    symfony_bundle_test::declare_later_classes(&mut registry, &run_time_classes);
     let mut bundles = ClassRegistry::new();
     symfony_twig_bundle::register_classes(&mut bundles);
     symfony_twig_bundle::services::register_classes(&mut bundles);

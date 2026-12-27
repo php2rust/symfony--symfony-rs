@@ -188,6 +188,16 @@ impl KernelSubclass for RecordedTestKernel {
             "public.assets.packages",
             Alias::new("assets.packages", true),
         )?;
+        container
+            .register(
+                "pre_assets_compile_listener",
+                Some("Symfony\\Component\\AssetMapper\\Tests\\Fixtures\\PreAssetsCompileListener"),
+            )?
+            .set_public(true)
+            .add_tag(
+                "kernel.event_listener",
+                php_array!["event" => "Symfony\\Component\\AssetMapper\\Event\\PreAssetsCompileEvent"],
+            );
         for id in self.public {
             container.set_alias(&format!("app.{id}"), Alias::new(*id, true))?;
         }

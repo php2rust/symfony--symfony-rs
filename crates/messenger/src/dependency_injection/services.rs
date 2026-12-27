@@ -22,7 +22,7 @@
 //! Upstream: none
 
 use std::fmt;
-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_log::LoggerInterface;
@@ -399,19 +399,18 @@ fn middleware_or_error(value: &Value) -> Middleware {
 
 /// The values of an iterable argument: an array's, or a
 /// `RewindableGenerator`'s.
-fn iterable_values(value: &Value) -> Vec<Value> {
+fn iterable_values(value: &Value) -> Result<Vec<Value>> {
     if let Some(generator) =
         symfony_dependency_injection::object::downcast::<RewindableGenerator>(value)
     {
         return generator
             .get_iterator()
-            .filter_map(std::result::Result::ok)
-            .map(|(_, value)| value)
+            .map(|entry| entry.map(|(_, value)| value))
             .collect();
     }
-    value
+    Ok(value
         .as_array()
-        .map_or_default(|array| array.values().cloned().collect())
+        .map_or_default(|array| array.values().cloned().collect()))
 }
 
 /// `new MessageBus($middlewareHandlers, $messageTypes,
@@ -881,29 +880,30 @@ fn new_send_message(arguments: &PhpArray) -> Result<Value> {
 /// message (`$handlers[$type]` are the container's iterators).
 struct LazyHandlersLocator {
     handlers: Vec<(String, Value)>,
-    locator: OnceLock<HandlersLocator>,
 }
 
 impl HandlersLocatorInterface for LazyHandlersLocator {
-    fn get_handlers(&self, envelope: &Envelope) -> Vec<HandlerDescriptor> {
-        self.locator
-            .get_or_init(|| {
-                HandlersLocator::new(
-                    self.handlers
-                        .iter()
-                        .map(|(r#type, descriptors)| {
-                            (
-                                r#type.clone(),
-                                iterable_values(descriptors)
-                                    .iter()
-                                    .filter_map(handler_descriptor_of)
-                                    .collect(),
-                            )
-                        })
-                        .collect(),
-                )
-            })
-            .get_handlers(envelope)
+    fn get_handlers(
+        &self,
+        envelope: &Envelope,
+    ) -> std::result::Result<Vec<HandlerDescriptor>, crate::exception::Throwable> {
+        let types = HandlersLocator::list_types(envelope);
+        let mut handlers = Vec::new();
+        for (r#type, descriptors) in &self.handlers {
+            if !types.contains(r#type) {
+                continue;
+            }
+            let descriptors = iterable_values(descriptors)
+                .map_err(|e| {
+                    Arc::new(symfony_dependency_injection::exception::to_thrown(e))
+                        as crate::exception::Throwable
+                })?
+                .iter()
+                .filter_map(handler_descriptor_of)
+                .collect();
+            handlers.push((r#type.clone(), descriptors));
+        }
+        HandlersLocator::new(handlers).get_handlers(envelope)
     }
 }
 
@@ -951,7 +951,6 @@ fn new_handlers_locator(arguments: &PhpArray) -> Value {
     });
     Value::new_object(HandlersLocatorObject(Arc::new(LazyHandlersLocator {
         handlers,
-        locator: OnceLock::new(),
     })))
 }
 

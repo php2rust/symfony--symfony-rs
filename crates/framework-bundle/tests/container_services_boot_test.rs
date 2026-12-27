@@ -61,7 +61,18 @@ impl KernelSubclass for ServicesKernel {
     }
 
     fn register_bundles(&self, _kernel: &AppKernel<Self>) -> Result<Vec<Arc<dyn BundleInterface>>> {
-        Ok(vec![Arc::new(FrameworkBundle::new(self.platform.clone()))])
+        let mut bundles: Vec<Arc<dyn BundleInterface>> =
+            vec![Arc::new(FrameworkBundle::new(self.platform.clone()))];
+        let configures = |option: &str| self.framework.get(&Key::from(option)).is_some();
+        if configures("assets") {
+            bundles.push(Arc::new(symfony_asset::bundle::AssetBundle::bundle()));
+        }
+        if configures("html_sanitizer") {
+            bundles.push(Arc::new(
+                symfony_html_sanitizer::bundle::HtmlSanitizerBundle::bundle(),
+            ));
+        }
+        Ok(bundles)
     }
 
     fn get_project_dir(&self, _kernel: &AppKernel<Self>) -> Result<String> {

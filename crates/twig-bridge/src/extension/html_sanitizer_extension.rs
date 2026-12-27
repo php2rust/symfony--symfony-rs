@@ -119,16 +119,11 @@ pub fn sanitize_html(call: &Call<'_>, arguments: Vec<Value>) -> R {
         None | Some(Value::Null) => None,
         Some(value) => Some(php::string(value, SANITIZE, 2, "sanitizer")?),
     };
-    let extension = call.env.extension(HtmlSanitizerExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<HtmlSanitizerExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                HtmlSanitizerExtension::CLASS
-            ))
-        })?;
+    let extension = crate::service::extension_of::<HtmlSanitizerExtension>(
+        call.env,
+        HtmlSanitizerExtension::CLASS,
+    )?;
+    let extension = &*extension;
     let sanitized = extension.sanitize(
         &html.to_string_lossy(),
         sanitizer_name

@@ -33,7 +33,7 @@ use symfony_framework_bundle::test::{KernelTestCaseHooks as _, TestKernel};
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 
-use super::functional_app::{Case, data, with_test_case};
+use super::functional_app::{Case, data, recorded_kernel_parts, with_test_case};
 use super::functional_client::{SymfonyCli, without_comment_marks};
 use super::micro_kernel_trait::TempDir;
 
@@ -254,6 +254,91 @@ fn testDumpFrameworkBundle() {
     }
 }
 
+/// The bundles of the components that need not be installed, and their
+/// aliases.
+const COMPONENT_BUNDLES: [(&str, &str); 29] = [
+    ("Symfony\\Component\\Asset\\AssetBundle", "asset"),
+    (
+        "Symfony\\Component\\Serializer\\SerializerBundle",
+        "serializer",
+    ),
+    (
+        "Symfony\\Component\\Validator\\ValidationBundle",
+        "validation",
+    ),
+    (
+        "Symfony\\Component\\Translation\\TranslationBundle",
+        "translation",
+    ),
+    ("Symfony\\Component\\WebLink\\WebLinkBundle", "web_link"),
+    ("Symfony\\Component\\Lock\\LockBundle", "lock"),
+    (
+        "Symfony\\Component\\Messenger\\MessengerBundle",
+        "messenger",
+    ),
+    (
+        "Symfony\\Component\\Semaphore\\SemaphoreBundle",
+        "semaphore",
+    ),
+    ("Symfony\\Component\\Workflow\\WorkflowBundle", "workflow"),
+    (
+        "Symfony\\Component\\RemoteEvent\\RemoteEventBundle",
+        "remote_event",
+    ),
+    (
+        "Symfony\\Component\\HtmlSanitizer\\HtmlSanitizerBundle",
+        "html_sanitizer",
+    ),
+    ("Symfony\\Component\\TypeInfo\\TypeInfoBundle", "type_info"),
+    (
+        "Symfony\\Component\\PropertyAccess\\PropertyAccessBundle",
+        "property_access",
+    ),
+    (
+        "Symfony\\Component\\PropertyInfo\\PropertyInfoBundle",
+        "property_info",
+    ),
+    ("Symfony\\Component\\Uid\\UidBundle", "uid"),
+    (
+        "Symfony\\Component\\Scheduler\\SchedulerBundle",
+        "scheduler",
+    ),
+    (
+        "Symfony\\Component\\JsonStreamer\\JsonStreamerBundle",
+        "json_streamer",
+    ),
+    (
+        "Symfony\\Component\\AssetMapper\\AssetMapperBundle",
+        "asset_mapper",
+    ),
+    (
+        "Symfony\\Component\\RateLimiter\\RateLimiterBundle",
+        "rate_limiter",
+    ),
+    ("Symfony\\Component\\Webhook\\WebhookBundle", "webhook"),
+    (
+        "Symfony\\Component\\HttpClient\\HttpClientBundle",
+        "http_client",
+    ),
+    ("Symfony\\Component\\Mailer\\MailerBundle", "mailer"),
+    ("Symfony\\Component\\Notifier\\NotifierBundle", "notifier"),
+    ("Symfony\\Component\\Process\\ProcessBundle", "process"),
+    ("Symfony\\Component\\JsonPath\\JsonPathBundle", "json_path"),
+    ("Symfony\\Component\\Mime\\MimeBundle", "mime"),
+    (
+        "Symfony\\Component\\ObjectMapper\\ObjectMapperBundle",
+        "object_mapper",
+    ),
+    (
+        "Symfony\\Component\\KeyManagement\\KeyManagementBundle",
+        "key_management",
+    ),
+    (
+        "Symfony\\Component\\JsonSchema\\JsonSchemaBundle",
+        "json_schema",
+    ),
+];
+
 /// `provideCompletionSuggestions()`.
 fn completion_suggestions() -> Vec<(&'static str, bool, Vec<&'static str>, Vec<&'static str>)> {
     let name = vec![
@@ -371,6 +456,19 @@ fn testComplete() {
                     .expect("config:dump-reference"),
             );
             let suggestions = tester.complete(&input).expect("complete");
+            // registered through `#[RequiredBundle(..., ignoreOnInvalid:
+            // true)]`, so absent when the component is not installed
+            let (classes, ..) = recorded_kernel_parts("ConfigDump").expect("recorded");
+            let is_installed = |bundle: &str| {
+                COMPONENT_BUNDLES.iter().all(|(class, alias)| {
+                    !class.ends_with(&format!("\\{bundle}")) && *alias != bundle
+                        || classes.class(class).is_some()
+                })
+            };
+            let expected_suggestions: Vec<&str> = expected_suggestions
+                .into_iter()
+                .filter(|suggestion| is_installed(suggestion))
+                .collect();
             assert_eq!(expected_suggestions, suggestions, "{name}");
         });
     }

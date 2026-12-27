@@ -26,11 +26,13 @@ use symfony_dependency_injection::loader::{SharedContainer, shared};
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dotenv::Globals;
+use symfony_event_dispatcher::dependency_injection::declare_subscriber;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_framework_bundle::moved_classes::{register_aliases, trigger_class_deprecation};
 use symfony_framework_bundle::test::TestContainer;
+use symfony_http_kernel::disallow_robots_indexing_listener::DisallowRobotsIndexingListener;
 use symfony_http_kernel::kernel::Kernel;
 use symfony_routing::bundle::RouterBundle;
 use symfony_routing::loader::configurator::RoutingConfigurator;
@@ -61,6 +63,9 @@ fn parts() -> Option<(ClassRegistry, BundleClasses, Platform)> {
     register_aliases(&mut classes);
     Some((classes, bundle_classes, platform))
 }
+
+/// The parent of the warmers that write a PHP file.
+const ABSTRACT_WARMER: &str = "Symfony\\Component\\Cache\\CacheWarmer\\AbstractPhpFileCacheWarmer";
 
 /// `provideMovedClasses()`: the old name in `Symfony\Bundle\FrameworkBundle`
 /// and the class in `Symfony\Component`.
@@ -147,7 +152,8 @@ fn testMovedClassesSatisfyLegacyTypes() {
 
 #[test]
 fn testLoadingTheLegacyNameFirstTriggersADeprecation() {
-    let classes = parts().map(|(classes, ..)| classes);
+    let mut classes = symfony_framework_bundle::run_time_classes();
+    register_aliases(&mut classes);
     for (legacy_class, class) in MOVED_CLASSES {
         let replacement = match legacy_class {
             "Controller\\RedirectController" => {
@@ -169,11 +175,12 @@ fn testLoadingTheLegacyNameFirstTriggersADeprecation() {
                 .map(|d| String::from_utf8_lossy(&d.message).into_owned())
                 .collect::<Vec<_>>()
         );
-        if let Some(classes) = &classes {
-            assert_eq!(
-                format!("Symfony\\Component\\{class}"),
-                classes.class(&legacy_class).expect("the class").name
-            );
+        let class = format!("Symfony\\Component\\{class}");
+        if classes.class(&class).is_some() {
+            assert_eq!(class, classes.class(&legacy_class).expect("the class").name);
+        } else {
+            // nothing creates this class in a container
+            assert_eq!(ABSTRACT_WARMER, class);
         }
     }
 }
@@ -210,7 +217,7 @@ fn testTheMovedLoaderCanBeInjectedFromADumpedContainer() {
     let classes = Arc::new(classes);
     let services = symfony_bundle_test::load(
         &RouterBundle::bundle(),
-        &[],
+        &[Value::Array(php_array!["resource" => "."])],
         symfony_bundle_test::container(
             &classes,
             &php_array![
@@ -246,6 +253,7 @@ fn testTheMovedLoaderCanBeInjectedFromADumpedContainer() {
     container.compile(false).expect("compile");
 
     let container = shared(container);
+    symfony_dependency_injection::loader::lock(&container).set_shared(Arc::downgrade(&container));
     let consumer = symfony_dependency_injection::loader::lock(&container)
         .get(CONSUMER, InvalidBehavior::Exception)
         .expect("get")
@@ -261,6 +269,9 @@ fn testTheMovedLoaderCanBeInjectedFromADumpedContainer() {
     );
 }
 
+/// `MovedClassesKernel::class`.
+const MOVED_CLASSES_KERNEL: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\MovedClassesKernel";
+
 /// `class MovedClassesKernel extends Kernel`.
 struct MovedClassesKernel {
     cache_dir: String,
@@ -271,7 +282,7 @@ struct MovedClassesKernel {
 
 impl MicroKernelSubclass for MovedClassesKernel {
     fn class(&self) -> &'static str {
-        "Symfony\\Bundle\\FrameworkBundle\\Tests\\MovedClassesKernel"
+        MOVED_CLASSES_KERNEL
     }
 
     fn register_bundles(
@@ -337,10 +348,69 @@ impl MicroKernelSubclass for MovedClassesKernel {
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one upstream method, kept in its order"
+)]
 fn testAnAppGetsTheMovedServicesAsInstancesOfTheirLegacyTypes() {
-    let Some((classes, bundle_classes, platform)) = parts() else {
+    let Some((mut classes, bundle_classes, platform)) = parts() else {
         return;
     };
+    classes.add_class(
+        ClassMetadata::class(MOVED_CLASSES_KERNEL)
+            .with_interfaces(&["Symfony\\Component\\HttpKernel\\KernelInterface"]),
+    );
+    // PHP loads these classes in a kernel with debug
+    let run_time_classes = symfony_framework_bundle::run_time_classes();
+    for class in [
+        "HttpKernel\\CacheClearer\\Psr6CacheClearer",
+        "DependencyInjection\\ParameterBag\\ContainerBag",
+        "Config\\Loader\\LoaderResolver",
+        "Routing\\Loader\\DelegatingLoader",
+        "Routing\\Loader\\XmlFileLoader",
+        "Routing\\Loader\\YamlFileLoader",
+        "Routing\\Loader\\PhpFileLoader",
+        "Routing\\Loader\\GlobFileLoader",
+        "Routing\\Loader\\DirectoryLoader",
+        "Routing\\Loader\\ContainerLoader",
+        "Routing\\Loader\\AttributeRouteControllerLoader",
+        "Routing\\Loader\\AttributeDirectoryLoader",
+        "Routing\\Loader\\AttributeFileLoader",
+        "Routing\\Loader\\Psr4DirectoryLoader",
+        "Routing\\Loader\\AttributeServicesLoader",
+        "Routing\\Controller\\RedirectController",
+        "HttpKernel\\Config\\FileLocator",
+        "Console\\Command\\LazyCommand",
+        "Cache\\Command\\CachePoolDeleteCommand",
+        "Cache\\Command\\CachePoolInvalidateTagsCommand",
+        "Cache\\Command\\CachePoolListCommand",
+        "Cache\\Command\\CachePoolPruneCommand",
+        "Routing\\Command\\RouterMatchCommand",
+    ] {
+        let class = format!("Symfony\\Component\\{class}");
+        if classes.class(&class).is_some() {
+            continue;
+        }
+        let Some(class) = run_time_classes.class(&class) else {
+            continue;
+        };
+        let class = (*class).clone();
+        for interface in &class.interfaces {
+            if classes.class(interface).is_none() {
+                classes.add_class(ClassMetadata::interface(interface));
+            }
+        }
+        classes.add_class(class);
+    }
+    let listener = "Symfony\\Component\\HttpKernel\\EventListener\\DisallowRobotsIndexingListener";
+    if let Some(class) = symfony_framework_bundle::run_time_classes().class(listener) {
+        classes.add_class((*class).clone());
+        declare_subscriber(
+            &mut classes,
+            listener,
+            DisallowRobotsIndexingListener::get_subscribed_events(),
+        );
+    }
     let classes = Arc::new(classes);
     let dir = TempDir::new("sf_moved_classes");
     let kernel = AbstractKernel::with_globals(

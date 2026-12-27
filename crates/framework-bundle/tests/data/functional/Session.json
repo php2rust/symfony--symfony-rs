@@ -28,6 +28,14 @@
             "dev_requirement": true,
             "version": "8.2.1.0"
         },
+        "symfony/clock": {
+            "dev_requirement": true,
+            "version": "8.2.0.0"
+        },
+        "psr/clock-implementation": {
+            "dev_requirement": true,
+            "version": null
+        },
         "symfony/cache": {
             "dev_requirement": false,
             "version": "8.2.2.0"
@@ -151,6 +159,10 @@
         "symfony/dom-crawler": {
             "dev_requirement": true,
             "version": "8.2.2.0"
+        },
+        "psr/clock": {
+            "dev_requirement": true,
+            "version": "1.0.0.0"
         },
         "psr/cache": {
             "dev_requirement": false,
@@ -1708,6 +1720,34 @@
             "doc": "/**\n * Exception interface for invalid cache arguments.\n *\n * Any time an invalid argument is passed into a method it must throw an\n * exception class which implements Psr\\Cache\\InvalidArgumentException.\n */",
             "attributes": [],
             "methods": [],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Psr\\Clock\\ClockInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/psr/clock/src/ClockInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": null,
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "now",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [],
+                    "return": "DateTimeImmutable",
+                    "doc": "/**\n     * Returns the current time as a DateTimeImmutable Object\n     */",
+                    "attributes": []
+                }
+            ],
             "properties": [],
             "constants": []
         },
@@ -21966,6 +22006,961 @@
                     "static": false,
                     "readonly": false,
                     "type": "object",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Clock\\Clock",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/clock/Clock.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Clock\\ClockInterface",
+                "Psr\\Clock\\ClockInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * A global clock.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "clock",
+                            "type": "?Psr\\Clock\\ClockInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "timezone",
+                            "type": "?DateTimeZone",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Clock\\ClockInterface",
+                    "doc": "/**\n     * Returns the current global clock.\n     *\n     * Note that you should prefer injecting a ClockInterface or using\n     * ClockAwareTrait when possible instead of using this method.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "set",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "clock",
+                            "type": "Psr\\Clock\\ClockInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "now",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Clock\\DatePoint",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "sleep",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "seconds",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "withTimeZone",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "timezone",
+                            "type": "DateTimeZone|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @throws \\DateInvalidTimeZoneException When $timezone is invalid\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "globalClock",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\Clock\\ClockInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "clock",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Psr\\Clock\\ClockInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "timezone",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?DateTimeZone",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Clock\\ClockInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/clock/ClockInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Psr\\Clock\\ClockInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Returns the current time and sleeps, in a way that tests can mock.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "sleep",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "seconds",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "withTimeZone",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "timezone",
+                            "type": "DateTimeZone|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Clock\\DatePoint",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/clock/DatePoint.php",
+            "abstract": false,
+            "final": true,
+            "parent": "DateTimeImmutable",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * An immmutable DateTime with stricter error handling and return types than the native one.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "datetime",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "bm93"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "timezone",
+                            "type": "?DateTimeZone",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "reference",
+                            "type": "?parent",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @throws \\DateMalformedStringException When $datetime is invalid\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createFromFormat",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "format",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "datetime",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "timezone",
+                            "type": "?DateTimeZone",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @throws \\DateMalformedStringException When $format or $datetime are invalid\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createFromInterface",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "DateTimeInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createFromMutable",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "DateTime",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createFromTimestamp",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "timestamp",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "add",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "interval",
+                            "type": "DateInterval",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "sub",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "interval",
+                            "type": "DateInterval",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "modify",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "modifier",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @throws \\DateMalformedStringException When $modifier is invalid\n     */",
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "setTimestamp",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "setDate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "year",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "month",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "day",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "setISODate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "year",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "week",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "day",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                1
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "setTime",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "hour",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "minute",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "second",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "microsecond",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "setTimezone",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "timezone",
+                            "type": "DateTimeZone",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "getTimezone",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "DateTimeZone",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "setMicrosecond",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "microsecond",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": null,
+                    "attributes": [
+                        [
+                            "NoDiscard",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXMgRGF0ZVBvaW50IGlzIGltbXV0YWJsZQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Clock\\NativeClock",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/clock/NativeClock.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Clock\\ClockInterface",
+                "Psr\\Clock\\ClockInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * A clock that relies the system time.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "timezone",
+                            "type": "DateTimeZone|string|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @throws \\DateInvalidTimeZoneException When $timezone is invalid\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "now",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Clock\\DatePoint",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getTimezone",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "DateTimeZone",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "sleep",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "seconds",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "withTimeZone",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "timezone",
+                            "type": "DateTimeZone|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @throws \\DateInvalidTimeZoneException When $timezone is invalid\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "timezone",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "DateTimeZone",
                     "attributes": [],
                     "default": null
                 }
@@ -42994,7 +43989,7 @@
             "constants": []
         },
         {
-            "name": "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveEnvPlaceholdersPass@anonymous\u0000/work/upstream/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php:113$16b",
+            "name": "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveEnvPlaceholdersPass@anonymous\u0000/work/upstream/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php:113$16e",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php",

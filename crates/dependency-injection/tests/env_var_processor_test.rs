@@ -21,7 +21,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, Mutex};
 
 use php_value::constants::Registry;
 use php_value::object::{EnumCase, StringableObject};
@@ -90,12 +90,12 @@ impl ContainerInterface for TestContainer {
     }
 }
 
-fn globals() -> Arc<RwLock<Globals>> {
-    Arc::new(RwLock::new(Globals::new()))
+fn globals() -> Arc<Mutex<Globals>> {
+    Arc::new(Mutex::new(Globals::new()))
 }
 
-fn set_env(globals: &Arc<RwLock<Globals>>, name: &str, value: Value) {
-    globals.write().unwrap().env.insert(name, value);
+fn set_env(globals: &Arc<Mutex<Globals>>, name: &str, value: Value) {
+    globals.lock().unwrap().env.insert(name, value);
 }
 
 /// `new EnvVarProcessor(new Container())`, with empty superglobals.
@@ -1187,7 +1187,7 @@ fn testGetEnvIgnoresRequestHeaders() {
         };
         let container = TestContainer::with(&[("env(HTTP_SF_TEST_FOO)", s("parameter"))]);
         let result = EnvVarProcessor::new(container, Some(Arc::new(loaders)))
-            .with_globals(Arc::new(RwLock::new(globals)))
+            .with_globals(Arc::new(Mutex::new(globals)))
             .get_env("string", "HTTP_SF_TEST_FOO", &fail);
 
         assert_eq!(s(expected), result.unwrap());
@@ -1199,7 +1199,7 @@ fn testGetEnvIgnoresRequestHeadersListedByTheEnvWithoutDotenv() {
     let globals = globals();
     {
         // SYMFONY_DOTENV_VARS can come from the env of the process when Dotenv doesn't run
-        let mut globals = globals.write().unwrap();
+        let mut globals = globals.lock().unwrap();
         let vars = s("APP_ENV,HTTP_SF_TEST_LISTED");
         globals.server.insert("SYMFONY_DOTENV_VARS", vars.clone());
         globals.env.insert("SYMFONY_DOTENV_VARS", vars);

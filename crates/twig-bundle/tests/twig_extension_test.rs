@@ -567,16 +567,23 @@ fn testTwigLoaderPaths() {
             vec![
                 path(&format!("{dir}/Fixtures/templates/bundles/AcmeBundle")),
                 path("Acme"),
+                Value::Bool(false),
             ],
             vec![
                 path(&format!("{dir}/AcmeBundle/Resources/views")),
                 path("Acme"),
+                Value::Bool(false),
             ],
             vec![
                 path(&format!("{dir}/AcmeBundle/Resources/views")),
                 path("!Acme"),
+                Value::Bool(false),
             ],
-            vec![path(&format!("{dir}/Fixtures/templates"))],
+            vec![
+                path(&format!("{dir}/Fixtures/templates")),
+                path("__main__"),
+                Value::Bool(false),
+            ],
         ];
         assert_eq!(expected, paths, "{format}");
     }
@@ -618,7 +625,10 @@ fn testDefaultPathContainingAPercentSign() {
 
     let paths: Vec<String> = calls(&definition(&container, "twig.loader.native_filesystem"))
         .into_iter()
-        .filter(|(method, arguments)| method == "addPath" && arguments.len() == 1)
+        .filter(|(method, arguments)| {
+            method == "addPath"
+                && (arguments.len() == 1 || arg(arguments, 1) == Value::from("__main__"))
+        })
         .map(|(_, arguments)| {
             arg(&arguments, 0)
                 .as_string()

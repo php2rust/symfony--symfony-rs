@@ -102,6 +102,7 @@ array_push($names, ...$m[1]);
 $names[] = 'Symfony\Bundle\FullStack';
 // ServicesBundle's.
 foreach ([
+    'Symfony\Component\ExpressionLanguage\ConstantFunctionProvider',
     'Symfony\Component\EventDispatcher\EventDispatcherInterface',
     'Symfony\Component\Clock\ClockInterface',
     'Symfony\Component\EventDispatcher\Attribute\AsEventListener',

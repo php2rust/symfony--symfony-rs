@@ -1338,7 +1338,7 @@ fn booted_kernel_router_loads_config_routes() {
         panic!("router: {router:?}");
     };
     assert_eq!(
-        "Symfony\\Bundle\\FrameworkBundle\\Routing\\Router",
+        "Symfony\\Component\\Routing\\DependencyInjection\\Router",
         router.class()
     );
 

@@ -145,6 +145,16 @@ fn declare_class(name: &str, parameters: Vec<(&str, &str, Vec<Attribute>)>) {
     };
     class_table::declare_with_source(model.info.clone(), ClassKind::Class, source);
     attribute::declare(&model.info.name, attributes);
+    // `class_exists()` of the object mapper
+    let promoted: Vec<&str> = model.promoted.iter().map(String::as_str).collect();
+    symfony_object_mapper::php::declare(
+        symfony_object_mapper::php::UserClass::new(model.info.clone())
+            .promoted(&promoted)
+            .body(
+                "__construct",
+                symfony_object_mapper::php::Body::rust(|_, _| Ok(Value::Null)),
+            ),
+    );
     register(model);
 }
 

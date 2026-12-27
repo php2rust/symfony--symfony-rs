@@ -130,16 +130,9 @@ impl Extension for AssetExtension {
 type Method = fn(&AssetExtension, &[u8], Option<&[u8]>) -> Result<PhpString, Error>;
 
 fn with_extension(call: &Call<'_>, arguments: &[Value], method: &str, f: Method) -> R {
-    let extension = call.env.extension(AssetExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<AssetExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                AssetExtension::CLASS
-            ))
-        })?;
+    let extension =
+        crate::service::extension_of::<AssetExtension>(call.env, AssetExtension::CLASS)?;
+    let extension = &*extension;
     let path = php::string(arguments.first().unwrap_or(&Value::Null), method, 1, "path")?;
     let package_name = match arguments.get(1) {
         None | Some(Value::Null) => None,

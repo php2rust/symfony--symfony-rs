@@ -167,16 +167,8 @@ fn thrown(e: Thrown) -> Error {
 /// What the dumper throws, and a `LogicException` when the environment's
 /// `dump` extension is not this port's.
 pub fn dump(call: &Call<'_>, vars: Vec<Value>) -> R {
-    let extension = call.env.extension(DumpExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<DumpExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                DumpExtension::CLASS
-            ))
-        })?;
+    let extension = crate::service::extension_of::<DumpExtension>(call.env, DumpExtension::CLASS)?;
+    let extension = &*extension;
     let vars = if vars.is_empty() { None } else { Some(vars) };
     let dump = extension
         .dump(call.env, call.context, vars)

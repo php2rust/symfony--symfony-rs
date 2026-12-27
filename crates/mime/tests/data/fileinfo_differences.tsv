@@ -2,7 +2,7 @@
 # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.
 # set	path	PHP finfo	port
 # samples: 107 of 124 files match
-# upstream: 18161 of 18574 files match
+# upstream: 18613 of 19058 files match
 samples	HWP2016.hwp.testfile	application/x-hwp	application/hwp+zip
 samples	HWP2016.hwpx.zip.testfile	application/x-hwp+zip	application/octet-stream
 samples	a.rar	application/x-rar	application/vnd.rar
@@ -37,6 +37,8 @@ upstream	upstream/symfony/asset-mapper/Tests/Fixtures/importmaps/assets/app.js	a
 upstream	upstream/symfony/asset-mapper/Tests/Fixtures/importmaps/assets2/app2.js	application/javascript	text/javascript
 upstream	upstream/symfony/asset-mapper/composer.json	application/json	text/plain
 upstream	upstream/symfony/asset/composer.json	application/json	text/plain
+upstream	upstream/symfony/aws-key-management/composer.json	application/json	text/plain
+upstream	upstream/symfony/azure-keyvault-key-management/composer.json	application/json	text/plain
 upstream	upstream/symfony/azure-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/bandwidth-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/beanstalkd-messenger/composer.json	application/json	text/plain
@@ -161,7 +163,10 @@ upstream	upstream/symfony/dependency-injection/Tests/Fixtures/yaml/stack_decorat
 upstream	upstream/symfony/dependency-injection/composer.json	application/json	text/plain
 upstream	upstream/symfony/discord-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/doctrine-bridge/composer.json	application/json	text/plain
+upstream	upstream/symfony/doctrine-dbal-key-management/README.md	text/plain	text/x-c++
+upstream	upstream/symfony/doctrine-dbal-key-management/composer.json	application/json	text/plain
 upstream	upstream/symfony/doctrine-messenger/composer.json	application/json	text/plain
+upstream	upstream/symfony/doctrine-orm-key-management/composer.json	application/json	text/plain
 upstream	upstream/symfony/dom-crawler/Tests/Fixtures/windows-1250.html	text/html	application/octet-stream
 upstream	upstream/symfony/dom-crawler/composer.json	application/json	text/plain
 upstream	upstream/symfony/dotenv/composer.json	application/json	text/plain
@@ -184,10 +189,20 @@ upstream	upstream/symfony/fake-sms-notifier/composer.json	application/json	text/
 upstream	upstream/symfony/filesystem/composer.json	application/json	text/plain
 upstream	upstream/symfony/finder/composer.json	application/json	text/plain
 upstream	upstream/symfony/firebase-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/flysystem-key-management/composer.json	application/json	text/plain
 upstream	upstream/symfony/form/composer.json	application/json	text/plain
 upstream	upstream/symfony/forty-six-elks-notifier/composer.json	application/json	text/plain
-upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/validation_attributes.yml	text/x-c++	text/plain
-upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/workflow_base_config.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_cache.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_html_sanitizer.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_hyphenated_remote_event.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_json_streamer.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_property_access.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_remote_event.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_type_info.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_uid.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_validation_attributes.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_web_link.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/DependencyInjection/Fixtures/yml/legacy_workflows.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/BundlePaths/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/CacheAttributeListener/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/CachePoolClear/config.yml	text/x-c++	text/plain
@@ -196,16 +211,20 @@ upstream	upstream/symfony/framework-bundle/Tests/Functional/app/CachePools/early
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/CachePools/redis_config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/CachePools/redis_custom_config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/ConfigDump/config.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/Functional/app/ConfigureContainer/services.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/ConsoleProfiler/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/ContainerLint/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/ControllerServiceResolution/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Fragment/services.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/HttpClient/services.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/Functional/app/HttpClientRetry/services.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/JsonStreamer/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Mailer/services.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Messenger/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/MimeType/services.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Notifier/services.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/ObjectMapper/config.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/Functional/app/RateLimiter/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Scheduler/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Security/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Serializer/config.yml	text/x-c++	text/plain
@@ -214,14 +233,22 @@ upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Slugger/services
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/TestServiceContainer/services.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/TransDebug/services.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Functional/app/TypeInfo/config.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Webhook/services.yml	text/x-c++	text/plain
+upstream	upstream/symfony/framework-bundle/Tests/Functional/app/Workflow/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/Tests/Kernel/default/config/services.yaml	text/x-c++	text/plain
 upstream	upstream/symfony/framework-bundle/composer.json	application/json	text/plain
 upstream	upstream/symfony/free-mobile-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/gateway-api-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/go-ip-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/google-chat-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/google-cloud-key-management/Tests/Fixtures/private_key.pem	text/plain	text/x-ssh-private-key
+upstream	upstream/symfony/google-cloud-key-management/Tests/Fixtures/public_key.pem	text/plain	text/x-ssh-public-key
+upstream	upstream/symfony/google-cloud-key-management/composer.json	application/json	text/plain
 upstream	upstream/symfony/google-mailer/Tests/Fixtures/private_key.pem	text/plain	text/x-ssh-private-key
 upstream	upstream/symfony/google-mailer/composer.json	application/json	text/plain
+upstream	upstream/symfony/hashicorp-vault-key-management/Tests/Fixtures/vault/jwt-signing-key.pem	text/plain	text/x-ssh-private-key
+upstream	upstream/symfony/hashicorp-vault-key-management/Tests/Fixtures/vault/jwt-signing-key.pub.pem	text/plain	text/x-ssh-public-key
+upstream	upstream/symfony/hashicorp-vault-key-management/composer.json	application/json	text/plain
 upstream	upstream/symfony/html-sanitizer/Tests/TextSanitizer/UrlSanitizerTest.php	application/octet-stream	text/x-php
 upstream	upstream/symfony/html-sanitizer/composer.json	application/json	text/plain
 upstream	upstream/symfony/http-client-contracts/composer.json	application/json	text/plain
@@ -243,8 +270,11 @@ upstream	upstream/symfony/json-path/vendor/jsonpath-standard/jsonpath-compliance
 upstream	upstream/symfony/json-path/vendor/jsonpath-standard/jsonpath-compliance-test-suite/build.sh	text/plain	text/x-shellscript
 upstream	upstream/symfony/json-path/vendor/jsonpath-standard/jsonpath-compliance-test-suite/cts.json	application/json	text/plain
 upstream	upstream/symfony/json-path/vendor/jsonpath-standard/jsonpath-compliance-test-suite/tests/functions/match.json	application/json	text/plain
+upstream	upstream/symfony/json-schema/composer.json	application/json	text/plain
 upstream	upstream/symfony/json-streamer/composer.json	application/json	text/plain
 upstream	upstream/symfony/kaz-info-teh-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/key-management/composer.json	application/json	text/plain
+upstream	upstream/symfony/kmip-key-management/composer.json	application/json	text/plain
 upstream	upstream/symfony/ldap/composer.json	application/json	text/plain
 upstream	upstream/symfony/light-sms-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/line-bot-notifier/composer.json	application/json	text/plain
@@ -338,6 +368,7 @@ upstream	upstream/symfony/ring-central-notifier/composer.json	application/json	t
 upstream	upstream/symfony/rocket-chat-notifier/README.md	text/plain	text/x-c++
 upstream	upstream/symfony/rocket-chat-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/routing/composer.json	application/json	text/plain
+upstream	upstream/symfony/scaleway-key-management/composer.json	application/json	text/plain
 upstream	upstream/symfony/scaleway-mailer/Resources/sns-trust-chain.pem	text/plain	application/x-pem-file
 upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/rogue.crt	text/plain	application/x-pem-file
 upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/rogue.key	text/plain	text/x-ssh-private-key
@@ -410,6 +441,7 @@ upstream	upstream/symfony/var-exporter/composer.json	application/json	text/plain
 upstream	upstream/symfony/vonage-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/web-link/composer.json	application/json	text/plain
 upstream	upstream/symfony/web-profiler-bundle/Resources/views/Collector/time.js	application/javascript	text/javascript
+upstream	upstream/symfony/web-profiler-bundle/Resources/views/Profiler/ajax_interceptor.html.twig	application/javascript	text/javascript
 upstream	upstream/symfony/web-profiler-bundle/Resources/views/Profiler/base_js.html.twig	text/plain	text/x-c++
 upstream	upstream/symfony/web-profiler-bundle/Resources/views/Profiler/settings.html.twig	application/javascript	text/html
 upstream	upstream/symfony/web-profiler-bundle/Resources/views/Profiler/toolbar_js.html.twig	application/javascript	text/javascript

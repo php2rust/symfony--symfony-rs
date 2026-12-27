@@ -278,7 +278,12 @@ impl LazyTransportFactory {
                         .map(move |item| item.map(|(_, value)| value).map_err(|e| thrown(&e))),
                 )
             } else {
-                Box::new(iterable_values(&self.0).into_iter().map(Ok))
+                Box::new(
+                    iterable_values(&self.0)
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(Ok),
+                )
             };
         for value in values {
             let value = value?;

@@ -45,6 +45,7 @@ pub use lexer_object::LexerObject;
 use php_value::{Object, PhpString, Thrown, Value};
 pub use runtime_object::{
     CONTAINER_RUNTIME_LOADER, ContainerRuntimeLoader, RuntimeLoaderObject, RuntimeObject,
+    extension_of,
 };
 pub use template_wrapper_object::{CLASS as TEMPLATE_WRAPPER, TemplateWrapperObject};
 

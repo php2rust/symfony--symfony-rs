@@ -339,6 +339,7 @@ crates/cache/src/bundle/pools.rs	symfony/cache	CacheBundle.php	b3c064744fc37fd6f
 crates/cache/src/cache_item.rs	symfony/cache	CacheItem.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/cache_warmer/abstract_php_file_cache_warmer.rs	symfony/cache	CacheWarmer/AbstractPhpFileCacheWarmer.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/cache_warmer/cache_pool_clearer_cache_warmer.rs	symfony/cache	CacheWarmer/CachePoolClearerCacheWarmer.php	b3c064744fc37fd6f72f362efaec96005f944cf1
+crates/cache/src/cache_warmer/serialize_controller_result_cache_warmer.rs	symfony/http-kernel	CacheWarmer/SerializeControllerResultCacheWarmer.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/cache/src/chain_adapter.rs	symfony/cache	Adapter/ChainAdapter.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/command/cache_pool_clear_command.rs	symfony/cache	Command/CachePoolClearCommand.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/command/cache_pool_delete_command.rs	symfony/cache	Command/CachePoolDeleteCommand.php	b3c064744fc37fd6f72f362efaec96005f944cf1
@@ -2088,6 +2089,7 @@ crates/form/src/button.rs	symfony/form	SubmitButton.php	8e0f74297704b33a2821f33a
 crates/form/src/button.rs	symfony/form	ClickableInterface.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/button_builder.rs	symfony/form	ButtonBuilder.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/button_builder.rs	symfony/form	SubmitButtonBuilder.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
+crates/form/src/cache_warmer.rs	symfony/form	CacheWarmer/TypeInfoFormTypeGuesserCacheWarmer.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/callback_transformer.rs	symfony/form	CallbackTransformer.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/choice_list/array_choice_list.rs	symfony/form	ChoiceList/ArrayChoiceList.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/choice_list/choice_list_interface.rs	symfony/form	ChoiceList/ChoiceListInterface.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
@@ -2621,6 +2623,7 @@ crates/form/tests/native_request_handler_test.rs	symfony/form	Tests/NativeReques
 crates/form/tests/resolved_form_type_test.rs	symfony/form	Tests/ResolvedFormTypeTest.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/tests/resources/translation_files_test.rs	symfony/form	Tests/Resources/TranslationFilesTest.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/tests/simple_form_test.rs	symfony/form	Tests/SimpleFormTest.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
+crates/form/tests/type_info_form_type_guesser_cache_warmer_test.rs	symfony/form	Tests/CacheWarmer/TypeInfoFormTypeGuesserCacheWarmerTest.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/tests/type_info_form_type_guesser_test.rs	symfony/form	Tests/TypeInfoFormTypeGuesserTest.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/tests/util/options_resolver_wrapper_test.rs	symfony/form	Tests/Util/OptionsResolverWrapperTest.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/tests/util/ordered_hash_map_test.rs	symfony/form	Tests/Util/OrderedHashMapTest.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
@@ -3520,6 +3523,7 @@ crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/ResolverNotFou
 crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/UnexpectedSessionUsageException.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/InvalidMetadataException.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/expression_lint_command.rs	symfony/http-kernel	Command/ExpressionLintCommand.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
+crates/http-kernel/src/expression_services.rs	symfony/http-kernel	CacheWarmer/ExpressionLanguageCacheWarmer.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs	symfony/http-kernel	Fragment/AbstractSurrogateFragmentRenderer.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs	symfony/http-kernel	Fragment/EsiFragmentRenderer.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs	symfony/http-kernel	Fragment/SsiFragmentRenderer.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
@@ -3752,6 +3756,7 @@ crates/http-kernel/tests/response_listener_test.rs	symfony/http-kernel	Tests/Eve
 crates/http-kernel/tests/routable_fragment_renderer_test.rs	symfony/http-kernel	Tests/Fragment/RoutableFragmentRendererTest.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/tests/router_data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/RouterDataCollectorTest.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/tests/router_listener_test.rs	symfony/http-kernel	Tests/EventListener/RouterListenerTest.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
+crates/http-kernel/tests/serialize_controller_result_cache_warmer_test.rs	symfony/http-kernel	Tests/CacheWarmer/SerializeControllerResultCacheWarmerTest.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/tests/serialize_controller_result_listener_test.rs	symfony/http-kernel	Tests/EventListener/SerializeControllerResultListenerTest.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/tests/service_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/ServiceValueResolverTest.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/tests/session_listener_test.rs	symfony/http-kernel	Tests/EventListener/SessionListenerTest.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164

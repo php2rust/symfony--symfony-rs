@@ -10,6 +10,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_routing::loader::PhpFile;
 use symfony_routing::loader::configurator::traits::{AddTrait as _, RouteTrait as _};
+use symfony_routing::route_collection::RouteCollectionObject;
 
 use crate::functional::{DATA, Test, call, service, with_kernel};
 
@@ -49,11 +50,13 @@ fn assert_faq_template_is_rendered(file: &'static str) {
 
         let router = service(kernel, "router");
         let collection = call(&router, "getRouteCollection", &[]).expect("getRouteCollection");
-        let route = call(&collection, "get", &[Value::from("faq")]).expect("get");
+        let collection = RouteCollectionObject::of(&collection).expect("a route collection");
+        let collection = collection.lock();
+        let route = collection.get(b"faq").expect("get").expect("the route");
         let default = |name: &str| {
-            call(&route, "getDefault", &[Value::from(name)])
-                .expect("getDefault")
-                .to_php_string()
+            route
+                .default_value(name.as_bytes())
+                .and_then(Value::to_php_string)
                 .expect("a string")
                 .to_string_lossy()
                 .into_owned()
@@ -67,10 +70,7 @@ fn assert_faq_template_is_rendered(file: &'static str) {
             default("template").as_str()
         );
         assert_eq!("pages/faq.html.twig", default("template"));
-        assert_eq!(
-            Value::Bool(false),
-            call(&route, "hasDefault", &[Value::from("_template")]).expect("hasDefault")
-        );
+        assert!(!route.has_default(b"_template"));
     });
 }
 

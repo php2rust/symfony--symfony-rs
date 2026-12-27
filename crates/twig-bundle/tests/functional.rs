@@ -176,7 +176,9 @@ fn platform() -> Platform {
 /// classes and of the test's classes.
 fn classes(root: &str, instances: &Arc<AtomicUsize>) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&DATA["classes"], root);
-    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    let run_time_classes = symfony_framework_bundle::run_time_classes();
+    registry.adopt_implementations(&run_time_classes);
+    symfony_bundle_test::declare_later_classes(&mut registry, &run_time_classes);
     let mut twig_bundle = ClassRegistry::new();
     symfony_twig_bundle::register_classes(&mut twig_bundle);
     symfony_twig_bundle::services::register_classes(&mut twig_bundle);

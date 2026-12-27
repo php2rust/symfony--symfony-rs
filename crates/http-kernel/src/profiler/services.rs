@@ -28,6 +28,7 @@ use symfony_dependency_injection::argument::rewindable_generator::RewindableGene
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
+use symfony_dependency_injection::service_object;
 use symfony_event_dispatcher::debug::TraceableEventDispatcher as BaseTraceableEventDispatcher;
 use symfony_event_dispatcher::dependency_injection::{
     CallableObject, callable_of, full_dispatcher_of, source_of,
@@ -35,6 +36,7 @@ use symfony_event_dispatcher::dependency_injection::{
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
+use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 
 use super::collector::{
@@ -44,6 +46,7 @@ use super::file_profiler_storage::{CollectorFactory, FileProfilerStorage};
 use super::profile::ProfileRef;
 use super::profiler::Profiler;
 use super::profiler_storage_interface::ProfilerStorageInterface;
+use crate::controller::ResponseHandle;
 use crate::data_collector::config_data_collector::{self, KernelInfo};
 use crate::data_collector::event_data_collector::{
     EventDataCollector, EventDispatcherEntry, LazyDispatchers,
@@ -57,8 +60,8 @@ use crate::data_collector::{
 };
 use crate::debug::services::StopwatchObject;
 use crate::event::ControllerEvent;
-use crate::exception::to_thrown;
-use crate::profiler_listener::ProfilerListener;
+use crate::exception::{Throwable, to_thrown};
+use crate::profiler_listener::{ProfilerListener, ProfilerListenerTarget};
 use crate::services::argument;
 
 /// `Profiler::class`.
@@ -540,13 +543,67 @@ fn strings(list: &Value) -> Vec<PhpString> {
     }
 }
 
+/// The lazy `.lazy_profiler` service: the profiler is made at the
+/// listener's first use of it.
+struct LazyProfiler(Value);
+
+impl LazyProfiler {
+    fn profiler(&self) -> std::result::Result<Arc<Mutex<Profiler>>, Throwable> {
+        let value = service_object::initialize_lazy_object(&self.0)
+            .map_err(|e| Arc::new(e) as Throwable)?;
+        ProfilerObject::of(&value).ok_or_else(|| {
+            Arc::new(type_error(
+                PROFILER_LISTENER,
+                0,
+                "profiler",
+                PROFILER,
+                &value,
+            )) as Throwable
+        })
+    }
+}
+
+impl ProfilerListenerTarget for LazyProfiler {
+    // A profiler that cannot be made fails when it collects.
+    fn enable(&self) {
+        if let Ok(profiler) = self.profiler() {
+            ProfilerListenerTarget::enable(&*profiler);
+        }
+    }
+
+    fn disable(&self) {
+        if let Ok(profiler) = self.profiler() {
+            ProfilerListenerTarget::disable(&*profiler);
+        }
+    }
+
+    fn collect(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+        exception: Option<&Throwable>,
+    ) -> std::result::Result<Option<ProfileRef>, Throwable> {
+        ProfilerListenerTarget::collect(&*self.profiler()?, request, response, exception)
+    }
+
+    fn save_profile(&self, profile: &ProfileRef) -> std::result::Result<bool, Throwable> {
+        ProfilerListenerTarget::save_profile(&*self.profiler()?, profile)
+    }
+}
+
 /// `new ProfilerListener($profiler, $requestStack, $matcher,
 /// $onlyException, $onlyMainRequests, $collectParameter, $excludedPaths,
 /// $excludedHttpCodes)`; a request matcher is not ported.
 fn construct_profiler_listener(arguments: &PhpArray) -> Result<Value> {
     let profiler_value = argument(arguments, 0, "profiler");
-    let profiler = ProfilerObject::of(&profiler_value)
-        .ok_or_else(|| type_error(PROFILER_LISTENER, 0, "profiler", PROFILER, &profiler_value))?;
+    let profiler: Arc<dyn ProfilerListenerTarget> =
+        if service_object::is_lazy_object(&profiler_value) {
+            Arc::new(LazyProfiler(profiler_value))
+        } else {
+            ProfilerObject::of(&profiler_value).ok_or_else(|| {
+                type_error(PROFILER_LISTENER, 0, "profiler", PROFILER, &profiler_value)
+            })?
+        };
     let stack_value = argument(arguments, 1, "requestStack");
     let request_stack = RequestStackObject::stack(&stack_value).ok_or_else(|| {
         type_error(

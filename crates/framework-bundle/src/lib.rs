@@ -26,11 +26,13 @@ pub mod error_handler;
 pub mod event_listener;
 pub mod framework_bundle;
 pub use symfony_html_sanitizer::bundle::services as html_sanitizer_services;
+pub mod expression_services;
 pub mod http_cache;
 mod http_cache_services;
 pub mod http_services;
 pub mod kernel;
 pub mod kernel_browser;
+pub mod lock_services;
 pub mod moved_classes;
 pub mod payload_services;
 pub use symfony_dependency_injection::bundle_support::php_functions;
@@ -90,6 +92,7 @@ fn php_error_of(class: &str, message: impl Into<String>) -> Error {
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
     let mut registry = symfony_dependency_injection::class_metadata::ClassRegistry::new();
     symfony_http_kernel::cache_warmer::register_classes(&mut registry);
+    symfony_http_kernel::expression_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
     symfony_http_kernel::cache_clearer::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
@@ -143,6 +146,8 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_routing::dependency_injection::register_classes(&mut registry);
     controller::services::register_classes(&mut registry);
     html_sanitizer_services::register_classes(&mut registry);
+    lock_services::register_classes(&mut registry);
+    expression_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     asset_services::register_classes(&mut registry);
     symfony_asset_mapper::dependency_injection::register_classes(&mut registry);

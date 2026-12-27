@@ -21,7 +21,7 @@ use symfony_type_info::{Exception, Type};
 use crate::fixtures::classes::{self, TYPE_INFO_CASE as CASE, TYPE_INFO_CHILD_CASE as CHILD_CASE};
 
 /// The mock whose `resolve()` is never called.
-struct NeverResolver;
+pub struct NeverResolver;
 
 impl TypeResolverInterface for NeverResolver {
     fn resolve(&self, _: &Subject<'_>, _: Option<&TypeContext>) -> Result<Type, Exception> {

@@ -584,21 +584,25 @@ impl EnvironmentObject {
                 // the runtime, for an extension whose attributes declare its
                 // callables
                 self.with_environment(|environment| environment.extension_object(class))
-                    .and_then(|extension| match extension.downcast::<Value>() {
-                        Ok(runtime) => Ok((*runtime).clone()),
-                        Err(_) => self.extension_object(class).map_or_else(
-                            || missing("an extension"),
-                            |extension| Ok(extension.object()),
-                        ),
-                    })
+                    .and_then(
+                        |extension| match super::runtime_object::runtime_value(&extension) {
+                            Some(runtime) => Ok(runtime),
+                            None => self.extension_object(class).map_or_else(
+                                || missing("an extension"),
+                                |extension| Ok(extension.object()),
+                            ),
+                        },
+                    )
             }
             "getruntime" => {
                 let class = string(0).to_string_lossy().into_owned();
                 self.with_environment(|environment| environment.runtime(&class))
-                    .and_then(|runtime| match runtime.downcast::<Value>() {
-                        Ok(object) => Ok((*object).clone()),
-                        Err(_) => missing("a runtime"),
-                    })
+                    .and_then(
+                        |runtime| match super::runtime_object::runtime_value(&runtime) {
+                            Some(object) => Ok(object),
+                            None => missing("a runtime"),
+                        },
+                    )
             }
             "hasextension" => {
                 let class = string(0).to_string_lossy().into_owned();

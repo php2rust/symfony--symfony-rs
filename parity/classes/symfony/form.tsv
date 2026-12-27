@@ -8,7 +8,7 @@ Attribute/FormField.php	FormField	11	ported	crates/form/src/attribute/form_field
 Button.php	Button	177	ported	crates/form/src/button.rs
 ButtonBuilder.php	ButtonBuilder	300	ported	crates/form/src/button_builder.rs
 ButtonTypeInterface.php	ButtonTypeInterface	4	ported	crates/form/src/form_type_interface.rs
-CacheWarmer/TypeInfoFormTypeGuesserCacheWarmer.php	TypeInfoFormTypeGuesserCacheWarmer	32	pending	
+CacheWarmer/TypeInfoFormTypeGuesserCacheWarmer.php	TypeInfoFormTypeGuesserCacheWarmer	32	ported	crates/form/src/cache_warmer.rs
 CallbackTransformer.php	CallbackTransformer	19	ported	crates/form/src/callback_transformer.rs
 ChoiceList/ArrayChoiceList.php	ArrayChoiceList	112	ported	crates/form/src/choice_list/array_choice_list.rs
 ChoiceList/ChoiceList.php	ChoiceList	65	ported	crates/form/src/choice_list/facade.rs

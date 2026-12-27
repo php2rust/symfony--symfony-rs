@@ -178,6 +178,7 @@ impl KernelTestCaseHooks for KernelTestCaseHttpCacheTest {
         };
         let (mut classes, bundle_classes, platform) =
             recorded_kernel_parts("TestServiceContainer").expect("upstream/ is fetched");
+        symfony_http_kernel::log::register_classes(&mut classes);
         classes.add_class(
             ClassMetadata::class(DYNAMIC_HTTP_KERNEL)
                 .with_interfaces(&["Symfony\\Component\\HttpKernel\\HttpKernelInterface"])

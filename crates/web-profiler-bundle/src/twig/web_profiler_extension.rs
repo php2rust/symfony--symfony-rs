@@ -352,17 +352,11 @@ fn with_extension<T>(
     call: &Call<'_>,
     f: impl FnOnce(&WebProfilerExtension) -> Result<T, Thrown>,
 ) -> Result<T, Error> {
-    let extension = call.env.extension(WebProfilerExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<WebProfilerExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                WebProfilerExtension::CLASS
-            ))
-        })?;
-    f(extension).map_err(|e| thrown(&e))
+    let extension = symfony_twig_bridge::service::extension_of::<WebProfilerExtension>(
+        call.env,
+        WebProfilerExtension::CLASS,
+    )?;
+    f(&extension).map_err(|e| thrown(&e))
 }
 
 /// A PHP exception thrown on through the template.

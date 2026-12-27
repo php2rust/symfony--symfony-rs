@@ -7,8 +7,8 @@ use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_twig_bundle::TwigBundle;
 use symfony_twig_bundle::dependency_injection::compiler::{
-    AttributeExtensionPass, ExtensionPass, RuntimeLoaderPass, SafeClassPass, TwigEnvironmentPass,
-    TwigLoaderPass,
+    AttributeExtensionPass, ExtensionPass, LazyExtensionPass, RuntimeLoaderPass, SafeClassPass,
+    TwigEnvironmentPass, TwigLoaderPass,
 };
 use symfony_twig_bundle::dependency_injection::twig_extension;
 
@@ -51,6 +51,7 @@ fn build_adds_the_passes_in_upstream_order() {
     assert_eq!(
         vec![
             SafeClassPass::CLASS.to_owned(),
+            LazyExtensionPass::CLASS.to_owned(),
             RuntimeLoaderPass::CLASS.to_owned(),
         ],
         added

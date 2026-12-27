@@ -13,7 +13,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use twig::Environment;
+use twig::extension::Extension;
 use twig::runtime_loader::{Runtime, RuntimeLoaderInterface};
+
+use super::ExtensionObject;
 
 /// What makes a runtime.
 type MakeRuntime = dyn Fn() -> Result<Runtime, twig::Error> + Send + Sync;
@@ -224,7 +228,52 @@ impl RuntimeLoaderInterface for ContainerRuntimeLoader {
         if let Some(runtime) = RuntimeObject::of(&service) {
             return runtime.runtime().map(Some);
         }
-        let runtime: Runtime = Rc::new(service);
+        let runtime: Runtime = match ExtensionObject::of(&service) {
+            Some(extension) => Rc::new(ExtensionRuntime {
+                extension: extension.real()?.extension()?,
+                service,
+            }),
+            None => Rc::new(service),
+        };
         Ok(Some(runtime))
     }
+}
+
+/// The runtime that an extension service is, when the environment has it
+/// by the attributes of its class (`LazyExtensionPass`): the service, and
+/// the extension that it made for the environment.
+pub(super) struct ExtensionRuntime {
+    service: Value,
+    extension: Rc<dyn Extension>,
+}
+
+/// The PHP object that a runtime is, if it is one.
+pub(super) fn runtime_value(runtime: &Runtime) -> Option<Value> {
+    runtime.downcast_ref::<Value>().cloned().or_else(|| {
+        runtime
+            .downcast_ref::<ExtensionRuntime>()
+            .map(|runtime| runtime.service.clone())
+    })
+}
+
+/// `$env->getExtension($class)` as its Rust type: an extension that
+/// `LazyExtensionPass` made lazy is registered by its attributes, and its
+/// object is a runtime that is created here.
+///
+/// # Errors
+///
+/// What creating the object throws, and a `LogicException` when the
+/// environment's object is not this port's.
+pub fn extension_of<T: 'static>(
+    environment: &Environment,
+    class: &str,
+) -> Result<Rc<T>, twig::Error> {
+    let object = environment.extension_object(class)?;
+    let object = match object.downcast::<ExtensionRuntime>() {
+        Ok(runtime) => Rc::clone(&runtime.extension) as Runtime,
+        Err(object) => object,
+    };
+    object
+        .downcast::<T>()
+        .map_err(|_| twig::Error::logic(format!("The \"{class}\" extension is not this port's.")))
 }

@@ -10,12 +10,18 @@ use php_value::Value;
 
 use super::handler_descriptor::HandlerDescriptor;
 use crate::Envelope;
+use crate::exception::Throwable;
 use crate::stamp::ReceivedStamp;
 
 /// `HandlersLocatorInterface`.
 pub trait HandlersLocatorInterface: Send + Sync {
     /// `getHandlers($envelope)`.
-    fn get_handlers(&self, envelope: &Envelope) -> Vec<HandlerDescriptor>;
+    ///
+    /// # Errors
+    ///
+    /// What making a handler throws, for a locator that makes its handlers
+    /// at their first use.
+    fn get_handlers(&self, envelope: &Envelope) -> Result<Vec<HandlerDescriptor>, Throwable>;
 }
 
 /// A message class or interface, as PHP's `class_parents()` and
@@ -135,7 +141,7 @@ fn list_wildcards(class: &str) -> Vec<String> {
 }
 
 impl HandlersLocatorInterface for HandlersLocator {
-    fn get_handlers(&self, envelope: &Envelope) -> Vec<HandlerDescriptor> {
+    fn get_handlers(&self, envelope: &Envelope) -> Result<Vec<HandlerDescriptor>, Throwable> {
         let mut seen: Vec<String> = Vec::new();
         let mut handlers = Vec::new();
         for r#type in Self::list_types(envelope) {
@@ -154,7 +160,7 @@ impl HandlersLocatorInterface for HandlersLocator {
                 handlers.push(descriptor.clone());
             }
         }
-        handlers
+        Ok(handlers)
     }
 }
 

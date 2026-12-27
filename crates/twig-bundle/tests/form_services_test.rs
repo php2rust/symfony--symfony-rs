@@ -72,6 +72,18 @@ fn load(
         .expect("form.php");
 }
 
+/// What `CacheBundle` gives `form.php`'s cache.
+fn prepare_cache(c: &mut ContainerBuilder) {
+    c.set_parameter("kernel.build_dir", "/build")
+        .expect("kernel.build_dir");
+    // CacheBundle's, the parent of `cache.form`.
+    c.register(
+        "cache.system",
+        Some("Symfony\\Component\\Cache\\Adapter\\ArrayAdapter"),
+    )
+    .expect("cache.system");
+}
+
 /// The compiled container, shared: its service locators and iterators
 /// resolve through it later.
 fn container() -> SharedContainer {
@@ -92,6 +104,7 @@ fn container() -> SharedContainer {
         symfony_twig_bundle::resources::config::php_files(),
     );
     let mut c = container.lock().expect("container");
+    prepare_cache(&mut c);
     for id in [
         "form.type_extension.form.validator",
         "form.type_guesser.validator",

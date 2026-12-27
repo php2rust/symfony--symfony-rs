@@ -27,6 +27,7 @@ use symfony_dependency_injection::{
 };
 use symfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
 use symfony_http_foundation::request::Request;
+use symfony_routing::bundle::RouterBundle;
 use symfony_security_bundle::dependency_injection::SecurityExtension;
 use symfony_security_bundle::dependency_injection::compiler::AddSessionDomainConstraintPass;
 use symfony_security_bundle::services::object::ServiceObject;
@@ -112,12 +113,15 @@ fn create_container(session_storage_options: Option<PhpArray>) -> Option<Shared>
         .load(&[], &mut container)
         .unwrap();
 
-    // `symfony/routing` has no `RouterBundle` at this version: the router
-    // is FrameworkExtension's.
-    let config = php_array![
-        "csrf_protection" => false,
-        "router" => php_array!["resource" => "dummy"],
-    ];
+    // The router lives in its own bundle since 8.2, and loading
+    // FrameworkExtension by hand does not forward to it.
+    RouterBundle::bundle()
+        .get_container_extension()
+        .unwrap()
+        .unwrap()
+        .load(&[php_array!["resource" => "dummy"].into()], &mut container)
+        .unwrap();
+    let config = php_array!["csrf_protection" => false];
     FrameworkExtension::new(platform())
         .load(&[config.into()], &mut container)
         .unwrap();

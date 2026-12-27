@@ -15,6 +15,7 @@ use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
+use symfony_framework_bundle::moved_classes::trigger_class_deprecation;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::program;
@@ -260,6 +261,10 @@ fn testDeprecatedAttributeStillTagsTheService() {
                     "root_config" => "config_legacy.yml",
                     "environment" => "legacy",
                 ],
+            );
+            // PHP loads the class of the service's attribute
+            trigger_class_deprecation(
+                "Symfony\\Bundle\\FrameworkBundle\\Routing\\Attribute\\AsRoutingConditionService",
             );
             get(&client, "/allowed/legacy-auto-configured")
         });

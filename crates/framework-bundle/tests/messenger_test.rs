@@ -36,6 +36,9 @@ const SECOND_MESSAGE: &str =
 fn with_messenger(name: &str, test: impl FnOnce(&Case)) {
     RecordingMessageHandler::set_up();
     symfony_http_kernel::program::declare(messenger_program());
+    symfony_type_info::class_table::declare_class(php_value::reflection::ClassInfo::new(
+        SECOND_MESSAGE,
+    ));
     with_test_case(CLASS, name, test);
 }
 
