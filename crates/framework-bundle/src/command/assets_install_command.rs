@@ -17,6 +17,8 @@ use php_value::value::Thrown;
 use symfony_console::application::ApplicationHandle;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::Cell;
@@ -356,6 +358,18 @@ impl CommandHandler for AssetsInstallCommand {
             )?;
         }
         command.set_help(include_str!("assets_install_command_help.txt"));
+        Ok(())
+    }
+
+    fn complete(
+        &mut self,
+        _command: &mut Command,
+        input: &CompletionInput,
+        suggestions: &mut CompletionSuggestions,
+    ) -> Result<()> {
+        if input.must_suggest_argument_values_for("target") {
+            suggestions.suggest_directories();
+        }
         Ok(())
     }
 

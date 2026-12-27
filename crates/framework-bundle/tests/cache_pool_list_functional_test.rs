@@ -8,8 +8,8 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/CachePoolListCommandTest.php
 
 use php_value::{PhpArray, php_array};
+use symfony_cache::command::cache_pool_list_command::CachePoolListCommand;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::cache_pool_list_command::CachePoolListCommand;
 use symfony_framework_bundle::console::Application;
 
 use super::functional_app::{Case, booted, data, with_test_case};

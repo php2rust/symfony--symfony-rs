@@ -38,6 +38,7 @@ impl Encoded {
     }
 }
 
+#[derive(Clone)]
 struct State {
     sent: Vec<Encoded>,
     acknowledged: Vec<Encoded>,
@@ -61,6 +62,18 @@ pub struct InMemoryTransport {
     serializer: Option<Arc<dyn SerializerInterface>>,
     clock: Option<Arc<dyn PsrClockInterface>>,
     state: Mutex<State>,
+}
+
+/// `clone $transport`: the copy keeps the messages when the transport is
+/// reset.
+impl Clone for InMemoryTransport {
+    fn clone(&self) -> Self {
+        Self {
+            serializer: self.serializer.clone(),
+            clock: self.clock.clone(),
+            state: Mutex::new(self.state().clone()),
+        }
+    }
 }
 
 impl InMemoryTransport {

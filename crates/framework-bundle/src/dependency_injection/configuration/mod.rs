@@ -4,11 +4,7 @@
 //! What upstream asks PHP at run time comes from the build here:
 //! `class_exists()`, `interface_exists()` and
 //! `ContainerBuilder::willBeAvailable()` look the class up in a
-//! [`ClassRegistry`] (a class there is an installed package's), class
-//! constants (`CompressorInterface::DEFAULT_EXTENSIONS`,
-//! `WorkflowEvents::ALIASES`, a workflow's `FQCN::glob` places) are the
-//! registry's, and the extensions it reads (`SemaphoreStore::isSupported()`,
-//! the `OPENSSL_CIPHER_*` and pcntl `SIG*` constants) are a [`Platform`].
+//! [`ClassRegistry`] (a class there is an installed package's).
 //!
 //! PHP's warnings (`Undefined array key`) are not reported; the errors
 //! that follow them are.
@@ -17,42 +13,36 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/Configuration.php
 
-mod assets;
-mod cache;
-mod http_client;
-mod lock;
-mod mailer;
-mod messenger;
-use symfony_dependency_injection::bundle_support::tree as php;
-mod serializer;
-mod translator;
-mod validation;
-mod workflow;
-
 use std::sync::Arc;
 
 use php::{assoc, isset, strings, text};
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType, TreeBuilder};
 use symfony_config::{ConfigurationInterface, Error};
+use symfony_dependency_injection::bundle_support::tree as php;
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassRegistry};
 use symfony_dependency_injection::container_builder::will_be_available;
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_http_foundation::cookie::SameSite;
+
+/// `Psr\Log\LogLevel`'s constants, in declaration order.
+const LOG_LEVELS: [&str; 8] = [
+    "emergency",
+    "alert",
+    "critical",
+    "error",
+    "warning",
+    "notice",
+    "info",
+    "debug",
+];
 
 /// The root node, `framework`.
 type Root = ArrayNodeDefinition<TreeBuilder>;
 
-/// The PHP extensions the tree reads.
+/// What the PHP runtime reports to the extension.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Platform {
-    /// `SemaphoreStore::isSupported()`: the sysvsem extension is loaded.
-    pub semaphore_supported: bool,
-    /// The `OPENSSL_CIPHER_*` constants, by their full name; empty
-    /// without the openssl extension.
-    pub openssl_ciphers: Vec<(String, i64)>,
-    /// The pcntl extension's constants, by name; `None` when it is not
-    /// loaded.
-    pub pcntl_constants: Option<Vec<(String, i64)>>,
     /// The loaded PHP extensions (`extension_loaded()`), which
     /// `FrameworkExtension` asks about (`session`, `intl`).
     pub extensions: Vec<String>,
@@ -61,19 +51,10 @@ pub struct Platform {
 /// What the tree's closures look up while they run.
 #[derive(Debug, Clone)]
 struct Env {
-    debug: bool,
     classes: Arc<ClassRegistry>,
-    platform: Arc<Platform>,
 }
 
 impl Env {
-    /// `class_exists($class) || interface_exists($class)`.
-    fn exists(&self, class: &str) -> bool {
-        self.classes
-            .class(class)
-            .is_some_and(|c| c.kind != ClassKind::Trait)
-    }
-
     /// `class_exists($class)`.
     fn class_exists(&self, class: &str) -> bool {
         self.classes
@@ -93,29 +74,10 @@ impl Env {
     fn enable_if_standalone(&self, package: &str, class: &str) -> bool {
         !self.class_exists(FULL_STACK) && self.will_be_available(package, class)
     }
-
-    /// `$class::$constant` of a class the registry knows.
-    fn constant(&self, class: &str, constant: &str) -> Option<Value> {
-        let metadata = self.classes.class(class)?;
-        self.classes
-            .constants(&metadata)
-            .into_iter()
-            .find_map(|(name, value)| (name == constant).then_some(value))
-    }
-
-    /// `getOpensslCiphers()`: the `OPENSSL_CIPHER_*` values by their
-    /// unprefixed name.
-    fn openssl_ciphers(&self) -> PhpArray {
-        let mut ciphers = PhpArray::new();
-        for (name, value) in &self.platform.openssl_ciphers {
-            if let Some(short) = name.strip_prefix("OPENSSL_CIPHER_") {
-                ciphers.insert(short, Value::Int(*value));
-            }
-        }
-        ciphers
-    }
 }
 
+/// `Configuration::class`.
+const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Configuration";
 const FULL_STACK: &str = "Symfony\\Bundle\\FullStack";
 
 /// `class Configuration implements ConfigurationInterface`.
@@ -125,15 +87,22 @@ pub struct Configuration {
 }
 
 impl Configuration {
-    /// `new Configuration($debug)`, with the classes the application has
-    /// and the extensions PHP would have loaded.
-    pub fn new(debug: bool, classes: Arc<ClassRegistry>, platform: Platform) -> Self {
+    /// `new Configuration($debug)`, with the classes the application has.
+    /// Passing `$debug` is deprecated since Symfony 8.2: a config tree
+    /// should not depend on anything external.
+    pub fn new(debug: Option<bool>, classes: Arc<ClassRegistry>) -> Self {
+        if debug.is_some() {
+            trigger_deprecation(
+                b"symfony/framework-bundle",
+                b"8.2",
+                format!(
+                    "Passing \"$debug\" to \"{CLASS}::__construct()\" is deprecated, the argument will be removed in 9.0."
+                )
+                .as_bytes(),
+            );
+        }
         Self {
-            env: Env {
-                debug,
-                classes,
-                platform: Arc::new(platform),
-            },
+            env: Env { classes },
         }
     }
 }
@@ -173,7 +142,7 @@ impl ConfigurationInterface for Configuration {
                 return Ok(v);
             };
             if isset(&Value::Array(v.clone()), "templating") && package {
-                let key = php_value::Key::from("assets");
+                let key = Key::from("assets");
                 if v.get(&key).is_none_or(Value::is_null) {
                     v.insert(key, Value::Array(PhpArray::new()));
                 }
@@ -183,8 +152,10 @@ impl ConfigurationInterface for Configuration {
         .end()?
         .children()
         .scalar_node("secret")?
+        .info("A secret that must not change. The options that sign data default to it and take a list of secrets to rotate theirs.")
         .end()
         .boolean_node("http_method_override")?
+        .resolves_at_compile_time(true)
         .info("Set true to enable support for the '_method' request parameter to determine the intended HTTP method on POST requests.")
         .default_false()?
         .end()
@@ -212,13 +183,15 @@ impl ConfigurationInterface for Configuration {
         .default_value(Value::from("%env(bool:default::SYMFONY_TRUST_X_SENDFILE_TYPE_HEADER)%"))?
         .end()
         .scalar_node("ide")?
-        .default_value(if env.debug {
-            Value::from("%env(default::SYMFONY_IDE)%")
-        } else {
-            Value::Null
-        })?
+        .default_null()?
+        .set_deprecated(
+            "symfony/framework-bundle",
+            "8.2",
+            "Setting the \"%path%.%node%\" configuration option is deprecated, use the \"SYMFONY_IDE\" env var instead.",
+        )
         .end()
         .boolean_node("test")?
+        .resolves_at_compile_time(true)
         .end()
         .scalar_node("default_locale")?
         .default_value(Value::from("en"))?
@@ -281,38 +254,16 @@ impl ConfigurationInterface for Configuration {
         add_esi_section(&root)?;
         add_ssi_section(&root)?;
         add_fragments_section(&root)?;
+        add_uri_signer_section(&root)?;
         add_profiler_section(&root)?;
-        workflow::add_workflow_section(&root, env)?;
-        add_router_section(&root)?;
+        add_extension_alias_sections(&root)?;
         add_session_section(&root)?;
         add_request_section(&root)?;
-        assets::add_assets_section(&root, env)?;
-        assets::add_asset_mapper_section(&root, env)?;
-        translator::add_translator_section(&root, env)?;
-        validation::add_validation_section(&root, env)?;
-        serializer::add_serializer_section(&root, env)?;
-        add_property_access_section(&root, env)?;
-        add_type_info_section(&root, env)?;
-        add_property_info_section(&root, env)?;
-        cache::add_cache_section(&root, env)?;
-        cache::add_php_errors_section(&root, env)?;
-        cache::add_exceptions_section(&root)?;
-        add_web_link_section(&root, env)?;
-        lock::add_lock_section(&root, env)?;
-        lock::add_semaphore_section(&root, env)?;
-        messenger::add_messenger_section(&root, env)?;
-        add_scheduler_section(&root, env)?;
-        add_robots_index_section(&root, env)?;
-        http_client::add_http_client_section(&root, env)?;
-        mailer::add_mailer_section(&root, env)?;
+        add_response_section(&root)?;
+        add_php_errors_section(&root)?;
+        add_exceptions_section(&root)?;
+        add_robots_index_section(&root)?;
         add_secrets_section(&root)?;
-        add_notifier_section(&root, env)?;
-        lock::add_rate_limiter_section(&root, env)?;
-        add_uid_section(&root, env)?;
-        add_html_sanitizer_section(&root, env)?;
-        add_webhook_section(&root, env)?;
-        add_remote_event_section(&root, env)?;
-        add_json_streamer_section(&root, env)?;
 
         Ok(tree_builder)
     }
@@ -340,11 +291,13 @@ fn add_secrets_section(root: &Root) -> Result<(), Error> {
         .cannot_be_empty()?
         .end()
         .scalar_node("local_dotenv_file")?
+        .resolves_at_compile_time(true)
         .default_value(Value::from(
             "%kernel.project_dir%/.env.%kernel.environment%.local",
         ))?
         .end()
         .scalar_node("decryption_env_var")?
+        .resolves_at_compile_time(true)
         .default_value(Value::from("base64:default::SYMFONY_DECRYPTION_SECRET"))?
         .end()
         .end()
@@ -363,6 +316,7 @@ fn add_csrf_section(root: &Root) -> Result<(), Error> {
         .children()
         // defaults to (framework.csrf_protection.stateless_token_ids || framework.session.enabled) && !class_exists(FullStack::class) && interface_exists(CsrfTokenManagerInterface::class)
         .scalar_node("enabled")?
+        .resolves_at_compile_time(true)
         .default_null()?
         .end()
         .array_node("stateless_token_ids", Some("stateless_token_id"))?
@@ -399,6 +353,7 @@ fn add_form_section(root: &Root, env: &Env) -> Result<(), Error> {
         .add_defaults_if_not_set()
         .children()
         .scalar_node("enabled")?
+        .resolves_at_compile_time(true)
         .default_null()?
         .end() // defaults to framework.csrf_protection.enabled
         .scalar_node("token_id")?
@@ -441,6 +396,9 @@ fn add_http_cache_section(root: &Root) -> Result<(), Error> {
         ])?
         .end()
         .scalar_node("trace_header")?
+        .end()
+        .scalar_node("cache_status")?
+        .info("Enables the RFC 9211 \"Cache-Status\" response header and names this cache in it, e.g. \"Symfony\". No header is added when null.")
         .end()
         .integer_node("default_ttl")?
         .end()
@@ -503,6 +461,11 @@ fn add_fragments_section(root: &Root) -> Result<(), Error> {
         .children()
         .scalar_node("hinclude_default_template")?
         .default_null()?
+        .set_deprecated(
+            "symfony/framework-bundle",
+            "8.2",
+            "Setting the \"%path%.%node%\" configuration option is deprecated. It will be removed in version 9.0.",
+        )
         .end()
         .scalar_node("path")?
         .default_value(Value::from("/_fragment"))?
@@ -511,6 +474,160 @@ fn add_fragments_section(root: &Root) -> Result<(), Error> {
         .end()
         .end();
     Ok(())
+}
+
+fn add_uri_signer_section(root: &Root) -> Result<(), Error> {
+    root.children()
+        .array_node("uri_signer", None)?
+        .info("URI signer configuration")
+        .add_defaults_if_not_set()
+        .children()
+        .array_node("secret", None)?
+        .info("Secret used to sign URIs, defaults to the \"kernel.secret\" parameter. List several to rotate it: the first one signs, all of them verify.")
+        .accept_and_wrap(&[ExprType::String], None)?
+        .perform_no_deep_merging()
+        .scalar_prototype()?
+        .cannot_be_empty()?
+        .end()
+        .end()
+        .integer_node("expiration")?
+        .info("Default expiration of signed URIs, in seconds.")
+        .default_null()?
+        .end()
+        .end()
+        .end()
+        .end();
+    Ok(())
+}
+
+/// What `true` stands for in a section that is an alias of the
+/// configuration of a component's own bundle.
+#[derive(Clone, Copy)]
+enum TreatTrueLike {
+    /// There is no enabled flag.
+    None,
+    /// `['enabled' => true]`.
+    Enabled,
+    /// `[]`.
+    Empty,
+}
+
+/// Declares the keys whose value belongs to the configuration of a
+/// component's own bundle.
+///
+/// `MergeExtensionConfigurationPass` forwards each of them to the extension
+/// named by `alias_of()`.
+fn add_extension_alias_sections(root: &Root) -> Result<(), Error> {
+    use TreatTrueLike::{Empty, Enabled, None as NoFlag};
+
+    let children = root.children();
+
+    // key => [aliased extension, what "true" stands for or null when there is no enabled flag,
+    //         accepts a bare string of resources]
+    for (key, alias, treat_true_like, accepts_resources_as_string) in [
+        ("workflows", "workflow", Enabled, false),
+        ("router", "router", Enabled, false),
+        ("assets", "asset", Enabled, false),
+        ("asset_mapper", "asset_mapper", Enabled, false),
+        ("translator", "translation", Enabled, false),
+        ("validation", "validation", Enabled, false),
+        ("serializer", "serializer", Enabled, false),
+        ("property_access", "property_access", Enabled, false),
+        ("type_info", "type_info", Enabled, false),
+        ("property_info", "property_info", Enabled, false),
+        ("cache", "cache", NoFlag, false),
+        ("web_link", "web_link", Enabled, false),
+        ("lock", "lock", Empty, true),
+        ("semaphore", "semaphore", Enabled, true),
+        ("messenger", "messenger", Empty, false),
+        ("scheduler", "scheduler", Enabled, false),
+        ("http_client", "http_client", Enabled, false),
+        ("mailer", "mailer", Enabled, false),
+        ("notifier", "notifier", Enabled, false),
+        ("rate_limiter", "rate_limiter", Enabled, false),
+        ("uid", "uid", Enabled, false),
+        ("html_sanitizer", "html_sanitizer", Enabled, false),
+        ("webhook", "webhook", Enabled, false),
+        ("remote_event", "remote_event", Enabled, false),
+        ("json_streamer", "json_streamer", Enabled, false),
+    ] {
+        let node = children.variable_node(key)?.alias_of(alias);
+
+        match treat_true_like {
+            NoFlag => {}
+            Enabled => {
+                node.treat_false_like(enabled(false))
+                    .treat_true_like(enabled(true));
+            }
+            Empty => {
+                node.treat_false_like(enabled(false))
+                    .treat_true_like(Value::Array(PhpArray::new()));
+            }
+        }
+
+        if accepts_resources_as_string {
+            node.before_normalization()
+                .if_string()
+                .then(|v| Ok(Value::Array(assoc([("resources", v)]))))
+                .end()?;
+        }
+
+        node.end();
+    }
+    Ok(())
+}
+
+/// `$v && false === @preg_match('{('.implode('|', $v).')}', '')`.
+fn invalid_pattern(v: &Value) -> Result<bool, Error> {
+    if !v.is_truthy() {
+        return Ok(false);
+    }
+    let patterns = php::array_argument("implode", v)?;
+    let mut pattern = b"{(".to_vec();
+    for (i, part) in patterns.values().enumerate() {
+        if i > 0 {
+            pattern.push(b'|');
+        }
+        pattern.extend(text(part));
+    }
+    pattern.extend(b")}");
+    Ok(php_pcre::Pcre::new(&pattern).is_err())
+}
+
+/// The status codes of `excluded_http_codes`, in the form `code => paths`.
+fn normalize_excluded_http_codes(v: Value) -> Result<Value, Error> {
+    let Value::Array(v) = v else {
+        return Ok(v);
+    };
+    let mut map = PhpArray::new();
+    for (key, val) in v.iter() {
+        let is_code = matches!(val, Value::Int(_))
+            || matches!(val, Value::String(s) if php_value::numeric::is_numeric(s.as_bytes()));
+        if is_code {
+            map.insert(php::offset(val)?, Value::Array(PhpArray::new()));
+        } else if matches!(val, Value::Null | Value::Bool(true)) {
+            map.insert(key.clone(), Value::Array(PhpArray::new()));
+        } else if !matches!(val, Value::Bool(false)) {
+            map.insert(
+                key.clone(),
+                match val {
+                    Value::Array(paths) => Value::Array(PhpArray::list(paths.values().cloned())),
+                    other => other.clone(),
+                },
+            );
+        }
+    }
+
+    for code in map.keys() {
+        if !matches!(code, Key::Int(100..=599)) {
+            return Err(php::invalid_configuration(format!(
+                "The \"excluded_http_codes\" option only accepts HTTP status codes between 100 and 599, \"{}\" given.",
+                String::from_utf8_lossy(&symfony_config::php::key_bytes(code))
+            )));
+        }
+    }
+
+    Ok(Value::Array(map))
 }
 
 fn add_profiler_section(root: &Root) -> Result<(), Error> {
@@ -532,7 +649,45 @@ fn add_profiler_section(root: &Root) -> Result<(), Error> {
         .boolean_node("only_main_requests")?
         .default_false()?
         .end()
+        .array_node("excluded_paths", Some("excluded_path"))?
+        .info("Regular expressions matched against the url-decoded path info of the requests that must not be profiled. Patterns are case-sensitive and must not contain delimiters.")
+        .example(strings(&["^/\\.well-known/", "^/favicon\\.ico$"]))?
+        .accept_and_wrap(&[ExprType::String], None)?
+        .scalar_prototype()?
+        .cannot_be_empty()?
+        .end()
+        .validate()
+        .if_true_with(invalid_pattern)
+        .then_invalid("Invalid regular expression in the \"excluded_paths\" option: %s.")
+        .end()?
+        .end()
+        .array_node("excluded_http_codes", Some("excluded_http_code"))?
+        .info("Maps HTTP status codes whose responses must not be profiled to regular expressions restricting each exclusion to matching path infos.")
+        .example(Value::Array(php_array![
+            404 => Value::Null,
+            400 => strings(&["^/foo", "^/bar"]),
+        ]))?
+        .perform_no_deep_merging()
+        .use_attribute_as_key("code", true)
+        .accept_and_wrap(&[ExprType::Int, ExprType::String], None)?
+        .before_normalization()
+        .if_array()
+        .then(normalize_excluded_http_codes)
+        .end()?
+        .array_prototype()?
+        .info("Regular expressions matched against the url-decoded path info that restrict the exclusion of this status code. When empty, every response having that status code is excluded.")
+        .accept_and_wrap(&[ExprType::String, ExprType::Bool], None)?
+        .scalar_prototype()?
+        .cannot_be_empty()?
+        .end()
+        .validate()
+        .if_true_with(invalid_pattern)
+        .then_invalid("Invalid regular expression in the \"excluded_http_codes\" option: %s.")
+        .end()?
+        .end()
+        .end()
         .scalar_node("dsn")?
+        .resolves_at_compile_time(true)
         .default_value(Value::from("file:%kernel.cache_dir%/profiler"))?
         .end()
         .enum_node("collect_serializer_data")?
@@ -550,51 +705,12 @@ fn add_profiler_section(root: &Root) -> Result<(), Error> {
     Ok(())
 }
 
-fn add_router_section(root: &Root) -> Result<(), Error> {
-    root.children()
-        .array_node("router", None)?
-        .info("Router configuration")
-        .can_be_enabled(None)?
-        .children()
-        .scalar_node("resource")?
-        .is_required()?
-        .end()
-        .scalar_node("type")?
-        .end()
-        .scalar_node("default_uri")?
-        .info("The default URI used to generate URLs in a non-HTTP context.")
-        .default_null()?
-        .end()
-        .scalar_node("http_port")?
-        .default_value(Value::Int(80))?
-        .end()
-        .scalar_node("https_port")?
-        .default_value(Value::Int(443))?
-        .end()
-        .scalar_node("strict_requirements")?
-        .info(
-            "set to true to throw an exception when a parameter does not match the requirements\n\
-             set to false to disable exceptions when a parameter does not match the requirements (and return null instead)\n\
-             set to null to disable parameter checks against requirements\n\
-             'true' is the preferred configuration in development mode, while 'false' or 'null' might be preferred in production",
-        )
-        .default_true()?
-        .end()
-        .boolean_node("utf8")?
-        .default_true()?
-        .end()
-        .end()
-        .end()
-        .end();
-    Ok(())
-}
-
 /// The session name check: `parse_str($v, $parsed)` must give back the
 /// name as its only key.
 fn illegal_session_name(v: &Value) -> Result<bool, Error> {
     let name = match v {
         Value::Null => {
-            symfony_deprecation_contracts::trigger_deprecation(
+            trigger_deprecation(
                 b"",
                 b"",
                 b"parse_str(): Passing null to parameter #1 ($string) of type string is deprecated",
@@ -626,7 +742,9 @@ fn add_session_section(root: &Root) -> Result<(), Error> {
         .can_be_enabled(None)?
         .children()
         .scalar_node("storage_factory_id")?
-        .default_value(Value::from("session.storage.factory.native"))?
+        .resolves_at_compile_time(true)
+        .info("Defaults to \"session.storage.factory.mock_file\" when \"framework.test\" is true, to \"session.storage.factory.native\" otherwise.")
+        .default_null()?
         .end()
         .scalar_node("handler_id")?
         .info("Defaults to using the native session handler, or to the native *file* session handler if \"save_path\" is not null.")
@@ -644,6 +762,7 @@ fn add_session_section(root: &Root) -> Result<(), Error> {
         .scalar_node("cookie_domain")?
         .end()
         .enum_node("cookie_secure")?
+        .resolves_at_compile_time(true)
         .values(vec![Value::Bool(true), Value::Bool(false), Value::from("auto")])?
         .default_value(Value::from("auto"))?
         .end()
@@ -673,6 +792,10 @@ fn add_session_section(root: &Root) -> Result<(), Error> {
         .integer_node("metadata_update_threshold")?
         .default_value(Value::Int(0))?
         .info("Seconds to wait between 2 session metadata updates.")
+        .end()
+        .boolean_node("isolate_attributes")?
+        .default_false()?
+        .info("Whether to deep-clone the values read from and passed to session attributes, so that only values passed to set() are saved.")
         .end()
         .end()
         .end()
@@ -706,479 +829,118 @@ fn add_request_section(root: &Root) -> Result<(), Error> {
         .end()
         .end()
         .end()
+        .scalar_node("serializer")?
+        .resolves_at_compile_time(true)
+        .info("Service id of the serializer that maps request payloads and query strings to controller arguments with #[MapRequestPayload] and #[MapQueryString], e.g. \"serializer.api\" for the named serializer \"api\".")
+        .default_null()?
         .end()
         .end()
-        .end();
-    Ok(())
-}
-
-fn add_property_access_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let node = root.children().array_node("property_access", None)?;
-    node.add_defaults_if_not_set()
-        .info("Property access configuration");
-    toggle(
-        &node,
-        env.will_be_available(
-            "symfony/property-access",
-            "Symfony\\Component\\PropertyAccess\\PropertyAccessor",
-        ),
-    )?;
-    node.children()
-        .boolean_node("magic_call")?
-        .default_false()?
-        .end()
-        .boolean_node("magic_get")?
-        .default_true()?
-        .end()
-        .boolean_node("magic_set")?
-        .default_true()?
-        .end()
-        .boolean_node("throw_exception_on_invalid_index")?
-        .default_false()?
-        .end()
-        .boolean_node("throw_exception_on_invalid_property_path")?
-        .default_true()?
         .end()
         .end();
     Ok(())
 }
 
-fn add_property_info_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let node = root.children().array_node("property_info", None)?;
-    node.info("Property info configuration");
-    toggle(
-        &node,
-        env.enable_if_standalone(
-            "symfony/property-info",
-            "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface",
-        ),
-    )?;
-    node.children()
-        .boolean_node("with_constructor_extractor")?
-        .info("Registers the constructor extractor.")
-        .default_true()?
-        .end()
-        .end();
-    Ok(())
-}
-
-fn add_type_info_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let node = root.children().array_node("type_info", None)?;
-    node.info("Type info configuration");
-    toggle(
-        &node,
-        env.enable_if_standalone("symfony/type-info", "Symfony\\Component\\TypeInfo\\Type"),
-    )?;
-    node.add_defaults_if_not_set()
+fn add_response_section(root: &Root) -> Result<(), Error> {
+    root.children()
+        .array_node("response", None)?
+        .info("Response configuration")
+        .add_defaults_if_not_set()
         .children()
-        .array_node("aliases", Some("alias"))?
-        .info("Additional type aliases to be used during type context creation.")
-        .default_value(Value::Array(PhpArray::new()))?
-        .normalize_keys(false)
-        .use_attribute_as_key("name", true)
-        .scalar_prototype()?
+        .scalar_node("serializer")?
+        .resolves_at_compile_time(true)
+        .info("Service id of the serializer that serializes the values returned by controllers with #[Serialize], e.g. \"serializer.api\" for the named serializer \"api\".")
+        .default_null()?
+        .end()
         .end()
         .end()
         .end();
     Ok(())
 }
 
-/// A section that is only `canBeEnabled()` or `canBeDisabled()`.
-fn add_toggle_section(root: &Root, name: &str, info: &str, enable: bool) -> Result<(), Error> {
-    let node = root.children().array_node(name, None)?;
-    node.info(info);
-    toggle(&node, enable)
+fn add_php_errors_section(root: &Root) -> Result<(), Error> {
+    root.children()
+        .array_node("php_errors", None)?
+        .info("PHP errors handling configuration")
+        .add_defaults_if_not_set()
+        .children()
+        .variable_node("log")?
+        .resolves_at_compile_time(true)
+        .info("Use the application logger instead of the PHP logger for logging PHP errors.")
+        .example(Value::from("\"true\" to use the default configuration: log all errors. \"false\" to disable. An integer bit field of E_* constants, or an array mapping E_* constants to log levels."))?
+        .default_true()?
+        .validate()
+        .if_true_with(|v| !matches!(v, Value::Null | Value::Int(_) | Value::Bool(_) | Value::Array(_)))
+        .then_invalid("The \"php_errors.log\" parameter should be either an integer, a boolean, or an array")
+        .end()?
+        .end()
+        .boolean_node("throw")?
+        .resolves_at_compile_time(true)
+        .info("Throw PHP errors as \\ErrorException instances. Enabled by default when debug is enabled.")
+        .default_null()?
+        .end()
+        .end()
+        .end()
+        .end();
+    Ok(())
 }
 
-fn add_web_link_section(root: &Root, env: &Env) -> Result<(), Error> {
-    add_toggle_section(
-        root,
-        "web_link",
-        "Web links configuration",
-        env.enable_if_standalone(
-            "symfony/web-link",
-            "Symfony\\Component\\WebLink\\HttpHeaderSerializer",
-        ),
-    )
+fn add_exceptions_section(root: &Root) -> Result<(), Error> {
+    root.children()
+        .array_node("exceptions", Some("exception"))?
+        .info("Exception handling configuration")
+        .use_attribute_as_key("class", true)
+        .array_prototype()?
+        .children()
+        .scalar_node("log_level")?
+        .info("The level of log message. Null to let Symfony decide.")
+        .validate()
+        .if_true_with(|v| {
+            !v.is_null()
+                && !LOG_LEVELS
+                    .iter()
+                    .any(|level| v.identical(&Value::from(*level)))
+        })
+        .then_invalid(format!(
+            "The log level is not valid. Pick one among \"{}\".",
+            LOG_LEVELS.join("\", \"")
+        ))
+        .end()?
+        .default_null()?
+        .end()
+        .scalar_node("status_code")?
+        .info("The status code of the response. Null or 0 to let Symfony decide.")
+        .before_normalization()
+        .if_true_with(|v| matches!(v, Value::Int(0)))
+        .then(|_| Ok(Value::Null))
+        .end()?
+        .validate()
+        .if_true_with(|v| {
+            !v.is_null()
+                && (php_value::ops::less(v, &Value::Int(100))
+                    || php_value::ops::less(&Value::Int(599), v))
+        })
+        .then_invalid("The status code is not valid. Pick a value between 100 and 599.")
+        .end()?
+        .default_null()?
+        .end()
+        .scalar_node("log_channel")?
+        .resolves_at_compile_time(true)
+        .info("The channel of log message. Null to let Symfony decide.")
+        .default_null()?
+        .end()
+        .end()
+        .end()
+        .end()
+        .end();
+    Ok(())
 }
 
-fn add_scheduler_section(root: &Root, env: &Env) -> Result<(), Error> {
-    add_toggle_section(
-        root,
-        "scheduler",
-        "Scheduler configuration",
-        env.enable_if_standalone(
-            "symfony/scheduler",
-            "Symfony\\Component\\Scheduler\\Schedule",
-        ),
-    )
-}
-
-fn add_remote_event_section(root: &Root, env: &Env) -> Result<(), Error> {
-    add_toggle_section(
-        root,
-        "remote_event",
-        "RemoteEvent configuration",
-        env.enable_if_standalone(
-            "symfony/remote-event",
-            "Symfony\\Component\\RemoteEvent\\RemoteEvent",
-        ),
-    )
-}
-
-fn add_robots_index_section(root: &Root, env: &Env) -> Result<(), Error> {
+fn add_robots_index_section(root: &Root) -> Result<(), Error> {
     root.children()
         .boolean_node("disallow_search_engine_index")?
         .info("Enabled by default when debug is enabled.")
-        .default_value(Value::Bool(env.debug))?
-        .treat_null_like(Value::Bool(env.debug))
-        .end()
-        .end();
-    Ok(())
-}
-
-fn add_notifier_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let node = root.children().array_node("notifier", None)?;
-    node.info("Notifier configuration");
-    toggle(
-        &node,
-        env.enable_if_standalone("symfony/notifier", "Symfony\\Component\\Notifier\\Notifier"),
-    )?;
-    node.children()
-        .scalar_node("message_bus")?
         .default_null()?
-        .info("The message bus to use. Defaults to the default bus if the Messenger component is installed.")
-        .end()
-        .array_node("chatter_transports", Some("chatter_transport"))?
-        .normalize_keys(false)
-        .use_attribute_as_key("name", true)
-        .prototype("scalar")?
-        .end()
-        .end()
-        .array_node("texter_transports", Some("texter_transport"))?
-        .normalize_keys(false)
-        .use_attribute_as_key("name", true)
-        .prototype("scalar")?
-        .end()
-        .end()
-        .boolean_node("notification_on_failed_messages")?
-        .default_false()?
-        .end()
-        .array_node("channel_policy", None)?
-        .normalize_keys(false)
-        .use_attribute_as_key("name", true)
-        .array_prototype()?
-        .accept_and_wrap(&[ExprType::String], None)?
-        .prototype("scalar")?
-        .end()
-        .end()
-        .end()
-        .array_node("admin_recipients", Some("admin_recipient"))?
-        .array_prototype()?
-        .children()
-        .scalar_node("email")?
-        .cannot_be_empty()?
-        .end()
-        .scalar_node("phone")?
-        .default_value(Value::from(""))?
-        .end()
-        .end()
-        .end()
-        .end()
-        .end();
-    Ok(())
-}
-
-fn add_webhook_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let node = root.children().array_node("webhook", None)?;
-    node.info("Webhook configuration");
-    toggle(
-        &node,
-        env.enable_if_standalone(
-            "symfony/webhook",
-            "Symfony\\Component\\Webhook\\Controller\\WebhookController",
-        ),
-    )?;
-    node.children()
-        .scalar_node("message_bus")?
-        .default_value(Value::from("messenger.default_bus"))?
-        .info("The message bus to use.")
-        .end()
-        .scalar_node("event_header_name")?
-        .default_value(Value::from("Webhook-Event"))?
-        .end()
-        .scalar_node("id_header_name")?
-        .default_value(Value::from("Webhook-Id"))?
-        .end()
-        .scalar_node("signature_header_name")?
-        .default_value(Value::from("Webhook-Signature"))?
-        .end()
-        .scalar_node("signing_algorithm")?
-        .default_value(Value::from("sha256"))?
-        .end()
-        .array_node("routing", None)?
-        .normalize_keys(false)
-        .use_attribute_as_key("type", true)
-        .array_prototype()?
-        .children()
-        .scalar_node("service")?
-        .is_required()?
-        .cannot_be_empty()?
-        .end()
-        .scalar_node("secret")?
-        .default_value(Value::from(""))?
-        .info("The secret used to verify incoming request signatures. It must be set in production: with an empty value, depending on the parser, requests from any sender are accepted or every request is rejected.")
-        .end()
-        .end()
-        .end()
-        .end()
-        .end();
-    Ok(())
-}
-
-fn add_uid_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let ints = |values: &[i64]| values.iter().map(|v| Value::Int(*v)).collect::<Vec<_>>();
-    let node = root.children().array_node("uid", None)?;
-    node.info("Uid configuration");
-    toggle(
-        &node,
-        env.enable_if_standalone(
-            "symfony/uid",
-            "Symfony\\Component\\Uid\\Factory\\UuidFactory",
-        ),
-    )?;
-    node.add_defaults_if_not_set()
-        .children()
-        .enum_node("default_uuid_version")?
-        .values(ints(&[7, 6, 4, 1]))?
-        .default_value(Value::Int(7))?
-        .end()
-        .enum_node("name_based_uuid_version")?
-        .default_value(Value::Int(5))?
-        .values(ints(&[5, 3]))?
-        .end()
-        .scalar_node("name_based_uuid_namespace")?
-        .cannot_be_empty()?
-        .end()
-        .enum_node("time_based_uuid_version")?
-        .values(ints(&[7, 6, 1]))?
-        .default_value(Value::Int(7))?
-        .end()
-        .scalar_node("time_based_uuid_node")?
-        .cannot_be_empty()?
-        .end()
-        .scalar_node("uuid47_secret")?
-        .info("A high-entropy secret used by the \"uuid47_transformer\" service. Defaults to \"kernel.secret\".")
-        .default_null()?
-        .end()
-        .end();
-    Ok(())
-}
-
-/// `static fn ($n) => $n[$key] ?? $n` of an array.
-fn pick(key: &'static str) -> impl Fn(Value) -> Result<Value, Error> + Send + Sync + 'static {
-    move |n| {
-        Ok(php::get(&n, key)
-            .filter(|v| !v.is_null())
-            .cloned()
-            .unwrap_or(n))
-    }
-}
-
-#[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
-fn add_html_sanitizer_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let node = root.children().array_node("html_sanitizer", None)?;
-    node.info("HtmlSanitizer configuration");
-    toggle(
-        &node,
-        env.enable_if_standalone(
-            "symfony/html-sanitizer",
-            "Symfony\\Component\\HtmlSanitizer\\HtmlSanitizerInterface",
-        ),
-    )?;
-    let sanitizer = node
-        .children()
-        .array_node("sanitizers", Some("sanitizer"))?
-        .normalize_keys(false)
-        .use_attribute_as_key("name", true)
-        .array_prototype()?;
-    let string_list = |name: &str, singular: &str, info: &str| -> Result<(), Error> {
-        sanitizer
-            .children()
-            .array_node(name, Some(singular))?
-            .info(info)
-            .accept_and_wrap(&[ExprType::String], None)?
-            .string_prototype()?
-            .end()
-            .end();
-        Ok(())
-    };
-    sanitizer
-        .children()
-        .enum_node("default_action")?
-        .info("Defines how the sanitizer must behave by default.")
-        .values(vec![
-            Value::from("drop"),
-            Value::from("block"),
-            Value::from("allow"),
-        ])?
-        .end()
-        .boolean_node("allow_safe_elements")?
-        .info("Allows \"safe\" elements and attributes.")
-        .default_false()?
-        .end()
-        .boolean_node("allow_static_elements")?
-        .info("Allows all static elements and attributes from the W3C Sanitizer API standard.")
-        .default_false()?
-        .end()
-        .array_node("allow_elements", Some("allow_element"))?
-        .info("Configures the elements that the sanitizer should retain from the input. The element name is the key, the value is either a list of allowed attributes for this element or \"*\" to allow the default set of attributes (https://wicg.github.io/sanitizer-api/#default-configuration).")
-        .example(Value::Array(assoc([
-            ("i", Value::from("*")),
-            ("a", strings(&["title"])),
-            ("span", Value::from("class")),
-        ])))?
-        .normalize_keys(false)
-        .use_attribute_as_key("name", true)
-        .variable_prototype()?
-        .before_normalization()
-        .if_array()
-        .then(pick("attribute"))
-        .end()?
-        .validate()
-        .if_true_with(|n| !matches!(n, Value::String(_) | Value::Array(_)))
-        .then_invalid("The value must be either a string or an array of strings.")
-        .end()?
-        .end()
-        .end();
-    string_list(
-        "block_elements",
-        "block_element",
-        "Configures elements as blocked. Blocked elements are elements the sanitizer should remove from the input, but retain their children.",
-    )?;
-    string_list(
-        "drop_elements",
-        "drop_element",
-        "Configures elements as dropped. Dropped elements are elements the sanitizer should remove from the input, including their children.",
-    )?;
-    for (name, singular, info) in [
-        (
-            "allow_attributes",
-            "allow_attribute",
-            "Configures attributes as allowed. Allowed attributes are attributes the sanitizer should retain from the input.",
-        ),
-        (
-            "drop_attributes",
-            "drop_attribute",
-            "Configures attributes as dropped. Dropped attributes are attributes the sanitizer should remove from the input.",
-        ),
-    ] {
-        sanitizer
-            .children()
-            .array_node(name, Some(singular))?
-            .info(info)
-            .normalize_keys(false)
-            .use_attribute_as_key("name", true)
-            .variable_prototype()?
-            .before_normalization()
-            .if_array()
-            .then(pick("element"))
-            .end()?
-            .end()
-            .end();
-    }
-    sanitizer
-        .children()
-        .array_node("force_attributes", Some("force_attribute"))?
-        .info("Forcefully set the values of certain attributes on certain elements.")
-        .normalize_keys(false)
-        .use_attribute_as_key("name", true)
-        .array_prototype()?
-        .normalize_keys(false)
-        .use_attribute_as_key("name", true)
-        .string_prototype()?
-        .end()
-        .end()
-        .end()
-        .boolean_node("force_https_urls")?
-        .info("Transforms URLs using the HTTP scheme to use the HTTPS scheme instead.")
-        .default_false()?
-        .end();
-    string_list(
-        "allowed_link_schemes",
-        "allowed_link_scheme",
-        "Allows only a given list of schemes to be used in links href attributes.",
-    )?;
-    sanitizer
-        .children()
-        .array_node("allowed_link_hosts", Some("allowed_link_host"))?
-        .info("Allows only a given list of hosts to be used in links href attributes.")
-        .default_null()?
-        .accept_and_wrap(&[ExprType::String], None)?
-        .string_prototype()?
-        .end()
-        .end()
-        .boolean_node("allow_relative_links")?
-        .info("Allows relative URLs to be used in links href attributes.")
-        .default_false()?
-        .end();
-    string_list(
-        "allowed_media_schemes",
-        "allowed_media_scheme",
-        "Allows only a given list of schemes to be used in media source attributes (img, audio, video, ...).",
-    )?;
-    sanitizer
-        .children()
-        .array_node("allowed_media_hosts", Some("allowed_media_host"))?
-        .info("Allows only a given list of hosts to be used in media source attributes (img, audio, video, ...).")
-        .default_null()?
-        .accept_and_wrap(&[ExprType::String], None)?
-        .string_prototype()?
-        .end()
-        .end()
-        .boolean_node("allow_relative_medias")?
-        .info("Allows relative URLs to be used in media source attributes (img, audio, video, ...).")
-        .default_false()?
-        .end();
-    string_list(
-        "with_attribute_sanitizers",
-        "with_attribute_sanitizer",
-        "Registers custom attribute sanitizers.",
-    )?;
-    string_list(
-        "without_attribute_sanitizers",
-        "without_attribute_sanitizer",
-        "Unregisters custom attribute sanitizers.",
-    )?;
-    sanitizer
-        .children()
-        .integer_node("max_input_length")?
-        .info("The maximum length allowed for the sanitized input.")
-        .default_value(Value::Int(0))?
-        .end();
-    Ok(())
-}
-
-fn add_json_streamer_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let node = root.children().array_node("json_streamer", None)?;
-    node.info("JSON streamer configuration");
-    toggle(
-        &node,
-        env.enable_if_standalone(
-            "symfony/json-streamer",
-            "Symfony\\Component\\JsonStreamer\\StreamWriterInterface",
-        ),
-    )?;
-    node.children()
-        .array_node("default_options", None)?
-        .add_defaults_if_not_set()
-        .ignore_extra_keys(false)
-        .children()
-        .boolean_node("include_null_properties")?
-        .info("Encode the properties with null value")
-        .default_false()?
-        .end()
-        .end()
+        .resolves_at_compile_time(true)
         .end()
         .end();
     Ok(())

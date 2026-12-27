@@ -1,9 +1,13 @@
-//! `TemplateCacheWarmer::warmUp()` (upstream has no test of its own): a
-//! recording `Twig\Environment` stand-in shows the cache swap, the
-//! `NullCache` and build-dir early returns, and that only Twig's errors
-//! are swallowed.
+//! Port of Symfony\Bundle\TwigBundle\Tests\CacheWarmer\TemplateCacheWarmerTest.php,
+//! with more tests of `TemplateCacheWarmer::warmUp()`: a recording
+//! `Twig\Environment` stand-in shows the cache swap, the `NullCache` and
+//! build-dir early returns, and that only Twig's errors are swallowed.
 //!
-//! Upstream: none
+//! twig-rs compiles templates at build time, so upstream's test counts the
+//! templates that the environment loads in place of the sources that it
+//! compiles and of the files in the cache directory.
+//!
+//! Upstream: symfony/twig-bundle Tests/CacheWarmer/TemplateCacheWarmerTest.php
 
 use std::sync::{Arc, Mutex};
 
@@ -30,6 +34,34 @@ fn cache(class: &'static str) -> Value {
     Value::Object(Arc::new(Cache(class)))
 }
 
+/// The loader of the `twig` service: the cache key of a template is the
+/// path that `paths` gives to its name, else the name.
+#[derive(Debug, Clone, Default)]
+struct Loader {
+    paths: Vec<(&'static str, String)>,
+}
+
+impl PhpObject for Loader {
+    fn class(&self) -> &'static str {
+        "Twig\\Loader\\FilesystemLoader"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let template = arguments.first()?;
+        (name == "getCacheKey").then(|| {
+            Ok(self
+                .paths
+                .iter()
+                .find(|(name, _)| Value::from(*name) == *template)
+                .map_or_else(|| template.clone(), |(_, path)| Value::from(path.as_str())))
+        })
+    }
+}
+
 /// The `twig` service: records its calls; `load()` throws `throws` for a
 /// template named in it.
 #[derive(Debug)]
@@ -37,6 +69,7 @@ struct Twig {
     cache: Mutex<Value>,
     calls: Mutex<Vec<String>>,
     throws: Vec<(&'static str, &'static str)>,
+    loader: Loader,
 }
 
 impl PhpObject for Twig {
@@ -49,6 +82,9 @@ impl PhpObject for Twig {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name == "getLoader" {
+            return Some(Ok(Value::Object(Arc::new(self.loader.clone()))));
+        }
         let argument = arguments.first().cloned().unwrap_or_default();
         let shown = match &argument {
             Value::Object(o) => o.class().to_owned(),
@@ -77,6 +113,7 @@ fn twig(original: Value, throws: Vec<(&'static str, &'static str)>) -> Arc<Twig>
         cache: Mutex::new(original),
         calls: Mutex::new(Vec::new()),
         throws,
+        loader: Loader::default(),
     })
 }
 
@@ -168,4 +205,59 @@ fn a_null_cache_or_a_warmup_cache_without_build_dir_warms_nothing() {
     .warm_up("/cache", None)
     .unwrap();
     assert_eq!(vec!["getCache()"], *built.calls.lock().unwrap());
+}
+
+#[test]
+fn testWarmUpCompilesTemplatesListedUnderSeveralNamesOnce() {
+    let dir = "Fixtures/templates/CacheWarmer";
+    let templates = [
+        "@Foo/invalid.html.twig",
+        "@!Foo/invalid.html.twig",
+        "@Foo/valid.html.twig",
+        "@!Foo/valid.html.twig",
+        "@Foo/overridden.html.twig",
+        "@!Foo/overridden.html.twig",
+    ];
+    // the paths of "Foo" are the "override" and the "bundle" directories,
+    // the one of "!Foo" is the "bundle" directory
+    let paths = templates
+        .iter()
+        .map(|name| {
+            let (_, file) = name.split_once('/').unwrap();
+            let directory = if *name == "@Foo/overridden.html.twig" {
+                "override"
+            } else {
+                "bundle"
+            };
+            (*name, format!("{dir}/{directory}/{file}"))
+        })
+        .collect();
+    let twig = Arc::new(Twig {
+        cache: Mutex::new(cache("Twig\\Cache\\FilesystemCache")),
+        calls: Mutex::new(Vec::new()),
+        // the filter "missing_filter" is unknown
+        throws: vec![("@Foo/invalid.html.twig", "Twig\\Error\\SyntaxError")],
+        loader: Loader { paths },
+    });
+
+    warmer(&twig, &templates, None)
+        .warm_up("/cache", None)
+        .unwrap();
+
+    let calls = twig.calls.lock().unwrap();
+    let loaded: Vec<&str> = calls
+        .iter()
+        .filter_map(|call| call.strip_prefix("load(")?.strip_suffix(')'))
+        .collect();
+    assert_eq!(
+        vec![
+            "@Foo/invalid.html.twig",
+            "@Foo/valid.html.twig",
+            "@Foo/overridden.html.twig",
+            "@!Foo/overridden.html.twig",
+        ],
+        loaded
+    );
+    // three of them compile
+    assert_eq!(3, loaded.len() - twig.throws.len());
 }

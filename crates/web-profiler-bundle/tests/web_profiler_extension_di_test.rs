@@ -423,3 +423,18 @@ fn testToolbarConfigUsingInterceptRedirects(
         assert_eq!(listener_enabled, is_listener_enabled(&container));
     }
 }
+
+#[test]
+fn testToolbarListenerDoesNotBuildTwig() {
+    let mut container = set_up();
+    load(&mut container, php_array!["toolbar" => true]);
+
+    let container = compiled_container(container);
+    let mut container = container.lock().unwrap();
+    container
+        .get("web_profiler.debug_toolbar", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+
+    assert!(!container.initialized("twig"));
+}

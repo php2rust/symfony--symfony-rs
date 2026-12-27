@@ -18,14 +18,15 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
-use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::exception::{Error, ErrorKind, to_thrown};
+use symfony_dependency_injection::{Result, service_object};
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_twig_bridge::service::{
     CHAIN_LOADER, CONTAINER_RUNTIME_LOADER, ChainLoaderObject, ContainerRuntimeLoader, ENVIRONMENT,
-    EnvironmentObject, ExtensionObject, FILESYSTEM_LOADER, RuntimeObject, new_filesystem_loader,
+    EnvironmentObject, ExtensionObject, FILESYSTEM_LOADER, LazyObjects, RuntimeObject,
+    new_filesystem_loader,
 };
 use twig::extension::Extension;
 use twig::extension::debug::DebugExtension;
@@ -162,7 +163,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Some(Value::Array(options)) => options.clone(),
             _ => PhpArray::new(),
         };
-        Ok(Value::Object(EnvironmentObject::new(loader, options)))
+        Ok(Value::Object(EnvironmentObject::with_lazy_objects(
+            loader,
+            options,
+            Some(LazyObjects {
+                is_lazy: service_object::is_lazy_object,
+                initialize: |object| {
+                    service_object::initialize_lazy_object(object).map_err(to_thrown)
+                },
+            }),
+        )))
     });
     add(registry, FILESYSTEM_LOADER, |arguments| {
         new_filesystem_loader(arguments).map_err(|thrown| error(&thrown))

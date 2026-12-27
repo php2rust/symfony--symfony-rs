@@ -19,6 +19,7 @@ use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
+use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
 use symfony_framework_bundle::test::mailer_assertions::{
     assert_email_address_contains, assert_email_address_not_contains,
     assert_email_attachment_count, assert_email_has_header, assert_email_header_not_same,
@@ -27,14 +28,18 @@ use symfony_framework_bundle::test::mailer_assertions::{
     assert_email_subject_not_contains, assert_email_text_body_contains,
     assert_email_text_body_not_contains,
 };
+use symfony_framework_bundle::test::web_test_assertions::assert_response_redirects;
+use symfony_framework_bundle::test::web_test_case::SharedClient;
 use symfony_mailer::transport::abstract_transport::AbstractTransport;
 use symfony_mailer::transport::transport_interface::TransportInterface;
 use symfony_mailer::{EnvelopeRef, Mailer, MailerInterface, SentMessage, SharedMessage};
+use symfony_mime::AnyMessage;
 use symfony_mime::address::Address;
 use symfony_mime::email::Email;
 use symfony_mime::part::Body;
 
-use super::functional_app::{data, with_test_case};
+use super::functional_app::{Case, data, with_test_case};
+use super::functional_client::{boot, client, follow_redirect, request};
 use super::functional_email_controller::email_controller_program;
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\MailerTest";
@@ -255,5 +260,124 @@ fn testMailerAssertions() {
                     .len()
             )
         );
+    });
+}
+
+/// `['test_case' => 'Mailer', 'root_config' => 'config.yml', 'debug' =>
+/// true]`.
+fn debug_options() -> PhpArray {
+    php_array!["test_case" => "Mailer", "root_config" => "config.yml", "debug" => true]
+}
+
+/// A test with the controller's program and a client.
+fn with_client(name: &str, test: impl FnOnce(&Case, &SharedClient)) {
+    symfony_http_kernel::program::declare(email_controller_program());
+    with_test_case(CLASS, name, |case| {
+        test(case, &client(case, &debug_options()));
+    });
+}
+
+/// `array_map(static fn (Email $email) => $email->getSubject(),
+/// $this->getMailerMessages())`.
+fn subjects(case: &Case) -> Vec<String> {
+    case.get_mailer_messages(None)
+        .expect("getMailerMessages")
+        .iter()
+        .map(|message| {
+            let AnyMessage::Email(email) = &*message.lock() else {
+                panic!("an Email expected");
+            };
+            let subject = email.get_subject().unwrap_or_default();
+            String::from_utf8_lossy(&subject).into_owned()
+        })
+        .collect()
+}
+
+fn assert_count(case: &Case, count: i64) {
+    case.assert_email_count(count, None, "")
+        .expect("assertEmailCount");
+}
+
+#[test]
+fn testEmailsSentBeforeARebootAreKept() {
+    with_client("testSentAreKept", |case, client| {
+        request(client, "GET", "/send_email/Foo");
+        assert_response_redirects(Some("/email_sent"), None, "", None)
+            .expect("assertResponseRedirects");
+        follow_redirect(client);
+
+        assert_count(case, 1);
+        case.assert_queued_email_count(1, None, "")
+            .expect("assertQueuedEmailCount");
+        let message = case
+            .get_mailer_message(0, None)
+            .expect("getMailerMessage")
+            .expect("a message");
+        assert_email_subject_contains(&message, "Foo", "").expect("assertEmailSubjectContains");
+    });
+}
+
+#[test]
+fn testEmailsSentBeforeARebootAreListedBeforeTheNewOnes() {
+    with_client("testSentAreListed", |case, client| {
+        request(client, "GET", "/send_email/Foo");
+        request(client, "GET", "/send_email/Bar");
+
+        assert_count(case, 2);
+        assert_eq!(["Foo", "Bar"].as_slice(), subjects(case));
+    });
+}
+
+#[test]
+fn testEmailsAreKeptWhenRebootIsDisabled() {
+    with_client("testKeptWithoutReboot", |case, client| {
+        client.with_mut(|browser| browser.client_mut().disable_reboot());
+        request(client, "GET", "/send_email/Foo");
+        follow_redirect(client);
+        request(client, "GET", "/send_email/Bar");
+
+        assert_count(case, 2);
+        assert_eq!(["Foo", "Bar"].as_slice(), subjects(case));
+    });
+}
+
+#[test]
+fn testKeptEmailsDoNotOutliveTheKernel() {
+    with_client("testKeptDoNotOutlive", |case, client| {
+        request(client, "GET", "/send_email/Foo");
+        follow_redirect(client);
+        case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+        boot(case, &debug_options());
+
+        assert_count(case, 0);
+    });
+}
+
+#[rstest::rstest]
+#[case::no_reboot(false)]
+#[case::reboot(true)]
+fn testEmailsAreKeptWhenTheKernelBootsBetweenRequests(#[case] reboot: bool) {
+    with_client("testKeptWhenBooted", |case, client| {
+        if !reboot {
+            client.with_mut(|browser| browser.client_mut().disable_reboot());
+        }
+
+        let mut expected = Vec::new();
+        for subject in ["Foo", "Bar", "Baz"] {
+            request(client, "GET", &format!("/send_email/{subject}"));
+            expected.push(subject);
+            assert_eq!(expected, subjects(case));
+
+            let kernel = client.with_mut(|browser| browser.get_kernel());
+            kernel.boot().expect("boot");
+            kernel.boot().expect("boot");
+
+            assert_eq!(expected, subjects(case));
+        }
+
+        follow_redirect(client);
+
+        assert_count(case, 3);
+        assert_eq!(expected, subjects(case));
     });
 }

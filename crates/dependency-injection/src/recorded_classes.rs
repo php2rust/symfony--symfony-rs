@@ -8,7 +8,9 @@
 //! (from `ROOT`), `abstract`, `final`, `traits`, `doc`, `attributes`
 //! (`[class, arguments]`), `methods` (`name`, `visibility`, `static`,
 //! `abstract`, `parameters`, `return`, `returns`, `doc`, `attributes`),
-//! `properties` and `constants` (`[name, value]`). Values are
+//! `properties` and `constants` (`[name, value]`), and
+//! `constant_attributes` (`[constant, attribute]`) if there are any. Values
+//! are
 //! php-value's recorded form; a value PHP could not encode is
 //! `["unsupported", message]` and is left out.
 //!
@@ -44,18 +46,18 @@ fn value(json: &Json) -> Option<Value> {
     decode(json).ok()
 }
 
+fn attribute(json: &Json) -> Option<AttributeMetadata> {
+    Some(AttributeMetadata {
+        class: text(&json[0])?,
+        arguments: match value(&json[1]) {
+            Some(Value::Array(arguments)) => arguments,
+            _ => PhpArray::new(),
+        },
+    })
+}
+
 fn attributes(json: &Json) -> Vec<AttributeMetadata> {
-    list(json)
-        .filter_map(|a| {
-            Some(AttributeMetadata {
-                class: text(&a[0])?,
-                arguments: match value(&a[1]) {
-                    Some(Value::Array(arguments)) => arguments,
-                    _ => PhpArray::new(),
-                },
-            })
-        })
-        .collect()
+    list(json).filter_map(attribute).collect()
 }
 
 fn visibility(json: &Json) -> Visibility {
@@ -136,6 +138,9 @@ pub fn class(json: &Json, root: &str) -> Option<ClassMetadata> {
     class.properties = list(&json["properties"]).filter_map(property).collect();
     class.constants = list(&json["constants"])
         .filter_map(|c| Some((text(&c[0])?, value(&c[1])?)))
+        .collect();
+    class.constant_attributes = list(&json["constant_attributes"])
+        .filter_map(|c| Some((text(&c[0])?, attribute(&c[1])?)))
         .collect();
     Some(class)
 }

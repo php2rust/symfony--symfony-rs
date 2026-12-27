@@ -2916,10 +2916,10 @@ fn port_type_error(value: &Value) -> Error {
 /// `setPhpDefaultLocale($locale)`: `\Locale::setDefault($locale)` when
 /// the intl extension is there (feature `intl`), else nothing.
 #[cfg(feature = "intl")]
-fn set_php_default_locale(locale: &PhpString) {
+pub fn set_php_default_locale(locale: &PhpString) {
     php_intl::Locale::set_default(&locale.to_string_lossy());
 }
 
 /// `setPhpDefaultLocale($locale)` without the intl extension: nothing.
 #[cfg(not(feature = "intl"))]
-const fn set_php_default_locale(_locale: &PhpString) {}
+pub const fn set_php_default_locale(_locale: &PhpString) {}

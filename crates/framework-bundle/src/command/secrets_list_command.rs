@@ -10,6 +10,7 @@ use php_value::{Key, PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::exception::Result;
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::helper::dumper::Dumper;
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::Cell;
@@ -69,11 +70,11 @@ impl CommandHandler for SecretsListCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command list all stored secrets.\n",
             "\n",
-            "    <info>%command.full_name%</info>\n",
+            "    <info>%command.invocation%</info>\n",
             "\n",
             "When the option <info>--reveal</info> is provided, the decrypted secrets are also displayed.\n",
             "\n",
-            "    <info>%command.full_name% --reveal</info>",
+            "    <info>%command.invocation% --reveal</info>",
         ));
         Ok(())
     }
@@ -105,9 +106,8 @@ impl CommandHandler for SecretsListCommand {
 
             if !reveal {
                 io.comment(&[&format!(
-                    "To reveal the secrets run <info>php {} {} --reveal</info>",
-                    symfony_console::env::server("PHP_SELF").unwrap_or_default(),
-                    command.get_name().unwrap_or_default()
+                    "To reveal the secrets run <info>{} --reveal</info>",
+                    format_escaped(Invoked::Command(command), None)
                 )])?;
             }
 
@@ -158,9 +158,10 @@ impl CommandHandler for SecretsListCommand {
                 .collect(),
         )?;
 
-        error_style(input, output)?.comment(&[
-            "Local values override secret values.\nUse <info>secrets:set --local</info> to define them.",
-        ])?;
+        error_style(input, output)?.comment(&[&format!(
+            "Local values override secret values.\nUse <info>{} --local</info> to define them.",
+            format_escaped(Invoked::Name("secrets:set"), None)
+        )])?;
 
         Ok(0)
     }

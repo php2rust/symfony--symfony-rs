@@ -31,7 +31,7 @@ use symfony_asset::service_object::{PACKAGES, PackagesObject};
 use symfony_asset_mapper::import_map::ImportMapRenderer;
 use symfony_asset_mapper::service_object::{IMPORT_MAP_RENDERER, ServiceObject};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::exception::{Error, ErrorKind, to_thrown};
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_error_handler::error_renderer::html_error_renderer::Debug;
 use symfony_event_dispatcher::dependency_injection::CallableObject;
@@ -44,7 +44,8 @@ use symfony_http_kernel::profiler::services::{
     LATE_COLLECTOR, collector_value, register_collector_class,
 };
 use symfony_http_kernel::services::{
-    ErrorRendererObject, UriSignerObject, add_static, arc_of, renderer_debug, renderer_debug_value,
+    ErrorRendererObject, URI_SIGNER, UriSignerObject, add_static, arc_of, renderer_debug,
+    renderer_debug_value,
 };
 use symfony_mime::dependency_injection::mailer_objects::{
     BodyRendererObject, HTML_TO_TEXT_CONVERTER_INTERFACE, converter_of,
@@ -246,6 +247,17 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     crate::form_services::register_classes(registry);
 }
 
+/// The `TypeError` of a `$uriSigner` that is no signer.
+fn signer_error(given: &Value) -> Error {
+    type_error(
+        HttpFoundationExtension::CLASS,
+        1,
+        "uriSigner",
+        &format!("?{URI_SIGNER}"),
+        given,
+    )
+}
+
 /// `twig.extension.httpfoundation` (`new HttpFoundationExtension($urlHelper,
 /// $uriSigner)`).
 fn register_http_foundation(registry: &mut ClassRegistry) {
@@ -262,25 +274,35 @@ fn register_http_foundation(registry: &mut ClassRegistry) {
                 &given,
             ));
         };
-        let uri_signer = match argument(arguments, 1, "uriSigner") {
-            None | Some(Value::Null) => None,
-            Some(given) => Some(UriSignerObject::of(given).ok_or_else(|| {
-                type_error(
-                    HttpFoundationExtension::CLASS,
-                    1,
-                    "uriSigner",
-                    "?Symfony\\Component\\HttpFoundation\\UriSigner",
-                    given,
-                )
-            })?),
-        };
+        // `uri_signer` is a lazy service
+        let uri_signer = argument(arguments, 1, "uriSigner")
+            .filter(|given| !given.is_null())
+            .cloned();
+        if let Some(given) = &uri_signer
+            && given.as_object().is_none_or(|object| {
+                object.class() != URI_SIGNER && !object.instance_of(URI_SIGNER)
+            })
+        {
+            return Err(signer_error(given));
+        }
         Ok(ExtensionObject::value(
             HttpFoundationExtension::CLASS,
             move || {
-                let extension: Rc<dyn Extension> = Rc::new(
-                    HttpFoundationExtension::new(helper.clone())
-                        .with_uri_signer(uri_signer.clone()),
-                );
+                let mut extension = HttpFoundationExtension::new(helper.clone());
+                if let Some(signer) = uri_signer.clone() {
+                    extension = extension.with_lazy_uri_signer(move || {
+                        initialize_lazy_object(&signer)
+                            .map_err(to_thrown)
+                            .and_then(|signer| {
+                                UriSignerObject::of(&signer)
+                                    .ok_or_else(|| to_thrown(signer_error(&signer)))
+                            })
+                            .map_err(|e| {
+                                twig::Error::exception(e.class, e.message.as_bytes().to_vec())
+                            })
+                    });
+                }
+                let extension: Rc<dyn Extension> = Rc::new(extension);
                 Ok(extension)
             },
         ))

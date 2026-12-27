@@ -5,7 +5,7 @@
 //! bundles belong to those crates. Names and assertions are PHPUnit's; the
 //! bundles come from [`BundleClasses`] in place of PHP's class loader.
 //!
-//! Upstream: none
+//! Upstream: symfony/framework-bundle Tests/DependencyInjection/Compiler/JsonSchemaConfigDumpPassTest.php
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

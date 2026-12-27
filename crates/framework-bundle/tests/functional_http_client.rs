@@ -2,13 +2,14 @@
 //! test case: the controllers `HttpClientController` and
 //! `HttpClientMockingController` (their container constructors and the
 //! program their actions are), the mock response factory
-//! `MockClientCallback` and the transport decorator `TransportDecorator`
+//! `MockClientCallback` (and `RetryMockClientCallback`) and the transport decorator `TransportDecorator`
 //! (with its static `$requests`).
 //!
-//! Upstream: symfony/framework-bundle Tests/Functional/Bundle/TestBundle/Controller/HttpClientController.php Tests/Functional/Bundle/TestBundle/Controller/HttpClientMockingController.php Tests/Functional/Bundle/TestBundle/Tests/MockClientCallback.php Tests/Functional/Bundle/TestBundle/Tests/TransportDecorator.php
+//! Upstream: symfony/framework-bundle Tests/Functional/Bundle/TestBundle/Controller/HttpClientController.php Tests/Functional/Bundle/TestBundle/Controller/HttpClientMockingController.php Tests/Functional/Bundle/TestBundle/Tests/MockClientCallback.php Tests/Functional/Bundle/TestBundle/Tests/RetryMockClientCallback.php Tests/Functional/Bundle/TestBundle/Tests/TransportDecorator.php
 
 use std::cell::RefCell;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 
 use php_value::constants::Registry;
 use php_value::{Handle, PhpArray, PhpObject, Thrown, Value, php_array};
@@ -16,8 +17,10 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry 
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_http_client::contracts::{HttpClientInterface, Response, ResponseStream};
 use symfony_http_client::dependency_injection::services::{
-    HTTP_CLIENT_INTERFACE, HttpClientObject, SharedClient, mock_response_value,
+    HTTP_CLIENT_INTERFACE, HttpClientObject, MOCK_RESPONSE, ResponseObject, SharedClient,
+    mock_response_value,
 };
+use symfony_http_client::response::mock_response::MockResponse;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response as HttpResponse;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
@@ -34,6 +37,9 @@ pub const HTTP_CLIENT_MOCKING_CONTROLLER: &str = "Symfony\\Bundle\\FrameworkBund
 /// `MockClientCallback::class`.
 pub const MOCK_CLIENT_CALLBACK: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Tests\\MockClientCallback";
 
+/// `RetryMockClientCallback::class`.
+pub const RETRY_MOCK_CLIENT_CALLBACK: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Tests\\RetryMockClientCallback";
+
 /// `TransportDecorator::class`.
 pub const TRANSPORT_DECORATOR: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Tests\\TransportDecorator";
 
@@ -41,6 +47,20 @@ thread_local! {
     /// `TransportDecorator::$requests`: per test thread (the kernel handles
     /// the requests in the test's thread; tests run side by side).
     pub static TRANSPORT_REQUESTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+/// `implode(',', array_filter((array) ($options['headers'] ?? []), static fn
+/// ($h) => str_starts_with((string) $h, 'X-Scoped')))`.
+fn scoped_headers(options: &PhpArray) -> String {
+    let headers = options.get(&"headers".into()).and_then(Value::as_array);
+    let headers: Vec<String> = headers
+        .into_iter()
+        .flat_map(PhpArray::values)
+        .filter_map(Value::to_php_string)
+        .map(|header| header.to_string_lossy().into_owned())
+        .filter(|header| header.starts_with("X-Scoped"))
+        .collect();
+    headers.join(",")
 }
 
 /// `TransportDecorator`: records each request, then lets the inner
@@ -57,7 +77,11 @@ impl HttpClientInterface for TransportDecorator {
         options: PhpArray,
     ) -> symfony_http_client::exception::Result<Response> {
         TRANSPORT_REQUESTS.with_borrow_mut(|requests| {
-            requests.push(format!("{method} {}", String::from_utf8_lossy(url)));
+            requests.push(format!(
+                "{method} {} {}",
+                String::from_utf8_lossy(url),
+                scoped_headers(&options)
+            ));
         });
         self.inner.request(method, url, options)
     }
@@ -96,6 +120,38 @@ impl PhpObject for MockClientCallback {
     }
 }
 
+/// `RetryMockClientCallback`: fails every response but the last one, so the
+/// retry strategy keeps going.
+#[derive(Debug, Default)]
+struct RetryMockClientCallback {
+    calls: AtomicI64,
+}
+
+impl PhpObject for RetryMockClientCallback {
+    fn class(&self) -> &str {
+        RETRY_MOCK_CLIENT_CALLBACK
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["__invoke".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("__invoke").then(|| {
+            let calls = self.calls.fetch_add(1, Ordering::SeqCst) + 1;
+            let code = if calls < 2 { 500 } else { 200 };
+            Ok(ResponseObject::value(
+                MOCK_RESPONSE,
+                MockResponse::new("", php_array!["http_code" => code]),
+            ))
+        })
+    }
+}
+
 /// Declares the container constructors of the controllers,
 /// `MockClientCallback` and `TransportDecorator` (`__construct($inner)`).
 pub fn register_services(registry: &mut DiRegistry) {
@@ -108,6 +164,10 @@ pub fn register_services(registry: &mut DiRegistry) {
     registry.add_implementation(
         ClassMetadata::class(MOCK_CLIENT_CALLBACK)
             .with_constructor(|_| Ok(Value::new_object(MockClientCallback))),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(RETRY_MOCK_CLIENT_CALLBACK)
+            .with_constructor(|_| Ok(Value::new_object(RetryMockClientCallback::default()))),
     );
     registry.add_implementation(ClassMetadata::class(TRANSPORT_DECORATOR).with_constructor(
         |arguments| {

@@ -15,11 +15,14 @@ use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
+use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::uploaded_file::UploadedFile;
 use symfony_http_kernel::program;
 
 use super::functional_api_attributes::api_attributes_program;
 use super::functional_app::{Case, data, with_test_case};
+use super::functional_client::{answer, client};
 use super::micro_kernel_trait::TempDir;
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\ApiAttributesTest";
@@ -233,6 +236,8 @@ fn testMapRequestPayload(#[case] index: usize) {
 #[case::serialize_controller_result_into_json_with_format_passed(1)]
 #[case::serialize_controller_result_into_xml_with_format_passed(2)]
 #[case::unsupported_format_should_throw_exception(3)]
+#[case::map_controller_result_before_serializing_it(4)]
+#[case::map_each_item_of_controller_result_before_serializing_it(5)]
 fn testSerialize(#[case] index: usize) {
     let set = data_set("serialize", index);
     symfony_http_kernel::program::declare(api_attributes_program());
@@ -336,5 +341,121 @@ fn testMapRequestPayloadWithUploadedFiles() {
             "{content}"
         );
         assert!(!content.contains("php1234"), "{content}");
+    });
+}
+
+/// `createClient($options)`, then `$client->request($method, $uri)`.
+fn requested(
+    case: &Case,
+    root_config: &str,
+    (method, uri): (&str, &str),
+    options: RequestOptions,
+) -> SharedClient {
+    program::declare(api_attributes_program());
+    let client = client(
+        case,
+        &php_array!["test_case" => "ApiAttributesTest", "root_config" => root_config],
+    );
+    client.with_mut(|browser| {
+        browser.catch_exceptions(false);
+        browser.request(method, uri, options).expect("request");
+    });
+    client
+}
+
+/// PHP's runs of `$rootConfig`'s kernel.
+fn recorded_runs(root_config: &str) -> &'static Json {
+    &data("ApiAttributesTest").expect("recorded")["kernels"][root_config]["api_attributes_runs"]
+}
+
+#[test]
+fn testVoidReturnTypeController() {
+    with_test_case(CLASS, "testVoidReturnTypeController", |case| {
+        let client = requested(
+            case,
+            "config.yml",
+            ("GET", "/void-return-type-controller.json"),
+            RequestOptions::default(),
+        );
+
+        assert_eq!((204, String::new()), answer(&client));
+        let recorded = &recorded_runs("config.yml")["void"]["response"];
+        assert_eq!(Some(204), recorded["status"].as_i64());
+        assert_eq!(Some(""), recorded["content"].as_str());
+    });
+}
+
+#[rstest]
+#[case::stream_controller_result(0)]
+#[case::stream_controller_result_of_the_type_returned_by_the_controller(1)]
+#[case::stream_controller_result_mapped_to_a_class(2)]
+fn testSerializeStream(#[case] index: usize) {
+    let set = data_set("serialize_stream", index);
+    let uri = set["uri"].as_str().expect("uri");
+    with_test_case(CLASS, "testSerializeStream", |case| {
+        let client = requested(case, "config.yml", ("GET", uri), RequestOptions::default());
+
+        client.with(|browser| {
+            let (status, streamed, content_type) =
+                browser.get_response().expect("getResponse").with(|r| {
+                    (
+                        r.get_status_code(),
+                        r.get_content().is_none(),
+                        r.headers().get("Content-Type", None),
+                    )
+                });
+            assert!(streamed, "a StreamedResponse");
+            assert_eq!(set["expectedStatusCode"].as_i64(), Some(status));
+            assert_eq!(
+                Some("application/json"),
+                content_type
+                    .map(|v| v.to_string_lossy().into_owned())
+                    .as_deref()
+            );
+            let content = browser
+                .get_internal_response()
+                .expect("getInternalResponse")
+                .get_content()
+                .to_string_lossy()
+                .into_owned();
+            assert_eq!(set["expectedResponse"].as_str(), Some(&*content));
+            assert_eq!(set["response"]["content"].as_str(), Some(&*content));
+        });
+    });
+}
+
+#[rstest]
+#[case::default_serializer(
+    "config.yml",
+    r#"{"id": 101, "name": "Laptop", "createdAt": "2021-12-31T12:34:56+00:00"}"#
+)]
+#[case::named_serializer(
+    "named_serializer.yml",
+    r#"{"id": 101, "name": "Laptop", "created_at": "2021-12-31T12:34:56+00:00"}"#
+)]
+fn testMapRequestPayloadAndSerializeUseTheConfiguredSerializers(
+    #[case] root_config: &str,
+    #[case] payload: &str,
+) {
+    with_test_case(CLASS, "testConfiguredSerializers", |case| {
+        let client = requested(
+            case,
+            root_config,
+            (
+                "POST",
+                "/map-request-payload-and-serialize-controller-result",
+            ),
+            RequestOptions {
+                server: php_array!["CONTENT_TYPE" => "application/json"],
+                content: Some(PhpString::from(payload)),
+                ..RequestOptions::default()
+            },
+        );
+
+        let (status, content) = answer(&client);
+        assert_eq!(200, status);
+        assert_json_equals(payload, &content);
+        let recorded = &recorded_runs(root_config)["configured_serializers"]["response"];
+        assert_eq!(recorded["content"].as_str(), Some(&*content));
     });
 }

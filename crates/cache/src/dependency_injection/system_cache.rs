@@ -528,6 +528,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     register_connections(registry);
     symfony_http_kernel::cache_clearer::register_classes(registry);
     crate::cache_warmer::cache_pool_clearer_cache_warmer::register_classes(registry);
+    crate::cache_warmer::serialize_controller_result_cache_warmer::register_classes(registry);
     crate::command::register_classes(registry);
 }
 

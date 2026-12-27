@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_finder::{embedded, fs};
 use twig::Source;
 use twig::loader::{
@@ -85,14 +85,20 @@ fn not_a_directory(path: &str) -> twig::Error {
     )
 }
 
-/// Adds the embedded `path` to `namespace`, first or last.
+/// Adds the embedded `path` to `namespace`, first or last; `check`: only
+/// when it is a directory.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "which method adds the path, and its $check argument"
+)]
 fn add_embedded(
     state: &mut State,
     path: &str,
     namespace: &str,
     first: bool,
+    check: bool,
 ) -> Result<(), twig::Error> {
-    if !fs::is_dir(path.as_bytes()) {
+    if check && !fs::is_dir(path.as_bytes()) {
         return Err(not_a_directory(path));
     }
     let position = state.embedded.iter().position(|(n, _)| n == namespace);
@@ -165,7 +171,7 @@ impl FilesystemLoaderObject {
             embedded: Vec::new(),
         };
         for path in &embedded {
-            add_embedded(&mut state, path, MAIN_NAMESPACE, false)?;
+            add_embedded(&mut state, path, MAIN_NAMESPACE, false, true)?;
         }
         Ok(Self {
             state: Mutex::new(state),
@@ -186,7 +192,7 @@ impl FilesystemLoaderObject {
     ///
     /// # Errors
     ///
-    /// When a path is no longer a directory.
+    /// None: the paths were checked when they were given (or must not be).
     pub fn filesystem_loader(&self) -> Result<FilesystemLoader, twig::Error> {
         let state = self.lock();
         build(&state)
@@ -220,9 +226,17 @@ impl FilesystemLoaderObject {
             .copied()
             .filter(|(name, ..)| name.starts_with(b"__string_template__"))
             .collect();
+        Ok(Rc::new(ServiceTemplates {
+            strings,
+            files: CompiledLoader::new(self.files()?, entries),
+        }))
+    }
+
+    /// The loader of the files, on disk and embedded.
+    fn files(&self) -> Result<Rc<dyn Loader>, twig::Error> {
         let disk = self.filesystem_loader()?;
         let state = self.lock();
-        let files: Rc<dyn Loader> = if state.embedded.is_empty() {
+        Ok(if state.embedded.is_empty() {
             Rc::new(disk)
         } else {
             let embedded = FilesystemLoader::with_file_system(
@@ -231,15 +245,10 @@ impl FilesystemLoaderObject {
                 state.root.as_deref(),
             )?;
             for (namespace, paths) in &state.embedded {
-                embedded.set_paths(paths.iter().cloned(), namespace)?;
+                set_unchecked_paths(&embedded, paths, namespace)?;
             }
             Rc::new(DiskThenEmbedded { disk, embedded })
-        };
-        drop(state);
-        Ok(Rc::new(ServiceTemplates {
-            strings,
-            files: CompiledLoader::new(files, entries),
-        }))
+        })
     }
 
     /// Runs `change` on a loader with the current paths, and keeps its
@@ -256,10 +265,23 @@ impl FilesystemLoaderObject {
     }
 }
 
+/// `setPaths()` with paths that are not checked again.
+fn set_unchecked_paths<F: FileSystem>(
+    loader: &FilesystemLoader<F>,
+    paths: &[String],
+    namespace: &str,
+) -> Result<(), twig::Error> {
+    loader.set_paths(Vec::<String>::new(), namespace)?;
+    for path in paths {
+        loader.add_unchecked_path(path, namespace);
+    }
+    Ok(())
+}
+
 fn build(state: &State) -> Result<FilesystemLoader, twig::Error> {
     let loader = FilesystemLoader::new(Vec::<String>::new(), state.root.as_deref())?;
     for (namespace, paths) in &state.paths {
-        loader.set_paths(paths.iter().cloned(), namespace)?;
+        set_unchecked_paths(&loader, paths, namespace)?;
     }
     Ok(loader)
 }
@@ -423,6 +445,7 @@ impl PhpObject for FilesystemLoaderObject {
             "setPaths",
             "addPath",
             "prependPath",
+            "getCacheKey",
             "exists",
         ]
         .map(str::to_owned)
@@ -454,9 +477,9 @@ impl PhpObject for FilesystemLoaderObject {
                     .and_then(|()| {
                         let mut state = self.lock();
                         state.embedded.retain(|(n, _)| *n != namespace);
-                        embedded
-                            .iter()
-                            .try_for_each(|path| add_embedded(&mut state, path, &namespace, false))
+                        embedded.iter().try_for_each(|path| {
+                            add_embedded(&mut state, path, &namespace, false, true)
+                        })
                     })
                     .map(|()| Value::Null)
             }
@@ -464,14 +487,33 @@ impl PhpObject for FilesystemLoaderObject {
                 let path = text(arguments, 0);
                 let namespace = namespace(arguments, 1);
                 let first = name.eq_ignore_ascii_case("prependpath");
+                let check = arguments.get(2).is_none_or(Value::is_truthy);
                 if is_embedded(&path) {
-                    add_embedded(&mut self.lock(), &path, &namespace, first)
-                } else if first {
-                    self.change(|loader| loader.prepend_path(&path, &namespace))
+                    add_embedded(&mut self.lock(), &path, &namespace, first, check)
                 } else {
-                    self.change(|loader| loader.add_path(&path, &namespace))
+                    self.change(|loader| match (first, check) {
+                        (true, true) => loader.prepend_path(&path, &namespace),
+                        (false, true) => loader.add_path(&path, &namespace),
+                        (true, false) => {
+                            loader.prepend_unchecked_path(&path, &namespace);
+                            Ok(())
+                        }
+                        (false, false) => {
+                            loader.add_unchecked_path(&path, &namespace);
+                            Ok(())
+                        }
+                    })
                 }
                 .map(|()| Value::Null)
+            }
+            "getcachekey" => {
+                let name = arguments
+                    .first()
+                    .and_then(Value::to_php_string)
+                    .unwrap_or_default();
+                self.files()
+                    .and_then(|loader| loader.get_cache_key(name.as_bytes()))
+                    .map(|key| Value::from(PhpString::from(key)))
             }
             "exists" => {
                 let name = arguments

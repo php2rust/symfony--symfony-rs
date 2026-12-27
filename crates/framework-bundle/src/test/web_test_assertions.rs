@@ -99,7 +99,7 @@ impl<C: Client<Request = RequestHandle, Response = ResponseHandle> + 'static> We
 
 thread_local! {
     static CLIENT: RefCell<Option<Box<dyn WebClient>>> = RefCell::new(None);
-    static DEFAULT_VERBOSE_MODE: Cell<bool> = const { Cell::new(true) };
+    static DEFAULT_VERBOSE_MODE: Cell<bool> = const { Cell::new(false) };
 }
 
 /// `getClient($newClient)`: sets (or with `None`, clears) the client.
@@ -434,20 +434,14 @@ pub fn assert_response_cookie_value_same(
     domain: Option<&str>,
     message: &str,
 ) -> Result<(), AssertionError> {
+    assert_response_has_cookie(name, path, domain, message)?;
     assert_that_for_response(
-        &mut LogicalAnd::from_constraints(vec![
-            Box::new(HttpFoundation(response_constraint::ResponseHasCookie::new(
-                name, path, domain,
-            ))),
-            Box::new(HttpFoundation(
-                response_constraint::ResponseCookieValueSame::new(
-                    name,
-                    expected_value,
-                    path,
-                    domain,
-                ),
-            )),
-        ]),
+        &mut HttpFoundation(response_constraint::ResponseCookieValueSame::new(
+            name,
+            expected_value,
+            path,
+            domain,
+        )),
         message,
     )
 }
@@ -559,17 +553,15 @@ pub fn assert_browser_cookie_value_same(
     domain: Option<&str>,
     message: &str,
 ) -> Result<(), AssertionError> {
+    assert_browser_has_cookie(name, path, domain, message)?;
     assert_that_for_client(
-        &mut LogicalAnd::from_constraints(vec![
-            Box::new(BrowserKit(BrowserHasCookie::new(name, path, domain))),
-            Box::new(BrowserKit(BrowserCookieValueSame::new(
-                name,
-                expected_value,
-                raw,
-                path,
-                domain,
-            ))),
-        ]),
+        &mut BrowserKit(BrowserCookieValueSame::new(
+            name,
+            expected_value,
+            raw,
+            path,
+            domain,
+        )),
         message,
     )
 }
@@ -604,22 +596,18 @@ pub fn assert_route_same(
     parameters: &[(&str, &str)],
     message: &str,
 ) -> Result<(), AssertionError> {
-    let route = HttpFoundation(response_constraint::RequestAttributeValueSame::new(
-        "_route",
-        expected_route,
-    ));
-    let mut constraint: Box<dyn Constraint<Request>> = Box::new(route);
-    if !parameters.is_empty() {
-        let mut constraints = vec![constraint];
-        for (key, value) in parameters {
-            constraints.push(Box::new(HttpFoundation(
-                response_constraint::RequestAttributeValueSame::new(key, value),
-            )));
-        }
-        constraint = Box::new(LogicalAnd::from_constraints(constraints));
+    let mut request = get_request()?;
+    let attributes = [("_route", expected_route)];
+    for (key, value) in attributes.iter().chain(parameters) {
+        assert_that(
+            &mut request,
+            &mut HttpFoundation(response_constraint::RequestAttributeValueSame::new(
+                key, value,
+            )),
+            message,
+        )?;
     }
-
-    assert_that(&mut get_request()?, constraint.as_mut(), message)
+    Ok(())
 }
 
 /// `assertSessionHasFlashMessage($messageType, $messages)`: a string or an
@@ -680,21 +668,20 @@ pub fn assert_selector_count(
     )
 }
 
-/// `LogicalAnd::fromConstraints(new CrawlerSelectorExists($selector),
-/// $constraint)` on the crawler.
+/// `assertThat($crawler, new CrawlerSelectorExists($selector))`, then
+/// `assertThat($crawler, $constraint)`.
 fn assert_exists_and(
     selector: &str,
-    constraint: Box<dyn Constraint<Crawler>>,
+    mut constraint: impl Constraint<Crawler>,
     message: &str,
 ) -> Result<(), AssertionError> {
+    let mut crawler = get_crawler()?;
     assert_that(
-        &mut get_crawler()?,
-        &mut LogicalAnd::from_constraints(vec![
-            Box::new(DomCrawler(CrawlerSelectorExists::new(selector))),
-            constraint,
-        ]),
+        &mut crawler,
+        &mut DomCrawler(CrawlerSelectorExists::new(selector)),
         message,
-    )
+    )?;
+    assert_that(&mut crawler, &mut constraint, message)
 }
 
 /// `assertSelectorTextContains($selector, $text, $message)`.
@@ -709,7 +696,7 @@ pub fn assert_selector_text_contains(
 ) -> Result<(), AssertionError> {
     assert_exists_and(
         selector,
-        Box::new(DomCrawler(CrawlerSelectorTextContains::new(selector, text))),
+        DomCrawler(CrawlerSelectorTextContains::new(selector, text)),
         message,
     )
 }
@@ -726,9 +713,7 @@ pub fn assert_any_selector_text_contains(
 ) -> Result<(), AssertionError> {
     assert_exists_and(
         selector,
-        Box::new(DomCrawler(CrawlerAnySelectorTextContains::new(
-            selector, text,
-        ))),
+        DomCrawler(CrawlerAnySelectorTextContains::new(selector, text)),
         message,
     )
 }
@@ -745,7 +730,7 @@ pub fn assert_selector_text_same(
 ) -> Result<(), AssertionError> {
     assert_exists_and(
         selector,
-        Box::new(DomCrawler(CrawlerSelectorTextSame::new(selector, text))),
+        DomCrawler(CrawlerSelectorTextSame::new(selector, text)),
         message,
     )
 }
@@ -762,7 +747,7 @@ pub fn assert_any_selector_text_same(
 ) -> Result<(), AssertionError> {
     assert_exists_and(
         selector,
-        Box::new(DomCrawler(CrawlerAnySelectorTextSame::new(selector, text))),
+        DomCrawler(CrawlerAnySelectorTextSame::new(selector, text)),
         message,
     )
 }
@@ -779,9 +764,7 @@ pub fn assert_selector_text_not_contains(
 ) -> Result<(), AssertionError> {
     assert_exists_and(
         selector,
-        Box::new(LogicalNot::new(DomCrawler(
-            CrawlerSelectorTextContains::new(selector, text),
-        ))),
+        LogicalNot::new(DomCrawler(CrawlerSelectorTextContains::new(selector, text))),
         message,
     )
 }
@@ -798,8 +781,8 @@ pub fn assert_any_selector_text_not_contains(
 ) -> Result<(), AssertionError> {
     assert_exists_and(
         selector,
-        Box::new(LogicalNot::new(DomCrawler(
-            CrawlerAnySelectorTextContains::new(selector, text),
+        LogicalNot::new(DomCrawler(CrawlerAnySelectorTextContains::new(
+            selector, text,
         ))),
         message,
     )
@@ -844,11 +827,11 @@ pub fn assert_input_value_same(
     let selector = input(field_name);
     assert_exists_and(
         &selector,
-        Box::new(DomCrawler(CrawlerSelectorAttributeValueSame::new(
+        DomCrawler(CrawlerSelectorAttributeValueSame::new(
             &selector,
             "value",
             expected_value,
-        ))),
+        )),
         message,
     )
 }
@@ -866,8 +849,10 @@ pub fn assert_input_value_not_same(
     let selector = input(field_name);
     assert_exists_and(
         &selector,
-        Box::new(LogicalNot::new(DomCrawler(
-            CrawlerSelectorAttributeValueSame::new(&selector, "value", expected_value),
+        LogicalNot::new(DomCrawler(CrawlerSelectorAttributeValueSame::new(
+            &selector,
+            "value",
+            expected_value,
         ))),
         message,
     )

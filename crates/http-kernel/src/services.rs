@@ -76,12 +76,15 @@ use crate::disallow_robots_indexing_listener::{self, DisallowRobotsIndexingListe
 use crate::error_controller::{self, ErrorController};
 use crate::error_listener::{self, ErrorListener, ExceptionMapping};
 use crate::exception::{PhpClass, PhpException, Throwable, class_of};
+use crate::expression_services::ExpressionLanguageObject;
 use crate::http_kernel::{HttpKernel, Options};
 use crate::is_signature_valid_attribute_listener::{self, IsSignatureValidAttributeListener};
 use crate::kernel::HttpKernelObject;
 use crate::locale_aware_listener::{self, LocaleAwareListener};
 use crate::locale_listener::{self, LocaleListener};
+use crate::lock_value_resolver::LockValueResolver;
 use crate::query_parameter_value_resolver::QueryParameterValueResolver;
+use crate::rate_limit_value_resolver::RateLimitValueResolver;
 use crate::request_header_value_resolver::RequestHeaderValueResolver;
 use crate::response_listener::{self, ResponseListener};
 use crate::router_listener::RequestContextAwareInterface;
@@ -159,7 +162,13 @@ fn throwable(e: Error) -> Throwable {
 
 /// `TypeError`: the argument is not of the type the constructor
 /// declares.
-fn type_error(class: &str, position: i64, name: &str, type_name: &str, given: &Value) -> Error {
+pub(crate) fn type_error(
+    class: &str,
+    position: i64,
+    name: &str,
+    type_name: &str,
+    given: &Value,
+) -> Error {
     Error::new(
         ErrorKind::Other("TypeError".to_owned()),
         format!(
@@ -185,7 +194,7 @@ fn string_keys(value: &Value) -> Vec<String> {
 
 /// The class's metadata in `registry` (recorded from PHP) or a new one,
 /// with `constructor`.
-fn add(
+pub(crate) fn add(
     registry: &mut ClassRegistry,
     class: &str,
     constructor: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
@@ -495,6 +504,12 @@ impl ValueResolverObject {
         ) {
             return Some(Arc::new(resolver.clone()));
         }
+        if let Some(resolver) = callable.downcast_ref::<LockValueResolver>() {
+            return Some(Arc::new(resolver.clone()));
+        }
+        if let Some(resolver) = callable.downcast_ref::<RateLimitValueResolver>() {
+            return Some(Arc::new(resolver.clone()));
+        }
         callable
             .downcast_ref::<UnportedRequestPayloadValueResolver>()
             .map(|resolver| Arc::new(*resolver) as Arc<dyn ValueResolverInterface>)
@@ -693,7 +708,7 @@ impl PhpObject for ArgumentResolverObject {
 
 /// The entries of an iterable argument (a `RewindableGenerator` or an
 /// array), with their keys.
-fn iterable_entries(value: &Value) -> Result<Vec<(Key, Value)>> {
+pub(crate) fn iterable_entries(value: &Value) -> Result<Vec<(Key, Value)>> {
     let mut entries = Vec::new();
     if let Some(generator) =
         symfony_dependency_injection::object::downcast::<RewindableGenerator>(value)
@@ -1645,6 +1660,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 .into_value(),
         )
     });
+    add(registry, RateLimitValueResolver::CLASS, |_| {
+        Ok(CallableObject::subscriber(Arc::new(RateLimitValueResolver::new())).into_value())
+    });
     add(registry, DATE_TIME_VALUE_RESOLVER, |arguments| {
         let clock = ValueClock::of(&argument(arguments, 0, "clock"))
             .map(|clock| Arc::new(clock) as ResolverClock);
@@ -1740,12 +1758,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             loggers(&argument(arguments, 4, "loggers")),
         )))
     });
-    // `new CacheAttributeListener($expressionLanguage)`: the listener
-    // makes its own `ExpressionLanguage` when it first evaluates one, as
-    // PHP does without the argument; the container's (with a cache pool)
-    // only caches the parsed expressions.
-    add(registry, cache_attribute_listener::CLASS, |_| {
-        Ok(subscriber(CacheAttributeListener::new()))
+    add(registry, cache_attribute_listener::CLASS, |arguments| {
+        let expression_language = argument(arguments, 0, "expressionLanguage");
+        Ok(subscriber(
+            ExpressionLanguageObject::created(&expression_language)?
+                .map_or_else(CacheAttributeListener::new, |language| {
+                    CacheAttributeListener::with_expression_language(language)
+                }),
+        ))
     });
     add(
         registry,

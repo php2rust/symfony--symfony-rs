@@ -10,10 +10,13 @@
 //! Composer, see the console `Application`), PHP's is the installed
 //! package's.
 //!
+//! `StopCommandListener::$listener` is per thread here.
+//!
 //! The `See profile` tests are not upstream's.
 //!
-//! Upstream: symfony/framework-bundle Tests/Functional/ConsoleProfilerTest.php
+//! Upstream: symfony/framework-bundle Tests/Functional/ConsoleProfilerTest.php Tests/Functional/app/ConsoleProfiler/StopCommandListener.php
 
+use std::cell::RefCell;
 use std::sync::{Arc, PoisonError};
 
 use php_value::{Key, PhpArray, Thrown, Value, php_array};
@@ -26,9 +29,12 @@ use symfony_console::input::input_argument::REQUIRED;
 use symfony_console::output::null_output::NullOutput;
 use symfony_console::output::output::{OutputInterface, VERBOSITY_NORMAL, VERBOSITY_VERBOSE};
 use symfony_console::output::test_output::TestOutput;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
-use symfony_event_dispatcher::{Closure, Listener};
+use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_event_dispatcher::{
+    Callable, Closure, EventDispatcherInterface, EventObject, Throwable, UndefinedMethod,
+};
 use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::routing::RouterObject;
 use symfony_framework_bundle::test::{TestContainer, TestKernel};
@@ -48,7 +54,49 @@ use super::functional_app::{Case, data, with_test_case};
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\ConsoleProfilerTest";
 
-/// The listener a test adds to `console.command`.
+thread_local! {
+    /// `StopCommandListener::$listener`, per thread: each test has one.
+    static LISTENER: RefCell<Option<Closure>> = const { RefCell::new(None) };
+}
+
+/// `StopCommandListener`: the listener of `console.command` that a test
+/// replaces.
+struct StopCommandListener;
+
+impl Callable for StopCommandListener {
+    fn class(&self) -> &'static str {
+        STOP_COMMAND_LISTENER
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        event: &mut dyn EventObject,
+        event_name: &str,
+        dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), Throwable> {
+        if method != "__invoke" {
+            return Err(UndefinedMethod::error(self.class(), method));
+        }
+        match LISTENER.with_borrow(Clone::clone) {
+            Some(listener) => listener.call(event, event_name, dispatcher),
+            None => Ok(()),
+        }
+    }
+}
+
+const STOP_COMMAND_LISTENER: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\app\\ConsoleProfiler\\StopCommandListener";
+
+/// Declares the container constructor of `StopCommandListener`.
+pub fn register_services(registry: &mut ClassRegistry) {
+    registry.add_implementation(
+        ClassMetadata::class(STOP_COMMAND_LISTENER).with_constructor(|_| {
+            Ok(CallableObject::new(Arc::new(StopCommandListener)).into_value())
+        }),
+    );
+}
+
+/// The listener a test gives to `StopCommandListener`.
 #[derive(Clone, Copy)]
 enum Stop {
     None,
@@ -124,10 +172,9 @@ fn stop_command_with(case: &Case, stop: Stop) {
             ))))
         }),
     };
-    let dispatcher = full_dispatcher_of(&service(case, "event_dispatcher")).expect("a dispatcher");
-    dispatcher
-        .add_listener("console.command", Listener::Closure(closure), 0)
-        .expect("addListener");
+    // the service exists, and `console.command` calls it
+    service(case, "stop_command_listener");
+    LISTENER.set(Some(closure));
 }
 
 /// `$application->run(new ArrayInput([...]), new NullOutput())`.

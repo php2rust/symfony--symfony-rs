@@ -162,7 +162,6 @@ fn platform() -> Platform {
             .iter()
             .map(|e| e.as_str().expect("extension").to_owned())
             .collect(),
-        ..Platform::default()
     }
 }
 

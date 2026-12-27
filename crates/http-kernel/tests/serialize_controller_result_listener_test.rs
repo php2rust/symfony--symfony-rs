@@ -57,7 +57,7 @@ impl HttpKernelInterface for StubKernel {
     }
 }
 
-fn kernel() -> KernelRef {
+pub fn kernel() -> KernelRef {
     Arc::new(StubKernel)
 }
 
@@ -280,7 +280,7 @@ fn view_event(request: &RequestHandle, controller_event: ControllerEvent) -> Vie
     view_event_of(product_created(), request, controller_event)
 }
 
-fn view_event_of(
+pub fn view_event_of(
     controller_result: Value,
     request: &RequestHandle,
     controller_event: ControllerEvent,
@@ -311,7 +311,7 @@ fn view_event_of(
 
 /// `$listener->onView(new ControllerAttributeEvent($attribute,
 /// $viewEvent))`: the view event as the listener left it.
-fn on_view(
+pub fn on_view(
     listener: &SerializeControllerResultAttributeListener,
     attribute: Value,
     view_event: ViewEvent,
@@ -590,12 +590,12 @@ fn stream_writer() -> Arc<dyn ResultStreamWriter> {
 }
 
 /// `TypeResolver::create()`.
-fn type_resolver() -> Arc<dyn TypeResolverInterface> {
+pub fn type_resolver() -> Arc<dyn TypeResolverInterface> {
     Arc::new(TypeResolver::create(None))
 }
 
 /// `fn () => $this->fail('The dependency should not be resolved.')`.
-fn unexpected<T: ?Sized>() -> Dependency<T> {
+pub fn unexpected<T: ?Sized>() -> Dependency<T> {
     Dependency::lazy(|| panic!("The dependency should not be resolved."))
 }
 
@@ -650,7 +650,7 @@ fn on_view_error(
 }
 
 /// `self::getStreamedContent($viewEvent->getResponse())`.
-fn streamed_content(event: &ViewEvent) -> String {
+pub fn streamed_content(event: &ViewEvent) -> String {
     set_globals(Globals::default());
     let response = event.get_response().unwrap();
     response.with_mut(|r| r.send_content().map(|_| ())).unwrap();

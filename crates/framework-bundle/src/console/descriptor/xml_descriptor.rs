@@ -12,8 +12,8 @@ use php_value::{PhpArray, Value};
 use symfony_console::descriptor::xml_writer::{Document, Element};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::argument::{
-    AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    AbstractArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument,
+    ServiceClosureArgument, ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
@@ -722,6 +722,24 @@ fn get_argument_nodes(
             };
             for child_argument_xml in get_argument_nodes(&values, container.as_deref_mut())? {
                 argument_xml.append(child_argument_xml);
+            }
+        } else if let Some(class_map) = TaggedClassMapArgument::from_value(&argument) {
+            argument_xml.set_attribute("type", "tagged_class_map");
+            argument_xml.set_attribute("tag", &class_map.tag());
+
+            for child_argument_xml in
+                get_argument_nodes(&class_map.values(), container.as_deref_mut())?
+            {
+                argument_xml.append(child_argument_xml);
+            }
+        } else if let Some(lazy_proxy) = LazyProxyArgument::from_value(&argument) {
+            argument_xml.set_attribute("type", "lazy_proxy");
+            argument_xml.set_attribute("id", lazy_proxy.service().id());
+
+            for interface in lazy_proxy.interfaces().values() {
+                let mut interface_xml = Element::new("interface");
+                interface_xml.append_text(&string(interface));
+                argument_xml.append(interface_xml);
             }
         } else if let Some(env_closure) = EnvClosureArgument::from_value(&argument) {
             argument_xml.set_attribute("type", "env_closure");

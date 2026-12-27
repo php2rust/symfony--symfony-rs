@@ -347,6 +347,19 @@ fn new_traceable_transport(arguments: &PhpArray) -> Result<Value> {
             }
             Some(Ok(Value::Null))
         })
+        .with_clone(|service| {
+            let traceable = service
+                .traceable
+                .as_ref()
+                .map(|traceable| Arc::new((**traceable).clone()));
+            TransportService {
+                transport: traceable.clone().map_or_else(
+                    || Arc::clone(&service.transport),
+                    |traceable| traceable as _,
+                ),
+                traceable,
+            }
+        })
         .into_value())
 }
 

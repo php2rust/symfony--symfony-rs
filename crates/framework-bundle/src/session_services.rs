@@ -11,13 +11,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::Closure;
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use symfony_cache::dependency_injection::redis_services::RedisConnectionObject;
 use symfony_cache::session::session_handler_factory::Connection;
 use symfony_clock::PsrClockInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
-use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::closure::Closure;
+use symfony_dependency_injection::exception::{Error, ErrorKind, to_thrown};
 use symfony_http_foundation::exception as foundation;
 use symfony_http_foundation::php_session::SessionHandler;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
@@ -186,8 +186,8 @@ fn attribute_bag_factory(closure: &Value) -> Option<AttributeBagFactory> {
     let closure = closure.as_object()?.downcast_ref::<Closure>()?.clone();
     Some(Arc::new(move || {
         let bag = closure
-            .call(&[])
-            .map_err(|e| foundation::Error::from_throwable(Arc::new(e)))?;
+            .invoke(&[])
+            .map_err(|e| foundation::Error::from_throwable(Arc::new(to_thrown(e))))?;
         match Wrapped::<AttributeBag>::of(&bag) {
             Some(bag) => Ok(bag as Arc<dyn AttributeBagInterface>),
             None => Err(foundation::Error::new(

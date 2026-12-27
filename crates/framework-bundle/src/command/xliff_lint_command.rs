@@ -33,7 +33,7 @@ pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\XliffLintCom
 const BUNDLE_HELP: &str = "
 Or find all files in a bundle:
 
-  <info>php %command.full_name% @AcmeDemoBundle</info>
+  <info>%command.invocation% @AcmeDemoBundle</info>
 ";
 
 /// `class XliffLintCommand extends BaseLintCommand`.

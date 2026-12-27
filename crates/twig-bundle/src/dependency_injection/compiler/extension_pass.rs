@@ -1,10 +1,9 @@
 //! Port of Symfony\Bundle\TwigBundle\DependencyInjection\Compiler\ExtensionPass.php:
 //! enables the Twig extensions whose components and services the
-//! application has, removes the others, and adds the Twig bridge's email
-//! and form templates to the loader.
+//! application has, and adds the Twig bridge's email and form templates to
+//! the loader.
 //!
-//! `class_exists()` and `interface_exists()` look the class up in the
-//! container's class registry, and `FormExtension`'s file is the
+//! `class_exists()` looks the class up in the container's class registry, and `FormExtension`'s file is the
 //! registry's.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -14,18 +13,14 @@
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_dependency_injection::{Alias, ContainerBuilder, Error, ErrorKind, Result};
+use symfony_dependency_injection::{Alias, ContainerBuilder, Definition, Error, ErrorKind, Result};
 
-const PACKAGES: &str = "Symfony\\Component\\Asset\\Packages";
-const TRANSLITERATOR: &str = "Transliterator";
-const EMOJI_TRANSLITERATOR: &str = "Symfony\\Component\\Emoji\\EmojiTransliterator";
-const EXPRESSION: &str = "Symfony\\Component\\ExpressionLanguage\\Expression";
-const URL_GENERATOR_INTERFACE: &str =
-    "Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface";
-const YAML: &str = "Symfony\\Component\\Yaml\\Yaml";
+use crate::routing::template_route_processor;
+
+/// `FilesystemLoader::MAIN_NAMESPACE`.
+const MAIN_NAMESPACE: &str = "__main__";
 const FORM_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\FormExtension";
 const STOPWATCH: &str = "Symfony\\Component\\Stopwatch\\Stopwatch";
-const WORKFLOW: &str = "Symfony\\Component\\Workflow\\Workflow";
 
 /// `class ExtensionPass implements CompilerPassInterface`.
 #[derive(Debug, Clone, Default)]
@@ -47,13 +42,6 @@ fn class_exists(registry: &ClassRegistry, class: &str) -> bool {
     registry
         .class(class)
         .is_some_and(|c| matches!(c.kind, ClassKind::Class | ClassKind::Enum))
-}
-
-/// `interface_exists($interface)`.
-fn interface_exists(registry: &ClassRegistry, interface: &str) -> bool {
-    registry
-        .class(interface)
-        .is_some_and(|c| c.kind == ClassKind::Interface)
 }
 
 /// `$container->getDefinition($id)->addTag($name)`.
@@ -85,34 +73,6 @@ impl CompilerPassInterface for ExtensionPass {
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
         let registry = container.class_registry();
 
-        if !class_exists(&registry, PACKAGES) {
-            container.remove_definition("twig.extension.assets");
-        }
-
-        if !class_exists(&registry, TRANSLITERATOR)
-            || !class_exists(&registry, EMOJI_TRANSLITERATOR)
-        {
-            container.remove_definition("twig.extension.emoji");
-        }
-
-        if !class_exists(&registry, EXPRESSION) {
-            container.remove_definition("twig.extension.expression");
-        }
-
-        if !interface_exists(&registry, URL_GENERATOR_INTERFACE) {
-            container.remove_definition("twig.extension.routing");
-        }
-
-        if !class_exists(&registry, YAML) {
-            container.remove_definition("twig.extension.yaml");
-        }
-
-        if !container.has("asset_mapper") {
-            // edge case where AssetMapper is installed, but not enabled
-            container.remove_definition("twig.extension.importmap");
-            container.remove_definition("twig.runtime.importmap");
-        }
-
         // \dirname((new \ReflectionClass(FormExtension::class))->getFileName(), 2).'/Resources/views'
         let form_extension = registry.class(FORM_EXTENSION).ok_or_else(|| {
             Error::new(
@@ -128,10 +88,19 @@ impl CompilerPassInterface for ExtensionPass {
         let mut template_paths = template_iterator.argument(1)?;
         let loader = container.get_definition("twig.loader.native_filesystem")?;
 
+        // these directories ship with the bridge, false tells the loader not to check them on each request
         if container.has("mailer") {
             let email_path = format!("{view_dir}/Email");
-            loader.add_method_call("addPath", php_array![email_path.as_str(), "email"], false)?;
-            loader.add_method_call("addPath", php_array![email_path.as_str(), "!email"], false)?;
+            loader.add_method_call(
+                "addPath",
+                php_array![email_path.as_str(), "email", false],
+                false,
+            )?;
+            loader.add_method_call(
+                "addPath",
+                php_array![email_path.as_str(), "!email", false],
+                false,
+            )?;
             set_template_path(&mut template_paths, &email_path, Value::from("email"));
         }
 
@@ -139,14 +108,35 @@ impl CompilerPassInterface for ExtensionPass {
             tag(container, "twig.extension.form", "twig.extension")?;
 
             let core_theme_path = format!("{view_dir}/Form");
-            loader.add_method_call("addPath", php_array![core_theme_path.as_str()], false)?;
+            loader.add_method_call(
+                "addPath",
+                php_array![core_theme_path.as_str(), MAIN_NAMESPACE, false],
+                false,
+            )?;
             set_template_path(&mut template_paths, &core_theme_path, Value::Null);
+            template_iterator.replace_argument(4, Value::from(core_theme_path))?;
         }
 
         template_iterator.replace_argument(1, template_paths)?;
 
         if container.has("router") {
             tag(container, "twig.extension.routing", "twig.extension")?;
+        }
+
+        if container.has_definition("routing.loader") {
+            let routing_loader = container.get_definition("routing.loader")?;
+            let mut processors = routing_loader
+                .argument(3)?
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            processors
+                .push(
+                    Definition::new(Some(template_route_processor::CLASS), PhpArray::new())
+                        .to_value(),
+                )
+                .map_err(|error| Error::logic(error.to_string()))?;
+            routing_loader.replace_argument(3, Value::Array(processors))?;
         }
 
         if container.has("html_sanitizer") {
@@ -213,9 +203,7 @@ impl CompilerPassInterface for ExtensionPass {
             tag(container, "twig.extension.emoji", "twig.extension")?;
         }
 
-        if !class_exists(&registry, WORKFLOW) || !container.has("workflow.registry") {
-            container.remove_definition("workflow.twig_extension");
-        } else {
+        if container.has_definition("workflow.twig_extension") {
             tag(container, "workflow.twig_extension", "twig.extension")?;
         }
 

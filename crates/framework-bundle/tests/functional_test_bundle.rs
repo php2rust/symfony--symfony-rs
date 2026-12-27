@@ -112,8 +112,9 @@ pub fn vault_env_var_primer(arguments: &PhpArray) -> Value {
         .into_value()
 }
 
-/// `CustomConfig`: `addConfiguration($rootNode)` adds the scalar `custom`
-/// and the array `array` with the scalars `child1` and `child2`.
+/// `CustomConfig`: `addConfiguration($rootNode)` adds the scalar
+/// `custom`, the array `array` with the scalars `child1` and `child2`, and
+/// the map `options` of arrays with the scalar `data`.
 #[derive(Debug, Clone, Copy)]
 struct CustomConfig;
 
@@ -138,6 +139,17 @@ impl ConfigurationInterface for Configuration {
                 .scalar_node("child1")?
                 .end()
                 .scalar_node("child2")?
+                .end()
+                .end()
+                .end()
+                .array_node("options", None)?
+                .use_attribute_as_key("key", true)
+                .array_prototype()?
+                .children()
+                .scalar_node("key")?
+                .end()
+                .scalar_node("data")?
+                .end()
                 .end()
                 .end()
                 .end()
@@ -200,10 +212,18 @@ impl ExtensionInterface for TestExtension {
         "test".to_owned()
     }
 
-    /// `prepend($container)`: `prependExtensionConfig('test', ['custom' =>
-    /// 'foo'])`.
+    /// `prepend($container)`: the config that the bundle gives itself.
     fn prepend(&self, container: &mut ContainerBuilder) -> Option<Result<()>> {
-        container.prepend_extension_config("test", php_array!["custom" => "foo"]);
+        container.prepend_extension_config(
+            "test",
+            php_array![
+                "custom" => "foo",
+                "options" => php_array![
+                    "option.main" => php_array!["data" => "foo"],
+                    "option.sub" => php_array!["data" => "bar"],
+                ],
+            ],
+        );
         Some(Ok(()))
     }
 

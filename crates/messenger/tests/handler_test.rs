@@ -265,7 +265,9 @@ fn testItYieldsHandlerDescriptors() {
         )],
     )]);
     let descriptor = HandlerDescriptor::new(CALLABLE, Arc::clone(&handler), PhpArray::new());
-    let handlers = locator.get_handlers(&Envelope::new(dummy_message("a"), vec![]));
+    let handlers = locator
+        .get_handlers(&Envelope::new(dummy_message("a"), vec![]))
+        .unwrap();
     assert_eq!(1, handlers.len());
     assert_eq!(descriptor.get_name(), handlers[0].get_name());
     assert!(Arc::ptr_eq(&handler, handlers[0].get_handler()));
@@ -281,7 +283,9 @@ fn testItYieldsHandlersHavingTheSameNameOnlyOnce() {
             HandlerDescriptor::new(CALLABLE, test_callable(), PhpArray::new()),
         ],
     )]);
-    let handlers = locator.get_handlers(&Envelope::new(dummy_message("Body"), vec![]));
+    let handlers = locator
+        .get_handlers(&Envelope::new(dummy_message("Body"), vec![]))
+        .unwrap();
     assert_eq!(1, handlers.len());
     assert!(Arc::ptr_eq(first.get_handler(), handlers[0].get_handler()));
 }
@@ -306,10 +310,12 @@ fn testItReturnsOnlyHandlersMatchingTransport() {
             second.clone(),
         ],
     )]);
-    let handlers = locator.get_handlers(&Envelope::new(
-        dummy_message("Body"),
-        vec![stamp(ReceivedStamp::new("transportName"))],
-    ));
+    let handlers = locator
+        .get_handlers(&Envelope::new(
+            dummy_message("Body"),
+            vec![stamp(ReceivedStamp::new("transportName"))],
+        ))
+        .unwrap();
     let names: Vec<String> = handlers.iter().map(HandlerDescriptor::get_name).collect();
     assert_eq!(vec![first.get_name(), second.get_name()], names);
 }
@@ -328,7 +334,9 @@ fn testItReturnsOnlyHandlersMatchingMessageNamespace() {
             vec![second.clone()],
         ),
     ]);
-    let handlers = locator.get_handlers(&Envelope::new(dummy_message("Body"), vec![]));
+    let handlers = locator
+        .get_handlers(&Envelope::new(dummy_message("Body"), vec![]))
+        .unwrap();
     let names: Vec<String> = handlers.iter().map(HandlerDescriptor::get_name).collect();
     assert_eq!(vec![first.get_name(), second.get_name()], names);
 }

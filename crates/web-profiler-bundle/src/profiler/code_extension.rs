@@ -520,17 +520,11 @@ fn with_extension<T>(
     call: &Call<'_>,
     f: impl FnOnce(&CodeExtension) -> Result<T, Error>,
 ) -> Result<T, Error> {
-    let extension = call.env.extension(CodeExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<CodeExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                CodeExtension::CLASS
-            ))
-        })?;
-    f(extension)
+    let extension = symfony_twig_bridge::service::extension_of::<CodeExtension>(
+        call.env,
+        CodeExtension::CLASS,
+    )?;
+    f(&extension)
 }
 
 fn argument(arguments: &[Value], i: usize) -> Value {

@@ -27,6 +27,17 @@ impl fmt::Debug for TraceableTransport {
     }
 }
 
+/// `clone $transport`: the copy keeps the webhooks when the transport is
+/// reset.
+impl Clone for TraceableTransport {
+    fn clone(&self) -> Self {
+        Self {
+            transport: Arc::clone(&self.transport),
+            sent_webhooks: Mutex::new(self.get_sent_webhooks()),
+        }
+    }
+}
+
 impl TraceableTransport {
     /// `new TraceableTransport($transport)`.
     pub fn new(transport: Arc<dyn TransportInterface>) -> Self {

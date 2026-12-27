@@ -6,7 +6,7 @@
 #![allow(dead_code)]
 
 use std::cell::RefCell;
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, Mutex};
 
 use php_value::Value;
 use symfony_dependency_injection::container_builder::EnvVarResolver;
@@ -61,25 +61,25 @@ impl ContainerInterface for Parameters {
 /// of the process environment.
 #[derive(Default)]
 pub struct EnvProcessor {
-    globals: Arc<RwLock<Globals>>,
+    globals: Arc<Mutex<Globals>>,
 }
 
 impl EnvProcessor {
     pub fn new() -> Self {
         Self {
-            globals: Arc::new(RwLock::new(Globals::new())),
+            globals: Arc::new(Mutex::new(Globals::new())),
         }
     }
 
     /// `putenv($setting)`.
     pub fn putenv(&self, setting: &str) {
-        self.globals.write().unwrap().putenv(setting.as_bytes());
+        self.globals.lock().unwrap().putenv(setting.as_bytes());
     }
 
     /// `$_ENV[$name] = $value`.
     pub fn set_env(&self, name: &str, value: &str) {
         self.globals
-            .write()
+            .lock()
             .unwrap()
             .env
             .insert(name, Value::from(value));
@@ -88,7 +88,7 @@ impl EnvProcessor {
     /// `$_SERVER[$name] = $value`.
     pub fn set_server(&self, name: &str, value: &str) {
         self.globals
-            .write()
+            .lock()
             .unwrap()
             .server
             .insert(name, Value::from(value));

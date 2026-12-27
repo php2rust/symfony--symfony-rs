@@ -100,20 +100,26 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
     pub fn get_notification_events(&self) -> Result<NotificationEvents, AssertionError> {
         let found = self
             .with_test_container(|container| {
-                if !container.has("notifier.notification_logger_listener")? {
+                let id = "notifier.notification_logger_listener";
+                if !container.has(id)? {
                     return Ok(None);
                 }
-                Ok(container
-                    .get(
-                        "notifier.notification_logger_listener",
-                        InvalidBehavior::Exception,
-                    )?
-                    .as_ref()
-                    .and_then(notification_logger_listener_of))
+                let listener = container.get(id, InvalidBehavior::Exception)?;
+                let mut listeners = container.get_kept_state(id);
+                listeners.extend(listener);
+                Ok(Some(listeners))
             })
             .map_err(|e| AssertionError::Thrown(Box::new(e)))?;
         match found {
-            Some(listener) => Ok(listener.get_events()),
+            Some(listeners) => {
+                let mut events = NotificationEvents::new();
+                for listener in listeners.iter().filter_map(notification_logger_listener_of) {
+                    for event in listener.get_events().get_events(None) {
+                        events.add(event);
+                    }
+                }
+                Ok(events)
+            }
             None => fail(NO_NOTIFIER),
         }
     }

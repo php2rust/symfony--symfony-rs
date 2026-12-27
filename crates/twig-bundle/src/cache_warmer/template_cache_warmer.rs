@@ -3,13 +3,14 @@
 //!
 //! `$container` is the PHP value the container gives (its service
 //! locator) and `twig` the `Twig\Environment` it holds: `getCache()`,
-//! `setCache()` and `load()` are method calls on it. `$iterator` is a
+//! `setCache()`, `getLoader()` and `load()` are method calls on it. `$iterator` is a
 //! [`TemplateIterator`], a PHP array, or an object with `getIterator()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/twig-bundle CacheWarmer/TemplateCacheWarmer.php
 
+use std::collections::HashSet;
 use std::sync::OnceLock;
 
 use php_value::value::{PhpObject, Thrown};
@@ -166,8 +167,20 @@ impl TemplateCacheWarmer {
     }
 
     fn load_all(&self, twig: &Value) -> Result<(), Thrown> {
+        let loader = call(twig, "getLoader", &[])?;
+        let mut cache_keys: HashSet<Vec<u8>> = HashSet::new();
+
         for template in templates(&self.iterator)? {
-            if let Err(error) = call(twig, "load", &[template]) {
+            // a template listed under several names is compiled once, even when its compilation fails
+            let template = [template];
+            let result = call(&loader, "getCacheKey", &template).and_then(|key| {
+                let key = key.to_php_string().unwrap_or_default();
+                if cache_keys.insert(key.as_bytes().to_vec()) {
+                    call(twig, "load", &template)?;
+                }
+                Ok(())
+            });
+            if let Err(error) = result {
                 // Problem during compilation, give up for this template
                 // (e.g. syntax errors): templates may rely on functions that
                 // aren't available in the current environment. Error checks

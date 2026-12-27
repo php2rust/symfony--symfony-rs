@@ -7,5 +7,6 @@
 pub mod abstract_php_file_cache_warmer;
 pub mod cache_pool_clearer_cache_warmer;
 mod exported_types;
+pub mod serialize_controller_result_cache_warmer;
 
 pub use exported_types::register_exported_types;

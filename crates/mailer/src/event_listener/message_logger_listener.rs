@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/mailer EventListener/MessageLoggerListener.php
 
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventSubscriber, Subscription, Throwable, UndefinedMethod,
@@ -25,7 +25,18 @@ pub type Disabled = Box<dyn Fn() -> bool + Send + Sync>;
 #[derive(Default)]
 pub struct MessageLoggerListener {
     events: Mutex<MessageEvents>,
-    disabled: Option<Disabled>,
+    disabled: Option<Arc<Disabled>>,
+}
+
+/// `clone $listener`: the copy keeps the events when the listener is
+/// reset.
+impl Clone for MessageLoggerListener {
+    fn clone(&self) -> Self {
+        Self {
+            events: Mutex::new(self.get_events()),
+            disabled: self.disabled.clone(),
+        }
+    }
 }
 
 impl std::fmt::Debug for MessageLoggerListener {
@@ -45,7 +56,7 @@ impl MessageLoggerListener {
     pub fn new(disabled: Option<Disabled>) -> Self {
         Self {
             events: Mutex::new(MessageEvents::new()),
-            disabled,
+            disabled: disabled.map(Arc::new),
         }
     }
 

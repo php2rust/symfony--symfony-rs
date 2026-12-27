@@ -14,17 +14,15 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
-use symfony_dependency_injection::class_metadata::{AttributeMetadata, ClassRegistry, Reflector};
+use symfony_dependency_injection::class_metadata::{ClassRegistry, Reflector};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::container_builder::{
     AttributeConfigurator, AttributeConfiguratorReflector,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Result};
+use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
 
 const TAG: &str = "twig.attribute_extension";
 
-/// `AbstractExtension::class`.
-const ABSTRACT_EXTENSION: &str = "Twig\\Extension\\AbstractExtension";
 /// `AttributeExtension::class`.
 const ATTRIBUTE_EXTENSION: &str = "Twig\\Extension\\AttributeExtension";
 /// `ExtensionInterface::class`.
@@ -45,37 +43,25 @@ impl AttributeExtensionPass {
     }
 
     /// `autoconfigureFromAttribute($definition, $attribute, $reflector)`:
-    /// tags the service, and as a runtime when the method is not static.
-    /// A class that is already a Twig extension is refused.
+    /// tags the service, unless it is an extension itself, and as a runtime
+    /// when the method is not static.
     pub fn autoconfigure_from_attribute(
         registry: &ClassRegistry,
         definition: &Definition,
-        attribute: &AttributeMetadata,
         reflector: &Reflector,
-    ) -> Result<()> {
+    ) {
         let Reflector::Method { class, method } = reflector else {
-            return Ok(());
+            return;
         };
-        if registry.is_a(&class.name, EXTENSION_INTERFACE) {
-            if registry.is_a(&class.name, ABSTRACT_EXTENSION) && class.name != ABSTRACT_EXTENSION {
-                return Err(Error::logic(format!(
-                    "The class \"{}\" cannot extend \"{ABSTRACT_EXTENSION}\" and use the \"#[{}]\" attribute on method \"{}()\", choose one or the other.",
-                    class.name, attribute.class, method.name
-                )));
-            }
-            return Err(Error::logic(format!(
-                "The class \"{}\" cannot implement \"{EXTENSION_INTERFACE}\" and use the \"#[{}]\" attribute on method \"{}()\", choose one or the other.",
-                class.name, attribute.class, method.name
-            )));
+        // An extension gets the "twig.extension" tag from its interface, and LazyExtensionPass reads its attributes
+        if !registry.is_a(&class.name, EXTENSION_INTERFACE) {
+            definition.add_tag(TAG, PhpArray::new());
         }
-
-        definition.add_tag(TAG, PhpArray::new());
 
         // The service must be tagged as a runtime to call non-static methods
         if !method.is_static {
             definition.add_tag("twig.runtime", PhpArray::new());
         }
-        Ok(())
     }
 
     /// `AttributeExtensionPass::autoconfigureFromAttribute(...)` as an
@@ -85,8 +71,9 @@ impl AttributeExtensionPass {
         registry: Arc<ClassRegistry>,
     ) -> (AttributeConfigurator, AttributeConfiguratorReflector) {
         (
-            Arc::new(move |definition, attribute, reflector| {
-                Self::autoconfigure_from_attribute(&registry, definition, attribute, reflector)
+            Arc::new(move |definition, _attribute, reflector| {
+                Self::autoconfigure_from_attribute(&registry, definition, reflector);
+                Ok(())
             }),
             AttributeConfiguratorReflector::Typed(vec!["ReflectionMethod".to_owned()]),
         )

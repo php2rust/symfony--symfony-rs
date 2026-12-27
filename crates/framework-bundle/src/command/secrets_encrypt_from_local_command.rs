@@ -55,7 +55,7 @@ impl CommandHandler for SecretsEncryptFromLocalCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command encrypts all locally overridden secrets to the vault.\n",
             "\n",
-            "    <info>%command.full_name%</info>",
+            "    <info>%command.invocation%</info>",
         ));
         Ok(())
     }

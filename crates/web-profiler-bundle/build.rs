@@ -50,6 +50,10 @@ impl Extension for WebProfilerExtension {
         web_profiler_definition::CLASS
     }
 
+    fn filters(&self) -> Vec<TwigCallable> {
+        web_profiler_definition::filters()
+    }
+
     fn functions(&self) -> Vec<TwigCallable> {
         web_profiler_definition::functions()
     }

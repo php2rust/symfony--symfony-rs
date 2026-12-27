@@ -26,11 +26,10 @@ use symfony_dependency_injection::{
 };
 use symfony_framework_bundle::dependency_injection::VirtualRequestStackPass;
 use symfony_framework_bundle::dependency_injection::compiler::{
-    AddDebugLogProcessorPass, AssetsContextPass, DeprecateJsonStreamerValueTransformerTagPass,
-    ErrorLoggerCompilerPass, ProfilerPass, RemoveUnusedSessionMarshallingHandlerPass,
-    TEMPLATE_AWARE_DATA_COLLECTOR_INTERFACE, TestServiceContainerRealRefPass,
-    TestServiceContainerWeakRefPass, TranslationLintCommandPass, TranslationUpdateCommandPass,
-    UnusedTagsPass,
+    AddDebugLogProcessorPass, AssetsContextPass, ErrorLoggerCompilerPass, ProfilerPass,
+    RemoveUnusedSessionMarshallingHandlerPass, TEMPLATE_AWARE_DATA_COLLECTOR_INTERFACE,
+    TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass, TranslationLintCommandPass,
+    TranslationUpdateCommandPass, UnusedTagsPass,
 };
 
 const DATA_COLLECTOR_INTERFACE: &str =
@@ -303,7 +302,7 @@ fn build(name: &str, c: &mut ContainerBuilder) -> Result<()> {
             c.set_alias("alias_to_missing", "nothing")?;
             run(TestServiceContainerWeakRefPass::new(), c)
         }
-        "assets_no_context" => run(AssetsContextPass::new(), c),
+        "assets_no_context" => run(AssetsContextPass, c),
         "assets_no_router" | "assets_no_router_set" => {
             reg(c, "assets.context", None).set_arguments(nulls(3));
             let set = name == "assets_no_router_set";
@@ -319,7 +318,7 @@ fn build(name: &str, c: &mut ContainerBuilder) -> Result<()> {
                 "asset.request_context.secure",
                 if set { Value::Bool(true) } else { Value::Null },
             )?;
-            run(AssetsContextPass::new(), c)
+            run(AssetsContextPass, c)
         }
         "assets_router" | "assets_router_set" => {
             reg(c, "assets.context", None).set_arguments(PhpArray::list([
@@ -337,11 +336,11 @@ fn build(name: &str, c: &mut ContainerBuilder) -> Result<()> {
                 "asset.request_context.secure",
                 if set { Value::Bool(false) } else { Value::Null },
             )?;
-            run(AssetsContextPass::new(), c)
+            run(AssetsContextPass, c)
         }
         "assets_no_router_missing_parameter" => {
             reg(c, "assets.context", None).set_arguments(nulls(3));
-            run(AssetsContextPass::new(), c)
+            run(AssetsContextPass, c)
         }
         "error_logger_monolog"
         | "error_logger_disabled"
@@ -470,40 +469,6 @@ fn build(name: &str, c: &mut ContainerBuilder) -> Result<()> {
             reg(c, "console.command.translation_lint", None);
             run(TranslationLintCommandPass::new(), c)
         }
-        "json_streamer_tags" => {
-            reg(c, "json_streamer.stream_writer", None).set_arguments(nulls(1));
-            tag(
-                &reg(c, "deprecated_tag_service", None),
-                "json_streamer.value_transformer",
-            );
-            let both = reg(c, "deprecated_and_new_tag_service", None);
-            tag(&both, "json_streamer.value_transformer");
-            tag(&both, "json_streamer.property_value_transformer");
-            reg(c, "second_deprecated", None).add_tag(
-                "json_streamer.value_transformer",
-                php_array!["priority" => 3],
-            );
-            run(DeprecateJsonStreamerValueTransformerTagPass::new(), c)
-        }
-        "json_streamer_abstract" => {
-            reg(c, "json_streamer.stream_writer", None).set_arguments(nulls(1));
-            tag(
-                &reg(c, "deprecated_tag_service", None),
-                "json_streamer.value_transformer",
-            );
-            tag(
-                reg(c, "abstract_service", None).set_abstract(true),
-                "json_streamer.value_transformer",
-            );
-            run(DeprecateJsonStreamerValueTransformerTagPass::new(), c)
-        }
-        "json_streamer_no_writer" => {
-            tag(
-                &reg(c, "deprecated_tag_service", None),
-                "json_streamer.value_transformer",
-            );
-            run(DeprecateJsonStreamerValueTransformerTagPass::new(), c)
-        }
         other => panic!("unknown case {other}"),
     }
 }
@@ -595,7 +560,7 @@ fn dump(c: &mut ContainerBuilder, parameters: &[String]) -> Json {
 fn passes_as_in_php() {
     let data: Json = serde_json::from_str(include_str!("data/passes.json")).unwrap();
     let cases = data.as_array().unwrap();
-    assert_eq!(43, cases.len());
+    assert_eq!(40, cases.len());
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let parameters: Vec<String> = case["parameters"]

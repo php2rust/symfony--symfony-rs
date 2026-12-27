@@ -104,6 +104,8 @@ fn testGetIterator() {
         foo_paths(&dir),
         Some(format!("{dir}/DependencyInjection/Fixtures/templates")),
         Vec::new(),
+        None,
+        Vec::new(),
     );
 
     let mut sorted = iterator.get_iterator().unwrap();
@@ -129,6 +131,8 @@ fn testGetIteratorWithFileNameFilter() {
         foo_paths(&dir),
         Some(format!("{dir}/DependencyInjection/Fixtures/templates")),
         vec!["*.twig".to_owned()],
+        None,
+        Vec::new(),
     );
 
     let mut sorted = iterator.get_iterator().unwrap();
@@ -164,6 +168,8 @@ fn testGetIteratorListsTemplatesSortedByName() {
         PhpArray::new(),
         Some(dir.to_string_lossy().replace('\\', "/")),
         Vec::new(),
+        None,
+        Vec::new(),
     );
 
     assert_eq!(
@@ -171,6 +177,62 @@ fn testGetIteratorListsTemplatesSortedByName() {
             .map(|letter| format!("{letter}.html.twig"))
             .collect::<Vec<_>>(),
         iterator.get_iterator().unwrap()
+    );
+}
+
+/// `new TemplateIterator($kernel, [$formThemesPath => null], $templates,
+/// [], $formThemesPath, $formThemes)`: `with_path` says whether the path
+/// of the form themes is given.
+fn form_themes(dir: &str, with_path: bool) -> TemplateIterator {
+    let path = format!("{dir}/Fixtures/templates/FormThemes/Form");
+    TemplateIterator::new(
+        kernel(Vec::new()),
+        php_value::php_array![path.as_str() => Value::Null],
+        Some(format!("{dir}/Fixtures/templates/FormThemes/templates")),
+        Vec::new(),
+        with_path.then_some(path),
+        vec![
+            "form_div_layout.html.twig".to_owned(),
+            "configured_layout.html.twig".to_owned(),
+        ],
+    )
+}
+
+#[test]
+fn testGetIteratorListsReachableFormThemes() {
+    let Some(dir) = dir() else { return };
+    let mut sorted = form_themes(&dir, true).get_iterator().unwrap();
+    sorted.sort();
+    assert_eq!(
+        vec![
+            "configured_layout.html.twig",
+            "form.html.twig",
+            "form_div_layout.html.twig",
+            "grandparent_layout.html.twig",
+            "named_layout.html.twig",
+            "parent_layout.html.twig",
+        ],
+        sorted
+    );
+}
+
+#[test]
+fn testGetIteratorListsAllFormThemesWithoutFormThemesPath() {
+    let Some(dir) = dir() else { return };
+    let mut sorted = form_themes(&dir, false).get_iterator().unwrap();
+    sorted.sort();
+    assert_eq!(
+        vec![
+            "configured_layout.html.twig",
+            "form.html.twig",
+            "form_div_layout.html.twig",
+            "grandparent_layout.html.twig",
+            "named_layout.html.twig",
+            "parent_layout.html.twig",
+            "unused_layout.html.twig",
+            "unused_parent_layout.html.twig",
+        ],
+        sorted
     );
 }
 

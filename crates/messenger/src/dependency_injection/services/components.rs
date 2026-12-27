@@ -249,7 +249,9 @@ struct LazyMappers(Value);
 
 impl LazyMappers {
     fn mappers(&self) -> Vec<Arc<dyn StampHeaderMapperInterface>> {
+        // the trait has no way to give the error of a mapper's creation
         iterable_values(&self.0)
+            .unwrap_or_default()
             .iter()
             .filter_map(stamp_header_mapper_of)
             .collect()

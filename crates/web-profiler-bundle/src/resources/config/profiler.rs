@@ -1,6 +1,4 @@
-//! Port of Symfony\Bundle\WebProfilerBundle\Resources\config\profiler.php:
-//! the profiler controllers, the CSP handler, the Twig extensions and the
-//! file link formatter.
+//! The service definitions of `Resources/config/profiler.php`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -11,12 +9,23 @@ use symfony_dependency_injection::Result;
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, inline_service, param, service, tagged_iterator,
 };
-use symfony_var_dumper::dumper::abstract_dumper::AbstractDumper;
 
-use crate::services::{
-    CODE_EXTENSION, CSP_HANDLER, EXCEPTION_PANEL_CONTROLLER, FILE_LINK_FORMATTER, HTML_DUMPER,
-    NONCE_GENERATOR, PROFILER_CONTROLLER, ROUTER_CONTROLLER, WEB_PROFILER_EXTENSION,
-};
+const CODE_EXTENSION: &str = "Symfony\\Bundle\\WebProfilerBundle\\Profiler\\CodeExtension";
+const CONTENT_SECURITY_POLICY_HANDLER: &str =
+    "Symfony\\Bundle\\WebProfilerBundle\\Csp\\ContentSecurityPolicyHandler";
+const EXCEPTION_PANEL_CONTROLLER: &str =
+    "Symfony\\Bundle\\WebProfilerBundle\\Controller\\ExceptionPanelController";
+const FILE_LINK_FORMATTER: &str =
+    "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\FileLinkFormatter";
+const HTML_DUMPER: &str = "Symfony\\Component\\VarDumper\\Dumper\\HtmlDumper";
+const NONCE_GENERATOR: &str = "Symfony\\Bundle\\WebProfilerBundle\\Csp\\NonceGenerator";
+const PROFILER_CONTROLLER: &str =
+    "Symfony\\Bundle\\WebProfilerBundle\\Controller\\ProfilerController";
+const PROFILER_LINK_LOG_LISTENER: &str =
+    "Symfony\\Bundle\\WebProfilerBundle\\EventListener\\ProfilerLinkLogListener";
+const ROUTER_CONTROLLER: &str = "Symfony\\Bundle\\WebProfilerBundle\\Controller\\RouterController";
+const WEB_PROFILER_EXTENSION: &str =
+    "Symfony\\Bundle\\WebProfilerBundle\\Twig\\WebProfilerExtension";
 
 /// `return static function (ContainerConfigurator $container) { ... }`.
 pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
@@ -33,9 +42,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             service("twig"),
             param("data_collector.templates"),
             service("web_profiler.csp.handler"),
-            param("kernel.project_dir"),
+            param("kernel.project_dir")
         ])?;
-
     services
         .set(
             Some("web_profiler.controller.router"),
@@ -52,9 +60,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
                 None,
                 PhpArray::new(),
                 true
-            ),
+            )
         ])?;
-
     services
         .set(
             Some("web_profiler.controller.exception_panel"),
@@ -63,63 +70,51 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .public()?
         .args(php_array![
             service("error_handler.error_renderer.html"),
-            service("profiler").null_on_invalid(),
+            service("profiler").null_on_invalid()
         ])?;
-
-    services
-        .set(Some("web_profiler.csp.handler"), Some(CSP_HANDLER))?
-        .args(php_array![inline_service(Some(NONCE_GENERATOR))])?
-        .tag("kernel.reset", php_array!["method" => "reset"])?;
-
     services
         .set(
-            Some("twig.extension.webprofiler"),
-            Some(WEB_PROFILER_EXTENSION),
+            Some("web_profiler.csp.handler"),
+            Some(CONTENT_SECURITY_POLICY_HANDLER),
         )?
-        .args(php_array![
-            inline_service(Some(HTML_DUMPER))
-                .args(php_array![
-                    Value::Null,
-                    param("kernel.charset"),
-                    AbstractDumper::DUMP_LIGHT_ARRAY,
-                ])?
-                .call(
-                    "setDisplayOptions",
-                    php_array![php_array![
-                        "maxStringLength" => 4096,
-                        "fileLinkFormat" => service("debug.file_link_formatter"),
-                    ]],
-                    false,
-                )?,
-        ])?
-        .tag("twig.extension", PhpArray::new())?
+        .args(php_array![inline_service(Some(NONCE_GENERATOR))])?
         .tag("kernel.reset", php_array!["method" => "reset"])?;
-
+    services.set(Some("twig.extension.webprofiler"), Some(WEB_PROFILER_EXTENSION))?.args(php_array![inline_service(Some(HTML_DUMPER)).args(php_array![Value::Null, param("kernel.charset"), 1i64 /* HtmlDumper::DUMP_LIGHT_ARRAY */])?.call("setDisplayOptions", php_array![php_array!["maxStringLength" => 4096, "fileLinkFormat" => service("debug.file_link_formatter")]], false)?])?.tag("twig.extension", PhpArray::new())?.tag("kernel.reset", php_array!["method" => "reset"])?;
     services
         .set(Some("debug.file_link_formatter"), Some(FILE_LINK_FORMATTER))?
         .args(php_array![
             param("debug.file_link_format"),
             service("request_stack").ignore_on_invalid(),
             param("kernel.project_dir"),
-            "/_profiler/open?file=%%f&line=%%l#line%%l",
+            "/_profiler/open?file=%%f&line=%%l#line%%l"
         ])?;
-
     services
         .set(Some("debug.file_link_formatter.url_format"), Some("string"))?
         .factory(php_array![FILE_LINK_FORMATTER, "generateUrlFormat"])?
         .args(php_array![
             service("router"),
             "_profiler_open_file",
-            "?file=%%f&line=%%l#line%%l",
+            "?file=%%f&line=%%l#line%%l"
         ])?;
-
     services
         .set(Some("twig.extension.code"), Some(CODE_EXTENSION))?
         .args(php_array![
             service("debug.file_link_formatter"),
             param("kernel.project_dir"),
-            param("kernel.charset"),
+            param("kernel.charset")
         ])?
         .tag("twig.extension", PhpArray::new())?;
+    services
+        .set(
+            Some("web_profiler.profiler_link_log_listener"),
+            Some(PROFILER_LINK_LOG_LISTENER),
+        )?
+        .args(php_array![
+            service("logger").null_on_invalid(),
+            service("router").ignore_on_invalid()
+        ])?
+        .tag("monolog.logger", php_array!["channel" => "profiler"])?
+        .tag("kernel.event_subscriber", PhpArray::new())?;
+
     Ok(())
 }

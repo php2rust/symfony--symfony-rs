@@ -27,7 +27,7 @@ impl Drop for Dir {
 fn testGetHelp() {
     let command: Command = XliffLintCommand::command().unwrap();
     let expected =
-        "Or find all files in a bundle:\n\n  <info>php %command.full_name% @AcmeDemoBundle</info>";
+        "Or find all files in a bundle:\n\n  <info>%command.invocation% @AcmeDemoBundle</info>";
 
     assert!(command.get_help().contains(expected));
 }

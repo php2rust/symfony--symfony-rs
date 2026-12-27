@@ -14,13 +14,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, PhpArray, PhpString, php_array};
+use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use symfony_browser_kit::{AbstractBrowser, RequestOptions};
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, KernelInterface as BaseKernel};
 use symfony_dependency_injection::{Error, Result as DiResult};
 use symfony_framework_bundle::kernel_browser::{KernelBrowser, KernelBrowserMethods};
+use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::{Globals, set_globals};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -29,8 +30,12 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, TerminableInterface};
 use symfony_http_kernel::kernel::KernelInterface;
+use symfony_http_kernel::program;
+use symfony_security_core::authentication::token::token_interface::token_of;
+use symfony_security_core::user::InMemoryUser;
 
 use super::functional_app::with_test_case;
+use super::functional_security_controller::security_controller_program;
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\KernelBrowserTest";
 
@@ -224,4 +229,76 @@ fn testGetProfileWithoutRequest() {
     let browser = browser(&get_kernel_mock());
 
     assert_eq!(None, browser.get_profile().unwrap());
+}
+
+/// `['stateless' => $token]`: the test tokens of the last request.
+fn test_tokens(client: &SharedClient) -> Option<Value> {
+    client.with(|browser| {
+        browser.get_request().expect("getRequest").with(|request| {
+            let tokens = request
+                .attributes()
+                .get("_security_test_tokens", Value::Null);
+            (!tokens.is_null()).then_some(tokens)
+        })
+    })
+}
+
+#[test]
+fn testLoginUserPassesTheTokenWithEachRequest() {
+    program::declare(security_controller_program());
+    with_test_case(
+        CLASS,
+        "testLoginUserPassesTheTokenWithEachRequest",
+        |case| {
+            let client = case
+                .create_client(
+                    &php_array!["test_case" => "Security", "root_config" => "config.yml"],
+                    &PhpArray::new(),
+                )
+                .expect("createClient");
+            let user = InMemoryUser::new(
+                Some("stateless-username"),
+                Some("the-password"),
+                vec!["ROLE_FOO".to_owned()],
+                true,
+            )
+            .expect("user");
+            let request = || {
+                client
+                    .with_mut(|browser| {
+                        browser.request("GET", "/stateless/user_profile", RequestOptions::default())
+                    })
+                    .expect("request");
+            };
+            client
+                .with_mut(|browser| {
+                    browser.login_user(Arc::new(user), "stateless", php_array!["foo" => "bar"])
+                })
+                .expect("loginUser");
+
+            request();
+            request();
+
+            let tokens = test_tokens(&client).expect("_security_test_tokens");
+            let token = token_of(
+                tokens
+                    .as_array()
+                    .and_then(|t| t.get(&Key::from("stateless")))
+                    .expect("a token"),
+            )
+            .expect("a token");
+            assert_eq!(
+                "Symfony\\Bundle\\FrameworkBundle\\Test\\TestBrowserToken",
+                token.class()
+            );
+            assert_eq!(Some("stateless".to_owned()), token.firewall_name());
+            assert_eq!("stateless-username", token.get_user_identifier());
+            assert_eq!(php_array!["foo" => "bar"], token.get_attributes());
+
+            client.with_mut(AbstractBrowser::restart);
+            request();
+
+            assert_eq!(None, test_tokens(&client));
+        },
+    );
 }

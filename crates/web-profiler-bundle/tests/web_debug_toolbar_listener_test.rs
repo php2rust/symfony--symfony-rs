@@ -52,7 +52,7 @@ use symfony_web_profiler_bundle::event_listener::web_debug_toolbar_listener::{
 };
 
 use crate::support::{
-    MAIN_REQUEST, SUB_REQUEST, StubKernel, StubStorage, content, event, output_of,
+    InterceptorTwig, MAIN_REQUEST, SUB_REQUEST, StubKernel, StubStorage, content, event, output_of,
     request_with_format, twig,
 };
 
@@ -1031,4 +1031,54 @@ fn dispatch(dispatcher: &EventDispatcher, request: RequestHandle, response: Resp
         .dispatch(&mut event, Some(KernelEvents::RESPONSE))
         .unwrap();
     event.get_response().with(Clone::clone)
+}
+
+/// `provideApplicationScripts()`.
+#[rstest]
+#[case::head("<html><head><script>app()</script></head><body></body></html>")]
+#[case::no_head("<html><body><script>app()</script></body></html>")]
+#[case::textarea(
+    "<html><body><textarea><script>example()</script></textarea><script>app()</script></body></html>"
+)]
+#[case::comment(
+    "<html><head><!-- <script>ignored()</script> --><script>app()</script></head><body></body></html>"
+)]
+#[case::double_quoted_attribute(r#"<html><head><meta content="before > <script>example()</script>"><script>app()</script></head><body></body></html>"#)]
+#[case::single_quoted_attribute(
+    "<html><head><meta content='before > <script>example()</script>'><script>app()</script></head><body></body></html>"
+)]
+#[case::title(
+    "<html><head><title><script>example()</script></title><script>app()</script></head><body></body></html>"
+)]
+#[case::nested_template(
+    "<html><head><template><template></template><script>inert()</script></template><script>app()</script></head><body></body></html>"
+)]
+#[case::script_in_nested_template(r#"<html><head><template><script>"</template>"</script></template><script>app()</script></head><body></body></html>"#)]
+#[case::style(r#"<html><head><style>h1::after { content: "<script>example()</script>"; }</style><script>app()</script></head><body></body></html>"#)]
+#[case::noscript(
+    "<html><head><noscript><script>example()</script></noscript><script>app()</script></head><body></body></html>"
+)]
+#[case::long_unquoted_attribute(&format!(
+    r#"<html><head><meta name="x" content={}><script>app()</script></head><body></body></html>"#,
+    "a".repeat(50_000)
+))]
+fn testAjaxInterceptorRunsBeforeApplicationScripts(#[case] content_text: &str) {
+    let mut response = response(content_text, 200);
+    let listener = WebDebugToolbarListener::new(
+        Arc::new(InterceptorTwig {
+            nonce: Some("scripto"),
+        }),
+        Options::default(),
+    );
+
+    let nonces = Nonces::new("scripto", "stylo");
+    listener
+        .inject_toolbar(
+            &mut response,
+            &Handle::new(Request::create("/").unwrap()),
+            Some(&nonces),
+        )
+        .unwrap();
+
+    assert!(content(&response).unwrap().contains("AJAX<script>app()"));
 }

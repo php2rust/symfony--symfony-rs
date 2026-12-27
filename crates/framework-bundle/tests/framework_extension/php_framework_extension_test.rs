@@ -8,17 +8,14 @@
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::IteratorArgument;
-use symfony_dependency_injection::compiler::{Pass, PassType};
-use symfony_dependency_injection::{ContainerBuilder, Result};
-use symfony_workflow::dependency_injection::WorkflowValidatorPass;
+use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
 
 use crate::harness::{
-    Loader, class_exists, class_metadata, create_container_from_closure, run,
-    try_create_container_from_closure,
+    Loader, class_exists, class_metadata, run, try_create_container_from_closure,
 };
 use crate::test_case::{
-    self, INVALID_CONFIGURATION, argument, assert_equals, assert_has_key, assert_same,
-    assert_throws, at, count, definition, id_of,
+    self, INVALID_CONFIGURATION, argument, assert_equals, assert_same, assert_throws, at,
+    definition, id_of, reference,
 };
 
 #[test]
@@ -32,11 +29,6 @@ fn testFormCsrfProtectionWithCsrfDisabled() {
         Loader::Php,
         test_case::testFormCsrfProtectionWithCsrfDisabled,
     );
-}
-
-#[test]
-fn testPropertyAccessWithDefaultValue() {
-    run(Loader::Php, test_case::testPropertyAccessWithDefaultValue);
 }
 
 #[test]
@@ -65,24 +57,6 @@ fn testEsi() {
 #[test]
 fn testEsiDisabled() {
     run(Loader::Php, test_case::testEsiDisabled);
-}
-
-#[test]
-fn testPropertyAccessWithOverriddenValues() {
-    run(
-        Loader::Php,
-        test_case::testPropertyAccessWithOverriddenValues,
-    );
-}
-
-#[test]
-fn testPropertyAccessCache() {
-    run(Loader::Php, test_case::testPropertyAccessCache);
-}
-
-#[test]
-fn testPropertyAccessCacheWithDebug() {
-    run(Loader::Php, test_case::testPropertyAccessCacheWithDebug);
 }
 
 #[test]
@@ -155,115 +129,6 @@ fn testProfilerWithoutConsole() {
 }
 
 #[test]
-fn testProfilerCollectSerializerDataEnabled() {
-    run(
-        Loader::Php,
-        test_case::testProfilerCollectSerializerDataEnabled,
-    );
-}
-
-#[test]
-fn testWorkflowCannotHaveBothSupportsAndSupportStrategy() {
-    run(
-        Loader::Php,
-        test_case::testWorkflowCannotHaveBothSupportsAndSupportStrategy,
-    );
-}
-
-#[test]
-fn testWorkflowShouldHaveOneOfSupportsAndSupportStrategy() {
-    run(
-        Loader::Php,
-        test_case::testWorkflowShouldHaveOneOfSupportsAndSupportStrategy,
-    );
-}
-
-#[test]
-fn testWorkflowWithSimplisticPlaceFollowedByComplexPlace() {
-    run(
-        Loader::Php,
-        test_case::testWorkflowWithSimplisticPlaceFollowedByComplexPlace,
-    );
-}
-
-#[test]
-fn testWorkflowWithComplexPlaceFollowedBySimplisticPlace() {
-    run(
-        Loader::Php,
-        test_case::testWorkflowWithComplexPlaceFollowedBySimplisticPlace,
-    );
-}
-
-#[test]
-fn testWorkflowMultipleTransitionsWithSameName() {
-    run(
-        Loader::Php,
-        test_case::testWorkflowMultipleTransitionsWithSameName,
-    );
-}
-
-#[test]
-fn testWorkflowEnumPlaces() {
-    run(Loader::Php, test_case::testWorkflowEnumPlaces);
-}
-
-#[test]
-fn testWorkflowGlobPlaces() {
-    run(Loader::Php, test_case::testWorkflowGlobPlaces);
-}
-
-#[test]
-fn testWorkflows() {
-    run(Loader::Php, test_case::testWorkflows);
-}
-
-#[test]
-fn testWorkflowAreValidated() {
-    run(Loader::Php, test_case::testWorkflowAreValidated);
-}
-
-#[test]
-fn testWorkflowGuardExpressions() {
-    run(Loader::Php, test_case::testWorkflowGuardExpressions);
-}
-
-#[test]
-fn testWorkflowServicesCanBeEnabled() {
-    run(Loader::Php, test_case::testWorkflowServicesCanBeEnabled);
-}
-
-#[test]
-fn testWorkflowsExplicitlyEnabled() {
-    run(Loader::Php, test_case::testWorkflowsExplicitlyEnabled);
-}
-
-#[test]
-fn testWorkflowsNamedExplicitlyEnabled() {
-    run(Loader::Php, test_case::testWorkflowsNamedExplicitlyEnabled);
-}
-
-#[test]
-fn testWorkflowsWithNoDispatchedEvents() {
-    run(Loader::Php, test_case::testWorkflowsWithNoDispatchedEvents);
-}
-
-#[test]
-fn testWorkflowsWithSpecifiedDispatchedEvents() {
-    run(
-        Loader::Php,
-        test_case::testWorkflowsWithSpecifiedDispatchedEvents,
-    );
-}
-
-#[test]
-fn testWorkflowTransitionsPerformNoDeepMerging() {
-    run(
-        Loader::Php,
-        test_case::testWorkflowTransitionsPerformNoDeepMerging,
-    );
-}
-
-#[test]
 fn testEnabledPhpErrorsConfig() {
     run(Loader::Php, test_case::testEnabledPhpErrorsConfig);
 }
@@ -289,40 +154,6 @@ fn testExceptionsConfig() {
 }
 
 #[test]
-fn testRouter() {
-    run(Loader::Php, test_case::testRouter);
-}
-
-#[test]
-fn testRouterRequestContextInlinesHostAndScheme() {
-    run(
-        Loader::Php,
-        test_case::testRouterRequestContextInlinesHostAndScheme,
-    );
-}
-
-#[test]
-fn testRouterRequestContextUsesHostAndSchemeParameters() {
-    run(
-        Loader::Php,
-        test_case::testRouterRequestContextUsesHostAndSchemeParameters,
-    );
-}
-
-#[test]
-fn testRouterEnabledLocalesWithEnvPlaceholders() {
-    run(
-        Loader::Php,
-        test_case::testRouterEnabledLocalesWithEnvPlaceholders,
-    );
-}
-
-#[test]
-fn testRouterRequiresResourceOption() {
-    run(Loader::Php, test_case::testRouterRequiresResourceOption);
-}
-
-#[test]
 fn testSession() {
     run(Loader::Php, test_case::testSession);
 }
@@ -343,138 +174,11 @@ fn testEmptyRequestFormats() {
 }
 
 #[test]
-fn testAssets() {
-    run(Loader::Php, test_case::testAssets);
-}
-
-#[test]
-fn testAssetsDefaultVersionStrategyAsService() {
-    run(
-        Loader::Php,
-        test_case::testAssetsDefaultVersionStrategyAsService,
-    );
-}
-
-#[test]
-fn testWebLink() {
-    run(Loader::Php, test_case::testWebLink);
-}
-
-#[test]
-fn testControllerExpressionLanguageIsLazy() {
-    run(
-        Loader::Php,
-        test_case::testControllerExpressionLanguageIsLazy,
-    );
-}
-
-#[test]
 fn testCacheAttributeListenerUsesACachedExpressionLanguage() {
     run(
         Loader::Php,
         test_case::testCacheAttributeListenerUsesACachedExpressionLanguage,
     );
-}
-
-#[test]
-fn testMessengerServicesRemovedWhenDisabled() {
-    run(
-        Loader::Php,
-        test_case::testMessengerServicesRemovedWhenDisabled,
-    );
-}
-
-#[test]
-fn testMessenger() {
-    run(Loader::Php, test_case::testMessenger);
-}
-
-#[test]
-fn testMessengerWithoutConsole() {
-    run(Loader::Php, test_case::testMessengerWithoutConsole);
-}
-
-#[test]
-fn testMessengerMultipleFailureTransports() {
-    run(
-        Loader::Php,
-        test_case::testMessengerMultipleFailureTransports,
-    );
-}
-
-#[test]
-fn testMessengerMultipleFailureTransportsWithGlobalFailureTransport() {
-    run(
-        Loader::Php,
-        test_case::testMessengerMultipleFailureTransportsWithGlobalFailureTransport,
-    );
-}
-
-#[test]
-fn testMessengerTransports() {
-    run(Loader::Php, test_case::testMessengerTransports);
-}
-
-#[test]
-fn testLegacyMessengerRouting() {
-    run(Loader::Php, test_case::testLegacyMessengerRouting);
-}
-
-#[test]
-fn testMessengerRouting() {
-    run(Loader::Php, test_case::testMessengerRouting);
-}
-
-#[test]
-fn testMessengerRoutingSingle() {
-    run(Loader::Php, test_case::testMessengerRoutingSingle);
-}
-
-#[test]
-fn testMessengerTransportConfiguration() {
-    run(Loader::Php, test_case::testMessengerTransportConfiguration);
-}
-
-#[test]
-fn testMessengerWithMultipleBusesWithoutDeduplicateMiddleware() {
-    run(
-        Loader::Php,
-        test_case::testMessengerWithMultipleBusesWithoutDeduplicateMiddleware,
-    );
-}
-
-#[test]
-fn testMessengerWithAddBusNameStampMiddleware() {
-    run(
-        Loader::Php,
-        test_case::testMessengerWithAddBusNameStampMiddleware,
-    );
-}
-
-#[test]
-fn testMessengerWithMultipleBusesWithDeduplicateMiddleware() {
-    run(
-        Loader::Php,
-        test_case::testMessengerWithMultipleBusesWithDeduplicateMiddleware,
-    );
-}
-
-#[test]
-fn testMessengerMiddlewareFactoryErroneousFormat() {
-    run(
-        Loader::Php,
-        test_case::testMessengerMiddlewareFactoryErroneousFormat,
-    );
-}
-
-#[test]
-fn testMessengerInvalidTransportRouting() {
-    run(Loader::Php, test_case::testMessengerInvalidTransportRouting);
-}
-
-#[test]
-fn testMessengerInvalidWildcardRouting() {
-    run(Loader::Php, test_case::testMessengerInvalidWildcardRouting);
 }
 
 #[test]
@@ -511,18 +215,8 @@ fn testTranslatorWithoutGlobals() {
 }
 
 #[test]
-fn testValidation() {
-    run(Loader::Php, test_case::testValidation);
-}
-
-#[test]
 fn testFileLinkFormat() {
     run(Loader::Php, test_case::testFileLinkFormat);
-}
-
-#[test]
-fn testValidationAttributes() {
-    run(Loader::Php, test_case::testValidationAttributes);
 }
 
 #[test]
@@ -539,39 +233,13 @@ fn testValidationPathsUsingCustomBundlePath() {
 }
 
 #[test]
-fn testValidationNoStaticMethod() {
-    run(Loader::Php, test_case::testValidationNoStaticMethod);
-}
-
-#[test]
-fn testEmailValidationModeIsPassedToEmailValidator() {
-    run(
-        Loader::Php,
-        test_case::testEmailValidationModeIsPassedToEmailValidator,
-    );
-}
-
-#[test]
 fn testValidationTranslationDomain() {
     run(Loader::Php, test_case::testValidationTranslationDomain);
 }
 
 #[test]
-fn testValidationPropertyMetadataExistenceCheck() {
-    run(
-        Loader::Php,
-        test_case::testValidationPropertyMetadataExistenceCheck,
-    );
-}
-
-#[test]
 fn testValidationMapping() {
     run(Loader::Php, test_case::testValidationMapping);
-}
-
-#[test]
-fn testValidationAutoMapping() {
-    run(Loader::Php, test_case::testValidationAutoMapping);
 }
 
 #[test]
@@ -604,186 +272,13 @@ fn testStopwatchEnabledWithDebugModeDisabled() {
 }
 
 #[test]
-fn testSerializerDisabled() {
-    run(Loader::Php, test_case::testSerializerDisabled);
-}
-
-#[test]
-fn testSerializerEnabled() {
-    run(Loader::Php, test_case::testSerializerEnabled);
-}
-
-#[test]
-fn testSerializerWithoutTranslator() {
-    run(Loader::Php, test_case::testSerializerWithoutTranslator);
-}
-
-#[test]
-fn testSerializerDefaultParameters() {
-    run(Loader::Php, test_case::testSerializerDefaultParameters);
-}
-
-#[test]
-fn testSerializerParametersAreSet() {
-    run(Loader::Php, test_case::testSerializerParametersAreSet);
-}
-
-#[test]
 fn testRegisterSerializerExtractor() {
     run(Loader::Php, test_case::testRegisterSerializerExtractor);
 }
 
 #[test]
-fn testDataUriNormalizerRegistered() {
-    run(Loader::Php, test_case::testDataUriNormalizerRegistered);
-}
-
-#[test]
-fn testDateIntervalNormalizerRegistered() {
-    run(Loader::Php, test_case::testDateIntervalNormalizerRegistered);
-}
-
-#[test]
-fn testDateTimeNormalizerRegistered() {
-    run(Loader::Php, test_case::testDateTimeNormalizerRegistered);
-}
-
-#[test]
-fn testFormErrorNormalizerRegistred() {
-    run(Loader::Php, test_case::testFormErrorNormalizerRegistred);
-}
-
-#[test]
-fn testJsonSerializableNormalizerRegistered() {
-    run(
-        Loader::Php,
-        test_case::testJsonSerializableNormalizerRegistered,
-    );
-}
-
-#[test]
-fn testObjectNormalizerRegistered() {
-    run(Loader::Php, test_case::testObjectNormalizerRegistered);
-}
-
-#[test]
-fn testConstraintViolationListNormalizerRegistered() {
-    run(
-        Loader::Php,
-        test_case::testConstraintViolationListNormalizerRegistered,
-    );
-}
-
-#[test]
-fn testTranslatableNormalizerRegistered() {
-    run(Loader::Php, test_case::testTranslatableNormalizerRegistered);
-}
-
-#[test]
-fn testBackedEnumNormalizerRegistered() {
-    run(Loader::Php, test_case::testBackedEnumNormalizerRegistered);
-}
-
-#[test]
-fn testSerializerCacheActivated() {
-    run(Loader::Php, test_case::testSerializerCacheActivated);
-}
-
-#[test]
-fn testSerializerCacheUsedWithoutAttributesAndMappingFiles() {
-    run(
-        Loader::Php,
-        test_case::testSerializerCacheUsedWithoutAttributesAndMappingFiles,
-    );
-}
-
-#[test]
-fn testSerializerCacheUsesTheClearablePoolInDebug() {
-    run(
-        Loader::Php,
-        test_case::testSerializerCacheUsesTheClearablePoolInDebug,
-    );
-}
-
-#[test]
-fn testSerializerMappingFilesAreTrackedWhenCacheIsUsed() {
-    run(
-        Loader::Php,
-        test_case::testSerializerMappingFilesAreTrackedWhenCacheIsUsed,
-    );
-}
-
-#[test]
-fn testSerializerMappingFilesAreNotTrackedWhenCacheIsNotUsed() {
-    run(
-        Loader::Php,
-        test_case::testSerializerMappingFilesAreNotTrackedWhenCacheIsNotUsed,
-    );
-}
-
-#[test]
-fn testSerializerCacheUsedWithoutAttributesAndMappingFilesNoDebug() {
-    run(
-        Loader::Php,
-        test_case::testSerializerCacheUsedWithoutAttributesAndMappingFilesNoDebug,
-    );
-}
-
-#[test]
-fn testSerializerCacheNotActivatedWithAttributes() {
-    run(
-        Loader::Php,
-        test_case::testSerializerCacheNotActivatedWithAttributes,
-    );
-}
-
-#[test]
 fn testSerializerMapping() {
     run(Loader::Php, test_case::testSerializerMapping);
-}
-
-#[test]
-fn testSerializerServiceIsRegisteredWhenEnabled() {
-    run(
-        Loader::Php,
-        test_case::testSerializerServiceIsRegisteredWhenEnabled,
-    );
-}
-
-#[test]
-fn testSerializerServiceIsNotRegisteredWhenDisabled() {
-    run(
-        Loader::Php,
-        test_case::testSerializerServiceIsNotRegisteredWhenDisabled,
-    );
-}
-
-#[test]
-fn testTypeInfoEnabled() {
-    run(Loader::Php, test_case::testTypeInfoEnabled);
-}
-
-#[test]
-fn testPropertyInfoEnabled() {
-    run(Loader::Php, test_case::testPropertyInfoEnabled);
-}
-
-#[test]
-fn testPropertyInfoWithConstructorExtractorDisabled() {
-    run(
-        Loader::Php,
-        test_case::testPropertyInfoWithConstructorExtractorDisabled,
-    );
-}
-
-#[test]
-fn testPropertyInfoCacheActivated() {
-    run(Loader::Php, test_case::testPropertyInfoCacheActivated);
-}
-
-#[test]
-fn testPropertyInfoCacheDisabled() {
-    run(Loader::Php, test_case::testPropertyInfoCacheDisabled);
 }
 
 #[test]
@@ -910,23 +405,8 @@ fn testRateLimiterAttributeListener() {
 }
 
 #[test]
-fn testMailer() {
-    run(Loader::Php, test_case::testMailer);
-}
-
-#[test]
-fn testMailerWithDisabledMessageBus() {
-    run(Loader::Php, test_case::testMailerWithDisabledMessageBus);
-}
-
-#[test]
 fn testLoggerListenerRegistration() {
     run(Loader::Php, test_case::testLoggerListenerRegistration);
-}
-
-#[test]
-fn testMailerWithSpecificMessageBus() {
-    run(Loader::Php, test_case::testMailerWithSpecificMessageBus);
 }
 
 #[test]
@@ -988,103 +468,8 @@ fn testRegisterParameterCollectingBehaviorDescribingTags() {
 }
 
 #[test]
-fn testNotifierWithoutMailer() {
-    run(Loader::Php, test_case::testNotifierWithoutMailer);
-}
-
-#[test]
-fn testNotifierWithoutMessenger() {
-    run(Loader::Php, test_case::testNotifierWithoutMessenger);
-}
-
-#[test]
-fn testNotificationLoggerListenerIsResettable() {
-    run(
-        Loader::Php,
-        test_case::testNotificationLoggerListenerIsResettable,
-    );
-}
-
-#[test]
-fn testNotifierWithMailerAndMessenger() {
-    run(Loader::Php, test_case::testNotifierWithMailerAndMessenger);
-}
-
-#[test]
-fn testNotifierWithoutTransports() {
-    run(Loader::Php, test_case::testNotifierWithoutTransports);
-}
-
-#[test]
-fn testIfNotifierTransportsAreKnownByFrameworkExtension() {
-    run(
-        Loader::Php,
-        test_case::testIfNotifierTransportsAreKnownByFrameworkExtension,
-    );
-}
-
-#[test]
-fn testLocaleSwitcherServiceRegistered() {
-    run(Loader::Php, test_case::testLocaleSwitcherServiceRegistered);
-}
-
-#[test]
-fn testHtmlSanitizer() {
-    run(Loader::Php, test_case::testHtmlSanitizer);
-}
-
-#[test]
-fn testHtmlSanitizerDefaultNullAllowedLinkMediaHost() {
-    run(
-        Loader::Php,
-        test_case::testHtmlSanitizerDefaultNullAllowedLinkMediaHost,
-    );
-}
-
-#[test]
-fn testHtmlSanitizerDefaultConfig() {
-    run(Loader::Php, test_case::testHtmlSanitizerDefaultConfig);
-}
-
-#[test]
-fn testNotifierWithDisabledMessageBus() {
-    run(Loader::Php, test_case::testNotifierWithDisabledMessageBus);
-}
-
-#[test]
-fn testNotifierWithSpecificMessageBus() {
-    run(Loader::Php, test_case::testNotifierWithSpecificMessageBus);
-}
-
-#[test]
 fn testTrustedProxiesWithPrivateRanges() {
     run(Loader::Php, test_case::testTrustedProxiesWithPrivateRanges);
-}
-
-#[test]
-fn testWebhook() {
-    run(Loader::Php, test_case::testWebhook);
-}
-
-#[test]
-fn testWebhookRequestParserIsWiredWithTheConfiguredHeaderNames() {
-    run(
-        Loader::Php,
-        test_case::testWebhookRequestParserIsWiredWithTheConfiguredHeaderNames,
-    );
-}
-
-#[test]
-fn testWebhookWithoutSerializer() {
-    run(Loader::Php, test_case::testWebhookWithoutSerializer);
-}
-
-#[test]
-fn testAssetsPackageWithoutVersionKeepsTheBaseUrls() {
-    run(
-        Loader::Php,
-        test_case::testAssetsPackageWithoutVersionKeepsTheBaseUrls,
-    );
 }
 
 #[test]
@@ -1095,77 +480,6 @@ fn testAssetMapperWithoutAssets() {
 #[test]
 fn testAssetMapperDevServerPrefix() {
     run(Loader::Php, test_case::testAssetMapperDevServerPrefix);
-}
-
-#[test]
-fn testAssetMapperAssetPackageSkipsTheVersionOfMappedAssets() {
-    run(
-        Loader::Php,
-        test_case::testAssetMapperAssetPackageSkipsTheVersionOfMappedAssets,
-    );
-}
-
-#[test]
-fn testTranslatorDefaultPathContainingAPercentSign() {
-    run(
-        Loader::Php,
-        test_case::testTranslatorDefaultPathContainingAPercentSign,
-    );
-}
-
-#[test]
-fn testDefaultLock() {
-    run(Loader::Php, test_case::testDefaultLock);
-}
-
-#[test]
-fn testNamedLocks() {
-    run(Loader::Php, test_case::testNamedLocks);
-}
-
-#[test]
-fn testLockWithService() {
-    run(Loader::Php, test_case::testLockWithService);
-}
-
-#[test]
-fn testLockWithServiceAndEnv() {
-    run(Loader::Php, test_case::testLockWithServiceAndEnv);
-}
-
-#[test]
-fn testDefaultSemaphore() {
-    run(Loader::Php, test_case::testDefaultSemaphore);
-}
-
-#[test]
-fn testNamedSemaphores() {
-    run(Loader::Php, test_case::testNamedSemaphores);
-}
-
-#[test]
-fn testSemaphoreWithService() {
-    run(Loader::Php, test_case::testSemaphoreWithService);
-}
-
-#[test]
-fn testSemaphoreWithLock() {
-    run(Loader::Php, test_case::testSemaphoreWithLock);
-}
-
-#[test]
-fn testSemaphoreWithNamedLock() {
-    run(Loader::Php, test_case::testSemaphoreWithNamedLock);
-}
-
-#[test]
-fn testJsonStreamerEnabled() {
-    run(Loader::Php, test_case::testJsonStreamerEnabled);
-}
-
-#[test]
-fn testObjectMapperEnabled() {
-    run(Loader::Php, test_case::testObjectMapperEnabled);
 }
 
 #[test]
@@ -1186,32 +500,7 @@ fn testEventDispatcherService() {
     run(Loader::Php, test_case::testEventDispatcherService);
 }
 
-#[test]
-fn testJsonPathEnabled() {
-    run(Loader::Php, test_case::testJsonPathEnabled);
-}
-
-#[test]
-fn testJsonPathFunctionAttributeAutoconfiguration() {
-    run(
-        Loader::Php,
-        test_case::testJsonPathFunctionAttributeAutoconfiguration,
-    );
-}
-
-#[test]
-fn testJsonPathFunctionMetadataIsCollectedOnCompilation() {
-    run(
-        Loader::Php,
-        test_case::testJsonPathFunctionMetadataIsCollectedOnCompilation,
-    );
-}
-
 // The tests `PhpFrameworkExtensionTest` itself declares.
-
-/// `__CLASS__`.
-const CLASS: &str =
-    "Symfony\\Bundle\\FrameworkBundle\\Tests\\DependencyInjection\\PhpFrameworkExtensionTest";
 
 /// `createContainerFromClosure()` of a closure that loads `config` into
 /// the framework extension, or what it throws.
@@ -1270,135 +559,6 @@ fn testAssetPackageCannotHavePathAndUrl() {
             "LogicException",
             None,
         );
-    });
-}
-
-/// `provideWorkflowValidationCustomTests()`.
-fn provide_workflow_validation_custom_tests() -> [(&'static str, &'static str); 3] {
-    [
-        (
-            "classDoesNotExist",
-            "Invalid configuration for path \"framework.workflows.workflows.article.definition_validators.0\": The validation class \"classDoesNotExist\" does not exist.",
-        ),
-        (
-            "DateTime",
-            "Invalid configuration for path \"framework.workflows.workflows.article.definition_validators.0\": The validation class \"DateTime\" is not an instance of \"Symfony\\Component\\Workflow\\Validator\\DefinitionValidatorInterface\".",
-        ),
-        (
-            "Symfony\\Bundle\\FrameworkBundle\\Tests\\DependencyInjection\\WorkflowValidatorWithConstructor",
-            "Invalid configuration for path \"framework.workflows.workflows.article.definition_validators.0\": The \"Symfony\\\\Bundle\\\\FrameworkBundle\\\\Tests\\\\DependencyInjection\\\\WorkflowValidatorWithConstructor\" validation class constructor must not have any arguments.",
-        ),
-    ]
-}
-
-#[test]
-fn testWorkflowValidationStateMachine() {
-    php(|| {
-        let result = try_create_container_from_closure(
-            |container| {
-                container.load_from_extension(
-                    "framework",
-                    Some(php_array![
-                        "workflows" => php_array![
-                            "article" => php_array![
-                                "type" => "state_machine",
-                                "supports" => php_array![CLASS],
-                                "places" => php_array!["a", "b", "c"],
-                                "transitions" => php_array![
-                                    "a_to_b" => php_array![
-                                        "from" => php_array!["a"],
-                                        "to" => php_array!["b", "c"],
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ]),
-                )?;
-                container.add_compiler_pass(
-                    Pass::new(WorkflowValidatorPass::new()),
-                    PassType::BeforeOptimization,
-                    0,
-                )?;
-                Ok(())
-            },
-            &PhpArray::new(),
-            true,
-        );
-        assert_throws(
-            result,
-            "Symfony\\Component\\Workflow\\Exception\\InvalidDefinitionException",
-            Some(
-                "A transition from a place/state must have an unique name. Multiple transitions named \"a_to_b\" from place/state \"a\" were found on StateMachine \"article\".",
-            ),
-        );
-    });
-}
-
-#[test]
-fn testWorkflowValidationCustomBroken() {
-    php(|| {
-        for (class, message) in provide_workflow_validation_custom_tests() {
-            assert_throws(
-                with_framework_config(php_array![
-                    "workflows" => php_array![
-                        "article" => php_array![
-                            "type" => "state_machine",
-                            "supports" => php_array![CLASS],
-                            "places" => php_array!["a", "b"],
-                            "transitions" => php_array![
-                                "a_to_b" => php_array![
-                                    "from" => php_array!["a"],
-                                    "to" => php_array!["b"],
-                                ],
-                            ],
-                            "definition_validators" => php_array![class],
-                        ],
-                    ],
-                ]),
-                INVALID_CONFIGURATION,
-                Some(message),
-            );
-        }
-    });
-}
-
-#[test]
-fn testWorkflowDefaultMarkingStoreDefinition() {
-    php(|| {
-        let workflow = |marking_store: Option<PhpArray>| {
-            let mut workflow = php_array![
-                "type" => "state_machine",
-                "supports" => php_array![CLASS],
-                "places" => php_array!["a", "b"],
-                "transitions" => php_array![
-                    "a_to_b" => php_array!["from" => php_array!["a"], "to" => php_array!["b"]],
-                ],
-            ];
-            if let Some(marking_store) = marking_store {
-                workflow.insert("marking_store", Value::from(marking_store));
-            }
-            workflow
-        };
-        let container = container_with(php_array![
-            "workflows" => php_array![
-                "workflow_a" => workflow(Some(php_array!["type" => "method", "property" => "status"])),
-                "workflow_b" => workflow(None),
-            ],
-        ]);
-
-        let arguments_a =
-            Value::Array(definition(&container, "state_machine.workflow_a").arguments());
-        assert_has_key("index_1", &arguments_a);
-        assert_ne!(
-            Value::Null,
-            at(&arguments_a, "index_1"),
-            "workflow_a marking_store argument is not null"
-        );
-
-        let arguments_b =
-            Value::Array(definition(&container, "state_machine.workflow_b").arguments());
-        assert_has_key("index_1", &arguments_b);
-        assert_same(Value::Null, at(&arguments_b, "index_1"));
     });
 }
 
@@ -1481,6 +641,7 @@ fn testRateLimiterAutoLockFactoryWithLockDisabled() {
             php_array!["without_lock" => fixed_window()],
         ));
 
+        assert!(!container.has_alias("lock.factory"));
         assert_no_argument_2(&container, "limiter.without_lock");
     });
 }
@@ -1596,9 +757,13 @@ fn testRateLimiterCompoundPolicy() {
         let limiters =
             IteratorArgument::from_value(&argument(&definition, 0_i64)).expect("IteratorArgument");
         assert_equals(
-            php_array!["limiter.first", "limiter.second"],
+            php_array![
+                "first" => reference("limiter.first"),
+                "second" => reference("limiter.second"),
+            ],
             limiters.values(),
         );
+        assert_same(php_array![], argument(&definition, 1_i64));
         assert_same(
             "limiter.compound",
             container
@@ -1644,7 +809,9 @@ fn testRateLimiterCompoundPolicyInvalidLimiters() {
                 ],
             ]),
             "LogicException",
-            None,
+            Some(
+                "Compound rate limiter \"compound\" references unknown limiter(s) \"invalid1\", \"invalid2\".",
+            ),
         );
     });
 }
@@ -1666,159 +833,6 @@ fn testRateLimiterAnchorAtRequiresMonthlyOrYearlyInterval() {
             INVALID_CONFIGURATION,
             Some("The \"anchor_at\" option requires an \"interval\" of at least one month."),
         );
-    });
-}
-
-#[test]
-fn testValidatorEmailValidationMode() {
-    php(|| {
-        // emailValidationModeProvider(): Email::VALIDATION_MODES
-        let modes = class_metadata("Symfony\\Component\\Validator\\Constraints\\Email")
-            .and_then(|c| {
-                c.constants
-                    .iter()
-                    .find(|(name, _)| name == "VALIDATION_MODES")
-                    .map(|(_, v)| v.clone())
-            })
-            .expect("Email::VALIDATION_MODES");
-        let Value::Array(modes) = modes else {
-            panic!("VALIDATION_MODES is not an array");
-        };
-        assert!(!modes.is_empty());
-        for (_, mode) in modes.iter() {
-            // expectNotToPerformAssertions()
-            container_with(php_array![
-                "validation" => php_array!["email_validation_mode" => mode.clone()],
-            ]);
-        }
-    });
-}
-
-/// `Symfony\Component\Messenger\Tests\Fixtures\DummyMessage::class`.
-const MESSENGER_DUMMY_MESSAGE: &str =
-    "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessage";
-
-/// The container of the signing serializer tests: a signed handler and
-/// a framework config.
-fn signing_container(config: PhpArray) -> ContainerBuilder {
-    create_container_from_closure(move |container| {
-        container
-            .register("signed_handler", Some("stdClass"))?
-            .add_tag(
-                "messenger.message_handler",
-                php_array!["handles" => MESSENGER_DUMMY_MESSAGE, "sign" => true],
-            );
-        container.load_from_extension("framework", Some(config.clone()))?;
-        Ok(())
-    })
-}
-
-/// The messenger config of the signing serializer tests, with `routing`.
-fn signing_messenger_config(routing: PhpArray) -> PhpArray {
-    php_array![
-        "messenger" => php_array![
-            "transports" => php_array!["async" => php_array!["dsn" => "in-memory://"]],
-            "routing" => routing,
-            "buses" => php_array![
-                "message_bus" => php_array!["default_middleware" => php_array!["enabled" => true]],
-            ],
-        ],
-    ]
-}
-
-/// The checks of the two routed signing serializer tests.
-#[track_caller]
-fn assert_signing_serializer_wiring(container: &ContainerBuilder) {
-    assert!(container.has_definition("messenger.signing_serializer"));
-    let mapping = argument(
-        &definition(container, "messenger.signing_serializer"),
-        2_i64,
-    );
-    assert_has_key(MESSENGER_DUMMY_MESSAGE, &mapping);
-    assert!(count(&at(&mapping, MESSENGER_DUMMY_MESSAGE)) > 0);
-
-    assert!(container.has_definition("message_bus"));
-    assert_same(
-        "message_bus",
-        container.get_alias("messenger.default_bus").unwrap().id(),
-    );
-}
-
-#[test]
-fn testLegacyMessengerSigningSerializerWiring() {
-    php(|| {
-        let (container, deprecations) = symfony_deprecation_contracts::collect(|| {
-            signing_container(signing_messenger_config(php_array![
-                MESSENGER_DUMMY_MESSAGE => php_array!["senders" => php_array!["async"]],
-            ]))
-        });
-        let expected: &[u8] = b"Since symfony/framework-bundle 8.1: Using the \"senders\" nesting level for messenger routing configuration is deprecated and will be removed in version 9.0. Use a flat list of senders instead.";
-        assert!(
-            deprecations.iter().any(|d| d.message == expected),
-            "Expected deprecation with message was not triggered: {deprecations:?}"
-        );
-
-        assert_signing_serializer_wiring(&container);
-    });
-}
-
-#[test]
-fn testMessengerSigningSerializerWiring() {
-    php(|| {
-        let container = signing_container(signing_messenger_config(php_array![
-            MESSENGER_DUMMY_MESSAGE => php_array!["async"],
-        ]));
-
-        assert_signing_serializer_wiring(&container);
-    });
-}
-
-#[test]
-fn testMessengerSigningSerializerWiringForUnroutedMessages() {
-    php(|| {
-        let mut config = signing_messenger_config(php_array![]);
-        config.insert("handle_all_throwables", Value::Bool(true));
-        config.insert("php_errors", Value::from(php_array!["log" => true]));
-        let container = signing_container(config);
-
-        assert!(container.has_definition("messenger.signing_serializer"));
-        let mapping = argument(
-            &definition(&container, "messenger.signing_serializer"),
-            2_i64,
-        );
-        assert_has_key("*", &mapping);
-        let Value::Array(all) = at(&mapping, "*") else {
-            panic!("the '*' mapping is not an array");
-        };
-        assert!(
-            all.iter()
-                .any(|(_, s)| *s == Value::from("messenger.default_serializer")),
-            "{all:?}"
-        );
-    });
-}
-
-#[test]
-fn testMessengerRedispatchAndServiceCallMessagesRequireSignature() {
-    php(|| {
-        let container = container_with(php_array![
-            "handle_all_throwables" => true,
-            "php_errors" => php_array!["log" => true],
-            "messenger" => php_array![
-                "transports" => php_array!["async" => php_array!["dsn" => "in-memory://"]],
-            ],
-            "scheduler" => true,
-        ]);
-
-        for id in [
-            "messenger.redispatch_message_handler",
-            "scheduler.messenger.service_call_message_handler",
-        ] {
-            assert_same(
-                php_array![php_array!["sign" => true]],
-                definition(&container, id).tag("messenger.message_handler"),
-            );
-        }
     });
 }
 
@@ -1860,29 +874,11 @@ fn testMailerWebhookDebugAddsLocalhost() {
 }
 
 #[test]
-fn testValidationService() {
-    run(Loader::Php, test_case::testValidationService);
-}
-
-#[test]
-fn testComparisonAndRangeValidatorsUseTheClock() {
-    run(
-        Loader::Php,
-        test_case::testComparisonAndRangeValidatorsUseTheClock,
-    );
-}
-
-#[test]
 fn testSessionDefaultSavePathUsesShareDir() {
     run(
         Loader::Php,
         test_case::testSessionDefaultSavePathUsesShareDir,
     );
-}
-
-#[test]
-fn testPropertyInfoWithTypeInfoEnabled() {
-    run(Loader::Php, test_case::testPropertyInfoWithTypeInfoEnabled);
 }
 
 #[test]
@@ -1907,45 +903,669 @@ fn testScopedHttpClientWithCachingSendsTheOptionsOfTheScopeOnlyToUrlsInTheScope(
 }
 
 #[test]
-fn testMailerHeadersFromEnvVars() {
-    run(Loader::Php, test_case::testMailerHeadersFromEnvVars);
-}
-
-#[test]
 fn testNamesWithDashes() {
     run(Loader::Php, test_case::testNamesWithDashes);
 }
 
 #[test]
-fn testMessengerFailureTransportGivenAsServiceId() {
+fn testPropertyAccessConfigurationIsForwardedToPropertyAccessBundle() {
+    run(
+        Loader::Php,
+        test_case::testPropertyAccessConfigurationIsForwardedToPropertyAccessBundle,
+    );
+}
+
+#[test]
+fn testControllerExpressionLanguageListsTheVariablesOfControllerEvents() {
+    run(
+        Loader::Php,
+        test_case::testControllerExpressionLanguageListsTheVariablesOfControllerEvents,
+    );
+}
+
+#[test]
+fn testControllerExpressionLanguageListsEveryExpressionPropertyOfHttpKernelAttributes() {
+    run(Loader::Php, test_case::testControllerExpressionLanguageListsEveryExpressionPropertyOfHttpKernelAttributes);
+}
+
+#[test]
+fn testFragmentsWithoutHincludeDefaultTemplate() {
+    run(
+        Loader::Php,
+        test_case::testFragmentsWithoutHincludeDefaultTemplate,
+    );
+}
+
+#[test]
+fn testUriSignerSecretDefaultsToTheKernelSecret() {
+    run(
+        Loader::Php,
+        test_case::testUriSignerSecretDefaultsToTheKernelSecret,
+    );
+}
+
+#[test]
+fn testUriSignerSecrets() {
+    run(Loader::Php, test_case::testUriSignerSecrets);
+}
+
+#[test]
+fn testTheEnvVarOfTheTestOptionIsResolvedWhenTheContainerIsCompiled() {
+    run(
+        Loader::Php,
+        test_case::testTheEnvVarOfTheTestOptionIsResolvedWhenTheContainerIsCompiled,
+    );
+}
+
+#[test]
+fn testHincludeGlobalTemplateParameterIsDeprecated() {
+    run(
+        Loader::Php,
+        test_case::testHincludeGlobalTemplateParameterIsDeprecated,
+    );
+}
+
+#[test]
+fn testProfilerExclusions() {
+    run(Loader::Php, test_case::testProfilerExclusions);
+}
+
+#[test]
+fn testWorkflowsConfigurationIsForwardedToWorkflowBundle() {
+    run(
+        Loader::Php,
+        test_case::testWorkflowsConfigurationIsForwardedToWorkflowBundle,
+    );
+}
+
+#[test]
+fn testWebLinkConfigurationIsForwardedToWebLinkBundle() {
+    run(
+        Loader::Php,
+        test_case::testWebLinkConfigurationIsForwardedToWebLinkBundle,
+    );
+}
+
+#[test]
+fn testRemoteEventConfigurationIsForwardedToRemoteEventBundle() {
+    run(
+        Loader::Php,
+        test_case::testRemoteEventConfigurationIsForwardedToRemoteEventBundle,
+    );
+}
+
+#[test]
+fn testNotifierConfigurationIsForwardedToNotifierBundle() {
+    run(
+        Loader::Php,
+        test_case::testNotifierConfigurationIsForwardedToNotifierBundle,
+    );
+}
+
+#[test]
+fn testRouterConfigurationIsForwardedToRouterBundle() {
+    run(
+        Loader::Php,
+        test_case::testRouterConfigurationIsForwardedToRouterBundle,
+    );
+}
+
+#[test]
+fn testAssetsConfigurationIsForwardedToAssetBundle() {
+    run(
+        Loader::Php,
+        test_case::testAssetsConfigurationIsForwardedToAssetBundle,
+    );
+}
+
+#[test]
+fn testMailerConfigurationIsForwardedToMailerBundle() {
+    run(
+        Loader::Php,
+        test_case::testMailerConfigurationIsForwardedToMailerBundle,
+    );
+}
+
+#[test]
+fn testWebhookConfigurationIsForwardedToWebhookBundle() {
+    run(
+        Loader::Php,
+        test_case::testWebhookConfigurationIsForwardedToWebhookBundle,
+    );
+}
+
+#[test]
+fn testSemaphoreConfigurationIsForwardedToSemaphoreBundle() {
+    run(
+        Loader::Php,
+        test_case::testSemaphoreConfigurationIsForwardedToSemaphoreBundle,
+    );
+}
+
+#[test]
+fn testMessengerConfigurationIsForwardedToMessengerBundle() {
+    run(
+        Loader::Php,
+        test_case::testMessengerConfigurationIsForwardedToMessengerBundle,
+    );
+}
+
+#[test]
+fn testHtmlSanitizerConfigurationIsForwardedToHtmlSanitizerBundle() {
+    run(
+        Loader::Php,
+        test_case::testHtmlSanitizerConfigurationIsForwardedToHtmlSanitizerBundle,
+    );
+}
+
+#[test]
+fn testTypeInfoConfigurationIsForwardedToTypeInfoBundle() {
+    run(
+        Loader::Php,
+        test_case::testTypeInfoConfigurationIsForwardedToTypeInfoBundle,
+    );
+}
+
+#[test]
+fn testUidConfigurationIsForwardedToUidBundle() {
+    run(
+        Loader::Php,
+        test_case::testUidConfigurationIsForwardedToUidBundle,
+    );
+}
+
+#[test]
+fn testLockConfigurationIsForwardedToLockBundle() {
+    run(
+        Loader::Php,
+        test_case::testLockConfigurationIsForwardedToLockBundle,
+    );
+}
+
+#[test]
+fn testLockAttributeListener() {
+    run(Loader::Php, test_case::testLockAttributeListener);
+}
+
+#[test]
+fn testLockAttributeListenerIsRemovedWhenLockIsDisabled() {
+    run(
+        Loader::Php,
+        test_case::testLockAttributeListenerIsRemovedWhenLockIsDisabled,
+    );
+}
+
+#[test]
+fn testLockValueResolver() {
+    run(Loader::Php, test_case::testLockValueResolver);
+}
+
+#[test]
+fn testPhpErrorsThrowFollowsDebugByDefault() {
+    run(
+        Loader::Php,
+        test_case::testPhpErrorsThrowFollowsDebugByDefault,
+    );
+}
+
+#[test]
+fn testNullPhpErrorsSettingsFollowDebug() {
+    run(Loader::Php, test_case::testNullPhpErrorsSettingsFollowDebug);
+}
+
+#[test]
+fn testIdeFollowsDebugByDefault() {
+    run(Loader::Php, test_case::testIdeFollowsDebugByDefault);
+}
+
+#[test]
+fn testDebugHandlersListenerResolvesTheRuntimeModeFromEnvOnDemand() {
+    run(
+        Loader::Php,
+        test_case::testDebugHandlersListenerResolvesTheRuntimeModeFromEnvOnDemand,
+    );
+}
+
+#[test]
+fn testDebugHandlersListenerGetsAStaticRuntimeModeAsParameter() {
+    run(
+        Loader::Php,
+        test_case::testDebugHandlersListenerGetsAStaticRuntimeModeAsParameter,
+    );
+}
+
+#[test]
+fn testDebugHandlersListenerIsReset() {
+    run(Loader::Php, test_case::testDebugHandlersListenerIsReset);
+}
+
+#[test]
+fn testSessionStorageFactoryFollowsTestByDefault() {
+    run(
+        Loader::Php,
+        test_case::testSessionStorageFactoryFollowsTestByDefault,
+    );
+}
+
+#[test]
+fn testRequestAndResponseSerializersDefaultToTheSerializerService() {
+    run(
+        Loader::Php,
+        test_case::testRequestAndResponseSerializersDefaultToTheSerializerService,
+    );
+}
+
+#[test]
+fn testRequestAndResponseSerializers() {
+    run(Loader::Php, test_case::testRequestAndResponseSerializers);
+}
+
+#[test]
+fn testEmptySerializerIdsAreNotIgnored() {
+    run(Loader::Php, test_case::testEmptySerializerIdsAreNotIgnored);
+}
+
+#[test]
+fn testSerializeControllerResultTypeCacheIsDisabledInDebug() {
+    run(
+        Loader::Php,
+        test_case::testSerializeControllerResultTypeCacheIsDisabledInDebug,
+    );
+}
+
+#[test]
+fn testSerializeControllerResultTypeCacheRequiresTheJsonStreamer() {
+    run(
+        Loader::Php,
+        test_case::testSerializeControllerResultTypeCacheRequiresTheJsonStreamer,
+    );
+}
+
+#[test]
+fn testRequestSerializerWithoutTheSerializerService() {
+    run(
+        Loader::Php,
+        test_case::testRequestSerializerWithoutTheSerializerService,
+    );
+}
+
+#[test]
+fn testFormDataClassAttributeAutoconfiguration() {
+    run(
+        Loader::Php,
+        test_case::testFormDataClassAttributeAutoconfiguration,
+    );
+}
+
+#[test]
+fn testFormTypeGuesserReadingTheDeclaredTypeOfProperties() {
+    run(
+        Loader::Php,
+        test_case::testFormTypeGuesserReadingTheDeclaredTypeOfProperties,
+    );
+}
+
+#[test]
+fn testFormTypeGuesserReadingTheDeclaredTypeOfPropertiesIsNotCachedInDebug() {
+    run(
+        Loader::Php,
+        test_case::testFormTypeGuesserReadingTheDeclaredTypeOfPropertiesIsNotCachedInDebug,
+    );
+}
+
+#[test]
+fn testDoctrineMappedClassAttributesAreForwardedToTheTag() {
+    run(
+        Loader::Php,
+        test_case::testDoctrineMappedClassAttributesAreForwardedToTheTag,
+    );
+}
+
+#[test]
+fn testPropertyInfoConfigurationIsForwardedToPropertyInfoBundle() {
+    run(
+        Loader::Php,
+        test_case::testPropertyInfoConfigurationIsForwardedToPropertyInfoBundle,
+    );
+}
+
+#[test]
+fn testCacheConfigurationIsForwardedToCacheBundle() {
+    run(
+        Loader::Php,
+        test_case::testCacheConfigurationIsForwardedToCacheBundle,
+    );
+}
+
+#[test]
+fn testTheSectionPoolsAreRegisteredAlongsideTheirSection() {
+    run(
+        Loader::Php,
+        test_case::testTheSectionPoolsAreRegisteredAlongsideTheirSection,
+    );
+}
+
+#[test]
+fn testCacheDefaultProviderDeducesTheAdapterFromTheDsn() {
+    run(
+        Loader::Php,
+        test_case::testCacheDefaultProviderDeducesTheAdapterFromTheDsn,
+    );
+}
+
+#[test]
+fn testCachePoolProviderWithoutAdapterDeducesTheAdapterFromTheDsn() {
+    run(
+        Loader::Php,
+        test_case::testCachePoolProviderWithoutAdapterDeducesTheAdapterFromTheDsn,
+    );
+}
+
+#[test]
+fn testCacheDefaultMongodbProvider() {
+    run(Loader::Php, test_case::testCacheDefaultMongodbProvider);
+}
+
+#[test]
+fn testCacheMongodbPoolDeducesTheAdapterFromTheDsn() {
+    run(
+        Loader::Php,
+        test_case::testCacheMongodbPoolDeducesTheAdapterFromTheDsn,
+    );
+}
+
+#[test]
+fn testPdoTagAwareAdapter() {
+    run(Loader::Php, test_case::testPdoTagAwareAdapter);
+}
+
+#[test]
+fn testNullRobotsTagSettingFollowsDebug() {
+    run(Loader::Php, test_case::testNullRobotsTagSettingFollowsDebug);
+}
+
+#[test]
+fn testTheEnvVarOfTheRobotsTagOptionIsResolvedWhenTheContainerIsCompiled() {
+    run(
+        Loader::Php,
+        test_case::testTheEnvVarOfTheRobotsTagOptionIsResolvedWhenTheContainerIsCompiled,
+    );
+}
+
+#[test]
+fn testSessionCookieSecureResolvesEnvVars() {
+    run(
+        Loader::Php,
+        test_case::testSessionCookieSecureResolvesEnvVars,
+    );
+}
+
+#[test]
+fn testRateLimitValueResolver() {
+    run(Loader::Php, test_case::testRateLimitValueResolver);
+}
+
+#[test]
+fn testRateLimiterAttributeListenerIsRemovedWhenRateLimiterIsDisabled() {
+    run(
+        Loader::Php,
+        test_case::testRateLimiterAttributeListenerIsRemovedWhenRateLimiterIsDisabled,
+    );
+}
+
+#[test]
+fn testControllerExpressionLanguageRegistersTheSecurityProvider() {
+    run(
+        Loader::Php,
+        test_case::testControllerExpressionLanguageRegistersTheSecurityProvider,
+    );
+}
+
+#[test]
+fn testAssetMapperMinimumReleaseAge() {
+    run(Loader::Php, test_case::testAssetMapperMinimumReleaseAge);
+}
+
+#[test]
+fn testAssetMapperImportmapEntries() {
+    run(Loader::Php, test_case::testAssetMapperImportmapEntries);
+}
+
+#[test]
+fn testAssetMapperMetadataDirIsConfigurable() {
+    run(
+        Loader::Php,
+        test_case::testAssetMapperMetadataDirIsConfigurable,
+    );
+}
+
+#[test]
+fn testAssetMapperMetadataDirFallsBackToThePublicAssetsDirectory() {
+    run(
+        Loader::Php,
+        test_case::testAssetMapperMetadataDirFallsBackToThePublicAssetsDirectory,
+    );
+}
+
+#[test]
+fn testJsonStreamerConfigurationIsForwardedToJsonStreamerBundle() {
+    run(
+        Loader::Php,
+        test_case::testJsonStreamerConfigurationIsForwardedToJsonStreamerBundle,
+    );
+}
+
+#[test]
+fn testYamlLintCommandUsesTheKernelConfigDir() {
+    run(
+        Loader::Php,
+        test_case::testYamlLintCommandUsesTheKernelConfigDir,
+    );
+}
+
+#[test]
+fn testYamlLintCommandWithoutKernelConfigDir() {
+    run(
+        Loader::Php,
+        test_case::testYamlLintCommandWithoutKernelConfigDir,
+    );
+}
+
+/// `RateLimiterBuilder::class`.
+const RATE_LIMITER_BUILDER: &str = "Symfony\\Component\\RateLimiter\\RateLimiterBuilder";
+
+/// The values of the first argument of a compound limiter.
+#[track_caller]
+fn compound_limiters(definition: &Definition) -> PhpArray {
+    IteratorArgument::from_value(&argument(definition, 0_i64))
+        .expect("IteratorArgument")
+        .values()
+}
+
+/// The container of a config with `lock` and a rate limiter `builder`.
+#[track_caller]
+fn container_with_builder(lock: Option<bool>, builder: Option<PhpArray>) -> ContainerBuilder {
+    assert!(class_exists(RATE_LIMITER_BUILDER));
+    let mut config = PhpArray::new();
+    if let Some(lock) = lock {
+        config.insert("lock", Value::Bool(lock));
+    }
+    config.insert(
+        "rate_limiter",
+        builder.map_or(Value::Bool(true), |builder| {
+            php_array!["builder" => builder].into()
+        }),
+    );
+    container_with(config)
+}
+
+#[test]
+fn testRateLimiterCompoundPolicyWithKeys() {
     php(|| {
-        let container = container_with(php_array![
-            "messenger" => php_array![
-                "transports" => php_array![
-                    "orders" => php_array![
-                        "dsn" => "in-memory://",
-                        "failure_transport" => "messenger.transport.failed",
+        let container = container_with(rate_limiter_config(
+            true.into(),
+            php_array![
+                "per_user" => php_array![
+                    "policy" => "fixed_window",
+                    "limit" => 10,
+                    "interval" => "1 hour",
+                ],
+                "global_quota" => php_array![
+                    "policy" => "fixed_window",
+                    "limit" => 5000,
+                    "interval" => "1 hour",
+                ],
+                "api" => php_array![
+                    "policy" => "compound",
+                    "limiters" => php_array![
+                        "per_user" => Value::Null,
+                        "global_quota" => php_array!["key" => "global"],
                     ],
-                    "failed" => "in-memory://",
                 ],
             ],
-        ]);
+        ));
 
-        assert_same(
-            php_array![php_array!["alias" => "failed", "is_failure_transport" => true]],
-            Value::Array(
-                definition(&container, "messenger.transport.failed").tag("messenger.receiver"),
-            ),
+        let definition = definition(&container, "limiter.api");
+        assert_eq!(
+            Some(COMPOUND_RATE_LIMITER_FACTORY.to_owned()),
+            definition.class()
+        );
+        assert_equals(
+            php_array![
+                "per_user" => reference("limiter.per_user"),
+                "global_quota" => reference("limiter.global_quota"),
+            ],
+            compound_limiters(&definition),
         );
         assert_same(
-            php_array!["orders" => "failed"],
-            argument(
-                &definition(
-                    &container,
-                    "messenger.failure.send_failed_message_to_failure_transport_listener",
-                ),
-                2_i64,
-            ),
+            php_array!["global_quota" => "global"],
+            argument(&definition, 1_i64),
+        );
+    });
+}
+
+#[test]
+fn testRateLimiterCompoundPolicyWithSingleStringLimiter() {
+    php(|| {
+        let container = container_with(php_array!["rate_limiter" => php_array![
+            "first" => fixed_window(),
+            "compound" => php_array!["policy" => "compound", "limiters" => "first"],
+        ]]);
+
+        assert_equals(
+            php_array!["first" => reference("limiter.first")],
+            compound_limiters(&definition(&container, "limiter.compound")),
+        );
+    });
+}
+
+#[test]
+fn testRateLimiterBuilderDefault() {
+    php(|| {
+        let container = container_with_builder(Some(false), None);
+
+        assert_eq!(
+            "cache.rate_limiter",
+            id_of(&argument(
+                &definition(&container, "limiter_builder.storage"),
+                0_i64
+            ))
+        );
+
+        let builder = definition(&container, "limiter_builder");
+        assert_eq!("limiter_builder.storage", id_of(&argument(&builder, 0_i64)));
+        assert_same(Value::Null, argument(&builder, 1_i64));
+
+        assert_eq!(
+            "limiter_builder",
+            container.get_alias(RATE_LIMITER_BUILDER).unwrap().id()
+        );
+    });
+}
+
+#[test]
+fn testRateLimiterBuilderDefaultWithLock() {
+    php(|| {
+        let container = container_with_builder(Some(true), None);
+
+        let builder = definition(&container, "limiter_builder");
+        assert_eq!("lock.factory", id_of(&argument(&builder, 1_i64)));
+    });
+}
+
+#[test]
+fn testRateLimiterBuilderWithCustomCachePool() {
+    php(|| {
+        let container = container_with_builder(None, Some(php_array!["cache_pool" => "cache.app"]));
+
+        assert_eq!(
+            "cache.app",
+            id_of(&argument(
+                &definition(&container, "limiter_builder.storage"),
+                0_i64
+            ))
+        );
+        assert_eq!(
+            "limiter_builder.storage",
+            id_of(&argument(&definition(&container, "limiter_builder"), 0_i64))
+        );
+    });
+}
+
+#[test]
+fn testRateLimiterBuilderWithCustomStorageService() {
+    php(|| {
+        let container =
+            container_with_builder(None, Some(php_array!["storage_service" => "my.storage"]));
+
+        assert!(!container.has_definition("limiter_builder.storage"));
+        assert_eq!(
+            "my.storage",
+            id_of(&argument(&definition(&container, "limiter_builder"), 0_i64))
+        );
+    });
+}
+
+#[test]
+fn testRateLimiterBuilderWithCustomLockFactory() {
+    php(|| {
+        let container = container_with_builder(
+            Some(true),
+            Some(php_array!["lock_factory" => "my.lock_factory"]),
+        );
+
+        assert_eq!(
+            "my.lock_factory",
+            id_of(&argument(&definition(&container, "limiter_builder"), 1_i64))
+        );
+    });
+}
+
+#[test]
+fn testRateLimiterBuilderLockCanBeDisabledWhileLockIsEnabled() {
+    php(|| {
+        let container =
+            container_with_builder(Some(true), Some(php_array!["lock_factory" => Value::Null]));
+
+        assert_same(
+            Value::Null,
+            argument(&definition(&container, "limiter_builder"), 1_i64),
+        );
+    });
+}
+
+#[test]
+fn testRateLimiterBuilderThrowsWhenLockIsNotConfigured() {
+    php(|| {
+        assert_throws(
+            with_framework_config(php_array![
+                "lock" => false,
+                "rate_limiter" => php_array![
+                    "builder" => php_array!["lock_factory" => "lock.factory"],
+                ],
+            ]),
+            "Symfony\\Component\\DependencyInjection\\Exception\\LogicException",
+            Some("Rate Limiter Builder requires the Lock component to be configured."),
         );
     });
 }

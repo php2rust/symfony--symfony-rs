@@ -47,6 +47,7 @@ impl ConfigurationInterface for Configuration {
             .end()
             .end()
             .boolean_node("intercept_redirects")?
+            .resolves_at_compile_time(true)
             .default_false()?
             .end()
             .scalar_node("excluded_ajax_paths")?

@@ -179,6 +179,7 @@ pub fn declare_classes(
 
     let body: Body<ExceptionPanelController> = |c, a| c.body(&a.string(0, "token")?);
     let stylesheet: Body<ExceptionPanelController> = |c, _| c.stylesheet();
+    let javascript: Body<ExceptionPanelController> = |c, _| c.javascript();
     classes.declare_class(
         Class::new(EXCEPTION_PANEL_CONTROLLER)
             .with_method(action(
@@ -192,6 +193,12 @@ pub fn declare_classes(
                 "stylesheet",
                 &[],
                 stylesheet,
+            ))
+            .with_method(action(
+                EXCEPTION_PANEL_CONTROLLER,
+                "javascript",
+                &[],
+                javascript,
             )),
     )?;
     Ok(())

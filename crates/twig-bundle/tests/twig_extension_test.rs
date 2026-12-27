@@ -29,7 +29,9 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::loader::{YamlFileLoader, shared};
-use symfony_dependency_injection::{ContainerBuilder, Definition, ParameterBag, Reference};
+use symfony_dependency_injection::{
+    ContainerBuilder, Definition, InvalidBehavior, ParameterBag, Reference,
+};
 use symfony_twig_bundle::dependency_injection::TwigExtension;
 use symfony_twig_bundle::dependency_injection::compiler::{RuntimeLoaderPass, SafeClassPass};
 use symfony_twig_bundle::register_classes;
@@ -565,16 +567,23 @@ fn testTwigLoaderPaths() {
             vec![
                 path(&format!("{dir}/Fixtures/templates/bundles/AcmeBundle")),
                 path("Acme"),
+                Value::Bool(false),
             ],
             vec![
                 path(&format!("{dir}/AcmeBundle/Resources/views")),
                 path("Acme"),
+                Value::Bool(false),
             ],
             vec![
                 path(&format!("{dir}/AcmeBundle/Resources/views")),
                 path("!Acme"),
+                Value::Bool(false),
             ],
-            vec![path(&format!("{dir}/Fixtures/templates"))],
+            vec![
+                path(&format!("{dir}/Fixtures/templates")),
+                path("__main__"),
+                Value::Bool(false),
+            ],
         ];
         assert_eq!(expected, paths, "{format}");
     }
@@ -616,7 +625,10 @@ fn testDefaultPathContainingAPercentSign() {
 
     let paths: Vec<String> = calls(&definition(&container, "twig.loader.native_filesystem"))
         .into_iter()
-        .filter(|(method, arguments)| method == "addPath" && arguments.len() == 1)
+        .filter(|(method, arguments)| {
+            method == "addPath"
+                && (arguments.len() == 1 || arg(arguments, 1) == Value::from("__main__"))
+        })
         .map(|(_, arguments)| {
             arg(&arguments, 0)
                 .as_string()
@@ -755,4 +767,33 @@ fn testRuntimeLoader() {
     assert_eq!("twig.runtime.escaper", first_value(ESCAPER_RUNTIME));
     assert_eq!("twig.form.renderer", first_value(FORM_RENDERER));
     assert_eq!("foo", first_value("FooClass"));
+}
+
+/// Asserts that the argument `index` of the service `id` is a reference to
+/// `expected` that gives `null` when that service is missing.
+#[track_caller]
+fn assert_optional_argument(id: &str, index: i64, expected: &str) {
+    let Some(dir) = dir() else { return };
+    let mut container = create_container(&dir, None, None);
+    container.load_from_extension("twig", None).expect("load");
+    compile_container(&mut container);
+
+    let argument = definition(&container, id)
+        .argument(index)
+        .expect("argument");
+    let reference = Reference::from_value(&argument).expect("a reference");
+    assert_eq!(
+        (expected, InvalidBehavior::Null),
+        (reference.id(), reference.invalid_behavior())
+    );
+}
+
+#[test]
+fn testHttpFoundationExtensionReceivesTheUriSigner() {
+    assert_optional_argument("twig.extension.httpfoundation", 1, "uri_signer");
+}
+
+#[test]
+fn testTranslationExtensionReceivesTheHtmlTranslator() {
+    assert_optional_argument("twig.extension.trans", 2, "translator.html");
 }

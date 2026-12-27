@@ -8,7 +8,7 @@
 //!
 //! The classes the oracle found (`class_exists()`, `interface_exists()`,
 //! `willBeAvailable()`) and the recorder's `App\Workflow` fixtures are in
-//! the class registry; the extensions it had are the platform.
+//! the class registry.
 //!
 //! Upstream: none
 
@@ -16,12 +16,12 @@ use std::sync::{Arc, LazyLock};
 
 use php_value::object::EnumCase;
 use php_value::vectors::{Outcome, decode, outcome};
-use php_value::{Key, PhpArray, Value};
+use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
 use symfony_config::Processor;
 use symfony_config::definition::dumper::yaml_reference_dumper::YamlReferenceDumper;
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassMetadata, ClassRegistry};
-use symfony_framework_bundle::dependency_injection::{Configuration, Platform};
+use symfony_framework_bundle::dependency_injection::Configuration;
 
 static DATA: LazyLock<Json> = LazyLock::new(|| {
     let text = std::fs::read_to_string(concat!(
@@ -32,31 +32,6 @@ static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(&text).expect("JSON")
 });
 
-fn platform_value(key: &str) -> Value {
-    let platform = decode(&DATA["platform"]).expect("platform");
-    platform
-        .as_array()
-        .and_then(|p| p.get(&Key::from(key)))
-        .cloned()
-        .unwrap_or_default()
-}
-
-/// `[[name, value], ...]` as pairs.
-fn pairs(value: &Value) -> Vec<(String, i64)> {
-    value.as_array().map_or_else(Vec::new, |list| {
-        list.values()
-            .filter_map(|pair| {
-                let pair = pair.as_array()?;
-                let name = pair.get(&Key::Int(0))?.as_string()?.to_string_lossy();
-                let Value::Int(value) = pair.get(&Key::Int(1))? else {
-                    return None;
-                };
-                Some((name.into_owned(), *value))
-            })
-            .collect()
-    })
-}
-
 /// The oracle's classes and the recorder's fixtures.
 fn classes() -> Arc<ClassRegistry> {
     let mut registry = ClassRegistry::new();
@@ -65,24 +40,11 @@ fn classes() -> Arc<ClassRegistry> {
         if !entry[1].as_bool().expect("exists") {
             continue;
         }
-        let mut class = if name.ends_with("Interface") {
+        registry.add_class(if name.ends_with("Interface") {
             ClassMetadata::interface(name)
         } else {
             ClassMetadata::class(name)
-        };
-        match name {
-            "Symfony\\Component\\AssetMapper\\Compressor\\CompressorInterface" => {
-                class = class.with_constant(
-                    "DEFAULT_EXTENSIONS",
-                    platform_value("compressor_extensions"),
-                );
-            }
-            "Symfony\\Component\\Workflow\\WorkflowEvents" => {
-                class = class.with_constant("ALIASES", platform_value("workflow_events"));
-            }
-            _ => {}
-        }
-        registry.add_class(class);
+        });
     }
     let mut places = ClassMetadata::class("App\\Workflow\\Places");
     places.kind = ClassKind::Enum;
@@ -101,24 +63,13 @@ fn classes() -> Arc<ClassRegistry> {
     Arc::new(registry)
 }
 
-fn platform() -> Platform {
-    let signals = pairs(&platform_value("pcntl_signals"));
-    Platform {
-        semaphore_supported: platform_value("semaphore_supported").is_truthy(),
-        openssl_ciphers: pairs(&platform_value("openssl_ciphers")),
-        // The oracle has no pcntl extension: the recorder lists none.
-        pcntl_constants: (!signals.is_empty()).then_some(signals),
-        extensions: Vec::new(),
-    }
-}
-
 fn configuration(debug: bool) -> Configuration {
     // docUrl() asks Composer for the bundle's version.
     symfony_config::composer::set_installed_versions([(
         "symfony/framework-bundle",
-        Some("8.1.11.0"),
+        Some("8.2.2.0"),
     )]);
-    Configuration::new(debug, classes(), platform())
+    Configuration::new(Some(debug), classes())
 }
 
 #[test]

@@ -13,7 +13,7 @@ description = "Port of symfony/cache: CacheItem, the exceptions, the adapter int
 # definitions (symfony/dependency-injection is in upstream's require-dev
 # only), CacheBundle, its console commands, and the CacheWarmer namespace
 # (TypeInfo's types can be exported).
-dependency-injection = ["dep:symfony-config", "dep:symfony-console", "dep:symfony-dependency-injection", "dep:symfony-http-kernel", "dep:symfony-type-info"]
+dependency-injection = ["dep:symfony-config", "dep:symfony-console", "dep:symfony-dependency-injection", "dep:symfony-http-kernel", "dep:symfony-type-info", "symfony-type-info/dependency-injection"]
 # Messenger/EarlyExpirationMessage.php, whose ids come from a
 # ReverseContainer.
 messenger = ["dependency-injection"]

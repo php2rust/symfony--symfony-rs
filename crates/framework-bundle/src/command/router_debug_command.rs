@@ -217,15 +217,15 @@ impl CommandHandler for RouterDebugCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> displays the configured routes:\n",
             "\n",
-            "  <info>php %command.full_name%</info>\n",
+            "  <info>%command.invocation%</info>\n",
             "\n",
             "The <info>--format</info> option specifies the format of the command output:\n",
             "\n",
-            "  <info>php %command.full_name% --format=json</info>\n",
+            "  <info>%command.invocation% --format=json</info>\n",
             "\n",
             "The <info>--sort</info> option sorts the routes by the given column:\n",
             "\n",
-            "  <info>php %command.full_name% --sort=path</info>\n",
+            "  <info>%command.invocation% --sort=path</info>\n",
         ));
         Ok(())
     }

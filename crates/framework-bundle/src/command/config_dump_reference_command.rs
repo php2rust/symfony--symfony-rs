@@ -18,6 +18,7 @@ use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::{ConsoleError, Result};
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
@@ -29,7 +30,7 @@ use symfony_dependency_injection::loader::lock;
 
 use super::abstract_config_command::{
     config_error, find_extension, get_doc_url, has_configuration, list_bundles,
-    list_non_bundle_extensions, validate_configuration,
+    list_non_bundle_extensions, resolve_aliased_path, validate_configuration,
 };
 use super::build_debug_container_trait::BuildDebugContainer;
 use super::{application_kernel, constructor_error, text};
@@ -113,23 +114,23 @@ impl CommandHandler for ConfigDumpReferenceCommand {
             "\n",
             "Either the extension alias or bundle name can be used:\n",
             "\n",
-            "  <info>php %command.full_name% framework</info>\n",
-            "  <info>php %command.full_name% FrameworkBundle</info>\n",
+            "  <info>%command.invocation% framework</info>\n",
+            "  <info>%command.invocation% FrameworkBundle</info>\n",
             "\n",
             "The <info>--format</info> option specifies the format of the command output:\n",
             "\n",
-            "  <info>php %command.full_name% FrameworkBundle --format=json</info>\n",
+            "  <info>%command.invocation% FrameworkBundle --format=json</info>\n",
             "\n",
             "For dumping a specific option, add its path as second argument (only available for the yaml format):\n",
             "\n",
-            "  <info>php %command.full_name% framework http_client.default_options</info>\n",
+            "  <info>%command.invocation% framework http_client.default_options</info>\n",
         ));
         Ok(())
     }
 
     fn execute(
         &mut self,
-        _command: &mut Command,
+        command: &mut Command,
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
@@ -137,27 +138,43 @@ impl CommandHandler for ConfigDumpReferenceCommand {
         let name = input.get_argument("name")?;
         let path = input.get_argument("path")?;
         let format = text(&input.get_option("format")?);
-        let mut io = SymfonyStyle::new(input, output)?;
 
         if name.is_null() {
-            let mut error_io = io.get_error_style()?;
+            let mut error_io = SymfonyStyle::new(input, output)?.get_error_style()?;
             list_bundles(&mut error_io, kernel.as_ref())?;
             list_non_bundle_extensions(&mut error_io, kernel.as_ref(), &mut self.debug_container)?;
 
+            let invocation = format_escaped(Invoked::Command(command), None);
             error_io.comment(&[
-                "Provide the name of a bundle as the first argument of this command to dump its default configuration. (e.g. <comment>config:dump-reference FrameworkBundle</comment>)",
-                "For dumping a specific option, add its path as the second argument of this command. (e.g. <comment>config:dump-reference FrameworkBundle http_client.default_options</comment> to dump the <comment>framework.http_client.default_options</comment> configuration)",
+                &format!("Provide the name of a bundle as the first argument of this command to dump its default configuration. (e.g. <comment>{invocation} FrameworkBundle</comment>)"),
+                &format!("For dumping a specific option, add its path as the second argument of this command. (e.g. <comment>{invocation} FrameworkBundle http_client.default_options</comment> to dump the <comment>framework.http_client.default_options</comment> configuration)"),
             ])?;
 
             return Ok(0);
         }
-        let name = text(&name);
+        let mut name = text(&name);
 
-        let extension = find_extension(&name, kernel.as_ref(), &mut self.debug_container)?;
+        let mut extension = find_extension(&name, kernel.as_ref(), &mut self.debug_container)?;
 
         let container = self
             .debug_container
             .get_container_builder(kernel.as_ref())?;
+        let mut path = (!path.is_null()).then(|| text(&path));
+
+        let aliased = match &path {
+            Some(path) => resolve_aliased_path(extension.as_ref(), path, &lock(&container))?,
+            None => None,
+        };
+        if let Some((target, rest, alias_path)) = aliased {
+            extension = target;
+            path = rest;
+            name = extension.get_alias();
+            let io = SymfonyStyle::new(input, output)?;
+            io.get_error_style()?.comment(&[&format!(
+                "\"{alias_path}\" is an alias of the \"{name}\" configuration."
+            )])?;
+        }
+
         // `$extension->getConfiguration(...)` of an extension that has no
         // such method.
         if !has_configuration(extension.as_ref()) {
@@ -174,8 +191,7 @@ impl CommandHandler for ConfigDumpReferenceCommand {
 
         let configuration = validate_configuration(extension.as_ref(), configuration)?;
 
-        let path = (!path.is_null()).then(|| text(&path));
-
+        let mut io = SymfonyStyle::new(input, output)?;
         if path.is_some() && format != "yaml" {
             let mut error_io = io.get_error_style()?;
             error_io.error(&["The \"path\" option is only available for the \"yaml\" format."])?;

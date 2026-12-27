@@ -13,6 +13,7 @@
 
 use std::path::Path;
 
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::config_cache::{ConfigCache, ConfigCacheInterface};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::dumper::XmlDumper;
@@ -25,6 +26,44 @@ pub struct ContainerBuilderDebugDumpPass;
 impl ContainerBuilderDebugDumpPass {
     /// `ContainerBuilderDebugDumpPass::class`.
     pub const CLASS: &'static str = "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\ContainerBuilderDebugDumpPass";
+
+    /// The parameter of the serialized container that lists the
+    /// autoconfiguration rules.
+    pub const AUTOCONFIGURATION: &'static str = ".debug.container.autoconfiguration";
+
+    /// `getAutoconfiguration($container)`: the autoconfiguration rules of
+    /// a container as strings.
+    pub fn get_autoconfiguration(container: &ContainerBuilder) -> PhpArray {
+        let keys = |array: &PhpArray| Value::Array(PhpArray::list(array.keys().map(Key::to_value)));
+        let mut instanceof = PhpArray::new();
+        for (class, definition) in container.get_autoconfigured_instanceof().iter() {
+            let calls = definition.method_calls();
+            // `array_column($definition->getMethodCalls(), 0)`
+            let calls = calls.values().filter_map(|call| {
+                call.as_array()
+                    .and_then(|call| call.get(&Key::Int(0)))
+                    .cloned()
+            });
+            instanceof.insert(
+                class,
+                Value::Array(php_array![
+                    "tags" => keys(&definition.tags()),
+                    "calls" => Value::Array(PhpArray::list(calls)),
+                    "bindings" => keys(&definition.bindings()),
+                ]),
+            );
+        }
+
+        php_array![
+            "instanceof" => Value::Array(instanceof),
+            "attributes" => Value::Array(PhpArray::list(
+                container
+                    .get_attribute_autoconfigurators()
+                    .keys()
+                    .map(Value::from)
+            )),
+        ]
+    }
 
     /// `new ContainerBuilderDebugDumpPass()`.
     pub const fn new() -> Self {
@@ -46,6 +85,22 @@ impl CompilerPassInterface for ContainerBuilderDebugDumpPass {
         if !file.is_truthy() {
             return Ok(());
         }
+
+        // the compiler knows which variables are referenced; the dump below cannot be asked,
+        // since the serialized one has its placeholders already resolved
+        let env_vars = container.get_env_counters();
+        container.set_parameter(
+            ".debug.container.env_vars",
+            PhpArray::list(env_vars.keys().map(Value::from)),
+        )?;
+        let inlined = PhpArray::list(
+            container
+                .get_inlined_env_vars()
+                .iter()
+                .map(|name| Value::from(name.as_str())),
+        );
+        container.set_parameter(".debug.container.inlined_env_vars", inlined)?;
+
         let file = file
             .to_php_string()
             .map_or_else(Vec::new, |s| s.as_bytes().to_vec());

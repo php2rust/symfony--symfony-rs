@@ -20,6 +20,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use symfony_cache::adapter::SharedAdapter;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::Pass;
@@ -32,6 +33,9 @@ use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_validator::dependency_injection::validator_services::ValidatorObject;
 
 use super::FormPass;
+use crate::cache_warmer::{
+    TYPE_INFO_FORM_TYPE_GUESSER_CACHE_WARMER, TypeInfoFormTypeGuesserCacheWarmer,
+};
 use crate::choice_list::factory::{
     CachingFactoryDecorator, ChoiceListFactoryRef, DefaultChoiceListFactory,
     PropertyAccessDecorator,
@@ -70,6 +74,7 @@ use crate::form_type_guesser_interface::FormTypeGuesserRef;
 use crate::form_type_interface::FormTypeRef;
 use crate::request_handler_interface::RequestHandlerRef;
 use crate::resolved_form_type_factory::{ResolvedFormTypeFactory, ResolvedFormTypeFactoryRef};
+use crate::type_info_form_type_guesser::TypeInfoFormTypeGuesser;
 use crate::util::ServerParams;
 
 const FORM_REGISTRY: &str = "Symfony\\Component\\Form\\FormRegistry";
@@ -387,6 +392,24 @@ fn nullable<T>(
     of(&value)
         .map(Some)
         .ok_or_else(|| type_error(class, position, name, expected, &value))
+}
+
+/// The `?TypeResolverInterface $typeResolver` argument.
+fn type_resolver(
+    arguments: &PhpArray,
+    class: &str,
+    position: i64,
+) -> DiResult<Option<Arc<dyn symfony_type_info::type_resolver::TypeResolverInterface>>> {
+    nullable(
+        arguments,
+        (
+            class,
+            position,
+            "typeResolver",
+            "?Symfony\\Component\\TypeInfo\\TypeResolver\\TypeResolverInterface",
+        ),
+        symfony_type_info::services::resolver_of,
+    )
 }
 
 /// The `?TranslatorInterface $translator` argument.
@@ -1118,6 +1141,52 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             TextTypeHtmlSanitizerExtension::new(sanitizers, &default),
         )))
     });
+    add(registry, TypeInfoFormTypeGuesser::CLASS, |arguments| {
+        let cache = nullable(
+            arguments,
+            (
+                TypeInfoFormTypeGuesser::CLASS,
+                1,
+                "cache",
+                "?Psr\\Cache\\CacheItemPoolInterface",
+            ),
+            symfony_cache::dependency_injection::pool_of,
+        )?;
+        Ok(form_type_guesser_value(
+            TypeInfoFormTypeGuesser::CLASS,
+            Arc::new(TypeInfoFormTypeGuesser::new(
+                type_resolver(arguments, TypeInfoFormTypeGuesser::CLASS, 0)?,
+                cache.map(|pool| Arc::new(SharedAdapter(pool)) as _),
+            )),
+        ))
+    });
+    add(
+        registry,
+        TYPE_INFO_FORM_TYPE_GUESSER_CACHE_WARMER,
+        |arguments| {
+            let text = |value: &Value| {
+                value
+                    .to_php_string()
+                    .map(|value| value.to_string_lossy().into_owned())
+            };
+            let fields = argument(arguments, 0, "fields");
+            let fields = fields
+                .as_array()
+                .into_iter()
+                .flat_map(PhpArray::iter)
+                .map(|(class, fields)| {
+                    let fields = fields.as_array().into_iter().flat_map(PhpArray::values);
+                    let class = String::from_utf8_lossy(&class.bytes()).into_owned();
+                    (class, fields.filter_map(text).collect())
+                })
+                .collect();
+            Ok(Value::new_object(TypeInfoFormTypeGuesserCacheWarmer::new(
+                fields,
+                text(&argument(arguments, 1, "phpArrayFile")).unwrap_or_default(),
+                type_resolver(arguments, TYPE_INFO_FORM_TYPE_GUESSER_CACHE_WARMER, 2)?,
+            )))
+        },
+    );
     add(registry, ENUM_FORM_TYPE_GUESSER, |_| {
         Ok(form_type_guesser_value(
             ENUM_FORM_TYPE_GUESSER,

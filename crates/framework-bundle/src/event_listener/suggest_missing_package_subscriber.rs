@@ -23,11 +23,44 @@ const CONSOLE_ERROR: &str = "console.error";
 /// A suggestion: the bundle and the package.
 type Suggestion = (&'static str, &'static str);
 
-/// A namespace's suggestions, by command (`_default` last).
+/// A namespace's suggestions, by command.
 type Commands = &'static [(&'static str, Suggestion)];
 
 /// `self::PACKAGES`: namespace, then command with the suggestion.
+///
+/// Each namespace maps to the package providing it, limited to packages
+/// having a recipe in symfony/recipes or belonging to a family of packages
+/// that do, like symfony/ux-*. A `_default` requires a namespace that no
+/// Symfony command uses and that a single package owns; otherwise the
+/// package only gets the sub-namespaces of the commands it provides.
 const PACKAGES: &[(&str, Commands)] = &[
+    (
+        "api",
+        &[("_default", ("ApiPlatformBundle", "api-platform/symfony"))],
+    ),
+    (
+        "bazinga",
+        &[(
+            "js-translation",
+            (
+                "BazingaJsTranslationBundle",
+                "willdurand/js-translation-bundle",
+            ),
+        )],
+    ),
+    (
+        "debug",
+        &[
+            (
+                "live-component",
+                ("LiveComponentBundle", "symfony/ux-live-component"),
+            ),
+            (
+                "twig-component",
+                ("TwigComponentBundle", "symfony/ux-twig-component"),
+            ),
+        ],
+    ),
     (
         "doctrine",
         &[
@@ -39,6 +72,13 @@ const PACKAGES: &[(&str, Commands)] = &[
                 ),
             ),
             (
+                "migrations",
+                (
+                    "DoctrineMigrationsBundle",
+                    "doctrine/doctrine-migrations-bundle",
+                ),
+            ),
+            (
                 "mongodb",
                 ("DoctrineMongoDBBundle", "doctrine/mongodb-odm-bundle"),
             ),
@@ -46,12 +86,63 @@ const PACKAGES: &[(&str, Commands)] = &[
         ],
     ),
     (
+        "hautelook",
+        &[(
+            "fixtures",
+            ("HautelookAliceBundle", "hautelook/alice-bundle --dev"),
+        )],
+    ),
+    (
+        "league",
+        &[(
+            "oauth2-server",
+            ("LeagueOAuth2ServerBundle", "league/oauth2-server-bundle"),
+        )],
+    ),
+    (
+        "lexik",
+        &[(
+            "jwt",
+            (
+                "LexikJWTAuthenticationBundle",
+                "lexik/jwt-authentication-bundle",
+            ),
+        )],
+    ),
+    (
         "make",
-        &[("_default", ("MakerBundle", "symfony/maker-bundle --dev"))],
+        &[
+            ("admin", ("EasyAdminBundle", "easycorp/easyadmin-bundle")),
+            ("_default", ("MakerBundle", "symfony/maker-bundle --dev")),
+        ],
+    ),
+    (
+        "sass",
+        &[("_default", ("SassBundle", "symfonycasts/sass-bundle"))],
     ),
     (
         "server",
         &[("_default", ("Debug Bundle", "symfony/debug-bundle --dev"))],
+    ),
+    (
+        "tailwind",
+        &[(
+            "_default",
+            ("TailwindBundle", "symfonycasts/tailwind-bundle"),
+        )],
+    ),
+    (
+        "ux",
+        &[
+            ("icons", ("UXIconsBundle", "symfony/ux-icons")),
+            ("install", ("UXToolkitBundle", "symfony/ux-toolkit")),
+            ("native", ("UXNativeBundle", "symfony/ux-native")),
+            ("toolkit", ("UXToolkitBundle", "symfony/ux-toolkit")),
+            (
+                "translator",
+                ("UxTranslatorBundle", "symfony/ux-translator"),
+            ),
+        ],
     ),
 ];
 

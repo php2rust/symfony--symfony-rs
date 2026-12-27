@@ -15,6 +15,7 @@ use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
+use symfony_framework_bundle::moved_classes::trigger_class_deprecation;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::program;
@@ -22,6 +23,7 @@ use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
 
 use super::functional_app::{data, with_test_case};
+use super::functional_client::client;
 use super::functional_routing_condition_bundle::default_controller_program;
 
 const CLASS: &str =
@@ -206,39 +208,6 @@ fn testContextPortsAreResetBetweenRequests() {
 }
 
 #[test]
-fn testRedirectToAnotherSchemeDoesNotUseThePortOfAPreviousRequest() {
-    program::declare(default_controller_program());
-    with_test_case(
-        CLASS,
-        "testRedirectToAnotherSchemeDoesNotUseThePortOfAPreviousRequest",
-        |case| {
-            let client = case
-                .create_client(
-                    &php_array!["test_case" => "RoutingConditionService"],
-                    &PhpArray::new(),
-                )
-                .expect("createClient");
-            client.with_mut(KernelBrowserMethods::disable_reboot);
-
-            get(&client, "https://localhost:8443/redirect-to-https");
-            let status = get(&client, "http://localhost/redirect-to-https");
-
-            assert_eq!(302, status);
-            let location = client.with(|browser| {
-                let response = browser.get_response().expect("getResponse");
-                response.with(|r| r.headers().get("location", None))
-            });
-            assert_eq!(
-                Some("https://localhost/allowed/manually-tagged"),
-                location
-                    .map(|l| l.to_string_lossy().into_owned())
-                    .as_deref()
-            );
-        },
-    );
-}
-
-#[test]
 fn testContextIsResetOutsideOfRequests() {
     with_test_case(CLASS, "testContextIsResetOutsideOfRequests", |case| {
         case.boot_kernel(&php_array!["test_case" => "RoutingConditionService"])
@@ -277,5 +246,36 @@ fn testContextIsResetOutsideOfRequests() {
             .expect("no error");
 
         assert_eq!(initial_context, context.get());
+    });
+}
+
+#[test]
+fn testDeprecatedAttributeStillTagsTheService() {
+    program::declare(default_controller_program());
+    with_test_case(CLASS, "testDeprecatedAttributeStillTags", |case| {
+        let (status, deprecations) = symfony_deprecation_contracts::collect(|| {
+            let client = client(
+                case,
+                &php_array![
+                    "test_case" => "RoutingConditionService",
+                    "root_config" => "config_legacy.yml",
+                    "environment" => "legacy",
+                ],
+            );
+            // PHP loads the class of the service's attribute
+            trigger_class_deprecation(
+                "Symfony\\Bundle\\FrameworkBundle\\Routing\\Attribute\\AsRoutingConditionService",
+            );
+            get(&client, "/allowed/legacy-auto-configured")
+        });
+
+        assert_eq!(200, status);
+        let expected = "Since symfony/framework-bundle 8.2: The \"Symfony\\Bundle\\FrameworkBundle\\Routing\\Attribute\\AsRoutingConditionService\" class is deprecated, use \"Symfony\\Component\\Routing\\Attribute\\AsRoutingConditionService\" instead.";
+        assert!(
+            deprecations
+                .iter()
+                .any(|d| d.message == expected.as_bytes()),
+            "{deprecations:?}"
+        );
     });
 }

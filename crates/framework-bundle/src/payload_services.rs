@@ -14,22 +14,32 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
+use symfony_cache::adapter::SharedAdapter;
+use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::closure::Closure;
+use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::request_payload_value_resolver::{
     PayloadSerializer, PayloadValidator, RequestPayloadValueResolver,
 };
 use symfony_http_kernel::serialize_controller_result_attribute_listener::{
-    self as serialize_listener, ResultSerializer, SerializeControllerResultAttributeListener,
+    self as serialize_listener, Dependency, ResultMapper, ResultSerializer, ResultStreamWriter,
+    SerializeControllerResultAttributeListener, TypeCache,
 };
 use symfony_http_kernel::services::{REQUEST_PAYLOAD_VALUE_RESOLVER, argument};
 use symfony_http_kernel::throwable_object::register_object_conversion;
+use symfony_json_streamer::dependency_injection::services::JsonStreamerObject;
+use symfony_object_mapper::http_kernel::ResultMapperAdapter;
+use symfony_object_mapper::object_mapper_interface::mapper_of;
 use symfony_serializer::Component;
 use symfony_serializer::component_object::ComponentObject;
 use symfony_serializer::dependency_injection::component_of;
 use symfony_serializer::http_kernel::{ComponentAdapter, UploadedFileDenormalizer};
 use symfony_translation_contracts::translator_object::TranslatorObject;
+use symfony_type_info::services::resolver_of;
 use symfony_validator::dependency_injection::validator_services::ValidatorObject;
 use symfony_validator::http_kernel::PayloadValidatorAdapter;
 
@@ -97,31 +107,96 @@ fn request_payload_value_resolver(arguments: &PhpArray) -> Result<Value> {
     Ok(CallableObject::subscriber(Arc::new(resolver)).into_value())
 }
 
-/// `new SerializeControllerResultAttributeListener($serializer)`.
-fn serialize_controller_result_listener(arguments: &PhpArray) -> Result<Value> {
-    let serializer_value = argument(arguments, 0, "serializer");
-    let serializer = if serializer_value.is_null() {
-        None
-    } else {
-        let serializer = component_of(&serializer_value)
-            .and_then(ComponentAdapter::of)
-            .ok_or_else(|| {
-                type_error(
-                    serialize_listener::CLASS,
-                    1,
-                    "serializer",
-                    &format!("?{SERIALIZER_INTERFACE}"),
-                    &serializer_value,
-                )
-            })?;
-        Some(Arc::new(serializer) as Arc<dyn ResultSerializer>)
+/// The dependency that the argument `position` of the listener is: the
+/// service, a closure that gives it on first use, or null.
+fn dependency<T: ?Sized + Send + Sync + 'static>(
+    arguments: &PhpArray,
+    (position, name, interface): (i64, &'static str, &'static str),
+    of: fn(&Value) -> Option<Arc<T>>,
+) -> Result<Dependency<T>> {
+    let convert = move |value: &Value| {
+        if value.is_null() {
+            return Ok(None);
+        }
+        of(value).map(Some).ok_or_else(|| {
+            type_error(
+                serialize_listener::CLASS,
+                usize::try_from(position).unwrap_or_default() + 1,
+                name,
+                &format!("{interface}|\\Closure|null"),
+                value,
+            )
+        })
     };
-    Ok(
-        CallableObject::subscriber(Arc::new(SerializeControllerResultAttributeListener::new(
-            serializer,
-        )))
-        .into_value(),
-    )
+    let value = argument(arguments, position, name);
+    if Closure::from_value(&value).is_none() {
+        return convert(&value).map(Dependency::from);
+    }
+    Ok(Dependency::fallible(move || {
+        Closure::from_value(&value)
+            .map_or(Ok(Value::Null), |closure| closure.invoke(&[]))
+            .and_then(|service| convert(&service))
+            .map_err(|e| Arc::new(to_thrown(e)) as Throwable)
+    }))
+}
+
+/// `new SerializeControllerResultAttributeListener($serializer,
+/// $objectMapper, $streamWriter, $typeResolver, $typeCache)`.
+fn serialize_controller_result_listener(arguments: &PhpArray) -> Result<Value> {
+    let serializer = dependency(
+        arguments,
+        (0, "serializer", SERIALIZER_INTERFACE),
+        |value| {
+            component_of(value)
+                .and_then(ComponentAdapter::of)
+                .map(|serializer| Arc::new(serializer) as Arc<dyn ResultSerializer>)
+        },
+    )?;
+    let object_mapper = dependency(
+        arguments,
+        (
+            1,
+            "objectMapper",
+            "Symfony\\Component\\ObjectMapper\\ObjectMapperInterface",
+        ),
+        |value| {
+            mapper_of(value)
+                .map(|mapper| Arc::new(ResultMapperAdapter(mapper)) as Arc<dyn ResultMapper>)
+        },
+    )?;
+    let stream_writer = dependency(
+        arguments,
+        (
+            2,
+            "streamWriter",
+            "Symfony\\Component\\JsonStreamer\\StreamWriterInterface",
+        ),
+        |value| {
+            JsonStreamerObject::writer_of(value).map(|writer| writer as Arc<dyn ResultStreamWriter>)
+        },
+    )?;
+    let type_resolver = dependency(
+        arguments,
+        (
+            3,
+            "typeResolver",
+            "Symfony\\Component\\TypeInfo\\TypeResolver\\TypeResolverInterface",
+        ),
+        resolver_of,
+    )?;
+    let type_cache = dependency(
+        arguments,
+        (4, "typeCache", "Psr\\Cache\\CacheItemPoolInterface"),
+        |value| pool_of(value).map(|pool| Arc::new(SharedAdapter(pool)) as Arc<dyn TypeCache>),
+    )?;
+    Ok(CallableObject::subscriber(Arc::new(
+        SerializeControllerResultAttributeListener::new(serializer)
+            .with_object_mapper(object_mapper)
+            .with_stream_writer(stream_writer)
+            .with_type_resolver(type_resolver)
+            .with_type_cache(type_cache),
+    ))
+    .into_value())
 }
 
 /// `new UploadedFileDenormalizer()`.

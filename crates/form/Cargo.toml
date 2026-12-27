@@ -16,6 +16,7 @@ path = "tests/main.rs"
 [features]
 # FormPass, for a container build.
 dependency-injection = [
+    "dep:symfony-cache",
     "dep:symfony-dependency-injection",
     "symfony-property-access/dependency-injection",
     "symfony-validator/dependency-injection",
@@ -32,6 +33,8 @@ data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
 
 [dependencies]
+# CacheWarmer/TypeInfoFormTypeGuesserCacheWarmer.php.
+symfony-cache = { path = "../cache", optional = true }
 # Form data, options and the values data transformers convert.
 php-value = { workspace = true }
 # The form events: each form's config holds an event dispatcher.
@@ -102,6 +105,8 @@ php-dom = { workspace = true }
 symfony-translation = { path = "../translation" }
 # TypeInfoFormTypeGuesserTest: the ArrayAdapter that keeps the guesses.
 symfony-cache = { path = "../cache" }
+# TypeInfoFormTypeGuesserCacheWarmerTest's directory.
+symfony-bundle-test = { path = "../bundle-test" }
 # FormPassTest's container.
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-form = { path = ".", features = ["dependency-injection", "data-collector", "console"] }

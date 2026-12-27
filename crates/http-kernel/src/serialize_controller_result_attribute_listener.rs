@@ -154,7 +154,7 @@ impl<P: CacheItemPoolInterface + ?Sized> TypeCache for P {
 }
 
 /// What gives a dependency on first use, or `None`.
-type Factory<T> = Arc<dyn Fn() -> Option<Arc<T>> + Send + Sync>;
+type Factory<T> = Arc<dyn Fn() -> Result<Option<Arc<T>>, Throwable> + Send + Sync>;
 
 /// A dependency of the listener: `T|(\Closure(): ?T)|null`.
 pub struct Dependency<T: ?Sized> {
@@ -196,6 +196,14 @@ impl<T: ?Sized> From<Arc<T>> for Dependency<T> {
 impl<T: ?Sized> Dependency<T> {
     /// `static fn () => ...`, called on first use.
     pub fn lazy(factory: impl Fn() -> Option<Arc<T>> + Send + Sync + 'static) -> Self {
+        Self::fallible(move || Ok(factory()))
+    }
+
+    /// `static fn () => ...` that can throw, called on first use; it is
+    /// called again after it threw.
+    pub fn fallible(
+        factory: impl Fn() -> Result<Option<Arc<T>>, Throwable> + Send + Sync + 'static,
+    ) -> Self {
         Self {
             factory: Some(Arc::new(factory)),
             resolved: Arc::default(),
@@ -203,10 +211,15 @@ impl<T: ?Sized> Dependency<T> {
     }
 
     /// `resolve($dependency)`.
-    fn get(&self) -> Option<&Arc<T>> {
-        self.resolved
-            .get_or_init(|| self.factory.as_ref().and_then(|factory| factory()))
-            .as_ref()
+    fn get(&self) -> Result<Option<&Arc<T>>, Throwable> {
+        if let Some(resolved) = self.resolved.get() {
+            return Ok(resolved.as_ref());
+        }
+        let dependency = match &self.factory {
+            Some(factory) => factory()?,
+            None => None,
+        };
+        Ok(self.resolved.get_or_init(|| dependency).as_ref())
     }
 }
 
@@ -291,10 +304,10 @@ impl SerializeControllerResultAttributeListener {
         };
 
         if attribute.stream {
-            if self.stream_writer.get().is_none() {
+            if self.stream_writer.get()?.is_none() {
                 return Err(missing("json-streamer", "\"stream\" option of the "));
             }
-        } else if self.serializer.get().is_none() {
+        } else if self.serializer.get()?.is_none() {
             return Err(missing("serializer", ""));
         }
 
@@ -315,7 +328,7 @@ impl SerializeControllerResultAttributeListener {
         }
 
         if attribute.stream
-            && let Some(stream_writer) = self.stream_writer.get()
+            && let Some(stream_writer) = self.stream_writer.get()?
         {
             let type_ =
                 self.resolve_type(&controller_result, attribute.map.as_deref(), kernel_event)?;
@@ -330,7 +343,7 @@ impl SerializeControllerResultAttributeListener {
             return Ok(());
         }
 
-        let Some(serializer) = self.serializer.get() else {
+        let Some(serializer) = self.serializer.get()? else {
             return Err(missing("serializer", ""));
         };
         let data = match serializer.serialize(&controller_result, &format, &attribute.context) {
@@ -351,7 +364,7 @@ impl SerializeControllerResultAttributeListener {
 
     /// `map($value, $class)`.
     fn map(&self, value: Value, class: &str) -> Result<Value, Throwable> {
-        let Some(object_mapper) = self.object_mapper.get() else {
+        let Some(object_mapper) = self.object_mapper.get()? else {
             return Err(missing("object-mapper", "\"map\" option of the "));
         };
         let object = match value {
@@ -420,7 +433,7 @@ impl SerializeControllerResultAttributeListener {
         let key = reflector
             .filter(|r| !r.name.contains("{closure"))
             .map(|r| rawurlencode(format!("{}::{}", r.class, r.name).as_bytes()));
-        let Some((key, cache)) = key.zip(self.type_cache_when(reflector)) else {
+        let Some((key, cache)) = key.zip(self.type_cache_when(reflector)?) else {
             return self.resolve_return_type(reflector);
         };
 
@@ -434,10 +447,14 @@ impl SerializeControllerResultAttributeListener {
 
     /// The type cache, resolved only for a controller that a name
     /// identifies.
-    fn type_cache_when(&self, reflector: Option<&MethodInfo>) -> Option<&Arc<dyn TypeCache>> {
-        reflector
-            .filter(|r| !r.name.contains("{closure"))
-            .and_then(|_| self.type_cache.get())
+    fn type_cache_when(
+        &self,
+        reflector: Option<&MethodInfo>,
+    ) -> Result<Option<&Arc<dyn TypeCache>>, Throwable> {
+        if reflector.is_none_or(|r| r.name.contains("{closure")) {
+            return Ok(None);
+        }
+        self.type_cache.get()
     }
 
     /// `resolveReturnType($reflector)`.
@@ -450,7 +467,7 @@ impl SerializeControllerResultAttributeListener {
             Some(r) => Subject::Function(Function::Method(r)),
             None => Subject::Value(&Value::Null),
         };
-        let resolved = match self.type_resolver.get() {
+        let resolved = match self.type_resolver.get()? {
             Some(resolver) => resolver.resolve(&subject, None),
             None => self
                 .default_type_resolver

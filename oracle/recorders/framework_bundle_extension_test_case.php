@@ -10,9 +10,6 @@
 // Records:
 // - "versions": the install's packages (Composer\InstalledVersions);
 // - "extensions": the loaded PHP extensions;
-// - "platform": what the configuration tree reads from PHP: whether
-//   SemaphoreStore is supported, the OPENSSL_CIPHER_* and pcntl SIG*
-//   constants;
 // - "results": for PhpFrameworkExtensionTest and YamlFrameworkExtensionTest,
 //   each test method (with " with data set #n" or "name" for a data
 //   provider) and its outcome: ["pass"], ["skip", message],
@@ -139,6 +136,16 @@ namespace PHPUnit\Framework {
             self::check(str_ends_with($string, $suffix), "Failed asserting that '$string' ends with '$suffix'.", $message);
         }
 
+        public static function assertStringStartsWith(string $prefix, string $string, string $message = ''): void
+        {
+            self::check(str_starts_with($string, $prefix), "Failed asserting that '$string' starts with '$prefix'.", $message);
+        }
+
+        public static function assertNotSame(mixed $expected, mixed $actual, string $message = ''): void
+        {
+            self::check($expected !== $actual, 'Failed asserting that '.self::export($actual).' is not identical to '.self::export($expected).'.', $message);
+        }
+
         public static function assertStringContainsString(string $needle, string $haystack, string $message = ''): void
         {
             self::check(str_contains($haystack, $needle), "Failed asserting that '$haystack' contains '$needle'.", $message);
@@ -198,6 +205,20 @@ namespace PHPUnit\Framework {
         public function atLeastOnce(): object
         {
             return new \stdClass();
+        }
+
+        public static function createStub(string $class): object
+        {
+            if (\Symfony\Component\HttpKernel\HttpKernelInterface::class !== $class) {
+                throw new \LogicException("createStub($class) is not supported by the recorder");
+            }
+
+            return new class implements \Symfony\Component\HttpKernel\HttpKernelInterface {
+                public function handle(\Symfony\Component\HttpFoundation\Request $request, int $type = self::MAIN_REQUEST, bool $catch = true): \Symfony\Component\HttpFoundation\Response
+                {
+                    return new \Symfony\Component\HttpFoundation\Response();
+                }
+            };
         }
 
         public function createPartialMock(string $class, array $methods): object
@@ -371,25 +392,9 @@ ksort($fixtures);
 
 $root = static fn (string $s): string => str_replace('/work/upstream', 'ROOT', $s);
 
-$constants = static function (string $extension, string $prefix): array {
-    $pairs = [];
-    foreach (get_defined_constants(true)[$extension] ?? [] as $name => $value) {
-        if (str_starts_with($name, $prefix)) {
-            $pairs[] = [$name, $value];
-        }
-    }
-
-    return $pairs;
-};
-
 echo json_encode([
     'versions' => $versions,
     'extensions' => get_loaded_extensions(),
-    'platform' => [
-        'semaphore_supported' => Symfony\Component\Lock\Store\SemaphoreStore::isSupported(),
-        'openssl_ciphers' => $constants('openssl', 'OPENSSL_CIPHER_'),
-        'pcntl_signals' => $constants('pcntl', 'SIG'),
-    ],
     'results' => $results,
     'fixtures' => $fixtures,
     'classes' => declared_classes($root),

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/notifier EventListener/NotificationLoggerListener.php
 
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventSubscriber, Subscription, Throwable, UndefinedMethod,
@@ -26,7 +26,18 @@ pub type Disabled = Box<dyn Fn() -> bool + Send + Sync>;
 #[derive(Default)]
 pub struct NotificationLoggerListener {
     events: Mutex<NotificationEvents>,
-    disabled: Option<Disabled>,
+    disabled: Option<Arc<Disabled>>,
+}
+
+/// `clone $listener`: the copy keeps the events when the listener is
+/// reset.
+impl Clone for NotificationLoggerListener {
+    fn clone(&self) -> Self {
+        Self {
+            events: Mutex::new(self.get_events()),
+            disabled: self.disabled.clone(),
+        }
+    }
 }
 
 impl std::fmt::Debug for NotificationLoggerListener {
@@ -46,7 +57,7 @@ impl NotificationLoggerListener {
     pub fn new(disabled: Option<Disabled>) -> Self {
         Self {
             events: Mutex::new(NotificationEvents::new()),
-            disabled,
+            disabled: disabled.map(Arc::new),
         }
     }
 

@@ -39,6 +39,9 @@ fn classes() -> Arc<ClassRegistry> {
     registry.add_class(ClassMetadata::class(
         "Symfony\\Component\\String\\LazyString",
     ));
+    registry.add_class(ClassMetadata::class(
+        "Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider",
+    ));
     Arc::new(registry)
 }
 
@@ -113,7 +116,7 @@ fn load(file: &str) -> Json {
 #[test]
 fn service_files_load_as_in_php() {
     let files = DATA.as_array().expect("files");
-    assert_eq!(64, files.len());
+    assert_eq!(21, files.len());
     let mut failures = Vec::new();
     for expected in files {
         let file = expected["file"].as_str().expect("file");

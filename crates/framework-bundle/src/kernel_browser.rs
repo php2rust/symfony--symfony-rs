@@ -11,18 +11,21 @@
 //! gives the `AbstractBrowser`; [`KernelBrowserMethods`] holds the
 //! methods upstream adds to it. `gc_collect_cycles()` has no counterpart:
 //! a service is dropped when the container forgets it. `loginUser()`
-//! takes a [`UserRef`] (a `UserInterface` by its type). Not ported: `getProfile()` of a kernel
-//! with a profiler (no `profiler` service) and the insulated
-//! `doRequestInProcess()`.
+//! takes a [`UserRef`] (a `UserInterface` by its type). Not ported: the insulated
+//! `doRequestInProcess()`, so `insulate()` refuses as upstream does without
+//! the Process component. The container configurator is called with
+//! [`KernelBrowser::get_container`]'s answer.
 
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
 use php_value::serialize::try_serialize;
-use php_value::{PhpArray, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_browser_kit::{
-    AbstractBrowser, Client, Cookie, CookieJar, Error, History, Request, Response,
+    AbstractBrowser, Client, Cookie, CookieJar, Error, History, Request, RequestOptions, Response,
 };
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
+use symfony_dom_crawler::crawler::Crawler;
+use symfony_http_foundation::request::ContentValue;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_foundation::session_object::SessionObject;
@@ -35,8 +38,12 @@ use symfony_security_core::authentication::token::abstract_token::AbstractTokenS
 use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_interface::user_value;
+use symfony_webhook::bundle::services::request_factory_of;
 
 use crate::test::{TestBrowserToken, TestContainer};
+
+const ROUTE_NOT_FOUND_EXCEPTION: &str =
+    "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException";
 
 /// `Symfony\Bundle\FrameworkBundle\KernelBrowser`.
 pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\KernelBrowser";
@@ -90,7 +97,33 @@ impl BrowserContainer {
         }
         .map_err(|e| thrown(&e))
     }
+
+    /// The container as a PHP value.
+    ///
+    /// # Errors
+    ///
+    /// The kernel's container has no object.
+    pub fn to_value(&self) -> Result<Value, Error> {
+        match self {
+            Self::Test(value) => Ok(value.clone()),
+            Self::Kernel(container) => container
+                .as_container()
+                .map(
+                    symfony_dependency_injection::container_interface::ContainerProtected::to_value,
+                )
+                .ok_or_else(|| {
+                    Error::Thrown(Thrown::new(
+                        "LogicException",
+                        "The kernel's container has no object.",
+                        0,
+                    ))
+                }),
+        }
+    }
 }
+
+/// `$containerConfigurator`: what sets up the container of a client.
+pub type ContainerConfigurator = Arc<dyn Fn(&BrowserContainer) -> Result<(), Error> + Send + Sync>;
 
 /// `KernelBrowser`'s own state over the parent's.
 #[expect(
@@ -103,6 +136,11 @@ pub struct KernelBrowser {
     has_performed_request: bool,
     profiler: bool,
     reboot: bool,
+    container_configurator: Option<ContainerConfigurator>,
+    /// `$configuredContainer`, a `\WeakReference`.
+    configured_container: Option<Weak<dyn ContainerInterface>>,
+    /// `$tokens`: the `TestBrowserToken`s by firewall context.
+    tokens: PhpArray,
 }
 
 impl KernelBrowser {
@@ -115,6 +153,9 @@ impl KernelBrowser {
             has_performed_request: false,
             profiler: false,
             reboot: true,
+            container_configurator: None,
+            configured_container: None,
+            tokens: PhpArray::new(),
         }
     }
 
@@ -184,6 +225,64 @@ impl KernelBrowser {
     pub fn enable_reboot(&mut self) {
         self.reboot = true;
     }
+
+    /// `setContainerConfigurator($configurator)`: configures the container
+    /// for the lifetime of this client. The configurator is applied right
+    /// away and then again after each kernel reboot, before the container
+    /// has been used to handle a request.
+    ///
+    /// # Errors
+    ///
+    /// What the configurator throws; the kernel is not booted.
+    pub fn set_container_configurator(
+        &mut self,
+        configurator: ContainerConfigurator,
+    ) -> Result<(), Error> {
+        let configure = Arc::clone(&configurator);
+        self.container_configurator = Some(configurator);
+        let container = self.kernel.get_container().map_err(|e| thrown(&e))?;
+        self.configured_container = Some(Arc::downgrade(&container));
+        configure(&self.get_container()?)
+    }
+
+    /// `keepState()`: the copies that the test container keeps of its
+    /// services' state.
+    fn keep_state(&self) -> Result<PhpArray, Error> {
+        let container = match self.get_container() {
+            Ok(container) => container,
+            // the kernel was shut down, its state is gone already
+            Err(Error::Thrown(e)) if e.class == "LogicException" => return Ok(PhpArray::new()),
+            Err(e) => return Err(e),
+        };
+
+        match &container {
+            BrowserContainer::Test(value) => {
+                test_container(value)?.keep_state().map_err(|e| thrown(&e))
+            }
+            BrowserContainer::Kernel(_) => Ok(PhpArray::new()),
+        }
+    }
+
+    /// Applies the container configurator to a container that it did not
+    /// configure yet.
+    fn configure_container(&mut self) -> Result<(), Error> {
+        let Some(configurator) = self.container_configurator.clone() else {
+            return Ok(());
+        };
+        self.kernel.boot().map_err(|e| thrown(&e))?;
+
+        let container = self.kernel.get_container().map_err(|e| thrown(&e))?;
+        let is_configured = self
+            .configured_container
+            .as_ref()
+            .and_then(Weak::upgrade)
+            .is_some_and(|configured| Arc::ptr_eq(&configured, &container));
+        if is_configured {
+            return Ok(());
+        }
+        self.configured_container = Some(Arc::downgrade(&container));
+        configurator(&self.get_container()?)
+    }
 }
 
 impl Client for KernelBrowser {
@@ -194,11 +293,21 @@ impl Client for KernelBrowser {
     /// not before the first (`WebTestCase::createClient()` boots it).
     fn do_request(&mut self, request: &RequestHandle) -> Result<ResponseHandle, Error> {
         if self.has_performed_request && self.reboot {
+            let kept_state = self.keep_state()?;
             self.kernel.boot().map_err(|e| thrown(&e))?;
             self.kernel.shutdown().map_err(|e| thrown(&e))?;
+
+            if !kept_state.is_empty() {
+                self.kernel.boot().map_err(|e| thrown(&e))?;
+                if let BrowserContainer::Test(container) = self.get_container()? {
+                    test_container(&container)?.set_kept_state(kept_state);
+                }
+            }
         } else {
             self.has_performed_request = true;
         }
+
+        self.configure_container()?;
 
         if self.profiler {
             self.profiler = false;
@@ -212,7 +321,33 @@ impl Client for KernelBrowser {
     }
 
     fn filter_request(&mut self, request: &Request) -> Result<RequestHandle, Error> {
-        self.parent.filter_request(request)
+        let request = self.parent.filter_request(request)?;
+
+        if !self.tokens.is_empty() {
+            request.with_mut(|request| {
+                request
+                    .attributes_mut()
+                    .set("_security_test_tokens", Value::Array(self.tokens.clone()));
+            });
+        }
+
+        Ok(request)
+    }
+
+    /// Refuses requests in another process when a container configurator is
+    /// registered.
+    fn insulate(&mut self, insulated: bool) -> Result<(), Error> {
+        if insulated && self.container_configurator.is_some() {
+            return Err(Error::Logic(
+                "Cannot insulate requests when a container configurator is registered, as closures cannot be passed to the insulated process.".to_owned(),
+            ));
+        }
+
+        Ok(())
+    }
+
+    fn restart(&mut self) {
+        self.tokens = PhpArray::new();
     }
 
     fn filter_response(&mut self, response: &ResponseHandle) -> Result<Response, Error> {
@@ -282,6 +417,36 @@ pub trait KernelBrowserMethods {
         firewall_context: &str,
         token_attributes: PhpArray,
     ) -> Result<(), Error>;
+
+    /// `setContainerConfigurator($configurator)`.
+    ///
+    /// # Errors
+    ///
+    /// See [`KernelBrowser::set_container_configurator`].
+    fn set_container_configurator(
+        &mut self,
+        configurator: ContainerConfigurator,
+    ) -> Result<(), Error>;
+
+    /// `sendWebhook($type, $event, $payload, $secret)`: posts a webhook to
+    /// the application, signed as the "webhook.routing" entry `ty` expects
+    /// it, or with `secret` instead of the configured one, to check that it
+    /// is rejected.
+    ///
+    /// Only the routing entries that use the generic request parser of the
+    /// Webhook component are supported.
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` when the Webhook component is not enabled or its
+    /// route is missing; what making the request or the application throws.
+    fn send_webhook(
+        &mut self,
+        ty: &str,
+        event: &str,
+        payload: PhpArray,
+        secret: Option<&str>,
+    ) -> Result<Crawler, Error>;
 }
 
 impl KernelBrowserMethods for AbstractBrowser<KernelBrowser> {
@@ -415,6 +580,11 @@ impl KernelBrowserMethods for AbstractBrowser<KernelBrowser> {
         token.abstract_token().set_attributes(token_attributes);
         let token = token_value(&token.into_ref());
 
+        // stateless firewalls don't read the session, so the token is also sent with each request
+        self.client_mut()
+            .tokens
+            .insert(Key::from(firewall_context), token.clone());
+
         let container = self.get_container()?;
         let storage = container.get("security.untracked_token_storage")?;
         call_with(&storage, "setToken", std::slice::from_ref(&token))?;
@@ -433,6 +603,108 @@ impl KernelBrowserMethods for AbstractBrowser<KernelBrowser> {
         session.save().map_err(|e| session_error(&e))?;
 
         Ok(())
+    }
+
+    fn set_container_configurator(
+        &mut self,
+        configurator: ContainerConfigurator,
+    ) -> Result<(), Error> {
+        self.client_mut().set_container_configurator(configurator)
+    }
+
+    fn send_webhook(
+        &mut self,
+        ty: &str,
+        event: &str,
+        payload: PhpArray,
+        secret: Option<&str>,
+    ) -> Result<Crawler, Error> {
+        let container = self.get_container()?;
+
+        if !container.has("webhook.test.request_factory")? {
+            return Err(Error::Thrown(Thrown::new(
+                "LogicException",
+                format!(
+                    "\"{CLASS}::sendWebhook\" requires the Webhook component to be enabled. Try running \"composer require symfony/webhook\"."
+                ),
+                0,
+            )));
+        }
+
+        let router = container.get("router")?;
+        let uri = call_with(
+            &router,
+            "generate",
+            &[
+                Value::from("_webhook_controller"),
+                Value::Array(php_array!["type" => ty]),
+            ],
+        )
+        .map_err(|error| match error {
+            Error::Thrown(previous) if previous.class == ROUTE_NOT_FOUND_EXCEPTION => {
+                let mut thrown = Thrown::new(
+                    "LogicException",
+                    format!(
+                        "\"{CLASS}::sendWebhook\" requires the \"_webhook_controller\" route. Did you forget to import \"@FrameworkBundle/Resources/config/routing/webhook.php\" in your routes?"
+                    ),
+                    0,
+                );
+                thrown.previous = Some(Box::new(previous));
+                Error::Thrown(thrown)
+            }
+            error => error,
+        })?;
+        let uri = uri
+            .to_php_string()
+            .map_or_default(|uri| uri.to_string_lossy().into_owned());
+
+        let factory = container.get("webhook.test.request_factory")?;
+        let Some(factory) = request_factory_of(&factory) else {
+            return Err(Error::Thrown(Thrown::new(
+                "Error",
+                format!(
+                    "Call to undefined method {}::createRequest()",
+                    factory.debug_type()
+                ),
+                0,
+            )));
+        };
+        let mut request = factory
+            .create_request(&uri, ty, event, payload, secret)
+            .map_err(|error| Error::Thrown(webhook_thrown(&error)))?;
+        let content = match request.get_content(false).map_err(|e| session_error(&e))? {
+            ContentValue::String(content) => content,
+            ContentValue::Resource(_) => PhpString::default(),
+        };
+        let mut server = PhpArray::new();
+
+        for (name, values) in request.headers().all().iter() {
+            let name = String::from_utf8_lossy(&name.bytes()).into_owned();
+            let name = if name == "content-type" {
+                "CONTENT_TYPE".to_owned()
+            } else {
+                format!("HTTP_{}", name.replace('-', "_").to_ascii_uppercase())
+            };
+            let values: Vec<String> = values
+                .iter()
+                .map(|value| {
+                    value
+                        .as_ref()
+                        .map_or_default(|value| value.to_string_lossy().into_owned())
+                })
+                .collect();
+            server.insert(Key::from(name.as_str()), Value::from(values.join(", ")));
+        }
+
+        self.request(
+            "POST",
+            &uri,
+            RequestOptions {
+                server,
+                content: Some(content),
+                ..RequestOptions::default()
+            },
+        )
     }
 }
 
@@ -462,6 +734,18 @@ fn not_serializable(user: &Value, previous: Thrown) -> Error {
     );
     thrown.previous = Some(Box::new(previous));
     Error::Thrown(thrown)
+}
+
+/// What a webhook request factory threw, as browser-kit passes it on.
+fn webhook_thrown(e: &symfony_webhook::exception::Error) -> Thrown {
+    use symfony_webhook::exception::Error as WebhookError;
+
+    match e {
+        WebhookError::Php(thrown) => thrown.clone(),
+        WebhookError::Webhook(e) => Thrown::new(e.class().name(), e.message(), 0),
+        WebhookError::HttpFoundation(e) => Thrown::new(e.class().name(), e.message().clone(), 0),
+        e => Thrown::new("Exception", e.message(), 0),
+    }
 }
 
 /// An http-foundation error as browser-kit passes it on.

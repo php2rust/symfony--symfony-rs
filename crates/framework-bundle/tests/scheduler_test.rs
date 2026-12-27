@@ -54,7 +54,7 @@ fn recorded(test: &str) -> &'static Json {
 }
 
 /// A fixture object without state (`FooMessage`, `BarMessage`,
-/// `DummyTaskWithCustomReceiver`).
+/// `DummyTaskWithCustomReceiver`, `StatefulTask`).
 #[derive(Debug)]
 struct Plain(String);
 
@@ -250,6 +250,7 @@ pub fn register_services(registry: &mut ClassRegistry) {
             .map_err(|e| symfony_dependency_injection::Error::logic(e.to_string()))?;
         Ok(SharedCommand::new(command).to_value())
     });
+    add("StatefulTask", |_| Ok(Value::Object(plain("StatefulTask"))));
     add("DummyTaskWithCustomReceiver", |_| {
         Ok(Value::Object(plain("DummyTaskWithCustomReceiver")))
     });
@@ -590,5 +591,27 @@ fn testSchedulerWithCustomTransport() {
         let php = recorded("custom_receiver");
         assert_eq!(php["has"], Json::Bool(has));
         assert_eq!(php["same"], Json::Bool(same));
+    });
+}
+
+/// `runStatefulSchedule()`.
+fn run_stateful_schedule(case: &WebTestCase<AbstractWebTestCase>) -> usize {
+    let clock = boot(case, "2023-10-26T08:59:59Z");
+    let (_, cron) = receiver(case, "scheduler_stateful");
+
+    assert_eq!(0, cron.get(None).expect("get").len());
+    clock.sleep(1).expect("sleep");
+
+    cron.get(None).expect("get").len()
+}
+
+#[test]
+fn testStatefulScheduleStateIsResetWhenTheKernelIsShutDown() {
+    with_test_case(CLASS, "testStatefulScheduleState", |case| {
+        assert_eq!(1, run_stateful_schedule(case));
+
+        case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+
+        assert_eq!(1, run_stateful_schedule(case));
     });
 }

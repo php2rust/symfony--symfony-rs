@@ -64,7 +64,7 @@ symfony-dom-crawler = { path = "../dom-crawler" }
 symfony-http-kernel = { path = "../http-kernel" }
 # The FileLinkFormatter of the text descriptor (debug:router).
 symfony-error-handler = { path = "../error-handler" }
-symfony-routing = { path = "../routing", features = ["attribute", "dependency-injection", "yaml"] }
+symfony-routing = { path = "../routing", features = ["attribute", "console", "dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }
 # FormPass and the constructors of the form services.
 symfony-form = { path = "../form", features = ["dependency-injection", "data-collector"] }
@@ -103,7 +103,7 @@ symfony-var-exporter = { path = "../var-exporter" }
 # The CSRF token manager of AbstractController::isCsrfTokenValid().
 symfony-security-csrf = { path = "../security-csrf" }
 # AbstractController::addLink() and sendEarlyHints().
-symfony-web-link = { path = "../web-link" }
+symfony-web-link = { path = "../web-link", features = ["dependency-injection"] }
 # LazyString, the secrets' env var values.
 symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 # ConsoleProfilerListener and the TraceableCommand of `--profile`.
@@ -113,7 +113,7 @@ symfony-translation = { path = "../translation", features = ["dependency-injecti
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
 # The http-client services (HttpClientPass, the clients and the
 # data_collector.http_client collector) of http_client.php.
-symfony-http-client = { path = "../http-client", features = ["dependency-injection", "data-collector"] }
+symfony-http-client = { path = "../http-client", features = ["cache", "dependency-injection", "data-collector"] }
 # The mailer and messenger services (mailer.php, messenger.php) and
 # MailerAssertionsTrait.
 symfony-mailer = { path = "../mailer", features = ["clock", "dependency-injection", "data-collector"] }
@@ -121,11 +121,11 @@ symfony-mailer = { path = "../mailer", features = ["clock", "dependency-injectio
 # (WorkflowValidatorPass builds the definitions).
 symfony-workflow = { path = "../workflow", features = ["dependency-injection", "data-collector"] }
 # The object mapper services (object_mapper.php) and ReverseMappingPass.
-symfony-object-mapper = { path = "../object-mapper", features = ["dependency-injection"] }
+symfony-object-mapper = { path = "../object-mapper", features = ["dependency-injection", "http-kernel"] }
 symfony-messenger = { path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
 # The lock services (lock.php) and sys_get_temp_dir() of the flock store's
 # path (src/php_functions.rs).
-symfony-lock = { path = "../lock", features = ["dependency-injection", "rate-limiter"] }
+symfony-lock = { path = "../lock", features = ["dependency-injection", "http-kernel", "rate-limiter"] }
 # The scheduler services (scheduler.php), AddScheduleMessengerPass and
 # what it defines for each schedule.
 symfony-scheduler = { path = "../scheduler", features = ["dependency-injection"] }
@@ -140,6 +140,17 @@ symfony-notifier = { path = "../notifier", features = ["clock", "dependency-inje
 # tests/container_debug_command_test.rs.
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
 
+# The bundles of the other components, which FrameworkBundle requires.
+symfony-json-path = { path = "../json-path", features = ["dependency-injection"] }
+symfony-json-schema = { path = "../json-schema", features = ["dependency-injection", "serializer", "validator"] }
+symfony-key-management = { path = "../key-management", features = ["dependency-injection", "console", "data-collector"] }
+symfony-process-dependency-injection = { path = "../process-dependency-injection" }
+symfony-remote-event = { path = "../remote-event", features = ["dependency-injection"] }
+symfony-semaphore = { path = "../semaphore", features = ["dependency-injection", "lock"] }
+symfony-uid = { path = "../uid", features = ["console", "dependency-injection"] }
+# Also WebhookController::handle() (src/controller/services.rs).
+symfony-webhook = { path = "../webhook", features = ["dependency-injection"] }
+
 [build-dependencies]
 # Compiles the templates of TemplateControllerTest (tests/fixtures/template_controller).
 twig = { workspace = true }
@@ -147,6 +158,10 @@ twig = { workspace = true }
 symfony-twig-bridge = { path = "../twig-bridge" }
 
 [dev-dependencies]
+symfony-bundle-test = { path = "../bundle-test" }
+# `\Locale::setDefault()` of ConsoleLocaleTest and ConsoleLocaleListenerTest.
+php-intl = { workspace = true }
+symfony-http-foundation = { path = "../http-foundation", features = ["intl"] }
 # XmlFileLoader for SerializerCacheWarmerTest.
 symfony-serializer = { path = "../serializer", features = ["xml-mapping"] }
 # TwigBundle in the functional kernel of BundlePathsTest.
@@ -157,7 +172,11 @@ symfony-twig-bridge = { path = "../twig-bridge" }
 symfony-validator = { path = "../validator", features = ["xml", "yaml"] }
 # The `\DateTimeImmutable` ApiAttributesTest's controller returns.
 php-date = { workspace = true }
-# A real `Twig\Environment` for TemplateControllerTest.
+# The Expression that the controller events evaluate (FrameworkExtensionTestCase).
+symfony-expression-language = { path = "../expression-language" }
+# The JSON Schema validation of lint:yaml (YamlLintCommandTest).
+symfony-yaml = { path = "../yaml", features = ["json-schema"] }
+# A real `Twig\Environment` for the bundle templates.
 twig = { workspace = true }
 # Parameterized tests (each controller test runs for AbstractController and ControllerHelper).
 rstest = "0.26.1"

@@ -12,7 +12,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, php_array};
+use php_value::{Handle, PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_console::application::{Application as BaseApplication, SharedCommand};
 use symfony_console::command::command::Command;
 use symfony_console::event::console_error_event::ConsoleErrorEvent;
@@ -69,6 +70,7 @@ struct MockKernel {
     bundles: Vec<(String, Arc<dyn BundleInterface>)>,
     container: Arc<dyn ContainerInterface>,
     boots: AtomicUsize,
+    get_bundles: AtomicUsize,
 }
 
 impl HttpKernelInterface for MockKernel {
@@ -93,11 +95,16 @@ impl BaseKernel for MockKernel {
     }
 
     fn get_bundles(&self) -> Vec<(String, Arc<dyn BundleInterface>)> {
+        self.get_bundles.fetch_add(1, Ordering::SeqCst);
         self.bundles.clone()
     }
 
     fn get_bundle(&self, name: &str) -> DiResult<Arc<dyn BundleInterface>> {
-        Err(Error::invalid_argument(format!("no bundle {name}")))
+        self.bundles
+            .iter()
+            .find(|(bundle, _)| bundle == name)
+            .map(|(_, bundle)| Arc::clone(bundle))
+            .ok_or_else(|| Error::invalid_argument(format!("no bundle {name}")))
     }
 
     fn locate_resource(&self, name: &str) -> DiResult<String> {
@@ -294,6 +301,7 @@ fn get_kernel(
             .collect(),
         container,
         boots: AtomicUsize::new(0),
+        get_bundles: AtomicUsize::new(0),
     });
     (kernel, dispatcher)
 }
@@ -495,6 +503,7 @@ fn testEagerCommandRegistrationFailureIsRethrown() {
         bundles: Vec::new(),
         container: Arc::new(Mutex::new(container)),
         boots: AtomicUsize::new(0),
+        get_bundles: AtomicUsize::new(0),
     });
 
     let mut application = Application::new(kernel as Arc<dyn KernelInterface>).unwrap();
@@ -557,6 +566,7 @@ fn testBundleCommandRegistrationFailureIsRethrown() {
         bundles: vec![(bundle.get_name(), bundle)],
         container: Arc::new(Mutex::new(container)),
         boots: AtomicUsize::new(0),
+        get_bundles: AtomicUsize::new(0),
     });
 
     let mut application = Application::new(kernel as Arc<dyn KernelInterface>).unwrap();
@@ -580,6 +590,65 @@ fn testBundleCommandRegistrationFailureIsRethrown() {
         Some("bundle boom"),
         error.previous().as_ref().map(ConsoleError::message)
     );
+}
+
+/// `getKernelWithCommandBundles($bundles)`.
+fn get_kernel_with_command_bundles(
+    bundles: Vec<(String, Arc<dyn BundleInterface>)>,
+) -> Arc<MockKernel> {
+    let names = PhpArray::list(bundles.iter().map(|(name, _)| Value::from(name.as_str())));
+    let container = Container::new(Some(
+        ParameterBag::new(&php_array![
+            "console.command.ids" => PhpArray::new(),
+            "console.lazy_command.ids" => PhpArray::new(),
+            "console.command.bundles" => names,
+        ])
+        .unwrap(),
+    ));
+
+    Arc::new(MockKernel {
+        bundles,
+        container,
+        boots: AtomicUsize::new(0),
+        get_bundles: AtomicUsize::new(0),
+    })
+}
+
+#[test]
+fn testNoBundleIsInstantiatedWhenNoneRegistersCommands() {
+    let kernel = get_kernel_with_command_bundles(Vec::new());
+
+    let mut application = new_application(&kernel);
+
+    assert!(
+        application
+            .all(None)
+            .unwrap()
+            .iter()
+            .all(|(name, _)| name != "example")
+    );
+    verify(&kernel, None);
+    assert_eq!(0, kernel.get_bundles.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testOnlyTheBundlesRegisteringCommandsAreInstantiated() {
+    let command = example_command();
+    let bundle = create_bundle_mock(vec![command.clone()]);
+
+    let kernel =
+        get_kernel_with_command_bundles(vec![("CommandBundle".to_owned(), bundle.clone())]);
+
+    let mut application = new_application(&kernel);
+
+    let (found, deprecations) =
+        symfony_deprecation_contracts::collect(|| application.get("example").unwrap());
+    assert_deprecated(&deprecations, &register_commands_deprecation(MOCK_BUNDLE));
+
+    assert!(command.ptr_eq(&found));
+    verify(&kernel, None);
+    verify_bundle(&bundle);
+    assert_eq!(0, kernel.get_bundles.load(Ordering::SeqCst));
 }
 
 /// `createEventForSuggestingPackages($command, $alternatives)`: the
@@ -617,6 +686,120 @@ fn testSuggestingPackagesWithPartialMatchAndNoAlternatives() {
 fn testSuggestingPackagesWithPartialMatchAndAlternatives() {
     let result = create_event_for_suggesting_packages("server", &["server:run"]);
     assert!(!result.contains("You may be looking for a command provided by"));
+}
+
+// provideCommandsSuggestingAPackage()
+#[rstest]
+#[case::api_openapi_export("api:openapi:export", "ApiPlatformBundle", "api-platform/symfony")]
+#[case::bazinga_js_translation_dump(
+    "bazinga:js-translation:dump",
+    "BazingaJsTranslationBundle",
+    "willdurand/js-translation-bundle"
+)]
+#[case::debug_live_component(
+    "debug:live-component",
+    "LiveComponentBundle",
+    "symfony/ux-live-component"
+)]
+#[case::debug_twig_component(
+    "debug:twig-component",
+    "TwigComponentBundle",
+    "symfony/ux-twig-component"
+)]
+#[case::doctrine_fixtures_load(
+    "doctrine:fixtures:load",
+    "DoctrineFixturesBundle",
+    "doctrine/doctrine-fixtures-bundle --dev"
+)]
+#[case::doctrine_migrations_migrate(
+    "doctrine:migrations:migrate",
+    "DoctrineMigrationsBundle",
+    "doctrine/doctrine-migrations-bundle"
+)]
+#[case::doctrine_mongodb_schema_create(
+    "doctrine:mongodb:schema:create",
+    "DoctrineMongoDBBundle",
+    "doctrine/mongodb-odm-bundle"
+)]
+#[case::doctrine_schema_update("doctrine:schema:update", "Doctrine ORM", "symfony/orm-pack")]
+#[case::hautelook_fixtures_load(
+    "hautelook:fixtures:load",
+    "HautelookAliceBundle",
+    "hautelook/alice-bundle --dev"
+)]
+#[case::league_oauth2_server_create_client(
+    "league:oauth2-server:create-client",
+    "LeagueOAuth2ServerBundle",
+    "league/oauth2-server-bundle"
+)]
+#[case::lexik_jwt_generate_keypair(
+    "lexik:jwt:generate-keypair",
+    "LexikJWTAuthenticationBundle",
+    "lexik/jwt-authentication-bundle"
+)]
+#[case::make_admin_dashboard(
+    "make:admin:dashboard",
+    "EasyAdminBundle",
+    "easycorp/easyadmin-bundle"
+)]
+#[case::make_controller("make:controller", "MakerBundle", "symfony/maker-bundle --dev")]
+#[case::sass_build("sass:build", "SassBundle", "symfonycasts/sass-bundle")]
+#[case::server_dump("server:dump", "Debug Bundle", "symfony/debug-bundle --dev")]
+#[case::tailwind_build("tailwind:build", "TailwindBundle", "symfonycasts/tailwind-bundle")]
+#[case::ux_icons_import("ux:icons:import", "UXIconsBundle", "symfony/ux-icons")]
+#[case::ux_install("ux:install", "UXToolkitBundle", "symfony/ux-toolkit")]
+#[case::ux_native_build_configs("ux:native:build-configs", "UXNativeBundle", "symfony/ux-native")]
+#[case::ux_toolkit_create_kit("ux:toolkit:create-kit", "UXToolkitBundle", "symfony/ux-toolkit")]
+#[case::ux_translator_warm_cache(
+    "ux:translator:warm-cache",
+    "UxTranslatorBundle",
+    "symfony/ux-translator"
+)]
+fn testSuggestingPackageForCommand(
+    #[case] command: &str,
+    #[case] bundle: &str,
+    #[case] package: &str,
+) {
+    let result = create_event_for_suggesting_packages(command, &[]);
+
+    assert!(
+        result.contains(&format!(
+            "provided by the \"{bundle}\" which is currently not installed. Try running \"composer require {package}\"."
+        )),
+        "{result}"
+    );
+}
+
+#[test]
+fn testNotSuggestingPackageForUnknownNamespace() {
+    let result = create_event_for_suggesting_packages("unknown:command", &[]);
+    assert!(!result.contains("You may be looking for a command provided by"));
+}
+
+#[test]
+fn testNotSuggestingPackageWithoutDefaultAndPartialMatch() {
+    let result = create_event_for_suggesting_packages("ux:unknown", &[]);
+    assert!(!result.contains("You may be looking for a command provided by"));
+}
+
+#[test]
+fn testNotSuggestingPackageForACommandOfACoreNamespace() {
+    let result = create_event_for_suggesting_packages("debug:route", &[]);
+    assert!(!result.contains("You may be looking for a command provided by"));
+}
+
+#[test]
+fn testSuggestingPackagesWithExactMatchAndAlternatives() {
+    // a partially installed namespace: DoctrineBundle is there, the fixtures bundle is not
+    let result = create_event_for_suggesting_packages(
+        "doctrine:fixtures:load",
+        &["doctrine", "doctrine:database", "doctrine:schema"],
+    );
+
+    assert!(
+        result.contains("provided by the \"DoctrineFixturesBundle\""),
+        "{result}"
+    );
 }
 
 #[test]

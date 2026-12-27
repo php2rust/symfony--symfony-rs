@@ -9,7 +9,8 @@
 //! is read from the class registry of the container that creates the
 //! service, and given to twig-rs's `AttributeExtension` as its metadata.
 //!
-//! An attribute argument with no Rust counterpart (`isSafeCallback`, a
+//! An attribute argument with no Rust counterpart (an `isSafeCallback` other
+//! than the one of the bridge's `RoutingExtension`, a
 //! `deprecationInfo` object, a parameter default that is not a scalar or
 //! an empty array) is refused with a `LogicException` when an environment
 //! builds the extension.
@@ -30,7 +31,9 @@ use symfony_dependency_injection::class_metadata::{
     self as di, AttributeMetadata, ClassRegistry, current_class_registry,
 };
 use symfony_dependency_injection::exception::Error;
+use symfony_twig_bridge::extension::routing_extension::{self, RoutingExtension};
 use symfony_twig_bridge::service::ExtensionObject;
+use twig::callable::SafeCallback;
 use twig::extension::Extension;
 use twig::extension::attribute::{
     AsTwigFilter, AsTwigFunction, AsTwigTest, AttributeExtension, ClassMetadata, MethodMetadata,
@@ -41,6 +44,7 @@ use twig::util::callable_arguments::Parameter;
 
 use crate::services::{add, argument};
 
+const EXTENSION_INTERFACE: &str = "Twig\\Extension\\ExtensionInterface";
 const AS_TWIG_FILTER: &str = "Twig\\Attribute\\AsTwigFilter";
 const AS_TWIG_FUNCTION: &str = "Twig\\Attribute\\AsTwigFunction";
 const AS_TWIG_TEST: &str = "Twig\\Attribute\\AsTwigTest";
@@ -94,7 +98,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             move || {
                 let metadata = class_metadata(classes.as_deref(), &class)
                     .map_err(|e| twig::Error::logic(e.to_string()))?;
-                let extension: Rc<dyn Extension> = Rc::new(AttributeExtension::new(metadata));
+                let mut extension = AttributeExtension::new(metadata);
+                if classes
+                    .as_ref()
+                    .is_some_and(|classes| classes.is_a(&class, EXTENSION_INTERFACE))
+                {
+                    extension = extension.of_extension();
+                }
+                let extension: Rc<dyn Extension> = Rc::new(extension);
                 Ok(extension)
             },
         ))
@@ -156,7 +167,7 @@ fn method_metadata(
                 needs_context: a.bool("needsContext"),
                 needs_is_sandboxed: a.bool("needsIsSandboxed"),
                 is_safe: a.strings("isSafe"),
-                is_safe_callback: None,
+                is_safe_callback: a.safe_callback(&where_())?,
                 pre_escape: a.string("preEscape"),
                 preserves_safety: a.strings("preservesSafety"),
                 deprecation_info: None,
@@ -171,7 +182,7 @@ fn method_metadata(
                 needs_context: a.bool("needsContext"),
                 needs_is_sandboxed: a.bool("needsIsSandboxed"),
                 is_safe: a.strings("isSafe"),
-                is_safe_callback: None,
+                is_safe_callback: a.safe_callback(&where_())?,
                 deprecation_info: None,
                 always_allowed_in_sandbox: a.bool("alwaysAllowedInSandbox"),
             }));
@@ -216,16 +227,14 @@ impl Arguments {
                 named.insert(Key::from(name.as_str()), value.clone());
             }
         }
-        for unsupported in ["isSafeCallback", "deprecationInfo"] {
-            if named
-                .get(&Key::from(unsupported))
-                .is_some_and(|value| !value.is_null())
-            {
-                return Err(Error::logic(format!(
-                    "The \"{unsupported}\" argument of the \"#[{}]\" attribute on method \"{method}\" has no Rust counterpart.",
-                    attribute.class.trim_start_matches('\\')
-                )));
-            }
+        if named
+            .get(&Key::from("deprecationInfo"))
+            .is_some_and(|value| !value.is_null())
+        {
+            return Err(Error::logic(format!(
+                "The \"deprecationInfo\" argument of the \"#[{}]\" attribute on method \"{method}\" has no Rust counterpart.",
+                attribute.class.trim_start_matches('\\')
+            )));
         }
         Ok(Self(named))
     }
@@ -234,6 +243,31 @@ impl Arguments {
         self.0
             .get(&Key::from(name))
             .filter(|value| !value.is_null())
+    }
+
+    /// `isSafeCallback`: the bridge's `[RoutingExtension::class,
+    /// 'isUrlGenerationSafe']`, the only method that Rust has.
+    fn safe_callback(&self, method: &str) -> Result<Option<SafeCallback>> {
+        let Some(callback) = self.value("isSafeCallback") else {
+            return Ok(None);
+        };
+        let part = |index| {
+            callback
+                .as_array()
+                .and_then(|callback| callback.get(&Key::Int(index)))
+                .and_then(Value::to_php_string)
+                .map_or_default(|part| part.to_string_lossy().into_owned())
+        };
+        if part(0)
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case(RoutingExtension::CLASS)
+            && part(1).eq_ignore_ascii_case("isUrlGenerationSafe")
+        {
+            return Ok(Some(routing_extension::is_url_generation_safe));
+        }
+        Err(Error::logic(format!(
+            "The \"isSafeCallback\" argument of the attribute on method \"{method}\" has no Rust counterpart."
+        )))
     }
 
     fn bool(&self, name: &str) -> Option<bool> {

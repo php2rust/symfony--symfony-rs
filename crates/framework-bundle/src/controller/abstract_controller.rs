@@ -133,9 +133,9 @@ impl From<HttpError> for Error {
     }
 }
 
-impl From<super::redirect_controller::Error> for Error {
-    fn from(error: super::redirect_controller::Error) -> Self {
-        use super::redirect_controller::Error as Redirect;
+impl From<symfony_routing::controller::redirect_controller::Error> for Error {
+    fn from(error: symfony_routing::controller::redirect_controller::Error) -> Self {
+        use symfony_routing::controller::redirect_controller::Error as Redirect;
         match error {
             Redirect::HttpStatus(status) => {
                 Self::Http(HttpException::new(status, HttpArgs::default()))

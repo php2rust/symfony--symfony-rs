@@ -4,13 +4,18 @@
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsListCommandTest.php
 
 use php_value::{PhpArray, Value, php_array};
+use symfony_console::application::{Application, SharedCommand};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_framework_bundle::command::secrets_list_command::SecretsListCommand;
 
 use super::{StubVault, dotenv_vault, shared};
+use crate::functional_client::SymfonyCli;
 
-#[test]
-fn testExecute() {
+#[rstest::rstest]
+#[case::with_its_name(false)]
+#[case::single_command(true)]
+fn testExecute(#[case] single_command: bool) {
+    let _cli = SymfonyCli::start();
     let vault = StubVault::listing(php_array![
         "A" => "a",
         "B" => "b",
@@ -28,6 +33,12 @@ fn testExecute() {
     ]);
 
     let command = SecretsListCommand::command(shared(vault), Some(local_vault)).unwrap();
+    let command = SharedCommand::new(command);
+    let mut application = Application::default();
+    application.add_command(command.clone()).unwrap();
+    application
+        .set_default_command("secrets:list", single_command)
+        .unwrap();
     let mut tester = CommandTester::new(command);
     assert_eq!(
         0,
@@ -47,6 +58,9 @@ fn testExecute() {
     let display = display.trim_matches('\n');
 
     assert!(display.contains("// Use \"%env(<name>)%\" to reference a secret in a config file."));
+    let name = if single_command { "" } else { " secrets:list" };
+    let reveal = format!("To reveal the secrets run symfony console{name} --reveal");
+    assert!(display.contains(&reveal), "{display}");
     for pattern in [
         &br#"/\n\s*A\s+"a"\s*\n/"#[..],
         br#"/\n\s*B\s+"b"\s+\*\*\*\*\*\*\s*\n/"#,
@@ -64,5 +78,5 @@ fn testExecute() {
         );
     }
     assert!(display.contains("// Local values override secret values."));
-    assert!(display.contains("// Use secrets:set --local to define them."));
+    assert!(display.contains("// Use symfony console secrets:set --local to define them."));
 }

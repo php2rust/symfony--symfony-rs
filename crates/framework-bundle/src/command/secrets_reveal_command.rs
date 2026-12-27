@@ -77,7 +77,7 @@ impl CommandHandler for SecretsRevealCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command reveals a stored secret.\n",
             "\n",
-            "    <info>%command.full_name%</info>",
+            "    <info>%command.invocation%</info>",
         ));
         Ok(())
     }

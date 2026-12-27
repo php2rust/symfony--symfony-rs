@@ -24,8 +24,8 @@ const STATIC_EXTENSION: &str =
     "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\StaticExtensionWithAttributes";
 const RUNTIME_EXTENSION: &str =
     "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\RuntimeExtensionWithAttributes";
-const INVALID_EXTENSION: &str =
-    "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\InvalidExtensionWithAttributes";
+const EXTENSION_CLASS: &str =
+    "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\ExtensionClassWithAttributes";
 const AS_TWIG_FILTER: &str = "Twig\\Attribute\\AsTwigFilter";
 const AS_TWIG_FUNCTION: &str = "Twig\\Attribute\\AsTwigFunction";
 const AS_TWIG_TEST: &str = "Twig\\Attribute\\AsTwigTest";
@@ -73,7 +73,7 @@ fn classes() -> Arc<ClassRegistry> {
         ],
     )));
     registry.add_class(
-        ClassMetadata::class(INVALID_EXTENSION)
+        ClassMetadata::class(EXTENSION_CLASS)
             .with_parent(ABSTRACT_EXTENSION)
             .with_method(method("funFilter", false, &[(AS_TWIG_FILTER, "fun")])),
     );
@@ -84,7 +84,7 @@ fn classes() -> Arc<ClassRegistry> {
 /// The kernel's container: `TwigExtension` loaded, the services
 /// registered and autoconfigured, compiled with `AttributeExtensionPass`.
 fn boot(services: &[&str]) -> symfony_dependency_injection::Result<ContainerBuilder> {
-    symfony_config::composer::set_installed_versions([("symfony/twig-bundle", Some("8.1.9.0"))]);
+    symfony_config::composer::set_installed_versions([("symfony/twig-bundle", Some("8.2.1.0"))]);
     let parameters = php_array![
         "kernel.cache_dir" => "/var/cache",
         "kernel.build_dir" => "/var/cache",
@@ -158,47 +158,15 @@ fn attribute_extensions_are_registered_for_tagged_services() {
     }
 }
 
+/// Since 8.2 an extension class may have the attributes: it is only
+/// tagged as a runtime, its interface gives it the extension's tag.
 #[test]
-fn testInvalidExtensionClass() {
-    let error = boot(&[INVALID_EXTENSION]).expect_err("LogicException");
-
-    assert!(
-        error.instance_of("Symfony\\Component\\DependencyInjection\\Exception\\LogicException")
-    );
-    assert_eq!(
-        "The class \"Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\InvalidExtensionWithAttributes\" cannot extend \"Twig\\Extension\\AbstractExtension\" and use the \"#[Twig\\Attribute\\AsTwigFilter]\" attribute on method \"funFilter()\", choose one or the other.",
-        error.message()
-    );
-}
-
-#[test]
-fn an_extension_interface_class_is_refused() {
-    let mut registry = ClassRegistry::new();
-    registry.add_class(ClassMetadata::interface(EXTENSION_INTERFACE));
-    let class = ClassMetadata::class("App\\MyExtension")
-        .with_interfaces(&[EXTENSION_INTERFACE])
-        .with_method(method("f", true, &[(AS_TWIG_FILTER, "f")]));
-    registry.add_class(class.clone());
-    let reflector = symfony_dependency_injection::class_metadata::Reflector::Method {
-        class: Arc::new(class.clone()),
-        method: class.declared_method("f").expect("f").clone(),
-    };
-    let attribute = AttributeMetadata {
-        class: AS_TWIG_FILTER.to_owned(),
-        arguments: PhpArray::new(),
-    };
-    let definition = symfony_dependency_injection::Definition::child("");
-
-    let error = AttributeExtensionPass::autoconfigure_from_attribute(
-        &registry,
-        &definition,
-        &attribute,
-        &reflector,
-    )
-    .expect_err("LogicException");
+fn an_extension_class_with_attributes_is_not_an_attribute_extension() {
+    let container = boot(&[EXTENSION_CLASS]).expect("boot");
 
     assert_eq!(
-        "The class \"App\\MyExtension\" cannot implement \"Twig\\Extension\\ExtensionInterface\" and use the \"#[Twig\\Attribute\\AsTwigFilter]\" attribute on method \"f()\", choose one or the other.",
-        error.message()
+        vec!["twig.runtime".to_owned(), "twig.extension".to_owned()],
+        tag_names(&container, EXTENSION_CLASS)
     );
+    assert!(!container.has_definition(&format!(".twig.extension.{EXTENSION_CLASS}")));
 }

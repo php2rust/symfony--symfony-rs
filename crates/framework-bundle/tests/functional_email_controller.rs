@@ -6,23 +6,20 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/Bundle/TestBundle/Controller/EmailController.php
 
-use std::sync::Arc;
-
-use php_value::constants::Registry;
-use php_value::{Handle, Value};
+use php_value::Value;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
-use symfony_http_foundation::header_bag::ResponseHeaderBag;
-use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::controller::{ControllerResult, Parameter};
+use symfony_http_kernel::controller_resolver::Class;
+use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::program::Program;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::dependency_injection::{MAILER_INTERFACE, mailer_of};
 use symfony_mime::address::{Address, AddressArg};
 use symfony_mime::email::Email;
 use symfony_mime::part::{Body, DataPart};
+
+use super::functional_controllers::{action, program, redirect, response, thrown};
 
 /// `EmailController::class`.
 pub const EMAIL_CONTROLLER: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Controller\\EmailController";
@@ -39,11 +36,6 @@ pub fn register_services(registry: &mut DiRegistry) {
         ClassMetadata::class(EMAIL_CONTROLLER)
             .with_constructor(|_| Ok(ServiceObject::new(EMAIL_CONTROLLER).into_value())),
     );
-}
-
-/// A PHP exception of a failed step.
-fn thrown(error: impl std::fmt::Display) -> Throwable {
-    PhpException::new(PhpClass::Error, error.to_string()).throwable()
 }
 
 /// One of the two emails: to `to`, with the reply-to address `reply_to`.
@@ -90,26 +82,60 @@ fn index_action(_: &Value, arguments: &[Value]) -> Result<ControllerResult, Thro
     mailer
         .send(&SharedMessage::from(second), None)
         .map_err(thrown)?;
-    let response = Response::new(None::<&str>, 200, ResponseHeaderBag::empty())
-        .map_err(|e| Arc::new(e) as Throwable)?;
-    Ok(ControllerResult::Response(Handle::new(response)))
+    response("", 200)
+}
+
+/// `sendAndRedirectAction($mailer, $subject)`.
+fn send_and_redirect_action(_: &Value, arguments: &[Value]) -> Result<ControllerResult, Throwable> {
+    let mailer = arguments
+        .first()
+        .and_then(mailer_of)
+        .ok_or_else(|| thrown("The mailer argument is missing."))?;
+    let subject = arguments
+        .get(1)
+        .and_then(Value::to_php_string)
+        .map_or_default(|subject| subject.to_string_lossy().into_owned());
+    let mut email = Email::new(None, None);
+    email.to(["fabien@symfony.com"]).map_err(thrown)?;
+    email.from(["fabien@symfony.com"]).map_err(thrown)?;
+    email.subject(subject.as_str()).map_err(thrown)?;
+    email
+        .text(Some(Body::from("Bar!")), "utf-8")
+        .map_err(thrown)?;
+    mailer
+        .send(&SharedMessage::from(email), None)
+        .map_err(thrown)?;
+    redirect("/email_sent")
+}
+
+/// `sentAction()`.
+fn sent_action(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
+    response("", 200)
 }
 
 /// The program the controller is.
 pub fn email_controller_program() -> Program {
-    let name = format!("{EMAIL_CONTROLLER}::indexAction");
-    let message = format!("Non-static method {name}() cannot be called statically");
-    let unbound = Controller::new(move |_| {
-        Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
-    })
-    .with_name(&name)
-    .with_parameters([Parameter::new("mailer").typed(MAILER_INTERFACE)]);
-    let mut classes = ClassRegistry::new();
-    if let Err(error) = classes.declare_class(
-        Class::new(EMAIL_CONTROLLER)
-            .with_method(Method::new("indexAction", unbound).with_this(index_action)),
-    ) {
-        panic!("EmailController: {error:?}");
-    }
-    Program::new(classes, Registry::default())
+    let mailer = || Parameter::new("mailer").typed(MAILER_INTERFACE);
+    program([Class::new(EMAIL_CONTROLLER)
+        .with_method(action(
+            EMAIL_CONTROLLER,
+            "indexAction",
+            vec![mailer()],
+            Vec::new(),
+            index_action,
+        ))
+        .with_method(action(
+            EMAIL_CONTROLLER,
+            "sendAndRedirectAction",
+            vec![mailer(), Parameter::new("subject").typed("string")],
+            Vec::new(),
+            send_and_redirect_action,
+        ))
+        .with_method(action(
+            EMAIL_CONTROLLER,
+            "sentAction",
+            Vec::new(),
+            Vec::new(),
+            sent_action,
+        ))])
 }

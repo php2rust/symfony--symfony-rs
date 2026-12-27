@@ -15,7 +15,6 @@ use symfony_http_foundation::request_stack::RequestStack;
 use symfony_web_link::generic_link_provider::GenericLinkProvider;
 use symfony_web_link::link::Link;
 use twig::TwigCallable;
-use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
 use twig::runtime::{Call, R};
@@ -171,16 +170,9 @@ impl Extension for WebLinkExtension {
 /// (`$uri`, then `$rel` when `rel` is `None`, then `$attributes`).
 fn call_link(call: &Call<'_>, arguments: &[Value], method: &str, rel: Option<&str>) -> R {
     let method = format!("{METHOD}{method}");
-    let extension = call.env.extension(WebLinkExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<WebLinkExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                WebLinkExtension::CLASS
-            ))
-        })?;
+    let extension =
+        crate::service::extension_of::<WebLinkExtension>(call.env, WebLinkExtension::CLASS)?;
+    let extension = &*extension;
     let argument = |position: usize| arguments.get(position - 1).unwrap_or(&Value::Null);
     let uri = php::string(argument(1), &method, 1, "uri")?;
     let (rel, attributes_position) = match rel {

@@ -24,9 +24,11 @@ use std::fmt;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php_pcre::Pcre;
 use php_value::{PhpArray, PhpString, Thrown, Value};
 use symfony_event_dispatcher::{
-    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
+    Subscription, UndefinedMethod,
 };
 use symfony_http_foundation::php::{OutputCall, set_flush_hook, take_flush_hook, with_output};
 use symfony_http_foundation::request_object::RequestObject;
@@ -40,6 +42,7 @@ use symfony_http_kernel::data_collector::dump_data_collector::DumpDataCollector;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, to_thrown};
 use symfony_http_kernel::http_kernel::KernelEvents;
+use symfony_http_kernel::{profiler_listener, session_listener};
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use symfony_twig_bridge::event_listener::template_attribute_listener::TemplateRenderer;
 
@@ -520,6 +523,8 @@ impl WebDebugToolbarListener {
             request: request.clone(),
             debug_token,
             nonces: nonces.cloned(),
+            // a chunk of a streamed response can start inside a script or a comment, where "<script" is not a tag
+            find_scripts: response.stream().is_none(),
             excluded_ajax_paths: self.excluded_ajax_paths.clone(),
         };
         if response.stream().is_none() {
@@ -558,13 +563,28 @@ impl WebDebugToolbarListener {
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
         vec![(
             KernelEvents::RESPONSE,
-            Subscription::Methods(vec![
-                // Run before AbstractSessionListener::onKernelResponse since it saves the session
-                ("keepFlashesOfInterceptedRedirects", -999),
-                // Run before ProfilerListener::onKernelResponse since the dump collector can write dumps to the output there
-                ("applyCspNoncesToDumps", -1023),
-                // Run after ProfilerListener::onKernelResponse since we need the X-Debug-Token header
-                ("onKernelResponse", -2048),
+            Subscription::KeyedMethods(vec![
+                // the session listener saves the session
+                SubscribedMethod {
+                    method: "keepFlashesOfInterceptedRedirects",
+                    priority: Some(-999),
+                    before: vec![session_listener::CLASS],
+                    ..SubscribedMethod::default()
+                },
+                // the dump collector can write dumps to the output
+                SubscribedMethod {
+                    method: "applyCspNoncesToDumps",
+                    priority: Some(-1023),
+                    before: vec![profiler_listener::CLASS],
+                    ..SubscribedMethod::default()
+                },
+                // needs the X-Debug-Token header
+                SubscribedMethod {
+                    method: "onKernelResponse",
+                    priority: Some(-2048),
+                    after: vec![profiler_listener::CLASS],
+                    ..SubscribedMethod::default()
+                },
             ]),
         )]
     }
@@ -579,6 +599,7 @@ struct ToolbarInjector {
     request: RequestHandle,
     debug_token: Option<PhpString>,
     nonces: Option<Nonces>,
+    find_scripts: bool,
     excluded_ajax_paths: String,
 }
 
@@ -589,8 +610,19 @@ impl ToolbarInjector {
             return Ok(buffer.to_vec());
         };
         let html = self.get_toolbar_html()?;
+        let script_pos = if self.find_scripts {
+            find_script_position(buffer).filter(|script_pos| *script_pos < pos)
+        } else {
+            None
+        };
         let mut out = Vec::with_capacity(buffer.len() + html.len() + 2);
-        out.extend_from_slice(&buffer[..pos]);
+        if let Some(script_pos) = script_pos {
+            out.extend_from_slice(&buffer[..script_pos]);
+            out.extend(self.get_ajax_interceptor_html()?);
+            out.extend_from_slice(&buffer[script_pos..pos]);
+        } else {
+            out.extend_from_slice(&buffer[..pos]);
+        }
         out.push(b'\n');
         out.extend(html.into_iter().filter(|b| *b != b'\n'));
         out.push(b'\n');
@@ -600,12 +632,6 @@ impl ToolbarInjector {
 
     /// `getToolbarHTML($request, $debugToken, $nonces)`.
     fn get_toolbar_html(&self) -> Result<Vec<u8>, Throwable> {
-        let nonce = |get: fn(&Nonces) -> &Option<PhpString>| {
-            self.nonces
-                .as_ref()
-                .and_then(|n| get(n).clone())
-                .map_or(Value::Null, Value::String)
-        };
         let mut context = PhpArray::new();
         context.insert("full_stack", Value::Bool(false));
         context.insert(
@@ -617,13 +643,105 @@ impl ToolbarInjector {
             self.debug_token.clone().map_or(Value::Null, Value::String),
         );
         context.insert("request", RequestObject::value(self.request.clone()));
-        context.insert("csp_script_nonce", nonce(|n| &n.csp_script_nonce));
-        context.insert("csp_style_nonce", nonce(|n| &n.csp_style_nonce));
+        context.insert("csp_script_nonce", self.nonce(|n| &n.csp_script_nonce));
+        context.insert("csp_style_nonce", self.nonce(|n| &n.csp_style_nonce));
         self.twig
             .render("@WebProfiler/Profiler/toolbar_js.html.twig", context)
             .map_err(|e| twig_throwable(&e))
     }
+
+    /// `$nonces[...] ?? null`.
+    fn nonce(&self, get: fn(&Nonces) -> &Option<PhpString>) -> Value {
+        self.nonces
+            .as_ref()
+            .and_then(|n| get(n).clone())
+            .map_or(Value::Null, Value::String)
+    }
+
+    /// `getAjaxInterceptorHTML($request, $nonces)`.
+    fn get_ajax_interceptor_html(&self) -> Result<Vec<u8>, Throwable> {
+        let mut context = PhpArray::new();
+        context.insert(
+            "excluded_ajax_paths",
+            Value::string(self.excluded_ajax_paths.as_str()),
+        );
+        context.insert("request", RequestObject::value(self.request.clone()));
+        context.insert("csp_script_nonce", self.nonce(|n| &n.csp_script_nonce));
+        let mut html = self
+            .twig
+            .render("@WebProfiler/Profiler/ajax_interceptor.html.twig", context)
+            .map_err(|e| twig_throwable(&e))?;
+        html.retain(|b| *b != b'\n');
+        Ok(html)
+    }
 }
+
+/// The elements whose content is text for the HTML parser.
+const RAW_TEXT_ELEMENTS: [&[u8]; 9] = [
+    b"script",
+    b"title",
+    b"textarea",
+    b"style",
+    b"xmp",
+    b"iframe",
+    b"noembed",
+    b"noframes",
+    b"noscript",
+];
+
+/// `findScriptPosition($content)`: where the first script element that the
+/// browser runs starts. As `preg_match()` that fails, a pattern that hits
+/// a limit finds nothing.
+fn find_script_position(content: &[u8]) -> Option<usize> {
+    let find = |pattern: &[u8], offset: usize| {
+        Pcre::new(pattern)
+            .ok()?
+            .captures_from(content, offset)
+            .ok()
+            .flatten()
+    };
+    let mut offset = 0;
+    let mut template_depth = 0_usize;
+
+    while let Some(matches) = find(TAG_PATTERN, offset) {
+        let group = |i: usize| matches.get(i).copied().flatten();
+        let (start, end) = group(0)?;
+        offset = end;
+        let Some((name_start, name_end)) = group(2) else {
+            continue;
+        };
+
+        let name = content[name_start..name_end].to_ascii_lowercase();
+        if group(1).is_some_and(|(start, end)| start < end) {
+            if name == b"template" {
+                template_depth = template_depth.saturating_sub(1);
+            }
+
+            continue;
+        }
+
+        if name == b"script" && template_depth == 0 {
+            return Some(start);
+        }
+
+        if name == b"template" {
+            template_depth += 1;
+        } else if RAW_TEXT_ELEMENTS.contains(&name.as_slice()) {
+            let end_tag = [
+                b"~</",
+                name.as_slice(),
+                br#"(?=[\s/>])(?:[^>"']++|"[^"]*+"|'[^']*+')*+>~i"#,
+            ]
+            .concat();
+            offset = find(&end_tag, offset)?.first().copied().flatten()?.1;
+        }
+    }
+
+    None
+}
+
+/// `$tagPattern`.
+const TAG_PATTERN: &[u8] = br#"~<!--.*?(?:--!?>|$)|<![^>]*+>|<(/?)([a-z][a-z0-9:-]*+)(?=[\s/>])(?:[^>"']++|"[^"]*+"|'[^']*+')*+>~is"#;
 
 /// Runs `callback` inside an output buffer of `chunk_size` whose handler
 /// is `handler`, then `ob_end_flush()` (also when the callback throws).

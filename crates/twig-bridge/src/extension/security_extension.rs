@@ -634,35 +634,13 @@ impl PhpObject for AccessDecisionObject {
     }
 }
 
-/// The extension the template's environment holds.
-#[expect(
-    clippy::disallowed_types,
-    reason = "twig's environment holds its extensions as Rc"
-)]
-fn extension(call: &Call<'_>) -> Result<std::rc::Rc<dyn Extension>, Error> {
-    let extension = call.env.extension(SecurityExtension::CLASS)?;
-    if extension
-        .as_any()
-        .is_some_and(<dyn std::any::Any>::is::<SecurityExtension>)
-    {
-        return Ok(extension);
-    }
-    Err(Error::logic(format!(
-        "The \"{}\" extension is not this port's.",
-        SecurityExtension::CLASS
-    )))
-}
-
 fn with_extension<T>(
     call: &Call<'_>,
     f: impl FnOnce(&SecurityExtension) -> Result<T, Error>,
 ) -> Result<T, Error> {
-    let extension = extension(call)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<SecurityExtension>())
-        .ok_or_else(|| Error::logic("The security extension is not this port's."))?;
-    f(extension)
+    let extension =
+        crate::service::extension_of::<SecurityExtension>(call.env, SecurityExtension::CLASS)?;
+    f(&extension)
 }
 
 /// A security exception, thrown on through the template.

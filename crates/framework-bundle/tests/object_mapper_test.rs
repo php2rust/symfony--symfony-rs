@@ -107,6 +107,7 @@ fn declare_fixtures() {
             ),
         );
         declare_collection_fixtures();
+        declare_nested_fixtures();
     });
     LazyLock::force(&DECLARED);
 }
@@ -192,6 +193,71 @@ fn declare_collection_fixtures() {
         )
         .body("getName", get_name_body),
     );
+}
+
+/// The fixtures of `testMapNestedObjectWhoseClassDeclaresNoMapping()`.
+fn declare_nested_fixtures() {
+    // final class NestedEntity, final class ParentEntity
+    for (class, properties) in [
+        ("NestedEntity", vec![("name", "string".to_owned())]),
+        (
+            "ParentEntity",
+            vec![
+                ("name", "string".to_owned()),
+                ("nested", fixture("NestedEntity")),
+            ],
+        ),
+    ] {
+        let mut info = ClassInfo::new(&fixture(class));
+        let mut constructor = MethodInfo::new("__construct");
+        let names: Vec<&str> = properties.iter().map(|(name, _)| *name).collect();
+        for (name, ty) in &properties {
+            info = info.property(PropertyInfo::new(name).typed(ty));
+            constructor = constructor.parameter(ParameterInfo::new(name).typed(ty));
+        }
+        php::declare(
+            UserClass::new(info.method(constructor))
+                .promoted(&names)
+                .body("__construct", Body::Statements(Vec::new())),
+        );
+    }
+    // #[Map(source: NestedEntity::class)] final class NestedEntityResource,
+    // #[Map(source: ParentEntity::class)] final class ParentEntityResource
+    for (class, source, nested) in [
+        ("NestedEntityResource", "NestedEntity", None),
+        (
+            "ParentEntityResource",
+            "ParentEntity",
+            Some(format!("?{}", fixture("NestedEntityResource"))),
+        ),
+    ] {
+        let mut info =
+            ClassInfo::new(&fixture(class)).property(PropertyInfo::new("name").typed("string"));
+        let mut constructor = MethodInfo::new("__construct").parameter(
+            ParameterInfo::new("name")
+                .typed("string")
+                .optional(Value::from("")),
+        );
+        let mut names = vec!["name"];
+        if let Some(ty) = nested {
+            info = info.property(PropertyInfo::new("nested").typed(&ty));
+            constructor = constructor.parameter(
+                ParameterInfo::new("nested")
+                    .typed(&ty)
+                    .optional(Value::Null),
+            );
+            names.push("nested");
+        }
+        php::declare(
+            UserClass::new(info.method(constructor))
+                .promoted(&names)
+                .body("__construct", Body::Statements(Vec::new()))
+                .attributes(attributes(
+                    vec![map_attribute(php_array!["source" => fixture(source)])],
+                    Vec::new(),
+                )),
+        );
+    }
 }
 
 /// `new $class(...$arguments)` of a fixture.
@@ -310,4 +376,28 @@ fn testMapCollectionUsesContainerObjectMapper() {
             assert_eq!(expected, names);
         },
     );
+}
+
+#[test]
+fn testMapNestedObjectWhoseClassDeclaresNoMapping() {
+    with_test_case(CLASS, "testMapNestedObject", |case| {
+        let object_mapper = object_mapper(case);
+        let nested = new("NestedEntity", &[Value::from("Electronics")]);
+        let source = new("ParentEntity", &[Value::from("Laptop"), nested]);
+
+        let mapped = object_mapper
+            .map(
+                source.as_object().expect("an object"),
+                Target::Class(fixture("ParentEntityResource")),
+            )
+            .expect("map");
+
+        let name = engine::read_property(&mapped, "name").expect("name");
+        assert_eq!("Laptop", text(&name));
+        let nested = engine::read_property(&mapped, "nested").expect("nested");
+        let nested = nested.as_object().expect("an object");
+        assert_eq!(fixture("NestedEntityResource"), nested.class());
+        let name = engine::read_property(nested, "name").expect("name");
+        assert_eq!("Electronics", text(&name));
+    });
 }

@@ -29,6 +29,7 @@ use symfony_dependency_injection::parameter_bag::{ParameterBag, escape_value, un
 use symfony_http_kernel::kernel::KernelInterface;
 
 use super::di_error;
+use crate::dependency_injection::compiler::ContainerBuilderDebugDumpPass;
 
 /// `trait BuildDebugContainerTrait`: its `$container`.
 #[derive(Default)]
@@ -134,7 +135,11 @@ pub(super) fn as_serialized_dump(
         _ => PhpArray::new(),
     };
     *builder.get_parameter_bag_mut() = ParameterBag::env_placeholder(&parameters)?;
-    Ok(())
+    let autoconfiguration = ContainerBuilderDebugDumpPass::get_autoconfiguration(builder);
+    builder.set_parameter(
+        ContainerBuilderDebugDumpPass::AUTOCONFIGURATION,
+        escape_parameters(&autoconfiguration),
+    )
 }
 
 /// `$parameterBag->add($parameterBag->unescapeValue($dumpedContainer->

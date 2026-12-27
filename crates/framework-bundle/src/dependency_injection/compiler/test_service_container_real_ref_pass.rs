@@ -148,7 +148,7 @@ impl CompilerPassInterface for TestServiceContainerRealRefPass {
                 .get_definition("test.service_container")?
                 .set_argument(2, Value::Array(renamed_ids))
                 .set_argument(3, Value::Array(non_shared_services))
-                .set_argument(4, Value::Array(private_service_ids));
+                .set_argument(6, Value::Array(private_service_ids));
         }
         Ok(())
     }

@@ -341,7 +341,7 @@ impl MiddlewareInterface for HandleMessageMiddleware {
         // returns.
         let mut last_ack: Option<Arc<Acknowledger>> = None;
 
-        for descriptor in self.handlers_locator.get_handlers(&envelope) {
+        for descriptor in self.handlers_locator.get_handlers(&envelope)? {
             // a flush dispatch never runs handlers, since the envelope of a failed message can miss the stamps of the handlers that succeeded
             if envelope.last(FlushBatchHandlersStamp::CLASS).is_some()
                 || Self::message_has_already_been_handled(&envelope, &descriptor)

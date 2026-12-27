@@ -17,9 +17,10 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
-use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::logger_object::logger_of;
+use symfony_dependency_injection::{Result, service_object};
 use symfony_error_handler::error_renderer::file_link_formatter::FileLinkFormatter;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, subscription_value};
 use symfony_http_kernel::data_collector::DumpDataCollector;
@@ -27,6 +28,7 @@ use symfony_http_kernel::profiler::services::{ProfilerObject, collector_of};
 use symfony_http_kernel::services::{ErrorRendererObject, FileLinkFormatterObject, argument};
 use symfony_routing::route_collection::RouteCollectionObject;
 use symfony_routing::url_matcher::ExpressionLanguageProviderObject;
+use symfony_twig_bridge::event_listener::template_attribute_listener::TemplateRenderer;
 use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject};
 use symfony_twig_bundle::bridge_services::ServiceUrlGenerator;
 use symfony_var_dumper::dumper::html_dumper::HtmlDumper;
@@ -38,6 +40,7 @@ use crate::csp::content_security_policy_handler::{
     ContentSecurityPolicyHandler, CspHandlerInterface,
 };
 use crate::csp::nonce_generator::{NonceGenerator, NonceGeneratorInterface};
+use crate::event_listener::profiler_link_log_listener::{self, ProfilerLinkLogListener};
 use crate::event_listener::web_debug_toolbar_listener::{
     self, DumpNonceTarget, Options, SharedUrlGenerator, WebDebugToolbarListener,
 };
@@ -65,6 +68,9 @@ pub const FILE_LINK_FORMATTER: &str = symfony_http_kernel::services::FILE_LINK_F
 pub const HTML_DUMPER: &str = "Symfony\\Component\\VarDumper\\Dumper\\HtmlDumper";
 /// `WebDebugToolbarListener::class`.
 pub const TOOLBAR_LISTENER: &str = web_debug_toolbar_listener::CLASS;
+
+/// `ProfilerLinkLogListener::class`.
+pub const LINK_LOG_LISTENER: &str = profiler_link_log_listener::CLASS;
 
 const CONFIGURATION_INTERFACE: &str =
     "Symfony\\Component\\Config\\Definition\\ConfigurationInterface";
@@ -563,6 +569,21 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         .with_method(subscribed_events_method());
     registry.add_class(listener);
     add(registry, TOOLBAR_LISTENER, construct_toolbar_listener);
+
+    symfony_event_dispatcher::dependency_injection::declare_subscriber(
+        registry,
+        LINK_LOG_LISTENER,
+        ProfilerLinkLogListener::get_subscribed_events(),
+    );
+    add(registry, LINK_LOG_LISTENER, |arguments| {
+        let logger = argument(arguments, 0, "logger");
+        let router = argument(arguments, 1, "urlGenerator");
+        let listener = ProfilerLinkLogListener::new(
+            logger_of(&logger),
+            (!router.is_null()).then(|| url_generator(router)),
+        );
+        Ok(CallableObject::subscriber(Arc::new(listener) as _).into_value())
+    });
 }
 
 /// `public static function getSubscribedEvents(): array` as method
@@ -578,14 +599,50 @@ fn subscribed_events_method() -> MethodMetadata {
         .with_returns(Value::Array(events))
 }
 
+/// The lazy proxy of the `twig` service.
+struct LazyTwig(Value);
+
+impl LazyTwig {
+    fn environment(&self) -> std::result::Result<Arc<EnvironmentObject>, ::twig::Error> {
+        let twig = service_object::initialize_lazy_object(&self.0)
+            .map_err(|e| ::twig::Error::exception(e.class(), e.message().as_bytes().to_vec()))?;
+        EnvironmentObject::of(&twig).ok_or_else(|| {
+            ::twig::Error::logic(format!(
+                "The \"{}\" service is not a Twig environment.",
+                twig.debug_type()
+            ))
+        })
+    }
+}
+
+impl TemplateRenderer for LazyTwig {
+    fn render(&self, name: &str, context: PhpArray) -> std::result::Result<Vec<u8>, ::twig::Error> {
+        TemplateRenderer::render(&*self.environment()?, name, context)
+    }
+
+    fn render_block(
+        &self,
+        name: &str,
+        block: &str,
+        context: PhpArray,
+    ) -> std::result::Result<Vec<u8>, ::twig::Error> {
+        TemplateRenderer::render_block(&*self.environment()?, name, block, context)
+    }
+}
+
 /// `new WebDebugToolbarListener($twig, $interceptRedirects, $mode,
 /// $urlGenerator, $excludedAjaxPaths, $cspHandler, $dumpDataCollector,
 /// $ajaxReplace)`.
 fn construct_toolbar_listener(arguments: &PhpArray) -> Result<Value> {
     let class = TOOLBAR_LISTENER;
     let twig_value = argument(arguments, 0, "twig");
-    let twig = EnvironmentObject::of(&twig_value)
-        .ok_or_else(|| type_error(class, 0, "twig", "Twig\\Environment", &twig_value))?;
+    // a lazy proxy of the service: the environment is made for the first toolbar
+    let twig: Arc<dyn TemplateRenderer> = if service_object::is_lazy_object(&twig_value) {
+        Arc::new(LazyTwig(twig_value))
+    } else {
+        EnvironmentObject::of(&twig_value)
+            .ok_or_else(|| type_error(class, 0, "twig", "Twig\\Environment", &twig_value))?
+    };
     let defaults = Options::default();
     let mode = argument(arguments, 2, "mode");
     let router = argument(arguments, 3, "urlGenerator");

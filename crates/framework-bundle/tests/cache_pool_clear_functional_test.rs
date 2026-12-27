@@ -17,11 +17,11 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
+use symfony_cache::command::cache_pool_clear_command::CachePoolClearCommand;
 use symfony_cache::filesystem_adapter::FilesystemAdapterObject;
 use symfony_console::exception::ConsoleError;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_framework_bundle::command::cache_pool_clear_command::CachePoolClearCommand;
+use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_framework_bundle::console::Application;
 use symfony_http_kernel::cache_clearer::Psr6CacheClearer;
 use symfony_http_kernel::services::arc_of;
@@ -51,9 +51,20 @@ fn create_command_tester(case: &Case, pool_names: Option<&[&str]>) -> CommandTes
     let mut application = Application::new(kernel).expect("new Application");
     let clearer = arc_of::<Psr6CacheClearer>(&service(case, "cache.global_clearer"))
         .expect("a Psr6CacheClearer");
+    // `static fn () => static::$kernel->getContainer()`
+    let container_kernel = case.kernel().expect("static::$kernel");
+    let get_container = Box::new(move || {
+        container_kernel
+            .get_container()
+            .map(|container| container as Arc<dyn ContainerInterface>)
+            .map_err(|error| {
+                ConsoleError::thrown_at(&error.class(), &error.message(), 0, None, None)
+            })
+    });
     application
         .add_command(
             CachePoolClearCommand::command(
+                get_container,
                 clearer,
                 pool_names.map(|names| names.iter().map(|&n| n.to_owned()).collect()),
             )

@@ -14,13 +14,16 @@
 //! Upstream: symfony/framework-bundle Test/WebTestCase.php
 
 use std::ops::Deref;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::array::Key;
 use php_value::{Handle, PhpArray, Value};
-use symfony_browser_kit::AbstractBrowser;
 use symfony_browser_kit::test::constraint::Browser;
+use symfony_browser_kit::{AbstractBrowser, Error as BrowserError};
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
+use symfony_dependency_injection::exception::{from_thrown, to_thrown};
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 use symfony_dom_crawler::crawler::Crawler;
 use symfony_http_foundation::request::Request;
@@ -29,7 +32,7 @@ use symfony_http_foundation::response::Response;
 use super::kernel_test_case::{KernelTestCase, KernelTestCaseHooks};
 use super::phpunit::AssertionError;
 use super::web_test_assertions::{self, WebClient};
-use crate::kernel_browser::KernelBrowser;
+use crate::kernel_browser::{KernelBrowser, KernelBrowserMethods as _};
 
 /// The browser `createClient()` returns, which the test and the
 /// assertions share.
@@ -109,6 +112,12 @@ impl<H: KernelTestCaseHooks> WebTestCase<H> {
     /// `createClient($options, $server)`: boots the kernel and returns a
     /// `KernelBrowser` over it, which the assertions then read.
     ///
+    /// The `configure_container` option accepts a closure that receives the
+    /// container returned by `KernelBrowser::getContainer()`. It is applied
+    /// after every kernel boot, so that services replaced by the closure
+    /// survive the reboots that happen between requests. All other options
+    /// are passed to the `createKernel()` method.
+    ///
     /// # Errors
     ///
     /// `LogicException`: the kernel was booted before, or the container
@@ -118,9 +127,27 @@ impl<H: KernelTestCaseHooks> WebTestCase<H> {
         if self.base.booted() {
             return Err(global(
                 "LogicException",
-                "Booting the kernel before calling \"Symfony\\Bundle\\FrameworkBundle\\Test\\WebTestCase::createClient()\" is not supported, the kernel should only be booted once.",
+                "Booting the kernel before calling \"Symfony\\Bundle\\FrameworkBundle\\Test\\WebTestCase::createClient()\" is not supported, the kernel should only be booted once. To set up services before the requests, use the \"configure_container\" option instead.",
             ));
         }
+
+        let mut options = options.clone();
+        let configurator = options
+            .remove(&Key::from("configure_container"))
+            .unwrap_or_default();
+        let configurator = match Closure::from_value(&configurator) {
+            Some(closure) => Some(closure.clone()),
+            None if configurator.is_null() => None,
+            None => {
+                return Err(global(
+                    "InvalidArgumentException",
+                    format!(
+                        "The \"configure_container\" option must be a closure, \"{}\" given.",
+                        configurator.debug_type()
+                    ),
+                ));
+            }
+        };
 
         {
             let mut globals = self.base.globals();
@@ -131,7 +158,7 @@ impl<H: KernelTestCaseHooks> WebTestCase<H> {
             }
         }
 
-        let kernel = self.base.boot_kernel(options)?;
+        let kernel = self.base.boot_kernel(&options)?;
 
         let container = kernel.get_container()?;
         if !container.has("test.client") {
@@ -149,6 +176,24 @@ impl<H: KernelTestCaseHooks> WebTestCase<H> {
         let client = KernelBrowser::browser(&class, kernel, &PhpArray::new(), None, None);
         let client = Handle::new(client);
         client.with_mut(|browser| browser.set_server_parameters(server));
+
+        if let Some(configurator) = configurator {
+            client
+                .with_mut(|browser| {
+                    browser.set_container_configurator(Arc::new(move |container| {
+                        configurator
+                            .invoke(&[container.to_value()?])
+                            .map(drop)
+                            .map_err(|e| BrowserError::Thrown(to_thrown(e)))
+                    }))
+                })
+                .map_err(|e| match e {
+                    BrowserError::Thrown(thrown) => {
+                        from_thrown(&thrown.class, &thrown.message.to_string_lossy())
+                    }
+                    error => global("LogicException", error.to_string()),
+                })?;
+        }
 
         web_test_assertions::get_client(Some(Box::new(SharedWebClient(client.clone()))));
         Ok(client)

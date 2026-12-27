@@ -954,6 +954,10 @@ impl<K: KernelSubclass> KernelInterface for AbstractKernel<K> {
         self.start_time()
     }
 
+    fn object(&self) -> Option<Value> {
+        self.to_value().ok()
+    }
+
     fn server_value(&self, name: &str) -> Option<Value> {
         self.globals()
             .server

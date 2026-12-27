@@ -11,19 +11,26 @@
 //! as upstream's subclass of `Container` reaches them in another
 //! instance.
 //!
+//! `clone $service` of a kept service is its
+//! [`PhpObject::deep_clone`](php_value::value::PhpObject): the services the
+//! components tag have one that copies their recorded state only.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/framework-bundle Test/TestContainer.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::array::Key;
+use php_value::deep_clone::deep_clone;
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
+use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::container_builder::container_of;
 use symfony_dependency_injection::container_interface::{ContainerProtected, InvalidBehavior};
+use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{Error, Result};
 
@@ -51,8 +58,14 @@ pub struct TestContainer {
     renamed_ids: PhpArray,
     /// `$nonSharedServices`.
     non_shared_services: PhpArray,
+    /// `$keptServices`.
+    kept_services: Value,
+    /// `$stateMethods`.
+    state_methods: PhpArray,
     /// `$privateServiceIds`.
     private_service_ids: PhpArray,
+    /// `$keptState`.
+    kept_state: Mutex<PhpArray>,
 }
 
 fn text(value: &Value) -> String {
@@ -63,12 +76,15 @@ fn text(value: &Value) -> String {
 
 impl TestContainer {
     /// `new TestContainer($kernel, $privateServicesLocatorId, $renamedIds,
-    /// $nonSharedServices, $privateServiceIds)`.
+    /// $nonSharedServices, $keptServices, $stateMethods,
+    /// $privateServiceIds)`.
     pub fn new(
         kernel: Value,
         private_services_locator_id: &str,
         renamed_ids: PhpArray,
         non_shared_services: PhpArray,
+        kept_services: Value,
+        state_methods: PhpArray,
         private_service_ids: PhpArray,
     ) -> Self {
         Self {
@@ -76,7 +92,10 @@ impl TestContainer {
             private_services_locator_id: private_services_locator_id.to_owned(),
             renamed_ids,
             non_shared_services,
+            kept_services,
+            state_methods,
             private_service_ids,
+            kept_state: Mutex::default(),
         }
     }
 
@@ -220,6 +239,116 @@ impl TestContainer {
         Ok(self.get_public_container()?.get_removed_ids())
     }
 
+    fn kept_state(&self) -> MutexGuard<'_, PhpArray> {
+        self.kept_state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `foreach ($this->keptServices as $id => $service)`.
+    fn kept_services(&self) -> Result<Vec<(Key, Value)>> {
+        if let Some(services) = downcast::<RewindableGenerator>(&self.kept_services) {
+            return services
+                .get_iterator()
+                .map(|service| {
+                    let (id, service) = service?;
+                    Ok((
+                        Key::from_value(&id).unwrap_or_else(|| Key::from("")),
+                        service,
+                    ))
+                })
+                .collect();
+        }
+        Ok(self
+            .kept_services
+            .as_array()
+            .into_iter()
+            .flat_map(PhpArray::iter)
+            .map(|(id, service)| (id.clone(), service.clone()))
+            .collect())
+    }
+
+    /// `keepState()`: keeps a copy of the services tagged
+    /// `kernel.test_state` with `keep`, before the kernel resets them;
+    /// the copies kept so far, by service id.
+    ///
+    /// # Errors
+    ///
+    /// A service cannot be made or cloned.
+    pub fn keep_state(&self) -> Result<PhpArray> {
+        for (id, service) in self.kept_services()? {
+            let copy = deep_clone(&service).map_err(|_| {
+                crate::php_error(format!(
+                    "Trying to clone an uncloneable object of class {}",
+                    service.debug_type()
+                ))
+            })?;
+            let mut state = self.kept_state();
+            let mut copies = state
+                .get(&id)
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            // a list, so there is always a next index
+            let _ = copies.push(copy);
+            state.insert(id, Value::Array(copies));
+        }
+
+        Ok(self.kept_state().clone())
+    }
+
+    /// `keepStateBeforeReset($shutdown)`: `keepState()` when the services
+    /// resetter runs, unless the container is being shut down.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::keep_state`].
+    pub fn keep_state_before_reset(&self, shutdown: bool) -> Result<()> {
+        if !shutdown {
+            self.keep_state()?;
+        }
+        Ok(())
+    }
+
+    /// `setKeptState($state)`: the copies kept by the container that the
+    /// kernel used before it rebooted.
+    pub fn set_kept_state(&self, state: PhpArray) {
+        *self.kept_state() = state;
+    }
+
+    /// `getKeptState($id)`: the copies of a service kept before the kernel
+    /// reset it, the oldest first.
+    pub fn get_kept_state(&self, id: &str) -> Vec<Value> {
+        self.kept_state()
+            .get(&Key::from(id))
+            .and_then(Value::as_array)
+            .map_or_default(|copies| copies.iter().map(|(_, copy)| copy.clone()).collect())
+    }
+
+    /// `resetState()`: calls the methods given by the `kernel.test_state`
+    /// tag, so that the next test starts from a clean state.
+    ///
+    /// # Errors
+    ///
+    /// What making a service or its method throws.
+    pub fn reset_state(&self) -> Result<()> {
+        for (id, methods) in self.state_methods.iter() {
+            let id = text(&id.to_value());
+            if !self.has(&id)? {
+                continue;
+            }
+
+            let service = self
+                .get(&id, InvalidBehavior::Exception)?
+                .unwrap_or_default();
+
+            for (_, method) in methods.as_array().into_iter().flat_map(PhpArray::iter) {
+                call_method(&service, &text(method), &[])?;
+            }
+        }
+        Ok(())
+    }
+
     fn call(&self, name: &str, arguments: &[Value]) -> Result<Value> {
         let argument = |i: usize| arguments.get(i).cloned().unwrap_or_default();
         let id = text(&argument(0));
@@ -264,6 +393,20 @@ impl TestContainer {
                 }
                 Value::Array(ids)
             }
+            "keepstate" => Value::Array(self.keep_state()?),
+            "keepstatebeforereset" => {
+                self.keep_state_before_reset(argument(0).is_truthy())?;
+                Value::Null
+            }
+            "setkeptstate" => {
+                self.set_kept_state(argument(0).as_array().cloned().unwrap_or_default());
+                Value::Null
+            }
+            "getkeptstate" => Value::Array(PhpArray::list(self.get_kept_state(&id))),
+            "resetstate" => {
+                self.reset_state()?;
+                Value::Null
+            }
             _ => {
                 return Err(crate::php_error(format!(
                     "Call to undefined method {TEST_CONTAINER}::{name}()"
@@ -301,6 +444,11 @@ impl PhpObject for TestContainer {
             "reset",
             "getServiceIds",
             "getRemovedIds",
+            "keepState",
+            "keepStateBeforeReset",
+            "setKeptState",
+            "getKeptState",
+            "resetState",
         ]
         .map(str::to_owned)
         .to_vec()
@@ -346,7 +494,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 &argument(1, "privateServicesLocatorId").map_or_else(String::new, |v| text(&v)),
                 array(2, "renamedIds"),
                 array(3, "nonSharedServices"),
-                array(4, "privateServiceIds"),
+                argument(4, "keptServices").unwrap_or_default(),
+                array(5, "stateMethods"),
+                array(6, "privateServiceIds"),
             )))
         });
     registry.add_class(class);

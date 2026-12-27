@@ -157,16 +157,9 @@ fn key(value: Option<&Value>, method: &str, position: usize) -> Result<Option<St
 }
 
 fn with_extension(call: &Call<'_>, f: impl FnOnce(&LogoutUrlExtension) -> R) -> R {
-    let extension = call.env.extension(LogoutUrlExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<LogoutUrlExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                LogoutUrlExtension::CLASS
-            ))
-        })?;
+    let extension =
+        crate::service::extension_of::<LogoutUrlExtension>(call.env, LogoutUrlExtension::CLASS)?;
+    let extension = &*extension;
     f(extension)
 }
 

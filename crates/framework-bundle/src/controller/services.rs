@@ -1,51 +1,32 @@
-//! `RedirectController` and `TemplateController` as services: their
-//! constructors, and their actions as the program that the controller
-//! resolver finds (`symfony_http_kernel::program`).
+//! The controllers of the installed components as services:
+//! `RedirectController` (its constructor and its actions) and
+//! `WebhookController::handle()`, as the program that the controller
+//! resolver finds (`symfony_http_kernel::controller_services`).
 //!
 //! Upstream: none
 
-use std::fmt::Debug;
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, PhpObject, Value};
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
-use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::controller::Parameter;
+use symfony_http_kernel::controller_resolver::{Class, ClassRegistry};
+use symfony_http_kernel::controller_services::{
+    self, Action, ControllerObject, class, class_of, flag, given, int, is_true, optional, request,
+    request_of, string,
+};
+use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use symfony_http_kernel::program;
-use symfony_http_kernel::services::{arc_of, argument};
+use symfony_http_kernel::services::argument;
+use symfony_routing::controller::redirect_controller::{
+    self, IgnoreAttributes, RedirectController,
+};
+use symfony_webhook::bundle::services::{WEBHOOK_CONTROLLER, controller_of};
+use symfony_webhook::controller::WebhookController;
+use symfony_webhook::exception::ExceptionClass;
 
-use super::abstract_controller::{Error, Result};
-use super::redirect_controller::RedirectController;
-use super::template_controller::{TemplateController, TemplateOptions};
-use super::{IgnoreAttributes, redirect_controller, template_controller};
-
-const REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Request";
-
-/// A controller as a PHP object.
-#[derive(Debug)]
-struct ControllerObject<T> {
-    class: &'static str,
-    controller: T,
-}
-
-impl<T: Debug + Send + Sync + 'static> PhpObject for ControllerObject<T> {
-    fn class(&self) -> &str {
-        self.class
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-}
-
-/// An action of the controller `T`.
-struct Action<T> {
-    name: &'static str,
-    parameters: Vec<Parameter>,
-    run: fn(&T, &[Value]) -> Result<Response>,
-}
+use super::abstract_controller::Error;
 
 fn throwable(error: Error) -> Throwable {
     match error {
@@ -59,80 +40,6 @@ fn throwable(error: Error) -> Throwable {
         Error::Http(error) => Arc::new(error),
         Error::Thrown(error) => error,
     }
-}
-
-fn class<T: Debug + Send + Sync + 'static>(name: &'static str, actions: Vec<Action<T>>) -> Class {
-    actions.into_iter().fold(Class::new(name), |class, action| {
-        let method = format!("{name}::{}", action.name);
-        let message = format!("Non-static method {method}() cannot be called statically");
-        let without_object = Controller::new(move |_| {
-            Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
-        })
-        .with_name(&method)
-        .with_parameters(action.parameters);
-        let run = action.run;
-        class.with_method(Method::new(action.name, without_object).with_this(
-            move |this, arguments| {
-                let object = arc_of::<ControllerObject<T>>(this).ok_or_else(|| {
-                    let message = format!("Call to undefined method {method}()");
-                    PhpException::new(PhpClass::Error, message).throwable()
-                })?;
-                let response = run(&object.controller, arguments).map_err(throwable)?;
-                Ok(ControllerResult::Response(Handle::new(response)))
-            },
-        ))
-    })
-}
-
-fn request() -> Parameter {
-    Parameter::new("request").typed(REQUEST)
-}
-
-fn flag(name: &str) -> Parameter {
-    Parameter::new(name)
-        .typed("bool")
-        .with_default(Value::Bool(false))
-}
-
-fn optional(name: &str, ty: &str) -> Parameter {
-    Parameter::new(name)
-        .typed(ty)
-        .nullable()
-        .with_default(Value::Null)
-}
-
-/// An argument that is not null.
-fn given(arguments: &[Value], position: usize) -> Option<&Value> {
-    arguments.get(position).filter(|value| !value.is_null())
-}
-
-fn is_true(arguments: &[Value], position: usize) -> bool {
-    given(arguments, position).is_some_and(Value::is_truthy)
-}
-
-fn int(arguments: &[Value], position: usize) -> Option<i64> {
-    given(arguments, position).map(php_value::ops::to_int)
-}
-
-fn string(arguments: &[Value], position: usize) -> Option<String> {
-    let value = given(arguments, position)?.to_php_string()?;
-    Some(value.to_string_lossy().into_owned())
-}
-
-fn array(arguments: &[Value], position: usize) -> PhpArray {
-    given(arguments, position)
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default()
-}
-
-fn request_of(
-    arguments: &[Value],
-) -> Result<symfony_http_foundation::request_stack::RequestHandle> {
-    arguments.first().and_then(as_request).ok_or_else(|| {
-        let message = format!("Argument #1 ($request) must be of type {REQUEST}");
-        Error::Thrown(PhpException::new(PhpClass::TypeError, message).throwable())
-    })
 }
 
 fn redirect_class() -> Class {
@@ -160,7 +67,7 @@ fn redirect_class() -> Class {
                         is_true(arguments, 5),
                     )
                     .map(Response::from)
-                    .map_err(Error::from)
+                    .map_err(|error| throwable(error.into()))
             },
         },
         Action {
@@ -186,7 +93,7 @@ fn redirect_class() -> Class {
                         is_true(arguments, 6),
                     )
                     .map(Response::from)
-                    .map_err(Error::from)
+                    .map_err(|error| throwable(error.into()))
             },
         },
         Action {
@@ -196,57 +103,53 @@ fn redirect_class() -> Class {
                 controller
                     .invoke(&request_of(arguments)?)
                     .map(Response::from)
-                    .map_err(Error::from)
+                    .map_err(|error| throwable(error.into()))
             },
         },
     ];
     class(redirect_controller::CLASS, actions)
 }
 
-fn template_class() -> Class {
-    let actions = ["templateAction", "__invoke"].map(|name| Action {
-        name,
-        parameters: vec![
-            Parameter::new("template").typed("string"),
-            optional("maxAge", "int"),
-            optional("sharedAge", "int"),
-            optional("private", "bool"),
-            Parameter::new("context")
-                .typed("array")
-                .with_default(PhpArray::new().into()),
-            Parameter::new("statusCode")
-                .typed("int")
-                .with_default(Value::Int(200)),
-            Parameter::new("headers")
-                .typed("array")
-                .with_default(PhpArray::new().into()),
-        ],
-        run: |controller: &TemplateController, arguments| {
-            let options = TemplateOptions {
-                max_age: int(arguments, 1),
-                shared_age: int(arguments, 2),
-                private: given(arguments, 3).map(Value::is_truthy),
-                context: array(arguments, 4),
-                status_code: int(arguments, 5).unwrap_or(200),
-                headers: array(arguments, 6),
-            };
-            controller.template_action(&string(arguments, 0).unwrap_or_default(), options)
+/// What the webhook controller throws: a `RejectWebhookException` is an
+/// `HttpException`, which the kernel answers with its status.
+fn webhook_throwable(error: symfony_webhook::exception::Error) -> Throwable {
+    let Some(rejected) = error
+        .as_webhook()
+        .filter(|e| e.class() == ExceptionClass::RejectWebhook)
+    else {
+        return Arc::new(error);
+    };
+    HttpException::subclass(
+        rejected.class().name(),
+        rejected.get_status_code(),
+        HttpArgs {
+            previous: rejected.previous().cloned(),
+            headers: rejected.get_headers().clone(),
+            ..HttpArgs::message(rejected.message())
         },
-    });
-    class(template_controller::CLASS, actions.into())
+    )
+    .throwable()
 }
 
-/// The declared program with the controllers of the bundle; a class that
-/// the program declares itself stays.
+fn webhook_class() -> Class {
+    let handle = Action {
+        name: "handle",
+        parameters: vec![Parameter::new("type").typed("string"), request()],
+        run: |controller: &WebhookController, arguments| {
+            let request = request_of(arguments.get(1..).unwrap_or_default())?;
+            let r#type = string(arguments, 0).unwrap_or_default();
+            request
+                .with_mut(|request| controller.handle(&r#type, request))
+                .map_err(webhook_throwable)
+        },
+    };
+    class_of(WEBHOOK_CONTROLLER, vec![handle], controller_of)
+}
+
+/// The declared program with the controllers of the installed packages; a
+/// class that the program declares itself stays.
 pub fn program_classes() -> Arc<ClassRegistry> {
-    let mut classes = program::current().classes;
-    for class in [redirect_class(), template_class()] {
-        if classes.class(class.name().as_bytes()).is_none() {
-            // The class has no parent and no interface that could miss.
-            let _ = Arc::make_mut(&mut classes).declare_class(class);
-        }
-    }
-    classes
+    controller_services::with_installed(program::current().classes)
 }
 
 /// A constructor argument that is not null.
@@ -254,33 +157,30 @@ fn service_argument(arguments: &PhpArray, position: i64, name: &str) -> Option<V
     Some(argument(arguments, position, name)).filter(|value| !value.is_null())
 }
 
-/// Declares to `registry` the constructors of the two controllers.
+/// Declares to `registry` the constructor of `RedirectController`, and
+/// installs the classes of the controllers.
 pub fn register_classes(registry: &mut DiRegistry) {
-    let mut add = |class: &str, new: fn(&PhpArray) -> Value| {
-        let metadata = registry
-            .class(class)
-            .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
-            .with_constructor(move |arguments| Ok(new(arguments)));
-        registry.add_class(metadata);
-    };
-    add(redirect_controller::CLASS, |arguments| {
-        let port = |position, name| {
-            let port = service_argument(arguments, position, name);
-            port.map(|port| php_value::ops::to_int(&port))
-        };
-        Value::new_object(ControllerObject {
-            class: redirect_controller::CLASS,
-            controller: RedirectController::new(
-                service_argument(arguments, 0, "router"),
-                port(1, "httpPort"),
-                port(2, "httpsPort"),
-            ),
-        })
-    });
-    add(template_controller::CLASS, |arguments| {
-        Value::new_object(ControllerObject {
-            class: template_controller::CLASS,
-            controller: TemplateController::new(service_argument(arguments, 0, "twig")),
-        })
-    });
+    controller_services::install(redirect_controller::CLASS, redirect_class);
+    controller_services::install(WEBHOOK_CONTROLLER, webhook_class);
+    let metadata = registry
+        .class(redirect_controller::CLASS)
+        .map_or_else(
+            || ClassMetadata::class(redirect_controller::CLASS),
+            |c| (*c).clone(),
+        )
+        .with_constructor(|arguments| {
+            let port = |position, name| {
+                let port = service_argument(arguments, position, name);
+                port.map(|port| php_value::ops::to_int(&port))
+            };
+            Ok(Value::new_object(ControllerObject {
+                class: redirect_controller::CLASS,
+                controller: RedirectController::new(
+                    service_argument(arguments, 0, "router"),
+                    port(1, "httpPort"),
+                    port(2, "httpsPort"),
+                ),
+            }))
+        });
+    registry.add_class(metadata);
 }

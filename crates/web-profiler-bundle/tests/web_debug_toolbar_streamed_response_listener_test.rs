@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use php_value::Handle;
 use rstest::rstest;
-use symfony_event_dispatcher::Subscription;
+use symfony_event_dispatcher::{SubscribedMethod, Subscription};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
@@ -19,7 +19,7 @@ use symfony_web_profiler_bundle::csp::Nonces;
 use symfony_web_profiler_bundle::event_listener::WebDebugToolbarListener;
 use symfony_web_profiler_bundle::event_listener::web_debug_toolbar_listener::Options;
 
-use crate::support::{MAIN_REQUEST, SUB_REQUEST, event, output_of, twig};
+use crate::support::{InterceptorTwig, MAIN_REQUEST, SUB_REQUEST, event, output_of, twig};
 
 /// `createCallbackFromContent($content)`.
 fn streamed(content: &'static str, status: i64) -> Response {
@@ -105,6 +105,40 @@ fn testInjectToolbar(#[case] content: &'static str, #[case] expected: &str) {
         )
         .unwrap();
     assert_eq!(expected, get_content_from_streamed_response(&mut response));
+}
+
+#[test]
+fn testAjaxInterceptorIsNotInjectedInStreamedResponses() {
+    let listener = WebDebugToolbarListener::new(
+        Arc::new(InterceptorTwig { nonce: None }),
+        Options::default(),
+    );
+
+    let mut response = streamed_response::new(
+        CallbackOrChunks::Callback(Arc::new(|| {
+            streamed_response::echo("<html><body><script>var config = ");
+            streamed_response::echo("{\"debug\": true}");
+            streamed_response::echo(
+                ";\nvar tpl = '<script>x()</' + 'script>';\n</script></body></html>",
+            );
+            Ok(())
+        })),
+        200,
+        ResponseHeaderBag::empty(),
+    )
+    .unwrap();
+    listener
+        .inject_toolbar(
+            &mut response,
+            &Handle::new(Request::create("/").unwrap()),
+            None,
+        )
+        .unwrap();
+
+    assert_eq!(
+        "<html><body><script>var config = {\"debug\": true};\nvar tpl = '<script>x()</' + 'script>';\n</script>\nWDT\n</body></html>",
+        get_content_from_streamed_response(&mut response)
+    );
 }
 
 /// `provideRedirects()`.
@@ -243,14 +277,27 @@ fn testListenerPriorityIsLowerThanProfilerListener() {
         .iter()
         .find(|(name, _)| *name == KernelEvents::RESPONSE)
         .map(|(_, subscription)| subscription);
-    let Some(Subscription::Methods(methods)) = response else {
+    let Some(Subscription::KeyedMethods(methods)) = response else {
         panic!("not a list of methods");
     };
+    let method = |method, priority, before, after| SubscribedMethod {
+        method,
+        priority: Some(priority),
+        before,
+        after,
+    };
+    let session = "Symfony\\Component\\HttpKernel\\EventListener\\SessionListener";
+    let profiler = "Symfony\\Component\\HttpKernel\\EventListener\\ProfilerListener";
     assert_eq!(
         &[
-            ("keepFlashesOfInterceptedRedirects", -999),
-            ("applyCspNoncesToDumps", -1023),
-            ("onKernelResponse", -2048),
+            method(
+                "keepFlashesOfInterceptedRedirects",
+                -999,
+                vec![session],
+                vec![]
+            ),
+            method("applyCspNoncesToDumps", -1023, vec![profiler], vec![]),
+            method("onKernelResponse", -2048, vec![], vec![profiler]),
         ],
         methods.as_slice()
     );

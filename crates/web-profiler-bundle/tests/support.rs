@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray};
+use php_value::{Handle, Key, PhpArray, Value};
 use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -44,6 +44,37 @@ impl TemplateRenderer for TwigStub {
     }
 }
 
+/// A `Twig\Environment` stub that renders the Ajax interceptor as `AJAX`
+/// and the toolbar as `WDT`.
+pub struct InterceptorTwig {
+    /// The expected `csp_script_nonce` of the interceptor.
+    pub nonce: Option<&'static str>,
+}
+
+impl TemplateRenderer for InterceptorTwig {
+    fn render(&self, name: &str, context: PhpArray) -> Result<Vec<u8>, twig::Error> {
+        if name != "@WebProfiler/Profiler/ajax_interceptor.html.twig" {
+            return Ok(b"WDT".to_vec());
+        }
+        if let Some(nonce) = self.nonce {
+            assert_eq!(
+                Some(&Value::from(nonce)),
+                context.get(&Key::from("csp_script_nonce"))
+            );
+        }
+        Ok(b"AJAX".to_vec())
+    }
+
+    fn render_block(
+        &self,
+        _name: &str,
+        _block: &str,
+        _context: PhpArray,
+    ) -> Result<Vec<u8>, twig::Error> {
+        Ok(Vec::new())
+    }
+}
+
 /// `getTwigMock()`.
 pub fn twig(render: &'static str) -> Arc<dyn TemplateRenderer> {
     Arc::new(TwigStub(render))
@@ -70,7 +101,7 @@ pub fn request_with_format(format: &str) -> Request {
     let mut request = Request::default();
     request
         .attributes_mut()
-        .set("_format", php_value::Value::string(format));
+        .set("_format", Value::string(format));
     request
 }
 

@@ -132,6 +132,26 @@ impl WebProfilerExtension {
         *self.output.borrow_mut() = output;
     }
 
+    /// `formatBytes($bytes)`: a number of bytes in decimal units, the
+    /// convention for transferred and stored sizes.
+    #[must_use]
+    pub fn format_bytes(bytes: &Value) -> String {
+        const UNITS: [&str; 5] = ["kB", "MB", "GB", "TB", "PB"];
+        let number = php_value::ops::to_float(bytes);
+        if number < 1000.0 {
+            return format!(
+                "{} bytes",
+                bytes.to_php_string().unwrap_or_default().to_string_lossy()
+            );
+        }
+
+        // max(1, min((int) log($bytes, 1000), \count($units)))
+        let limits = [1e6, 1e9, 1e12, 1e15];
+        let exponent = limits.iter().filter(|limit| number >= **limit).count();
+        let scale = [1e3, 1e6, 1e9, 1e12, 1e15][exponent];
+        format!("{} {}", number_format(number / scale), UNITS[exponent])
+    }
+
     /// `dumpData($env, $data, $maxDepth)`.
     ///
     /// # Errors
@@ -260,6 +280,10 @@ impl Extension for WebProfilerExtension {
         Self::CLASS
     }
 
+    fn filters(&self) -> Vec<twig::TwigCallable> {
+        definition::filters()
+    }
+
     fn functions(&self) -> Vec<twig::TwigCallable> {
         definition::functions()
     }
@@ -328,17 +352,11 @@ fn with_extension<T>(
     call: &Call<'_>,
     f: impl FnOnce(&WebProfilerExtension) -> Result<T, Thrown>,
 ) -> Result<T, Error> {
-    let extension = call.env.extension(WebProfilerExtension::CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<WebProfilerExtension>())
-        .ok_or_else(|| {
-            Error::logic(format!(
-                "The \"{}\" extension is not this port's.",
-                WebProfilerExtension::CLASS
-            ))
-        })?;
-    f(extension).map_err(|e| thrown(&e))
+    let extension = symfony_twig_bridge::service::extension_of::<WebProfilerExtension>(
+        call.env,
+        WebProfilerExtension::CLASS,
+    )?;
+    f(&extension).map_err(|e| thrown(&e))
 }
 
 /// A PHP exception thrown on through the template.
@@ -355,6 +373,53 @@ fn not_data(method: &str, position: usize, name: &str, value: &Value) -> Error {
         "Symfony\\Component\\VarDumper\\Cloner\\Data",
         value,
     )
+}
+
+/// `number_format($number, 2)`.
+fn number_format(number: f64) -> String {
+    let text = format!("{:.2}", php_value::numeric::round(number, 2));
+    let (integer, decimals) = text.split_once('.').unwrap_or((&text, "00"));
+    let mut out = String::with_capacity(text.len() + 2);
+    for (i, digit) in integer.chars().enumerate() {
+        if i > 0 && (integer.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(digit);
+    }
+    out.push('.');
+    out.push_str(decimals);
+    out
+}
+
+/// `bytes|profiler_format_bytes`.
+///
+/// # Errors
+///
+/// A `TypeError` for an argument that is not a number.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn profiler_format_bytes(_call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let bytes = arguments.first().cloned().unwrap_or_default();
+    let bytes = match &bytes {
+        Value::Int(_) | Value::Float(_) => bytes,
+        // the weak mode of PHP's type declarations
+        Value::Bool(b) => Value::Int(i64::from(*b)),
+        Value::String(s) if php_value::numeric::is_numeric(s.as_bytes()) => {
+            Value::Float(php_value::ops::to_float(&bytes))
+        }
+        _ => {
+            return Err(php::type_error(
+                &format!("{}::formatBytes", WebProfilerExtension::CLASS),
+                1,
+                "bytes",
+                "int|float",
+                &bytes,
+            ));
+        }
+    };
+    Ok(Value::from(WebProfilerExtension::format_bytes(&bytes)))
 }
 
 /// `profiler_dump(data, maxDepth = 0)`.

@@ -19,6 +19,8 @@ use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::{ConsoleError, Result};
+use symfony_console::helper::table::Row;
+use symfony_console::helper::table_cell::Cell;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
@@ -121,6 +123,15 @@ impl CommandHandler for EventDispatcherDebugCommand {
             )?
             .into(),
             InputOption::new(
+                "dispatchers",
+                Shortcut::None,
+                Some(VALUE_NONE),
+                "To list all available event dispatchers",
+                Value::Null,
+                SuggestedValues::None,
+            )?
+            .into(),
+            InputOption::new(
                 "format",
                 Shortcut::None,
                 Some(VALUE_REQUIRED),
@@ -142,15 +153,19 @@ impl CommandHandler for EventDispatcherDebugCommand {
         command.set_help(concat!(
             "The <info>%command.name%</info> command displays all configured listeners:\n",
             "\n",
-            "  <info>php %command.full_name%</info>\n",
+            "  <info>%command.invocation%</info>\n",
             "\n",
             "To get specific listeners for an event, specify its name:\n",
             "\n",
-            "  <info>php %command.full_name% kernel.request</info>\n",
+            "  <info>%command.invocation% kernel.request</info>\n",
+            "\n",
+            "To list all available event dispatchers:\n",
+            "\n",
+            "  <info>%command.invocation% --dispatchers</info>\n",
             "\n",
             "The <info>--format</info> option specifies the format of the command output:\n",
             "\n",
-            "  <info>php %command.full_name% --format=json</info>\n",
+            "  <info>%command.invocation% --format=json</info>\n",
         ));
         Ok(())
     }
@@ -161,6 +176,18 @@ impl CommandHandler for EventDispatcherDebugCommand {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        if input.get_option("dispatchers")?.is_truthy() {
+            let rows = self
+                .dispatchers
+                .get_provided_services()
+                .into_iter()
+                .map(|(name, _)| Row::cells([Cell::from(name.as_str())]))
+                .collect();
+            SymfonyStyle::new(input, output)?.table(vec![Cell::from("Event Dispatcher")], rows)?;
+
+            return Ok(0);
+        }
+
         let dispatcher_service_name = text(&input.get_option("dispatcher")?);
         if !self.dispatchers.has(&dispatcher_service_name) {
             SymfonyStyle::new(input, output)?

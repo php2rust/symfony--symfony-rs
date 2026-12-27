@@ -43,5 +43,6 @@ mod native_request_handler_test;
 mod resolved_form_type_test;
 mod resources;
 mod simple_form_test;
+mod type_info_form_type_guesser_cache_warmer_test;
 mod type_info_form_type_guesser_test;
 mod util;

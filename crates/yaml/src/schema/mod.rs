@@ -7,8 +7,11 @@
 //!
 //! Upstream: symfony/yaml Schema/SchemaResolverInterface.php Schema/SchemaValidatorInterface.php
 
+use std::sync::Arc;
+
 use php_value::{PhpString, Value};
 
+pub mod embedded;
 pub mod file_header_schema_resolver;
 pub mod file_uri;
 pub mod schema_validator;
@@ -69,6 +72,27 @@ pub trait SchemaValidatorInterface {
         schema: &PhpString,
         content: Option<&[u8]>,
     ) -> Result<Vec<Violation>, SchemaError>;
+}
+
+impl<T: SchemaResolverInterface + ?Sized> SchemaResolverInterface for Arc<T> {
+    fn resolve(&self, content: &[u8], file: Option<&PhpString>) -> Option<PhpString> {
+        (**self).resolve(content, file)
+    }
+}
+
+impl<T: SchemaValidatorInterface + ?Sized> SchemaValidatorInterface for Arc<T> {
+    fn is_supported(&self) -> bool {
+        (**self).is_supported()
+    }
+
+    fn validate(
+        &self,
+        data: &Value,
+        schema: &PhpString,
+        content: Option<&[u8]>,
+    ) -> Result<Vec<Violation>, SchemaError> {
+        (**self).validate(data, schema, content)
+    }
 }
 
 /// `str_starts_with($schema, 'http://') || str_starts_with($schema, 'https://')`.

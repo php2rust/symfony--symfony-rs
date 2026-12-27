@@ -278,10 +278,11 @@ fn resource_dirs(root: &str) {
     }
 }
 
-/// The bundles `FrameworkBundle` requires.
-fn bundle_classes(data: &Json) -> BundleClasses {
+/// The bundles `FrameworkBundle` requires, those of the components as PHP
+/// declared them (`registry`).
+fn bundle_classes(data: &Json, registry: &ClassRegistry) -> BundleClasses {
     let framework_platform = platform(data);
-    BundleClasses::new()
+    let bundle_classes = BundleClasses::new()
         .with(SERVICES_BUNDLE, Vec::new(), || {
             Arc::new(ServicesBundle::bundle())
         })
@@ -289,7 +290,8 @@ fn bundle_classes(data: &Json) -> BundleClasses {
             FrameworkBundle::CLASS,
             FrameworkBundle::required_bundles(),
             move || Arc::new(FrameworkBundle::new(framework_platform.clone())),
-        )
+        );
+    FrameworkBundle::installed_component_bundles(bundle_classes, registry)
 }
 
 /// `vendor/composer/installed.php` of the recorded install.
@@ -309,7 +311,6 @@ fn platform(data: &Json) -> Platform {
             .iter()
             .filter_map(|e| e.as_str().map(str::to_owned))
             .collect(),
-        ..Platform::default()
     }
 }
 
@@ -318,7 +319,9 @@ fn platform(data: &Json) -> Platform {
 fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
     install_files(root, data);
-    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    let run_time_classes = symfony_framework_bundle::run_time_classes();
+    registry.adopt_implementations(&run_time_classes);
+    symfony_bundle_test::declare_later_classes(&mut registry, &run_time_classes);
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     let mut twig_bundle = ClassRegistry::new();
     symfony_twig_bundle::register_classes(&mut twig_bundle);
@@ -413,13 +416,15 @@ impl AppKernelSubclass {
             let _guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
             install(data);
         }
+        let classes = classes(root, data);
+        let bundle_classes = bundle_classes(data, &classes);
         Ok(Self {
             var_dir: var_dir.to_owned(),
             test_case: test_case.to_owned(),
             root_config,
             data,
-            classes: Arc::new(classes(root, data)),
-            bundle_classes: bundle_classes(data),
+            classes: Arc::new(classes),
+            bundle_classes,
         })
     }
 }

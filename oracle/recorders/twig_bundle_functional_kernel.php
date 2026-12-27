@@ -22,8 +22,16 @@
 //   getExtension(StaticExtensionWithAttributes::class),
 //   getExtension(RuntimeExtensionWithAttributes::class) and
 //   getRuntime(RuntimeExtensionWithAttributes::class), the error chain of
-//   getRuntime(StaticExtensionWithAttributes::class), and the error chain
-//   of testInvalidExtensionClass's boot.
+//   getRuntime(StaticExtensionWithAttributes::class), and what the
+//   template of testExtensionClassWithAttributes renders;
+// - "FormThemesWarmupTest": the form themes that the warm-up compiles, the
+//   HTML of the form with the theme picked at run time, and the compiled
+//   form themes after it;
+// - "LazyExtensionTest": for each extension class, what the two templates
+//   render and ExtensionDependency::$instances after each;
+// - "TemplateRouteTest": for each routing file, the response's status,
+//   content and max-age, and the route's defaults;
+// - "MovedClassesTest": the classes of the two services.
 //
 // An error chain is [class, message] pairs, outermost first. Paths are
 // written from ROOT: upstream/ is ROOT/vendor, the bundle's copy
@@ -47,7 +55,14 @@ $fs = new Filesystem();
 $fs->copy(BUNDLE.'/composer.json', COPY.'/composer.json');
 $fs->mirror(BUNDLE.'/Tests/Functional/templates', COPY.'/Tests/Functional/templates');
 $fs->mirror(BUNDLE.'/Tests/Functional/Resources', COPY.'/Tests/Functional/Resources');
-foreach (['EmptyAppTest' => 'class EmptyAppKernel', 'NoTemplatingEntryTest' => 'class NoTemplatingEntryKernel', 'AttributeExtensionTest' => 'abstract class AttributeExtensionKernel'] as $test => $from) {
+foreach (['MovedClassesTest' => 'class MovedClassesKernel'] as $test => $from) {
+    $source = file_get_contents(BUNDLE.'/Tests/'.$test.'.php');
+    $header = substr($source, 0, strpos($source, 'class '.$test));
+    $file = COPY.'/Tests/'.$test.'Classes.php';
+    $fs->dumpFile($file, $header.substr($source, strpos($source, $from)));
+    require $file;
+}
+foreach (['EmptyAppTest' => 'class EmptyAppKernel', 'NoTemplatingEntryTest' => 'class NoTemplatingEntryKernel', 'AttributeExtensionTest' => 'abstract class AttributeExtensionKernel', 'FormThemesWarmupTest' => 'class FormThemesWarmupKernel', 'LazyExtensionTest' => 'class LazyExtensionKernel', 'TemplateRouteTest' => 'class TemplateRouteKernel'] as $test => $from) {
     $source = file_get_contents(BUNDLE.'/Tests/Functional/'.$test.'.php');
     $header = substr($source, 0, strpos($source, 'class '.$test));
     // The header's use of the test's base class is harmless: a use
@@ -70,10 +85,15 @@ $chain = static function (Throwable $e) use ($root): array {
 
 use Symfony\Bundle\TwigBundle\Tests\Functional\AttributeExtensionKernel;
 use Symfony\Bundle\TwigBundle\Tests\Functional\EmptyAppKernel;
-use Symfony\Bundle\TwigBundle\Tests\Functional\InvalidExtensionWithAttributes;
+use Symfony\Bundle\TwigBundle\Tests\Functional\ExtensionClassWithAttributes;
+use Symfony\Bundle\TwigBundle\Tests\Functional\ExtensionDependency;
+use Symfony\Bundle\TwigBundle\Tests\Functional\FormThemesWarmupKernel;
+use Symfony\Bundle\TwigBundle\Tests\Functional\LazyExtensionKernel;
 use Symfony\Bundle\TwigBundle\Tests\Functional\NoTemplatingEntryKernel;
 use Symfony\Bundle\TwigBundle\Tests\Functional\RuntimeExtensionWithAttributes;
 use Symfony\Bundle\TwigBundle\Tests\Functional\StaticExtensionWithAttributes;
+use Symfony\Bundle\TwigBundle\Tests\Functional\TemplateRouteKernel;
+use Symfony\Bundle\TwigBundle\Tests\MovedClassesKernel;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
@@ -142,24 +162,99 @@ try {
 $kernel->shutdown();
 $fs->remove($tmp.'/'.Kernel::VERSION.'/AttributeExtension');
 
-// AttributeExtensionTest::testInvalidExtensionClass
+// AttributeExtensionTest::testExtensionClassWithAttributes
 $kernel = new class extends AttributeExtensionKernel {
     public function registerContainerConfiguration(LoaderInterface $loader): void
     {
         $loader->load(static function (ContainerBuilder $container) {
-            $container->register(InvalidExtensionWithAttributes::class, InvalidExtensionWithAttributes::class)
+            $container->setParameter('kernel.secret', 'secret');
+            $container->register(ExtensionClassWithAttributes::class, ExtensionClassWithAttributes::class)
                 ->setAutoconfigured(true);
+
+            $container->setAlias('twig_test', 'twig')->setPublic(true);
         });
     }
 };
-try {
-    $kernel->boot();
-    $attribute['invalid'] = null;
-} catch (Throwable $e) {
-    $attribute['invalid'] = $chain($e);
-}
+$kernel->boot();
+$attribute['extension_class'] = $kernel->getContainer()->get('twig_test')->createTemplate('{{ "foo"|fun }}')->render();
+$kernel->shutdown();
 $fs->remove($tmp.'/'.Kernel::VERSION.'/AttributeExtension');
 $results['AttributeExtensionTest'] = $attribute;
+
+// FormThemesWarmupTest
+$fs->remove($tmp.'/'.Kernel::VERSION.'/FormThemesWarmup');
+$themes = static function (Twig\Environment $twig): array {
+    $themes = [];
+    foreach (glob('/work/upstream/symfony/twig-bridge/Resources/views/Form/*.html.twig') as $file) {
+        $name = basename($file);
+        if (is_file($twig->getCache(false)->generateKey($name, $twig->getTemplateClass($name)))) {
+            $themes[] = $name;
+        }
+    }
+    sort($themes);
+
+    return $themes;
+};
+$kernel = new FormThemesWarmupKernel('test', false);
+$kernel->boot();
+$container = $kernel->getContainer();
+$container->get('test.twig.template_cache_warmer')->warmUp($kernel->getCacheDir(), $kernel->getBuildDir());
+$twig = $container->get('test.twig');
+$warmup = ['warmed' => $themes($twig)];
+$form = $container->get('test.form.factory')->createNamed('name', Symfony\Component\Form\Extension\Core\Type\TextType::class)->createView();
+$warmup['html'] = $twig->render('dynamic.html.twig', ['form' => $form, 'theme' => 'bootstrap_4_layout.html.twig']);
+$warmup['after'] = $themes($twig);
+$kernel->shutdown();
+$fs->remove($tmp.'/'.Kernel::VERSION.'/FormThemesWarmup');
+$results['FormThemesWarmupTest'] = $warmup;
+
+// LazyExtensionTest::testExtensionDependenciesAreCreatedOnFirstUse
+$functions = [
+    'ExtensionWithDependency' => 'dependency_value',
+    'AttributeExtensionWithDependency' => 'attribute_dependency_value',
+    'DelegatingAttributeExtensionWithDependency' => 'delegating_dependency_value',
+];
+if (!(new ReflectionClass(Twig\Extension\AttributeExtension::class))->isFinal()) {
+    $functions['AttributeExtensionSubclassWithDependency'] = 'subclass_dependency_value';
+}
+foreach ($functions as $class => $function) {
+    ExtensionDependency::$instances = 0;
+    $fs->remove($tmp.'/'.Kernel::VERSION.'/LazyExtension');
+    $kernel = new LazyExtensionKernel();
+    $kernel->boot();
+    $twig = $kernel->getContainer()->get('twig_test');
+    $lazy = [[$twig->createTemplate('{{ "foo" }}')->render(), ExtensionDependency::$instances]];
+    $lazy[] = [$twig->createTemplate('{{ '.$function.'() }}')->render(), ExtensionDependency::$instances];
+    $extension = $twig->getExtension('Symfony\Bundle\TwigBundle\Tests\Functional\\'.$class);
+    $lazy[] = [$extension::class, ExtensionDependency::$instances];
+    $results['LazyExtensionTest'][$class] = $lazy;
+    $kernel->shutdown();
+}
+$fs->remove($tmp.'/'.Kernel::VERSION.'/LazyExtension');
+
+// TemplateRouteTest
+foreach (['template_default_routing.yml', 'template_routing.yml', 'template_fluent_routing.php'] as $file) {
+    $fs->remove($tmp.'/'.Kernel::VERSION.'/TemplateRoute');
+    $kernel = new TemplateRouteKernel($file);
+    $response = $kernel->handle(Symfony\Component\HttpFoundation\Request::create('/faq.html'));
+    $results['TemplateRouteTest'][$file] = [
+        'status' => $response->getStatusCode(),
+        'content' => $response->getContent(),
+        'max_age' => $response->getMaxAge(),
+        'defaults' => $kernel->getContainer()->get('router')->getRouteCollection()->get('faq')->getDefaults(),
+    ];
+    $kernel->shutdown();
+}
+$fs->remove($tmp.'/'.Kernel::VERSION.'/TemplateRoute');
+
+// MovedClassesTest::testAnAppGetsTheMovedServicesAsInstancesOfTheirLegacyTypes
+$kernel = new MovedClassesKernel($tmp.'/sf_twig_moved_classes');
+$kernel->boot();
+foreach ([Symfony\Bundle\TwigBundle\Controller\TemplateController::class, 'routing.loader'] as $id) {
+    $results['MovedClassesTest'][$id] = get_class($kernel->getContainer()->get($id));
+}
+$kernel->shutdown();
+$fs->remove($tmp.'/sf_twig_moved_classes');
 
 echo json_encode([
     'versions' => $versions,

@@ -67,7 +67,6 @@ fn classes() -> ClassRegistry {
     symfony_http_kernel::cache_clearer::register_classes(&mut registry);
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
-    symfony_framework_bundle::cache_warmer::register_classes(&mut registry);
     symfony_framework_bundle::test::register_classes(&mut registry);
     symfony_framework_bundle::secrets::register_classes(&mut registry);
     symfony_cache::dependency_injection::register_classes(&mut registry);
@@ -94,25 +93,29 @@ struct RecordedTestKernel {
 
 impl RecordedTestKernel {
     fn new() -> Self {
+        let classes = classes();
         Self {
-            classes: Arc::new(classes()),
             fixtures: PHP_FIXTURES.to_owned(),
             public: &[],
             // symfony/console is installed.
-            bundle_classes: BundleClasses::new()
-                .with(SERVICES_BUNDLE, Vec::new(), || {
-                    Arc::new(ServicesBundle::bundle())
-                })
-                .with(
-                    symfony_console_dependency_injection::CONSOLE_BUNDLE,
-                    symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
-                    || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
-                )
-                .with(
-                    FrameworkBundle::CLASS,
-                    FrameworkBundle::required_bundles(),
-                    || Arc::new(FrameworkBundle::new(Platform::default())),
-                ),
+            bundle_classes: FrameworkBundle::installed_component_bundles(
+                BundleClasses::new()
+                    .with(SERVICES_BUNDLE, Vec::new(), || {
+                        Arc::new(ServicesBundle::bundle())
+                    })
+                    .with(
+                        symfony_console_dependency_injection::CONSOLE_BUNDLE,
+                        symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+                        || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+                    )
+                    .with(
+                        FrameworkBundle::CLASS,
+                        FrameworkBundle::required_bundles(),
+                        || Arc::new(FrameworkBundle::new(Platform::default())),
+                    ),
+                &classes,
+            ),
+            classes: Arc::new(classes),
         }
     }
 }
@@ -185,6 +188,16 @@ impl KernelSubclass for RecordedTestKernel {
             "public.assets.packages",
             Alias::new("assets.packages", true),
         )?;
+        container
+            .register(
+                "pre_assets_compile_listener",
+                Some("Symfony\\Component\\AssetMapper\\Tests\\Fixtures\\PreAssetsCompileListener"),
+            )?
+            .set_public(true)
+            .add_tag(
+                "kernel.event_listener",
+                php_array!["event" => "Symfony\\Component\\AssetMapper\\Event\\PreAssetsCompileEvent"],
+            );
         for id in self.public {
             container.set_alias(&format!("app.{id}"), Alias::new(*id, true))?;
         }

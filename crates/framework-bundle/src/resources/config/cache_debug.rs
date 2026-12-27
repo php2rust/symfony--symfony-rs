@@ -1,5 +1,4 @@
-//! Port of Symfony\Bundle\FrameworkBundle\Resources\config\cache_debug.php: the
-//! service definitions `FrameworkExtension` loads from it.
+//! The service definitions of `Resources/config/cache_debug.php`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -14,18 +13,20 @@ use php_value::php_array;
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
 
+const CACHE_POOL_CLEARER_CACHE_WARMER: &str =
+    "Symfony\\Component\\Cache\\CacheWarmer\\CachePoolClearerCacheWarmer";
+
 /// `return static function (ContainerConfigurator $container) { ... }`.
 pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     let services = container.services()?;
-    // CacheWarmer used in dev to clear cache pool
     services
         .set(
             Some("cache_pool_clearer.cache_warmer"),
-            Some("Symfony\\Bundle\\FrameworkBundle\\CacheWarmer\\CachePoolClearerCacheWarmer"),
+            Some(CACHE_POOL_CLEARER_CACHE_WARMER),
         )?
         .args(php_array![
             service("cache.system_clearer"),
-            php_array!["cache.validator", "cache.serializer"],
+            php_array!["cache.validator", "cache.serializer"]
         ])?
         .tag("kernel.cache_warmer", php_array!["priority" => 64])?;
 

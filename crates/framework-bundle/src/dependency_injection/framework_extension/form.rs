@@ -3,9 +3,10 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
-use php_value::Value;
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::Result;
 
+use super::autoconfiguration::configurator;
 use super::php::{at, php_logic};
 use super::{Ctx, FrameworkExtension, TRANSLATOR};
 
@@ -20,6 +21,13 @@ impl FrameworkExtension {
     pub(super) fn register_form_configuration(&self, config: &Value, ctx: &Ctx) -> Result<()> {
         ctx.load("form.php")?;
         let mut config = config.clone();
+
+        if ctx.debug()? {
+            let mut c = ctx.c();
+            c.remove_definition("form.type_guesser.type_info.cache_warmer");
+            c.remove_definition("form.type_guesser.type_info.cache");
+            c.remove_definition("cache.form");
+        }
 
         if !ctx
             .classes
@@ -66,6 +74,14 @@ impl FrameworkExtension {
             ctx.c()
                 .set_parameter("form.type_extension.csrf.enabled", false)?;
         }
+
+        ctx.c().register_attribute_for_autoconfiguration(
+            "Symfony\\Component\\Form\\Attribute\\AsFormType",
+            configurator(|definition, _, _| {
+                definition.add_resource_tag("form.data_class", PhpArray::new());
+                Ok(())
+            }),
+        );
 
         if !ctx.classes.will_be_available(
             "symfony/translation",

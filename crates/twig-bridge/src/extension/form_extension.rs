@@ -450,11 +450,8 @@ fn with_extension<T>(
     call: &Call<'_>,
     f: impl FnOnce(&FormExtension) -> Result<T, Error>,
 ) -> Result<T, Error> {
-    let extension = call.env.extension(CLASS)?;
-    let extension = extension
-        .as_any()
-        .and_then(|any| any.downcast_ref::<FormExtension>())
-        .ok_or_else(|| Error::logic(format!("The \"{CLASS}\" extension is not this port's.")))?;
+    let extension = crate::service::extension_of::<FormExtension>(call.env, CLASS)?;
+    let extension = &*extension;
     f(extension)
 }
 
