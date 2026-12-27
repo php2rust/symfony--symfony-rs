@@ -21,6 +21,7 @@ pub mod exception;
 pub mod extractor;
 pub mod formatter;
 pub mod functions;
+pub mod html_translator;
 pub mod identity_translator;
 pub mod loader;
 pub mod locale_fallback_provider;
@@ -43,6 +44,7 @@ pub use exception::{Class, Error, Previous};
 pub use formatter::{
     IntlFormatter, IntlFormatterInterface, MessageFormatter, MessageFormatterInterface,
 };
+pub use html_translator::HtmlTranslator;
 pub use identity_translator::IdentityTranslator;
 pub use loader::{
     ArrayLoader, CsvFileLoader, IcuDatFileLoader, IcuResFileLoader, IniFileLoader, JsonFileLoader,

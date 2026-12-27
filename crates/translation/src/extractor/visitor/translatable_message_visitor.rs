@@ -6,10 +6,10 @@
 //! Upstream: symfony/translation Extractor/Visitor/TranslatableMessageVisitor.php
 
 use super::{
-    Index, NodeVisitor, Target, add_message_to_catalogue, first, get_string_arguments,
+    Index, NodeVisitor, Scope, Target, add_messages, get_string_arguments,
     node_first_named_argument_index,
 };
-use crate::extractor::php_ast::{Kind, Node, Scope};
+use crate::extractor::php_ast::{Kind, Node};
 
 /// `TranslatableMessage::class`.
 const TRANSLATABLE_MESSAGE: &[u8] = b"Symfony\\Component\\Translation\\TranslatableMessage";
@@ -25,7 +25,7 @@ impl TranslatableMessageVisitor {
 }
 
 impl NodeVisitor for TranslatableMessageVisitor {
-    fn leave_node(&self, node: &Node<'_, '_>, scope: &Scope<'_>, target: &Target<'_>) {
+    fn leave_node(&self, node: &Node, scope: &Scope<'_>, target: &Target<'_>) {
         if node.kind != Kind::New {
             return;
         }
@@ -59,9 +59,6 @@ impl NodeVisitor for TranslatableMessageVisitor {
                 Index::Name(b"domain")
             },
         );
-        let domain = first(&domains);
-        for (_, message) in &messages {
-            add_message_to_catalogue(target, message, domain, node.line);
-        }
+        add_messages(target, &messages, &domains, node.line);
     }
 }

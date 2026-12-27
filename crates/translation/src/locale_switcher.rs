@@ -4,9 +4,9 @@
 //!
 //! The services and the request context are PHP objects: their
 //! `setLocale()` and `setParameter()` are called by name.
-//! `$localeAwareServices` is an iterable, read at each `setLocale()` as
-//! PHP's `foreach` does: a list, or a function that gives the services (a
-//! container's tagged iterator). The `intl` counterpart is always there,
+//! `$localeAwareServices` is an iterable: a list, or a function that gives
+//! the services (a container's tagged iterator), which the first
+//! `setLocale()` calls once. The `intl` counterpart is always there,
 //! so `\Locale::setDefault()` is always called.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -14,7 +14,7 @@
 //! Upstream: symfony/translation LocaleSwitcher.php
 
 use std::fmt;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use php_intl::Locale;
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
@@ -22,7 +22,7 @@ use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 /// `Symfony\Component\Translation\LocaleSwitcher`.
 pub const CLASS: &str = "Symfony\\Component\\Translation\\LocaleSwitcher";
 
-/// The services of `$localeAwareServices`, each time they are iterated.
+/// The iterable `$localeAwareServices`.
 type Services = dyn Fn() -> Result<Vec<Value>, Thrown> + Send + Sync;
 
 /// `LocaleSwitcher`.
@@ -30,6 +30,8 @@ pub struct LocaleSwitcher {
     locale: Mutex<String>,
     default_locale: String,
     locale_aware_services: Box<Services>,
+    /// The array of the services, after the first `setLocale()`.
+    services: OnceLock<Vec<Value>>,
     request_context: Option<Value>,
 }
 
@@ -58,7 +60,7 @@ impl LocaleSwitcher {
     }
 
     /// `new LocaleSwitcher($locale, $localeAwareServices, $requestContext)`
-    /// with an iterable that `services` iterates at each use.
+    /// with an iterable that `services` iterates.
     pub fn with_iterable(
         locale: &str,
         services: impl Fn() -> Result<Vec<Value>, Thrown> + Send + Sync + 'static,
@@ -68,6 +70,7 @@ impl LocaleSwitcher {
             locale: Mutex::new(locale.to_owned()),
             default_locale: locale.to_owned(),
             locale_aware_services: Box::new(services),
+            services: OnceLock::new(),
             request_context,
         }
     }
@@ -91,8 +94,14 @@ impl LocaleSwitcher {
             )?;
         }
 
-        for service in (self.locale_aware_services)()? {
-            call(&service, "setLocale", std::slice::from_ref(&argument))?;
+        let services = if let Some(services) = self.services.get() {
+            services
+        } else {
+            let services = (self.locale_aware_services)()?;
+            self.services.get_or_init(|| services)
+        };
+        for service in services {
+            call(service, "setLocale", std::slice::from_ref(&argument))?;
         }
         Ok(())
     }

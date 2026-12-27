@@ -389,19 +389,19 @@ impl CommandHandler for XliffLintCommand {
             "\n",
             "You can validates XLIFF contents passed from STDIN:\n",
             "\n",
-            "  <info>cat filename | php %command.full_name% -</info>\n",
+            "  <info>cat filename | %command.invocation% -</info>\n",
             "\n",
             "You can also validate the syntax of a file:\n",
             "\n",
-            "  <info>php %command.full_name% filename</info>\n",
+            "  <info>%command.invocation% filename</info>\n",
             "\n",
             "Or of a whole directory:\n",
             "\n",
-            "  <info>php %command.full_name% dirname</info>\n",
+            "  <info>%command.invocation% dirname</info>\n",
             "\n",
             "The <info>--format</info> option specifies the format of the command output:\n",
             "\n",
-            "  <info>php %command.full_name% dirname --format=json</info>\n",
+            "  <info>%command.invocation% dirname --format=json</info>\n",
         ));
         Ok(())
     }
@@ -477,6 +477,8 @@ impl CommandHandler for XliffLintCommand {
     ) -> Result<()> {
         if input.must_suggest_option_values_for("format") {
             suggestions.suggest_values(&FORMATS.map(Value::string));
+        } else if input.must_suggest_argument_values_for("filename") {
+            suggestions.suggest_paths();
         }
         Ok(())
     }

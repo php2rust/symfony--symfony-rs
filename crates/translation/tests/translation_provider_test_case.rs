@@ -1,4 +1,4 @@
-//! TranslationProviderTestCase.php at symfony/translation v8.1.15: the
+//! TranslationProviderTestCase.php at symfony/translation v8.2.2: the
 //! translation directory, the files the tests write there and the
 //! provider collection; plus the PHPUnit pieces the push and pull tests
 //! use (a provider mock, object equality of translator bags,
@@ -177,7 +177,7 @@ pub fn array_load(pairs: &[(&str, &str)], locale: &str, domain: &str) -> Message
 
 /// `$xliffLoader->load($filename, $locale, $domain)`.
 pub fn xliff_load(filename: &std::path::Path, locale: &str, domain: &str) -> MessageCatalogue {
-    symfony_translation::XliffFileLoader
+    symfony_translation::XliffFileLoader::default()
         .load(
             filename.to_string_lossy().as_bytes(),
             locale.as_bytes(),

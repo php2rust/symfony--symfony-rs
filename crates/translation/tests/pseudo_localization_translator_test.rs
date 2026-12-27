@@ -1,4 +1,4 @@
-//! PseudoLocalizationTranslatorTest.php at symfony/translation v8.1.15.
+//! PseudoLocalizationTranslatorTest.php at symfony/translation v8.2.2.
 //! Names and assertions are PHPUnit's; `mt_srand(987)` is php2rust-value's.
 //!
 //! Upstream: symfony/translation Tests/PseudoLocalizationTranslatorTest.php
@@ -61,24 +61,24 @@ fn expansion(factor: f64, brackets: bool) -> Options {
 
 #[rstest]
 // Test defaults
-#[case::data_set_0("[ƒöö⭐ ≤þ≥ƁÅŔ≤⁄þ≥]", "foo⭐ <p>BAR</p>", Options::default())]
+#[case::data_set_0("[ƒöö⭐\u{2003}≤þ≥ƁÅŔ≤⁄þ≥]", "foo⭐ <p>BAR</p>", Options::default())]
 #[case::data_set_1(
     "before <div data-label=\"fcy\"><a href=\"#\" title=\"bar\" data-content=\"ccc\">foo</a></div> after",
     "before <div data-label=\"fcy\"><a href=\"#\" title=\"bar\" data-content=\"ccc\">foo</a></div> after",
     html(&[], false)
 )]
 #[case::data_set_2(
-    "ƀéƒöŕé <div data-label=\"fcyéé\"><a href=\"#\" title=\"bar\" data-content=\"ccc\">ƒöö éé</a></div> åƒţéŕ",
+    "ƀéƒöŕé\u{2003}<div data-label=\"fcyéé\"><a href=\"#\" title=\"bar\" data-content=\"ccc\">ƒöö\u{2003}éé</a></div>\u{2003}åƒţéŕ",
     "before <div data-label=\"fcyéé\"><a href=\"#\" title=\"bar\" data-content=\"ccc\">foo éé</a></div> after",
     html(&[], true)
 )]
 #[case::data_set_3(
-    "ƀéƒöŕé <div data-label=\"ƒçý\"><a href=\"#\" title=\"ƀåŕ\" data-content=\"ccc\">ƒöö</a></div> åƒţéŕ",
+    "ƀéƒöŕé\u{2003}<div data-label=\"ƒçý\"><a href=\"#\" title=\"ƀåŕ\" data-content=\"ccc\">ƒöö</a></div>\u{2003}åƒţéŕ",
     "before <div data-label=\"fcy\"><a href=\"#\" title=\"bar\" data-content=\"ccc\">foo</a></div> after",
     html(&["data-label", "title"], true)
 )]
 #[case::data_set_4(
-    " ¡″♯€‰⅋´{}⁎⁺،‐·⁄⓪①②③④⑤⑥⑦⑧⑨∶⁏≤≂≥¿՞ÅƁÇÐÉƑĜĤÎĴĶĻṀÑÖÞǪŔŠŢÛṼŴẊÝŽ⁅∖⁆˄‿‵åƀçðéƒĝĥîĵķļɱñöþǫŕšţûṽŵẋýž(¦)˞",
+    "\u{2003}¡″♯€‰⅋´{}⁎⁺،‐·⁄⓪①②③④⑤⑥⑦⑧⑨∶⁏≤≂≥¿՞ÅƁÇÐÉƑĜĤÎĴĶĻṀÑÖÞǪŔŠŢÛṼŴẊÝŽ⁅∖⁆˄‿‵åƀçðéƒĝĥîĵķļɱñöþǫŕšţûṽŵẋýž(¦)˞",
     " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
     accents()
 )]
@@ -95,31 +95,47 @@ fn expansion(factor: f64, brackets: bool) -> Options {
 )]
 // 6*1.35 = 8.1 but we round up to 9
 #[case::data_set_7("foobar ~~", "foobar", expansion(1.35, false))]
-#[case::data_set_8("[foobar]", "foobar", Options { brackets: Some(true), ..isolated() })]
-// The added brackets are taken into account in the expansion
-#[case::data_set_9("[foobar ~~~]", "foobar", expansion(2.0, true))]
+#[case::data_set_8("<b><i></i></b><em></em>å", "<b><i></i></b><em></em>a", html(&[], true))]
+#[case::data_set_9(
+    "å<b>ƀ<i>ç</i>ð</b><em>é</em>ƒ",
+    "a<b>b<i>c</i>d</b><em>e</em>f",
+    html(&[], true)
+)]
 #[case::data_set_10(
+    "å<span title=\"ƀ\u{2003}&quot;ç&quot;\u{2003}&amp;\u{2003}ð\" data-note=\"e\">ƒ</span>ĝ",
+    "a<span title=\"b &quot;c&quot; &amp; d\" data-note=\"e\">f</span>g",
+    html(&["title"], true)
+)]
+#[case::data_set_11(
+    "<b>foo</b><i>bar</i> ~~~~~",
+    "<b>foo</b><i>bar</i>",
+    Options { parse_html: Some(true), ..expansion(2.0, false) }
+)]
+#[case::data_set_12("[foobar]", "foobar", Options { brackets: Some(true), ..isolated() })]
+// The added brackets are taken into account in the expansion
+#[case::data_set_13("[foobar ~~~]", "foobar", expansion(2.0, true))]
+#[case::data_set_14(
     "<p data-foo=\"&quot;ççç&lt;å\">ƀåŕ</p>",
     "<p data-foo=\"&quot;ccc&lt;a\">bar</p>",
     html(&["data-foo"], true)
 )]
-#[case::data_set_11(
+#[case::data_set_15(
     "<p data-foo=\"ççéç&quot;&quot;\">ƀåéŕ</p>",
     "<p data-foo=\"ccéc&quot;&quot;\">baér</p>",
     html(&["data-foo"], true)
 )]
-#[case::data_set_12(
+#[case::data_set_16(
     "<p data-foo=\"ccc&quot;&quot;\">ƀåŕ</p>",
     "<p data-foo=\"ccc&quot;&quot;\">bar</p>",
     html(&[], true)
 )]
-#[case::data_set_13("<p>″≤″</p>", "<p>&quot;&lt;&quot;</p>", html(&[], true))]
-#[case::data_set_14(
+#[case::data_set_17("<p>″≤″</p>", "<p>&quot;&lt;&quot;</p>", html(&[], true))]
+#[case::data_set_18(
     "Symfony is an Open Source, community-driven project with thousands of contributors. ~~~~~~~ ~~ ~~~~ ~~~~~~~ ~~~~~~~ ~~ ~~~~ ~~~~~~~~~~~~~ ~~~~~~~~~~~~~ ~~~~~~~ ~~ ~~~",
     "Symfony is an Open Source, community-driven project with thousands of contributors.",
     expansion(2.0, false)
 )]
-#[case::data_set_15(
+#[case::data_set_19(
     "<p>👇👇👇👇👇👇👇</p>",
     "<p>👇👇👇👇👇👇👇</p>",
     Options { parse_html: Some(true), ..isolated() }
@@ -128,6 +144,24 @@ fn testTrans(#[case] expected: &str, #[case] input: &str, #[case] options: Optio
     mt_srand(987);
     let trans = translator(options)?.trans(Some(input.as_bytes()), &PhpArray::new(), None, None)?;
     assert_eq!(expected, trans.to_string_lossy());
+    Ok(())
+}
+
+#[test]
+fn testHtmlPartsDoNotAccumulateAcrossCalls() -> R {
+    let translator = translator(Options {
+        parse_html: Some(true),
+        brackets: Some(false),
+        ..Options::default()
+    })?;
+    let trans = |id: &str| translator.trans(Some(id.as_bytes()), &PhpArray::new(), None, None);
+
+    assert_eq!(
+        "<b>å<i>ƀ</i>ç</b>".repeat(64),
+        trans(&"<b>a<i>b</i>c</b>".repeat(64))?.to_string_lossy()
+    );
+    assert_eq!("ð", trans("d")?.to_string_lossy());
+    assert_eq!("", trans("")?.to_string_lossy());
     Ok(())
 }
 

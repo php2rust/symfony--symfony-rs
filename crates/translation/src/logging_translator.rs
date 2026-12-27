@@ -116,8 +116,9 @@ impl TranslatorBag for LoggingTranslator {
         Some(self.translator.get_fallback_locales().unwrap_or_default())
     }
 
+    /// `getGlobalParameters()`: the translator's, or none.
     fn get_global_parameters(&self) -> Option<PhpArray> {
-        self.translator.get_global_parameters()
+        Some(self.translator.get_global_parameters().unwrap_or_default())
     }
 
     fn warm_up(

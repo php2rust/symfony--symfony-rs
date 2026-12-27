@@ -82,8 +82,49 @@ pub trait LoaderInterface: Send + Sync {
 }
 
 /// `XliffFileLoader`.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct XliffFileLoader;
+#[derive(Clone, Debug, Default)]
+pub struct XliffFileLoader {
+    skip_validation_dirs: Vec<Vec<u8>>,
+}
+
+impl XliffFileLoader {
+    /// `new XliffFileLoader($skipValidationDirs)`: the directories holding
+    /// XLIFF files that are known to be valid, which are loaded without
+    /// validating them against the XLIFF schema.
+    pub fn new(skip_validation_dirs: Vec<Vec<u8>>) -> Self {
+        Self {
+            skip_validation_dirs,
+        }
+    }
+
+    /// Whether `$resource`, a file name, is in one of the directories
+    /// whose files are not validated.
+    fn skips_validation(&self, resource: &[u8]) -> bool {
+        self.skip_validation_dirs.iter().any(|dir| {
+            resource
+                .strip_prefix(dir.as_slice())
+                .and_then(<[u8]>::first)
+                .is_some_and(|&b| b == b'/' || std::path::is_separator(char::from(b)))
+        })
+    }
+
+    /// `validate($dom, $resource)`.
+    fn validate(&self, dom: &Document, resource: &[u8], xml_string: bool) -> Result<(), Error> {
+        if !xml_string && self.skips_validation(resource) {
+            return Ok(());
+        }
+        let errors = match XliffUtils::validate_schema(dom)? {
+            Ok(errors) if errors.is_empty() => return Ok(()),
+            Ok(errors) => XliffUtils::get_errors_as_string(&errors),
+            // decision 14: the exception upstream throws for an invalid
+            // document, with the refusal's text
+            Err(refusal) => refusal.to_string(),
+        };
+        let mut message = quoted("Invalid resource provided: \"", resource, "\"; Errors: ");
+        message.extend_from_slice(errors.as_bytes());
+        Err(Error::new(Class::InvalidResource, message))
+    }
+}
 
 impl LoaderInterface for XliffFileLoader {
     fn load(
@@ -136,6 +177,13 @@ impl LoaderInterface for XliffFileLoader {
             }
         }
 
+        // `is_file($resource)`: a path was found to be a file above
+        let file_resource = path
+            .is_some()
+            .then(|| FileResource::new(resource))
+            .transpose()
+            .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
+
         let loaded = match &path {
             None => XmlUtils::parse(resource, None),
             Some(p) => XmlUtils::load_file_named(p, resource, None),
@@ -160,29 +208,12 @@ impl LoaderInterface for XliffFileLoader {
             }
         };
 
-        match XliffUtils::validate_schema(&dom)? {
-            Ok(errors) if errors.is_empty() => {}
-            Ok(errors) => {
-                let mut message = quoted("Invalid resource provided: \"", resource, "\"; Errors: ");
-                message.extend_from_slice(XliffUtils::get_errors_as_string(&errors).as_bytes());
-                return Err(Error::new(Class::InvalidResource, message));
-            }
-            Err(refusal) => {
-                // decision 14: the exception upstream throws for an invalid
-                // document, with the refusal's text
-                let mut message = quoted("Invalid resource provided: \"", resource, "\"; Errors: ");
-                message.extend_from_slice(refusal.to_string().as_bytes());
-                return Err(Error::new(Class::InvalidResource, message));
-            }
-        }
+        self.validate(&dom, resource, xml_string)?;
 
         let catalogue = MessageCatalogue::new(locale, PhpArray::new());
         extract(&dom, &catalogue, domain)?;
 
-        // `is_file($resource)`: a path was found to be a file above
-        if path.is_some() {
-            let file = FileResource::new(resource)
-                .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
+        if let Some(file) = file_resource {
             catalogue.add_resource(Arc::new(file));
         }
 
@@ -274,10 +305,14 @@ fn attribute_ns<'a>(dom: &'a Document, el: NodeId, ns: &str, name: &str) -> Opti
 }
 
 /// `xpath('.//p:name')` from `el` (the document for `//p:name`).
+/// `getElementsByTagNameNS($ns, $name)`; an empty `ns` is `null`: elements
+/// without a namespace.
 fn descendants(dom: &Document, el: NodeId, ns: &str, name: &str) -> Vec<NodeId> {
     dom.get_elements_by_tag_name(el, "*")
         .into_iter()
-        .filter(|&e| dom.namespace_uri(e) == Some(ns) && dom.local_name(e) == Some(name))
+        .filter(|&e| {
+            dom.namespace_uri(e).unwrap_or_default() == ns && dom.local_name(e) == Some(name)
+        })
         .collect()
 }
 
@@ -301,6 +336,7 @@ fn extract_xliff1(
     domain: &[u8],
     encoding: Option<&str>,
 ) -> Result<(), Error> {
+    let mut messages = PhpArray::new();
     for file in descendants(dom, dom.root(), XLIFF_12_NS, "file") {
         for prop in descendants(dom, file, XLIFF_12_NS, "prop") {
             // prop-type is required by the schema
@@ -334,7 +370,7 @@ fn extract_xliff1(
             }
 
             let target = utf8_to_charset(&text_of(dom, target_el.or(source_el)), encoding)?;
-            catalogue.set(source.as_bytes(), &target, domain);
+            messages.insert(string_key(&source), Value::string(target));
 
             let mut metadata = PhpArray::new();
             metadata.insert("source", Value::string(source_text.as_str()));
@@ -364,6 +400,7 @@ fn extract_xliff1(
             catalogue.set_metadata(source.as_bytes(), Value::Array(metadata), domain);
         }
     }
+    catalogue.add(&messages, domain);
     Ok(())
 }
 
@@ -417,24 +454,27 @@ fn extract_xliff2(
         .document_element()
         .and_then(|xliff| dom.namespace_uri(xliff))
         .unwrap_or_default();
+    let mut messages = PhpArray::new();
     for unit in descendants(dom, dom.root(), namespace, "unit") {
         if let Some(switch) = attribute_ns(dom, unit, PGS_NS, "switch") {
+            // the unit goes to the ICU domain, which removes its id from $domain: keep the order of both writes
+            catalogue.add(&std::mem::take(&mut messages), domain);
             extract_xliff2_pgs_unit(dom, unit, catalogue, domain, switch, encoding)?;
             continue;
         }
 
         for segment in children(dom, unit, "segment") {
             let source_el = child(dom, segment, "source");
-            let source = match attribute(dom, unit, "name") {
-                Some(name) => name.to_owned(),
-                None => text_of(dom, source_el),
-            };
+            let source_text = text_of(dom, source_el);
+            let source =
+                attribute(dom, unit, "name").map_or_else(|| source_text.clone(), str::to_owned);
 
             let target_el = child(dom, segment, "target");
             let target = utf8_to_charset(&text_of(dom, target_el.or(source_el)), encoding)?;
-            catalogue.set(source.as_bytes(), &target, domain);
+            messages.insert(string_key(&source), Value::string(target));
 
             let mut metadata = PhpArray::new();
+            metadata.insert("source", Value::string(source_text));
             let segment_attributes = attributes_array(dom, segment);
             if !segment_attributes.is_empty() {
                 metadata.insert("segment-attributes", Value::Array(segment_attributes));
@@ -452,6 +492,7 @@ fn extract_xliff2(
             catalogue.set_metadata(source.as_bytes(), Value::Array(metadata), domain);
         }
     }
+    catalogue.add(&messages, domain);
     Ok(())
 }
 

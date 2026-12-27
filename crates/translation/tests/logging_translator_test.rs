@@ -1,14 +1,15 @@
-//! LoggingTranslatorTest.php at symfony/translation v8.1.15. Names and
+//! LoggingTranslatorTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's; the logger mock records its calls.
 //!
 //! Upstream: symfony/translation Tests/LoggingTranslatorTest.php
 
 use std::sync::{Arc, Mutex};
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Value, php_array};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_translation::Translator;
+use symfony_translation::data_collector_translator::{DataCollectorTranslator, TranslatorBag};
 use symfony_translation::logging_translator::LoggingTranslator;
 use symfony_translation_contracts::TranslatorInterface;
 
@@ -42,4 +43,17 @@ fn testTransWithNoTranslationIsLogged() {
         .map(|(_, message)| message.clone())
         .collect();
     assert_eq!(warnings, ["Translation not found."]);
+}
+
+#[rstest]
+fn testGetGlobalParametersIsVisibleToOuterDecorators() {
+    let translator = Translator::new("en", None, None, false, PhpArray::new()).unwrap();
+    translator.add_global_parameter("%site%", Value::from("Symfony"));
+
+    let logging =
+        LoggingTranslator::new(Arc::new(translator), Arc::new(RecordingLogger::default()));
+    assert_eq!(
+        Some(php_array!["%site%" => "Symfony"]),
+        DataCollectorTranslator::new(Arc::new(logging)).get_global_parameters()
+    );
 }

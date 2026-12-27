@@ -1,4 +1,4 @@
-//! PoFileLoaderTest.php at symfony/translation v8.1.15. Names and
+//! PoFileLoaderTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures.
 //!
@@ -100,11 +100,39 @@ fn testSkipFuzzyTranslationsWithoutBlankLines() {
 }
 
 #[test]
-fn testContextsAreDiscarded() {
+fn testLoadContextsIntoMetadata() {
+    let catalogue = load("contexts.po");
     assert_eq!(
-        load("contexts.po").all(Some(b"domain1")),
+        catalogue.all(Some(b"domain1")),
         messages(&[("foo1", "bar1"), ("foo2", "bar2"), ("foo3", "bar3")])
     );
+    assert_eq!(
+        Value::Array(messages(&[("context", "menu")])),
+        catalogue.get_metadata(b"foo1", b"domain1")
+    );
+    assert_eq!(Value::Null, catalogue.get_metadata(b"foo2", b"domain1"));
+    assert_eq!(
+        Value::Array(messages(&[("context", "multi-line context")])),
+        catalogue.get_metadata(b"foo3", b"domain1")
+    );
+}
+
+#[test]
+fn testLoadThrowsWhenTheSameMessageHasDifferentContexts() {
+    let e = load_error(&PoFileLoader, &fixture("contexts-ambiguous.po"));
+    assert_eq!(*e.class(), Class::InvalidResource);
+    assert!(String::from_utf8_lossy(e.get_message()).contains(
+        "The \"foo\" message is defined twice with different contexts (\"menu\" and \"sidebar\"), which is not supported because contexts are ignored in message keys."
+    ));
+}
+
+#[test]
+fn testLoadThrowsWhenTheSameMessageIsDefinedWithAndWithoutContext() {
+    let e = load_error(&PoFileLoader, &fixture("contexts-with-and-without.po"));
+    assert_eq!(*e.class(), Class::InvalidResource);
+    assert!(String::from_utf8_lossy(e.get_message()).contains(
+        "The \"foo\" message is defined both with and without a context, which is not supported because contexts are ignored in message keys."
+    ));
 }
 
 #[test]

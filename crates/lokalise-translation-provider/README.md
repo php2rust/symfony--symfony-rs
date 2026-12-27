@@ -15,7 +15,7 @@ lokalise://PROJECT_ID:API_KEY@default
   the translations of every catalogue in one request. A translation that
   is the key itself (a message the catalogue does not have) is not sent.
 - `read()` exports the files of the given locales and domains as
-  `symfony_xliff`. Status 406 (no keys) gives an empty bag. Status 413 (a
+  `symfony_xliff` (all of them for an empty list). Status 406 (no keys) gives an empty bag. Status 413 (a
   project too big) starts an asynchronous export, waits for its process
   (one check each half second) and downloads the ZIP archive from its URL,
   without the API token. Content that is not XLIFF is an

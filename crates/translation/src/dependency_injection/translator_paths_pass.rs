@@ -17,6 +17,8 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
 
+use super::translator_pass::kernel_argument;
+
 /// `ServiceLocator::class`.
 const SERVICE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\ServiceLocator";
 
@@ -107,6 +109,7 @@ impl TranslatorPathsPass {
             ] {
                 if container.has_definition(id) {
                     let definition = container.get_definition(id)?;
+                    let index = index + kernel_argument(&definition);
                     // `array_merge()` of two lists.
                     let current = match definition.argument(index)? {
                         Value::Array(array) => array,

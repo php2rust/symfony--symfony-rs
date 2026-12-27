@@ -1,4 +1,4 @@
-//! TranslationPushCommandTest.php at symfony/translation v8.1.15. Names and
+//! TranslationPushCommandTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's; the provider is a recording mock
 //! (`translation_provider_test_case::MockProvider`), and `->with($bag)`
 //! compares the bag a call got as PHPUnit's object equality does.
@@ -31,7 +31,7 @@ type R = Result<(), ConsoleError>;
 
 fn reader() -> Arc<TranslationReader> {
     let mut reader = TranslationReader::new();
-    reader.add_loader("xlf", Arc::new(XliffFileLoader));
+    reader.add_loader("xlf", Arc::new(XliffFileLoader::default()));
     Arc::new(reader)
 }
 

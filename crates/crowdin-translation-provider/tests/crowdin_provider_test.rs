@@ -13,10 +13,9 @@ use psr_log::{Context, LogLevel, LoggerInterface, NullLogger};
 use rstest::rstest;
 use symfony_crowdin_translation_provider::CrowdinProvider;
 use symfony_http_client::mock_http_client::FactoryFn;
-use symfony_http_client::retry::GenericRetryStrategy;
 use symfony_http_client::{
     FactoryItem, HttpClientInterface, JsonMockResponse, MockHttpClient, MockResponse, Response,
-    ResponseFactory, RetryableHttpClient, Returned,
+    ResponseFactory, Returned,
 };
 use symfony_translation::dumper::{FileDumper, XliffFileDumper};
 use symfony_translation::exception::Error;
@@ -29,7 +28,8 @@ use symfony_translation::translator_bag::{TranslatorBag, TranslatorBagInterface}
 const PROVIDER_EXCEPTION: &str = "Symfony\\Component\\Translation\\Exception\\ProviderException";
 const INVALID_RESOURCE: &str =
     "Symfony\\Component\\Translation\\Exception\\InvalidResourceException";
-const BASE_URI: &str = "https://api.crowdin.com/api/v2/projects/1/";
+const BASE_URI: &str = "https://api.crowdin.com/api/v2/";
+const PROJECT_URL: &str = "https://api.crowdin.com/api/v2/projects/1";
 const FILES_URL: &str = "https://api.crowdin.com/api/v2/projects/1/files";
 const STORAGES_URL: &str = "https://api.crowdin.com/api/v2/storages";
 const EN_PLURAL: &str = "{count, plural, one {# comment} other {# comments}}";
@@ -37,12 +37,13 @@ const EN_PLURAL: &str = "{count, plural, one {# comment} other {# comments}}";
 /// The test case: `getLoader()` is an `XliffFileLoader` here.
 fn test_case() -> ProviderTestCase {
     ProviderTestCase {
-        loader: Some(Arc::new(XliffFileLoader)),
+        loader: Some(Arc::new(XliffFileLoader::default())),
         ..ProviderTestCase::default()
     }
 }
 
-/// `createProvider($client, $loader, $logger, $defaultLocale, $endpoint)`.
+/// `createProvider($client, $loader, $logger, $defaultLocale, $endpoint,
+/// '1')`.
 fn create_provider(
     client: Arc<dyn HttpClientInterface>,
     loader: Arc<dyn LoaderInterface>,
@@ -57,6 +58,7 @@ fn create_provider(
         XliffFileDumper::new("xlf"),
         default_locale,
         endpoint,
+        "1",
     )
 }
 
@@ -75,28 +77,6 @@ fn mock_client(responses: ResponseFactory, base_uri: &str) -> Arc<MockHttpClient
 
 fn client(responses: Vec<FactoryItem>) -> Arc<dyn HttpClientInterface> {
     mock_client(ResponseFactory::sequence(responses), BASE_URI)
-}
-
-/// `new RetryableHttpClient($mockClient, new GenericRetryStrategy([429],
-/// 100), 3, $logger)`.
-fn retryable_client(
-    responses: Vec<FactoryItem>,
-    logger: &Arc<RecordingLogger>,
-) -> Arc<dyn HttpClientInterface> {
-    let mock = MockHttpClient::with_factory(ResponseFactory::sequence(responses));
-    let mut options = PhpArray::new();
-    options.insert("base_uri", Value::from(BASE_URI));
-    options.insert("auth_bearer", Value::from("API_TOKEN"));
-    let mut status_codes = PhpArray::new();
-    let _ = status_codes.push(Value::Int(429));
-    Arc::new(RetryableHttpClient::new(
-        mock.with_options(options).unwrap(),
-        Some(Arc::new(
-            GenericRetryStrategy::new(status_codes, 100, 2.0, 0, 0.1).unwrap(),
-        )),
-        3,
-        Some(Arc::clone(logger) as Arc<dyn LoggerInterface>),
-    ))
 }
 
 fn text(value: &Value) -> String {
@@ -236,11 +216,15 @@ fn list_files(json: &str, check_auth: bool) -> FactoryItem {
 
 const NO_FILES: &str = r#"{"data": []}"#;
 const MESSAGES_FILE: &str = r#"{"data": [{"data": {"id": 12, "name": "messages.xlf"}}]}"#;
-const NO_MAPPING: &str = r#"{"data": {"languageMapping": []}}"#;
-const PT_MAPPING: &str = r#"{"data": {"languageMapping": {"pt-PT": {"locale": "pt"}}}}"#;
+/// A project with the source language `en`.
+const NO_TARGET: &str =
+    r#"{"data": {"sourceLanguageId": "en", "targetLanguageIds": [], "languageMapping": []}}"#;
+const FR_TARGET: &str =
+    r#"{"data": {"sourceLanguageId": "en", "targetLanguageIds": ["fr"], "languageMapping": []}}"#;
+const MAPPED_TARGETS: &str = r#"{"data": {"sourceLanguageId": "en", "targetLanguageIds": ["fr", "uk", "en-GB"], "languageMapping": {"pt-PT": {"locale": "pt"}, "uk": {"locale": "uk-UA"}}}}"#;
 
 fn get_project(json: &str) -> FactoryItem {
-    call("GET", BASE_URI, no_check, json_response(json, 200))
+    call("GET", PROJECT_URL, no_check, json_response(json, 200))
 }
 
 /// `addStorage`: the storage request of `$fileName`, its body matched
@@ -468,18 +452,18 @@ fn provider(responses: Vec<FactoryItem>, endpoint: &str) -> CrowdinProvider {
     )
 }
 
-const ENDPOINT: &str = "api.crowdin.com/api/v2/projects/1/";
+const ENDPOINT: &str = "api.crowdin.com";
 
 fn to_string_provider(row: usize) -> (CrowdinProvider, &'static str) {
     let (base_uri, endpoint, expected) = [
         (BASE_URI, "api.crowdin.com", "crowdin://api.crowdin.com"),
         (
-            "https://domain.api.crowdin.com/api/v2/projects/1/",
+            "https://domain.api.crowdin.com/api/v2/",
             "domain.api.crowdin.com",
             "crowdin://domain.api.crowdin.com",
         ),
         (
-            "https://api.crowdin.com:99/api/v2/projects/1/",
+            "https://api.crowdin.com:99/api/v2/",
             "api.crowdin.com:99",
             "crowdin://api.crowdin.com:99",
         ),
@@ -513,7 +497,7 @@ fn testCompleteWriteProcessAddFiles() {
 
     let responses = vec![
         list_files(NO_FILES, true),
-        get_project(NO_MAPPING),
+        get_project(NO_TARGET),
         add_storage(
             "messages.xlf",
             Some(expected_messages_file_content),
@@ -550,57 +534,12 @@ fn testCompleteWriteProcessAddFiles() {
 }
 
 #[rstest]
-fn testWriteWithTooManyRequests() {
-    let expected_messages_file_content = symfony_xliff("en", &[("%s", "a", "trans_en_a")]);
-
-    let responses = vec![
-        list_files(NO_FILES, true),
-        get_project(NO_MAPPING),
-        add_storage(
-            "messages.xlf",
-            Some(expected_messages_file_content),
-            true,
-            19,
-        ),
-        add_file(
-            r#"{"storageId":19,"name":"messages.xlf"}"#,
-            json_response(
-                r#"{"error": {"message": "Too Many Requests", "code": 429}}"#,
-                429,
-            ),
-        ),
-        add_file(
-            r#"{"storageId":19,"name":"messages.xlf"}"#,
-            json_response(r#"{"data": {"id": 199, "name": "messages.xlf"}}"#, 201),
-        ),
-    ];
-
-    let translator_bag = bag(vec![catalogue(
-        "en",
-        &[("messages", &[("a", "trans_en_a")])],
-    )]);
-
-    let logger = Arc::new(RecordingLogger::default());
-    let mut case = test_case();
-    let provider = create_provider(
-        retryable_client(responses, &logger),
-        case.get_loader(),
-        Arc::clone(&logger) as Arc<dyn LoggerInterface>,
-        &case.get_default_locale(),
-        ENDPOINT,
-    );
-
-    provider.write(&translator_bag).unwrap();
-    assert_eq!(logger.messages(LogLevel::Error), Vec::<String>::new());
-}
-
-#[rstest]
 fn testWriteAddFileServerError() {
     let expected_messages_file_content = symfony_xliff("en", &[("%s", "a", "trans_en_a")]);
 
     let responses = vec![
         list_files(NO_FILES, true),
-        get_project(NO_MAPPING),
+        get_project(NO_TARGET),
         add_storage(
             "messages.xlf",
             Some(expected_messages_file_content),
@@ -638,7 +577,7 @@ fn testWriteUpdateFileServerError() {
 
     let responses = vec![
         list_files(MESSAGES_FILE, true),
-        get_project(NO_MAPPING),
+        get_project(NO_TARGET),
         download_source(),
         download_file(&source_file_content, 200),
         add_storage(
@@ -698,10 +637,8 @@ fn update_then_upload(mapping: &str, translations_format: String) -> Vec<Factory
 
 #[rstest]
 fn testWriteUploadTranslationsServerError() {
-    let mut responses = update_then_upload(
-        NO_MAPPING,
-        symfony_xliff("fr", &[("%s", "a", "trans_fr_a")]),
-    );
+    let mut responses =
+        update_then_upload(FR_TARGET, symfony_xliff("fr", &[("%s", "a", "trans_fr_a")]));
     responses.push(import_translations(
         r#"{"storageId":19,"languageIds":["fr"],"fileId":12}"#,
         response("", 500),
@@ -717,10 +654,8 @@ fn testWriteUploadTranslationsServerError() {
 #[rstest]
 fn testWriteUploadTranslationsWithFail() {
     let identifier = "4d3adb0f-cea4-42a4-bb20-536c181da02c";
-    let mut responses = update_then_upload(
-        NO_MAPPING,
-        symfony_xliff("fr", &[("%s", "a", "trans_fr_a")]),
-    );
+    let mut responses =
+        update_then_upload(FR_TARGET, symfony_xliff("fr", &[("%s", "a", "trans_fr_a")]));
     responses.extend([
         import_translations(
             r#"{"storageId":19,"languageIds":["fr"],"fileId":12}"#,
@@ -761,7 +696,7 @@ fn testCompleteWriteProcessUpdateFiles() {
 
     let responses = vec![
         list_files(MESSAGES_FILE, false),
-        get_project(NO_MAPPING),
+        get_project(NO_TARGET),
         download_source(),
         download_file(&source_file_content, 200),
         add_storage(
@@ -815,7 +750,7 @@ fn testCompleteWriteProcessAddFileAndUploadTranslations(#[case] row: usize) {
         responses_for_process_add_file_and_upload_translations(row);
     let identifier = "4d3adb0f-cea4-42a4-bb20-536c181da02a";
 
-    let mut responses = update_then_upload(PT_MAPPING, expected_messages_translations_content);
+    let mut responses = update_then_upload(MAPPED_TARGETS, expected_messages_translations_content);
     responses.extend([
         import_translations(
             &format!(r#"{{"storageId":19,"languageIds":["{expected_locale}"],"fileId":12}}"#),
@@ -827,9 +762,21 @@ fn testCompleteWriteProcessAddFileAndUploadTranslations(#[case] row: usize) {
         check_import(identifier, "finished"),
     ]);
 
-    provider(responses, ENDPOINT)
-        .write(&translator_bag)
-        .unwrap();
+    let count = responses.len();
+
+    let http_client = mock_client(ResponseFactory::sequence(responses), BASE_URI);
+    let mut case = test_case();
+    let provider = create_provider(
+        Arc::clone(&http_client) as Arc<dyn HttpClientInterface>,
+        case.get_loader(),
+        case.get_logger(),
+        &case.get_default_locale(),
+        ENDPOINT,
+    );
+
+    provider.write(&translator_bag).unwrap();
+
+    assert_requests_count(&http_client, count);
 }
 
 #[rstest]
@@ -848,7 +795,7 @@ fn testFilesAreAddedBeforeTranslations() {
 
     let responses = vec![
         list_files(NO_FILES, false),
-        get_project(NO_MAPPING),
+        get_project(FR_TARGET),
         add_storage(
             "messages.xlf",
             Some(expected_messages_file_content),
@@ -881,7 +828,7 @@ fn testFilesAreAddedBeforeTranslations() {
     let mut case = test_case();
     let provider = create_provider(
         Arc::clone(&http_client) as Arc<dyn HttpClientInterface>,
-        Arc::new(XliffFileLoader),
+        Arc::new(XliffFileLoader::default()),
         case.get_logger(),
         &case.get_default_locale(),
         ENDPOINT,
@@ -889,9 +836,224 @@ fn testFilesAreAddedBeforeTranslations() {
 
     provider.write(&translator_bag).unwrap();
 
+    assert_requests_count(&http_client, count);
+}
+
+/// `$this->assertSame($count, $httpClient->getRequestsCount())`.
+fn assert_requests_count(http_client: &MockHttpClient, count: usize) {
     assert_eq!(
         usize::try_from(http_client.get_requests_count()).unwrap(),
         count
+    );
+}
+
+/// `supportedLanguagesResponse()`: an excerpt of the list Crowdin answers
+/// on "GET /languages".
+fn list_languages() -> FactoryItem {
+    call(
+        "GET",
+        "https://api.crowdin.com/api/v2/languages?limit=500",
+        no_check,
+        json_response(
+            r#"{"data": [
+                {"data": {"id": "de", "locale": "de-DE"}},
+                {"data": {"id": "en", "locale": "en-US"}},
+                {"data": {"id": "en-US", "locale": "en-US"}},
+                {"data": {"id": "fr", "locale": "fr-FR"}},
+                {"data": {"id": "pt-BR", "locale": "pt-BR"}}
+            ]}"#,
+            200,
+        ),
+    )
+}
+
+/// The PATCH request that makes `$languages` the target languages.
+fn add_language(languages: &str, response: Response) -> FactoryItem {
+    call(
+        "PATCH",
+        PROJECT_URL,
+        body_is(&format!(
+            r#"[{{"op":"replace","path":"\/targetLanguageIds","value":{languages}}}]"#
+        )),
+        response,
+    )
+}
+
+/// The requests that add the source file, `messages.xlf` as file 199.
+fn add_messages_file() -> Vec<FactoryItem> {
+    vec![
+        add_storage("messages.xlf", None, false, 19),
+        add_file(
+            r#"{"storageId":19,"name":"messages.xlf"}"#,
+            json_response(r#"{"data": {"id": 199, "name": "messages.xlf"}}"#, 201),
+        ),
+    ]
+}
+
+/// The requests that upload the messages of `$language` to file 199.
+fn upload_messages(language: &str) -> Vec<FactoryItem> {
+    let identifier = "b8bfd653-2882-4b81-b74f-edae8b492b11";
+    vec![
+        add_storage("messages.xlf", None, false, 20),
+        import_translations(
+            &format!(r#"{{"storageId":20,"languageIds":["{language}"],"fileId":199}}"#),
+            json_response(
+                &format!(r#"{{"data": {{"identifier": "{identifier}"}}}}"#),
+                202,
+            ),
+        ),
+        check_import(identifier, "finished"),
+    ]
+}
+
+/// A bag with the message `a` in `en` and in the locales.
+fn bag_with_locales(locales: &[&str]) -> TranslatorBag {
+    let bag = bag(vec![array_load(&[("a", "trans_en_a")], "en", "messages")]);
+    for locale in locales {
+        bag.add_catalogue(array_load(&[("a", "trans_a")], locale, "messages"))
+            .unwrap();
+    }
+    bag
+}
+
+/// Writes the bag, checks that every response was used, and gives what was
+/// logged.
+fn write_with_responses(
+    responses: Vec<FactoryItem>,
+    translator_bag: &TranslatorBag,
+) -> (Result<(), Thrown>, Arc<RecordingLogger>) {
+    let count = responses.len();
+    let http_client = mock_client(ResponseFactory::sequence(responses), BASE_URI);
+    let logger = Arc::new(RecordingLogger::default());
+    let provider = create_provider(
+        Arc::clone(&http_client) as Arc<dyn HttpClientInterface>,
+        Arc::new(XliffFileLoader::default()),
+        Arc::clone(&logger) as Arc<dyn LoggerInterface>,
+        &test_case().get_default_locale(),
+        ENDPOINT,
+    );
+
+    let result = provider.write(translator_bag);
+
+    assert_requests_count(&http_client, count);
+    (result, logger)
+}
+
+#[rstest]
+fn testWriteAddsTheLocalesMissingFromTheProject() {
+    let mut responses = vec![
+        list_files(NO_FILES, false),
+        get_project(
+            r#"{"data": {"sourceLanguageId": "en", "targetLanguageIds": ["de"], "languageMapping": []}}"#,
+        ),
+        list_languages(),
+        // the languages the project already has are kept, and "fr_FR" is spelled the way Crowdin does
+        add_language(r#"["de","fr"]"#, json_response(FR_TARGET, 200)),
+    ];
+    responses.extend(add_messages_file());
+    // the locale is uploaded under the language that was just added
+    responses.extend(upload_messages("fr"));
+
+    let (result, _) = write_with_responses(responses, &bag_with_locales(&["fr_FR"]));
+    result.unwrap();
+}
+
+#[rstest]
+fn testWriteAddsTheSupportedLocalesEvenWhenAnotherOneIsUnsupported() {
+    let mut responses = vec![
+        list_files(NO_FILES, false),
+        get_project(NO_TARGET),
+        list_languages(),
+        // "xx_XX" is left out instead of making the whole request fail
+        add_language(r#"["de"]"#, json_response(NO_TARGET, 200)),
+    ];
+    responses.extend(add_messages_file());
+    responses.extend(upload_messages("de"));
+
+    let (result, logger) = write_with_responses(responses, &bag_with_locales(&["de", "xx_XX"]));
+    result.unwrap();
+    assert_eq!(
+        logger.messages(LogLevel::Warning),
+        ["Ignored \"xx_XX\" locale because it is not configured or mapped in the project."]
+    );
+}
+
+#[rstest]
+fn testWriteDoesNotPatchTheProjectWhenTheMissingLocalesResolveToOneOfItsLanguages() {
+    let mut responses = vec![
+        list_files(NO_FILES, false),
+        get_project(FR_TARGET),
+        list_languages(),
+    ];
+    responses.extend(add_messages_file());
+    // the project already has the language "fr_FR" resolves to, so it is used as is
+    responses.extend(upload_messages("fr"));
+
+    let (result, _) = write_with_responses(responses, &bag_with_locales(&["fr_FR"]));
+    result.unwrap();
+}
+
+#[rstest]
+fn testWriteLogsWhenTheMissingLocalesCannotBeAdded() {
+    let mut responses = vec![
+        list_files(NO_FILES, false),
+        get_project(NO_TARGET),
+        list_languages(),
+        // a token without a read and write "project.settings" scope cannot edit the project
+        add_language(
+            r#"["de"]"#,
+            json_response(r#"{"error": {"message": "Forbidden"}}"#, 403),
+        ),
+    ];
+    responses.extend(add_messages_file());
+
+    // the source file is still written, the locale is only skipped
+    let (result, logger) = write_with_responses(responses, &bag_with_locales(&["de"]));
+    result.unwrap();
+    assert_eq!(
+        logger.messages(LogLevel::Error),
+        [
+            r#"Unable to add the "de" locale(s) to the Crowdin project: "{"error":{"message":"Forbidden"}}"."#
+        ]
+    );
+    assert_eq!(
+        logger.messages(LogLevel::Warning),
+        ["Ignored \"de\" locale because it is not configured or mapped in the project."]
+    );
+}
+
+const SERVER_ERROR: &str = r#"{"error": {"message": "Internal Server Error"}}"#;
+
+#[rstest]
+fn testWriteThrowsWhenTheProjectCannotBePatched() {
+    let responses = vec![
+        list_files(NO_FILES, false),
+        get_project(NO_TARGET),
+        list_languages(),
+        add_language(r#"["de"]"#, json_response(SERVER_ERROR, 500)),
+    ];
+
+    let (result, _) = write_with_responses(responses, &bag_with_locales(&["de"]));
+    assert_thrown(
+        result,
+        PROVIDER_EXCEPTION,
+        "Unable to add the missing locales to the Crowdin project.",
+    );
+}
+
+#[rstest]
+fn testWriteThrowsWhenTheSupportedLanguagesCannotBeListed() {
+    let responses = vec![
+        list_files(NO_FILES, false),
+        get_project(NO_TARGET),
+        FactoryItem::Response(json_response(SERVER_ERROR, 500)),
+    ];
+
+    let (result, _) = write_with_responses(responses, &bag_with_locales(&["de"]));
+    assert_thrown(
+        result,
+        PROVIDER_EXCEPTION,
+        "Unable to list the languages Crowdin supports.",
     );
 }
 
@@ -932,7 +1094,10 @@ fn testReadForOneLocaleAndOneDomain(#[case] row: usize) {
 
     let responses = vec![
         list_files(MESSAGES_FILE, false),
-        get_project(PT_MAPPING),
+        get_project(&format!(
+            r#"{{"data": {{"sourceLanguageId": "en", "targetLanguageIds": ["{}"], "languageMapping": []}}}}"#,
+            locale.replace('_', "-")
+        )),
         export(
             body_is(&format!(
                 r#"{{"targetLanguageId":"{expected_target_language_id}","fileIds":[12]}}"#
@@ -951,14 +1116,11 @@ fn testReadForOneLocaleAndOneDomain(#[case] row: usize) {
         Arc::clone(&loader) as Arc<dyn LoaderInterface>,
         case.get_logger(),
         &case.get_default_locale(),
-        "api.crowdin.com/api/v2",
+        ENDPOINT,
     );
 
     let translator_bag = crowdin_provider
-        .read(
-            &PhpArray::list([Value::from(domain)]),
-            &PhpArray::list([Value::from(locale)]),
-        )
+        .read(&list(&[domain]), &list(&[locale]))
         .unwrap();
 
     assert_catalogues(&expected_translator_bag, &translator_bag);
@@ -980,7 +1142,7 @@ fn testReadForDefaultLocaleAndOneDomain() {
 
     let responses = vec![
         list_files(MESSAGES_FILE, false),
-        get_project(PT_MAPPING),
+        get_project(NO_TARGET),
         download_source(),
         download_file(&response_content, 200),
     ];
@@ -994,14 +1156,11 @@ fn testReadForDefaultLocaleAndOneDomain() {
         Arc::clone(&loader) as Arc<dyn LoaderInterface>,
         case.get_logger(),
         &case.get_default_locale(),
-        "api.crowdin.com/api/v2",
+        ENDPOINT,
     );
 
     let translator_bag = crowdin_provider
-        .read(
-            &PhpArray::list([Value::from(domain)]),
-            &PhpArray::list([Value::from(locale)]),
-        )
+        .read(&list(&[domain]), &list(&[locale]))
         .unwrap();
 
     assert_catalogues(&expected_translator_bag, &translator_bag);
@@ -1009,58 +1168,234 @@ fn testReadForDefaultLocaleAndOneDomain() {
 }
 
 fn read_messages_fr(provider: &CrowdinProvider) -> Result<Arc<TranslatorBag>, Thrown> {
-    provider.read(
-        &PhpArray::list([Value::from("messages")]),
-        &PhpArray::list([Value::from("fr")]),
+    provider.read(&list(&["messages"]), &list(&["fr"]))
+}
+
+/// `[$value, ...]`.
+fn list(values: &[&str]) -> PhpArray {
+    PhpArray::list(values.iter().map(|value| Value::from(*value)))
+}
+
+/// A JSON answer with the URL of an exported file.
+fn exported(url: &str) -> Response {
+    json_response(&format!(r#"{{"data": {{"url": "{url}"}}}}"#), 200)
+}
+
+/// An XLIFF document without units.
+fn empty_xliff(source_language: &str, target_language: &str) -> Response {
+    response(
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xliff xmlns=\"urn:oasis:names:tc:xliff:document:1.2\" version=\"1.2\">\n  <file source-language=\"{source_language}\" target-language=\"{target_language}\" datatype=\"plaintext\" original=\"file.ext\">\n    <body></body>\n  </file>\n</xliff>"
+        ),
+        200,
     )
 }
 
+/// The locales of the bag, sorted (`assertEqualsCanonicalizing()`).
+fn sorted_locales(bag: &TranslatorBag) -> Vec<String> {
+    let mut locales: Vec<String> = bag
+        .get_catalogues()
+        .iter()
+        .map(|catalogue| catalogue.get_locale().to_string_lossy().into_owned())
+        .collect();
+    locales.sort();
+    locales
+}
+
 #[rstest]
-fn testReadWithTooManyRequests() {
+fn testReadWithoutDomains() {
+    let crowdin_provider = plain_provider(vec![
+        json_response(
+            r#"{"data": [{"data": {"id": 12, "name": "messages.xlf"}}, {"data": {"id": 13, "name": "validators.xlf"}}]}"#,
+            200,
+        ),
+        json_response(NO_TARGET, 200),
+        exported("https://messages.en"),
+        exported("https://validators.en"),
+        response(&symfony_xliff("en", &[("1", "index.hello", "Hello")]), 200),
+        response(
+            &symfony_xliff("en", &[("%s", "post.num_comments", EN_PLURAL)]),
+            200,
+        ),
+    ]);
+
+    let translator_bag = crowdin_provider
+        .read(&PhpArray::new(), &list(&["en"]))
+        .unwrap();
+
+    let mut domains: Vec<String> = translator_bag
+        .get_catalogue(Some("en"))
+        .unwrap()
+        .get_domains()
+        .values()
+        .map(text)
+        .collect();
+    domains.sort();
+    assert_eq!(domains, ["messages", "validators"]);
+}
+
+#[rstest]
+fn testReadUnknownDomain() {
+    let crowdin_provider = plain_provider(vec![
+        json_response(MESSAGES_FILE, 200),
+        json_response(NO_TARGET, 200),
+    ]);
+
+    let translator_bag = crowdin_provider
+        .read(&list(&["unknown"]), &list(&["en"]))
+        .unwrap();
+    assert_eq!(translator_bag.get_catalogues().len(), 0);
+}
+
+#[rstest]
+fn testReadWithoutLocales() {
+    let crowdin_provider = plain_provider(vec![
+        json_response(MESSAGES_FILE, 200),
+        json_response(
+            r#"{"data": {"sourceLanguageId": "en", "targetLanguageIds": ["fr-BE"], "languageMapping": []}}"#,
+            200,
+        ),
+        exported("https://file.en"),
+        exported("https://file.fr"),
+        empty_xliff("en", "en"),
+        empty_xliff("en", "fr-BE"),
+    ]);
+
+    let translator_bag = crowdin_provider
+        .read(&list(&["messages"]), &PhpArray::new())
+        .unwrap();
+    assert_eq!(sorted_locales(&translator_bag), ["en", "fr_BE"]);
+}
+
+#[rstest]
+fn testMappedLanguageIdCanStillBeRead() {
+    let crowdin_provider = plain_provider(vec![
+        json_response(MESSAGES_FILE, 200),
+        json_response(
+            r#"{"data": {"sourceLanguageId": "fr", "targetLanguageIds": [], "languageMapping": {"fr": {"locale": "fr_FR"}}}}"#,
+            200,
+        ),
+        exported("https://file.fr"),
+        empty_xliff("fr", "fr"),
+    ]);
+
+    let translator_bag = read_messages_fr(&crowdin_provider).unwrap();
+    assert_eq!(sorted_locales(&translator_bag), ["fr"]);
+}
+
+const UK_MAPPING: &str = r#"{"data": {"sourceLanguageId": "en", "targetLanguageIds": ["uk"], "languageMapping": {"uk": {"locale": "uk-UA"}}}}"#;
+
+#[rstest]
+#[case::d0("uk")]
+#[case::d1("uk_UA")]
+fn testMappedLanguageCanBeReadUnderBothNames(#[case] locale: &str) {
     let responses = vec![
-        list_files(MESSAGES_FILE, false),
-        get_project(PT_MAPPING),
+        FactoryItem::Response(json_response(MESSAGES_FILE, 200)),
+        FactoryItem::Response(json_response(UK_MAPPING, 200)),
         export(
-            no_check,
-            json_response(
-                r#"{"error": {"message": "Too Many Requests", "code": 429}}"#,
-                429,
-            ),
+            body_is(r#"{"targetLanguageId":"uk","fileIds":[12]}"#),
+            exported("https://file.uk"),
         ),
-        export(
-            no_check,
-            json_response(r#"{"data": {"url": "https://file.url"}}"#, 200),
-        ),
-        download_file("<?xml version=\"1.0\" encoding=\"UTF-8\"?>", 200),
+        FactoryItem::Response(empty_xliff("en", "uk-UA")),
     ];
 
-    let logger = Arc::new(RecordingLogger::default());
-    let mock_loader = MockLoader::new(|_, _, _| catalogue("fr", &[("messages", &[])]));
+    let translator_bag = provider(responses, ENDPOINT)
+        .read(&list(&["messages"]), &list(&[locale]))
+        .unwrap();
+    assert_eq!(sorted_locales(&translator_bag), [locale]);
+}
 
+#[rstest]
+fn testReadWithoutLocalesReadsMappedLanguagesOnce() {
+    let crowdin_provider = plain_provider(vec![
+        json_response(MESSAGES_FILE, 200),
+        json_response(UK_MAPPING, 200),
+        exported("https://file.en"),
+        exported("https://file.uk"),
+        empty_xliff("en", "en"),
+        empty_xliff("en", "uk-UA"),
+    ]);
+
+    let translator_bag = crowdin_provider
+        .read(&list(&["messages"]), &PhpArray::new())
+        .unwrap();
+    assert_eq!(sorted_locales(&translator_bag), ["en", "uk_UA"]);
+}
+
+#[rstest]
+fn testSourceLanguageIsNeverExported() {
+    let responses = vec![
+        FactoryItem::Response(json_response(MESSAGES_FILE, 200)),
+        FactoryItem::Response(json_response(NO_TARGET, 200)),
+        download_source(),
+        FactoryItem::Response(empty_xliff("en", "en")),
+    ];
+
+    // the project source language is not the application default locale
     let mut case = test_case();
     let crowdin_provider = create_provider(
-        retryable_client(responses, &logger),
-        Arc::clone(&mock_loader) as Arc<dyn LoaderInterface>,
-        Arc::clone(&logger) as Arc<dyn LoggerInterface>,
-        &case.get_default_locale(),
-        "api.crowdin.com/api/v2",
+        client(responses),
+        case.get_loader(),
+        case.get_logger(),
+        "en_US",
+        ENDPOINT,
     );
 
-    read_messages_fr(&crowdin_provider).unwrap();
-    assert_eq!(logger.messages(LogLevel::Error), Vec::<String>::new());
-    assert_eq!(mock_loader.calls(), 1);
+    let translator_bag = crowdin_provider
+        .read(&list(&["messages"]), &PhpArray::new())
+        .unwrap();
+    assert_eq!(sorted_locales(&translator_bag), ["en"]);
+}
+
+/// Without a project id, the base URI of the client is the project's.
+#[rstest]
+fn a_provider_without_a_project_id_is_deprecated() {
+    let project = "https://api.crowdin.com/api/v2/projects/1/";
+    let responses = vec![
+        list_files(NO_FILES, false),
+        call("GET", project, no_check, json_response(NO_TARGET, 200)),
+        list_languages(),
+        call(
+            "PATCH",
+            project,
+            no_check,
+            json_response(r#"{"error": {"message": "Forbidden"}}"#, 403),
+        ),
+        add_storage("messages.xlf", None, false, 19),
+        add_file(
+            r#"{"storageId":19,"name":"messages.xlf"}"#,
+            json_response(r#"{"data": {"id": 199, "name": "messages.xlf"}}"#, 201),
+        ),
+    ];
+    let (provider, deprecations) = symfony_deprecation_contracts::collect(|| {
+        CrowdinProvider::without_project_id(
+            mock_client(ResponseFactory::sequence(responses), project),
+            Arc::new(XliffFileLoader::default()),
+            Arc::new(NullLogger),
+            XliffFileDumper::new("xlf"),
+            "en",
+            ENDPOINT,
+        )
+    });
+    assert_eq!(deprecations.len(), 1);
+    assert_eq!(
+        String::from_utf8_lossy(&deprecations[0].message),
+        "Since symfony/crowdin-translation-provider 8.2: The \"Symfony\\Component\\Translation\\Bridge\\Crowdin\\CrowdinProvider::__construct()\" method will have a new \"string $projectId\" argument in version 9.0, not defining it is deprecated."
+    );
+
+    provider.write(&bag_with_locales(&["de"])).unwrap();
 }
 
 #[rstest]
 fn testReadServerException() {
     let responses = vec![
         list_files(MESSAGES_FILE, false),
-        get_project(PT_MAPPING),
+        get_project(FR_TARGET),
         export(no_check, response("", 500)),
     ];
 
     assert_thrown(
-        read_messages_fr(&provider(responses, "api.crowdin.com/api/v2")),
+        read_messages_fr(&provider(responses, ENDPOINT)),
         PROVIDER_EXCEPTION,
         "Unable to export file.",
     );
@@ -1070,7 +1405,7 @@ fn testReadServerException() {
 fn testReadDownloadServerException() {
     let responses = vec![
         list_files(MESSAGES_FILE, false),
-        get_project(PT_MAPPING),
+        get_project(FR_TARGET),
         export(
             no_check,
             json_response(r#"{"data": {"url": "https://file.url"}}"#, 200),
@@ -1079,7 +1414,7 @@ fn testReadDownloadServerException() {
     ];
 
     assert_thrown(
-        read_messages_fr(&provider(responses, "api.crowdin.com/api/v2")),
+        read_messages_fr(&provider(responses, ENDPOINT)),
         PROVIDER_EXCEPTION,
         "Unable to download file content.",
     );
@@ -1104,10 +1439,10 @@ fn plain_provider(responses: Vec<Response>) -> CrowdinProvider {
     let mut case = test_case();
     create_provider(
         client(responses.into_iter().map(FactoryItem::Response).collect()),
-        Arc::new(XliffFileLoader),
+        Arc::new(XliffFileLoader::default()),
         case.get_logger(),
         &case.get_default_locale(),
-        "api.crowdin.com/api/v2",
+        ENDPOINT,
     )
 }
 
@@ -1121,7 +1456,7 @@ fn testReadDoesNotLoadLocalFiles() {
 
     let crowdin_provider = plain_provider(vec![
         json_response(MESSAGES_FILE, 200),
-        json_response(NO_MAPPING, 200),
+        json_response(FR_TARGET, 200),
         json_response(r#"{"data": {"url": "https://file.url"}}"#, 200),
         path_response(&file),
     ]);
@@ -1142,7 +1477,7 @@ fn testWriteDoesNotLoadLocalFiles() {
 
     let crowdin_provider = plain_provider(vec![
         json_response(MESSAGES_FILE, 200),
-        json_response(NO_MAPPING, 200),
+        json_response(FR_TARGET, 200),
         json_response(r#"{"data": {"url": "https://file.url"}}"#, 200),
         path_response(&file),
     ]);
@@ -1256,50 +1591,4 @@ fn testDeleteUpdateFileServerException() {
         PROVIDER_EXCEPTION,
         "Unable to update file \"12\" and domain \"messages\": \"Unable to update file in Crowdin for file ID \"12\" and domain \"messages\".\"",
     );
-}
-
-#[rstest]
-fn testDeleteWithTooManyRequests() {
-    let source_file_content = symfony_xliff(
-        "en",
-        &[("%1$s", "a", "trans_en_a"), ("%2$s", "b", "trans_en_b")],
-    );
-
-    let responses = vec![
-        list_files(MESSAGES_FILE, false),
-        download_source(),
-        download_file(&source_file_content, 200),
-        call(
-            "POST",
-            STORAGES_URL,
-            no_check,
-            json_response(r#"{"data": {"id": 19}}"#, 201),
-        ),
-        update_file(json_response(
-            r#"{"error": {"message": "Too Many Requests", "code": 429}}"#,
-            429,
-        )),
-        update_file(json_response(
-            r#"{"data": {"id": 12, "name": "messages.xlf"}}"#,
-            200,
-        )),
-    ];
-
-    let deleted_strings = bag(vec![catalogue(
-        "en",
-        &[("messages", &[("b", "trans_en_b")])],
-    )]);
-
-    let logger = Arc::new(RecordingLogger::default());
-    let mut case = test_case();
-    let provider = create_provider(
-        retryable_client(responses, &logger),
-        case.get_loader(),
-        Arc::clone(&logger) as Arc<dyn LoggerInterface>,
-        &case.get_default_locale(),
-        ENDPOINT,
-    );
-
-    provider.delete(&deleted_strings).unwrap();
-    assert_eq!(logger.messages(LogLevel::Error), Vec::<String>::new());
 }

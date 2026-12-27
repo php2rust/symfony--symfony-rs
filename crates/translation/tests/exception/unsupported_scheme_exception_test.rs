@@ -1,4 +1,4 @@
-//! UnsupportedSchemeExceptionTest.php at symfony/translation v8.1.15.
+//! UnsupportedSchemeExceptionTest.php at symfony/translation v8.2.2.
 //! Names and assertions are PHPUnit's; the providers' data sets are rstest
 //! cases. Upstream mocks `class_exists()` of the bridge factories to
 //! `false`; no bridge is ported here, so none exists.
@@ -13,6 +13,7 @@ use symfony_translation::provider::{Dsn, unsupported_scheme_exception};
 #[case::data_set_1("loco", "symfony/loco-translation-provider")]
 #[case::data_set_2("lokalise", "symfony/lokalise-translation-provider")]
 #[case::data_set_3("phrase", "symfony/phrase-translation-provider")]
+#[case::data_set_4("poeditor", "symfony/po-editor-translation-provider")]
 fn testMessageWhereSchemeIsPartOfSchemeToPackageMap(#[case] scheme: &str, #[case] package: &str) {
     let dsn = Dsn::new(format!("{scheme}://localhost")).unwrap();
     assert_eq!(

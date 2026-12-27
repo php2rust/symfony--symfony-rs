@@ -30,9 +30,9 @@ impl AbstractProviderFactoryTestCase for Case {
         Box::new(LocoProviderFactory::new(
             Arc::new(MockHttpClient::new(ResponseFactory::None, None)),
             Arc::new(NullLogger),
-            "en",
             Arc::new(ArrayLoader),
             translator_bag,
+            None,
         ))
     }
 }

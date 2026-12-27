@@ -18,6 +18,7 @@ use psr_log::LoggerInterface;
 use symfony_http_client::retry::GenericRetryStrategy;
 use symfony_http_client::shared::DynClient;
 use symfony_http_client::{HttpClientInterface, RetryableHttpClient, ScopingHttpClient};
+use symfony_translation::dumper::{FileDumper, XliffFileDumper};
 use symfony_translation::exception::{Class, Error};
 use symfony_translation::loader::LoaderInterface;
 use symfony_translation::provider::{
@@ -26,7 +27,10 @@ use symfony_translation::provider::{
 };
 use symfony_translation::translator_bag::TranslatorBagInterface;
 
-use crate::loco_provider::LocoProvider;
+use crate::loco_provider::{LocoProvider, trigger_default_locale_deprecation};
+
+/// `LocoProviderFactory::class`.
+pub const CLASS: &str = "Symfony\\Component\\Translation\\Bridge\\Loco\\LocoProviderFactory";
 
 const HOST: &str = "localise.biz";
 
@@ -34,28 +38,43 @@ const HOST: &str = "localise.biz";
 pub struct LocoProviderFactory {
     client: Arc<dyn HttpClientInterface>,
     logger: Arc<dyn LoggerInterface>,
-    default_locale: String,
     loader: Arc<dyn LoaderInterface>,
     translator_bag: Option<Arc<dyn TranslatorBagInterface>>,
+    dumper: Arc<dyn FileDumper>,
 }
 
 impl LocoProviderFactory {
-    /// `new LocoProviderFactory($client, $logger, $defaultLocale, $loader,
-    /// $translatorBag)`.
+    /// `new LocoProviderFactory($client, $logger, $loader, $translatorBag,
+    /// $dumper)`: without a dumper, a new `XliffFileDumper`.
     pub fn new(
         client: Arc<dyn HttpClientInterface>,
         logger: Arc<dyn LoggerInterface>,
-        default_locale: &str,
         loader: Arc<dyn LoaderInterface>,
         translator_bag: Option<Arc<dyn TranslatorBagInterface>>,
+        dumper: Option<Arc<dyn FileDumper>>,
     ) -> Self {
         Self {
             client,
             logger,
-            default_locale: default_locale.to_owned(),
             loader,
             translator_bag,
+            dumper: dumper.unwrap_or_else(|| Arc::new(XliffFileDumper::default())),
         }
+    }
+
+    /// The deprecated form with a `$defaultLocale` before `$loader`, which
+    /// has no effect.
+    pub fn with_default_locale(
+        client: Arc<dyn HttpClientInterface>,
+        logger: Arc<dyn LoggerInterface>,
+        _default_locale: &str,
+        loader: Arc<dyn LoaderInterface>,
+        translator_bag: Option<Arc<dyn TranslatorBagInterface>>,
+        dumper: Option<Arc<dyn FileDumper>>,
+    ) -> Self {
+        trigger_default_locale_deprecation(CLASS);
+
+        Self::new(client, logger, loader, translator_bag, dumper)
     }
 
     /// `create($dsn)`, as the factory's own provider class.
@@ -114,13 +133,13 @@ impl LocoProviderFactory {
             Arc::new(client),
             Arc::clone(&self.loader),
             Arc::clone(&self.logger),
-            &self.default_locale,
             &endpoint,
             self.translator_bag.clone(),
             restrict_to_status
                 .as_ref()
                 .map(|status| String::from_utf8_lossy(status.as_bytes()))
                 .as_deref(),
+            Some(Arc::clone(&self.dumper)),
         ))
     }
 }

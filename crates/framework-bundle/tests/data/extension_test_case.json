@@ -253196,7 +253196,7 @@
                 "Symfony\\Contracts\\Translation\\LocaleAwareInterface"
             ],
             "traits": [],
-            "doc": "/**\n * @author Kevin Bond <kevinbond@gmail.com>\n */",
+            "doc": "/**\n * Changes the locale of all locale-aware services, or only while a callback runs.\n *\n * @author Kevin Bond <kevinbond@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {

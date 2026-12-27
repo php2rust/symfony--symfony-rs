@@ -1,6 +1,7 @@
 //! Port of Symfony\Component\Translation\Loader\PoFileLoader.php: gettext
-//! `.po` files. Fuzzy entries are skipped, contexts are discarded, plural
-//! forms are joined with `|` (a missing form is `-`), and ids and
+//! `.po` files. Fuzzy entries are skipped, contexts go to the metadata of
+//! their message (an id that is there with two contexts is refused), plural
+//! forms are joined with `|` (a missing form is `-`), and ids, contexts and
 //! translations are unescaped with `stripcslashes()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -9,11 +10,14 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
 
-use super::file_loader::{FileLoader, contents, file_loader_interface};
-use crate::exception::Error;
+use super::file_loader::{FileLoader, contents, load_file};
+use super::xliff_file_loader::LoaderInterface;
+use crate::exception::{Class, Error};
+use crate::message_catalogue::MessageCatalogue;
 use crate::php::stripcslashes;
 
 /// `PoFileLoader`.
@@ -79,22 +83,65 @@ fn lines(data: &[u8]) -> impl Iterator<Item = &[u8]> {
         .take_while(|line| *line != b"0")
 }
 
-impl FileLoader for PoFileLoader {
+/// What a file holds: `loadResource()`'s messages, `$metadata` and
+/// `$contexts`.
+#[derive(Debug, Default)]
+struct Loaded {
+    messages: PhpArray,
+    metadata: PhpArray,
+    contexts: PhpArray,
+}
+
+/// The loader during one `load()`, with the metadata of its messages.
+#[derive(Debug, Default)]
+struct Loading {
+    metadata: Mutex<PhpArray>,
+}
+
+impl FileLoader for Loading {
     fn load_resource(&self, _resource: &[u8], path: &Path) -> Result<Value, Error> {
-        let data = contents(path);
-        let mut messages = PhpArray::new();
+        let loaded = Loaded::parse(&contents(path))?;
+        *self.metadata.lock().unwrap_or_else(PoisonError::into_inner) = loaded.metadata;
+        Ok(Value::Array(loaded.messages))
+    }
+}
+
+impl LoaderInterface for PoFileLoader {
+    fn load(
+        &self,
+        resource: &[u8],
+        locale: &[u8],
+        domain: &[u8],
+    ) -> Result<MessageCatalogue, Error> {
+        let loading = Loading::default();
+        let catalogue = load_file(&loading, resource, locale, domain)?;
+        let metadata = loading
+            .metadata
+            .into_inner()
+            .unwrap_or_else(PoisonError::into_inner);
+        for (id, metadata) in metadata.iter() {
+            catalogue.set_metadata(&id.bytes(), metadata.clone(), domain);
+        }
+        Ok(catalogue)
+    }
+}
+
+impl Loaded {
+    /// `loadResource()`, of the file's content.
+    fn parse(data: &[u8]) -> Result<Self, Error> {
+        let mut messages = Self::default();
         let mut item = Item::default();
         let mut flags: Vec<Vec<u8>> = Vec::new();
 
-        for line in lines(&data) {
+        for line in lines(data) {
             let line = trim(line);
             if line.is_empty() {
                 // Whitespace indicated current item is done
-                save_item(&mut messages, &mut item, &mut flags);
+                save_item(&mut messages, &mut item, &mut flags)?;
             } else if line.starts_with(b"#,") {
                 // flags belong to the next entry, so the previous one ends here
                 if !matches!(item.translated, Translated::Null) {
-                    save_item(&mut messages, &mut item, &mut flags);
+                    save_item(&mut messages, &mut item, &mut flags)?;
                 }
                 flags = line[2..]
                     .split(|&b| b == b',')
@@ -102,13 +149,13 @@ impl FileLoader for PoFileLoader {
                     .collect();
             } else if line.starts_with(b"msgctxt \"") {
                 if !matches!(item.translated, Translated::Null) {
-                    save_item(&mut messages, &mut item, &mut flags);
+                    save_item(&mut messages, &mut item, &mut flags)?;
                 }
                 item.context = Some(inner(line, 9));
             } else if line.starts_with(b"msgid \"") {
                 // We start a new msg so save previous
                 if item.has_ids() {
-                    save_item(&mut messages, &mut item, &mut flags);
+                    save_item(&mut messages, &mut item, &mut flags)?;
                 }
                 item.singular = Some(inner(line, 7));
                 item.last_id = Some(false);
@@ -173,25 +220,48 @@ impl FileLoader for PoFileLoader {
             }
         }
         // save last item
-        save_item(&mut messages, &mut item, &mut flags);
-        Ok(Value::Array(messages))
+        save_item(&mut messages, &mut item, &mut flags)?;
+        Ok(messages)
     }
 }
 
 /// `saveItem()`.
-fn save_item(messages: &mut PhpArray, item: &mut Item, flags: &mut Vec<Vec<u8>>) {
+fn save_item(
+    messages: &mut Loaded,
+    item: &mut Item,
+    flags: &mut Vec<Vec<u8>>,
+) -> Result<(), Error> {
     if !flags.iter().any(|f| f == b"fuzzy") {
-        add_message(messages, item);
+        add_message(messages, item)?;
     }
     *item = Item::default();
     flags.clear();
+    Ok(())
+}
+
+/// The error of an id that is there with other contexts.
+fn ambiguous(id: &[u8], first: Option<&[u8]>, second: Option<&[u8]>) -> Error {
+    let mut message = b"The \"".to_vec();
+    message.extend_from_slice(id);
+    if let (Some(first), Some(second)) = (first, second) {
+        message.extend_from_slice(b"\" message is defined twice with different contexts (\"");
+        message.extend_from_slice(first);
+        message.extend_from_slice(b"\" and \"");
+        message.extend_from_slice(second);
+        message.extend_from_slice(
+            b"\"), which is not supported because contexts are ignored in message keys.",
+        );
+    } else {
+        message.extend_from_slice(b"\" message is defined both with and without a context, which is not supported because contexts are ignored in message keys.");
+    }
+    Error::new(Class::InvalidResource, message)
 }
 
 /// `addMessage()`.
-fn add_message(messages: &mut PhpArray, item: &Item) {
+fn add_message(loaded: &mut Loaded, item: &Item) -> Result<(), Error> {
     // `isset($item['ids']['singular'][0])`
     let Some(singular) = item.singular.as_ref().filter(|s| !s.is_empty()) else {
-        return;
+        return Ok(());
     };
     let mut id = stripcslashes(singular);
     if let Some(plural) = &item.plural {
@@ -216,7 +286,28 @@ fn add_message(messages: &mut PhpArray, item: &Item) {
             None => joined.push(b'-'),
         }
     }
-    messages.insert(Key::from_bytes(&id), Value::string(stripcslashes(&joined)));
-}
 
-file_loader_interface!(PoFileLoader);
+    let key = Key::from_bytes(&id);
+    let context = item.context.as_deref().map(stripcslashes);
+    if let Some(first) = loaded.contexts.get(&key) {
+        let first = match first {
+            Value::String(first) => Some(first.as_bytes()),
+            _ => None,
+        };
+        if first != context.as_deref() {
+            return Err(ambiguous(&id, first, context.as_deref()));
+        }
+    }
+    let context = context.map_or(Value::Null, Value::string);
+    loaded.contexts.insert(key.clone(), context.clone());
+
+    loaded
+        .messages
+        .insert(key.clone(), Value::string(stripcslashes(&joined)));
+
+    if !context.is_null() {
+        let metadata = PhpArray::from_iter([(Key::from("context"), context)]);
+        loaded.metadata.insert(key, Value::Array(metadata));
+    }
+    Ok(())
+}

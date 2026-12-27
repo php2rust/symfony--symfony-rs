@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Translation\Dumper\PoFileDumper.php: a
-//! gettext PO file, with the comments, flags and sources of each message's
-//! metadata, and a message whose source has two standard plural forms
+//! gettext PO file, with the comments, flags, sources and context of each
+//! message's metadata, the plural forms of the locale, and a message whose source has two standard plural forms
 //! written as `msgid_plural` with a `msgstr[n]` per form (not in an
 //! `+intl-icu` domain, where the pipe is an ordinary character).
 //!
@@ -142,6 +142,54 @@ fn get_standard_rules(id: &[u8]) -> Result<Vec<Vec<u8>>, Error> {
     Ok(standard_rules)
 }
 
+/// `getPluralFormsHeader($locale)`: the gettext "Plural-Forms" value of the
+/// plural rule Symfony applies for the locale
+/// (`TranslatorTrait::getPluralizationRule()`), group by group, so that the
+/// header agrees with the `msgstr` indexes; a locale without a rule has one
+/// form.
+fn get_plural_forms_header(locale: &[u8]) -> &'static str {
+    let locale = if locale != b"pt_BR" && locale != b"en_US_POSIX" && locale.len() > 3 {
+        // substr($locale, 0, strrpos($locale, '_')): '' without a '_'
+        &locale[..locale.iter().rposition(|&b| b == b'_').unwrap_or(0)]
+    } else {
+        locale
+    };
+
+    match locale {
+        b"af" | b"bn" | b"bg" | b"ca" | b"da" | b"de" | b"el" | b"en" | b"en_US_POSIX" | b"eo"
+        | b"es" | b"et" | b"eu" | b"fa" | b"fi" | b"fo" | b"fur" | b"fy" | b"gl" | b"gu"
+        | b"ha" | b"he" | b"hu" | b"is" | b"it" | b"ku" | b"lb" | b"ml" | b"mn" | b"mr"
+        | b"nah" | b"nb" | b"ne" | b"nl" | b"nn" | b"no" | b"oc" | b"om" | b"or" | b"pa"
+        | b"pap" | b"ps" | b"pt" | b"so" | b"sq" | b"sv" | b"sw" | b"ta" | b"te" | b"tk"
+        | b"ur" | b"zu" => "nplurals=2; plural=(n != 1);",
+        b"am" | b"bh" | b"fil" | b"fr" | b"gun" | b"hi" | b"hy" | b"ln" | b"mg" | b"nso"
+        | b"pt_BR" | b"ti" | b"wa" => "nplurals=2; plural=(n > 1);",
+        b"be" | b"bs" | b"hr" | b"ru" | b"sh" | b"sr" | b"uk" => {
+            "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
+        }
+        b"cs" | b"sk" => "nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);",
+        b"ga" => "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);",
+        b"lt" => {
+            "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
+        }
+        b"sl" => "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
+        b"mk" => "nplurals=2; plural=(n%10==1 ? 0 : 1);",
+        b"mt" => {
+            "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : n%100>10 && n%100<20 ? 2 : 3);"
+        }
+        b"lv" => "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);",
+        b"pl" => {
+            "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
+        }
+        b"cy" => "nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n==8 || n==11 ? 2 : 3);",
+        b"ro" => "nplurals=3; plural=(n==1 ? 0 : n==0 || (n%100>0 && n%100<20) ? 1 : 2);",
+        b"ar" => {
+            "nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);"
+        }
+        _ => "nplurals=1; plural=0;",
+    }
+}
+
 fn line(output: &mut Vec<u8>, head: &[u8], text: &[u8]) {
     output.extend_from_slice(head);
     output.extend_from_slice(b" \"");
@@ -186,6 +234,11 @@ impl FileDumper for PoFileDumper {
         output.extend_from_slice(b"\"Language: ");
         output.extend_from_slice(messages.get_locale().as_bytes());
         output.extend_from_slice(b"\\n\"\n");
+        output.extend_from_slice(b"\"Plural-Forms: ");
+        output.extend_from_slice(
+            get_plural_forms_header(messages.get_locale().as_bytes()).as_bytes(),
+        );
+        output.extend_from_slice(b"\\n\"\n");
         output.push(b'\n');
 
         let mut new_line = false;
@@ -218,6 +271,10 @@ impl FileDumper for PoFileDumper {
             }
             if let Some(sources) = entry("sources") {
                 output.extend_from_slice(&format_comments(&[strings(&sources).join(&b' ')], ":"));
+            }
+            if let Some(context) = entry("context") {
+                let context = context.to_php_string().unwrap_or_default();
+                line(&mut output, b"msgctxt", context.as_bytes());
             }
 
             // in an ICU domain the pipe is an ordinary character, pluralization is expressed by the message itself

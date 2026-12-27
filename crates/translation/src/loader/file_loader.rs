@@ -72,14 +72,14 @@ pub fn load_file(
     domain: &[u8],
 ) -> Result<MessageCatalogue, Error> {
     let path = local_path(resource)?;
+    let file = FileResource::new(resource)
+        .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
     let messages = match loader.load_resource(resource, &path)? {
         Value::Null => php_value::PhpArray::new(),
         Value::Array(array) => array,
         _ => return Err(unable_to_load(resource)),
     };
     let catalogue = ArrayLoader::load_array(&messages, locale, domain);
-    let file = FileResource::new(resource)
-        .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
     catalogue.add_resource(Arc::new(file));
     Ok(catalogue)
 }

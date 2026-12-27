@@ -90,6 +90,7 @@ fn testProcess(mut container: ContainerBuilder) {
         Value::Null,
         Value::Null,
         Value::Null,
+        Value::Null,
         Value::Array(PhpArray::new()),
         Value::Array(PhpArray::new()),
     ]));
@@ -97,6 +98,7 @@ fn testProcess(mut container: ContainerBuilder) {
         .register("console.command.translation_extract", None)
         .unwrap();
     update_command.set_arguments(PhpArray::list([
+        Value::Null,
         Value::Null,
         Value::Null,
         Value::Null,
@@ -176,6 +178,6 @@ fn testProcess(mut container: ContainerBuilder) {
 
     let expected_paths = expected_paths(&mut container);
 
-    assert!(expected_paths.identical(&debug_command.argument(6).unwrap()));
-    assert!(expected_paths.identical(&update_command.argument(7).unwrap()));
+    assert!(expected_paths.identical(&debug_command.argument(7).unwrap()));
+    assert!(expected_paths.identical(&update_command.argument(8).unwrap()));
 }

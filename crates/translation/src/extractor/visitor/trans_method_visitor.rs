@@ -6,10 +6,10 @@
 //! Upstream: symfony/translation Extractor/Visitor/TransMethodVisitor.php
 
 use super::{
-    Index, NodeVisitor, Target, add_message_to_catalogue, first, get_string_arguments,
+    Index, NodeVisitor, Scope, Target, add_messages, get_string_arguments,
     node_first_named_argument_index,
 };
-use crate::extractor::php_ast::{Kind, Node, Scope};
+use crate::extractor::php_ast::{Kind, Node};
 
 /// `TransMethodVisitor`.
 #[derive(Debug, Default, Clone, Copy)]
@@ -22,7 +22,7 @@ impl TransMethodVisitor {
 }
 
 impl NodeVisitor for TransMethodVisitor {
-    fn leave_node(&self, node: &Node<'_, '_>, scope: &Scope<'_>, target: &Target<'_>) {
+    fn leave_node(&self, node: &Node, scope: &Scope<'_>, target: &Target<'_>) {
         if !matches!(node.kind, Kind::MethodCall | Kind::FuncCall) {
             return;
         }
@@ -53,10 +53,7 @@ impl NodeVisitor for TransMethodVisitor {
                     Index::Name(b"domain")
                 },
             );
-            let domain = first(&domains);
-            for (_, message) in &messages {
-                add_message_to_catalogue(target, message, domain, node.line);
-            }
+            add_messages(target, &messages, &domains, node.line);
         }
     }
 }

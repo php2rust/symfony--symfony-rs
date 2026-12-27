@@ -138,7 +138,7 @@ fn testApiTokenIsNotSentToTheDownloadUrl() {
         Arc::new(http_client),
         Arc::new(NullLogger),
         "en",
-        Arc::new(XliffFileLoader),
+        Arc::new(XliffFileLoader::default()),
     );
 
     factory

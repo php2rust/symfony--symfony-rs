@@ -238,54 +238,69 @@ fn construct_message_formatter(arguments: &PhpArray) -> Value {
     )
 }
 
+/// `array_map('strval', $values)` of an array argument.
+fn strings(values: Option<&Value>) -> Vec<Vec<u8>> {
+    match values {
+        Some(Value::Array(values)) => values
+            .values()
+            .filter_map(Value::to_php_string)
+            .map(|value| value.as_bytes().to_vec())
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
 /// A loader class and the loader its constructor makes.
-type LoaderFactory = (&'static str, fn() -> Arc<dyn LoaderInterface>);
+type LoaderFactory = (&'static str, fn(&PhpArray) -> Arc<dyn LoaderInterface>);
 
 /// The loaders of `translation.loader.*` this port has.
 const LOADERS: [LoaderFactory; 11] = [
     (
         "Symfony\\Component\\Translation\\Loader\\PhpFileLoader",
-        || Arc::new(PhpFileLoader),
+        |_| Arc::new(PhpFileLoader),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\YamlFileLoader",
-        || Arc::new(YamlFileLoader::new()),
+        |_| Arc::new(YamlFileLoader::new()),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\XliffFileLoader",
-        || Arc::new(XliffFileLoader),
+        |arguments| {
+            let dirs = argument(arguments, 0, "skipValidationDirs");
+            Arc::new(XliffFileLoader::new(strings(dirs)))
+        },
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\PoFileLoader",
-        || Arc::new(PoFileLoader),
+        |_| Arc::new(PoFileLoader),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\MoFileLoader",
-        || Arc::new(MoFileLoader),
+        |_| Arc::new(MoFileLoader),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\QtFileLoader",
-        || Arc::new(QtFileLoader),
+        |_| Arc::new(QtFileLoader),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\CsvFileLoader",
-        || Arc::new(CsvFileLoader::new()),
+        |_| Arc::new(CsvFileLoader::new()),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\IcuResFileLoader",
-        || Arc::new(IcuResFileLoader),
+        |_| Arc::new(IcuResFileLoader),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\IcuDatFileLoader",
-        || Arc::new(IcuDatFileLoader),
+        |_| Arc::new(IcuDatFileLoader),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\IniFileLoader",
-        || Arc::new(IniFileLoader),
+        |_| Arc::new(IniFileLoader),
     ),
     (
         "Symfony\\Component\\Translation\\Loader\\JsonFileLoader",
-        || Arc::new(JsonFileLoader),
+        |_| Arc::new(JsonFileLoader),
     ),
 ];
 
@@ -347,7 +362,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     for (class, loader) in LOADERS {
         add(
             class,
-            Arc::new(move |_| LoaderObject::value(class, loader())),
+            Arc::new(move |arguments| LoaderObject::value(class, loader(arguments))),
         );
     }
 }

@@ -86,6 +86,7 @@ fn unordered(all: &PhpArray) -> Catalogue {
         .collect()
 }
 
+#[expect(clippy::too_many_lines, reason = "upstream's expected messages")]
 fn expected_catalogue() -> Catalogue {
     let expected_heredoc = "heredoc key with whitespace and escaped $\n sequences";
     let expected_nowdoc = "nowdoc key with whitespace and nonescaped \\$\\n sequences";
@@ -128,6 +129,50 @@ fn expected_catalogue() -> Catalogue {
             "mix-named-arguments",
             "mix-named-arguments-locale",
             "mix-named-arguments-without-domain",
+            "ternary-if",
+            "ternary-else",
+            "ternary-concatenated-if",
+            "ternary-concatenated-else",
+            "nested-ternary-1",
+            "nested-ternary-2",
+            "nested-ternary-3",
+            "ternary-with-dynamic-else",
+            "short-ternary-fallback",
+            "ternary-duplicate",
+            "coalesce-fallback",
+            "concat-dup",
+            "concat-dupp",
+            "variable-assignation-concatenated",
+            "concat-du",
+            "match-inline-draft",
+            "match-inline-default",
+            "match-with-dynamic-arm",
+            "match-variable-draft",
+            "match-variable-published",
+            "variable-default",
+            "variable-overridden",
+            "variable-chained",
+            "variable-prefix-if",
+            "variable-prefix-else",
+            "variable-assigned-before-call",
+            "variable-used-by-closure",
+            "variable-captured-by-arrow-function",
+            "compound-if",
+            "compound-else",
+            "compound-coalesce-fallback",
+            "self-referencing-if",
+            "self-referencing-else",
+            "interpolated-if",
+            "interpolated-else",
+            "interpolated-if-simple-syntax",
+            "interpolated-else-simple-syntax",
+            "interpolated-heredoc-if",
+            "interpolated-heredoc-else",
+            "switch-draft",
+            "switch-published",
+            "switch-default",
+            "variable-reused-first",
+            "variable-reused-second",
         ]
         .map(str::to_owned),
     );
@@ -142,6 +187,10 @@ fn expected_catalogue() -> Catalogue {
             "mix-named-arguments-without-parameters",
             "mix-named-arguments-disordered",
             "const-domain",
+            "ternary-other-domain-if",
+            "ternary-other-domain-else",
+            "variable-assignation-ternary-if",
+            "variable-assignation-ternary-else",
         ]
         .map(str::to_owned),
     );
@@ -169,6 +218,21 @@ fn expected_catalogue() -> Catalogue {
     BTreeMap::from([
         ("messages".to_owned(), domain(messages)),
         ("not_messages".to_owned(), domain(not_messages)),
+        (
+            "ternary_domain_a".to_owned(),
+            domain(vec!["ternary-domain-key".to_owned()]),
+        ),
+        (
+            "ternary_domain_b".to_owned(),
+            domain(vec!["ternary-domain-key".to_owned()]),
+        ),
+        (
+            "variable_domain".to_owned(),
+            domain(vec![
+                "variable-domain-key".to_owned(),
+                "variable-named-domain-key".to_owned(),
+            ]),
+        ),
         ("validators".to_owned(), domain(validators)),
     ])
 }
@@ -262,6 +326,19 @@ fn testExtraction(#[case] kind: &str) {
             )
         );
     }
+
+    let filename = format!("{dir}/../Fixtures/extractor-ast/translation.html.php");
+    for (line, id) in [
+        (77, "ternary-duplicate"),
+        (80, "concat-dup"),
+        (91, "match-variable-draft"),
+        (173, "variable-reused-first"),
+    ] {
+        assert_eq!(
+            sources(&format!("{filename}:{line}")),
+            catalogue.get_metadata(id.as_bytes(), b"messages")
+        );
+    }
 }
 
 #[test]
@@ -322,6 +399,93 @@ fn testExtractionSkipsClassesNamedTranslatableMessageInOtherNamespaces() {
     assert_eq!(
         Value::Array(expected),
         Value::Array(catalogue.all(Some(b"messages")))
+    );
+}
+
+/// The messages `trans()` calls give from `$path`, by domain.
+fn extract_trans(path: String) -> MessageCatalogue {
+    let extractor = PhpAstExtractor::new(vec![Arc::new(TransMethodVisitor::new())], b"");
+    let catalogue = MessageCatalogue::new("en", PhpArray::new());
+    extractor
+        .extract(&Resource::Path(path.into_bytes()), &catalogue)
+        .expect("extract()");
+    catalogue
+}
+
+/// The catalogue whose messages are their ids.
+fn untranslated(ids: &[&str]) -> Catalogue {
+    let messages = ids
+        .iter()
+        .map(|id| ((*id).to_owned(), (*id).to_owned()))
+        .collect();
+    BTreeMap::from([("messages".to_owned(), messages)])
+}
+
+#[test]
+fn testExtractionOfVariablesLimitations() {
+    let Some(dir) = test_dir() else {
+        return;
+    };
+
+    let catalogue = extract_trans(format!(
+        "{dir}/../Fixtures/extractor-ast-limitations/variables.php"
+    ));
+
+    // values replaced by an assignment that always runs are not extracted, only the ones assigned in branches are kept;
+    // ".=" replaces the previous values, even when it is conditional;
+    // assignments made after the call are ignored, even when a loop runs the call again;
+    // assignments by reference are not tracked, array items are not resolved, nor are static variables, default values
+    // and values returned by functions; methods are only found when their class is autoloadable and in the extracted paths
+    assert_eq!(
+        untranslated(&[
+            "overwriting-value",
+            "conditionally-suffixed-value",
+            "loop-initial-value",
+        ]),
+        unordered(&catalogue.all(None))
+    );
+}
+
+#[test]
+fn testExtractionOfValuesReturnedByMethods() {
+    let Some(dir) = test_dir() else {
+        return;
+    };
+
+    let catalogue = extract_trans(format!("{dir}/../Fixtures/ReturnedMessages/"));
+
+    assert_eq!(
+        untranslated(&[
+            "method-return-enum-draft",
+            "method-return-enum-published",
+            "method-return-switch-draft",
+            "method-return-switch-default",
+            "method-return-variable-draft",
+            "method-return-variable-published",
+            "method-return-recursive",
+        ]),
+        unordered(&catalogue.all(None))
+    );
+
+    let filename = format!("{dir}/../Fixtures/ReturnedMessages/article.html.php");
+    let lines = |lines: [usize; 4]| {
+        let sources = lines
+            .into_iter()
+            .filter(|line| *line > 0)
+            .map(|line| Value::string(format!("{filename}:{line}")));
+        let mut metadata = PhpArray::new();
+        metadata.insert(Key::from("sources"), Value::Array(PhpArray::list(sources)));
+        Value::Array(metadata)
+    };
+    // called on an enum case, a typed property, a declared return type and a typed parameter
+    assert_eq!(
+        lines([6, 9, 10, 18]),
+        catalogue.get_metadata(b"method-return-enum-draft", b"messages")
+    );
+    // called on a variable, from another method of the class and on a static return type
+    assert_eq!(
+        lines([11, 12, 13, 0]),
+        catalogue.get_metadata(b"method-return-variable-draft", b"messages")
     );
 }
 

@@ -1,4 +1,4 @@
-//! MessageCatalogueTest.php at symfony/translation v8.1.15. Names and
+//! MessageCatalogueTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's. The `ResourceInterface` stubs are a struct
 //! whose `__toString()` returns the stubbed text.
 //!

@@ -13,14 +13,14 @@ use symfony_translation::provider::ProviderInterface;
 use symfony_translation::test::ProviderTestCase;
 
 use crate::loco_provider_test::{
-    ManyRow, assert_catalogues, client, complete_write_process, create_provider, delete_process,
-    delete_server_error, last_modified, last_modified_responses, read_does_not_load_local_files,
-    read_for_all_domains, read_for_many_locales_and_many_domains,
-    read_for_one_locale_and_one_domain, read_with_restrict_to_status,
-    responses_for_read_with_last_modified, to_string, write_create_asset_server_error,
-    write_create_locale_server_error, write_create_tag_server_error,
-    write_get_assets_ids_server_error, write_tag_assets_server_error,
-    write_tag_assets_server_error_with_comma, write_translate_assets_server_error,
+    Form, ManyRow, assert_catalogues, client, complete_write_process, create_provider,
+    delete_process, delete_server_error, last_modified, last_modified_responses,
+    read_does_not_load_local_files, read_for_all_domains, read_for_locale_that_does_not_exist,
+    read_for_many_locales_and_many_domains, read_for_no_locales,
+    read_for_one_locale_and_one_domain, read_with_domain_mapping,
+    read_with_domains_and_filters_mixed, read_with_restrict_to_status,
+    responses_for_read_with_last_modified, to_string, write_create_locale_server_error,
+    write_does_not_create_locales_loco_already_has, write_import_server_error,
 };
 
 #[rstest]
@@ -38,7 +38,7 @@ fn testReadWithLastModified() {
     };
 
     let provider = create_provider(
-        false,
+        Form::WithoutBag,
         client(responses),
         case.get_loader(),
         case.get_logger(),
@@ -59,7 +59,7 @@ fn testReadWithLastModified() {
     });
 
     let provider = create_provider(
-        false,
+        Form::WithoutBag,
         client(responses),
         case.get_loader(),
         case.get_logger(),
@@ -80,82 +80,84 @@ fn testReadWithLastModified() {
 #[case::d1(1)]
 #[case::d2(2)]
 fn testToString(#[case] row: usize) {
-    to_string(false, row);
-}
-
-#[rstest]
-fn testCompleteWriteProcess() {
-    complete_write_process(false);
-}
-
-#[rstest]
-fn testWriteCreateAssetServerError() {
-    write_create_asset_server_error(false);
-}
-
-#[rstest]
-fn testWriteCreateTagServerError() {
-    write_create_tag_server_error(false);
-}
-
-#[rstest]
-fn testWriteTagAssetsServerError() {
-    write_tag_assets_server_error(false);
-}
-
-#[rstest]
-fn testWriteTagAssetsServerErrorWithComma() {
-    write_tag_assets_server_error_with_comma(false);
-}
-
-#[rstest]
-fn testWriteCreateLocaleServerError() {
-    write_create_locale_server_error(false);
-}
-
-#[rstest]
-fn testWriteGetAssetsIdsServerError() {
-    write_get_assets_ids_server_error(false);
-}
-
-#[rstest]
-fn testWriteTranslateAssetsServerError() {
-    write_translate_assets_server_error(false);
+    to_string(Form::WithoutBag, row);
 }
 
 #[rstest]
 #[case::d0(0)]
 #[case::d1(1)]
 fn testReadForOneLocaleAndOneDomain(#[case] row: usize) {
-    read_for_one_locale_and_one_domain(false, row);
+    read_for_one_locale_and_one_domain(Form::WithoutBag, row);
+}
+
+#[rstest]
+#[case::d0(&[])]
+#[case::d1(&["*"])]
+fn testReadForAllDomains(#[case] domains: &[&'static str]) {
+    read_for_all_domains(Form::WithoutBag, domains);
+}
+
+#[rstest]
+fn testCompleteWriteProcess() {
+    complete_write_process(Form::WithoutBag);
+}
+
+#[rstest]
+fn testWriteDoesNotCreateLocalesLocoAlreadyHas() {
+    write_does_not_create_locales_loco_already_has(Form::WithoutBag);
+}
+
+#[rstest]
+fn testWriteCreateLocaleServerError() {
+    write_create_locale_server_error(Form::WithoutBag);
+}
+
+#[rstest]
+fn testWriteImportServerError() {
+    write_import_server_error(Form::WithoutBag);
 }
 
 #[rstest]
 fn testReadForManyLocalesAndManyDomains() {
-    read_for_many_locales_and_many_domains(false);
+    read_for_many_locales_and_many_domains(Form::WithoutBag);
+}
+
+#[rstest]
+fn testReadForNoLocales() {
+    read_for_no_locales(Form::WithoutBag);
 }
 
 #[rstest]
 fn testReadDoesNotLoadLocalFiles() {
-    read_does_not_load_local_files(false);
+    read_does_not_load_local_files(Form::WithoutBag);
 }
 
 #[rstest]
 fn testDeleteProcess() {
-    delete_process(false);
+    delete_process(Form::WithoutBag);
 }
 
 #[rstest]
 fn testDeleteServerError() {
-    delete_server_error(false);
-}
-
-#[rstest]
-fn testReadForAllDomains() {
-    read_for_all_domains(false);
+    delete_server_error(Form::WithoutBag);
 }
 
 #[rstest]
 fn testReadWithRestrictToStatus() {
-    read_with_restrict_to_status(false);
+    read_with_restrict_to_status(Form::WithoutBag);
+}
+
+#[rstest]
+fn testReadWithDomainMapping() {
+    read_with_domain_mapping(Form::WithoutBag);
+}
+
+#[rstest]
+fn testReadWithDomainsAndFiltersMixed() {
+    read_with_domains_and_filters_mixed(Form::WithoutBag);
+}
+
+#[rstest]
+fn testReadForLocaleThatDoesNotExistWarnsOnceAndReturnsAnEmptyBag() {
+    read_for_locale_that_does_not_exist(Form::WithoutBag);
 }

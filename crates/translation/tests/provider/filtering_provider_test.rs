@@ -1,4 +1,4 @@
-//! FilteringProviderTest.php at symfony/translation v8.1.15. Names and
+//! FilteringProviderTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's; the provider mock records the arguments of
 //! `read()`.
 //!
@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_translation::provider::{FilteringProvider, ProviderInterface};
 use symfony_translation::translator_bag::{TranslatorBag, TranslatorBagInterface};
@@ -85,4 +85,117 @@ fn testReadDelegatesWithFilteredLocales() {
         )]
     );
     assert!(Arc::ptr_eq(&expected_bag, &result));
+}
+
+/// The reads of the inner provider, and the bag, for `read($domains,
+/// $locales)` of a filtering provider.
+fn read(
+    configured_locales: &[&str],
+    configured_domains: PhpArray,
+    domains: &[&str],
+    locales: &[&str],
+) -> (Vec<(PhpArray, PhpArray)>, Arc<TranslatorBag>) {
+    let inner_provider = Arc::new(ReadMock {
+        bag: Arc::new(TranslatorBag::new()),
+        reads: Mutex::new(Vec::new()),
+    });
+    let filtering_provider = FilteringProvider::new(
+        inner_provider.clone(),
+        &list(configured_locales),
+        configured_domains,
+    );
+    let bag = filtering_provider
+        .read(&list(domains), &list(locales))
+        .unwrap();
+    let reads = inner_provider.reads.lock().unwrap().clone();
+    (reads, bag)
+}
+
+fn list(values: &[&str]) -> PhpArray {
+    PhpArray::list(values.iter().map(|value| Value::from(*value)))
+}
+
+#[rstest]
+fn testReadKeepDomainKeys() {
+    let (reads, _) = read(
+        &["en"],
+        php_array!["foo" => "bar", "baz" => "qux"],
+        &["bar"],
+        &["en"],
+    );
+    assert_eq!(reads, [(php_array!["foo" => "bar"], list(&["en"]))]);
+}
+
+#[rstest]
+fn testReadNoLocalesWithoutConfiguredLocales() {
+    let (reads, _) = read(&[], list(&["messages"]), &["messages"], &[]);
+    assert_eq!(reads, [(list(&["messages"]), list(&[]))]);
+}
+
+#[rstest]
+fn testReadNoLocalesFallsBackToConfiguredLocales() {
+    let (reads, _) = read(&["en", "fr"], list(&["messages"]), &["messages"], &[]);
+    assert_eq!(reads, [(list(&["messages"]), list(&["en", "fr"]))]);
+}
+
+#[rstest]
+fn testReadNoMatchingLocales() {
+    let (reads, bag) = read(&["en"], list(&["messages"]), &["messages"], &["fr"]);
+    assert_eq!(0, reads.len());
+    assert_eq!(0, bag.get_catalogues().len());
+}
+
+#[rstest]
+fn testReadNoDomainsWithoutConfiguredDomains() {
+    let (reads, _) = read(&["en"], list(&[]), &[], &["en"]);
+    assert_eq!(reads, [(list(&[]), list(&["en"]))]);
+}
+
+#[rstest]
+fn testReadNoDomainsFallsBackToConfiguredDomains() {
+    let (reads, _) = read(&["en"], list(&["messages", "validators"]), &[], &["en"]);
+    assert_eq!(reads, [(list(&["messages", "validators"]), list(&["en"]))]);
+}
+
+#[rstest]
+fn testReadNoMatchingDomains() {
+    let (reads, bag) = read(&["en"], list(&["messages"]), &["validators"], &["en"]);
+    assert_eq!(0, reads.len());
+    assert_eq!(1, bag.get_catalogues().len());
+    let catalogue = bag.get_catalogue(Some("en")).unwrap();
+    assert_eq!(0, catalogue.get_domains().len());
+}
+
+#[rstest]
+fn testReadRequestedLocalesWithoutConfiguredLocales() {
+    let (reads, _) = read(&[], list(&["messages"]), &["messages"], &["fr"]);
+    assert_eq!(reads, [(list(&["messages"]), list(&["fr"]))]);
+}
+
+#[rstest]
+fn testReadKeepsRequestedLocalesThatAreConfigured() {
+    let (reads, _) = read(
+        &["fr", "en"],
+        list(&["messages"]),
+        &["messages"],
+        &["fr", "de"],
+    );
+    assert_eq!(reads, [(list(&["messages"]), list(&["fr"]))]);
+}
+
+#[rstest]
+fn testReadNoMatchingDomainsKeepsMatchingLocalesOnly() {
+    let (reads, bag) = read(
+        &["fr", "en"],
+        list(&["messages"]),
+        &["validators"],
+        &["fr", "de"],
+    );
+    assert_eq!(0, reads.len());
+    let locales: Vec<String> = bag
+        .get_catalogues()
+        .iter()
+        .map(|catalogue| catalogue.get_locale().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(["fr"], locales.as_slice());
 }

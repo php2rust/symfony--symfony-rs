@@ -3,11 +3,6 @@
 //! late, the messages a [`DataCollectorTranslator`] collected, merged per
 //! locale, domain and id, with the count of each state.
 //!
-//! Upstream's `sanitizeCollectedMessages()` writes the sanitized
-//! translation to the input array it then unsets, so the messages keep
-//! their translation as it is; `sanitizeString()` has no visible effect
-//! and is not ported.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/translation DataCollector/TranslationDataCollector.php

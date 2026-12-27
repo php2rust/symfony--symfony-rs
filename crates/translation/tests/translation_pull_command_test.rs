@@ -1,4 +1,4 @@
-//! TranslationPullCommandTest.php at symfony/translation v8.1.15. Names and
+//! TranslationPullCommandTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's; the provider is a recording mock
 //! (`translation_provider_test_case::MockProvider`).
 //!
@@ -44,7 +44,7 @@ fn create_command(
     writer.add_dumper("yml", Arc::new(YamlFileDumper::new("yml")));
 
     let mut reader = TranslationReader::new();
-    reader.add_loader("xlf", Arc::new(XliffFileLoader));
+    reader.add_loader("xlf", Arc::new(XliffFileLoader::default()));
     reader.add_loader("yml", Arc::new(YamlFileLoader::new()));
 
     TranslationPullCommand::command(

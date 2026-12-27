@@ -7,7 +7,11 @@
 //! php-dom reads imports only through a resolver: the one here supplies the
 //! bundled `xml.xsd` for that URL and nothing else. Upstream's `phar://`
 //! branches (a temporary copy of `xml.xsd`) have no counterpart, since the
-//! schemas are part of the binary.
+//! schemas are part of the binary. An XLIFF 1.2 document is validated against
+//! the subset schema first (upstream's, copied too), and against the full one
+//! only when the subset refuses it. Upstream also reports the errors that
+//! libxml kept from before the call; php-dom gives each call its own errors,
+//! so there are none.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -15,13 +19,67 @@
 
 use std::fmt::Write as _;
 
-use php_dom::{Document, ErrorLevel, Refusal, libxml_use_internal_errors, schema_validate_source};
+use php_dom::{
+    Document, ErrorLevel, Refusal, RefusalReason, libxml_use_internal_errors,
+    schema_validate_source,
+};
 
 use crate::exception::{Class, Error};
 
 const XLIFF_20_NS: &str = "urn:oasis:names:tc:xliff:document:2.0";
 const XLIFF_22_NS: &str = "urn:oasis:names:tc:xliff:document:2.2";
+const XSI_NS: &str = "http://www.w3.org/2001/XMLSchema-instance";
+const XSD_NS: &str = "http://www.w3.org/2001/XMLSchema";
+/// The built-in simple types of XML Schema 1.0.
+const XSD_TYPES: [&str; 45] = [
+    "anySimpleType",
+    "string",
+    "boolean",
+    "decimal",
+    "float",
+    "double",
+    "duration",
+    "dateTime",
+    "time",
+    "date",
+    "gYearMonth",
+    "gYear",
+    "gMonthDay",
+    "gDay",
+    "gMonth",
+    "hexBinary",
+    "base64Binary",
+    "anyURI",
+    "QName",
+    "NOTATION",
+    "normalizedString",
+    "token",
+    "language",
+    "NMTOKEN",
+    "NMTOKENS",
+    "Name",
+    "NCName",
+    "ID",
+    "IDREF",
+    "IDREFS",
+    "ENTITY",
+    "ENTITIES",
+    "integer",
+    "nonPositiveInteger",
+    "negativeInteger",
+    "long",
+    "int",
+    "short",
+    "byte",
+    "nonNegativeInteger",
+    "unsignedLong",
+    "unsignedInt",
+    "unsignedShort",
+    "unsignedByte",
+    "positiveInteger",
+];
 const XLIFF_12: &[u8] = include_bytes!("../../resources/schemas/xliff-core-1.2-transitional.xsd");
+const XLIFF_12_SUBSET: &[u8] = include_bytes!("../../resources/schemas/xliff-core-1.2-subset.xsd");
 const XLIFF_20: &[u8] = include_bytes!("../../resources/schemas/xliff-core-2.0.xsd");
 const XLIFF_22: &[u8] = include_bytes!("../../resources/schemas/xliff-core-2.2.xsd");
 const XML_XSD: &[u8] = include_bytes!("../../resources/schemas/xml.xsd");
@@ -76,6 +134,26 @@ impl XliffUtils {
     ) -> Result<Result<Vec<XmlError>, ValidationRefusal>, Error> {
         let version = Self::get_version_number(dom);
         let internal_errors = libxml_use_internal_errors(Some(true));
+        let document_file = std::env::current_dir().ok().map(|cwd| {
+            let mut url = cwd.to_string_lossy().into_owned();
+            url.push('/');
+            url
+        });
+
+        // the subset compiles faster than the full XLIFF 1.2 schema, and the
+        // documents it accepts are valid against the full schema too
+        if version == "1.2"
+            && schema_validate_source(
+                dom,
+                XLIFF_12_SUBSET,
+                &mut |_: &str| None,
+                document_file.as_deref(),
+            )
+            .is_ok_and(|result| result.valid)
+        {
+            libxml_use_internal_errors(Some(internal_errors));
+            return Ok(Ok(Vec::new()));
+        }
 
         let schema = match get_schema(&version) {
             // Keep accepting XLIFF 2.2 files written with the legacy 2.0 namespace.
@@ -96,18 +174,18 @@ impl XliffUtils {
         let mut resolve = |location: &str| -> Option<Vec<u8>> {
             (location.as_bytes() == new_path.as_slice()).then(|| XML_XSD.to_vec())
         };
-        let document_file = std::env::current_dir().ok().map(|cwd| {
-            let mut url = cwd.to_string_lossy().into_owned();
-            url.push('/');
-            url
-        });
 
         let result =
             match schema_validate_source(dom, &schema, &mut resolve, document_file.as_deref()) {
                 Ok(result) => result,
                 Err(refusal) => {
                     libxml_use_internal_errors(Some(internal_errors));
-                    return Ok(Err(refusal));
+                    return Ok(
+                        match xsi_type_error(dom, &schema, &refusal, document_file) {
+                            Some(error) => Ok(vec![error]),
+                            None => Err(refusal),
+                        },
+                    );
                 }
             };
 
@@ -237,4 +315,79 @@ fn rawurlencode(bytes: &[u8], out: &mut Vec<u8>) {
             out.extend_from_slice(&[b'%', HEX[usize::from(b >> 4)], HEX[usize::from(b & 15)]]);
         }
     }
+}
+
+/// libxml's error for an `xsi:type` attribute that names a simple type of
+/// XML Schema (not derived from the element's type) or a type that the schema
+/// does not have. php-dom does not model `xsi:type` and stops there, so this
+/// is the only error given. `None` for a type of the schema itself: the
+/// refusal stays.
+fn xsi_type_error(
+    dom: &Document,
+    schema: &[u8],
+    refusal: &Refusal,
+    document_file: Option<String>,
+) -> Option<XmlError> {
+    let RefusalReason::UnsupportedInstance { what } = &refusal.reason else {
+        return None;
+    };
+    if what != "xsi:type" {
+        return None;
+    }
+    let (element, value) = dom
+        .get_elements_by_tag_name(dom.root(), "*")
+        .into_iter()
+        .filter(|&element| dom.line(element) == refusal.line)
+        .find_map(|element| {
+            dom.attributes(element)
+                .iter()
+                .find(|a| a.local_name == "type" && a.namespace_uri.as_deref() == Some(XSI_NS))
+                .map(|a| (element, a.value.trim()))
+        })?;
+
+    let (prefix, name) = match value.split_once(':') {
+        Some((prefix, name)) => (Some(prefix), name),
+        None => (None, value),
+    };
+    let namespace = dom.lookup_namespace_uri(element, prefix);
+    let (code, problem) = if namespace == Some(XSD_NS) && XSD_TYPES.contains(&name) {
+        (
+            1852,
+            format!(
+                "The type definition '{{{XSD_NS}}}{name}', specified by xsi:type, is blocked or \
+                 not validly derived from the type definition of the element declaration."
+            ),
+        )
+    } else {
+        let declaration = format!("name=\"{name}\"");
+        if namespace != Some(XSD_NS)
+            && schema
+                .windows(declaration.len())
+                .any(|window| window == declaration.as_bytes())
+        {
+            return None;
+        }
+        let shown = namespace.map_or_else(|| name.to_owned(), |uri| format!("{{{uri}}}{name}"));
+        (
+            1851,
+            format!(
+                "The QName value '{shown}' of the xsi:type attribute does not resolve to a type \
+                 definition."
+            ),
+        )
+    };
+
+    let element_name = dom.local_name(element).unwrap_or_default();
+    let element_name = dom.namespace_uri(element).map_or_else(
+        || element_name.to_owned(),
+        |uri| format!("{{{uri}}}{element_name}"),
+    );
+    Some(XmlError {
+        level: "ERROR",
+        code,
+        message: format!("Element '{element_name}', attribute '{{{XSI_NS}}}type': {problem}"),
+        file: document_file.unwrap_or_else(|| "n/a".to_owned()),
+        line: refusal.line,
+        column: 0,
+    })
 }

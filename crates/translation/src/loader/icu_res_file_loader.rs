@@ -140,8 +140,8 @@ impl LoaderInterface for IcuResFileLoader {
                 return Err(not_found(resource));
             }
         };
-        let messages = load_bundle(resource, &path, locale)?;
         let directory = DirectoryResource::new(resource, None).map_err(|e| config_error(&e))?;
+        let messages = load_bundle(resource, &path, locale)?;
         Ok(catalogue(&messages, locale, domain, Arc::new(directory)))
     }
 }
@@ -166,11 +166,11 @@ impl LoaderInterface for IcuDatFileLoader {
                 return Err(not_found(resource));
             }
         }
+        let file = FileResource::new(&dat).map_err(|e| config_error(&e))?;
         let Location::Path(path) = locate(resource) else {
             return Err(not_found(resource));
         };
         let messages = load_bundle(resource, &path, locale)?;
-        let file = FileResource::new(&dat).map_err(|e| config_error(&e))?;
         Ok(catalogue(&messages, locale, domain, Arc::new(file)))
     }
 }

@@ -1,14 +1,14 @@
-//! LocoProviderTest.php. Each test is a function that takes whether the
-//! provider gets a translator bag, so that
-//! `LocoProviderWithoutTranslatorBagTest` runs the same bodies with its own
-//! `createProvider()`. The mocked loaders count their calls, as
+//! LocoProviderTest.php. Each test is a function that takes the form of the
+//! provider's constructor, so that `LocoProviderWithoutTranslatorBagTest`
+//! and `LocoProviderWithDefaultLocaleTest` run the same bodies with their
+//! own `createProvider()`. The mocked loaders count their calls, as
 //! PHPUnit's `expects()` does.
 //!
 //! Upstream: symfony/loco-translation-provider Tests/LocoProviderTest.php
 
 use std::fmt::Write as _;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
@@ -20,7 +20,7 @@ use symfony_http_client::{
     Returned,
 };
 use symfony_loco_translation_provider::LocoProvider;
-use symfony_translation::dumper::FileDumper;
+use symfony_translation::dumper::{FileDumper, XliffFileDumper};
 use symfony_translation::exception::Error;
 use symfony_translation::loader::{ArrayLoader, LoaderInterface, XliffFileLoader};
 use symfony_translation::message_catalogue::MessageCatalogue;
@@ -33,13 +33,23 @@ const INVALID_RESOURCE: &str =
     "Symfony\\Component\\Translation\\Exception\\InvalidResourceException";
 const EXPECTED_AUTH_HEADER: &str = "Authorization: Loco API_KEY";
 
+/// The `createProvider()` of a test class.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Form {
+    /// `LocoProviderTest`: a bag (a new one when none is given).
+    Bag,
+    /// `LocoProviderWithoutTranslatorBagTest`: no bag.
+    WithoutBag,
+    /// `LocoProviderWithDefaultLocaleTest`: a bag, and the deprecated
+    /// constructor.
+    DefaultLocale,
+}
+
 /// `createProvider($client, $loader, $logger, $defaultLocale, $endpoint,
-/// $translatorBag, $restrictToStatus)`: `LocoProviderTest`'s gives a bag
-/// (a new one when none is given); `LocoProviderWithoutTranslatorBagTest`'s
-/// (`with_bag` false) gives none.
+/// $translatorBag, $restrictToStatus)`.
 #[expect(clippy::too_many_arguments, reason = "upstream's createProvider()")]
 pub fn create_provider(
-    with_bag: bool,
+    form: Form,
     client: Arc<dyn HttpClientInterface>,
     loader: Arc<dyn LoaderInterface>,
     logger: Arc<dyn LoggerInterface>,
@@ -48,19 +58,43 @@ pub fn create_provider(
     translator_bag: Option<Arc<dyn TranslatorBagInterface>>,
     restrict_to_status: Option<&str>,
 ) -> LocoProvider {
-    let translator_bag = with_bag.then(|| {
-        translator_bag
-            .unwrap_or_else(|| Arc::new(TranslatorBag::new()) as Arc<dyn TranslatorBagInterface>)
-    });
-    LocoProvider::new(
-        client,
-        loader,
-        logger,
-        default_locale,
-        endpoint,
-        translator_bag,
-        restrict_to_status,
-    )
+    let bag =
+        || {
+            Some(translator_bag.unwrap_or_else(|| {
+                Arc::new(TranslatorBag::new()) as Arc<dyn TranslatorBagInterface>
+            }))
+        };
+    let dumper = Some(Arc::new(XliffFileDumper::default()) as Arc<dyn FileDumper>);
+    match form {
+        Form::Bag => LocoProvider::new(
+            client,
+            loader,
+            logger,
+            endpoint,
+            bag(),
+            restrict_to_status,
+            dumper,
+        ),
+        Form::WithoutBag => LocoProvider::new(
+            client,
+            loader,
+            logger,
+            endpoint,
+            None,
+            restrict_to_status,
+            dumper,
+        ),
+        Form::DefaultLocale => LocoProvider::with_default_locale(
+            client,
+            loader,
+            logger,
+            default_locale,
+            endpoint,
+            bag(),
+            restrict_to_status,
+            dumper,
+        ),
+    }
 }
 
 /// `(new MockHttpClient($responses))->withOptions(['base_uri' => $baseUri,
@@ -161,129 +195,56 @@ pub fn assert_query(options: &PhpArray, expected: &[(&str, &str)]) {
     assert!(Value::Array(pairs(expected)).identical(at(options, &[Key::from("query")])));
 }
 
-/// `http_build_query($data)`.
-fn http_build_query(data: &[(&str, &str)]) -> String {
-    String::from_utf8(php_value::url::http_build_query(&pairs(data), b"&").unwrap()).unwrap()
-}
-
-/// A callback that checks the method, the URL (when given), the
-/// Authorization header, the `filter` query (when given) and the body
-/// (when given), and answers `$response_body` with `$code`.
+/// A callback that checks the method, the URL, the Authorization header and
+/// the body (when given), and answers `$response_body` with `$code`.
 fn authed(
     method: &'static str,
-    url: Option<&str>,
-    filter: Option<&str>,
-    body: Option<String>,
-    response_body: &str,
+    url: &'static str,
+    body: Option<&'static str>,
+    response_body: &'static str,
     code: i64,
 ) -> FactoryItem {
-    let url = url.map(str::to_owned);
-    let filter = filter.map(str::to_owned);
-    let response_body = response_body.to_owned();
     callback(move |m, u, options| {
         assert_eq!(m, method);
-        if let Some(url) = &url {
-            assert_eq!(u, url);
-        }
-        if let Some(filter) = &filter {
-            assert_query(options, &[("filter", filter)]);
-        }
+        assert_eq!(u, url);
         assert_eq!(authorization(options), EXPECTED_AUTH_HEADER);
-        if let Some(expected) = &body {
-            assert_eq!(&self::body(options), expected);
+        if let Some(expected) = body {
+            assert_eq!(self::body(options), expected);
         }
-        response(&response_body, code)
+        response(response_body, code)
     })
 }
 
-fn create_asset(key: &str, domain: &str, response_body: &str, code: i64) -> FactoryItem {
-    let id = format!("{domain}__{key}");
-    let body = http_build_query(&[
-        ("id", &id),
-        ("text", key),
-        ("type", "text"),
-        ("default", "untranslated"),
-    ]);
-    authed("POST", None, None, Some(body), response_body, code)
+fn get_locales(json: &'static str) -> FactoryItem {
+    authed("GET", "https://localise.biz/api/locales", None, json, 200)
 }
 
-fn get_tags() -> FactoryItem {
-    authed(
-        "GET",
-        Some("https://localise.biz/api/tags.json"),
-        None,
-        None,
-        "[]",
-        200,
-    )
+fn create_locale(body: Option<&'static str>, code: i64) -> FactoryItem {
+    authed("POST", "https://localise.biz/api/locales", body, "", code)
 }
 
-fn create_tag(name: &str, code: i64) -> FactoryItem {
-    authed(
-        "POST",
-        Some("https://localise.biz/api/tags.json"),
-        None,
-        Some(http_build_query(&[("name", name)])),
-        "",
-        code,
-    )
-}
-
-fn tag_asset(tag: &str, ids: &str, code: i64) -> FactoryItem {
-    authed(
-        "POST",
-        Some(&format!("https://localise.biz/api/tags/{tag}.json")),
-        None,
-        Some(ids.to_owned()),
-        "",
-        code,
-    )
-}
-
-fn get_locales(json: &str) -> FactoryItem {
-    authed(
-        "GET",
-        Some("https://localise.biz/api/locales"),
-        None,
-        None,
-        json,
-        200,
-    )
-}
-
-fn create_locale(body: Option<&str>, code: i64) -> FactoryItem {
-    authed(
-        "POST",
-        Some("https://localise.biz/api/locales"),
-        None,
-        body.map(str::to_owned),
-        "",
-        code,
-    )
-}
-
-fn get_assets_ids(domain: &str, json: &str, code: i64) -> FactoryItem {
-    authed(
-        "GET",
-        Some(&format!("https://localise.biz/api/assets?filter={domain}")),
-        Some(domain),
-        None,
-        json,
-        code,
-    )
-}
-
-fn translate_asset(id: &str, locale: &str, message: &str, code: i64) -> FactoryItem {
-    authed(
-        "POST",
-        Some(&format!(
-            "https://localise.biz/api/translations/{id}/{locale}"
-        )),
-        None,
-        Some(message.to_owned()),
-        "",
-        code,
-    )
+/// An import request of `$domain` in `$locale`, whose XLIFF body has
+/// `$resname`.
+fn import(
+    locale: &'static str,
+    domain: &'static str,
+    resname: &'static str,
+    code: i64,
+) -> FactoryItem {
+    callback(move |method, _, options| {
+        assert_eq!(method, "POST");
+        assert_eq!(authorization(options), EXPECTED_AUTH_HEADER);
+        assert_query(options, &[("locale", locale), ("tag-new", domain)]);
+        let body = body(options);
+        for expected in [
+            format!("source-language=\"{locale}\""),
+            format!("target-language=\"{locale}\""),
+            format!("resname=\"{resname}\""),
+        ] {
+            assert!(body.contains(&expected), "{expected} in {body}");
+        }
+        response("", code)
+    })
 }
 
 /// `new MessageCatalogue($locale, [$domain => [$key => $message, ...]])`.
@@ -386,7 +347,9 @@ impl LoaderInterface for MockLoader {
 
 /// `(new XliffFileLoader())->load($resource, $locale, $domain)`.
 pub fn xliff_load(resource: &[u8], locale: &[u8], domain: &[u8]) -> MessageCatalogue {
-    XliffFileLoader.load(resource, locale, domain).unwrap()
+    XliffFileLoader::default()
+        .load(resource, locale, domain)
+        .unwrap()
 }
 
 /// The XLIFF document Loco answers, as the heredocs of the data
@@ -410,7 +373,7 @@ pub fn xliff(units: &[(&str, &str, &str, bool)]) -> String {
     out
 }
 
-fn to_string_provider(with_bag: bool) -> Vec<(LocoProvider, &'static str)> {
+fn to_string_provider(form: Form) -> Vec<(LocoProvider, &'static str)> {
     [
         (
             "https://localise.biz/api/",
@@ -428,7 +391,7 @@ fn to_string_provider(with_bag: bool) -> Vec<(LocoProvider, &'static str)> {
     .map(|(base_uri, endpoint, expected)| {
         (
             create_provider(
-                with_bag,
+                form,
                 scoped_client(ResponseFactory::None, base_uri),
                 Arc::new(ArrayLoader),
                 Arc::new(NullLogger),
@@ -444,17 +407,17 @@ fn to_string_provider(with_bag: bool) -> Vec<(LocoProvider, &'static str)> {
 }
 
 /// `testToString($provider, $expected)` for `toStringProvider()`'s row.
-pub fn to_string(with_bag: bool, row: usize) {
-    let (provider, expected) = to_string_provider(with_bag).swap_remove(row);
+pub fn to_string(form: Form, row: usize) {
+    let (provider, expected) = to_string_provider(form).swap_remove(row);
     assert_eq!(ProviderTestCase::to_string(&provider), expected);
 }
 
 /// A provider of the write tests: the scoped mock client, the test case's
 /// loader, logger and default locale.
-fn write_provider(with_bag: bool, responses: Vec<FactoryItem>) -> LocoProvider {
+fn write_provider(form: Form, responses: Vec<FactoryItem>) -> LocoProvider {
     let mut case = ProviderTestCase::default();
     create_provider(
-        with_bag,
+        form,
         scoped_client(
             ResponseFactory::sequence(responses),
             "https://localise.biz/api/",
@@ -471,43 +434,14 @@ fn write_provider(with_bag: bool, responses: Vec<FactoryItem>) -> LocoProvider {
 const EN_PLURAL: &str = "{count, plural, one {# comment} other {# comments}}";
 const FR_PLURAL: &str = "{count, plural, one {# commentaire} other {# commentaires}}";
 
-pub fn complete_write_process(with_bag: bool) {
+pub fn complete_write_process(form: Form) {
     let responses = vec![
-        create_asset("a", "messages", r#"{"id": "messages__a"}"#, 201),
-        create_asset(
-            "post.num_comments",
-            "validators",
-            r#"{"id": "validators__post.num_comments"}"#,
-            201,
-        ),
-        get_tags(),
-        create_tag("messages", 201),
-        create_tag("validators", 201),
-        tag_asset("messages", "messages__a", 200),
-        tag_asset("validators", "validators__post.num_comments", 200),
-        get_locales(r#"[{"code":"en"}]"#),
-        get_assets_ids(
-            "messages",
-            r#"[{"id":"messages__foo.existing_key"},{"id":"messages__a"}]"#,
-            200,
-        ),
-        translate_asset("messages__a", "en", "trans_en_a", 200),
-        get_assets_ids(
-            "validators",
-            r#"[{"id":"validators__foo.existing_key"},{"id":"validators__post.num_comments"}]"#,
-            200,
-        ),
-        translate_asset("validators__post.num_comments", "en", EN_PLURAL, 200),
         get_locales(r#"[{"code":"en"}]"#),
         create_locale(Some("code=fr"), 201),
-        get_assets_ids("messages", r#"[{"id":"messages__a"}]"#, 200),
-        translate_asset("messages__a", "fr", "trans_fr_a", 200),
-        get_assets_ids(
-            "validators",
-            r#"[{"id":"validators__post.num_comments"}]"#,
-            200,
-        ),
-        translate_asset("validators__post.num_comments", "fr", FR_PLURAL, 200),
+        import("en", "messages", "messages__a", 200),
+        import("en", "validators", "validators__post.num_comments", 200),
+        import("fr", "messages", "messages__a", 200),
+        import("fr", "validators", "validators__post.num_comments", 200),
     ];
 
     let translator_bag = bag(vec![
@@ -527,7 +461,7 @@ pub fn complete_write_process(with_bag: bool) {
         ),
     ]);
 
-    write_provider(with_bag, responses)
+    write_provider(form, responses)
         .write(&translator_bag)
         .unwrap();
 }
@@ -539,134 +473,44 @@ fn en_a_bag() -> TranslatorBag {
     )])
 }
 
-fn en_fr_a_bag() -> TranslatorBag {
-    bag(vec![
-        catalogue("en", &[("messages", &[("a", "trans_en_a")])]),
-        catalogue("fr", &[("messages", &[("a", "trans_fr_a")])]),
-    ])
-}
-
-pub fn write_create_asset_server_error(with_bag: bool) {
-    let responses = vec![create_asset("a", "messages", "", 500)];
-
-    assert_thrown(
-        write_provider(with_bag, responses).write(&en_a_bag()),
-        PROVIDER_EXCEPTION,
-        "Unable to add new translation key \"a\" to Loco: (status code: \"500\").",
-    );
-}
-
-pub fn write_create_tag_server_error(with_bag: bool) {
+pub fn write_does_not_create_locales_loco_already_has(form: Form) {
     let responses = vec![
-        create_asset("a", "messages", r#"{"id": "messages__a"}"#, 201),
-        get_tags(),
-        create_tag("messages", 500),
+        get_locales(r#"[{"code":"fr-FR"}]"#),
+        callback(|method, _, options| {
+            assert_eq!(method, "POST");
+            assert_query(options, &[("locale", "fr_FR"), ("tag-new", "messages")]);
+            response("", 200)
+        }),
     ];
 
-    assert_thrown(
-        write_provider(with_bag, responses).write(&en_a_bag()),
-        PROVIDER_EXCEPTION,
-        "Unable to create tag \"messages\" on Loco.",
-    );
+    write_provider(form, responses)
+        .write(&bag(vec![catalogue(
+            "fr_FR",
+            &[("messages", &[("a", "trans_fr_a")])],
+        )]))
+        .unwrap();
 }
 
-pub fn write_tag_assets_server_error(with_bag: bool) {
-    let responses = vec![
-        create_asset("a", "messages", r#"{"id": "messages__a"}"#, 201),
-        get_tags(),
-        create_tag("messages", 201),
-        tag_asset("messages", "messages__a", 500),
-    ];
+pub fn write_create_locale_server_error(form: Form) {
+    let responses = vec![get_locales("[]"), create_locale(None, 500)];
 
     assert_thrown(
-        write_provider(with_bag, responses).write(&en_a_bag()),
-        PROVIDER_EXCEPTION,
-        "Unable to tag assets with \"messages\" on Loco.",
-    );
-}
-
-pub fn write_tag_assets_server_error_with_comma(with_bag: bool) {
-    let responses = vec![
-        create_asset("a", "messages", r#"{"id": "messages__a,messages__b"}"#, 201),
-        get_tags(),
-        create_tag("messages", 201),
-        authed(
-            "POST",
-            Some("https://localise.biz/api/assets/messages__a%2Cmessages__b/tags"),
-            None,
-            Some("name=messages".to_owned()),
-            "",
-            500,
-        ),
-    ];
-
-    assert_thrown(
-        write_provider(with_bag, responses).write(&en_a_bag()),
-        PROVIDER_EXCEPTION,
-        "Unable to tag asset \"messages__a,messages__b\" with \"messages\" on Loco.",
-    );
-}
-
-pub fn write_create_locale_server_error(with_bag: bool) {
-    let responses = vec![
-        create_asset("a", "messages", r#"{"id": "messages__a"}"#, 201),
-        get_tags(),
-        create_tag("messages", 201),
-        tag_asset("messages", "messages__a", 200),
-        get_locales(r#"[{"code":"fr"}]"#),
-        create_locale(None, 500),
-    ];
-
-    assert_thrown(
-        write_provider(with_bag, responses).write(&en_a_bag()),
+        write_provider(form, responses).write(&en_a_bag()),
         PROVIDER_EXCEPTION,
         "Unable to create locale \"en\" on Loco.",
     );
 }
 
-pub fn write_get_assets_ids_server_error(with_bag: bool) {
+pub fn write_import_server_error(form: Form) {
     let responses = vec![
-        create_asset("a", "messages", r#"{"id": "messages__a"}"#, 201),
-        get_tags(),
-        create_tag("messages", 201),
-        tag_asset("messages", "messages__a", 200),
-        get_locales(r#"[{"code":"en"}]"#),
-        authed(
-            "GET",
-            Some("https://localise.biz/api/assets?filter=messages"),
-            None,
-            None,
-            "",
-            500,
-        ),
+        get_locales(r#"[{"code": "en"}]"#),
+        callback(|_, _, _| response("", 500)),
     ];
 
     assert_thrown(
-        write_provider(with_bag, responses).write(&en_fr_a_bag()),
+        write_provider(form, responses).write(&en_a_bag()),
         PROVIDER_EXCEPTION,
-        "Unable to get assets from Loco.",
-    );
-}
-
-pub fn write_translate_assets_server_error(with_bag: bool) {
-    let responses = vec![
-        create_asset("a", "messages", r#"{"id": "messages__a"}"#, 201),
-        get_tags(),
-        create_tag("messages", 201),
-        tag_asset("messages", "messages__a", 200),
-        get_locales(r#"[{"code":"en"}]"#),
-        get_assets_ids(
-            "messages",
-            r#"[{"id":"messages__foo.existing_key"},{"id":"messages__a"}]"#,
-            200,
-        ),
-        translate_asset("messages__a", "en", "trans_en_a", 500),
-    ];
-
-    assert_thrown(
-        write_provider(with_bag, responses).write(&en_fr_a_bag()),
-        PROVIDER_EXCEPTION,
-        "Unable to add translation for key \"messages__a\" in locale \"en\" to Loco.",
+        "Unable to import domain \"messages\" for locale \"en\" to Loco.",
     );
 }
 
@@ -706,7 +550,7 @@ fn responses_for_one_locale_and_one_domain(
     (locale, "messages+intl-icu", content, expected)
 }
 
-pub fn read_for_one_locale_and_one_domain(with_bag: bool, row: usize) {
+pub fn read_for_one_locale_and_one_domain(form: Form, row: usize) {
     let (locale, domain, response_content, expected) = responses_for_one_locale_and_one_domain(row);
     let loaded = xliff_load(
         response_content.as_bytes(),
@@ -716,7 +560,7 @@ pub fn read_for_one_locale_and_one_domain(with_bag: bool, row: usize) {
     let mock = MockLoader::new(move |_, _, _| loaded.clone());
 
     let provider = create_provider(
-        with_bag,
+        form,
         scoped_client(
             ResponseFactory::response(MockResponse::new(response_content, PhpArray::new())),
             "https://localise.biz/api/",
@@ -872,7 +716,7 @@ pub fn responses_for_many_locales_and_many_domains() -> ManyRow {
     }
 }
 
-pub fn read_for_many_locales_and_many_domains(with_bag: bool) {
+pub fn read_for_many_locales_and_many_domains(form: Form) {
     let row = Arc::new(responses_for_many_locales_and_many_domains());
     let mut responses = Vec::new();
     for locale in &row.locales {
@@ -888,7 +732,7 @@ pub fn read_for_many_locales_and_many_domains(with_bag: bool) {
 
     let mut case = ProviderTestCase::default();
     let provider = create_provider(
-        with_bag,
+        form,
         scoped_client(
             ResponseFactory::sequence(responses),
             "https://localise.biz/api/",
@@ -980,7 +824,7 @@ pub fn last_modified_responses(
     responses
 }
 
-fn read_with_last_modified_with_bag() {
+pub fn read_with_last_modified(form: Form) {
     let row = Arc::new(responses_for_read_with_last_modified());
     let responses = last_modified_responses(&row, 200, |_, headers| {
         assert_eq!(headers, ["Accept: */*"]);
@@ -994,7 +838,7 @@ fn read_with_last_modified_with_bag() {
     };
 
     let provider = create_provider(
-        true,
+        form,
         client(responses),
         case.get_loader(),
         case.get_logger(),
@@ -1017,7 +861,7 @@ fn read_with_last_modified_with_bag() {
     });
 
     let provider = create_provider(
-        true,
+        form,
         client(responses),
         case.get_loader(),
         case.get_logger(),
@@ -1033,9 +877,9 @@ fn read_with_last_modified_with_bag() {
     assert_eq!(loader.calls(), count);
 }
 
-pub fn read_does_not_load_local_files(with_bag: bool) {
+pub fn read_does_not_load_local_files(form: Form) {
     let mut case = ProviderTestCase::default();
-    let file = std::env::temp_dir().join(format!("sf_loco_{}_{with_bag}", std::process::id()));
+    let file = std::env::temp_dir().join(format!("sf_loco_{}_{form:?}", std::process::id()));
     let local = catalogue("en", &[("messages", &[("a", "local")])]);
     std::fs::write(
         &file,
@@ -1046,12 +890,12 @@ pub fn read_does_not_load_local_files(with_bag: bool) {
     .unwrap();
 
     let provider = create_provider(
-        with_bag,
+        form,
         client(vec![FactoryItem::Response(MockResponse::new(
             file.to_string_lossy().into_owned(),
             PhpArray::new(),
         ))]),
-        Arc::new(XliffFileLoader),
+        Arc::new(XliffFileLoader::default()),
         case.get_logger(),
         &case.get_default_locale(),
         "localise.biz/api/",
@@ -1082,10 +926,10 @@ fn delete_request(id: &str, code: i64) -> FactoryItem {
     })
 }
 
-fn delete_provider(with_bag: bool, responses: Vec<FactoryItem>) -> LocoProvider {
+fn delete_provider(form: Form, responses: Vec<FactoryItem>) -> LocoProvider {
     let mut case = ProviderTestCase::default();
     create_provider(
-        with_bag,
+        form,
         client(responses),
         case.get_loader(),
         case.get_logger(),
@@ -1096,7 +940,7 @@ fn delete_provider(with_bag: bool, responses: Vec<FactoryItem>) -> LocoProvider 
     )
 }
 
-pub fn delete_process(with_bag: bool) {
+pub fn delete_process(form: Form) {
     let translator_bag = bag(vec![
         catalogue(
             "en",
@@ -1115,7 +959,7 @@ pub fn delete_process(with_bag: bool) {
     ]);
 
     let provider = delete_provider(
-        with_bag,
+        form,
         vec![
             delete_request("messages__a", 200),
             delete_request("validators__post.num_comments", 200),
@@ -1125,8 +969,8 @@ pub fn delete_process(with_bag: bool) {
     provider.delete(&translator_bag).unwrap();
 }
 
-pub fn delete_server_error(with_bag: bool) {
-    let provider = delete_provider(with_bag, vec![delete_request("messages__a", 500)]);
+pub fn delete_server_error(form: Form) {
+    let provider = delete_provider(form, vec![delete_request("messages__a", 500)]);
 
     assert_thrown(
         provider.delete(&en_a_bag()),
@@ -1138,32 +982,26 @@ pub fn delete_server_error(with_bag: bool) {
 /// A read of `$locale` whose request is checked against `$url` and
 /// `$query`; the mocked loader answers an empty catalogue once.
 fn read_once(
-    with_bag: bool,
+    form: Form,
+    domains: &[&'static str],
     locale: &str,
-    domain: &str,
     url: &'static str,
     query: [(&'static str, &'static str); 2],
     restrict_to_status: Option<&str>,
 ) {
     let loader = MockLoader::new(|_, _, _| MessageCatalogue::new("fr", PhpArray::new()));
-    let mut case = ProviderTestCase {
-        loader: Some(Arc::clone(&loader) as Arc<dyn LoaderInterface>),
-        ..ProviderTestCase::default()
-    };
+    let mut case = ProviderTestCase::default();
 
     let provider = create_provider(
-        with_bag,
+        form,
         client(vec![callback(move |method, u, options| {
             assert_eq!(method, "GET");
             assert_eq!(u, url);
             assert_query(options, &query);
 
-            MockResponse::new(
-                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
-                PhpArray::new(),
-            )
+            response("<?xml version=\"1.0\" encoding=\"UTF-8\"?>", 200)
         })]),
-        case.get_loader(),
+        Arc::clone(&loader) as Arc<dyn LoaderInterface>,
         case.get_logger(),
         &case.get_default_locale(),
         "localise.biz/api/",
@@ -1171,36 +1009,188 @@ fn read_once(
         restrict_to_status,
     );
 
-    case.translator_bag = Some(
-        provider
-            .read(
-                &PhpArray::list([Value::from(domain)]),
-                &PhpArray::list([Value::from(locale)]),
-            )
-            .unwrap(),
-    );
+    provider.read(&list(domains), &list(&[locale])).unwrap();
     assert_eq!(loader.calls(), 1);
 }
 
-pub fn read_for_all_domains(with_bag: bool) {
-    read_once(
-        with_bag,
-        "fr",
-        "*",
-        "https://localise.biz/api/export/locale/fr.xlf?filter=&status=translated%2Cblank-translation",
-        [("filter", ""), ("status", "translated,blank-translation")],
-        None,
+/// `[$value, ...]`.
+fn list(values: &[&str]) -> PhpArray {
+    PhpArray::list(values.iter().map(|value| Value::from(*value)))
+}
+
+pub fn read_for_all_domains(form: Form, domains: &[&'static str]) {
+    let ((), deprecations) = symfony_deprecation_contracts::collect(|| {
+        read_once(
+            form,
+            domains,
+            "fr",
+            "https://localise.biz/api/export/locale/fr.xlf?filter=&status=translated%2Cblank-translation",
+            [("filter", ""), ("status", "translated,blank-translation")],
+            None,
+        );
+    });
+    let messages: Vec<String> = deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+        .collect();
+    assert!(
+        messages.contains(
+            &"Since symfony/loco-translation-provider 8.2: Passing no domains or \"*\" to \"Symfony\\Component\\Translation\\Bridge\\Loco\\LocoProvider::read\" is deprecated, configure your loco provider domains as an associative array with an empty string key and \"*\" as value.".to_owned()
+        ),
+        "{messages:?}"
     );
 }
 
-pub fn read_with_restrict_to_status(with_bag: bool) {
+pub fn read_with_restrict_to_status(form: Form) {
     read_once(
-        with_bag,
+        form,
+        &["messages"],
         "de",
-        "messages",
         "https://localise.biz/api/export/locale/de.xlf?filter=messages&status=translated%2Cprovisional",
         [("filter", "messages"), ("status", "translated,provisional")],
         Some("translated,provisional"),
+    );
+}
+
+/// A provider with the XLIFF loader and the test case's logger.
+fn xliff_provider(form: Form, client: Arc<dyn HttpClientInterface>) -> LocoProvider {
+    let mut case = ProviderTestCase::default();
+    create_provider(
+        form,
+        client,
+        Arc::new(XliffFileLoader::default()),
+        case.get_logger(),
+        &case.get_default_locale(),
+        "localise.biz/api/",
+        None,
+        None,
+    )
+}
+
+pub fn read_for_no_locales(form: Form) {
+    let export = |locale: &'static str, target: &'static str| {
+        callback(move |method, url, _| {
+            assert_eq!(method, "GET");
+            assert_eq!(url, export_url(locale, "messages"));
+            let unit = ("5fd89b853ee27904dd6c5f67", "index.hello", target, false);
+            response(&xliff(&[unit]), 200)
+        })
+    };
+    let responses = vec![
+        get_locales(r#"[{"code":"en"},{"code":"fr"}]"#),
+        export("en", "Hello"),
+        export("fr", "Bonjour"),
+    ];
+
+    let provider = xliff_provider(
+        form,
+        scoped_client(
+            ResponseFactory::sequence(responses),
+            "https://localise.biz/api/",
+        ),
+    );
+
+    let locales: Vec<PhpString> = provider
+        .read(&list(&["messages"]), &PhpArray::new())
+        .unwrap()
+        .get_catalogues()
+        .iter()
+        .map(MessageCatalogue::get_locale)
+        .collect();
+    assert_eq!(locales, ["en", "fr"]);
+}
+
+pub fn read_with_domain_mapping(form: Form) {
+    let provider = xliff_provider(
+        form,
+        client(vec![callback(|_, _, options| {
+            assert_eq!(filter(options), "foo");
+            let unit = (
+                "5fd89b853ee27904dd6c5f67",
+                "foo__index.hello",
+                "Hello",
+                false,
+            );
+            response(&xliff(&[unit]), 200)
+        })]),
+    );
+
+    let translator_bag = provider
+        .read(&pairs(&[("foo", "bar")]), &list(&["en"]))
+        .unwrap();
+    let catalogue = translator_bag.get_catalogue(Some("en")).unwrap();
+    assert_eq!(catalogue.get_domains(), list(&["bar"]));
+    assert_eq!(
+        catalogue.all(Some(b"bar")),
+        pairs(&[("index.hello", "Hello")])
+    );
+}
+
+/// `$options['query']['filter']`.
+fn filter(options: &PhpArray) -> String {
+    string(at(options, &[Key::from("query"), Key::from("filter")]))
+}
+
+pub fn read_with_domains_and_filters_mixed(form: Form) {
+    let filters = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&filters);
+    let answer: FactoryFn = Arc::new(move |_, _, options| {
+        seen.lock().unwrap().push(filter(options));
+        Ok(Returned::Response(response(&xliff(&[]), 200)))
+    });
+    let provider = xliff_provider(form, repeated(answer));
+
+    let mut domains = list(&["messages"]);
+    domains.insert("foo", Value::from("bar"));
+    provider.read(&domains, &list(&["en"])).unwrap();
+
+    assert_eq!(*filters.lock().unwrap(), ["messages", "foo"]);
+}
+
+/// `new MockHttpClient($callback, 'https://localise.biz/api/')`.
+fn repeated(answer: FactoryFn) -> Arc<dyn HttpClientInterface> {
+    Arc::new(MockHttpClient::new(
+        ResponseFactory::Callback(answer),
+        Some("https://localise.biz/api/"),
+    ))
+}
+
+/// A mocked logger that keeps its warnings.
+#[derive(Default)]
+struct Warnings(Mutex<Vec<String>>);
+
+impl LoggerInterface for Warnings {
+    fn log(&self, level: psr_log::LogLevel, message: &str, _context: psr_log::Context) {
+        if level == psr_log::LogLevel::Warning {
+            self.0.lock().unwrap().push(message.to_owned());
+        }
+    }
+}
+
+pub fn read_for_locale_that_does_not_exist(form: Form) {
+    let logger = Arc::new(Warnings::default());
+    let mut case = ProviderTestCase::default();
+    let provider = create_provider(
+        form,
+        repeated(Arc::new(|_, _, _| {
+            Ok(Returned::Response(response("", 404)))
+        })),
+        case.get_loader(),
+        Arc::clone(&logger) as Arc<dyn LoggerInterface>,
+        &case.get_default_locale(),
+        "localise.biz/api/",
+        None,
+        None,
+    );
+
+    let translator_bag = provider
+        .read(&list(&["messages", "validators"]), &list(&["de"]))
+        .unwrap();
+
+    assert_eq!(translator_bag.get_catalogues().len(), 0);
+    assert_eq!(
+        *logger.0.lock().unwrap(),
+        ["Locale \"de\" does not exist in your Loco project."]
     );
 }
 
@@ -1209,87 +1199,89 @@ pub fn read_with_restrict_to_status(with_bag: bool) {
 #[case::d1(1)]
 #[case::d2(2)]
 fn testToString(#[case] row: usize) {
-    to_string(true, row);
-}
-
-#[rstest]
-fn testCompleteWriteProcess() {
-    complete_write_process(true);
-}
-
-#[rstest]
-fn testWriteCreateAssetServerError() {
-    write_create_asset_server_error(true);
-}
-
-#[rstest]
-fn testWriteCreateTagServerError() {
-    write_create_tag_server_error(true);
-}
-
-#[rstest]
-fn testWriteTagAssetsServerError() {
-    write_tag_assets_server_error(true);
-}
-
-#[rstest]
-fn testWriteTagAssetsServerErrorWithComma() {
-    write_tag_assets_server_error_with_comma(true);
-}
-
-#[rstest]
-fn testWriteCreateLocaleServerError() {
-    write_create_locale_server_error(true);
-}
-
-#[rstest]
-fn testWriteGetAssetsIdsServerError() {
-    write_get_assets_ids_server_error(true);
-}
-
-#[rstest]
-fn testWriteTranslateAssetsServerError() {
-    write_translate_assets_server_error(true);
+    to_string(Form::Bag, row);
 }
 
 #[rstest]
 #[case::d0(0)]
 #[case::d1(1)]
 fn testReadForOneLocaleAndOneDomain(#[case] row: usize) {
-    read_for_one_locale_and_one_domain(true, row);
+    read_for_one_locale_and_one_domain(Form::Bag, row);
+}
+
+#[rstest]
+#[case::d0(&[])]
+#[case::d1(&["*"])]
+fn testReadForAllDomains(#[case] domains: &[&'static str]) {
+    read_for_all_domains(Form::Bag, domains);
+}
+
+#[rstest]
+fn testCompleteWriteProcess() {
+    complete_write_process(Form::Bag);
+}
+
+#[rstest]
+fn testWriteDoesNotCreateLocalesLocoAlreadyHas() {
+    write_does_not_create_locales_loco_already_has(Form::Bag);
+}
+
+#[rstest]
+fn testWriteCreateLocaleServerError() {
+    write_create_locale_server_error(Form::Bag);
+}
+
+#[rstest]
+fn testWriteImportServerError() {
+    write_import_server_error(Form::Bag);
 }
 
 #[rstest]
 fn testReadForManyLocalesAndManyDomains() {
-    read_for_many_locales_and_many_domains(true);
+    read_for_many_locales_and_many_domains(Form::Bag);
+}
+
+#[rstest]
+fn testReadForNoLocales() {
+    read_for_no_locales(Form::Bag);
 }
 
 #[rstest]
 fn testReadWithLastModified() {
-    read_with_last_modified_with_bag();
+    read_with_last_modified(Form::Bag);
 }
 
 #[rstest]
 fn testReadDoesNotLoadLocalFiles() {
-    read_does_not_load_local_files(true);
+    read_does_not_load_local_files(Form::Bag);
 }
 
 #[rstest]
 fn testDeleteProcess() {
-    delete_process(true);
+    delete_process(Form::Bag);
 }
 
 #[rstest]
 fn testDeleteServerError() {
-    delete_server_error(true);
-}
-
-#[rstest]
-fn testReadForAllDomains() {
-    read_for_all_domains(true);
+    delete_server_error(Form::Bag);
 }
 
 #[rstest]
 fn testReadWithRestrictToStatus() {
-    read_with_restrict_to_status(true);
+    read_with_restrict_to_status(Form::Bag);
+}
+
+#[rstest]
+fn testReadWithDomainMapping() {
+    read_with_domain_mapping(Form::Bag);
+}
+
+#[rstest]
+fn testReadWithDomainsAndFiltersMixed() {
+    read_with_domains_and_filters_mixed(Form::Bag);
+}
+
+#[rstest]
+fn testReadForLocaleThatDoesNotExistWarnsOnceAndReturnsAnEmptyBag() {
+    read_for_locale_that_does_not_exist(Form::Bag);
 }

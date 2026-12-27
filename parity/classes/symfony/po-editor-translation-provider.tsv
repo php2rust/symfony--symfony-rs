@@ -1,0 +1,4 @@
+# symfony/po-editor-translation-provider at e0bf9868e11454a7d9cf8fc6ca5dc93b344c051b: upstream file	classes	code lines	status	rust files
+PoEditorHttpClient.php	PoEditorHttpClient	28	ported	crates/po-editor-translation-provider/src/po_editor_http_client.rs
+PoEditorProvider.php	PoEditorProvider	225	ported	crates/po-editor-translation-provider/src/po_editor_provider.rs
+PoEditorProviderFactory.php	PoEditorProviderFactory	32	ported	crates/po-editor-translation-provider/src/po_editor_provider_factory.rs

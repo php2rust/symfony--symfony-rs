@@ -68,6 +68,11 @@ impl IntlFormatterInterface for IntlFormatter {
         if message.is_empty() {
             return Ok(PhpString::from(&b""[..]));
         }
+        // without argument, MessageFormatter returns the message as is, unless a quote is doubled or precedes "}"
+        let contains = |pair: &[u8]| message.windows(2).any(|w| w == pair);
+        if !message.contains(&b'{') && !contains(b"''") && !contains(b"'}") {
+            return Ok(PhpString::from(message));
+        }
         let unsupported = |what: &dyn std::fmt::Display| {
             Thrown::new(
                 Class::Logic.name(),

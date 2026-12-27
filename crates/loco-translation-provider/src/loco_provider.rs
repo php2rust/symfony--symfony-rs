@@ -17,8 +17,10 @@ use std::sync::Arc;
 use php_value::url::rawurlencode;
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_log::LoggerInterface;
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_http_client::shared::ResponseValue;
 use symfony_http_client::{HttpClientInterface, Response};
+use symfony_translation::dumper::{FileDumper, XliffFileDumper};
 use symfony_translation::exception::{Class, Error, ProviderException};
 use symfony_translation::loader::LoaderInterface;
 use symfony_translation::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
@@ -33,16 +35,15 @@ pub struct LocoProvider {
     client: Arc<dyn HttpClientInterface>,
     loader: Arc<dyn LoaderInterface>,
     logger: Arc<dyn LoggerInterface>,
-    default_locale: String,
     endpoint: String,
     translator_bag: Option<Arc<dyn TranslatorBagInterface>>,
     restrict_to_status: Option<String>,
+    dumper: Arc<dyn FileDumper>,
 }
 
 impl fmt::Debug for LocoProvider {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("LocoProvider")
-            .field("default_locale", &self.default_locale)
             .field("endpoint", &self.endpoint)
             .field("restrict_to_status", &self.restrict_to_status)
             .finish_non_exhaustive()
@@ -84,18 +85,13 @@ fn string(value: &Value) -> PhpString {
     value.to_php_string().unwrap_or_default()
 }
 
-/// `str_contains()`.
-fn contains(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack
-        .windows(needle.len())
-        .any(|window| window == needle)
-}
-
-/// The request options `['body' => $body]`.
-fn body(body: Value) -> PhpArray {
-    let mut options = PhpArray::new();
-    options.insert("body", body);
-    options
+/// The deprecation of a constructor's `$defaultLocale`.
+pub(crate) fn trigger_default_locale_deprecation(class: &str) {
+    trigger_deprecation(
+        b"symfony/loco-translation-provider",
+        b"8.2",
+        format!("\"{class}\" constructor \"$defaultLocale\" parameter has no effect and will be removed in version 9.0.").as_bytes(),
+    );
 }
 
 /// `[$key => $value, ...]`.
@@ -118,31 +114,62 @@ fn find<'a, T>(responses: &'a [(Response, T)], response: &Response) -> Option<&'
 /// What a read request was for.
 struct ReadRequest {
     locale: PhpString,
+    filter: PhpString,
     domain: PhpString,
     previous_catalogue: Option<MessageCatalogue>,
 }
 
 impl LocoProvider {
-    /// `new LocoProvider($client, $loader, $logger, $defaultLocale,
-    /// $endpoint, $translatorBag, $restrictToStatus)`.
+    /// `new LocoProvider($client, $loader, $logger, $endpoint,
+    /// $translatorBag, $restrictToStatus, $dumper)`: without a dumper, a
+    /// new `XliffFileDumper`.
     pub fn new(
         client: Arc<dyn HttpClientInterface>,
         loader: Arc<dyn LoaderInterface>,
         logger: Arc<dyn LoggerInterface>,
-        default_locale: &str,
         endpoint: &str,
         translator_bag: Option<Arc<dyn TranslatorBagInterface>>,
         restrict_to_status: Option<&str>,
+        dumper: Option<Arc<dyn FileDumper>>,
     ) -> Self {
         Self {
             client,
             loader,
             logger,
-            default_locale: default_locale.to_owned(),
             endpoint: endpoint.to_owned(),
             translator_bag,
             restrict_to_status: restrict_to_status.map(str::to_owned),
+            dumper: dumper.unwrap_or_else(|| Arc::new(XliffFileDumper::default())),
         }
+    }
+
+    /// The deprecated form with a `$defaultLocale` before `$endpoint`,
+    /// which has no effect.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "upstream's deprecated constructor"
+    )]
+    pub fn with_default_locale(
+        client: Arc<dyn HttpClientInterface>,
+        loader: Arc<dyn LoaderInterface>,
+        logger: Arc<dyn LoggerInterface>,
+        _default_locale: &str,
+        endpoint: &str,
+        translator_bag: Option<Arc<dyn TranslatorBagInterface>>,
+        restrict_to_status: Option<&str>,
+        dumper: Option<Arc<dyn FileDumper>>,
+    ) -> Self {
+        trigger_default_locale_deprecation(CLASS);
+
+        Self::new(
+            client,
+            loader,
+            logger,
+            endpoint,
+            translator_bag,
+            restrict_to_status,
+            dumper,
+        )
     }
 
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
@@ -151,358 +178,166 @@ impl LocoProvider {
             .map_err(|e| client_error(&e))
     }
 
-    /// `getAssetsIds($domain)`: Loco's own ids of the domain's assets.
-    fn get_assets_ids(&self, domain: &[u8]) -> Result<Vec<Value>> {
-        let mut query = PhpArray::new();
-        query.insert("filter", Value::string(domain));
-        let mut options = PhpArray::new();
-        options.insert("query", Value::Array(query));
-        let response = self.request("GET", b"assets", options)?;
-
-        let status_code = response.get_status_code().map_err(|e| client_error(&e))?;
-        if status_code != 200 {
-            let content = response.get_content(false).map_err(|e| client_error(&e))?;
-            self.logger.error(
-                &format!(
-                    "Unable to get assets from Loco: \"{}\".",
-                    text(content.as_bytes())
-                ),
-                Vec::new(),
-            );
-
-            if status_code >= 500 {
-                return Err(provider_exception(
-                    "Unable to get assets from Loco.".to_owned(),
-                    &response,
-                ));
-            }
-        }
-
-        let assets = response.to_array(false).map_err(|e| client_error(&e))?;
-        Ok(assets
-            .values()
-            .map(|asset| {
-                asset
-                    .as_array()
-                    .and_then(|asset| asset.get(&Key::from("id")))
-                    .cloned()
-                    .unwrap_or_default()
-            })
-            .collect())
-    }
-
-    /// `createAssets($keys, $domain)`: the ids of the assets Loco created.
-    fn create_assets(&self, keys: &[PhpString], domain: &[u8]) -> Result<Vec<PhpString>> {
-        let mut responses = Vec::new();
-        for key in keys {
-            let mut id = domain.to_vec();
-            id.extend_from_slice(b"__");
-            id.extend_from_slice(key.as_bytes());
-            let body = array([
-                // must be globally unique, not only per domain
-                ("id", Value::string(id)),
-                ("text", Value::String(key.clone())),
-                ("type", Value::from("text")),
-                ("default", Value::from("untranslated")),
-            ]);
-            responses.push((
-                key.clone(),
-                self.request("POST", b"assets", self::body(Value::Array(body)))?,
-            ));
-        }
-
-        let mut created_ids = Vec::new();
-        for (key, response) in responses {
-            let status_code = response.get_status_code().map_err(|e| client_error(&e))?;
-            if status_code == 201 {
-                let created = response.to_array(false).map_err(|e| client_error(&e))?;
-                created_ids.push(string(
-                    created.get(&Key::from("id")).unwrap_or(&Value::Null),
-                ));
-            } else {
-                let content = response.get_content(false).map_err(|e| client_error(&e))?;
-                self.logger.error(
-                    &format!(
-                        "Unable to add new translation key \"{}\" to Loco: (status code: \"{status_code}\") \"{}\".",
-                        text(key.as_bytes()),
-                        text(content.as_bytes())
-                    ),
-                    Vec::new(),
-                );
-
-                if status_code >= 500 {
-                    return Err(provider_exception(
-                        format!(
-                            "Unable to add new translation key \"{}\" to Loco: (status code: \"{status_code}\").",
-                            text(key.as_bytes())
-                        ),
-                        &response,
-                    ));
-                }
-            }
-        }
-
-        Ok(created_ids)
-    }
-
-    /// `translateAssets($translations, $locale)`.
-    fn translate_assets(&self, translations: &PhpArray, locale: &[u8]) -> Result<()> {
-        let mut responses = Vec::new();
-        for (id, message) in translations.iter() {
-            let id = key_string(id);
-            let mut url = b"translations/".to_vec();
-            url.extend(rawurlencode(id.as_bytes()));
-            url.push(b'/');
-            url.extend(rawurlencode(locale));
-            let mut headers = PhpArray::new();
-            headers.insert("Content-Type", Value::from("text/plain"));
-            let mut options = body(message.clone());
-            options.insert("headers", Value::Array(headers));
-            responses.push((id, self.request("POST", &url, options)?));
-        }
-
-        for (id, response) in responses {
-            let status_code = response.get_status_code().map_err(|e| client_error(&e))?;
-            if status_code != 200 {
-                let content = response.get_content(false).map_err(|e| client_error(&e))?;
-                self.logger.error(
-                    &format!(
-                        "Unable to add translation for key \"{}\" in locale \"{}\" to Loco: \"{}\".",
-                        text(id.as_bytes()),
-                        text(locale),
-                        text(content.as_bytes())
-                    ),
-                    Vec::new(),
-                );
-
-                if status_code >= 500 {
-                    return Err(provider_exception(
-                        format!(
-                            "Unable to add translation for key \"{}\" in locale \"{}\" to Loco.",
-                            text(id.as_bytes()),
-                            text(locale)
-                        ),
-                        &response,
-                    ));
-                }
-            }
-        }
-
-        Ok(())
-    }
-
-    /// `tagsAssets($idsByTags)`.
-    fn tags_assets(&self, ids_by_tags: Vec<(PhpString, Vec<PhpString>)>) -> Result<()> {
-        let tags = self.get_tags()?;
-        let tags: Vec<PhpString> = tags.values().map(string).collect();
-        let new_tags: Vec<PhpString> = ids_by_tags
+    /// `createMissingLocales($translatorBag)`.
+    fn create_missing_locales(&self, translator_bag: &dyn TranslatorBagInterface) -> Result<()> {
+        let locales: Vec<PhpString> = translator_bag
+            .get_catalogues()
             .iter()
-            .map(|(tag, _)| tag.clone())
-            .filter(|tag| !tags.contains(tag))
+            .map(MessageCatalogue::get_locale)
             .collect();
-        if !new_tags.is_empty() {
-            self.create_tags(&new_tags)?;
+        let known = self.get_locales()?;
+        let mut missing_locales: Vec<PhpString> = Vec::new();
+        for locale in locales {
+            if !known.contains(&locale) && !missing_locales.contains(&locale) {
+                missing_locales.push(locale);
+            }
         }
 
-        // (tag, asset id) by response.
-        let mut responses: Vec<(Response, (PhpString, Option<PhpString>))> = Vec::new();
-
-        // Loco API allows to tag multiple assets at once by joining their IDs with commas.
-        // That means IDs containing commas must be tagged individually.
-        let mut ids_by_tags = ids_by_tags;
-        for (tag, ids) in &mut ids_by_tags {
-            let mut kept = Vec::new();
-            for id in ids.drain(..) {
-                if !contains(id.as_bytes(), b",") {
-                    kept.push(id);
-                    continue;
-                }
-
-                let mut url = b"assets/".to_vec();
-                url.extend(rawurlencode(id.as_bytes()));
-                url.extend_from_slice(b"/tags");
-                let body = array([("name", Value::String(tag.clone()))]);
-                let response = self.request("POST", &url, self::body(Value::Array(body)))?;
-                responses.push((response, (tag.clone(), Some(id))));
-            }
-            *ids = kept;
-        }
-
-        for (tag, ids) in &ids_by_tags {
-            if ids.is_empty() {
-                continue;
-            }
-
-            let mut url = b"tags/".to_vec();
-            url.extend(rawurlencode(tag.as_bytes()));
-            url.extend_from_slice(b".json");
-            let joined = ids
-                .iter()
-                .map(PhpString::as_bytes)
-                .collect::<Vec<_>>()
-                .join(&b","[..]);
-            let response = self.request("POST", &url, body(Value::string(joined)))?;
-            responses.push((response, (tag.clone(), None)));
+        let mut responses: Vec<(Response, PhpString)> = Vec::new();
+        for locale in missing_locales {
+            let options = array([
+                (
+                    "body",
+                    Value::Array(array([("code", Value::String(locale.clone()))])),
+                ),
+                ("user_data", Value::String(locale.clone())),
+            ]);
+            responses.push((self.request("POST", b"locales", options)?, locale));
         }
 
         let handles = responses.iter().map(|(r, _)| Arc::clone(r)).collect();
         for item in self.client.stream(handles, None) {
-            let (response, chunk) = item.map_err(|e| client_error(&e))?;
-            if chunk.is_first().map_err(|e| client_error(&e))?
-                && response.get_status_code().map_err(|e| client_error(&e))? == 200
-            {
-                response.cancel();
-            }
-            if !chunk.is_last().map_err(|e| client_error(&e))? {
-                continue;
-            }
-
-            let Some((tag, asset_id)) = find(&responses, &response) else {
-                continue;
-            };
-            let asset = asset_id.as_ref().map_or_else(
-                || "s".to_owned(),
-                |asset_id| format!(" \"{}\"", text(asset_id.as_bytes())),
-            );
-            let content = response.get_content(false).map_err(|e| client_error(&e))?;
-            self.logger.error(
-                &format!(
-                    "Unable to tag asset{asset} with \"{}\" on Loco: \"{}\".",
-                    text(tag.as_bytes()),
-                    text(content.as_bytes())
-                ),
-                Vec::new(),
-            );
-
-            if response.get_status_code().map_err(|e| client_error(&e))? >= 500 {
+            let (response, _) = item.map_err(|e| client_error(&e))?;
+            if response.get_status_code().map_err(|e| client_error(&e))? != 201 {
+                let locale = find(&responses, &response).cloned().unwrap_or_default();
                 return Err(provider_exception(
                     format!(
-                        "Unable to tag asset{asset} with \"{}\" on Loco.",
-                        text(tag.as_bytes())
+                        "Unable to create locale \"{}\" on Loco.",
+                        text(locale.as_bytes())
                     ),
                     &response,
                 ));
             }
+
+            response.cancel();
         }
 
         Ok(())
     }
 
-    /// `createTags($tags)`.
-    fn create_tags(&self, tags: &[PhpString]) -> Result<()> {
-        let mut responses = Vec::new();
-        for tag in tags {
-            let body = array([("name", Value::String(tag.clone()))]);
-            let response = self.request("POST", b"tags.json", self::body(Value::Array(body)))?;
-            responses.push((response, tag.clone()));
-        }
-
-        let handles = responses.iter().map(|(r, _)| Arc::clone(r)).collect();
-        for item in self.client.stream(handles, None) {
-            let (response, chunk) = item.map_err(|e| client_error(&e))?;
-            if chunk.is_first().map_err(|e| client_error(&e))?
-                && response.get_status_code().map_err(|e| client_error(&e))? == 201
-            {
-                response.cancel();
-            }
-            if !chunk.is_last().map_err(|e| client_error(&e))? {
-                continue;
-            }
-
-            let Some(tag) = find(&responses, &response) else {
-                continue;
-            };
-            let content = response.get_content(false).map_err(|e| client_error(&e))?;
-            self.logger.error(
-                &format!(
-                    "Unable to create tag \"{}\" on Loco: \"{}\".",
-                    text(tag.as_bytes()),
-                    text(content.as_bytes())
-                ),
-                Vec::new(),
-            );
-
-            if response.get_status_code().map_err(|e| client_error(&e))? >= 500 {
-                return Err(provider_exception(
-                    format!("Unable to create tag \"{}\" on Loco.", text(tag.as_bytes())),
-                    &response,
-                ));
-            }
-        }
-
-        Ok(())
-    }
-
-    /// `getTags()`.
-    fn get_tags(&self) -> Result<PhpArray> {
-        let response = self.request("GET", b"tags.json", PhpArray::new())?;
-        let content = response.to_array(false).map_err(|e| client_error(&e))?;
-
-        if response.get_status_code().map_err(|e| client_error(&e))? != 200 {
-            let body = response.get_content(false).map_err(|e| client_error(&e))?;
-            return Err(provider_exception(
-                format!("Unable to get tags on Loco: \"{}\".", text(body.as_bytes())),
-                &response,
-            ));
-        }
-
-        Ok(content)
-    }
-
-    /// `createLocale($locale)`.
-    fn create_locale(&self, locale: &[u8]) -> Result<()> {
-        let body = array([("code", Value::string(locale))]);
-        let response = self.request("POST", b"locales", self::body(Value::Array(body)))?;
-
-        let status_code = response.get_status_code().map_err(|e| client_error(&e))?;
-        if status_code != 201 {
-            let content = response.get_content(false).map_err(|e| client_error(&e))?;
-            self.logger.error(
-                &format!(
-                    "Unable to create locale \"{}\" on Loco: \"{}\".",
-                    text(locale),
-                    text(content.as_bytes())
-                ),
-                Vec::new(),
-            );
-
-            if status_code >= 500 {
-                return Err(provider_exception(
-                    format!("Unable to create locale \"{}\" on Loco.", text(locale)),
-                    &response,
-                ));
-            }
-        }
-
-        Ok(())
-    }
-
-    /// `getLocales()`: the codes of Loco's locales.
-    fn get_locales(&self) -> Result<Vec<Value>> {
+    /// `getLocales()`: the codes of Loco's locales, with `_` for `-`.
+    fn get_locales(&self) -> Result<Vec<PhpString>> {
         let response = self.request("GET", b"locales", PhpArray::new())?;
-        let content = response.to_array(false).map_err(|e| client_error(&e))?;
 
         if response.get_status_code().map_err(|e| client_error(&e))? != 200 {
-            let body = response.get_content(false).map_err(|e| client_error(&e))?;
             return Err(provider_exception(
-                format!(
-                    "Unable to get locales on Loco: \"{}\".",
-                    text(body.as_bytes())
-                ),
+                "Unable to get locales on Loco.".to_owned(),
                 &response,
             ));
         }
 
+        let content = response.to_array(true).map_err(|e| client_error(&e))?;
         Ok(content
             .values()
             .map(|locale| {
-                locale
+                let code = locale
                     .as_array()
                     .and_then(|locale| locale.get(&Key::from("code")))
-                    .cloned()
-                    .unwrap_or_default()
+                    .map_or_else(PhpString::default, string);
+                let code: Vec<u8> = code
+                    .as_bytes()
+                    .iter()
+                    .map(|byte| if *byte == b'-' { b'_' } else { *byte })
+                    .collect();
+                PhpString::from(code)
             })
             .collect())
+    }
+
+    /// The domains by filter that `read($domains, …)` reads: a domain
+    /// without a filter filters on itself.
+    fn filters(domains: &PhpArray) -> Vec<(PhpString, PhpString)> {
+        let all = matches!(
+            (domains.len(), domains.get(&Key::Int(0))),
+            (1, Some(Value::String(domain))) if domain.as_bytes() == b"*"
+        );
+        if domains.is_empty() || all {
+            trigger_deprecation(
+                b"symfony/loco-translation-provider",
+                b"8.2",
+                format!("Passing no domains or \"*\" to \"{CLASS}::read\" is deprecated, configure your loco provider domains as an associative array with an empty string key and \"*\" as value.").as_bytes(),
+            );
+
+            return vec![("".into(), "*".into())];
+        }
+
+        let mut filters = PhpArray::new();
+        for (filter, domain) in domains.iter() {
+            let filter = match filter {
+                Key::Int(_) => Key::from_bytes(string(domain).as_bytes()),
+                Key::Str(_) => filter.clone(),
+            };
+            filters.insert(filter, domain.clone());
+        }
+        filters
+            .iter()
+            .map(|(filter, domain)| (key_string(filter), string(domain)))
+            .collect()
+    }
+
+    /// The requests of `read()`, with what each is for.
+    fn read_requests(
+        &self,
+        filters: &[(PhpString, PhpString)],
+        locales: &[PhpString],
+    ) -> Result<Vec<(Response, ReadRequest)>> {
+        let mut responses = Vec::new();
+        for locale in locales {
+            let previous_catalogue = match &self.translator_bag {
+                Some(bag) => Some(
+                    bag.get_catalogue(Some(&text(locale.as_bytes())))
+                        .map_err(|e| translation_error(&e))?,
+                ),
+                None => None,
+            };
+
+            for (filter, domain) in filters {
+                let mut url = b"export/locale/".to_vec();
+                url.extend(rawurlencode(locale.as_bytes()));
+                url.extend_from_slice(b".xlf");
+                let status = self
+                    .restrict_to_status
+                    .as_deref()
+                    .unwrap_or("translated,blank-translation");
+                let query = array([
+                    ("filter", Value::String(filter.clone())),
+                    ("status", Value::from(status)),
+                ]);
+                let last_modified = previous_catalogue
+                    .as_ref()
+                    .map_or(Value::Null, |catalogue| {
+                        catalogue.get_catalogue_metadata(b"last-modified", domain.as_bytes())
+                    });
+                let options = array([
+                    ("query", Value::Array(query)),
+                    (
+                        "headers",
+                        Value::Array(array([("If-Modified-Since", last_modified)])),
+                    ),
+                ]);
+                responses.push((
+                    self.request("GET", &url, options)?,
+                    ReadRequest {
+                        locale: locale.clone(),
+                        filter: filter.clone(),
+                        domain: domain.clone(),
+                        previous_catalogue: previous_catalogue.clone(),
+                    },
+                ));
+            }
+        }
+
+        Ok(responses)
     }
 
     /// `retrieveKeyFromId($id, $domain)`.
@@ -518,25 +353,30 @@ impl LocoProvider {
         &self,
         response: &Response,
         request: &ReadRequest,
+        responses: &[(Response, ReadRequest)],
         translator_bag: &TranslatorBag,
     ) -> Result<()> {
         let ReadRequest {
             locale,
             domain,
             previous_catalogue,
+            ..
         } = request;
         let status_code = response.get_status_code().map_err(|e| client_error(&e))?;
         if status_code == 404 {
             self.logger.warning(
                 &format!(
-                    "Locale \"{}\" for domain \"{}\" does not exist in Loco.",
-                    text(locale.as_bytes()),
-                    text(domain.as_bytes())
+                    "Locale \"{}\" does not exist in your Loco project.",
+                    text(locale.as_bytes())
                 ),
                 Vec::new(),
             );
 
-            response.cancel();
+            for (locale_response, other) in responses {
+                if other.locale == *locale {
+                    locale_response.cancel();
+                }
+            }
 
             return Ok(());
         }
@@ -544,7 +384,7 @@ impl LocoProvider {
         if status_code == 304 {
             self.logger.info(
                 &format!(
-                    "No modifications found for locale \"{}\" and domain \"{}\" in Loco.",
+                    "No modifications found in Loco for locale \"{}\" and domain \"{}\".",
                     text(locale.as_bytes()),
                     text(domain.as_bytes())
                 ),
@@ -601,6 +441,7 @@ impl LocoProvider {
     ) -> Result<()> {
         let ReadRequest {
             locale,
+            filter,
             domain,
             previous_catalogue,
         } = request;
@@ -640,7 +481,7 @@ impl LocoProvider {
 
         for (key, message) in loco_catalogue.all(Some(domain.as_bytes())).iter() {
             catalogue.set(
-                &Self::retrieve_key_from_id(key_string(key).as_bytes(), domain.as_bytes()),
+                &Self::retrieve_key_from_id(key_string(key).as_bytes(), filter.as_bytes()),
                 string(message).as_bytes(),
                 domain.as_bytes(),
             );
@@ -697,126 +538,42 @@ impl ProviderInterface for LocoProvider {
     }
 
     fn write(&self, translator_bag: &dyn TranslatorBagInterface) -> Result<()> {
-        let catalogue = translator_bag
-            .get_catalogue(Some(&self.default_locale))
-            .map_err(|e| translation_error(&e))?;
+        self.create_missing_locales(translator_bag)?;
 
-        let mut assets_to_tag = Vec::new();
-        for (domain, messages) in catalogue.all(None).iter() {
-            let domain = key_string(domain);
-            let keys: Vec<PhpString> = messages.as_array().map_or_else(Vec::new, |messages| {
-                messages.keys().map(key_string).collect()
-            });
-            let created_ids = self.create_assets(&keys, domain.as_bytes())?;
-            if !created_ids.is_empty() {
-                assets_to_tag.push((domain, created_ids));
-            }
-        }
-        if !assets_to_tag.is_empty() {
-            self.tags_assets(assets_to_tag)?;
-        }
-
+        // (locale, domain) by response.
+        let mut responses: Vec<(Response, (PhpString, PhpString))> = Vec::new();
         for catalogue in translator_bag.get_catalogues() {
             let locale = catalogue.get_locale();
 
-            let locales = self.get_locales()?;
-            if !locales
-                .iter()
-                .any(|code| matches!(code, Value::String(code) if *code == locale))
-            {
-                self.create_locale(locale.as_bytes())?;
-            }
-
             for (domain, messages) in catalogue.all(None).iter() {
                 let domain = key_string(domain);
-                let messages = messages.as_array().cloned().unwrap_or_default();
-                let mut keys_ids_map = PhpArray::new();
-
-                for id in self.get_assets_ids(domain.as_bytes())? {
-                    let id = string(&id);
-                    keys_ids_map.insert(
-                        Key::from_bytes(&Self::retrieve_key_from_id(
-                            id.as_bytes(),
-                            domain.as_bytes(),
-                        )),
-                        Value::String(id),
-                    );
+                let reindexed = MessageCatalogue::new(locale.clone(), PhpArray::new());
+                for (key, message) in messages.as_array().into_iter().flat_map(PhpArray::iter) {
+                    let mut id = domain.as_bytes().to_vec();
+                    id.extend_from_slice(b"__");
+                    id.extend_from_slice(key_string(key).as_bytes());
+                    reindexed.set(&id, string(message).as_bytes(), domain.as_bytes());
                 }
 
-                let mut assets = PhpArray::new();
-                for (key, id) in keys_ids_map.iter() {
-                    if let Some(message) = messages.get(key).filter(|m| !matches!(m, Value::Null)) {
-                        assets.insert(Key::from_bytes(string(id).as_bytes()), message.clone());
-                    }
-                }
-
-                self.translate_assets(&assets, locale.as_bytes())?;
-            }
-        }
-
-        Ok(())
-    }
-
-    fn read(&self, domains: &PhpArray, locales: &PhpArray) -> Result<Arc<TranslatorBag>> {
-        let domains: Vec<PhpString> = if domains.is_empty() {
-            vec![PhpString::from("*")]
-        } else {
-            domains.values().map(string).collect()
-        };
-        let translator_bag = TranslatorBag::new();
-        let mut responses: Vec<(Response, ReadRequest)> = Vec::new();
-
-        for locale in locales.values().map(string) {
-            for domain in &domains {
-                let previous_catalogue = match &self.translator_bag {
-                    Some(bag) => Some(
-                        bag.get_catalogue(Some(&text(locale.as_bytes())))
-                            .map_err(|e| translation_error(&e))?,
-                    ),
-                    None => None,
-                };
-
-                let mut url = b"export/locale/".to_vec();
-                url.extend(rawurlencode(locale.as_bytes()));
-                url.extend_from_slice(b".xlf");
+                let content = self
+                    .dumper
+                    .format_catalogue(
+                        &reindexed,
+                        domain.as_bytes(),
+                        &array([("default_locale", Value::String(locale.clone()))]),
+                    )
+                    .map_err(|e| translation_error(&e))?;
                 let query = array([
-                    (
-                        "filter",
-                        if domain.as_bytes() == b"*" {
-                            Value::from("")
-                        } else {
-                            Value::String(domain.clone())
-                        },
-                    ),
-                    (
-                        "status",
-                        Value::from(
-                            self.restrict_to_status
-                                .as_deref()
-                                .unwrap_or("translated,blank-translation"),
-                        ),
-                    ),
+                    ("locale", Value::String(locale.clone())),
+                    ("tag-new", Value::String(domain.clone())),
                 ]);
-                let headers = array([(
-                    "If-Modified-Since",
-                    previous_catalogue
-                        .as_ref()
-                        .map_or(Value::Null, |catalogue| {
-                            catalogue.get_catalogue_metadata(b"last-modified", domain.as_bytes())
-                        }),
-                )]);
                 let options = array([
+                    ("body", Value::string(content)),
                     ("query", Value::Array(query)),
-                    ("headers", Value::Array(headers)),
                 ]);
-                let response = self.request("GET", &url, options)?;
                 responses.push((
-                    response,
-                    ReadRequest {
-                        locale: locale.clone(),
-                        domain: domain.clone(),
-                        previous_catalogue,
-                    },
+                    self.request("POST", b"import/xlf", options)?,
+                    (locale.clone(), domain),
                 ));
             }
         }
@@ -824,12 +581,59 @@ impl ProviderInterface for LocoProvider {
         let handles = responses.iter().map(|(r, _)| Arc::clone(r)).collect();
         for item in self.client.stream(handles, None) {
             let (response, chunk) = item.map_err(|e| client_error(&e))?;
+            if chunk.is_first().map_err(|e| client_error(&e))?
+                && response.get_status_code().map_err(|e| client_error(&e))? == 200
+            {
+                response.cancel();
+            }
+            if !chunk.is_last().map_err(|e| client_error(&e))? {
+                continue;
+            }
+
+            let Some((locale, domain)) = find(&responses, &response) else {
+                continue;
+            };
+            let message = format!(
+                "Unable to import domain \"{}\" for locale \"{}\" to Loco",
+                text(domain.as_bytes()),
+                text(locale.as_bytes())
+            );
+            let content = response.get_content(false).map_err(|e| client_error(&e))?;
+            self.logger.error(
+                &format!("{message}: \"{}\".", text(content.as_bytes())),
+                Vec::new(),
+            );
+
+            if response.get_status_code().map_err(|e| client_error(&e))? >= 500 {
+                return Err(provider_exception(format!("{message}."), &response));
+            }
+        }
+
+        Ok(())
+    }
+
+    fn read(&self, domains: &PhpArray, locales: &PhpArray) -> Result<Arc<TranslatorBag>> {
+        let filters = Self::filters(domains);
+        let locales: Vec<PhpString> = if locales.is_empty() {
+            self.get_locales()?
+        } else {
+            locales.values().map(string).collect()
+        };
+        let translator_bag = TranslatorBag::new();
+        let responses = self.read_requests(&filters, &locales)?;
+
+        let handles = responses.iter().map(|(r, _)| Arc::clone(r)).collect();
+        for item in self.client.stream(handles, None) {
+            let (response, chunk) = item.map_err(|e| client_error(&e))?;
+            if response.get_info(Some("canceled")).is_truthy() {
+                continue;
+            }
             let Some(request) = find(&responses, &response) else {
                 continue;
             };
 
             if chunk.is_first().map_err(|e| client_error(&e))? {
-                self.read_first(&response, request, &translator_bag)?;
+                self.read_first(&response, request, &responses, &translator_bag)?;
             } else if chunk.is_last().map_err(|e| client_error(&e))? {
                 self.read_last(&response, request, &translator_bag)?;
             }

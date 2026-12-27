@@ -93,7 +93,7 @@ fn xliff_provider(client: Arc<MockHttpClient>) -> LokaliseProvider {
     let mut case = ProviderTestCase::default();
     create_provider(
         client,
-        Arc::new(XliffFileLoader),
+        Arc::new(XliffFileLoader::default()),
         case.get_logger(),
         &case.get_default_locale(),
         "api.lokalise.com",
@@ -915,7 +915,7 @@ fn testReadForManyLocalesAndManyDomains(#[case] row: usize) {
                 Key::from_bytes(format!("{domain}.xliff").as_bytes()),
                 Value::Array(file),
             );
-            let loaded = XliffFileLoader
+            let loaded = XliffFileLoader::default()
                 .load(content.as_bytes(), locale.as_bytes(), domain.as_bytes())
                 .unwrap();
             consecutive.push((content, locale.to_owned(), domain.to_owned(), loaded));
@@ -963,6 +963,85 @@ fn testReadForManyLocalesAndManyDomains(#[case] row: usize) {
                 "expected {expected:?}, got {actual:?}"
             );
         }
+    }
+}
+
+#[rstest]
+#[case::d0(&[], &["en"])]
+#[case::d1(&["messages"], &[])]
+#[case::d2(&[], &[])]
+fn testReadWithoutDomainsOrLocalesReadsEverything(
+    #[case] domains: &[&'static str],
+    #[case] locales: &[&'static str],
+) {
+    let or = |values: &[&'static str], all: &[&'static str]| -> Vec<&'static str> {
+        if values.is_empty() { all } else { values }.to_vec()
+    };
+    let expected_domains = or(domains, &["messages", "validators"]);
+    // Lokalise returns language codes with a "-" separator
+    let expected_languages = or(locales, &["en", "pt-BR"]);
+    let expected_locales: Vec<String> = expected_languages
+        .iter()
+        .map(|language| language.replace('-', "_"))
+        .collect();
+
+    let mut files = PhpArray::new();
+    for language in expected_languages {
+        let locale = language.replace('-', "_");
+        let mut language_files = PhpArray::new();
+        for domain in &expected_domains {
+            let content = lokalise_xliff(language, &[("a", &format!("{domain}_{locale}_a"))]);
+            language_files.insert(
+                format!("{domain}.xliff"),
+                Value::Array(pairs(&[("content", &content)])),
+            );
+        }
+        files.insert(language, Value::Array(language_files));
+    }
+    let mut answer = PhpArray::new();
+    answer.insert("files", Value::Array(files));
+
+    // an empty filter is no filter at all for Lokalise
+    let filter_langs = Value::Array(list(locales));
+    let filter_filenames: Vec<String> = domains
+        .iter()
+        .map(|domain| format!("{domain}.xliff"))
+        .collect();
+    let filter_filenames = Value::Array(PhpArray::list(
+        filter_filenames
+            .iter()
+            .map(|name| Value::from(name.as_str())),
+    ));
+
+    let provider = xliff_provider(client(vec![call(
+        "POST",
+        Some(EXPORT_URL),
+        move |options| {
+            let body = body(options);
+            assert!(filter_langs.identical(at(&body, "filter_langs")));
+            assert!(filter_filenames.identical(at(&body, "filter_filenames")));
+        },
+        JsonMockResponse::new(&Value::Array(answer), PhpArray::new()).unwrap(),
+    )]));
+
+    let translator_bag = provider.read(&list(domains), &list(locales)).unwrap();
+
+    let actual: Vec<String> = translator_bag
+        .get_catalogues()
+        .iter()
+        .map(|catalogue| catalogue.get_locale().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(actual, expected_locales);
+    for locale in &expected_locales {
+        let catalogue = translator_bag.get_catalogue(Some(locale)).unwrap();
+        let mut actual: Vec<String> = catalogue.get_domains().values().map(text).collect();
+        actual.sort();
+        assert_eq!(actual, expected_domains);
+        let domain = expected_domains[0];
+        assert_eq!(
+            catalogue.all(Some(domain.as_bytes())),
+            pairs(&[("a", &format!("{domain}_{locale}_a"))])
+        );
     }
 }
 
