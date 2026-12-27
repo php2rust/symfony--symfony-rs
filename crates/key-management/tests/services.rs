@@ -11,8 +11,8 @@ use symfony_dependency_injection::bundle_support::service::{Service, add_interfa
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
-use symfony_dependency_injection::loader::{SharedContainer, lock};
-use symfony_dependency_injection::{InvalidBehavior, logger_object};
+use symfony_dependency_injection::loader::{SharedContainer, lock, shared};
+use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, logger_object};
 use symfony_key_management::base64_url_safe;
 use symfony_key_management::crypto::random_bytes;
 
@@ -85,12 +85,14 @@ pub fn registry_without(namespace: &str) -> Arc<ClassRegistry> {
         add_interfaces(
             registry,
             &[
-                "Symfony\\Component\\Console\\Application",
                 "Symfony\\Component\\Serializer\\Normalizer\\DenormalizerInterface",
                 "Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface",
                 "Symfony\\Bridge\\Doctrine\\SchemaListener\\AbstractSchemaListener",
             ],
         );
+        registry.add_class(ClassMetadata::class(
+            "Symfony\\Component\\Console\\Application",
+        ));
         symfony_key_management::dependency_injection::register_classes(registry);
 
         if namespace.contains("Bridge\\DoctrineDbal") {
@@ -116,6 +118,13 @@ pub fn registry_without(namespace: &str) -> Arc<ClassRegistry> {
         symfony_scaleway_key_management::dependency_injection::register_classes(registry);
         declare_speaker(registry);
     })
+}
+
+/// The compiled container, which gives services at run time.
+pub fn share(container: ContainerBuilder) -> SharedContainer {
+    let container = shared(container);
+    lock(&container).set_shared(Arc::downgrade(&container));
+    container
 }
 
 /// `$container->get($id)`.

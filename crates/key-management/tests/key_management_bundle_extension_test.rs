@@ -8,6 +8,7 @@
 
 use std::sync::Arc;
 
+use php_value::compare::loose_equals;
 use php_value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::argument::{
@@ -22,7 +23,7 @@ use symfony_key_management::KmsInterface;
 use symfony_key_management::bundle::KeyManagementBundle;
 use symfony_key_management::dependency_injection::services::kms_of;
 
-use crate::services::{SPEAKER, get, key, registry, registry_without};
+use crate::services::{SPEAKER, get, key, registry, registry_without, share};
 
 const NAMESPACE: &str = "Symfony\\Component\\KeyManagement\\";
 const LOGIC: &str = "Symfony\\Component\\DependencyInjection\\Exception\\LogicException";
@@ -161,10 +162,14 @@ fn assert_tagged_locator(tag: &str, value: &Value) {
 }
 
 /// `new LazyProxyArgument(new Reference($id))`.
-fn lazy(id: &str) -> Value {
-    LazyProxyArgument::new(Reference::new(id), &PhpArray::new().into())
+fn assert_lazy(id: &str, value: &Value) {
+    let expected = LazyProxyArgument::new(Reference::new(id), &PhpArray::new().into())
         .unwrap()
-        .to_value()
+        .to_value();
+    assert!(
+        loose_equals(&expected, value),
+        "{value:?} is no lazy proxy of {id}"
+    );
 }
 
 /// The key id and the clients that most of the tests of the store have.
@@ -1252,7 +1257,7 @@ fn testAwsBridgeIsWiredWhenInstalled() {
 
 /// The client of the service `id` of a container that has all its passes.
 fn client(container: ContainerBuilder, ids: &[&str]) -> Vec<Arc<dyn KmsInterface>> {
-    let container = symfony_dependency_injection::loader::shared(container);
+    let container = share(container);
     ids.iter()
         .map(|id| kms_of(&get(&container, id)).unwrap())
         .collect()
@@ -1370,9 +1375,9 @@ fn testDoctrineDbalTypesEncryptWithTheDefaultClientWithoutAStore() {
         ty.class()
     );
     assert!(!ty.is_abstract());
-    assert_eq!(
-        lazy("key_management.envelope_encrypter.app"),
-        ty.argument(1).unwrap()
+    assert_lazy(
+        "key_management.envelope_encrypter.app",
+        &ty.argument(1).unwrap(),
     );
     assert_eq!(Value::from("app"), ty.argument(2).unwrap());
 }
@@ -1427,9 +1432,9 @@ fn testDoctrineDbalTypesAreDeclaredOnTheConnectionsOfTheirEntityManagers() {
     let automatic = "encrypted_string@speaker.contact~speaker";
     assert_parent_type("speaker", "string", &parent(automatic));
     let ty = definition(&container, &format!("{ENCRYPTED_TYPE}.{automatic}"));
-    assert_eq!(
-        lazy("key_management.envelope_encrypter.app"),
-        ty.argument(1).unwrap()
+    assert_lazy(
+        "key_management.envelope_encrypter.app",
+        &ty.argument(1).unwrap(),
     );
     assert_eq!(Value::from("speaker.contact"), ty.argument(2).unwrap());
     assert_eq!(Value::from("string"), ty.argument(3).unwrap());
@@ -1559,9 +1564,9 @@ fn testTheEncryptedColumnsOfTheScannedEntitiesGetTheirTypes() {
     }));
 
     let ty = format!("{ENCRYPTED_TYPE}.encrypted_string@speaker.contact~default");
-    assert_eq!(
-        lazy("key_management.envelope_encrypter.app"),
-        argument(&container, &ty, 1)
+    assert_lazy(
+        "key_management.envelope_encrypter.app",
+        &argument(&container, &ty, 1),
     );
     assert_eq!(Value::from("speaker.contact"), argument(&container, &ty, 2));
 

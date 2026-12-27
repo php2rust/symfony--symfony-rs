@@ -445,7 +445,8 @@ fn runtime_classes() -> ClassRegistry {
         let connection = support::connection(DbalConfiguration::new());
         let configuration = support::configuration();
         let manager = EntityManager::create(connection, configuration, Some(Arc::new(events)));
-        Ok(Service::new(ENTITY_MANAGER, manager.unwrap()).into_value())
+        let manager: Arc<dyn EntityManagerInterface> = manager.unwrap();
+        Ok(Service::new(ENTITY_MANAGER, manager).into_value())
     });
     registry.add_class(ClassMetadata::class(&fixture(AUTOMATIC)));
     // configureAutomaticManager(EntityManagerInterface $manager)
@@ -505,6 +506,7 @@ fn testTheCompiledConfiguratorPreservesThePreviousCallback() {
     container.compile(false).unwrap();
 
     let container = shared(container);
+    lock(&container).set_shared(Arc::downgrade(&container));
     let manager = lock(&container).get("app.manager", InvalidBehavior::Exception);
     let manager = manager_of(&manager.unwrap().unwrap()).unwrap();
     let connection = manager.get_connection();
