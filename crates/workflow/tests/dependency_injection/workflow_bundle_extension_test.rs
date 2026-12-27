@@ -73,6 +73,8 @@ fn new_container(debug: bool) -> ContainerBuilder {
         ));
     }
     registry.add_class(ClassMetadata::class("DateTime"));
+    registry.add_class(ClassMetadata::class("stdClass"));
+    registry.add_class(ClassMetadata::class(EXTENSION_TEST));
     registry.add_class(places::metadata().with_file("Places.php"));
     registry.add_class(
         ClassMetadata::class(DEFINITION_VALIDATOR)

@@ -15,7 +15,7 @@ use php_value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::bundle_support::Service;
 use symfony_dependency_injection::class_metadata::{
-    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry,
+    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_event_dispatcher::Callable;
@@ -328,6 +328,16 @@ fn register_listener_attributes(registry: &mut ClassRegistry) {
         if registry.class(name).is_none() {
             let mut metadata = ClassMetadata::class(name);
             metadata.kind = ClassKind::Trait;
+            if name == WORKFLOW_TRAIT {
+                metadata = metadata.with_method(
+                    MethodMetadata::public("setWorkflow")
+                        .with_parameters(vec![ParameterMetadata::new(
+                            "workflow",
+                            Some(WORKFLOW_INTERFACE),
+                        )])
+                        .with_return_type("void"),
+                );
+            }
             registry.add_class(metadata);
         }
     }

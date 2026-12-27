@@ -795,6 +795,10 @@ impl ClassRegistry {
             if let Some(method) = c.declared_method(name) {
                 return Some((c.name.clone(), method.clone()));
             }
+            // PHP copies a trait's methods to the class that uses it
+            if let Some(method) = self.trait_method(&c, name) {
+                return Some((c.name.clone(), method));
+            }
             current = c.parent.as_deref().and_then(|p| self.class(p));
         }
         self.interface_names(class)
@@ -803,6 +807,20 @@ impl ClassRegistry {
                 let i = self.class(&interface)?;
                 i.declared_method(name).map(|m| (i.name.clone(), m.clone()))
             })
+    }
+
+    /// The method `name` of the traits that `class` uses, and of the traits
+    /// that these use.
+    fn trait_method(&self, class: &ClassMetadata, name: &str) -> Option<MethodMetadata> {
+        class.traits.iter().find_map(|used| {
+            let used = self.class(used)?;
+            if used.name.eq_ignore_ascii_case(&class.name) {
+                return None;
+            }
+            used.declared_method(name)
+                .cloned()
+                .or_else(|| self.trait_method(&used, name))
+        })
     }
 
     /// `getInterfaceNames()`: every interface the class implements,

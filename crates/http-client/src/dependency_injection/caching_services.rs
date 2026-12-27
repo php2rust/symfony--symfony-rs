@@ -16,7 +16,7 @@ use symfony_cache::CacheItem;
 use symfony_cache::dependency_injection::{TagAwarePool, tag_aware_pool_of};
 use symfony_cache_contracts::{CacheInterface, Callback, TagAwareCacheInterface, Throwable};
 use symfony_dependency_injection::bundle_support::service::{add_class, argument, type_error};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::Result;
 
 use super::client_services::{array_argument, client_argument};
@@ -162,4 +162,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         &[HTTP_CLIENT_INTERFACE],
         new_caching_http_client,
     );
+    // the bundle asks for this class to know if caching is there
+    registry.add_class(ClassMetadata::class(
+        "Symfony\\Component\\HttpClient\\Exception\\ChunkCacheItemNotFoundException",
+    ));
 }

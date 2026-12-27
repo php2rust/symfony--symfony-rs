@@ -312,10 +312,7 @@ pub fn assert_invalid_configuration(
     processed: std::result::Result<PhpArray, symfony_config::Error>,
 ) {
     let e = processed.expect_err("an InvalidConfigurationException");
-    assert_eq!(
-        "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
-        e.class().name()
-    );
+    assert!(e.class().is_invalid_configuration(), "{}", e.class().name());
     assert!(e.to_string().contains(message), "{e}");
 }
 

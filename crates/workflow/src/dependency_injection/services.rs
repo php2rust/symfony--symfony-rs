@@ -469,6 +469,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             registry.add_class(ClassMetadata::interface(interface));
         }
     }
+    // the classes that say if a component is installed
+    let mut installed = vec!["Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage"];
+    if cfg!(feature = "security") {
+        installed.push("Symfony\\Component\\Security\\Core\\AuthenticationEvents");
+    }
+    for class in installed {
+        if registry.class(class).is_none() {
+            registry.add_class(ClassMetadata::class(class));
+        }
+    }
     let passes = &[COMPILER_PASS_INTERFACE];
     add(registry, WorkflowAttributePass::CLASS, passes, |_| {
         Ok(Pass::new(WorkflowAttributePass::new()).to_value())

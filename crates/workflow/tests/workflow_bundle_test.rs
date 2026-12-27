@@ -160,6 +160,7 @@ fn registry() -> Arc<ClassRegistry> {
         registry.add_class(ClassMetadata::class(
             "Symfony\\Component\\Console\\Command\\Command",
         ));
+        registry.add_class(ClassMetadata::class("stdClass"));
         registry.add_class(ClassMetadata::class(TASK));
         registry.add_class(task_step_metadata());
         registry.add_class(task_workflow_metadata().with_constructor(|_| {

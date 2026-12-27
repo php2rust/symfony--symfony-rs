@@ -226,6 +226,10 @@ fn create_container(config: PhpArray) -> ContainerBuilder {
     let mut registry = (*container.class_registry()).clone();
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     register_classes(&mut registry);
+    registry.add_class(ClassMetadata::class("stdClass"));
+    registry.add_class(ClassMetadata::class(
+        "Symfony\\Component\\Workflow\\Tests\\Fixtures\\AttributeWorkflow\\Task",
+    ));
     for class in classes() {
         registry.add_class(class);
     }
