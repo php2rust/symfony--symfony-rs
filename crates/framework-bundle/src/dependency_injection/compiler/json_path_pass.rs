@@ -3,9 +3,8 @@
 //! second argument of `json_path.crawler`.
 //!
 //! `FunctionReturnType::from($returnType)` reads the enum's cases from
-//! the container's class registry (symfony/json-path is not ported): a
-//! class the registry does not know is PHP's `Error`, a value no case
-//! has is its `ValueError`.
+//! the container's class registry: a class the registry does not know is
+//! PHP's `Error`, a value no case has is its `ValueError`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -28,8 +27,20 @@ impl JsonPathPass {
     pub const CLASS: &'static str =
         "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\JsonPathPass";
 
-    /// `new JsonPathPass()`.
-    pub const fn new() -> Self {
+    /// `new JsonPathPass()`. Upstream reports the deprecation when it
+    /// loads the class's file.
+    #[must_use]
+    pub fn new() -> Self {
+        let message = format!(
+            "The \"{}\" class is deprecated, use \"{}\" from the JsonPath component instead.",
+            Self::CLASS,
+            "Symfony\\Component\\JsonPath\\DependencyInjection\\JsonPathPass"
+        );
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/framework-bundle",
+            b"8.2",
+            message.as_bytes(),
+        );
         Self
     }
 }
