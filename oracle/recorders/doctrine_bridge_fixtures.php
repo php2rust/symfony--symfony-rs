@@ -17,7 +17,8 @@
 //
 // Run with scripts/record.sh doctrine-bridge-fixtures (Tests/Fixtures) or
 // doctrine-bridge-property-info-fixtures (Tests/PropertyInfo/Fixtures),
-// or doctrine-orm-key-management-fixtures (that package's Tests/Fixtures).
+// or doctrine-orm-key-management-fixtures (that package's Tests/Fixtures)
+// or key-management-fixtures (that package's Tests/Fixtures/Entity).
 
 namespace {
     ini_set('display_errors', 'stderr');
@@ -26,7 +27,9 @@ namespace {
     require __DIR__.'/lib/typed.php';
     require __DIR__.'/lib/attributes.php';
 
-    upstream_install(getenv('FIXTURES_PACKAGE') ?: 'symfony/doctrine-bridge');
+    $package = getenv('FIXTURES_PACKAGE') ?: 'symfony/doctrine-bridge';
+    // the entities of key-management have attributes of its ORM bridge
+    upstream_install($package, 'symfony/key-management' === $package ? ['doctrine/orm', 'symfony/doctrine-orm-key-management'] : null);
 }
 
 namespace {

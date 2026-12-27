@@ -17,6 +17,8 @@
 
 pub mod base64_url_safe;
 pub mod blind_index;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod ciphertext;
 #[cfg(feature = "console")]
 pub mod command;

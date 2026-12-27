@@ -53,7 +53,7 @@ Factory/KmsFactoryInterface.php	KmsFactoryInterface	10	ported	crates/key-managem
 KeyLoader/FilesystemKeyLoader.php	FilesystemKeyLoader	42	ported	crates/key-management/src/key_loader.rs
 KeyLoader/InMemoryKeyLoader.php	InMemoryKeyLoader	16	ported	crates/key-management/src/key_loader.rs
 KeyLoader/KeyLoaderInterface.php	KeyLoaderInterface	7	ported	crates/key-management/src/key_loader.rs
-KeyManagementBundle.php	KeyManagementBundle	403	pending	
+KeyManagementBundle.php	KeyManagementBundle	403	ported	crates/key-management/src/bundle/mod.rs
 KeyMaterial.php	KeyMaterial	35	ported	crates/key-management/src/key_material.rs
 KeyMaterialHolder.php	KeyMaterialHolder	10	ported	crates/key-management/src/key_material.rs
 Local/DsnKeyLoaders.php	DsnKeyLoaders	39	ported	crates/key-management/src/local.rs
@@ -64,9 +64,9 @@ Local/SealedBoxKmsFactory.php	SealedBoxKmsFactory	31	ported	crates/key-managemen
 Local/SodiumKms.php	SodiumKms	71	ported	crates/key-management/src/local.rs
 Local/SodiumKmsFactory.php	SodiumKmsFactory	31	ported	crates/key-management/src/local.rs
 LocalAead.php	LocalAead	41	ported	crates/key-management/src/local_aead.rs
-Resources/config/console.php	-	30	pending	
-Resources/config/key_management.php	-	73	pending	
-Resources/config/key_management_debug.php	-	13	pending	
+Resources/config/console.php	-	30	ported	crates/key-management/src/bundle/console_config.rs
+Resources/config/key_management.php	-	73	ported	crates/key-management/src/bundle/key_management_config.rs
+Resources/config/key_management_debug.php	-	13	ported	crates/key-management/src/bundle/key_management_debug_config.rs
 RewrappableDataKeyStoreInterface.php	RewrappableDataKeyStoreInterface	10	ported	crates/key-management/src/data_key_store.rs
 SelfContainedFormat.php	SelfContainedFormat	46	ported	crates/key-management/src/envelope_format.rs
 Serializer/EnvelopeNormalizer.php	EnvelopeNormalizer	44	ported	crates/key-management/src/serializer.rs

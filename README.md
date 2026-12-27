@@ -468,7 +468,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/doctrine-bridge | 528 | 520 | 0 | 8 |
 | symfony/doctrine-dbal-key-management | 97 | 96 | 1 | 0 |
 | symfony/doctrine-messenger | 177 | 172 | 5 | 0 |
-| symfony/doctrine-orm-key-management | 77 | 75 | 0 | 2 |
+| symfony/doctrine-orm-key-management | 77 | 76 | 0 | 1 |
 | symfony/dom-crawler | 295 | 291 | 4 | 0 |
 | symfony/dotenv | 64 | 62 | 2 | 0 |
 | symfony/emoji | 14 | 13 | 1 | 0 |
@@ -511,7 +511,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/json-schema | 225 | 223 | 2 | 0 |
 | symfony/json-streamer | 331 | 326 | 5 | 0 |
 | symfony/kaz-info-teh-notifier | 15 | 15 | 0 | 0 |
-| symfony/key-management | 561 | 445 | 8 | 108 |
+| symfony/key-management | 561 | 552 | 8 | 1 |
 | symfony/kmip-key-management | 155 | 151 | 4 | 0 |
 | symfony/ldap | 82 | 82 | 0 | 0 |
 | symfony/light-sms-notifier | 13 | 13 | 0 | 0 |
@@ -637,7 +637,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **38,284** | **36,571** | **1,372** | **341** |
+| **Total** | **38,284** | **36,679** | **1,372** | **233** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

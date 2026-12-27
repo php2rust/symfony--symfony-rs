@@ -13,6 +13,7 @@
 #   scripts/record.sh doctrine-bridge-fixtures crates/doctrine-bridge/tests/data/fixtures.json (reflection of the doctrine-bridge test fixtures)
 #   scripts/record.sh doctrine-bridge-property-info-fixtures crates/doctrine-bridge/tests/data/property_info_fixtures.json (the DoctrineExtractorTest fixtures)
 #   scripts/record.sh doctrine-orm-key-management-fixtures crates/doctrine-orm-key-management/tests/data/fixtures.json (reflection of its test fixtures)
+#   scripts/record.sh key-management-fixtures crates/key-management/tests/data/fixtures.json (reflection of its entity fixtures)
 #   scripts/record.sh routing-attribute-fixtures crates/routing/tests/data/attribute_fixtures.json (how PHP reflects the attribute loader fixtures)
 #   scripts/record.sh multipart    crates/http-foundation/tests/data/multipart_vectors.json
 #   scripts/record.sh request-vars crates/http-foundation/tests/data/{query,cookie,content_type}_vectors.json
@@ -2512,6 +2513,9 @@ case "${1:-}" in
     doctrine-orm-key-management-fixtures)
         doctrine_bridge_fixtures crates/doctrine-orm-key-management/tests/data/fixtures.json Fixtures \
             symfony/doctrine-orm-key-management 'Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Tests' ;;
+    key-management-fixtures)
+        doctrine_bridge_fixtures crates/key-management/tests/data/fixtures.json Fixtures/Entity \
+            symfony/key-management 'Symfony\Component\KeyManagement\Tests' ;;
     routing-route) routing_route ;;
     multipart) multipart ;;
     request-vars) request_vars ;;

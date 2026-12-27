@@ -6496,6 +6496,7 @@ dependencies = [
  "php2rs-async-aws-kms",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-key-management",
 ]
@@ -6506,6 +6507,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-key-management",
 ]
@@ -6934,6 +6936,7 @@ dependencies = [
  "php2rust-doctrine-dbal",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-key-management",
  "symfony-uid",
 ]
@@ -7350,6 +7353,7 @@ dependencies = [
  "rsa",
  "rstest",
  "sha2 0.11.3",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-key-management",
 ]
@@ -7380,6 +7384,7 @@ dependencies = [
  "rsa",
  "rstest",
  "sha2 0.11.3",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-key-management",
 ]
@@ -7700,16 +7705,30 @@ dependencies = [
  "php2rs-rustfony-clock",
  "php2rs-rustfony-console",
  "php2rs-rustfony-filesystem",
+ "php2rs-rustfony-service-contracts",
  "php2rs-rustfony-string",
  "php2rs-rustfony-var-dumper",
+ "php2rust-doctrine-dbal",
  "php2rust-intl",
  "php2rust-value",
  "rstest",
  "sha2 0.11.3",
+ "symfony-aws-key-management",
+ "symfony-azure-keyvault-key-management",
+ "symfony-bundle-test",
+ "symfony-config",
  "symfony-dependency-injection",
+ "symfony-doctrine-bridge",
+ "symfony-doctrine-dbal-key-management",
+ "symfony-doctrine-orm-key-management",
+ "symfony-flysystem-key-management",
+ "symfony-google-cloud-key-management",
+ "symfony-hashicorp-vault-key-management",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-kmip-key-management",
+ "symfony-scaleway-key-management",
  "symfony-serializer",
  "symfony-uid",
  "zeroize",
@@ -7725,6 +7744,7 @@ dependencies = [
  "rcgen",
  "rstest",
  "rustls",
+ "symfony-dependency-injection",
  "symfony-key-management",
  "zeroize",
 ]
@@ -8805,6 +8825,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-key-management",
 ]

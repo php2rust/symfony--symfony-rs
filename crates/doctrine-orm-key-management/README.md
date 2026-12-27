@@ -12,10 +12,12 @@ code is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 - `event_listener::EncryptedColumnListener` gives the columns their types, and
   `event_listener::BlindIndexListener` writes the tags on flush.
 - `DataKeyStoreSchemaListener` adds the table of the data key store to the schema.
-- `dependency_injection` has the compiler passes and `ConfigureEncryptedColumns`.
+- `dependency_injection` has the compiler passes, `ConfigureEncryptedColumns` and the
+  constructors of the services. `register_classes()` takes the function that reads an
+  entity manager of the application's container.
 
 The entities of the tests are recorded from PHP
 (`scripts/record.sh doctrine-orm-key-management-fixtures`).
 
-Tests: `cargo test -p symfony-doctrine-orm-key-management` (SQLite). Two tests are
-`pending`: one needs doctrine/orm 3.9, the other one `KeyManagementBundle`.
+Tests: `cargo test -p symfony-doctrine-orm-key-management` (SQLite). One test is
+`pending`: it needs doctrine/orm 3.9.

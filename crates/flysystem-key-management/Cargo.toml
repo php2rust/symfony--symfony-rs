@@ -17,7 +17,7 @@ path = "tests/main.rs"
 php-value = { workspace = true }
 zeroize = "1.9.0"
 symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-key-management = { path = "../key-management" }
+symfony-key-management = { path = "../key-management", features = ["dependency-injection"] }
 symfony-service-contracts = { package = "php2rs-rustfony-service-contracts", path = "../service-contracts" }
 
 [dev-dependencies]

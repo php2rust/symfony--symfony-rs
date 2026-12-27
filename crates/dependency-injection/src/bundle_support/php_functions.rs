@@ -1,7 +1,8 @@
 //! The PHP functions that service definitions call as factories, for a
 //! container's class registry: `implode()`, `sys_get_temp_dir()` and
 //! `hash()` (the `xxh64` algorithm), which make the path of the `flock`
-//! lock store (`lock.php`).
+//! lock store (`lock.php`), and `current()`, which gives a service of the
+//! application under another id (`KeyManagementBundle`).
 //!
 //! Upstream: none
 
@@ -51,6 +52,21 @@ fn hash(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::from(format!("{digest:016x}")))
 }
 
+/// `current($array)` of an argument that nobody has iterated: its first
+/// element, or `false`.
+fn current(arguments: &PhpArray) -> Result<Value> {
+    match argument(arguments, 0, "array") {
+        Value::Array(array) => Ok(array.values().next().cloned().unwrap_or(Value::Bool(false))),
+        given => Err(Error::new(
+            ErrorKind::Other("TypeError".to_owned()),
+            format!(
+                "current(): Argument #1 ($array) must be of type array, {} given",
+                given.debug_type()
+            ),
+        )),
+    }
+}
+
 /// `sys_get_temp_dir()`: `$TMPDIR` (without a trailing slash) or `/tmp`;
 /// on Windows `GetTempPath()` without its trailing `\\`.
 fn sys_get_temp_dir() -> String {
@@ -74,6 +90,7 @@ fn function(name: &str, implementation: fn(&PhpArray) -> Result<Value>) -> Funct
 pub fn register_functions(registry: &mut ClassRegistry) {
     registry.add_function(function("implode", implode));
     registry.add_function(function("hash", hash));
+    registry.add_function(function("current", current));
     registry.add_function(function("sys_get_temp_dir", |_| {
         Ok(Value::from(sys_get_temp_dir()))
     }));

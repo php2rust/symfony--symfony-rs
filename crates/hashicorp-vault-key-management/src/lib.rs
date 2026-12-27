@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 mod kubernetes_auth_token_provider;
 mod static_token_provider;
 mod token_provider;

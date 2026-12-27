@@ -229,10 +229,10 @@ fn configuration(classes: &[&str], options: &Options) -> Configuration {
 }
 
 /// The attribute driver of the classes of one test.
-struct Driver {
-    parent: AttributeDriver,
-    classes: Vec<String>,
-    cache_only: bool,
+pub struct Driver {
+    pub parent: AttributeDriver,
+    pub classes: Vec<String>,
+    pub cache_only: bool,
 }
 
 impl MappingDriver for Driver {

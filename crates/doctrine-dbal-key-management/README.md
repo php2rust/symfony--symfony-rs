@@ -10,6 +10,8 @@ code is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
   is absent, or adds it to a schema.
 - `EncryptedType` wraps another DBAL type: the column has an envelope, and the
   application has the value.
+- `dependency_injection` (feature `dependency-injection`) has the constructors of the
+  services for `KeyManagementBundle`.
 
 Difference from PHP: the state that puts UUIDs of version 7 in order is one for
 each thread.

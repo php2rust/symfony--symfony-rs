@@ -29,7 +29,8 @@ assert_eq!(kms.decrypt(&ciphertext, b"").unwrap(), b"a secret");
 | Blind indexes and their projections | `blind_index` |
 | Traced clients and the profiler's collector (feature `data-collector`) | `debug`, `data_collector` |
 | The four console commands (feature `console`) | `command` |
-| `EnvelopeNormalizer` (feature `serializer`), `RegisterDoctrineDbalTypesPass` (feature `dependency-injection`) | `serializer`, `dependency_injection` |
+| `EnvelopeNormalizer` (feature `serializer`) | `serializer` |
+| `KeyManagementBundle`, its compiler passes and the constructors of its services (feature `dependency-injection`) | `bundle`, `dependency_injection` |
 | Test doubles (feature `test`): `InMemoryKms`, `InMemoryDataKeyStore`, `SwitchableKms` | `test` |
 
 ## Differences from PHP
@@ -40,5 +41,8 @@ assert_eq!(kms.decrypt(&ciphertext, b"").unwrap(), b"a secret");
   interfaces that its class has.
 - `DataKey::use()` is `use_key()`, and `all()` of a store gives a list.
 - A traced call through a trait object has no call site.
-
-Not ported yet: `KeyManagementBundle`, its configuration and `Resources/config`.
+- PHP's bundle finds the bridges with `class_exists()`. Here an application
+  calls `dependency_injection::register_classes()` of each bridge that it uses
+  on the class registry of its kernel. The bridges for Doctrine take the
+  functions that read a connection, a type or an entity manager of the
+  application's container.

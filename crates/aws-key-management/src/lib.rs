@@ -6,6 +6,8 @@
 
 mod aws_kms;
 mod aws_kms_factory;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 
 pub use aws_kms::AwsKms;
 pub use aws_kms_factory::AwsKmsFactory;

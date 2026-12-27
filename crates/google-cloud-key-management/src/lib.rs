@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 mod google_cloud_kms;
 mod google_cloud_kms_factory;
 mod service_account_token_provider;

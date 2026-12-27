@@ -1,27 +1,44 @@
 //! Port of `RegisterEncryptedColumnsPassTest`.
 //!
-//! `testTheCompiledConfiguratorPreservesThePreviousCallback` needs the
-//! container constructors of the services, which come with the port of
-//! `KeyManagementBundle`.
+//! The entity manager of
+//! `testTheCompiledConfiguratorPreservesThePreviousCallback` comes from a
+//! class that the test declares, and the container is not dumped.
 //!
 //! Upstream: symfony/doctrine-orm-key-management Tests/DependencyInjection/RegisterEncryptedColumnsPassTest.php
 
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
+use php2rust_doctrine_dbal::Configuration as DbalConfiguration;
+use php2rust_doctrine_event_manager::{EventListenerRegistry as _, EventManager};
+use php2rust_doctrine_orm::entity_manager::EntityManager;
+use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
+use php2rust_doctrine_orm::events::LOAD_CLASS_METADATA;
+use php2rust_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rust_doctrine_persistence::php_reflection::ReflectionClass;
+use symfony_dependency_injection::bundle_support::register_run_time_classes;
+use symfony_dependency_injection::bundle_support::service::{
+    Service, add_class as declare_class, argument as argument_of,
+};
 use symfony_dependency_injection::class_metadata::{
-    AttributeMetadata, ClassMetadata, ClassRegistry,
+    AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
 use symfony_dependency_injection::compiler::CompilerPassInterface as _;
+use symfony_dependency_injection::loader::{lock, shared};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
 use symfony_doctrine_orm_key_management::dependency_injection::RegisterEncryptedColumnsPass;
+use symfony_doctrine_orm_key_management::dependency_injection::services::{
+    listener_of, register_classes,
+};
 use symfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
-use symfony_key_management::StoredEnvelopeEncrypter;
+use symfony_key_management::dependency_injection::services::store_value;
+use symfony_key_management::test::{InMemoryDataKeyStore, InMemoryDataKeyStoreOptions};
+use symfony_key_management::{Envelope, StoredEnvelopeEncrypter};
 
-use crate::support::fixture;
+use crate::automatic_encrypted_column_test::Driver;
+use crate::support::{self, fixture};
 
 const TAG: &str = "key_management.encrypted_column";
 const LISTENER: &str = "key_management.encrypted_column_listener";
@@ -398,4 +415,113 @@ fn testAutomaticColumnsConfigureTheEntityManagers() {
             InvalidBehavior::Null
         )
     );
+}
+
+const ENTITY_MANAGER: &str = "Doctrine\\ORM\\EntityManager";
+const STORE: &str = "Symfony\\Component\\KeyManagement\\Test\\InMemoryDataKeyStore";
+const TEST: &str = "Symfony\\Component\\KeyManagement\\Bridge\\DoctrineOrm\\Tests\\DependencyInjection\\RegisterEncryptedColumnsPassTest";
+const AUTOMATIC: &str = "Automatic\\AutomaticRecord";
+
+fn manager_of(value: &Value) -> Option<Arc<dyn EntityManagerInterface>> {
+    Service::<Arc<dyn EntityManagerInterface>>::of(value).map(Arc::clone)
+}
+
+/// The classes of the compiled container of
+/// `testTheCompiledConfiguratorPreservesThePreviousCallback`.
+fn runtime_classes() -> ClassRegistry {
+    let mut registry = ClassRegistry::new();
+    register_run_time_classes(&mut registry);
+    symfony_key_management::dependency_injection::register_classes(&mut registry);
+    register_classes(&mut registry, manager_of);
+    declare_class(&mut registry, STORE, &[], |_| {
+        let store = InMemoryDataKeyStore::new(InMemoryDataKeyStoreOptions::default()).unwrap();
+        Ok(store_value(Arc::new(store), |_| ()))
+    });
+    declare_class(&mut registry, ENTITY_MANAGER, &[], |arguments| {
+        let listener =
+            listener_of::<EncryptedColumnListener>(&argument_of(arguments, 0, "listener"));
+        let events = EventManager::new();
+        events.add_event_listener(&[LOAD_CLASS_METADATA], listener.unwrap());
+        let connection = support::connection(DbalConfiguration::new());
+        let configuration = support::configuration();
+        let manager = EntityManager::create(connection, configuration, Some(Arc::new(events)));
+        let manager: Arc<dyn EntityManagerInterface> = manager.unwrap();
+        Ok(Service::new(ENTITY_MANAGER, manager).into_value())
+    });
+    registry.add_class(ClassMetadata::class(&fixture(AUTOMATIC)));
+    // configureAutomaticManager(EntityManagerInterface $manager)
+    registry.add_class(
+        ClassMetadata::class(TEST).with_method(
+            MethodMetadata::public("configureAutomaticManager")
+                .with_static(true)
+                .with_implementation(|arguments| {
+                    let manager = manager_of(&argument_of(arguments, 0, "manager")).unwrap();
+                    let driver = Driver {
+                        parent: AttributeDriver::new(Vec::<String>::new(), true).unwrap(),
+                        classes: vec![fixture(AUTOMATIC)],
+                        cache_only: false,
+                    };
+                    manager
+                        .get_configuration()
+                        .set_metadata_driver_impl(Arc::new(driver));
+                    Ok(Value::Null)
+                }),
+        ),
+    );
+    registry
+}
+
+#[test]
+fn testTheCompiledConfiguratorPreservesThePreviousCallback() {
+    let _turn = support::global_types();
+    let mut container = create_container(Some(php_array![]));
+    container.set_class_registry(Arc::new(runtime_classes()));
+    let store = Definition::new(Some(STORE), php_array![]);
+    container
+        .register(
+            "key_management.stored_envelope_encrypter",
+            Some(StoredEnvelopeEncrypter::CLASS),
+        )
+        .unwrap()
+        .set_arguments(php_array![store]);
+    add_class(
+        &mut container,
+        ".abstract.person",
+        AUTOMATIC,
+        vec![tag(Value::Null, "string")],
+    );
+    container
+        .register("app.manager", Some(ENTITY_MANAGER))
+        .unwrap()
+        .set_arguments(php_array![Reference::new(LISTENER)])
+        .set_configurator(Value::Array(php_array![TEST, "configureAutomaticManager"]))
+        .set_public(true);
+    container
+        .set_parameter(
+            "doctrine.entity_managers",
+            php_array!["default" => "app.manager"],
+        )
+        .unwrap();
+    process(&mut container).unwrap();
+    container.compile(false).unwrap();
+
+    let container = shared(container);
+    lock(&container).set_shared(Arc::downgrade(&container));
+    let manager = lock(&container).get("app.manager", InvalidBehavior::Exception);
+    let manager = manager_of(&manager.unwrap().unwrap()).unwrap();
+    let connection = manager.get_connection();
+    let name = support::metadata(&*manager, AUTOMATIC)
+        .read()
+        .get_type_of_field("first");
+    let types = connection.get_configuration().get_type_provider();
+    let ty = types.get(&name.unwrap()).unwrap();
+    let platform = support::platform(connection);
+    let written = ty
+        .convert_to_database_value(&Value::from("a note"), platform)
+        .unwrap();
+
+    let bytes = written.to_php_string().unwrap();
+    Envelope::from_bytes(bytes.as_bytes()).unwrap();
+    let read = ty.convert_to_php_value(&written, platform).unwrap();
+    assert_eq!(Value::from("a note"), read);
 }

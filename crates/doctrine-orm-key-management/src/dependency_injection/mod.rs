@@ -1,5 +1,6 @@
 //! Port of the `DependencyInjection` namespace: the compiler passes that
-//! wire the blind indexes and the encrypted columns.
+//! wire the blind indexes and the encrypted columns, and the constructors
+//! of the listeners.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -8,11 +9,13 @@
 mod configure_encrypted_columns;
 mod register_blind_indexes_pass;
 mod register_encrypted_columns_pass;
+pub mod services;
 
 pub use configure_encrypted_columns::{ConfigureEncryptedColumns, PreviousConfigurator};
 use php_value::{Key, PhpArray, Value};
 pub use register_blind_indexes_pass::RegisterBlindIndexesPass;
 pub use register_encrypted_columns_pass::RegisterEncryptedColumnsPass;
+pub use services::register_classes;
 use symfony_dependency_injection::exception::Error;
 
 /// `new \LogicException($message)`.

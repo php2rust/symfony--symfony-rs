@@ -2072,7 +2072,7 @@ crates/firebase-notifier/tests/firebase_transport_test.rs	symfony/firebase-notif
 crates/firebase-notifier/tests/notification/android_notification_test.rs	symfony/firebase-notifier	Tests/Notification/AndroidNotificationTest.php	5cdae19bcb33b621cc0526e85f0709aff57d64ad
 crates/firebase-notifier/tests/notification/ios_notification_test.rs	symfony/firebase-notifier	Tests/Notification/IOSNotificationTest.php	5cdae19bcb33b621cc0526e85f0709aff57d64ad
 crates/firebase-notifier/tests/notification/web_notification_test.rs	symfony/firebase-notifier	Tests/Notification/WebNotificationTest.php	5cdae19bcb33b621cc0526e85f0709aff57d64ad
-crates/flysystem-key-management/src/dependency_injection.rs	symfony/flysystem-key-management	DependencyInjection/RegisterFlysystemStoragesPass.php	af0a08ccb012825736a9b53436ef2dced54efdf2
+crates/flysystem-key-management/src/dependency_injection/register_flysystem_storages_pass.rs	symfony/flysystem-key-management	DependencyInjection/RegisterFlysystemStoragesPass.php	af0a08ccb012825736a9b53436ef2dced54efdf2
 crates/flysystem-key-management/src/flysystem_key_loader.rs	symfony/flysystem-key-management	FlysystemKeyLoader.php	af0a08ccb012825736a9b53436ef2dced54efdf2
 crates/flysystem-key-management/src/flysystem_kms_factory.rs	symfony/flysystem-key-management	FlysystemKmsFactory.php	af0a08ccb012825736a9b53436ef2dced54efdf2
 crates/flysystem-key-management/tests/dependency_injection/register_flysystem_storages_pass_test.rs	symfony/flysystem-key-management	Tests/DependencyInjection/RegisterFlysystemStoragesPassTest.php	af0a08ccb012825736a9b53436ef2dced54efdf2
@@ -4082,6 +4082,10 @@ crates/key-management/src/blind_index.rs	symfony/key-management	BlindIndex/Proje
 crates/key-management/src/blind_index.rs	symfony/key-management	BlindIndex/Projection/Email.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/src/blind_index.rs	symfony/key-management	BlindIndex/Projection/EmailDomain.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/src/blind_index.rs	symfony/key-management	BlindIndex/Projection/Verbatim.php	50b69f9838d58402d0426c8cdbef5974995a1647
+crates/key-management/src/bundle/console_config.rs	symfony/key-management	Resources/config/console.php	50b69f9838d58402d0426c8cdbef5974995a1647
+crates/key-management/src/bundle/key_management_config.rs	symfony/key-management	Resources/config/key_management.php	50b69f9838d58402d0426c8cdbef5974995a1647
+crates/key-management/src/bundle/key_management_debug_config.rs	symfony/key-management	Resources/config/key_management_debug.php	50b69f9838d58402d0426c8cdbef5974995a1647
+crates/key-management/src/bundle/mod.rs	symfony/key-management	KeyManagementBundle.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/src/ciphertext.rs	symfony/key-management	Ciphertext.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/src/command.rs	symfony/key-management	Command/CommandTrait.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/src/command.rs	symfony/key-management	Command/DecryptCommand.php	50b69f9838d58402d0426c8cdbef5974995a1647
@@ -4154,6 +4158,7 @@ crates/key-management/tests/command/encrypt_command_test.rs	symfony/key-manageme
 crates/key-management/tests/command/generate_data_key_command_test.rs	symfony/key-management	Tests/Command/GenerateDataKeyCommandTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/command/rewrap_data_keys_command_test.rs	symfony/key-management	Tests/Command/RewrapDataKeysCommandTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/composite_kms_test.rs	symfony/key-management	Tests/CompositeKmsTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
+crates/key-management/tests/configuration_test.rs	symfony/key-management	Tests/DependencyInjection/ConfigurationTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/data_collector_test.rs	symfony/key-management	Tests/DataCollector/KeyManagementDataCollectorTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/data_key_handle_test.rs	symfony/key-management	Tests/DataKeyHandleTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/data_key_test.rs	symfony/key-management	Tests/DataKeyTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
@@ -4176,6 +4181,8 @@ crates/key-management/tests/fixtures/mod.rs	symfony/key-management	Tests/Fixture
 crates/key-management/tests/fixtures/mod.rs	symfony/key-management	Tests/Fixtures/Bridge/RemoteKms.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/key_loader_test.rs	symfony/key-management	Tests/KeyLoader/FilesystemKeyLoaderTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/key_loader_test.rs	symfony/key-management	Tests/KeyLoader/InMemoryKeyLoaderTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
+crates/key-management/tests/key_management_bundle_extension_test.rs	symfony/key-management	Tests/DependencyInjection/KeyManagementBundleExtensionTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
+crates/key-management/tests/key_management_bundle_test.rs	symfony/key-management	Tests/KeyManagementBundleTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/key_material_test.rs	symfony/key-management	Tests/KeyMaterialTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/local/open_ssl_kms_factory_test.rs	symfony/key-management	Tests/Local/OpenSslKmsFactoryTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
 crates/key-management/tests/local/open_ssl_kms_test.rs	symfony/key-management	Tests/Local/OpenSslKmsTest.php	50b69f9838d58402d0426c8cdbef5974995a1647
