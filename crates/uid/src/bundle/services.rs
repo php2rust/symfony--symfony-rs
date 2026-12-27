@@ -5,7 +5,7 @@
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::bundle_support::service::{Service, add_class, string_argument};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 
 use crate::factory::{
@@ -13,6 +13,8 @@ use crate::factory::{
     UUID_FACTORY, UlidFactory, UuidArg, UuidFactory, uuid_class,
 };
 use crate::uuid47_transformer::Uuid47Transformer;
+use crate::value::{Uid, UidValue};
+use crate::{Uuid, UuidClass};
 
 /// `Uuid47Transformer::class`.
 pub const UUID47_TRANSFORMER: &str = "Symfony\\Component\\Uid\\Uuid47Transformer";
@@ -46,9 +48,33 @@ fn new_uuid_factory(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::new_object(factory))
 }
 
-/// Declares the constructors of the factories and of `Uuid47Transformer`
-/// to `registry`.
+/// A generated uuid as a value.
+fn uuid_value(uuid: crate::Result<Uuid>) -> Result<Value> {
+    uuid.map(|uuid| UidValue::value(Uid::Uuid(uuid)))
+        .map_err(|e| error(&e))
+}
+
+/// Declares `Uuid` with the static methods that generate one, and the
+/// constructors of the factories and of `Uuid47Transformer`, to
+/// `registry`.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    type Generator = fn(&PhpArray) -> Result<Value>;
+
+    let mut uuid = ClassMetadata::class(UuidClass::Uuid.name());
+    let generators: [(&str, Generator); 4] = [
+        ("v1", |_| Ok(UidValue::value(Uid::Uuid(Uuid::v1())))),
+        ("v4", |_| Ok(UidValue::value(Uid::Uuid(Uuid::v4())))),
+        ("v6", |_| uuid_value(Uuid::v6())),
+        ("v7", |_| uuid_value(Uuid::v7())),
+    ];
+    for (name, generator) in generators {
+        uuid = uuid.with_method(
+            MethodMetadata::public(name)
+                .with_static(true)
+                .with_implementation(generator),
+        );
+    }
+    registry.add_implementation(uuid);
     add_class(registry, ULID_FACTORY, &[], |_| {
         Ok(Value::new_object(UlidFactory))
     });

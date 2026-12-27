@@ -40,6 +40,7 @@ assert_eq!(schedule.get_recurring_messages().len(), 1);
 | Feature `console`: `debug:scheduler` (`DebugCommand`: `--date`, `--all`, `--sort`, the checkpoint of a stateful schedule, the time until the next run) | `Command/DebugCommand.php` | DebugCommandTest |
 | The attributes `AsSchedule`, `AsCronTask`, `AsPeriodicTask` as PHP objects (their promoted parameters), and `ServiceCallMessageHandler` (positional and named arguments, `__call()` when the method is not declared) | `Attribute/*.php`, `Messenger/ServiceCallMessageHandler.php` | FrameworkBundle SchedulerTest |
 | Feature `dependency-injection`, `services`: the container constructors of `Schedule`, `RecurringMessage::every()`/`cron()` (`withJitter()`, `getId()`), `ServiceCallMessage`, `SchedulerTransportFactory`, `ServiceCallMessageHandler`, `AddScheduleMessengerPass` and the attributes | `Resources/config/scheduler.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
+| `SchedulerBundle` and its `Resources/config/scheduler.php` (feature `dependency-injection`) | `SchedulerBundle.php` | SchedulerBundleTest; the tests boot a kernel (`symfony-bundle-test`) |
 | The exceptions as one error with a class | `Exception/*.php` | the tests above |
 
 Differences:
@@ -65,6 +66,5 @@ Differences:
   `PeriodicalTrigger` with an interval in seconds can be read back.
 - `debug:scheduler` as a container service reads the schedules when it is
   created.
-- Not ported yet: `SchedulerBundle` with its configuration.
 - `AddScheduleMessengerPass` reads `#[AsCommand]` from the container's
   class metadata, as the other passes of this workspace do.

@@ -7,9 +7,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, PhpString, Value};
+use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::envelope::Envelope;
+use crate::transport::serialization::classes::{declared, type_error, uninitialized};
 
 /// `array|string $transportNames`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,6 +70,41 @@ impl RedispatchMessage {
             envelope,
             transport_names,
         }
+    }
+
+    /// What `unserialize()` makes of `properties`.
+    pub(crate) fn from_properties(properties: &PhpArray) -> Result<Self, Thrown> {
+        let (mut envelope, mut transport_names) = (None, None);
+        for (name, value) in declared(properties, Self::CLASS) {
+            match (name.as_str(), value) {
+                ("envelope", Value::Object(object)) => envelope = Some(object),
+                ("envelope", other) => {
+                    return Err(type_error(Self::CLASS, &name, "object", &other));
+                }
+                ("transportNames", Value::Array(names)) => {
+                    transport_names = Some(TransportNames::List(
+                        names
+                            .values()
+                            .filter_map(Value::to_php_string)
+                            .map(|name| name.to_string_lossy().into_owned())
+                            .collect(),
+                    ));
+                }
+                ("transportNames", Value::String(name)) => {
+                    transport_names =
+                        Some(TransportNames::Name(name.to_string_lossy().into_owned()));
+                }
+                ("transportNames", other) => {
+                    return Err(type_error(Self::CLASS, &name, "array|string", &other));
+                }
+                _ => {}
+            }
+        }
+        Ok(Self {
+            envelope: envelope.ok_or_else(|| uninitialized(Self::CLASS, "envelope"))?,
+            transport_names: transport_names
+                .ok_or_else(|| uninitialized(Self::CLASS, "transportNames"))?,
+        })
     }
 
     /// The message as an [`Object`].

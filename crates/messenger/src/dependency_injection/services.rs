@@ -27,7 +27,9 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_log::LoggerInterface;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
@@ -36,21 +38,35 @@ use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 
 use crate::container::ContainerInterface;
 use crate::exception::{ExceptionClass, MessengerException, Throwable};
-use crate::handler::handler_descriptor::{HandlerDescriptor, HandlerFn};
+use crate::handler::handler_descriptor::{HandlerDescriptor, HandlerFn, StampParameter};
 use crate::handler::handlers_locator::{HandlersLocator, HandlersLocatorInterface};
 use crate::middleware::{
     AddBusNameStampMiddleware, AddDefaultStampsMiddleware, DecodeFailedMessageMiddleware,
-    DispatchAfterCurrentBusMiddleware, FailedMessageProcessingMiddleware, HandleMessageMiddleware,
-    Middleware, MiddlewareInterface, RejectRedeliveredMessageMiddleware, SendMessageMiddleware,
-    StackInterface,
+    FailedMessageProcessingMiddleware, HandleMessageMiddleware, InboxMiddleware, Middleware,
+    MiddlewareInterface, RejectRedeliveredMessageMiddleware, SendMessageMiddleware, StackInterface,
 };
+use crate::stamp::STAMP_INTERFACE;
 use crate::transport::sender::{SenderInterface, SendersLocator, SendersLocatorInterface};
-use crate::transport::serialization::SerializerInterface;
-use crate::{Envelope, MessageBus, MessageBusInterface, TraceableMessageBus};
+use crate::transport::serialization::{
+    PhpSerializer, SerializerInterface, SigningKeys, SigningSerializer, classes,
+};
+use crate::{
+    Envelope, MessageBus, MessageBusInterface, RoutableMessageBus, RoutableMessageBusInterface,
+    TraceableMessageBus,
+};
 
+#[cfg(feature = "console")]
+mod commands;
+mod components;
+mod listeners;
+mod middleware;
 mod stamps;
 mod transport;
 
+pub use components::{
+    cooldown_strategy_of, cooldown_strategy_value, declare_handler, inbox_of, inbox_value,
+    retry_strategy_of, retry_strategy_value, stamp_header_mapper_of, stamp_header_mapper_value,
+};
 pub use transport::{
     IN_MEMORY_TRANSPORT_FACTORY, ROUTABLE_MESSAGE_BUS, SERIALIZER, SYNC_TRANSPORT_FACTORY,
     TRANSPORT_FACTORY, TRANSPORT_FACTORY_INTERFACE, TRANSPORT_INTERFACE, TransportFactoryObject,
@@ -59,6 +75,9 @@ pub use transport::{
 
 /// `MessageBusInterface::class`.
 pub const MESSAGE_BUS_INTERFACE: &str = "Symfony\\Component\\Messenger\\MessageBusInterface";
+/// The transport serializers' `SerializerInterface::class`.
+pub const SERIALIZER_INTERFACE: &str =
+    "Symfony\\Component\\Messenger\\Transport\\Serialization\\SerializerInterface";
 /// `MessageBus::class`.
 pub const MESSAGE_BUS: &str = "Symfony\\Component\\Messenger\\MessageBus";
 /// `MiddlewareInterface::class`.
@@ -126,6 +145,7 @@ pub struct MessageBusObject {
     class: &'static str,
     bus: Arc<dyn MessageBusInterface>,
     traceable: Option<Arc<TraceableMessageBus>>,
+    routable: Option<Arc<dyn RoutableMessageBusInterface>>,
 }
 
 impl fmt::Debug for MessageBusObject {
@@ -143,6 +163,7 @@ impl MessageBusObject {
             class,
             bus,
             traceable: None,
+            routable: None,
         })
     }
 
@@ -152,7 +173,23 @@ impl MessageBusObject {
             class: TraceableMessageBus::CLASS,
             bus: Arc::clone(&bus) as Arc<dyn MessageBusInterface>,
             traceable: Some(bus),
+            routable: None,
         })
+    }
+
+    /// A `RoutableMessageBus`, as a PHP value.
+    pub fn routable(bus: Arc<RoutableMessageBus>) -> Value {
+        Value::new_object(Self {
+            class: ROUTABLE_MESSAGE_BUS,
+            bus: Arc::clone(&bus) as Arc<dyn MessageBusInterface>,
+            traceable: None,
+            routable: Some(bus),
+        })
+    }
+
+    /// The `RoutableMessageBus` a PHP value holds, if it is one.
+    pub fn routable_of(value: &Value) -> Option<Arc<dyn RoutableMessageBusInterface>> {
+        value.as_object()?.downcast_ref::<Self>()?.routable.clone()
     }
 }
 
@@ -198,6 +235,8 @@ pub struct MiddlewareObject {
     class: &'static str,
     logger_aware: bool,
     state: Mutex<MiddlewareState>,
+    /// The middleware when it is an `InboxMiddleware`.
+    inbox: Option<Arc<InboxMiddleware>>,
 }
 
 impl fmt::Debug for MiddlewareObject {
@@ -215,7 +254,23 @@ impl MiddlewareObject {
             class,
             logger_aware: false,
             state: Mutex::new(MiddlewareState::Built(middleware)),
+            inbox: None,
         })
+    }
+
+    /// An `InboxMiddleware`, as a PHP value.
+    pub fn inbox(middleware: Arc<InboxMiddleware>) -> Value {
+        Value::new_object(Self {
+            class: InboxMiddleware::CLASS,
+            logger_aware: false,
+            state: Mutex::new(MiddlewareState::Built(Arc::clone(&middleware) as Middleware)),
+            inbox: Some(middleware),
+        })
+    }
+
+    /// The `InboxMiddleware` a PHP value holds, if it is one.
+    pub fn inbox_of(value: &Value) -> Option<Arc<InboxMiddleware>> {
+        value.as_object()?.downcast_ref::<Self>()?.inbox.clone()
     }
 
     /// A `LoggerAwareInterface` middleware that `build` makes with the
@@ -228,6 +283,7 @@ impl MiddlewareObject {
             class,
             logger_aware: true,
             state: Mutex::new(MiddlewareState::Pending(Some(Box::new(build)), None)),
+            inbox: None,
         })
     }
 
@@ -358,7 +414,8 @@ fn iterable_values(value: &Value) -> Vec<Value> {
         .map_or_default(|array| array.values().cloned().collect())
 }
 
-/// `new MessageBus($middlewareHandlers)`.
+/// `new MessageBus($middlewareHandlers, $messageTypes,
+/// $unwrapExceptions)`.
 fn new_message_bus(arguments: &PhpArray) -> Result<Value> {
     let handlers = argument(arguments, 0, "middlewareHandlers");
     let bus = if symfony_dependency_injection::object::downcast::<RewindableGenerator>(&handlers)
@@ -391,6 +448,9 @@ fn new_message_bus(arguments: &PhpArray) -> Result<Value> {
             &handlers,
         ));
     };
+    let bus = bus
+        .with_message_types(optional_strings(arguments, 1, "messageTypes").unwrap_or_default())
+        .with_unwrap_exceptions(argument(arguments, 2, "unwrapExceptions").is_truthy());
     Ok(MessageBusObject::value(MESSAGE_BUS, Arc::new(bus)))
 }
 
@@ -510,6 +570,8 @@ fn sender_of(value: &Value) -> Option<Arc<dyn SenderInterface>> {
 pub struct SerializerObject {
     class: String,
     serializer: Arc<dyn SerializerInterface>,
+    /// The serializer when it is a `PhpSerializer`.
+    php: Option<Arc<PhpSerializer>>,
 }
 
 impl fmt::Debug for SerializerObject {
@@ -526,6 +588,16 @@ impl SerializerObject {
         Value::new_object(Self {
             class: class.into(),
             serializer,
+            php: None,
+        })
+    }
+
+    /// A `PhpSerializer`, as a PHP value.
+    pub fn php(serializer: Arc<PhpSerializer>) -> Value {
+        Value::new_object(Self {
+            class: PhpSerializer::CLASS.to_owned(),
+            serializer: Arc::clone(&serializer) as Arc<dyn SerializerInterface>,
+            php: Some(serializer),
         })
     }
 }
@@ -546,6 +618,12 @@ pub fn serializer_of(value: &Value) -> Option<Arc<dyn SerializerInterface>> {
     Some(Arc::clone(&object.serializer))
 }
 
+/// The `PhpSerializer` a PHP value holds, if it is one.
+pub fn php_serializer_of(value: &Value) -> Option<Arc<PhpSerializer>> {
+    let object = value.as_object()?.downcast_ref::<SerializerObject>()?;
+    object.php.clone()
+}
+
 /// The items of an array as strings.
 fn strings(values: &PhpArray) -> Vec<String> {
     values
@@ -563,28 +641,56 @@ fn optional_strings(arguments: &PhpArray, index: i64, name: &str) -> Option<Vec<
     }
 }
 
-/// `new SigningSerializer($inner, $signingKey, $algorithm,
-/// $acceptUnverified)`, or with a list of message types for `$algorithm`
-/// (deprecated).
-fn new_signing_serializer(arguments: &PhpArray) -> Result<Value> {
-    use crate::transport::serialization::{SigningKeys, SigningSerializer};
-
+/// `SerializerInterface $inner` and `$signingKey` of a signing
+/// serializer.
+fn signing_arguments(
+    arguments: &PhpArray,
+    method: &str,
+) -> Result<(Arc<dyn SerializerInterface>, SigningKeys)> {
     let error = |position: i64, name: &str, expected: &str, given: &Value| {
-        let method = format!("{}::__construct", SigningSerializer::CLASS);
-        type_error(&method, position, name, expected, given)
+        type_error(method, position, name, expected, given)
     };
     let inner_value = argument(arguments, 0, "inner");
-    let inner = serializer_of(&inner_value).ok_or_else(|| {
-        let interface =
-            "Symfony\\Component\\Messenger\\Transport\\Serialization\\SerializerInterface";
-        error(1, "inner", interface, &inner_value)
-    })?;
+    let inner = serializer_of(&inner_value)
+        .ok_or_else(|| error(1, "inner", SERIALIZER_INTERFACE, &inner_value))?;
     let keys = match argument(arguments, 1, "signingKey") {
         Value::String(key) => SigningKeys::from(key),
         Value::Object(key) if key.instance_of("Stringable") => SigningKeys::from(key),
         Value::Array(keys) => SigningKeys::from(&keys),
         other => return Err(error(2, "signingKey", "Stringable|array|string", &other)),
     };
+    Ok((inner, keys))
+}
+
+/// `SigningSerializer::forMessageTypes($inner, $signingKey,
+/// $signedMessageTypes, $algorithm)`.
+fn signing_serializer_for_message_types(arguments: &PhpArray) -> Result<Value> {
+    let method = format!("{}::forMessageTypes", SigningSerializer::CLASS);
+    let (inner, keys) = signing_arguments(arguments, &method)?;
+    let algorithm = symfony_dependency_injection::bundle_support::service::string_argument(
+        arguments,
+        3,
+        "algorithm",
+    );
+    let serializer = SigningSerializer::for_message_types(
+        inner,
+        keys,
+        optional_strings(arguments, 2, "signedMessageTypes").unwrap_or_default(),
+        algorithm.as_deref(),
+    )
+    .map_err(|e| components::constructor_error(&e))?;
+    Ok(SerializerObject::value(
+        SigningSerializer::CLASS,
+        Arc::new(serializer),
+    ))
+}
+
+/// `new SigningSerializer($inner, $signingKey, $algorithm,
+/// $acceptUnverified)`, or with a list of message types for `$algorithm`
+/// (deprecated).
+fn new_signing_serializer(arguments: &PhpArray) -> Result<Value> {
+    let method = format!("{}::__construct", SigningSerializer::CLASS);
+    let (inner, keys) = signing_arguments(arguments, &method)?;
     let accept_unverified = argument(arguments, 3, "acceptUnverified");
     let text = |value: &Value| match value {
         Value::String(text) => Some(text.to_string_lossy().into_owned()),
@@ -613,7 +719,7 @@ fn new_signing_serializer(arguments: &PhpArray) -> Result<Value> {
             accept_unverified.is_truthy(),
         ),
     }
-    .map_err(|e| Error::new(ErrorKind::Other(e.class()), e.message().to_string_lossy()))?;
+    .map_err(|e| components::constructor_error(&e))?;
     Ok(SerializerObject::value(
         SigningSerializer::CLASS,
         Arc::new(serializer),
@@ -708,6 +814,12 @@ impl PhpObject for SendersLocatorObject {
     }
 }
 
+/// The senders locator a PHP value holds, if it is one.
+fn senders_locator_of(value: &Value) -> Option<Arc<dyn SendersLocatorInterface>> {
+    let object = value.as_object()?.downcast_ref::<SendersLocatorObject>()?;
+    Some(Arc::clone(&object.0))
+}
+
 /// `new SendersLocator($sendersMap, $sendersLocator)`.
 fn new_senders_locator(arguments: &PhpArray) -> Value {
     let map = argument(arguments, 0, "sendersMap");
@@ -741,19 +853,15 @@ fn new_senders_locator(arguments: &PhpArray) -> Value {
 fn new_send_message(arguments: &PhpArray) -> Result<Value> {
     let method = format!("{SEND_MESSAGE}::__construct");
     let locator_value = argument(arguments, 0, "sendersLocator");
-    let locator = locator_value
-        .as_object()
-        .and_then(|object| object.downcast_ref::<SendersLocatorObject>())
-        .map(|object| Arc::clone(&object.0))
-        .ok_or_else(|| {
-            type_error(
-                &method,
-                1,
-                "sendersLocator",
-                "Symfony\\Component\\Messenger\\Transport\\Sender\\SendersLocatorInterface",
-                &locator_value,
-            )
-        })?;
+    let locator = senders_locator_of(&locator_value).ok_or_else(|| {
+        type_error(
+            &method,
+            1,
+            "sendersLocator",
+            "Symfony\\Component\\Messenger\\Transport\\Sender\\SendersLocatorInterface",
+            &locator_value,
+        )
+    })?;
     let dispatcher = dispatcher_of(&argument(arguments, 1, "eventDispatcher"));
     let allow_no_senders_value = argument(arguments, 2, "allowNoSenders");
     let allow_no_senders = allow_no_senders_value.is_null() || allow_no_senders_value.is_truthy();
@@ -848,7 +956,7 @@ fn new_handlers_locator(arguments: &PhpArray) -> Value {
 }
 
 /// `new HandleMessageMiddleware($handlersLocator, $allowNoHandlers,
-/// $clock)`.
+/// $clock, $eventDispatcher)`.
 fn new_handle_message(arguments: &PhpArray) -> Result<Value> {
     let method = format!("{HANDLE_MESSAGE}::__construct");
     let locator_value = argument(arguments, 0, "handlersLocator");
@@ -870,10 +978,12 @@ fn new_handle_message(arguments: &PhpArray) -> Result<Value> {
         .as_object()
         .filter(|object| object.instance_of(CLOCK_INTERFACE))
         .map(|_| symfony_clock::Clock::get());
+    let dispatcher = dispatcher_of(&argument(arguments, 3, "eventDispatcher"));
     Ok(MiddlewareObject::logger_aware(
         HANDLE_MESSAGE,
         move |logger| {
-            let mut middleware = HandleMessageMiddleware::new(locator, allow_no_handlers, clock);
+            let mut middleware = HandleMessageMiddleware::new(locator, allow_no_handlers, clock)
+                .with_event_dispatcher(dispatcher);
             if let Some(logger) = logger {
                 middleware.set_logger(logger);
             }
@@ -887,6 +997,8 @@ fn new_handle_message(arguments: &PhpArray) -> Result<Value> {
 pub struct HandlerObject {
     class: &'static str,
     handler: HandlerFn,
+    /// The parameters of `__invoke()`, when they are known.
+    parameters: Vec<ParameterMetadata>,
 }
 
 impl fmt::Debug for HandlerObject {
@@ -898,7 +1010,21 @@ impl fmt::Debug for HandlerObject {
 impl HandlerObject {
     /// The handler object of the class `class`, as a PHP value.
     pub fn value(class: &'static str, handler: HandlerFn) -> Value {
-        Value::new_object(Self { class, handler })
+        Self::with_parameters(class, handler, Vec::new())
+    }
+
+    /// The same, whose `__invoke()` declares `parameters`: those typed
+    /// with `Envelope` or a stamp class get the envelope or its stamp.
+    pub fn with_parameters(
+        class: &'static str,
+        handler: HandlerFn,
+        parameters: Vec<ParameterMetadata>,
+    ) -> Value {
+        Value::new_object(Self {
+            class,
+            handler,
+            parameters,
+        })
     }
 }
 
@@ -948,6 +1074,66 @@ pub fn handler_descriptor_of(value: &Value) -> Option<HandlerDescriptor> {
     Some(object.0.clone())
 }
 
+/// The parameters that `HandlerDescriptor` finds by reflection: those
+/// after the first one that are typed with `Envelope` or a stamp class.
+fn stamp_parameters(parameters: &[ParameterMetadata]) -> Vec<StampParameter> {
+    let parameters = parameters.iter().enumerate().skip(1);
+    parameters
+        .filter(|(_, parameter)| !parameter.is_variadic)
+        .filter_map(|(position, parameter)| {
+            let type_ = parameter.type_.as_deref()?;
+            let class = type_.trim_start_matches('?').trim_start_matches('\\');
+            let is_listed = class.eq_ignore_ascii_case(Envelope::CLASS)
+                || matches!(classes::is_a(class, STAMP_INTERFACE), Ok(true));
+            is_listed.then(|| StampParameter {
+                name: parameter.name.clone(),
+                class: class.to_owned(),
+                allows_null: type_.starts_with('?'),
+                has_default: parameter.default.is_some(),
+                position,
+            })
+        })
+        .collect()
+}
+
+/// The descriptor of a `Closure` service: the name is `Class::method`
+/// when `Closure::fromCallable()` made it of a method, `Closure`
+/// otherwise.
+fn closure_descriptor(handler: Value, options: PhpArray) -> HandlerDescriptor {
+    let class_of = |value: &Value| match value {
+        Value::Object(object) => Some(object.class().to_owned()),
+        value => Some(value.to_php_string()?.to_string_lossy().into_owned()),
+    };
+    let closure = Closure::from_value(&handler);
+    let name = closure
+        .and_then(Closure::callable)
+        .and_then(|callable| match callable {
+            Value::Array(pair) => Some(format!(
+                "{}::{}",
+                class_of(pair.get(&Key::Int(0))?)?,
+                class_of(pair.get(&Key::Int(1))?)?
+            )),
+            Value::Object(object) => Some(format!("{}::__invoke", object.class())),
+            name => class_of(name),
+        });
+    let parameters = closure
+        .and_then(Closure::parameters)
+        .map_or_default(stamp_parameters);
+    HandlerDescriptor::new(
+        name.unwrap_or_else(|| "Closure".to_owned()),
+        Arc::new(move |arguments: &[Value]| {
+            Closure::from_value(&handler)
+                .map_or(Ok(Value::Null), |c| c.invoke(arguments))
+                .map_err(|e| {
+                    Arc::new(symfony_dependency_injection::exception::to_thrown(e))
+                        as crate::exception::Throwable
+                })
+        }),
+        options,
+    )
+    .with_stamp_parameters(parameters)
+}
+
 /// `new HandlerDescriptor($handler, $options)`: the name is PHP's
 /// `Class::__invoke` of an invokable object, `Closure` of a closure.
 fn new_handler_descriptor(arguments: &PhpArray) -> Result<Value> {
@@ -965,19 +1151,9 @@ fn new_handler_descriptor(arguments: &PhpArray) -> Result<Value> {
             Arc::clone(&object.handler),
             options,
         )
+        .with_stamp_parameters(stamp_parameters(&object.parameters))
     } else if Closure::from_value(&handler).is_some() {
-        let closure = handler;
-        HandlerDescriptor::closure(
-            move |arguments| {
-                Closure::from_value(&closure)
-                    .map_or(Ok(Value::Null), |c| c.invoke(arguments))
-                    .map_err(|e| {
-                        Arc::new(Thrown::new(e.class(), e.message(), e.code()))
-                            as crate::exception::Throwable
-                    })
-            },
-            options,
-        )
+        closure_descriptor(handler, options)
     } else if let Some(object) = handler.as_object().cloned() {
         let class = object.class().to_owned();
         HandlerDescriptor::new(
@@ -1017,6 +1193,47 @@ fn add(registry: &mut ClassRegistry, class: &str, constructor: fn(&PhpArray) -> 
     registry.add_class(metadata);
 }
 
+/// Declares the parameters of the constructor of `class` to `registry`: a
+/// definition can then name its arguments.
+fn declare_constructor(
+    registry: &mut ClassRegistry,
+    class: &str,
+    parameters: Vec<ParameterMetadata>,
+) {
+    let Some(metadata) = registry.class(class) else {
+        return;
+    };
+    let mut metadata = (*metadata).clone();
+    metadata
+        .methods
+        .retain(|method| !method.name.eq_ignore_ascii_case("__construct"));
+    registry.add_class(
+        metadata.with_method(MethodMetadata::public("__construct").with_parameters(parameters)),
+    );
+}
+
+/// Declares the static method `name` of `class` to `registry`.
+fn add_static_method(
+    registry: &mut ClassRegistry,
+    class: &str,
+    name: &str,
+    implementation: fn(&PhpArray) -> Result<Value>,
+) {
+    let mut metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone());
+    metadata
+        .methods
+        .retain(|method| !method.name.eq_ignore_ascii_case(name));
+    registry.add_class(
+        metadata.with_method(
+            MethodMetadata::public(name)
+                .with_static(true)
+                .with_implementation(implementation),
+        ),
+    );
+}
+
 /// Declares to `registry` the constructors of `MessengerPass` (for
 /// `FrameworkBundle::build()`), the buses, the middleware,
 /// the locators, the handler descriptors and (feature `data-collector`)
@@ -1029,6 +1246,18 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )
     });
     add(registry, MESSAGE_BUS, new_message_bus);
+    // MessengerBundle sets the last two arguments by their names
+    declare_constructor(
+        registry,
+        MESSAGE_BUS,
+        vec![
+            ParameterMetadata::new("middlewareHandlers", Some("iterable"))
+                .with_default(PhpArray::new().into()),
+            ParameterMetadata::new("messageTypes", Some("array"))
+                .with_default(PhpArray::new().into()),
+            ParameterMetadata::new("unwrapExceptions", Some("bool")).with_default(false.into()),
+        ],
+    );
     add(
         registry,
         TraceableMessageBus::CLASS,
@@ -1047,12 +1276,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(simple_middleware(
             RejectRedeliveredMessageMiddleware::CLASS,
             Arc::new(RejectRedeliveredMessageMiddleware::new()),
-        ))
-    });
-    add(registry, DISPATCH_AFTER_CURRENT_BUS, |_| {
-        Ok(simple_middleware(
-            DISPATCH_AFTER_CURRENT_BUS,
-            Arc::new(DispatchAfterCurrentBusMiddleware::new()),
         ))
     });
     add(registry, FAILED_MESSAGE_PROCESSING, |a| {
@@ -1084,16 +1307,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, ROUTABLE_MESSAGE_BUS, |a| {
         Ok(transport::new_routable_message_bus(a))
     });
-    add(
+    add(registry, PhpSerializer::CLASS, |_| {
+        Ok(transport::new_php_serializer())
+    });
+    add(registry, SigningSerializer::CLASS, new_signing_serializer);
+    add_static_method(
         registry,
-        crate::transport::serialization::PhpSerializer::CLASS,
-        |_| Ok(transport::new_php_serializer()),
+        SigningSerializer::CLASS,
+        "forMessageTypes",
+        signing_serializer_for_message_types,
     );
-    add(
-        registry,
-        crate::transport::serialization::SigningSerializer::CLASS,
-        new_signing_serializer,
-    );
+    symfony_dependency_injection::bundle_support::lazy_string::register_classes(registry);
+    components::register_classes(registry);
+    listeners::register_classes(registry);
+    middleware::register_classes(registry);
+    #[cfg(feature = "console")]
+    commands::register_classes(registry);
     stamps::register_classes(registry);
     #[cfg(feature = "serializer")]
     add(registry, SERIALIZER, transport::new_serializer);

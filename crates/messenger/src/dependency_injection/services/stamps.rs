@@ -8,10 +8,12 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Thrown, Value};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, ParameterMetadata,
+};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 
-use super::{add, argument, type_error};
+use super::{add, argument, declare_constructor, type_error};
 use crate::Envelope;
 use crate::redispatch_message::{RedispatchMessage, TransportNames};
 use crate::stamp::{
@@ -121,6 +123,17 @@ fn add_stamp<T: StampInterface>(
             Ok(Value::Object(Arc::new(stamp)))
         });
     registry.add_class(metadata);
+    // a scheduled task names the arguments of its stamps
+    if !parameters.is_empty() {
+        declare_constructor(
+            registry,
+            class,
+            parameters
+                .iter()
+                .map(|name| ParameterMetadata::new(name, None))
+                .collect(),
+        );
+    }
 }
 
 /// Declares to `registry` the constructors of the messages and the stamps.

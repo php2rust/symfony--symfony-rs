@@ -127,10 +127,10 @@ macro_rules! subscriber {
             }
         }
 
-        impl symfony_event_dispatcher::EventSubscriber for $listener {
-            fn subscribed_events(
-                &self,
-            ) -> Vec<(&'static str, symfony_event_dispatcher::Subscription)> {
+        impl $listener {
+            /// `getSubscribedEvents()`.
+            pub(crate) fn subscriptions()
+            -> Vec<(&'static str, symfony_event_dispatcher::Subscription)> {
                 vec![$(
                     (
                         <$event>::CLASS,
@@ -140,6 +140,14 @@ macro_rules! subscriber {
                         ),
                     ),
                 )*]
+            }
+        }
+
+        impl symfony_event_dispatcher::EventSubscriber for $listener {
+            fn subscribed_events(
+                &self,
+            ) -> Vec<(&'static str, symfony_event_dispatcher::Subscription)> {
+                Self::subscriptions()
             }
         }
     };

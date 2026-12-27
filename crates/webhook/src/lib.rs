@@ -10,8 +10,12 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod client;
 pub mod controller;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod hash;
 pub mod messenger;

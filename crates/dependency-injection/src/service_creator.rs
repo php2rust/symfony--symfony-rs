@@ -25,7 +25,8 @@ use php_value::{PhpArray, Value};
 pub use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::class_metadata::{
-    ClassMetadata, ClassRegistry, MethodMetadata, SharedGlobals, with_class_registry, with_globals,
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, SharedGlobals,
+    with_class_registry, with_globals,
 };
 use crate::container_builder::object_creation_error;
 use crate::exception::{Error, ErrorKind, Result};
@@ -389,7 +390,36 @@ impl ServiceCreator {
                 ));
             }
         };
-        Ok(Value::new_object(Closure::from_callable(callable, call)))
+        let parameters = self.callable_parameters(&callable);
+        let closure = Closure::from_callable(callable, call);
+        Ok(Value::new_object(match parameters {
+            Some(parameters) => closure.with_parameters(parameters),
+            None => closure,
+        }))
+    }
+
+    /// The parameters that the class registry knows of the method that
+    /// `callable` calls.
+    fn callable_parameters(&self, callable: &Value) -> Option<Vec<ParameterMetadata>> {
+        let class_of = |value: &Value| match value {
+            Value::Object(object) => object.class().to_owned(),
+            name => text(name),
+        };
+        let (class, method) = match callable {
+            Value::Array(pair) => (
+                class_of(pair.get(&Key::Int(0))?),
+                text(pair.get(&Key::Int(1))?),
+            ),
+            Value::Object(_) => (class_of(callable), "__invoke".to_owned()),
+            name => {
+                let name = text(name);
+                let (class, method) = name.split_once("::")?;
+                (class.to_owned(), method.to_owned())
+            }
+        };
+        let class = self.classes.class(&class)?;
+        let (_, method) = self.classes.find_method(&class, &method)?;
+        Some(method.parameters)
     }
 
     /// `$service->$name = $value`, checked against the property's

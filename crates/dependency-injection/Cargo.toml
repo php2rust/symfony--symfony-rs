@@ -36,6 +36,8 @@ symfony-dotenv = { path = "../dotenv" }
 # services back with its Parser; YamlFileLoader parses with it (and
 # its TaggedValue).
 symfony-yaml = { path = "../yaml" }
+# `LazyString::fromCallable()` as a service's factory.
+symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 # `Expression` values (`#[Autowire(expression: ...)]`, `@=`).
 symfony-expression-language = { path = "../expression-language" }
 # `recorded_classes` (feature `vectors`): class metadata recorded from PHP.

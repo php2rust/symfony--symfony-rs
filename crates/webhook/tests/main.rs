@@ -7,6 +7,8 @@
     reason = "a helper of the tests stops the test that calls it"
 )]
 
+#[cfg(feature = "dependency-injection")]
+mod bundle;
 mod client;
 mod controller;
 mod server;

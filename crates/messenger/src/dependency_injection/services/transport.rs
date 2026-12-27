@@ -21,6 +21,8 @@ use std::sync::{Arc, OnceLock};
 
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::logger_object::logger_of;
+use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 
 use super::{
     LocatorContainer, SerializerObject, argument, bus_of, iterable_values, serializer_of,
@@ -120,6 +122,15 @@ impl TransportObject {
         })
     }
 
+    /// The transport, if it is made: one that was never used has nothing
+    /// to close.
+    fn made(&self) -> Option<&Transport> {
+        match &self.state {
+            TransportState::Ready(_, transport) => Some(transport),
+            TransportState::Pending(pending) => pending.made.get().map(|(_, made)| made),
+        }
+    }
+
     /// The transport, made now if it is pending.
     ///
     /// # Errors
@@ -152,6 +163,33 @@ impl PhpObject for TransportObject {
         TRANSPORT_INTERFACES
             .iter()
             .any(|i| i.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        let is_closeable = self
+            .made()
+            .is_some_and(|transport| transport.as_closeable().is_some());
+        if is_closeable {
+            vec!["close".to_owned()]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        if !name.eq_ignore_ascii_case("close") {
+            return None;
+        }
+        let close = self.made()?.as_closeable()?.close();
+        Some(
+            close
+                .map(|()| Value::Null)
+                .map_err(|error| crate::exception::to_thrown(&error)),
+        )
     }
 }
 
@@ -415,7 +453,8 @@ pub(super) fn new_transport_factory(arguments: &PhpArray) -> Value {
     })
 }
 
-/// `new SyncTransportFactory($messageBus)`.
+/// `new SyncTransportFactory($messageBus, $retryStrategyLocator,
+/// $failureSenderLocator, $eventDispatcher, $logger)`.
 pub(super) fn new_sync_transport_factory(arguments: &PhpArray) -> Result<Value> {
     let bus = argument(arguments, 0, "messageBus");
     let Some(bus) = bus_of(&bus) else {
@@ -427,9 +466,30 @@ pub(super) fn new_sync_transport_factory(arguments: &PhpArray) -> Result<Value> 
             &bus,
         ));
     };
+    let mut factory = SyncTransportFactory::new(bus);
+    let retry_strategies = argument(arguments, 1, "retryStrategyLocator");
+    if !retry_strategies.is_null() {
+        factory = factory.with_retry_strategy_locator(Arc::new(LocatorContainer {
+            locator: retry_strategies,
+            convert: super::retry_strategy_of,
+        }));
+    }
+    let failure_senders = argument(arguments, 2, "failureSenderLocator");
+    if !failure_senders.is_null() {
+        factory = factory.with_failure_sender_locator(Arc::new(LocatorContainer {
+            locator: failure_senders,
+            convert: super::sender_of,
+        }));
+    }
+    if let Some(dispatcher) = dispatcher_of(&argument(arguments, 3, "eventDispatcher")) {
+        factory = factory.with_event_dispatcher(dispatcher);
+    }
+    if let Some(logger) = logger_of(&argument(arguments, 4, "logger")) {
+        factory = factory.with_logger(Arc::new(super::ServiceLogger(logger)));
+    }
     Ok(TransportFactoryObject::value(
         SYNC_TRANSPORT_FACTORY,
-        Arc::new(SyncTransportFactory::new(bus)),
+        Arc::new(factory),
     ))
 }
 
@@ -453,35 +513,54 @@ pub(super) fn new_routable_message_bus(arguments: &PhpArray) -> Value {
             convert: bus_of,
         });
     let fallback = bus_of(&argument(arguments, 1, "fallbackBus"));
-    super::MessageBusObject::value(
-        ROUTABLE_MESSAGE_BUS,
-        Arc::new(RoutableMessageBus::new(locator, fallback)),
-    )
+    super::MessageBusObject::routable(Arc::new(RoutableMessageBus::new(locator, fallback)))
 }
 
 /// `new PhpSerializer()`.
 pub(super) fn new_php_serializer() -> Value {
-    SerializerObject::value(PhpSerializer::CLASS, Arc::new(PhpSerializer::new()))
+    SerializerObject::php(Arc::new(PhpSerializer::new()))
 }
 
-/// `new Serializer()`: the transport serializer over
-/// `Serializer::create()`'s serializer. A serializer given as argument is
-/// not ported.
+/// `new Serializer($serializer, $format, $context, $typeToClassMap)`:
+/// `Serializer::create()`'s serializer when none is given.
 #[cfg(feature = "serializer")]
 pub(super) fn new_serializer(arguments: &PhpArray) -> Result<Value> {
-    use symfony_dependency_injection::exception::{Error, ErrorKind};
+    use symfony_dependency_injection::bundle_support::config;
+    use symfony_dependency_injection::bundle_support::service::string_argument;
 
-    if !arguments.is_empty() {
-        return Err(Error::new(
-            ErrorKind::Other("LogicException".to_owned()),
-            "A messenger Serializer service with arguments is not ported.",
-        ));
-    }
-    let serializer = crate::transport::serialization::Serializer::create().map_err(|error| {
-        Error::new(
-            ErrorKind::Other(error.class()),
-            error.message().to_string_lossy().into_owned(),
-        )
-    })?;
+    let given = argument(arguments, 0, "serializer");
+    let serializer = if given.is_null() {
+        None
+    } else {
+        let component = symfony_serializer::dependency_injection::component_of(&given);
+        Some(component.ok_or_else(|| {
+            type_error(
+                &format!("{SERIALIZER}::__construct"),
+                1,
+                "serializer",
+                "?Symfony\\Component\\Serializer\\SerializerInterface",
+                &given,
+            )
+        })?)
+    };
+    let format = string_argument(arguments, 1, "format").unwrap_or_else(|| "json".to_owned());
+    let context = argument(arguments, 2, "context")
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let type_to_class_map = argument(arguments, 3, "typeToClassMap")
+        .as_array()
+        .map_or_default(|map| {
+            map.iter()
+                .map(|(r#type, class)| (config::key(r#type), config::string(class)))
+                .collect()
+        });
+    let serializer = crate::transport::serialization::Serializer::new(
+        serializer,
+        &format,
+        context,
+        type_to_class_map,
+    )
+    .map_err(|error| super::components::constructor_error(&error))?;
     Ok(SerializerObject::value(SERIALIZER, Arc::new(serializer)))
 }

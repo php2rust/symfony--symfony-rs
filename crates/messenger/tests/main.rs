@@ -12,6 +12,7 @@
 
 mod add_default_stamps_middleware_test;
 mod batch_dispatcher_test;
+mod bundle;
 mod causation_stamp_test;
 mod chain_integration_test;
 mod chain_middleware_test;
