@@ -35,6 +35,8 @@ symfony-error-handler = { path = "../error-handler" }
 symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 # The events of SendMessageMiddleware and the worker.
 symfony-deprecation-contracts = { workspace = true }
+# MessengerBundle's configuration tree.
+symfony-config = { path = "../config" }
 # ResetServicesListener resets through a ServicesResetterInterface.
 symfony-dependency-injection = { path = "../dependency-injection" }
 # The container services read the `event_dispatcher` service.
@@ -44,6 +46,8 @@ symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatch
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-rate-limiter = { path = "../rate-limiter" }
+# The container's cache pools: the restart signal and the claims.
+symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 # DeduplicateMiddleware, DeduplicateStamp and their listener (symfony/lock
 # is in upstream's require-dev only).
 symfony-lock = { path = "../lock", optional = true }
@@ -67,7 +71,7 @@ subtle = { version = "2.6.1", default-features = false }
 
 [features]
 # ValidationMiddleware (symfony/validator is in upstream's require-dev only).
-validator = ["dep:symfony-validator"]
+validator = ["dep:symfony-validator", "symfony-validator/dependency-injection"]
 # The Symfony Serializer transport serializer (symfony/serializer is in
 # upstream's require-dev only).
 serializer = ["dep:symfony-serializer", "dep:symfony-property-info", "dep:symfony-type-info", "symfony-lock?/serializer"]
@@ -94,4 +98,6 @@ php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 # The DateTimeImmutable of psr-cache's CacheItemInterface mock.
 php-date = { workspace = true }
+symfony-bundle-test = { path = "../bundle-test" }
+symfony-uid = { path = "../uid", features = ["dependency-injection"] }
 symfony-messenger = { path = ".", features = ["console", "data-collector", "lock", "routing", "serializer", "validator"] }

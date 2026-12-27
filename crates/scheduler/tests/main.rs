@@ -23,6 +23,8 @@ mod generator;
 mod messenger;
 mod recurring_message_test;
 mod schedule_test;
+#[cfg(feature = "dependency-injection")]
+mod scheduler_bundle_test;
 mod scheduler_test;
 mod support;
 mod trigger;

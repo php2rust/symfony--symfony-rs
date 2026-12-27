@@ -18,7 +18,7 @@ Cooldown/CooldownStrategyInterface.php	CooldownStrategyInterface	9	ported	crates
 Cooldown/MultiplierCooldownStrategy.php	MultiplierCooldownStrategy	94	ported	crates/messenger/src/cooldown/multiplier_cooldown_strategy.rs
 DataCollector/MessengerDataCollector.php	MessengerDataCollector	89	ported	crates/messenger/src/data_collector.rs
 DependencyInjection/MessengerPass.php	MessengerPass	731	ported	crates/messenger/src/dependency_injection/messenger_pass.rs
-DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	25	pending	
+DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	25	ported	crates/messenger/src/dependency_injection/remove_missing_dependencies_pass.rs
 Envelope.php	Envelope	85	ported	crates/messenger/src/envelope.rs
 Event/AbstractWorkerMessageEvent.php	AbstractWorkerMessageEvent	23	ported	crates/messenger/src/event/worker.rs
 Event/HandlerFailureEvent.php	HandlerFailureEvent	12	ported	crates/messenger/src/event/handler.rs
@@ -108,7 +108,7 @@ Message/DefaultStampsProviderInterface.php	DefaultStampsProviderInterface	6	port
 Message/RedispatchMessage.php	RedispatchMessage	19	ported	crates/messenger/src/redispatch_message.rs
 MessageBus.php	MessageBus	68	ported	crates/messenger/src/message_bus.rs
 MessageBusInterface.php	MessageBusInterface	7	ported	crates/messenger/src/message_bus.rs
-MessengerBundle.php	MessengerBundle	779	pending	
+MessengerBundle.php	MessengerBundle	779	ported	crates/messenger/src/bundle/extension.rs crates/messenger/src/bundle/mod.rs
 Middleware/ActivationMiddleware.php	ActivationMiddleware	19	ported	crates/messenger/src/middleware/simple.rs
 Middleware/AddBusNameStampMiddleware.php	AddBusNameStampMiddleware	17	ported	crates/messenger/src/middleware/simple.rs
 Middleware/AddDefaultStampsMiddleware.php	AddDefaultStampsMiddleware	18	ported	crates/messenger/src/middleware/add_default_stamps_middleware.rs
@@ -130,9 +130,9 @@ Middleware/StackInterface.php	StackInterface	5	ported	crates/messenger/src/middl
 Middleware/StackMiddleware.php	StackMiddleware MiddlewareStack	54	ported	crates/messenger/src/middleware/stack_middleware.rs
 Middleware/TraceableMiddleware.php	TraceableMiddleware TraceableStack	57	ported	crates/messenger/src/middleware/traceable_middleware.rs
 Middleware/ValidationMiddleware.php	ValidationMiddleware	22	ported	crates/messenger/src/middleware/validation_middleware.rs
-Resources/config/console.php	-	89	pending	
-Resources/config/messenger.php	-	339	pending	
-Resources/config/messenger_debug.php	-	13	pending	
+Resources/config/console.php	-	89	ported	crates/messenger/src/bundle/console.rs
+Resources/config/messenger.php	-	339	ported	crates/messenger/src/bundle/messenger.rs
+Resources/config/messenger_debug.php	-	13	ported	crates/messenger/src/bundle/messenger_debug.rs
 Retry/MultiplierRetryStrategy.php	MultiplierRetryStrategy	45	ported	crates/messenger/src/retry/mod.rs
 Retry/RetryDecider.php	RetryDecider	57	ported	crates/messenger/src/retry/retry_decider.rs
 Retry/RetryStrategyInterface.php	RetryStrategyInterface	7	ported	crates/messenger/src/retry/mod.rs

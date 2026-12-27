@@ -314,7 +314,9 @@ impl ContainerBuilder {
         } else {
             let creator = self.creator();
             match &factory {
-                None if from_callable => closure_from_callable(&arguments, &self.creator())?,
+                None if from_callable => self.creator().closure_from_callable(
+                    arguments.get(&Key::Int(0)).cloned().unwrap_or_default(),
+                )?,
                 // `[$this, 'getResetMap']`: the builder's own protected
                 // method, called from its scope.
                 Some(Factory::Method(target, method))
@@ -675,38 +677,4 @@ impl ContainerBuilder {
             }
         }
     }
-}
-
-/// `Closure::fromCallable($callable)`: a closure as it is, or an
-/// `[$object, $method]` array as a closure calling the method.
-fn closure_from_callable(
-    arguments: &PhpArray,
-    creator: &crate::service_creator::ServiceCreator,
-) -> Result<Value> {
-    let callable = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
-    if crate::closure::Closure::from_value(&callable).is_some() {
-        return Ok(callable);
-    }
-    if let Value::Array(pair) = &callable
-        && pair.len() == 2
-        && let (Some(object @ Value::Object(_)), Some(Value::String(method))) =
-            (pair.get(&Key::Int(0)), pair.get(&Key::Int(1)))
-    {
-        let object = object.clone();
-        let method = method.to_string_lossy().into_owned();
-        return Ok(Value::new_object(crate::closure::Closure::from_callable(
-            callable.clone(),
-            move |arguments| call_method(&object, &method, arguments),
-        )));
-    }
-    if let Value::Object(_) = &callable {
-        // an invokable object: its `__invoke()`
-        let object = callable.clone();
-        return Ok(Value::new_object(crate::closure::Closure::from_callable(
-            callable,
-            move |arguments| call_method(&object, "__invoke", arguments),
-        )));
-    }
-    // a function or a static method, through the class registry
-    creator.closure_from_callable(callable)
 }

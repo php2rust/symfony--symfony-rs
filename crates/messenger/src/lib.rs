@@ -11,6 +11,7 @@
 
 pub mod attribute;
 pub mod batch_dispatcher;
+pub mod bundle;
 #[cfg(feature = "console")]
 pub mod command;
 pub mod container;

@@ -61,6 +61,7 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest, SerializerStampTest, ValidationStampTest, SentToFailureTransportStampTest |
 | `RedispatchMessage`: the message (or its envelope), the transport names, `__toString()` | `Message/RedispatchMessage.php` | symfony/scheduler's SchedulerTransportTest |
 | Feature `dependency-injection`, `services::transport`: the container constructors of `TransportFactory` (factories tried in order, the transport made on first use), `SyncTransportFactory`, `InMemoryTransportFactory`, `RoutableMessageBus`, `PhpSerializer`, `Serializer`; `DeduplicateMiddleware` (feature `lock`) and `RunCommandMessage` (feature `console`) as PHP objects | `Resources/config/messenger.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
+| `MessengerBundle`, its `Resources/config/*.php` and `RemoveMissingDependenciesPass`: the buses and their middleware, the transports with their serializers, retry and failure settings, the routing, the listeners and the commands | `MessengerBundle.php`, `DependencyInjection/RemoveMissingDependenciesPass.php` | MessengerBundleTest, MessengerBundleExtensionTest, ConfigurationTest, RemoveMissingDependenciesPassTest; the tests boot a kernel (`symfony-bundle-test`) |
 | New in 8.2: `SigningSerializer::signAll()` and `forMessageTypes()`, several keys (the first one signs), `Sign-Headers` with the list of signed headers, `TrustStamp` and the "unverified" mark, `acceptUnverified` for failure transports | `Transport/Serialization/SigningSerializer.php`, `Stamp/TrustStamp.php` | SigningSerializerTest, TrustStampTest, FailureIntegrationTest |
 | `InteropSerializer` (bodies of other applications for one message class, identity stamps as their headers), `ClaimCheckSerializer` (large bodies in a PSR-6 pool), `StampHeaderMapperInterface` with `IdentityStampHeaderMapper`, `MessageStampNormalizer` | `Transport/Serialization/*.php`, `Normalizer/MessageStampNormalizer.php` | InteropSerializerTest, InteropSerializerIntegrationTest, ClaimCheckSerializerTest, IdentityStampHeaderMapperTest, MessageStampNormalizerTest |
 | Message identity: `MessageIdStamp`, `CorrelationStamp`, `CausationStamp`, `PropagatedStampInterface`, `FlowContextMiddleware` (the context is kept per thread) | `Stamp/*.php`, `Middleware/FlowContextMiddleware.php` | FlowContextMiddlewareTest, MessageIdStampTest, CorrelationStampTest, CausationStampTest |
@@ -130,6 +131,6 @@ assert_eq!(&Value::from("done"), handled.get_result());
 - **Signals.** `messenger:consume` uses the console's signal emulation: a
   pending signal or alarm is handled between two messages, not during a
   handler.
-- **Not ported yet.** `MessengerBundle` with its configuration and
-  `RemoveMissingDependenciesPass` (`parity/symfony/messenger.tsv` lists
-  the tests).
+- **Container services.** The transport services are made at their first
+  use. An application's own retry strategy, inbox or stamp header mapper is
+  made with the value functions of `dependency_injection::services`.

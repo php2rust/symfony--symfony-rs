@@ -15,8 +15,10 @@ request configurators, `Messenger\SendWebhookHandler`).
   methods (`with_format()`, `with_clock()`, `with_timestamp_tolerance()`).
 - `Test\RequestFactory` is `test::RequestFactory`, and
   `Server\TraceableTransport` records the webhooks sent through a transport.
-- `WebhookBundle` and its compiler pass are not ported yet; FrameworkBundle
-  registers the services.
+- `WebhookBundle`, its compiler pass and its services are behind the feature
+  `dependency-injection` (`bundle`, `bundle::services`). An application's
+  request parser is made a service with `services::parser_value()`, and
+  `services::controller_of()` gives the controller of a container.
 - `RejectWebhookException` is an `Exception` of class `RejectWebhook` with
   a status code; its `instanceof` answers include http-kernel's
   `HttpException` and `HttpExceptionInterface`.

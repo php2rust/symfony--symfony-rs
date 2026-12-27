@@ -730,6 +730,18 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, Schedule::CLASS, |_| {
         Ok(ScheduleObject::value(Schedule::new(None)))
     });
+    #[cfg(feature = "serializer")]
+    add(
+        registry,
+        crate::messenger::SchedulerTriggerNormalizer::CLASS,
+        |_| {
+            Ok(
+                symfony_serializer::component_object::ComponentObject::value(Arc::new(
+                    crate::messenger::SchedulerTriggerNormalizer::new(),
+                )),
+            )
+        },
+    );
     let recurring = known(registry, RecurringMessage::CLASS);
     let recurring = with_static_method(recurring, "every", "self", every);
     registry.add_class(with_static_method(recurring, "cron", "self", cron));

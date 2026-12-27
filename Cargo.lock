@@ -6831,6 +6831,7 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-service-contracts",
+ "php2rs-rustfony-string",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-value",
@@ -8107,6 +8108,9 @@ dependencies = [
  "sha1 0.11.0",
  "sha2 0.11.3",
  "subtle",
+ "symfony-bundle-test",
+ "symfony-cache",
+ "symfony-config",
  "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-event-dispatcher",
@@ -8119,6 +8123,7 @@ dependencies = [
  "symfony-routing",
  "symfony-serializer",
  "symfony-type-info",
+ "symfony-uid",
  "symfony-validator",
 ]
 
@@ -8834,8 +8839,10 @@ dependencies = [
  "rstest",
  "serde_json",
  "sha2 0.11.3",
+ "symfony-bundle-test",
  "symfony-cache",
  "symfony-cache-contracts",
+ "symfony-config",
  "symfony-console-dependency-injection",
  "symfony-dependency-injection",
  "symfony-error-handler",
@@ -9747,12 +9754,16 @@ dependencies = [
  "sha1 0.11.0",
  "sha2 0.11.3",
  "subtle",
+ "symfony-bundle-test",
+ "symfony-config",
+ "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-messenger",
  "symfony-remote-event",
  "symfony-serializer",
+ "symfony-webhook",
 ]
 
 [[package]]

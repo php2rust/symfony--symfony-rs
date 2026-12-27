@@ -1,12 +1,14 @@
 //! What the components' bundles share in Rust: the bundle's embedded
 //! files (`getPath()`, its class file, `Resources/config/*.php`), the
 //! PHP operations of a configuration tree's closures ([`tree`]) and
-//! those of an extension's `load()` ([`config`]), and the objects of
-//! the services ([`service`]).
+//! those of an extension's `load()` ([`config`]), the objects of the
+//! services ([`service`]) and `LazyString::fromCallable()`
+//! ([`lazy_string`]).
 //!
 //! Upstream: none
 
 pub mod config;
+pub mod lazy_string;
 pub mod php_functions;
 pub mod service;
 pub mod tree;

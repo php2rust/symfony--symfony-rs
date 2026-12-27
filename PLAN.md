@@ -2404,6 +2404,12 @@ a TypeInfo type into a cache file by reflection; here
 `Type::php_properties()` and `Type::from_php_properties()` give its
 properties to `symfony-var-exporter`.
 
+December 27: the component bundles of 8.2, third group: Messenger, Scheduler
+and Webhook, in the crates of their components. A closure that a container
+makes from a service's method now has the parameters that the class registry
+declares, so a handler keeps its name and its stamp parameters. FrameworkBundle
+stays on 8.1 with its own copy of this configuration.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

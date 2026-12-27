@@ -34,6 +34,7 @@ use crate::data_collector::http_client_data_collector::{HttpClientDataCollector,
 use crate::exception::Result as ClientResult;
 use crate::http_client::HttpClient;
 use crate::mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory, Returned};
+use crate::no_private_network_http_client::NoPrivateNetworkHttpClient;
 use crate::scoping_http_client::ScopingHttpClient;
 use crate::traceable_http_client::{Disabled, TraceableHttpClient};
 use crate::uri_template_http_client::UriTemplateHttpClient;
@@ -48,7 +49,7 @@ const SHUTDOWN_INTERFACE: &str = "Symfony\\Contracts\\Service\\ShutdownInterface
 const SHUTDOWN_CLIENTS: [&str; 4] = [
     "Symfony\\Component\\HttpClient\\CurlHttpClient",
     "Symfony\\Component\\HttpClient\\DnsResolvingHttpClient",
-    "Symfony\\Component\\HttpClient\\NoPrivateNetworkHttpClient",
+    NO_PRIVATE_NETWORK_HTTP_CLIENT,
     TRACEABLE_HTTP_CLIENT,
 ];
 /// `HttpClient::class`.
@@ -63,6 +64,9 @@ pub const SCOPING_HTTP_CLIENT: &str = "Symfony\\Component\\HttpClient\\ScopingHt
 pub const URI_TEMPLATE_HTTP_CLIENT: &str = "Symfony\\Component\\HttpClient\\UriTemplateHttpClient";
 /// `TraceableHttpClient::class`.
 pub const TRACEABLE_HTTP_CLIENT: &str = "Symfony\\Component\\HttpClient\\TraceableHttpClient";
+/// `NoPrivateNetworkHttpClient::class`.
+pub const NO_PRIVATE_NETWORK_HTTP_CLIENT: &str =
+    "Symfony\\Component\\HttpClient\\NoPrivateNetworkHttpClient";
 /// `HttpClientDataCollector::class`.
 pub const HTTP_CLIENT_DATA_COLLECTOR: &str =
     "Symfony\\Component\\HttpClient\\DataCollector\\HttpClientDataCollector";
@@ -102,6 +106,11 @@ pub trait DynHttpClient: Any + Send + Sync {
     /// The client this one decorates, as PHP's reflection finds it in a
     /// property; `None` for a transport.
     fn inner_client(&self) -> Option<SharedClient> {
+        None
+    }
+
+    /// The client's own default options.
+    fn default_options(&self) -> Option<&PhpArray> {
         None
     }
 
@@ -186,6 +195,10 @@ impl HttpClientInterface for SharedClient {
         self.0.with_options(options)
     }
 
+    fn default_options(&self) -> Option<&PhpArray> {
+        self.0.default_options()
+    }
+
     fn reset(&self) {
         self.0.reset();
     }
@@ -233,6 +246,10 @@ impl<C: HttpClientInterface + 'static> DynHttpClient for Typed<C> {
 
     fn inner_client(&self) -> Option<SharedClient> {
         self.inner.clone()
+    }
+
+    fn default_options(&self) -> Option<&PhpArray> {
+        self.client.default_options()
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -562,6 +579,43 @@ fn new_uri_template_http_client(arguments: &PhpArray) -> Result<Value> {
     Ok(SharedClient::new(URI_TEMPLATE_HTTP_CLIENT, decorator, Some(client)).to_value())
 }
 
+/// The strings of an array.
+fn strings(array: &PhpArray) -> Vec<String> {
+    array
+        .values()
+        .filter_map(Value::to_php_string)
+        .map(|s| s.to_string_lossy().into_owned())
+        .collect()
+}
+
+/// `new NoPrivateNetworkHttpClient($client, $subnets, $allowList)`.
+fn new_no_private_network_http_client(arguments: &PhpArray) -> Result<Value> {
+    let method = format!("{NO_PRIVATE_NETWORK_HTTP_CLIENT}::__construct");
+    let client = client_argument(&method, arguments, 0, "client")?;
+    let subnets = match argument(arguments, 1, "subnets") {
+        Value::Null => None,
+        Value::Array(subnets) => Some(strings(&subnets)),
+        subnet @ Value::String(_) => Some(strings(&PhpArray::list([subnet]))),
+        other => {
+            return Err(type_error(
+                &method,
+                2,
+                "subnets",
+                "array|string|null",
+                &other,
+            ));
+        }
+    };
+    let allow_list = strings(&array_argument(arguments, 2, "allowList"));
+    let subnets: Option<Vec<&str>> = subnets
+        .as_ref()
+        .map(|subnets| subnets.iter().map(String::as_str).collect());
+    let allow_list: Vec<&str> = allow_list.iter().map(String::as_str).collect();
+    let decorator =
+        NoPrivateNetworkHttpClient::new(client.clone(), subnets.as_deref(), &allow_list);
+    Ok(SharedClient::new(NO_PRIVATE_NETWORK_HTTP_CLIENT, decorator, Some(client)).to_value())
+}
+
 /// `new TraceableHttpClient($client, $stopwatch, $disabled)`.
 fn new_traceable_http_client(arguments: &PhpArray) -> Result<Value> {
     let method = format!("{TRACEABLE_HTTP_CLIENT}::__construct");
@@ -701,6 +755,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry,
         URI_TEMPLATE_HTTP_CLIENT,
         new_uri_template_http_client,
+    );
+    add(
+        registry,
+        NO_PRIVATE_NETWORK_HTTP_CLIENT,
+        new_no_private_network_http_client,
     );
     add(registry, TRACEABLE_HTTP_CLIENT, new_traceable_http_client);
     add(

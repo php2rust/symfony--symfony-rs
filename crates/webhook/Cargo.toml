@@ -41,14 +41,30 @@ symfony-messenger = { path = "../messenger" }
 symfony-remote-event = { path = "../remote-event" }
 # JsonBodyConfigurator's SerializerPayloadSerializer.
 symfony-serializer = { path = "../serializer" }
+# WebhookBundle and its configuration tree.
+symfony-config = { path = "../config", optional = true }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [features]
+# WebhookBundle, its compiler pass and its services (symfony/config and
+# symfony/dependency-injection are in upstream's require-dev only).
+dependency-injection = [
+    "dep:symfony-config",
+    "dep:symfony-dependency-injection",
+    "symfony-http-client/data-collector",
+    "symfony-http-client/dependency-injection",
+    "symfony-serializer/dependency-injection",
+]
 # test::recorded_fixtures() and test::equals_recorded(), for the request
 # parser tests of the bridges (scripts/record.sh webhook-fixtures).
 fixtures = ["dep:php-date", "dep:serde_json", "php-value/vectors"]
 
 [dev-dependencies]
 rstest = "0.26.1"
+# WebhookBundleTest's kernel.
+symfony-bundle-test = { path = "../bundle-test" }
+symfony-remote-event = { path = "../remote-event", features = ["dependency-injection"] }
+symfony-webhook = { path = ".", features = ["dependency-injection"] }
 
 [lints]
 workspace = true
