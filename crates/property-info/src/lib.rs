@@ -29,6 +29,8 @@ use symfony_type_info::{Exception, Type};
 /// not set.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Context {
+    /// The other keys, for the extractors of an application.
+    pub extra: php_value::PhpArray,
     /// `enable_getter_setter_extraction`: also try the jQuery-style
     /// `name()` / `name($value)` methods.
     pub enable_getter_setter_extraction: Option<bool>,
@@ -47,10 +49,46 @@ pub struct Context {
 }
 
 impl Context {
-    /// The context as PHP's `$context` array: the keys that are set, in
-    /// the order of the fields.
+    /// The options of PHP's `$context` array. An option with a value of
+    /// another type than the extractors read stays with the other keys.
+    pub fn from_php_array(array: &php_value::PhpArray) -> Self {
+        use php_value::Value;
+
+        let mut context = Self::default();
+        for (key, value) in array {
+            let option = match key {
+                php_value::Key::Str(key) => key.as_bytes(),
+                php_value::Key::Int(_) => b"",
+            };
+            match (option, value) {
+                (b"enable_getter_setter_extraction", Value::Bool(enabled)) => {
+                    context.enable_getter_setter_extraction = Some(*enabled);
+                }
+                (b"enable_magic_methods_extraction", Value::Int(flags)) => {
+                    context.enable_magic_methods_extraction = Some(*flags);
+                }
+                (b"enable_constructor_extraction", Value::Bool(enabled)) => {
+                    context.enable_constructor_extraction = Some(*enabled);
+                }
+                (b"enable_adder_remover_extraction", Value::Bool(enabled)) => {
+                    context.enable_adder_remover_extraction = Some(*enabled);
+                }
+                (b"serializer_groups", groups) => {
+                    context.serializer_groups = Some(groups.clone());
+                }
+                (b"enable_default_groups", Value::Bool(enabled)) => {
+                    context.enable_default_groups = Some(*enabled);
+                }
+                _ => context.extra.insert(key.clone(), value.clone()),
+            }
+        }
+        context
+    }
+
+    /// The context as PHP's `$context` array: the other keys, then the
+    /// options that are set, in the order of the fields.
     pub fn to_php_array(&self) -> php_value::PhpArray {
-        let mut array = php_value::PhpArray::new();
+        let mut array = self.extra.clone();
         if let Some(enabled) = self.enable_getter_setter_extraction {
             array.insert("enable_getter_setter_extraction", enabled.into());
         }

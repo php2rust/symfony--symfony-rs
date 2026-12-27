@@ -420,6 +420,19 @@ impl Bound {
             Value::String(name) if name.as_bytes() == b"trim" => {
                 Ok(Some(crate::constraints::Normalizer::trim()))
             }
+            Value::Object(callable)
+                if callable
+                    .methods()
+                    .iter()
+                    .any(|method| method.eq_ignore_ascii_case("__invoke")) =>
+            {
+                Ok(Some(crate::constraints::Normalizer::new(move |value| {
+                    callable
+                        .call_method("__invoke", &[Value::String(value.clone())])
+                        .unwrap_or(Ok(Value::Null))
+                        .map_err(Error::from)
+                })))
+            }
             value => Err(Error::new(
                 Class::InvalidArgument,
                 format!(

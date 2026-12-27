@@ -189,6 +189,7 @@
 #   scripts/record.sh serializer-fixtures crates/serializer/tests/data/fixtures.json (the test classes as PHP reflects them, plain method bodies as statements)
 #   scripts/record.sh serializer-depth crates/serializer/tests/data/depth.json (needs upstream/; deserialize() and serialize() of deeply nested objects, in JSON and XML, on each side of the decoders' limits; arrays that the program made, as CSV)
 #   scripts/record.sh scheduler-cron crates/scheduler/tests/data/cron.json (needs upstream/; next run dates of dragonmantank/cron-expression, as symfony/scheduler's CronExpressionTrigger asks for them)
+#   scripts/record.sh json-schema-fixtures crates/json-schema/tests/data/fixtures.json (how PHP reflects symfony/json-schema's test classes)
 #   scripts/record.sh json-streamer-fixtures crates/json-streamer/tests/data/fixtures.json (symfony/json-streamer's test classes, same recorder as serializer-fixtures)
 #   scripts/record.sh json-streamer-generated crates/json-streamer/tests/data/generated.json (stream reader files that the tests only require)
 #   scripts/record.sh object-mapper-fixtures crates/object-mapper/tests/data/fixtures.json (symfony/object-mapper's test classes as PHP reflects them, attribute objects with their private properties)
@@ -1625,6 +1626,17 @@ validator_depth() {
     echo "Validator answers for deeply nested objects written to $out"
 }
 
+json_schema_fixtures() {
+    local out=crates/json-schema/tests/data/fixtures.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/json_schema_fixtures.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "classes")' "$tmp"
+    mv "$tmp" "$out"
+    echo "json-schema test classes written to $out"
+}
+
 json_streamer_fixtures() {
     local out=crates/json-streamer/tests/data/fixtures.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2669,6 +2681,7 @@ case "${1:-}" in
     serializer-mime) serializer_mime ;;
     serializer-fixtures) serializer_fixtures ;;
     serializer-depth) serializer_depth ;;
+    json-schema-fixtures) json_schema_fixtures ;;
     json-streamer-fixtures) json_streamer_fixtures ;;
     json-streamer-generated) json_streamer_generated ;;
     object-mapper-fixtures) object_mapper_fixtures ;;

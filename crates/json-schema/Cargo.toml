@@ -1,0 +1,51 @@
+[package]
+name = "symfony-json-schema"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/json-schema component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[features]
+# The serializer's mapping: names, paths, groups, discriminator maps and
+# the date and UID formats of #[Context] (symfony/serializer is in
+# upstream's require-dev only).
+serializer = ["dep:symfony-serializer", "dep:symfony-property-access"]
+# ValidatorPropertySchemaEnricher and group sequences
+# (symfony/validator is in upstream's require-dev only).
+validator = ["dep:symfony-validator"]
+
+[dependencies]
+# Values and `json_encode()` as PHP has them.
+php-value = { workspace = true }
+# The @param descriptions of a function's parameters.
+phpstan-phpdoc-parser = { workspace = true }
+# `hash('sha256', ...)` of generic definition names (PLAN.md stack table).
+sha2 = { version = "0.11.2", default-features = false }
+# The cases of the application's enums.
+symfony-php-classes = { path = "../php-classes" }
+# Recursion as deep as the data, as PHP's call stack permits.
+symfony-php-call-stack = { path = "../php-call-stack" }
+# The paths of #[SerializedPath].
+symfony-property-access = { path = "../property-access", optional = true }
+symfony-property-info = { path = "../property-info" }
+symfony-serializer = { path = "../serializer", optional = true }
+symfony-type-info = { path = "../type-info" }
+symfony-validator = { path = "../validator", optional = true }
+
+[dev-dependencies]
+php-value = { workspace = true, features = ["vectors"] }
+rstest = "0.26.1"
+# The recorded fixture classes (tests/data/fixtures.json).
+serde_json = "1.0.154"
+symfony-property-info = { path = "../property-info" }
+
+[lints]
+workspace = true

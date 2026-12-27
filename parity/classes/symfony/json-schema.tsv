@@ -1,0 +1,28 @@
+# symfony/json-schema at 0155c8be3ad78ae890de348cd14e2c0a61e42813: upstream file	classes	code lines	status	rust files
+Attribute/JsonSchemaConstraint.php	JsonSchemaConstraint	32	ported	crates/json-schema/src/attribute.rs
+ClassSchemaResolver/ClassSchemaResolverInterface.php	ClassSchemaResolverInterface	10	ported	crates/json-schema/src/class_schema_resolver.rs
+ClassSchemaResolver/NativeClassSchemaResolver.php	NativeClassSchemaResolver	66	ported	crates/json-schema/src/class_schema_resolver/native_class_schema_resolver.rs
+Configuration.php	Configuration	51	ported	crates/json-schema/src/configuration.rs
+DefinitionParent.php	DefinitionParent	11	ported	crates/json-schema/src/definition_parent.rs
+DefinitionPolicy/DefinitionPolicyInterface.php	DefinitionPolicyInterface	10	ported	crates/json-schema/src/definition_policy.rs
+DefinitionPolicy/ShortNameDefinitionPolicy.php	ShortNameDefinitionPolicy	172	ported	crates/json-schema/src/definition_policy/short_name_definition_policy.rs
+DefinitionProcessor/DefinitionProcessorInterface.php	DefinitionProcessorInterface	10	ported	crates/json-schema/src/definition_processor.rs
+DependencyInjection/SerializerDefaultContextPass.php	SerializerDefaultContextPass	13	pending	
+Dialect.php	Dialect	49	ported	crates/json-schema/src/dialect.rs
+DialectKeywords.php	DialectKeywords	66	ported	crates/json-schema/src/dialect_keywords.rs
+Direction.php	Direction	6	ported	crates/json-schema/src/direction.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/json-schema/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/json-schema/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/json-schema/src/exception.rs
+JsonSchemaBundle.php	JsonSchemaBundle	40	pending	
+NullSyntax.php	NullSyntax	7	ported	crates/json-schema/src/dialect.rs
+PropertySchemaEnricher/AttributePropertySchemaEnricher.php	AttributePropertySchemaEnricher	40	ported	crates/json-schema/src/property_schema_enricher/attribute_property_schema_enricher.rs
+PropertySchemaEnricher/PropertySchema.php	PropertySchema	21	ported	crates/json-schema/src/property_schema_enricher.rs
+PropertySchemaEnricher/PropertySchemaEnricherInterface.php	PropertySchemaEnricherInterface	7	ported	crates/json-schema/src/property_schema_enricher.rs
+PropertySchemaEnricher/ValidatorPropertySchemaEnricher.php	ValidatorPropertySchemaEnricher	213	ported	crates/json-schema/src/property_schema_enricher/validator_property_schema_enricher.rs
+PropertySchemaProvider/PropertySchemaProviderInterface.php	PropertySchemaProviderInterface	8	ported	crates/json-schema/src/property_schema_provider.rs
+Resources/config/json_schema.php	-	38	pending	
+Schema.php	Schema	182	ported	crates/json-schema/src/schema.rs
+SchemaDocument.php	SchemaDocument	83	ported	crates/json-schema/src/schema_document.rs
+SchemaGenerator.php	SchemaGenerator	671	ported	crates/json-schema/src/schema_generator.rs crates/json-schema/src/schema_generator/defaults.rs crates/json-schema/src/schema_generator/generics.rs crates/json-schema/src/schema_generator/parameters.rs
+SchemaGeneratorInterface.php	SchemaGeneratorInterface	7	ported	crates/json-schema/src/schema_generator.rs

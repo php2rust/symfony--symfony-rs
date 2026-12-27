@@ -80,6 +80,7 @@ symfony/intl	v8.2.2	5e80f100e89892c34a0234efd6020ade6b89cad2	https://github.com/
 symfony/iqsms-notifier	v8.2.0	4a8627269f8d16c82f9384a5914c7e186dbe8478	https://github.com/symfony/iqsms-notifier.git
 symfony/isendpro-notifier	v8.2.0	ea7f05b9e55e680ff5b9790a07e4f2ef1b2a6335	https://github.com/symfony/isendpro-notifier.git
 symfony/json-path	v8.2.2	d75bd12f5240c75060849085c57209fcfc56c7e2	https://github.com/symfony/json-path.git
+symfony/json-schema	v8.2.2	0155c8be3ad78ae890de348cd14e2c0a61e42813	https://github.com/symfony/json-schema.git
 symfony/json-streamer	v8.2.1	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa	https://github.com/symfony/json-streamer.git
 symfony/kaz-info-teh-notifier	v8.2.1	6777dc2a71525bdcaffe5b66bcca9e55ed38aced	https://github.com/symfony/kaz-info-teh-notifier.git
 symfony/ldap	v8.2.1	6aacab20c533ac37da5a678b08c48c942e10feae	https://github.com/symfony/ldap.git

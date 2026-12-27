@@ -80,6 +80,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`php2rs-rustfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
 | [`symfony-scheduler`](crates/scheduler/README.md) | `symfony/scheduler` | Recurring messages and their triggers (periodical, cron with hashed expressions, callback, jitter, excluded times), `Schedule`, the `Checkpoint` shared by workers through a lock and a cache, `MessageGenerator`, `Scheduler` with its events, the Messenger transport and event listener, the trigger normalizer, `AddScheduleMessengerPass` and `debug:scheduler` |
 | [`symfony-json-path`](crates/json-path/README.md) | `symfony/json-path` | `JsonCrawler` (RFC 9535 queries over a JSON string or a stream, the stream reduced to the part a query needs with json-streamer's splitter, node and regex budgets), `JsonPath` (the query builder), the tokenizer, custom functions (`FunctionsProvider`, `FunctionReturnType`), `JsonPathCrawler`, and the PHPUnit assertions (`test` module) |
+| [`symfony-json-schema`](crates/json-schema/README.md) | `symfony/json-schema` | The JSON Schema of the types of an application (JSON Schema 2020-12, OpenAPI 3.0 and 3.1): `SchemaGenerator` with generic classes and shared definitions, the parameters of a function, `#[JsonSchemaConstraint]`, and the keywords from the serializer's mapping and the validator's constraints as build features |
 | [`symfony-json-streamer`](crates/json-streamer/README.md) | `symfony/json-streamer` | JSON streams: JsonStreamWriter and JsonStreamReader (they run the data model; dates, numbers and uids as value objects), the generated PHP files, the cache warmer and the compiler passes |
 | [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners, the test constraints, and the bridges' shared transport and factory test cases (feature `http-client`: the transports' HTTP client) |
 | [`symfony-all-my-sms-notifier`](crates/all-my-sms-notifier/README.md) | `symfony/all-my-sms-notifier` | the AllMySms SMS transport |
@@ -488,6 +489,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/iqsms-notifier | 12 | 12 | 0 | 0 |
 | symfony/isendpro-notifier | 14 | 14 | 0 | 0 |
 | symfony/json-path | 264 | 251 | 3 | 10 |
+| symfony/json-schema | 225 | 215 | 2 | 8 |
 | symfony/json-streamer | 331 | 316 | 5 | 10 |
 | symfony/kaz-info-teh-notifier | 15 | 15 | 0 | 0 |
 | symfony/ldap | 82 | 82 | 0 | 0 |
@@ -613,7 +615,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **36,802** | **34,689** | **1,355** | **758** |
+| **Total** | **37,027** | **34,904** | **1,357** | **766** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test
