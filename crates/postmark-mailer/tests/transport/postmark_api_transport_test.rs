@@ -8,8 +8,12 @@ use php_date::DateTimeImmutable;
 use php_value::{Key, PhpArray, Value};
 use rstest::rstest;
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
+use symfony_mailer::exception::Class;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailer::test::api::{at, callback_client, header_line, json_body, json_response};
+use symfony_mailer::test::api::{
+    array, at, callback_client, header_line, json_body, json_response, template_email,
+    tracked_email,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
@@ -301,4 +305,84 @@ fn testMultipleTagsAreNotAllowed() {
     let error = payload(&email).expect_err("a TransportException");
 
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+}
+
+#[test]
+fn testSendRemoteTemplate() {
+    let client = callback_client(|method, url, options| {
+        assert_eq!("POST", method);
+        assert_eq!("https://api.postmarkapp.com/email/withTemplate", url);
+
+        let body = json_body(options);
+        assert_eq!(&Value::Int(12345), at(&body, "TemplateId"));
+        assert_eq!(&array(r#"{"name": "Fabien"}"#), at(&body, "TemplateModel"));
+        for key in ["TemplateAlias", "Subject", "TextBody", "HtmlBody"] {
+            assert!(!body.contains_key(&Key::from(key)));
+        }
+
+        json_response(&array(r#"{"MessageID": "foobar"}"#), 200)
+    });
+
+    let mut mail = template_email("12345", r#"{"name": "Fabien"}"#);
+    mail.to([address("saif.gmati@symfony.com", "Saif Eddin")])
+        .expect("to");
+    mail.from([address("fabpot@symfony.com", "Fabien")])
+        .expect("from");
+
+    let message = transport(Some(client))
+        .send(&SharedMessage::new(mail), None)
+        .expect("sent")
+        .expect("a message");
+
+    assert_eq!("foobar", message.get_message_id());
+}
+
+#[test]
+fn testRemoteTemplateWithAlias() {
+    let payload = payload(&template_email("welcome", "[]")).expect("payload");
+
+    assert_eq!(&Value::from("welcome"), at(&payload, "TemplateAlias"));
+    assert!(!payload.contains_key(&Key::from("TemplateId")));
+    let model = at(&payload, "TemplateModel");
+    assert_eq!("stdClass", model.debug_type());
+    assert_eq!(
+        b"{}",
+        php_value::json::encode(model, 0, 512)
+            .expect("JSON")
+            .json
+            .expect("JSON")
+            .as_bytes()
+    );
+}
+
+#[test]
+fn testRemoteTemplateRejectsSubject() {
+    let mut email = template_email("welcome", "[]");
+    email.subject("Hello!").expect("subject");
+
+    let error = payload(&email).expect_err("an InvalidArgumentException");
+
+    assert_eq!(&Class::InvalidArgument, error.class());
+    assert_eq!(
+        "Postmark does not support overriding the subject of a template; define the subject in the template itself.",
+        error.message()
+    );
+}
+
+#[test]
+fn testTrackingHeader() {
+    for (flag, links) in [(true, "HtmlAndText"), (false, "None")] {
+        let payload = payload(&tracked_email(Some(flag), Some(flag))).expect("payload");
+
+        assert_eq!(&Value::Bool(flag), at(&payload, "TrackOpens"));
+        assert_eq!(&Value::from(links), at(&payload, "TrackLinks"));
+    }
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    let payload = payload(&tracked_email(Some(false), None)).expect("payload");
+
+    assert_eq!(&Value::Bool(false), at(&payload, "TrackOpens"));
+    assert!(!payload.contains_key(&Key::from("TrackLinks")));
 }

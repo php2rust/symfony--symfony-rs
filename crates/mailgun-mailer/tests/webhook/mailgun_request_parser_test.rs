@@ -12,7 +12,9 @@ use symfony_mailer::test::api::get;
 use symfony_mailgun_mailer::remote_event::MailgunPayloadConverter;
 use symfony_mailgun_mailer::webhook::MailgunRequestParser;
 use symfony_webhook::client::RequestParserInterface;
-use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::test::{
+    AbstractRequestParserTestCase, equals_recorded, mock_clock, recorded_fixture,
+};
 use symfony_webhook::{Error, ExceptionClass, Result};
 
 /// The recorded `getPayloads()` (scripts/record.sh webhook-fixtures).
@@ -169,4 +171,22 @@ fn testMalformedPayloadIsRejected() {
         .expect_err("a RejectWebhookException");
 
     assert_eq!(Some(ExceptionClass::RejectWebhook), class(&error));
+}
+
+#[test]
+fn testTheTimestampIsCheckedAgainstTheGivenClock() {
+    let test = MailgunRequestParserTest;
+    let payload = recorded_fixture(fixtures(), "delivered_messages.json").payload;
+    let mut request = test.create_request(&payload).expect("a request");
+    let sent = timestamp(&payload);
+    let _clock = clock::mock(sent + 86400);
+
+    let parser = MailgunRequestParser::new(MailgunPayloadConverter).with_clock(mock_clock(sent));
+
+    assert!(
+        parser
+            .parse(&mut request, &test.get_secret())
+            .expect("parsed")
+            .is_some()
+    );
 }

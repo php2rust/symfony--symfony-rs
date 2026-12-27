@@ -13,7 +13,9 @@ use symfony_aha_send_mailer::webhook::AhaSendRequestParser;
 use symfony_http_foundation::request::{ContentValue, Create, Request};
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::hash::hash_hmac_binary;
-use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::test::{
+    AbstractRequestParserTestCase, equals_recorded, mock_clock, recorded_fixture,
+};
 use symfony_webhook::{Error, ExceptionClass, Result};
 
 const SECRET: &str = "nxLe:L:fZLb7J_Wb3uFeWX/&z4Ed#9&DxPL%Ud&:jhpAW1gLaR%AEFwfKnwp60cC";
@@ -295,5 +297,24 @@ fn testRejectForgedSignatureBeforeParsingThePayload() {
             "Invalid signature".to_owned()
         ),
         test.rejected(&mut request, SECRET)
+    );
+}
+
+#[test]
+fn testTheTimestampIsCheckedAgainstTheGivenClock() {
+    let mut request = AhaSendRequestParserTest
+        .create_request(&delivered())
+        .expect("a request");
+    let timestamp = timestamp_of(&delivered());
+    let _clock = clock::mock(timestamp + 86400);
+
+    let parser =
+        AhaSendRequestParser::new(AhaSendPayloadConverter).with_clock(mock_clock(timestamp));
+
+    assert!(
+        parser
+            .parse(&mut request, SECRET)
+            .expect("parsed")
+            .is_some()
     );
 }

@@ -1,6 +1,6 @@
 # Symfony Mailer
 
-Private workspace crate: a port of `symfony/mailer` v8.1.15 (`ea806921`).
+Private workspace crate: a port of `symfony/mailer` v8.2.2 (`68bb6caa`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.
@@ -35,6 +35,9 @@ in PHP is `clone_message()` and `clone_envelope()`.
 | `EsmtpTransport`: EHLO with the HELO fallback, the capabilities, STARTTLS, `requireTls`, authentication with the CRAM-MD5, LOGIN, PLAIN and XOAUTH2 authenticators (in order, RSET after each refusal, the error texts and codes); `EsmtpTransportFactory` (`auto_tls`, `require_tls`, `verify_peer`, `peer_fingerprint`, `source_ip`, `local_domain`, `max_per_second`, `restart_threshold`, `ping_threshold`) | `Transport/Smtp/EsmtpTransport*.php`, `Transport/Smtp/Auth/*.php` | EsmtpTransportTest, EsmtpTransportFactoryTest, TransportTest |
 | The streams: `AbstractStream` (writes, `fgets()` reads with the timeout, closed and read errors, the debug log, `hasPendingData()`), `SocketStream` (TCP, `ssl://` and STARTTLS, with the context's `ssl` options and PHP's warning texts, on compatibility-tools' module `http_stream`: TLS 1.2 and 1.3, no server that PHP does not trust; `bindto`), `ProcessStream` (`/bin/sh -c` as `proc_open()`; output and error read by threads; the exit code at `terminate()`) | `Transport/Smtp/Stream/*.php` | AbstractStreamTest, SocketStreamTest (the cafile test against a local listener: upstream needs the internet); `tests/smtp/stream/tls_trust_test.rs` against PHP 8.4.27 (`scripts/record.sh tls-trust`) |
 | `SendmailTransport` (`-bs` through `SmtpTransport`, `-t` with `-f`, `--` and the recipients as `escapeshellarg()` arguments, `\r\n` to `\n`, dot-stuffing without `-i`), `SendmailTransportFactory`, `NativeTransportFactory` (`ini_get()` is a function given to the factory, PHP's defaults otherwise: `sendmail_path` is `/usr/sbin/sendmail -t -i`) | `Transport/SendmailTransport*.php`, `Transport/NativeTransportFactory.php` | SendmailTransportTest (shell-script fakes of the PHP fixtures), SendmailTransportFactoryTest, NativeTransportFactoryTest |
+| `RemoteTemplateEmail`, `RemoteTemplate` and `RemoteTemplateTransportInterface` (a transport class says with a declaration that it renders remote templates), `TrackingHeader` | `RemoteTemplate*.php`, `Transport/RemoteTemplateTransportInterface.php`, `Header/TrackingHeader.php` | the ports of their tests and of the bridges' |
+| The `rate_limiter` of a transport (feature `rate-limiter`), the global clock of symfony/clock for throttling and retry periods (feature `clock`), `close()` and `stop()` of `Transports`, `RoundRobinTransport` and `SendmailTransport` | `Transport/*.php` | AbstractTransportTest, RoundRobinTransportTest, TransportsTest |
+| The PGP/MIME listeners and `InMemoryPgpPublicKeyRepository` (feature `pgp`), `InMemorySmimeCertificateRepository`, what to do for a recipient without a certificate or key (`send_unencrypted`, `fail`, `encrypt`, `skip`), the encryption for the sender | `EventListener/Pgp*.php`, `EventListener/Smime*.php`, `EventListener/InMemory*.php` | the listener tests |
 | The listeners: `EnvelopeListener`, `MessageListener` (header rules, body renderer), `MessageLoggerListener`, `DkimSignedMessageListener`, `SmimeSignedMessageListener`, `SmimeEncryptedMessageListener` (on symfony-mime's signers) | `EventListener/*.php` | the listener tests |
 | Run-time services for the container (feature `dependency-injection`): `mailer.mailer`, `mailer.transports` (`Transport::fromStrings()`; the transports are made at the first send, because the factory iterator cannot resolve while the container builder makes a service), `mailer.messenger.message_handler`, the listeners, the transport factories | `Resources/config/mailer*.php` of FrameworkBundle | FrameworkBundle MailerTest |
 | `MessageDataCollector` (feature `data-collector`): the logged events, with the messages as serialized mime data | `DataCollector/MessageDataCollector.php` | FrameworkBundle MailerTest |
@@ -49,4 +52,5 @@ rendered (an `Email` whose subclass state is not rendered:
 `symfony_mime::EmailSubclass`).
 
 Not ported yet: `AbstractApiTransport::getRecipients()` (it compares the
-addresses by object identity).
+addresses by object identity); `MailerBundle` with its configuration and
+services (FrameworkBundle still has them).

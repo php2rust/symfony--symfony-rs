@@ -61,6 +61,22 @@ impl AbstractHttpTransport {
         })
     }
 
+    /// The transport of the class `class` (see
+    /// [`AbstractTransport::with_class`]).
+    #[must_use]
+    pub fn with_class(mut self, class: &'static str) -> Self {
+        self.base = self.base.with_class(class);
+        self
+    }
+
+    /// The transport of a class that implements
+    /// `RemoteTemplateTransportInterface`.
+    #[must_use]
+    pub fn with_remote_templates(mut self) -> Self {
+        self.base = self.base.with_remote_templates();
+        self
+    }
+
     /// `$this->client`.
     pub fn client(&self) -> &SharedHttpClient {
         &self.client
@@ -107,6 +123,25 @@ impl AbstractHttpTransport {
         self.base.send(name, message, envelope, |sent_message| {
             Self::do_send(sent_message, do_send_http)
         })
+    }
+
+    /// The same of the class `class` (`static::class`).
+    ///
+    /// # Errors
+    ///
+    /// The same.
+    pub fn send_as(
+        &self,
+        name: &str,
+        class: &str,
+        message: &SharedMessage,
+        envelope: Option<&EnvelopeRef>,
+        do_send_http: impl FnOnce(&mut SentMessage) -> Result<Response>,
+    ) -> Result<Option<SentMessage>> {
+        self.base
+            .send_as(name, class, message, envelope, |sent_message| {
+                Self::do_send(sent_message, do_send_http)
+            })
     }
 
     /// `doSend($message)`: the debug information of the response is added

@@ -27,6 +27,7 @@ postmark://ID@default
   the payload into a `MailerDeliveryEvent` or `MailerEngagementEvent`.
   The php-date port refuses the `?` format character, so the converter
   reads 7-digit microseconds (`Y-m-d\TH:i:s.u?P`) by hand.
+- A `RemoteTemplateEmail` is sent with the template of the provider.
 
 Tests: `cargo test -p symfony-postmark-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

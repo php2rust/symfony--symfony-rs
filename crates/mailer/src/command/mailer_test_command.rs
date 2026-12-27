@@ -125,11 +125,11 @@ impl CommandHandler for MailerTestCommand {
             .set_help(concat!(
                 "The <info>%command.name%</info> command tests a Mailer transport by sending a simple email message:\n",
                 "\n",
-                "<info>php %command.full_name% to@example.com</info>\n",
+                "<info>%command.invocation% to@example.com</info>\n",
                 "\n",
                 "You can also specify a specific transport:\n",
                 "\n",
-                "    <info>php %command.full_name% to@example.com --transport=transport_name</info>\n",
+                "    <info>%command.invocation% to@example.com --transport=transport_name</info>\n",
                 "\n",
                 "Note that this command bypasses the Messenger bus if configured.\n",
             ));

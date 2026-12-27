@@ -17,10 +17,17 @@ use crate::shared::{EnvelopeRef, SharedMessage};
 use crate::transport::abstract_transport::AbstractTransport;
 use crate::transport::transport_interface::TransportInterface;
 
-/// `final class NullTransport extends AbstractTransport`.
-#[derive(Debug, Default)]
+/// `final class NullTransport extends AbstractTransport implements
+/// RemoteTemplateTransportInterface`.
+#[derive(Debug)]
 pub struct NullTransport {
     base: AbstractTransport,
+}
+
+impl Default for NullTransport {
+    fn default() -> Self {
+        Self::new(None, None)
+    }
 }
 
 impl NullTransport {
@@ -33,7 +40,9 @@ impl NullTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Self {
         Self {
-            base: AbstractTransport::new(dispatcher, logger),
+            base: AbstractTransport::new(dispatcher, logger)
+                .with_class(Self::CLASS)
+                .with_remote_templates(),
         }
     }
 
@@ -51,6 +60,10 @@ impl TransportInterface for NullTransport {
     ) -> Result<Option<SentMessage>> {
         self.base
             .send(&self.to_string(), message, envelope, |_| Ok(()))
+    }
+
+    fn abstract_transport(&self) -> Option<&AbstractTransport> {
+        Some(&self.base)
     }
 }
 

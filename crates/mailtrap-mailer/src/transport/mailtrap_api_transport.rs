@@ -19,7 +19,7 @@ use symfony_mailer::transport::api_support::{
     string, text, text_body, truthy,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, HeaderBody};
 use symfony_mime::{Address, Email};
 
@@ -72,7 +72,7 @@ impl MailtrapApiTransport {
         inbox_id: Option<i64>,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            api: AbstractApiTransport::new(client, dispatcher, logger)?.with_remote_templates(),
             token: token.into(),
             inbox_id,
         })
@@ -156,15 +156,31 @@ impl MailtrapApiTransport {
     /// When the envelope has no sender, an address or header cannot be
     /// rendered, or there is more than one tag (`TransportException`).
     pub fn get_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
+        let template = email.get_remote_template();
         let sender = envelope.lock().get_sender()?;
         let mut payload = PhpArray::new();
         payload.insert("from", Self::encode_email(&sender)?);
         payload.insert("to", Self::encode_emails(&email.get_to())?);
         payload.insert("cc", Self::encode_emails(&email.get_cc())?);
         payload.insert("bcc", Self::encode_emails(&email.get_bcc())?);
-        payload.insert("subject", email.get_subject().map_or(Value::Null, string));
-        payload.insert("text", text_body(email).map_or(Value::Null, string));
-        payload.insert("html", html_body(email).map_or(Value::Null, string));
+        if let Some(template) = template {
+            if email.get_subject().is_some() {
+                return Err(Error::invalid_argument(
+                    "Mailtrap does not support overriding the subject of a template; define the subject in the template itself.",
+                ));
+            }
+            payload.insert("template_uuid", Value::from(template.get_reference()));
+            if !template.get_variables().is_empty() {
+                payload.insert(
+                    "template_variables",
+                    Value::Array(template.get_variables().clone()),
+                );
+            }
+        } else {
+            payload.insert("subject", email.get_subject().map_or(Value::Null, string));
+            payload.insert("text", text_body(email).map_or(Value::Null, string));
+            payload.insert("html", html_body(email).map_or(Value::Null, string));
+        }
         payload.insert("attachments", Value::Array(Self::get_attachments(email)?));
 
         let mut custom_variables = PhpArray::new();
@@ -180,6 +196,11 @@ impl MailtrapApiTransport {
             };
 
             if TagHeader::is(header) {
+                if template.is_some() {
+                    return Err(Error::invalid_argument(
+                        "Mailtrap does not allow a category when using a template; define the category in the template itself.",
+                    ));
+                }
                 if payload.contains_key(&Key::from("category")) {
                     return Err(Error::transport(
                         "Mailtrap only allows a single category per email.",
@@ -320,5 +341,9 @@ impl TransportInterface for MailtrapApiTransport {
             envelope,
             |_, email, envelope| self.do_send_api(&email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

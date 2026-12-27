@@ -35,6 +35,8 @@ impl TransportFactoryInterface for AhaSendTransportFactory {
         let user = AbstractTransportFactory::get_user(dsn)?;
 
         if "ahasend+api" == scheme {
+            // the account id of the v2 API
+            let account_id = AbstractTransportFactory::get_password(dsn).ok();
             let host = Some(dsn.get_host()).filter(|h| *h != "default");
             let port = dsn.get_port(None);
 
@@ -44,6 +46,7 @@ impl TransportFactoryInterface for AhaSendTransportFactory {
                     self.base.client.clone(),
                     self.base.dispatcher.clone(),
                     self.base.logger.clone(),
+                    account_id,
                 )?
                 .set_host(host)
                 .set_port(port),

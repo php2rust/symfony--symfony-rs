@@ -3,6 +3,7 @@
 //! Upstream: symfony/postmark-mailer Tests/Transport/PostmarkSmtpTransportTest.php
 
 use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::test::api::{NativeTracking, native_line};
 use symfony_mime::Email;
 use symfony_mime::header::Headers;
 use symfony_postmark_mailer::transport::{MessageStreamHeader, PostmarkSmtpTransport};
@@ -92,4 +93,52 @@ fn testMultipleTagsAreNotAllowed() {
     let error = add_postmark_headers(&mut email).expect_err("a TransportException");
 
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+}
+
+const TRACKING: NativeTracking = NativeTracking {
+    opens: "X-PM-TrackOpens",
+    clicks: "X-PM-TrackLinks",
+    opens_texts: ["true", "false"],
+    clicks_texts: ["HtmlAndText", "None"],
+};
+
+/// `addPostmarkHeaders()`, through `ReflectionMethod`.
+fn add_headers(email: &mut Email) {
+    add_postmark_headers(email).expect("headers");
+}
+
+#[test]
+fn testTrackingHeader() {
+    TRACKING.assert_both(add_headers);
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    TRACKING.assert_one_off(true, add_headers);
+}
+
+#[test]
+fn testExplicitPostmarkTrackingHeaderWinsOverTrackingHeader() {
+    TRACKING.assert_native_wins(true, add_headers);
+}
+
+#[test]
+fn testPlainTextTrackingHeaderIsResolved() {
+    let mut email = Email::new(None, None);
+    email
+        .get_headers_mut()
+        .add_text_header("X-Track", "opens=false; clicks=false")
+        .expect("header");
+
+    add_headers(&mut email);
+
+    assert_eq!(
+        "X-PM-TrackOpens: false",
+        native_line(&email, "X-PM-TrackOpens")
+    );
+    assert_eq!(
+        "X-PM-TrackLinks: None",
+        native_line(&email, "X-PM-TrackLinks")
+    );
+    assert!(!email.get_headers().has("X-Track"));
 }

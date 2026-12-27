@@ -12,7 +12,9 @@ use symfony_sendgrid_mailer::remote_event::SendgridPayloadConverter;
 use symfony_sendgrid_mailer::webhook::SendgridRequestParser;
 use symfony_webhook::Result;
 use symfony_webhook::client::RequestParserInterface;
-use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::test::{
+    AbstractRequestParserTestCase, equals_recorded, mock_clock, recorded_fixture,
+};
 
 use super::{TIMESTAMP, crlf, fixtures, rejected, rejection, request};
 
@@ -159,4 +161,23 @@ fn testRejectForgedSignatureBeforeParsingThePayload() {
         .expect_err("a RejectWebhookException");
 
     assert_eq!(rejected("Signature is wrong."), rejection(&error));
+}
+
+#[test]
+fn testTheTimestampIsCheckedAgainstTheGivenClock() {
+    let test = SendgridSignedRequestParserTest;
+    let mut request = test
+        .create_request(&recorded_fixture(fixtures(), "webhook.json").payload)
+        .expect("a request");
+    let _clock = clock::mock(TIMESTAMP + 86400);
+
+    let parser =
+        SendgridRequestParser::new(SendgridPayloadConverter).with_clock(mock_clock(TIMESTAMP));
+
+    assert!(
+        parser
+            .parse(&mut request, &test.get_secret())
+            .expect("parsed")
+            .is_some()
+    );
 }

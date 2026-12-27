@@ -12,16 +12,16 @@ use async_aws_core::exception::Error as AwsError;
 use async_aws_ses::SesClient;
 use async_aws_ses::input::SendEmailRequest;
 use async_aws_ses::value_object::{
-    Body, Content, Destination, EmailContent, Message as SesMessage, MessageHeader,
+    Body, Content, Destination, EmailContent, Message as SesMessage, MessageHeader, Template,
 };
-use php_value::base64;
+use php_value::{PhpArray, base64};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::exception::{Class, Error, Result};
 use symfony_mailer::header::MetadataHeader;
 use symfony_mailer::transport::TransportInterface;
-use symfony_mailer::transport::api_support::{html_body, text_body};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::transport::api_support::{html_body, json_or_throw, text_body};
+use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, HeaderBody, Headers};
 use symfony_mime::message_converter::MessageConverter;
 use symfony_mime::{Address, Email};
@@ -30,14 +30,15 @@ use super::ses_http_async_aws_transport::{
     SesHttpAsyncAwsTransport, aws_exception, header_value, lossy, ses_fields,
 };
 
-/// `class SesApiAsyncAwsTransport extends SesHttpAsyncAwsTransport`.
+/// `class SesApiAsyncAwsTransport extends SesHttpAsyncAwsTransport
+/// implements RemoteTemplateTransportInterface`.
 #[derive(Debug, PartialEq)]
 pub struct SesApiAsyncAwsTransport {
     http: SesHttpAsyncAwsTransport,
 }
 
 /// The headers that `getCustomHeaders()` leaves out.
-const HEADERS_TO_BYPASS: [&str; 12] = [
+const HEADERS_TO_BYPASS: [&str; 13] = [
     "from",
     "to",
     "cc",
@@ -50,6 +51,7 @@ const HEADERS_TO_BYPASS: [&str; 12] = [
     "x-ses-configuration-set",
     "x-ses-source-arn",
     "x-ses-list-management-options",
+    "x-ses-tenant",
 ];
 
 impl SesApiAsyncAwsTransport {
@@ -65,18 +67,26 @@ impl SesApiAsyncAwsTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Self {
         Self {
-            http: SesHttpAsyncAwsTransport::new(ses_client, dispatcher, logger),
+            http: SesHttpAsyncAwsTransport::new(ses_client, dispatcher, logger)
+                .with_remote_templates(Self::CLASS),
         }
+    }
+
+    /// `setTenant($tenant)`.
+    #[must_use]
+    pub fn set_tenant(mut self, tenant: Option<&str>) -> Self {
+        self.http = self.http.set_tenant(tenant);
+        self
     }
 
     /// `getRequest($message)`: the simple message of an `Email` without
     /// attachments, else the raw message of the parent class.
-    fn get_request(message: &SentMessage) -> Result<SendEmailRequest> {
+    fn get_request(&self, message: &SentMessage) -> Result<SendEmailRequest> {
         let original_message = message.get_original_message();
 
         if !original_message.is_message() {
             // the raw endpoint takes the message as-is, the same way an email with attachments does
-            return SesHttpAsyncAwsTransport::get_request(message, stringify_addresses);
+            return self.http.get_request(message, stringify_addresses);
         }
 
         let any_message = original_message.lock().clone();
@@ -96,25 +106,25 @@ impl SesApiAsyncAwsTransport {
             Err(error) => return Err(error.into()),
         };
 
+        let template = email.get_remote_template();
         if !email.get_attachments().is_empty() {
-            return SesHttpAsyncAwsTransport::get_request(message, stringify_addresses);
+            if template.is_some() {
+                return Err(Error::invalid_argument(
+                    "The Amazon SES API does not support attachments when using a remote template.",
+                ));
+            }
+
+            return self.http.get_request(message, stringify_addresses);
         }
 
         let envelope = message.get_envelope();
         let headers = email.get_headers();
 
-        let subject = email
-            .get_subject()
-            .ok_or_else(|| aws_exception(missing_data()))?;
-        let mut simple = SesMessage {
-            subject: Content {
-                data: lossy(subject),
-                charset: Some("utf-8".to_owned()),
-            },
-            body: Body::default(),
-            headers: None,
-            ..SesMessage::default()
-        };
+        if template.is_some() && email.get_subject().is_some() {
+            return Err(Error::invalid_argument(
+                "Amazon SES does not support overriding the subject of a template; define the subject in the template itself.",
+            ));
+        }
         let mut destination = Destination {
             to_addresses: Some(stringify_addresses(&Self::get_recipients(
                 &email, envelope,
@@ -134,18 +144,6 @@ impl SesApiAsyncAwsTransport {
         if !bcc.is_empty() {
             destination.bcc_addresses = Some(stringify_addresses(&bcc)?);
         }
-        if let Some(text) = text_body(&email) {
-            simple.body.text = Some(Content {
-                data: lossy(text),
-                charset: email.get_text_charset().map(str::to_owned),
-            });
-        }
-        if let Some(html) = html_body(&email) {
-            simple.body.html = Some(Content {
-                data: lossy(html),
-                charset: email.get_html_charset().map(str::to_owned),
-            });
-        }
         let reply_to = email.get_reply_to();
         if !reply_to.is_empty() {
             request.reply_to_addresses = Some(stringify_addresses(&reply_to)?);
@@ -158,19 +156,55 @@ impl SesApiAsyncAwsTransport {
             request.feedback_forwarding_email_address = Some(lossy(return_path.to_string()?));
         }
 
-        let custom_headers = Self::get_custom_headers(headers)?;
-        if !custom_headers.is_empty() {
-            simple.headers = Some(custom_headers);
-        }
+        request.tenant_name = self.http.get_tenant(headers)?;
+
+        let custom_headers =
+            Some(Self::get_custom_headers(headers)?).filter(|headers| !headers.is_empty());
 
         request.email_tags = fields.email_tags;
         request.destination = Some(destination);
-        request.content = Some(EmailContent {
-            simple: Some(simple),
-            ..EmailContent::default()
+        request.content = Some(if let Some(template) = template {
+            EmailContent {
+                template: Some(Template {
+                    template_name: Some(template.get_reference().to_owned()),
+                    template_data: Some(template_data(template.get_variables())?),
+                    headers: custom_headers,
+                    ..Template::default()
+                }),
+                ..EmailContent::default()
+            }
+        } else {
+            EmailContent {
+                simple: Some(Self::simple_message(&email, custom_headers)?),
+                ..EmailContent::default()
+            }
         });
 
         Ok(request)
+    }
+
+    /// The `Simple` content of an email without a template.
+    fn simple_message(email: &Email, headers: Option<Vec<MessageHeader>>) -> Result<SesMessage> {
+        let subject = email
+            .get_subject()
+            .ok_or_else(|| aws_exception(missing_data()))?;
+        let content = |data: Vec<u8>, charset: Option<&str>| Content {
+            data: lossy(data),
+            charset: charset.map(str::to_owned),
+        };
+
+        Ok(SesMessage {
+            subject: Content {
+                data: lossy(subject),
+                charset: Some("utf-8".to_owned()),
+            },
+            body: Body {
+                text: text_body(email).map(|text| content(text, email.get_text_charset())),
+                html: html_body(email).map(|html| content(html, email.get_html_charset())),
+            },
+            headers,
+            ..SesMessage::default()
+        })
     }
 
     /// `getRecipients($email, $envelope)`: the envelope's recipients that
@@ -258,6 +292,15 @@ impl SesApiAsyncAwsTransport {
     }
 }
 
+/// `json_encode($template->getVariables() ?: new \stdClass(),
+/// \JSON_THROW_ON_ERROR)`.
+fn template_data(variables: &PhpArray) -> Result<String> {
+    if variables.is_empty() {
+        return Ok("{}".to_owned());
+    }
+    json_or_throw(variables)
+}
+
 /// `new Content(['Data' => null])`.
 fn missing_data() -> AwsError {
     AwsError::invalid_argument("Missing required field \"Data\".")
@@ -312,6 +355,12 @@ impl TransportInterface for SesApiAsyncAwsTransport {
         envelope: Option<&EnvelopeRef>,
     ) -> Result<Option<SentMessage>> {
         self.http
-            .send_with(&self.to_string(), message, envelope, Self::get_request)
+            .send_with(&self.to_string(), message, envelope, |sent_message| {
+                self.get_request(sent_message)
+            })
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        self.http.abstract_transport()
     }
 }

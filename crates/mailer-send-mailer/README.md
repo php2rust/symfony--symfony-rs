@@ -23,6 +23,8 @@ mailersend://USERNAME:PASSWORD@default
   `webhook.test` ping (signed with `TEST_SECRET`) with a 202 rejection.
   `MailerSendPayloadConverter` turns the payload into a
   `MailerDeliveryEvent` or `MailerEngagementEvent`.
+- A `RemoteTemplateEmail` is sent with the template of the provider.
+- A `TagHeader` is supported in the API and SMTP transports.
 
 Tests: `cargo test -p symfony-mailer-send-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures_v1.json` and

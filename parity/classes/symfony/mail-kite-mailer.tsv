@@ -1,0 +1,4 @@
+# symfony/mail-kite-mailer at 76350235489f8fe69ffff65021fee89f3398ffbf: upstream file	classes	code lines	status	rust files
+Transport/MailKiteApiTransport.php	MailKiteApiTransport	118	ported	crates/mail-kite-mailer/src/transport/mail_kite_api_transport.rs
+Transport/MailKiteSmtpTransport.php	MailKiteSmtpTransport	14	ported	crates/mail-kite-mailer/src/transport/mail_kite_smtp_transport.rs
+Transport/MailKiteTransportFactory.php	MailKiteTransportFactory	26	ported	crates/mail-kite-mailer/src/transport/mail_kite_transport_factory.rs

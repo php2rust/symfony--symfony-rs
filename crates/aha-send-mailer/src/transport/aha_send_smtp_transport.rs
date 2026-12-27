@@ -9,11 +9,13 @@ use std::sync::Arc;
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::exception::Result;
-use symfony_mailer::header::TagHeader;
+use symfony_mailer::header::{TagHeader, TrackingHeader};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, Headers};
+
+const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Transport\\AhaSendSmtpTransport";
 
 symfony_mailer::esmtp_subclass! {
     /// `class AhaSendSmtpTransport extends EsmtpTransport`.
@@ -45,6 +47,7 @@ impl AhaSendSmtpTransport {
             None,
             None,
         )
+        .with_class(CLASS)
         .with_message_id_parser(parse_message_id);
         esmtp.set_require_tls(true);
         esmtp.set_username(username);
@@ -73,6 +76,11 @@ impl AhaSendSmtpTransport {
         for name in names {
             headers.remove(&name);
         }
+        TrackingHeader::replace_with_native(
+            headers,
+            ("AhaSend-Track-Opens", ["true", "false"]),
+            ("AhaSend-Track-Clicks", ["true", "false"]),
+        )?;
         if !tags.is_empty() {
             headers.add_text_header("AhaSend-Tags", tags.join(&b","[..]))?;
         }
@@ -99,4 +107,6 @@ impl TransportInterface for AhaSendSmtpTransport {
 
         self.esmtp.send(message, envelope)
     }
+
+    symfony_mailer::esmtp_subclass!(@inherited);
 }

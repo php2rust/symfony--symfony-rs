@@ -29,6 +29,7 @@ use symfony_mime::header::{Header, Headers};
 pub struct SesHttpAsyncAwsTransport {
     base: AbstractTransport,
     ses_client: SesClient,
+    tenant: Option<String>,
 }
 
 impl fmt::Debug for SesHttpAsyncAwsTransport {
@@ -80,9 +81,33 @@ impl SesHttpAsyncAwsTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Self {
         Self {
-            base: AbstractTransport::new(dispatcher, logger),
+            base: AbstractTransport::new(dispatcher, logger).with_class(Self::CLASS),
             ses_client,
+            tenant: None,
         }
+    }
+
+    /// The `parent::__construct()` of a subclass that sends remote
+    /// templates.
+    pub(crate) fn with_remote_templates(mut self, class: &'static str) -> Self {
+        self.base = self.base.with_class(class).with_remote_templates();
+        self
+    }
+
+    /// `setTenant($tenant)`.
+    #[must_use]
+    pub fn set_tenant(mut self, tenant: Option<&str>) -> Self {
+        self.tenant = tenant.map(str::to_owned);
+        self
+    }
+
+    /// `getTenant($headers)`: the `X-SES-TENANT` header, else the
+    /// configured tenant.
+    pub(crate) fn get_tenant(&self, headers: &Headers) -> Result<Option<String>> {
+        headers.get("X-SES-TENANT").map_or_else(
+            || Ok(self.tenant.clone()),
+            |header| Ok(Some(lossy(header.get_body_as_string()?))),
+        )
     }
 
     /// The `$sesClient` property.
@@ -201,6 +226,7 @@ impl SesHttpAsyncAwsTransport {
     /// `Message` as request fields. `stringify_addresses` is the class's
     /// `stringifyAddresses()`.
     pub(crate) fn get_request(
+        &self,
         message: &SentMessage,
         stringify_addresses: fn(&[Address]) -> Result<Vec<String>>,
     ) -> Result<SendEmailRequest> {
@@ -227,6 +253,9 @@ impl SesHttpAsyncAwsTransport {
             request.list_management_options = fields.list_management_options;
             request.email_tags = fields.email_tags;
         }
+        request.tenant_name = original_message
+            .with_headers(|headers| self.get_tenant(headers))
+            .unwrap_or_else(|| Ok(self.tenant.clone()))?;
 
         Ok(request)
     }
@@ -381,10 +410,10 @@ fn stringify_addresses(addresses: &[Address]) -> Result<Vec<String>> {
         .collect()
 }
 
-/// `assertEquals()` of two transports: the same client.
+/// `assertEquals()` of two transports: the same client and tenant.
 impl PartialEq for SesHttpAsyncAwsTransport {
     fn eq(&self, other: &Self) -> bool {
-        self.same_client(other)
+        self.same_client(other) && self.tenant == other.tenant
     }
 }
 
@@ -401,7 +430,11 @@ impl TransportInterface for SesHttpAsyncAwsTransport {
         envelope: Option<&EnvelopeRef>,
     ) -> Result<Option<SentMessage>> {
         self.send_with(&self.to_string(), message, envelope, |sent_message| {
-            Self::get_request(sent_message, stringify_addresses)
+            self.get_request(sent_message, stringify_addresses)
         })
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.base)
     }
 }

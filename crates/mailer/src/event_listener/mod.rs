@@ -4,10 +4,17 @@
 
 pub mod dkim_signed_message_listener;
 pub mod envelope_listener;
+pub mod in_memory_pgp_public_key_repository;
+pub mod in_memory_smime_certificate_repository;
 pub mod message_listener;
 pub mod message_logger_listener;
 #[cfg(feature = "messenger")]
 pub mod messenger_transport_listener;
+#[cfg(feature = "pgp")]
+pub mod pgp_mime_encrypted_message_listener;
+#[cfg(feature = "pgp")]
+pub mod pgp_mime_signed_message_listener;
+pub mod pgp_public_key_repository_interface;
 mod signing;
 pub mod smime_certificate_repository_interface;
 pub mod smime_encrypted_message_listener;
@@ -15,12 +22,19 @@ pub mod smime_signed_message_listener;
 
 pub use dkim_signed_message_listener::DkimSignedMessageListener;
 pub use envelope_listener::EnvelopeListener;
+pub use in_memory_pgp_public_key_repository::InMemoryPgpPublicKeyRepository;
+pub use in_memory_smime_certificate_repository::InMemorySmimeCertificateRepository;
 pub use message_listener::MessageListener;
 pub use message_logger_listener::MessageLoggerListener;
 #[cfg(feature = "messenger")]
 pub use messenger_transport_listener::MessengerTransportListener;
+#[cfg(feature = "pgp")]
+pub use pgp_mime_encrypted_message_listener::{OnMissingKey, PgpMimeEncryptedMessageListener};
+#[cfg(feature = "pgp")]
+pub use pgp_mime_signed_message_listener::PgpMimeSignedMessageListener;
+pub use pgp_public_key_repository_interface::PgpPublicKeyRepositoryInterface;
 pub use smime_certificate_repository_interface::SmimeCertificateRepositoryInterface;
-pub use smime_encrypted_message_listener::SmimeEncryptedMessageListener;
+pub use smime_encrypted_message_listener::{OnMissingCertificate, SmimeEncryptedMessageListener};
 pub use smime_signed_message_listener::SmimeSignedMessageListener;
 use symfony_event_dispatcher::Throwable;
 use symfony_event_dispatcher_contracts::EventObject;

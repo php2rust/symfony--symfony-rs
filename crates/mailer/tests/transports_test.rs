@@ -1,12 +1,19 @@
 //! Upstream: symfony/mailer Tests/Transport/TransportsTest.php
 
+use std::sync::Arc;
+
 use symfony_mailer::SharedMessage;
-use symfony_mailer::transport::{TransportInterface, Transports};
+use symfony_mailer::transport::smtp::SmtpTransport;
+use symfony_mailer::transport::{
+    RoundRobinTransport, SharedTransport, TransportInterface, Transports,
+};
 use symfony_mime::Message;
 use symfony_mime::header::{HeaderBody, Headers};
 use symfony_mime::part::{Part, TextPart};
+use symfony_mime::raw_message::RawMessage;
 
-use crate::support::{MockTransport, failure};
+use crate::smtp::dummy_stream::DummyStream;
+use crate::support::{MockTransport, envelope, failure, interactive_sendmail};
 
 fn message(transport: Option<&str>) -> SharedMessage {
     let mut headers = Headers::default();
@@ -85,4 +92,43 @@ fn testTransportRestoredAfterFailure() {
         .with_headers(|headers| headers.get_header_body("X-Transport"))
         .flatten();
     assert!(matches!(header, Some(HeaderBody::Text(text)) if text == b"foo"));
+}
+
+#[test]
+fn testCloseStopsTheTransportsThatHoldAConnection() {
+    let smtp_stream = DummyStream::default();
+    let round_robin_stream = DummyStream::default();
+    let sendmail_stream = DummyStream::default();
+    let started = |stream: &DummyStream| {
+        let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+        transport.start().expect("started");
+        Arc::new(transport)
+    };
+    let sendmail = interactive_sendmail(&sendmail_stream);
+    let envelope = envelope("sender@example.org", "recipient@example.org");
+    let message = SharedMessage::from(RawMessage::new("Message"));
+    sendmail.send(&message, Some(&envelope)).expect("sent");
+    let transports = Transports::new([
+        ("smtp".to_owned(), started(&smtp_stream) as SharedTransport),
+        (
+            "roundrobin".to_owned(),
+            Arc::new(
+                RoundRobinTransport::new(vec![started(&round_robin_stream)], None, None)
+                    .expect("transport"),
+            ),
+        ),
+        ("sendmail".to_owned(), Arc::new(sendmail)),
+        ("dummy".to_owned(), MockTransport::new("dummy").shared()),
+    ])
+    .expect("transports");
+    assert!(!smtp_stream.is_closed());
+
+    transports.close().expect("closed");
+
+    assert!(smtp_stream.is_closed());
+    assert!(round_robin_stream.is_closed());
+    assert!(sendmail_stream.is_closed());
+
+    transports.send(&message, Some(&envelope)).expect("sent");
+    assert!(!smtp_stream.is_closed());
 }

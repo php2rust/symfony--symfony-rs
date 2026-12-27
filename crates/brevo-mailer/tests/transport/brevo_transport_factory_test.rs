@@ -33,7 +33,7 @@ impl AbstractTransportFactoryTestCase for BrevoTransportFactoryTest {
 /// The transports `createProvider()` expects.
 enum Expected {
     Api,
-    Smtp,
+    Smtp(Option<i64>),
 }
 
 #[rstest]
@@ -46,9 +46,10 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
 }
 
 #[rstest]
-#[case::brevo(dsn("brevo", "default", Some(USER), Some(PASSWORD), None, &[]), Expected::Smtp)]
-#[case::smtp(dsn("brevo+smtp", "default", Some(USER), Some(PASSWORD), None, &[]), Expected::Smtp)]
-#[case::smtp_port(dsn("brevo+smtp", "default", Some(USER), Some(PASSWORD), Some(465), &[]), Expected::Smtp)]
+#[case::brevo(dsn("brevo", "default", Some(USER), Some(PASSWORD), None, &[]), Expected::Smtp(None))]
+#[case::smtp(dsn("brevo+smtp", "default", Some(USER), Some(PASSWORD), None, &[]), Expected::Smtp(None))]
+#[case::smtp_port(dsn("brevo+smtp", "default", Some(USER), Some(PASSWORD), Some(465), &[]), Expected::Smtp(None))]
+#[case::smtp_port_587(dsn("brevo+smtp", "default", Some(USER), Some(PASSWORD), Some(587), &[]), Expected::Smtp(Some(587)))]
 #[case::api(dsn("brevo+api", "default", Some(USER), None, None, &[]), Expected::Api)]
 fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
     let test = BrevoTransportFactoryTest;
@@ -63,13 +64,13 @@ fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
                     .expect("transport");
             assert_eq!(expected, *transport);
         }
-        Expected::Smtp => {
+        Expected::Smtp(port) => {
             let transport = test
                 .create::<BrevoSmtpTransport>(&dsn)
                 .expect("a transport")
                 .expect("a BrevoSmtpTransport");
             let expected =
-                BrevoSmtpTransport::new(USER, PASSWORD, None, Some(Arc::new(NullLogger)));
+                BrevoSmtpTransport::new(USER, PASSWORD, None, Some(Arc::new(NullLogger)), port);
             assert_eq!(expected, *transport);
         }
     }
@@ -99,4 +100,26 @@ fn testIncompleteDsnException(#[case] dsn: Dsn) {
             .incomplete_dsn_exception(&dsn)
             .is_some()
     );
+}
+
+#[test]
+fn testSmtpTransportRequiresTls() {
+    let is_tls_required = |scheme: &str, options: &[(&str, &str)]| {
+        BrevoTransportFactoryTest
+            .create::<BrevoSmtpTransport>(&dsn(
+                scheme,
+                "default",
+                Some(USER),
+                Some(PASSWORD),
+                Some(587),
+                options,
+            ))
+            .expect("a transport")
+            .expect("a BrevoSmtpTransport")
+            .is_tls_required()
+    };
+
+    assert!(is_tls_required("brevo", &[]));
+    assert!(is_tls_required("brevo+smtp", &[]));
+    assert!(!is_tls_required("brevo+smtp", &[("require_tls", "false")]));
 }

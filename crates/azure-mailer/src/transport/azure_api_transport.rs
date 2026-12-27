@@ -9,8 +9,7 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use hmac::{Hmac, KeyInit, Mac};
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{PhpArray, Value, base64};
+use php_value::{PhpArray, Value, base64, clock, datetime};
 use psr_log::LoggerInterface;
 use sha2::{Digest, Sha256};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
@@ -18,7 +17,7 @@ use symfony_http_client::Response;
 use symfony_mailer::exception::{Class, Error, Result};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
-    at, attachment_content_type, attachment_filename, get, string, text,
+    at, attachment_content_type, attachment_filename, combined_tracking, get, string, text,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
@@ -31,7 +30,7 @@ const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\Azure\\Transport\\Azure
 const DECODING: &str = "Symfony\\Contracts\\HttpClient\\Exception\\DecodingExceptionInterface";
 
 /// `getMessageCustomHeaders()`'s `$headersToBypass`.
-const HEADERS_TO_BYPASS: [&str; 14] = [
+const HEADERS_TO_BYPASS: [&str; 15] = [
     "x-ms-client-request-id",
     "operation-id",
     "authorization",
@@ -46,6 +45,7 @@ const HEADERS_TO_BYPASS: [&str; 14] = [
     "subject",
     "content-type",
     "reply-to",
+    "x-track",
 ];
 
 /// `final class AzureApiTransport extends AbstractApiTransport`.
@@ -304,7 +304,10 @@ impl AzureApiTransport {
         );
         data.insert(
             "userEngagementTrackingDisabled",
-            Value::from(self.disable_tracking),
+            Value::from(
+                combined_tracking(email.get_headers())
+                    .map_or(self.disable_tracking, |tracking| !tracking),
+            ),
         );
         data.insert(
             "headers",
@@ -373,8 +376,7 @@ impl AzureApiTransport {
     /// `getSignedHeaders($payload)`.
     fn get_signed_headers(&self, payload: &PhpArray) -> Result<PhpArray> {
         let verb = "POST";
-        let utc_now = DateTimeImmutable::new("now", Some(&DateTimeZone::utc()))
-            .map_or_default(|now| now.format("D, d M Y H:i:s \\G\\M\\T"));
+        let utc_now = datetime::gmdate("D, d M Y H:i:s \\G\\M\\T", clock::time());
         let content_hash = content_hash(json_encode(payload).as_bytes());
         let endpoint = self.get_azure_cs_endpoint();
         let host = endpoint.replace("https://", "");
@@ -446,5 +448,9 @@ impl TransportInterface for AzureApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

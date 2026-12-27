@@ -36,6 +36,8 @@ impl std::fmt::Debug for SmimeSignedMessageListener {
 impl SmimeSignedMessageListener {
     /// `SmimeSignedMessageListener::class`.
     pub const CLASS: &'static str = CLASS;
+    /// `SmimeSignedMessageListener::PRIORITY`.
+    pub const PRIORITY: i64 = -128;
 
     /// `new SmimeSignedMessageListener($signer)`.
     pub fn new(signer: Arc<SMimeSigner>) -> Self {
@@ -85,7 +87,7 @@ impl EventSubscriber for SmimeSignedMessageListener {
     fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
         vec![(
             MessageEvent::CLASS,
-            Subscription::Prioritized("onMessage", -128),
+            Subscription::Prioritized("onMessage", Self::PRIORITY),
         )]
     }
 }

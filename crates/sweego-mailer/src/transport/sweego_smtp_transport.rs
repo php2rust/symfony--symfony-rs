@@ -10,6 +10,8 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
 
+const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\Sweego\\Transport\\SweegoSmtpTransport";
+
 symfony_mailer::esmtp_subclass! {
     /// `final class SweegoSmtpTransport extends EsmtpTransport`.
     SweegoSmtpTransport
@@ -27,7 +29,8 @@ impl SweegoSmtpTransport {
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Self {
-        let esmtp = EsmtpTransport::new(host, port, Some(true), dispatcher, logger, None, None);
+        let esmtp = EsmtpTransport::new(host, port, Some(true), dispatcher, logger, None, None)
+            .with_class(CLASS);
         esmtp.set_username(login);
         esmtp.set_password(password);
         Self { esmtp }

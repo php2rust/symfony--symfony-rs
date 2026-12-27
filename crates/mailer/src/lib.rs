@@ -20,6 +20,8 @@ pub mod header;
 pub mod mailer;
 #[cfg(feature = "messenger")]
 pub mod messenger;
+pub mod remote_template;
+pub mod remote_template_email;
 pub mod sent_message;
 pub mod shared;
 pub mod test;
@@ -29,6 +31,8 @@ pub mod transport_factory;
 pub use envelope::Envelope;
 pub use exception::{Error, Result};
 pub use mailer::{Mailer, MailerInterface};
+pub use remote_template::RemoteTemplate;
+pub use remote_template_email::{RemoteTemplateEmail, RemoteTemplateEmailExt};
 pub use sent_message::SentMessage;
 pub use shared::{EnvelopeRef, SharedMessage};
 pub use transport_factory::Transport;

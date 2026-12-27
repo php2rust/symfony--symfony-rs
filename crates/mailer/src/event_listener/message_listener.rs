@@ -141,16 +141,15 @@ impl MessageListener {
                         headers.add(header.clone())?;
                         continue;
                     }
-                    let Some(Header::MailboxList(existing)) = headers.get_mut(name) else {
+                    let (Some(Header::MailboxList(existing)), Header::MailboxList(header)) =
+                        (headers.get_mut(name), header)
+                    else {
                         return Err(Error::new(
                             Class::Runtime,
                             format!("Unable to set header \"{name}\"."),
                         ));
                     };
-                    Headers::check_header_class(header)?;
-                    if let Header::MailboxList(header) = header {
-                        existing.add_addresses(header.get_address_list().iter().cloned());
-                    }
+                    existing.add_addresses(header.get_address_list().iter().cloned());
                 }
                 _ => {}
             }

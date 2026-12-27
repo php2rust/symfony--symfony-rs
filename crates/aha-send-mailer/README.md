@@ -21,6 +21,11 @@ ahasend+smtp://USERNAME:PASSWORD@default
   `webhook-id`, `webhook-timestamp` (300 s window) and `webhook-signature`
   (HMAC-SHA256) headers, and `AhaSendPayloadConverter` turns the event into
   an `AhaSendDeliveryEvent` or a `MailerEngagementEvent`.
+- With an account id in the DSN, the API transport uses the v2 API; the
+  legacy v1 API is deprecated. The remote event id is the `Message-ID` of
+  the v2 API.
+- The request parser takes a clock (`with_clock()`).
+- A `TrackingHeader` becomes the provider's tracking settings.
 
 Tests: `cargo test -p symfony-aha-send-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

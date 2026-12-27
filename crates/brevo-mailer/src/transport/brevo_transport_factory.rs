@@ -53,12 +53,16 @@ impl TransportFactoryInterface for BrevoTransportFactory {
             ));
         }
 
-        Ok(Arc::new(BrevoSmtpTransport::new(
+        let transport = BrevoSmtpTransport::new(
             AbstractTransportFactory::get_user(dsn)?,
             AbstractTransportFactory::get_password(dsn)?,
             self.base.dispatcher.clone(),
             self.base.logger.clone(),
-        )))
+            dsn.get_port(None),
+        );
+        transport.set_require_tls(dsn.get_boolean_option("require_tls", true));
+
+        Ok(Arc::new(transport))
     }
 
     fn supports(&self, dsn: &Dsn) -> bool {

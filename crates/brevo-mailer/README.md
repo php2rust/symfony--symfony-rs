@@ -22,6 +22,9 @@ brevo://USERNAME:PASSWORD@default
   from Brevo's IP ranges (or the ones given) with the `Basic` credentials
   of the secret, and `BrevoPayloadConverter` turns the payload into a
   `MailerDeliveryEvent` or `MailerEngagementEvent`.
+- A `RemoteTemplateEmail` is sent with the template of the provider.
+- The SMTP port comes from the DSN. The `templateid` and `params` headers
+  are deprecated.
 
 Tests: `cargo test -p symfony-brevo-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

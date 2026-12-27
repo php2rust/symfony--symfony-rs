@@ -7,20 +7,21 @@
 use std::fmt;
 use std::sync::Arc;
 
+use php_value::object::StdClass;
 use php_value::{PhpArray, Value, ops};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
-use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::abstract_transport::stringify_addresses;
 use symfony_mailer::transport::api_support::{
-    ResponseError, address_string, at, attachment_content_type, attachment_filename,
-    status_and_array, string, text,
+    ResponseError, address_string, at, attachment_content_type, attachment_filename, html_body,
+    status_and_array, string, text, text_body,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, HeaderBody};
 use symfony_mime::{Address, Email};
 
@@ -71,7 +72,8 @@ impl PostmarkApiTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher.clone(), logger)?,
+            api: AbstractApiTransport::new(client, dispatcher.clone(), logger)?
+                .with_remote_templates(),
             key: key.into(),
             dispatcher,
             message_stream: None,
@@ -111,7 +113,12 @@ impl PostmarkApiTransport {
         let mut options = PhpArray::new();
         options.insert("headers", Value::Array(headers));
         options.insert("json", Value::Array(self.get_payload(email, envelope)?));
-        let url = format!("https://{}/email", self.get_endpoint());
+        let endpoint = if email.get_remote_template().is_some() {
+            "/email/withTemplate"
+        } else {
+            "/email"
+        };
+        let url = format!("https://{}{endpoint}", self.get_endpoint());
         let response = self
             .api
             .http
@@ -197,22 +204,18 @@ impl PostmarkApiTransport {
         payload.insert("Cc", implode_addresses(&email.get_cc())?);
         payload.insert("Bcc", implode_addresses(&email.get_bcc())?);
         payload.insert("ReplyTo", implode_addresses(&email.get_reply_to())?);
-        payload.insert("Subject", email.get_subject().map_or(Value::Null, string));
-        payload.insert(
-            "TextBody",
-            email
-                .get_text_body()
-                .and_then(AbstractApiTransport::body_string)
-                .map_or(Value::Null, string),
-        );
-        payload.insert(
-            "HtmlBody",
-            email
-                .get_html_body()
-                .and_then(AbstractApiTransport::body_string)
-                .map_or(Value::Null, string),
-        );
+        Self::add_content(&mut payload, email)?;
         payload.insert("Attachments", Value::Array(Self::get_attachments(email)?));
+
+        if let Some(tracking) = TrackingHeader::from_headers(email.get_headers()) {
+            if let Some(opens) = tracking.get_opens() {
+                payload.insert("TrackOpens", Value::Bool(opens));
+            }
+            if let Some(clicks) = tracking.get_clicks() {
+                let links = if clicks { "HtmlAndText" } else { "None" };
+                payload.insert("TrackLinks", Value::from(links));
+            }
+        }
 
         let mut metadata = PhpArray::new();
         let mut custom = Vec::new();
@@ -227,6 +230,7 @@ impl PostmarkApiTransport {
                 "sender",
                 "reply-to",
                 "date",
+                "x-track",
             ]
             .contains(&name)
             {
@@ -279,6 +283,41 @@ impl PostmarkApiTransport {
         }
 
         Ok(payload)
+    }
+
+    /// The subject and the bodies of the email, or its remote template.
+    fn add_content(payload: &mut PhpArray, email: &Email) -> Result<()> {
+        let Some(template) = email.get_remote_template() else {
+            payload.insert("Subject", email.get_subject().map_or(Value::Null, string));
+            payload.insert("TextBody", text_body(email).map_or(Value::Null, string));
+            payload.insert("HtmlBody", html_body(email).map_or(Value::Null, string));
+
+            return Ok(());
+        };
+
+        if email.get_subject().is_some() {
+            return Err(Error::invalid_argument(
+                "Postmark does not support overriding the subject of a template; define the subject in the template itself.",
+            ));
+        }
+        let reference = Value::from(template.get_reference());
+        if !template.get_reference().is_empty()
+            && template.get_reference().bytes().all(|c| c.is_ascii_digit())
+        {
+            payload.insert("TemplateId", Value::from(ops::to_int(&reference)));
+        } else {
+            payload.insert("TemplateAlias", reference);
+        }
+        payload.insert(
+            "TemplateModel",
+            if template.get_variables().is_empty() {
+                Value::new_object(StdClass::default())
+            } else {
+                Value::Array(template.get_variables().clone())
+            },
+        );
+
+        Ok(())
     }
 
     /// `$header->getValue()` of an `UnstructuredHeader`.
@@ -375,5 +414,9 @@ impl TransportInterface for PostmarkApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

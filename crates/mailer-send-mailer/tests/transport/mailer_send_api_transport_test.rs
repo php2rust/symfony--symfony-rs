@@ -7,12 +7,17 @@ use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
 use symfony_mailer::SharedMessage;
-use symfony_mailer::test::api::{at, callback_client, get, json_body, json_response, string_of};
+use symfony_mailer::test::api::{
+    array, at, callback_client, envelope, get, has_key, json_body, json_response, path, string_of,
+    template_email, tracked_email,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer_send_mailer::transport::MailerSendApiTransport;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
+
+use super::{TOO_MANY_TAGS, tagged_email};
 
 const HTTP_TRANSPORT_EXCEPTION: &str =
     "Symfony\\Component\\Mailer\\Exception\\HttpTransportException";
@@ -225,4 +230,81 @@ fn testSendThrowsForBadResponse() {
     });
 
     assert!(send_error(client).contains("Unable to send an email: \"test\" (code 202)."));
+}
+
+/// `getPayload()` with an envelope from alice to bob, through
+/// `ReflectionMethod`.
+fn payload(email: &Email) -> symfony_mailer::exception::Result<Value> {
+    MailerSendApiTransport::get_payload(email, &envelope("alice@system.com", &["bob@system.com"]))
+        .map(Value::Array)
+}
+
+#[test]
+fn testRemoteTemplate() {
+    let payload =
+        payload(&template_email("tpl_123", r#"{"firstName": "Fabien"}"#)).expect("payload");
+
+    assert_eq!(&Value::from("tpl_123"), get(&payload, "template_id"));
+    assert_eq!(
+        &array(r#"[{"email": "bob@system.com", "data": {"firstName": "Fabien"}}]"#),
+        get(&payload, "personalization")
+    );
+    for key in ["subject", "text", "html"] {
+        assert!(!has_key(&payload, key));
+    }
+}
+
+#[test]
+fn testRemoteTemplateWithSubject() {
+    let mut email = template_email("tpl_123", "[]");
+    email.subject("Hello!").expect("subject");
+
+    let payload = payload(&email).expect("payload");
+
+    assert_eq!(&Value::from("Hello!"), get(&payload, "subject"));
+    assert_eq!(&Value::from("tpl_123"), get(&payload, "template_id"));
+    assert!(!has_key(&payload, "personalization"));
+}
+
+#[test]
+fn testTrackingHeader() {
+    for flag in [true, false] {
+        let payload = payload(&tracked_email(Some(flag), Some(flag))).expect("payload");
+
+        assert_eq!(&Value::Bool(flag), path(&payload, "settings.track_opens"));
+        assert_eq!(&Value::Bool(flag), path(&payload, "settings.track_clicks"));
+    }
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    let payload = payload(&tracked_email(None, Some(false))).expect("payload");
+
+    assert!(!has_key(get(&payload, "settings"), "track_opens"));
+    assert_eq!(&Value::Bool(false), path(&payload, "settings.track_clicks"));
+}
+
+#[test]
+fn testTagHeaders() {
+    let payload = payload(&tagged_email(&["tag1", "tag2"])).expect("payload");
+
+    assert_eq!(&array(r#"["tag1", "tag2"]"#), get(&payload, "tags"));
+}
+
+#[test]
+fn testPayloadHasNoTagsWithoutTagHeader() {
+    let payload = payload(&Email::new(None, None)).expect("payload");
+
+    assert!(!has_key(&payload, "tags"));
+}
+
+#[test]
+fn testTagHeadersThrowsForTooManyTags() {
+    let error = payload(&tagged_email(&[
+        "tag0", "tag1", "tag2", "tag3", "tag4", "tag5",
+    ]))
+    .expect_err("a TransportException");
+
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert_eq!(TOO_MANY_TAGS, error.message());
 }

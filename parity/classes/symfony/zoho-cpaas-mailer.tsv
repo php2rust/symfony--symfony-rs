@@ -1,0 +1,4 @@
+# symfony/zoho-cpaas-mailer at a05003676741eec1294522af6ab96fb743b55809: upstream file	classes	code lines	status	rust files
+Transport/ZohoCpaasApiTransport.php	ZohoCpaasApiTransport	172	ported	crates/zoho-cpaas-mailer/src/transport/zoho_cpaas_api_transport.rs
+Transport/ZohoCpaasSmtpTransport.php	ZohoCpaasSmtpTransport	41	ported	crates/zoho-cpaas-mailer/src/transport/zoho_cpaas_smtp_transport.rs
+Transport/ZohoCpaasTransportFactory.php	ZohoCpaasTransportFactory	26	ported	crates/zoho-cpaas-mailer/src/transport/zoho_cpaas_transport_factory.rs

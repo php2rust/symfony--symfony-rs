@@ -12,20 +12,23 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
-use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
-    ResponseError, at, attachment_body, attachment_filename, html_body, status_and_array, string,
-    text, text_body,
+    ResponseError, at, attachment_body, attachment_filename, combined_tracking, html_body,
+    status_and_array, string, text, text_body,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::{
+    EnvelopeRef, RemoteTemplateEmail, RemoteTemplateEmailExt as _, SentMessage, SharedMessage,
+};
 use symfony_mime::header::{Header, Headers};
 use symfony_mime::{Address, Email};
 
 const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\Brevo\\Transport\\BrevoApiTransport";
 
-/// `final class BrevoApiTransport extends AbstractApiTransport`.
+/// `final class BrevoApiTransport extends AbstractApiTransport implements
+/// RemoteTemplateTransportInterface`.
 pub struct BrevoApiTransport {
     api: AbstractApiTransport,
     key: String,
@@ -53,7 +56,7 @@ impl BrevoApiTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            api: AbstractApiTransport::new(client, dispatcher, logger)?.with_remote_templates(),
             key: key.into(),
         })
     }
@@ -132,11 +135,11 @@ impl BrevoApiTransport {
         Ok(response)
     }
 
-    /// `formatAddresses($addresses)`.
-    fn format_addresses(addresses: &[Address]) -> Result<Vec<Value>> {
+    /// `formatAddresses($addresses, $tracking)`.
+    fn format_addresses(addresses: &[Address], tracking: Option<bool>) -> Result<Vec<Value>> {
         let mut formatted_addresses = Vec::new();
         for address in addresses {
-            formatted_addresses.push(Self::format_address(address)?);
+            formatted_addresses.push(Self::format_address(address, tracking)?);
         }
 
         Ok(formatted_addresses)
@@ -149,16 +152,40 @@ impl BrevoApiTransport {
     ///
     /// When the envelope has no sender or a header cannot be rendered.
     pub fn get_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
+        // Brevo has a single combined "tracking consent" flag, which
+        // anonymises the open and click events rather than disabling them.
+        let tracking = combined_tracking(email.get_headers());
+        let template = email.get_remote_template();
         let sender = envelope.lock().get_sender()?;
         let mut payload = PhpArray::new();
-        payload.insert("sender", Self::format_address(&sender)?);
+        payload.insert("sender", Self::format_address(&sender, None)?);
         payload.insert(
             "to",
             Value::Array(PhpArray::list(Self::format_addresses(
                 &AbstractApiTransport::get_recipients(email, envelope),
+                tracking,
             )?)),
         );
-        payload.insert("subject", email.get_subject().map_or(Value::Null, string));
+        let subject = email.get_subject();
+        if template.is_none() || subject.is_some() {
+            payload.insert("subject", subject.map_or(Value::Null, string));
+        }
+        if let Some(template) = template {
+            let reference = template.get_reference();
+            // ctype_digit()
+            if reference.is_empty() || !reference.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(Error::invalid_argument(format!(
+                    "The Brevo API expects a numeric template id, \"{reference}\" given."
+                )));
+            }
+            payload.insert(
+                "templateId",
+                Value::Int(ops::to_int(&Value::from(reference))),
+            );
+            if !template.get_variables().is_empty() {
+                payload.insert("params", Value::Array(template.get_variables().clone()));
+            }
+        }
         let attachments = Self::prepare_attachments(email)?;
         if !attachments.is_empty() {
             payload.insert("attachment", Value::Array(attachments));
@@ -166,7 +193,7 @@ impl BrevoApiTransport {
         let emails = email.get_reply_to();
         if !emails.is_empty() {
             // current($this->formatAddresses($emails))
-            if let Some(first) = Self::format_addresses(&emails)?.into_iter().next() {
+            if let Some(first) = Self::format_addresses(&emails, None)?.into_iter().next() {
                 payload.insert("replyTo", first);
             }
         }
@@ -174,14 +201,14 @@ impl BrevoApiTransport {
         if !emails.is_empty() {
             payload.insert(
                 "cc",
-                Value::Array(PhpArray::list(Self::format_addresses(&emails)?)),
+                Value::Array(PhpArray::list(Self::format_addresses(&emails, tracking)?)),
             );
         }
         let emails = email.get_bcc();
         if !emails.is_empty() {
             payload.insert(
                 "bcc",
-                Value::Array(PhpArray::list(Self::format_addresses(&emails)?)),
+                Value::Array(PhpArray::list(Self::format_addresses(&emails, tracking)?)),
             );
         }
         if let Some(text) = text_body(email) {
@@ -258,11 +285,13 @@ impl BrevoApiTransport {
                 continue;
             }
             if "templateid" == name {
+                deprecated_header(name, "select a Brevo template");
                 headers_and_tags.insert(header.get_name(), Value::Int(ops::to_int(&value())));
 
                 continue;
             }
             if "params" == name {
+                deprecated_header(name, "define the variables of a Brevo template");
                 if let Header::Parameterized(header) = header {
                     let mut parameters = PhpArray::new();
                     for (key, value) in header.get_parameters() {
@@ -271,6 +300,9 @@ impl BrevoApiTransport {
                     headers_and_tags.insert(header.get_name(), Value::Array(parameters));
                 }
 
+                continue;
+            }
+            if header.get_name().eq_ignore_ascii_case(TrackingHeader::NAME) {
                 continue;
             }
             append(
@@ -284,13 +316,17 @@ impl BrevoApiTransport {
         Ok(headers_and_tags)
     }
 
-    /// `formatAddress($address)`.
-    fn format_address(address: &Address) -> Result<Value> {
+    /// `formatAddress($address, $tracking)`.
+    fn format_address(address: &Address, tracking: Option<bool>) -> Result<Value> {
         let mut formatted_address = PhpArray::new();
         formatted_address.insert("email", string(address.get_encoded_address()?));
 
         if !address.get_name().is_empty() && address.get_name() != b"0" {
             formatted_address.insert("name", string(address.get_name()));
+        }
+
+        if let Some(tracking) = tracking {
+            formatted_address.insert("contactPixelTrackingConsent", Value::Bool(tracking));
         }
 
         Ok(Value::Array(formatted_address))
@@ -309,6 +345,19 @@ impl BrevoApiTransport {
             _ => host,
         }
     }
+}
+
+/// The deprecation of an email header that a `RemoteTemplateEmail` replaces.
+fn deprecated_header(name: &str, usage: &str) {
+    symfony_deprecation_contracts::trigger_deprecation(
+        b"symfony/brevo-mailer",
+        b"8.2",
+        format!(
+            "Using the \"{name}\" email header to {usage} is deprecated, use a \"{}\" instead.",
+            RemoteTemplateEmail::CLASS
+        )
+        .as_bytes(),
+    );
 }
 
 /// `$array[$key][] = $value` (`name` `None`) or `$array[$key][$name] =
@@ -354,5 +403,9 @@ impl TransportInterface for BrevoApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

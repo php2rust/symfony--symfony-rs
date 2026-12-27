@@ -1,0 +1,6 @@
+# symfony/turbo-smtp-mailer at 47ac2dd02bbac12612f24638babd1d484e2f0793: upstream file	classes	code lines	status	rust files
+RemoteEvent/TurboSmtpPayloadConverter.php	TurboSmtpPayloadConverter	41	ported	crates/turbo-smtp-mailer/src/remote_event/turbo_smtp_payload_converter.rs
+Transport/TurboSmtpApiTransport.php	TurboSmtpApiTransport	129	ported	crates/turbo-smtp-mailer/src/transport/turbo_smtp_api_transport.rs
+Transport/TurboSmtpSmtpTransport.php	TurboSmtpSmtpTransport	14	ported	crates/turbo-smtp-mailer/src/transport/turbo_smtp_smtp_transport.rs
+Transport/TurboSmtpTransportFactory.php	TurboSmtpTransportFactory	29	ported	crates/turbo-smtp-mailer/src/transport/turbo_smtp_transport_factory.rs
+Webhook/TurboSmtpRequestParser.php	TurboSmtpRequestParser	42	ported	crates/turbo-smtp-mailer/src/webhook/turbo_smtp_request_parser.rs

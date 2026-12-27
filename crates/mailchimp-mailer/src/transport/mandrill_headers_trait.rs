@@ -5,7 +5,7 @@
 //! Upstream: symfony/mailchimp-mailer Transport/MandrillHeadersTrait.php
 
 use php_value::{PhpArray, Value, json};
-use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::api_support::string;
 use symfony_mime::Result;
 use symfony_mime::header::{Header, Headers};
@@ -56,6 +56,32 @@ pub fn add_mandrill_headers(headers: &mut Headers) -> Result<()> {
                 headers.remove(&name);
             }
         }
+    }
+
+    if let Some(tracking) = TrackingHeader::from_headers(headers) {
+        // an explicit X-MC-Track header wins over the generic one, and a header with
+        // both flags null asks for the account defaults, which need no header at all
+        let aspects = [
+            ("opens", tracking.get_opens()),
+            ("clicks", tracking.get_clicks()),
+        ];
+        if aspects.iter().any(|(_, flag)| flag.is_some()) && !headers.has("X-MC-Track") {
+            let enabled_aspects: Vec<&str> = aspects
+                .iter()
+                .filter(|(_, flag)| *flag == Some(true))
+                .map(|(aspect, _)| *aspect)
+                .collect();
+
+            // X-MC-Track only lists the aspects to enable; Mandrill disables tracking for any
+            // other value, so "none" is used deliberately when no aspect is explicitly enabled.
+            let value = if enabled_aspects.is_empty() {
+                "none".to_owned()
+            } else {
+                enabled_aspects.join(",")
+            };
+            headers.add_text_header("X-MC-Track", value)?;
+        }
+        headers.remove(TrackingHeader::NAME);
     }
 
     if !tags.is_empty() {

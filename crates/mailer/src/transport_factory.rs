@@ -14,6 +14,8 @@ use std::sync::Arc;
 use php_value::{Key, Value};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+#[cfg(feature = "rate-limiter")]
+use symfony_rate_limiter::RateLimiterFactoryInterface;
 
 use crate::exception::{Error, Result};
 use crate::transport::abstract_transport_factory::AbstractTransportFactory;
@@ -38,6 +40,12 @@ const KEYWORDS: [(&str, Kind); 2] = [
 pub type FactoryIterable =
     Arc<dyn Fn() -> Box<dyn Iterator<Item = SharedTransportFactory>> + Send + Sync>;
 
+/// `ContainerInterface $rateLimiterLocator`: the rate limiter of the
+/// transport of a name; `None` stands for the `NotFoundExceptionInterface`.
+#[cfg(feature = "rate-limiter")]
+pub type RateLimiterLocator =
+    Arc<dyn Fn(&str) -> Result<Option<Arc<dyn RateLimiterFactoryInterface>>> + Send + Sync>;
+
 /// The `iterable $factories`.
 #[derive(Clone)]
 enum Factories {
@@ -49,6 +57,8 @@ enum Factories {
 #[derive(Clone)]
 pub struct Transport {
     factories: Factories,
+    #[cfg(feature = "rate-limiter")]
+    rate_limiters: Option<RateLimiterLocator>,
 }
 
 impl std::fmt::Debug for Transport {
@@ -58,7 +68,7 @@ impl std::fmt::Debug for Transport {
             Factories::List(list) => debug.field("factories", &list.len()),
             Factories::Iterable(_) => debug.field("factories", &"iterable"),
         };
-        debug.finish()
+        debug.finish_non_exhaustive()
     }
 }
 
@@ -67,6 +77,8 @@ impl Transport {
     pub fn new(factories: Vec<SharedTransportFactory>) -> Self {
         Self {
             factories: Factories::List(factories),
+            #[cfg(feature = "rate-limiter")]
+            rate_limiters: None,
         }
     }
 
@@ -75,7 +87,18 @@ impl Transport {
     pub fn with_iterable(factories: FactoryIterable) -> Self {
         Self {
             factories: Factories::Iterable(factories),
+            #[cfg(feature = "rate-limiter")]
+            rate_limiters: None,
         }
+    }
+
+    /// `new Transport($factories, $rateLimiterLocator)`: the rate limiters
+    /// of the transports of [`Transport::from_strings`], by name.
+    #[cfg(feature = "rate-limiter")]
+    #[must_use]
+    pub fn with_rate_limiters(mut self, rate_limiters: RateLimiterLocator) -> Self {
+        self.rate_limiters = Some(rate_limiters);
+        self
     }
 
     /// `Transport::fromDsn($dsn, $dispatcher, $client, $logger)`.
@@ -113,7 +136,17 @@ impl Transport {
     pub fn from_strings(&self, dsns: Vec<(String, String)>) -> Result<Transports> {
         let mut transports = Vec::with_capacity(dsns.len());
         for (name, dsn) in dsns {
-            transports.push((name, self.from_string(&dsn)?));
+            #[cfg(feature = "rate-limiter")]
+            let transport = {
+                let rate_limiter = match &self.rate_limiters {
+                    Some(locator) => locator(&name)?,
+                    None => None,
+                };
+                self.from_string_with_rate_limiter(&dsn, rate_limiter)?
+            };
+            #[cfg(not(feature = "rate-limiter"))]
+            let transport = self.from_string(&dsn)?;
+            transports.push((name, transport));
         }
         Transports::new(transports)
     }
@@ -131,6 +164,27 @@ impl Transport {
             return Err(Error::invalid_argument(
                 "The mailer DSN has some garbage at the end.",
             ));
+        }
+        Ok(transport)
+    }
+
+    /// `fromString($dsn, $rateLimiter)`: the rate limiter is for a
+    /// transport that extends `AbstractTransport`; another one (a failover
+    /// group) ignores it.
+    ///
+    /// # Errors
+    ///
+    /// What [`Transport::from_string`] throws.
+    #[cfg(feature = "rate-limiter")]
+    #[expect(clippy::wrong_self_convention, reason = "upstream's method name")]
+    pub fn from_string_with_rate_limiter(
+        &self,
+        dsn: &str,
+        rate_limiter: Option<Arc<dyn RateLimiterFactoryInterface>>,
+    ) -> Result<SharedTransport> {
+        let transport = self.from_string(dsn)?;
+        if let (Some(rate_limiter), Some(base)) = (rate_limiter, transport.abstract_transport()) {
+            base.set_rate_limiter_factory(rate_limiter);
         }
         Ok(transport)
     }

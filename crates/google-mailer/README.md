@@ -10,5 +10,8 @@ gmail+smtp://USERNAME:APP_PASSWORD@default
 - `GmailSmtpTransport` is an `EsmtpTransport` to `smtp.gmail.com:465`.
 - `GmailTransportFactory` creates it from `gmail`, `gmail+smtp` and
   `gmail+smtps` DSNs.
+- `GmailApiTransport` (`gmail+api`) posts the raw message to the Gmail API;
+  `TokenManager` gets the OAuth2 token of a service account (an RS256
+  signed JWT).
 
 Tests: `cargo test -p symfony-google-mailer`.

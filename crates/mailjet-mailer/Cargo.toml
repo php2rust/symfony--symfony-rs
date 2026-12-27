@@ -18,6 +18,8 @@ php-date = { workspace = true }
 php-pcre = { workspace = true }
 php-value = { workspace = true }
 psr-log = { workspace = true }
+# The template header is deprecated.
+symfony-deprecation-contracts = { workspace = true }
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 # MailjetRequestParser's Request and request matchers.

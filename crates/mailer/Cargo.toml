@@ -50,8 +50,20 @@ symfony-console = { workspace = true, optional = true }
 # AbstractHttpTransport and AbstractApiTransport (feature `http-client`).
 symfony-http-client = { path = "../http-client", optional = true }
 
+# The rate limiter of a transport (feature `rate-limiter`), and the global
+# clock for the throttling (feature `clock`): both are in upstream's
+# require-dev only.
+symfony-rate-limiter = { path = "../rate-limiter", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-deprecation-contracts = { workspace = true }
+php-date = { workspace = true, optional = true }
+
 [features]
-messenger = ["dep:symfony-messenger", "dep:symfony-error-handler"]
+clock = ["dep:symfony-clock"]
+rate-limiter = ["dep:symfony-rate-limiter"]
+# PgpMimeSignedMessageListener and PgpMimeEncryptedMessageListener.
+pgp = ["symfony-mime/pgp"]
+messenger = ["rate-limiter", "dep:php-date", "dep:symfony-messenger", "dep:symfony-error-handler"]
 dependency-injection = ["messenger", "symfony-mime/dependency-injection", "dep:symfony-dependency-injection", "symfony-event-dispatcher/dependency-injection"]
 console = ["dep:symfony-console"]
 http-client = ["dep:symfony-http-client"]
@@ -70,9 +82,11 @@ serde_json = "1"
 # AbstractTransportTest's TemplatedEmail and BodyRenderer.
 symfony-twig-bridge = { path = "../twig-bridge" }
 twig = { workspace = true }
-symfony-mailer = { path = ".", features = ["console", "http-client"] }
+symfony-mailer = { path = ".", features = ["clock", "console", "http-client", "messenger", "pgp"] }
 symfony-http-client = { path = "../http-client" }
 symfony-console = { workspace = true }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-rate-limiter = { path = "../rate-limiter" }
 
 [lints]
 workspace = true

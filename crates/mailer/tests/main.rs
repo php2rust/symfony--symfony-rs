@@ -21,14 +21,18 @@ mod dsn_test;
 mod envelope_test;
 mod event_listener;
 mod failover_transport_test;
+mod header;
 mod mailer_test;
 #[cfg(feature = "messenger")]
 mod message_events_test;
+#[cfg(feature = "messenger")]
+mod message_handler_test;
 #[cfg(feature = "messenger")]
 mod messenger_support;
 mod native_transport_factory_test;
 mod null_transport_factory_test;
 mod null_transport_test;
+mod remote_template_email_test;
 mod round_robin_transport_test;
 mod sendmail_transport_factory_test;
 mod sendmail_transport_test;

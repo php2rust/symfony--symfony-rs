@@ -13,6 +13,7 @@ use rstest::{fixture, rstest};
 use symfony_http_client::MockResponse;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_infobip_mailer::transport::InfobipApiTransport;
+use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::test::api::{at, callback_client, string_of};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::{SentMessage, SharedMessage};
@@ -659,4 +660,58 @@ fn testInfobipHttpConnectionFailed(setup: Setup) {
             .message()
             .contains("Could not reach the remote Infobip server.")
     );
+}
+
+/// Adds a tracking header with both flags `on`.
+fn track(email: &mut Email, on: bool) {
+    email
+        .get_headers_mut()
+        .add(TrackingHeader::create(Some(on), Some(on)).expect("tracking"))
+        .expect("header");
+}
+
+/// `assertMatchesRegularExpression('/name="$name"\R\R$value\R/s', $body)`
+/// for both tracking fields.
+fn assert_tracking(body: &str, opens: &str, clicks: &str) {
+    for (name, value) in [("trackOpens", opens), ("trackClicks", clicks)] {
+        assert!(
+            body.contains(&format!("name=\"{name}\"\r\n\r\n{value}\r\n")),
+            "{name}: {body}"
+        );
+    }
+}
+
+#[rstest]
+fn testTrackingHeaderMapsToTrackOpensAndTrackClicks(setup: Setup) {
+    let mut enabled = basic_valid_email();
+    track(&mut enabled, true);
+    setup.send(enabled).expect("sent");
+    assert_tracking(&setup.body(), "true", "true");
+
+    let mut disabled = basic_valid_email();
+    track(&mut disabled, false);
+    setup.send(disabled).expect("sent");
+    assert_tracking(&setup.body(), "false", "false");
+}
+
+#[rstest]
+fn testExplicitInfobipTrackingHeadersOverrideGenericTrackingHeaderRegardlessOfOrder(setup: Setup) {
+    let native = |email: &mut Email| {
+        email
+            .get_headers_mut()
+            .add_text_header("X-Infobip-TrackClicks", "false")
+            .expect("header");
+    };
+
+    let mut tracking_header_first = basic_valid_email();
+    track(&mut tracking_header_first, true);
+    native(&mut tracking_header_first);
+    setup.send(tracking_header_first).expect("sent");
+    assert_tracking(&setup.body(), "true", "false");
+
+    let mut native_header_first = basic_valid_email();
+    native(&mut native_header_first);
+    track(&mut native_header_first, true);
+    setup.send(native_header_first).expect("sent");
+    assert_tracking(&setup.body(), "true", "false");
 }

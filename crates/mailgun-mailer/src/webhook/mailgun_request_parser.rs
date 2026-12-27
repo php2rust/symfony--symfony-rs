@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, clock, ops};
+use php_value::{Value, ops};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher::is_json_request_matcher::IsJsonRequestMatcher;
@@ -15,7 +15,7 @@ use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_mailer::exception::Error as MailerError;
 use symfony_mailer::transport::api_support::{at, get};
 use symfony_remote_event::PayloadConverterInterface;
-use symfony_webhook::client::{AbstractRequestParser, Parsed};
+use symfony_webhook::client::{AbstractRequestParser, Parsed, RequestClock, SharedClock};
 use symfony_webhook::hash::{hash_equals, hash_hmac};
 use symfony_webhook::{Error, Exception, Result};
 
@@ -29,9 +29,10 @@ const INVALID_ARGUMENT_EXCEPTION: &str =
 const TIMESTAMP_TOLERANCE: i64 = 300;
 
 /// `final class MailgunRequestParser extends AbstractRequestParser`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default)]
 pub struct MailgunRequestParser {
     converter: MailgunPayloadConverter,
+    clock: RequestClock,
 }
 
 /// The bytes of a string value (`is_string()`), or `None`.
@@ -46,7 +47,18 @@ impl MailgunRequestParser {
     /// `new MailgunRequestParser($converter)`.
     #[must_use]
     pub const fn new(converter: MailgunPayloadConverter) -> Self {
-        Self { converter }
+        Self {
+            converter,
+            clock: RequestClock::SYSTEM,
+        }
+    }
+
+    /// The `$clock` argument: the clock that a timestamp is compared with,
+    /// in place of the system's time.
+    #[must_use]
+    pub fn with_clock(mut self, clock: SharedClock) -> Self {
+        self.clock = clock.into();
+        self
     }
 
     /// `validateSignature($signature, $secret)`.
@@ -101,7 +113,7 @@ impl AbstractRequestParser for MailgunRequestParser {
 
         // (int) $content['signature']['timestamp']
         let sent = ops::to_int(get(signature, "timestamp"));
-        if (clock::time() - sent).abs() > TIMESTAMP_TOLERANCE {
+        if (self.clock.time() - sent).abs() > TIMESTAMP_TOLERANCE {
             return Err(
                 Exception::reject(406, "Timestamp is outside the allowed time window.").into(),
             );

@@ -8,7 +8,9 @@ use php_value::{PhpArray, Value, base64};
 use rstest::rstest;
 use symfony_azure_mailer::transport::AzureApiTransport;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailer::test::api::{at, callback_client, get, json_body, json_response, string_of};
+use symfony_mailer::test::api::{
+    at, callback_client, get, json_body, json_response, string_of, strings_of, tracked_email,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::part::{Body, DataPart};
@@ -217,4 +219,86 @@ fn testItDoesNotAllowToAddResourceNameWithDot() {
             .message()
             .contains("Resource name must not end with a dot \".\"")
     );
+}
+
+#[test]
+fn testRequestIsSignedWithTheCurrentDate() {
+    let _clock = php_value::clock::mock(1_234_567_890);
+
+    let client = callback_client(|_, _, options| {
+        let headers = at(options, "normalized_headers");
+        for name in ["x-ms-date", "repeatability-first-sent"] {
+            assert_eq!(
+                vec![format!("{name}: Fri, 13 Feb 2009 23:31:30 GMT")],
+                strings_of(get(headers, name))
+            );
+        }
+
+        json_response(&id_response(), 202)
+    });
+
+    let mut mail = Email::new(None, None);
+    mail.subject("Hello!").expect("subject");
+    mail.to([address("saif.gmati@symfony.com", "Saif Eddin")])
+        .expect("to");
+    mail.from([address("fabpot@symfony.com", "Fabien")])
+        .expect("from");
+    mail.text(Some(Body::from("Hello There!")), "utf-8")
+        .expect("text");
+
+    AzureApiTransport::new(
+        "KEY",
+        "my-acs-resource",
+        true,
+        "2023-03-31",
+        Some(client),
+        None,
+        None,
+    )
+    .expect("transport")
+    .send(&SharedMessage::new(mail), None)
+    .expect("sent");
+}
+
+/// `userEngagementTrackingDisabled` and `headers` of the payload of an
+/// email with a tracking header, for a transport with `disable_tracking`.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "the flags of the data set"
+)]
+fn tracking(disable_tracking: bool, opens: bool, clicks: bool) -> (Value, Value) {
+    let payload = AzureApiTransport::new(
+        "KEY",
+        "ACS_RESOURCE_NAME",
+        disable_tracking,
+        "2023-03-31",
+        None,
+        None,
+        None,
+    )
+    .expect("transport")
+    .get_payload(&tracked_email(Some(opens), Some(clicks)), &envelope())
+    .expect("payload");
+
+    (
+        at(&payload, "userEngagementTrackingDisabled").clone(),
+        at(&payload, "headers").clone(),
+    )
+}
+
+#[test]
+fn testTrackingHeaderOverridesDefaultTrackingAndIsNotForwarded() {
+    assert_eq!(
+        (Value::Bool(false), Value::Null),
+        tracking(true, true, true)
+    );
+    assert_eq!(
+        (Value::Bool(true), Value::Null),
+        tracking(true, false, false)
+    );
+}
+
+#[test]
+fn testTrackingHeaderDisablesCombinedFlagWhenEitherAspectIsFalse() {
+    assert_eq!(Value::Bool(true), tracking(false, true, false).0);
 }

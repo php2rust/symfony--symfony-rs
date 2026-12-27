@@ -2,7 +2,7 @@
 
 use std::any::Any;
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use rstest::rstest;
 use symfony_mailer::transport::round_robin_transport::Kind;
@@ -11,6 +11,10 @@ use symfony_mailer::transport::{
     Dsn, RoundRobinTransport, SharedTransport, TransportFactoryInterface, TransportInterface,
 };
 use symfony_mailer::{EnvelopeRef, Result, SentMessage, SharedMessage, Transport};
+use symfony_rate_limiter::policy::no_limiter::NoLimiter;
+use symfony_rate_limiter::{LimiterInterface, RateLimiterFactoryInterface};
+
+use crate::support::CountingTransport;
 
 /// `DummyTransport`.
 struct DummyTransport {
@@ -158,4 +162,61 @@ fn testFromWrongString(#[case] dsn: &str, #[case] error: &str) {
         "{}",
         exception.message()
     );
+}
+
+#[test]
+fn testSetsRateLimiter() {
+    let locator = |name: &str| -> Result<Option<Arc<dyn RateLimiterFactoryInterface>>> {
+        Ok(match name {
+            "foobar" => Some(Arc::new(NoLimiterFactory)),
+            _ => None,
+        })
+    };
+    let created = Arc::new(Mutex::new(Vec::new()));
+    let transport = Transport::new(vec![Arc::new(CountingTransportFactory(created.clone()))])
+        .with_rate_limiters(Arc::new(locator));
+
+    transport
+        .from_strings(vec![
+            ("foobar".to_owned(), "dummy://a".to_owned()),
+            ("moobar".to_owned(), "dummy://b".to_owned()),
+        ])
+        .expect("transports");
+
+    let created = created.lock().unwrap_or_else(PoisonError::into_inner);
+    let limited: Vec<bool> = created
+        .iter()
+        .map(|transport| transport.base.has_rate_limiter_factory())
+        .collect();
+    assert_eq!(vec![true, false], limited);
+}
+
+/// The stub of `RateLimiterFactoryInterface`.
+struct NoLimiterFactory;
+
+impl RateLimiterFactoryInterface for NoLimiterFactory {
+    fn create(
+        &self,
+        _key: Option<&str>,
+    ) -> std::result::Result<Arc<dyn LimiterInterface>, symfony_rate_limiter::Error> {
+        Ok(Arc::new(NoLimiter))
+    }
+}
+
+/// The mocked factory: keeps the transports that it makes.
+struct CountingTransportFactory(Arc<Mutex<Vec<Arc<CountingTransport>>>>);
+
+impl TransportFactoryInterface for CountingTransportFactory {
+    fn create(&self, _dsn: &Dsn) -> Result<SharedTransport> {
+        let transport = Arc::new(CountingTransport::new(None));
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(transport.clone());
+        Ok(transport)
+    }
+
+    fn supports(&self, _dsn: &Dsn) -> bool {
+        true
+    }
 }

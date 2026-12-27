@@ -33,8 +33,10 @@ What differs from PHP:
 - SES takes strings: a subject, body or header value that is not UTF-8 is
   sent with U+FFFD in place of the bad bytes (PHP's `json_encode()` fails
   on it).
+- A `RemoteTemplateEmail` is sent with the template of the provider.
+- `X-SES-TENANT` is supported, also with the `tenant` DSN option.
 
 ## Tests
 
-`tests/` holds the 18 upstream tests (no n/a, none pending). They run the
+`tests/` holds the 32 upstream tests (no n/a, none pending). They run the
 SES client over a `MockHttpClient`; no network.

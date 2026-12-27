@@ -4,8 +4,9 @@
 
 use php_value::{Key, PhpArray, Value, json};
 use rstest::rstest;
+use symfony_mailer::exception::Class;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailer::test::api::{at, callback_client, json_body, json_response};
+use symfony_mailer::test::api::{at, callback_client, json_body, json_response, template_email};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
@@ -202,4 +203,57 @@ fn testMultipleTagsAreNotAllowed() {
         MailtrapApiTransport::get_payload(&email, &envelope()).expect_err("a TransportException");
 
     assert!(error.is_a(TRANSPORT_EXCEPTION));
+}
+
+const TEMPLATE: &str = "813e39e9-49b6-4560-a5d9-b7ffb0a5486f";
+
+#[test]
+fn testRemoteTemplate() {
+    let payload = MailtrapApiTransport::get_payload(
+        &template_email(TEMPLATE, r#"{"firstName": "Fabien"}"#),
+        &envelope(),
+    )
+    .expect("payload");
+
+    assert_eq!(&Value::from(TEMPLATE), at(&payload, "template_uuid"));
+    assert_eq!(
+        &decoded(r#"{"firstName": "Fabien"}"#),
+        at(&payload, "template_variables")
+    );
+    for key in ["subject", "text", "html"] {
+        assert!(!payload.contains_key(&Key::from(key)));
+    }
+}
+
+/// The message of the `InvalidArgumentException` of `getPayload()`.
+fn payload_error(email: &Email) -> String {
+    let error = MailtrapApiTransport::get_payload(email, &envelope())
+        .expect_err("an InvalidArgumentException");
+    assert_eq!(&Class::InvalidArgument, error.class());
+    error.message().to_string()
+}
+
+#[test]
+fn testRemoteTemplateRejectsSubject() {
+    let mut email = template_email(TEMPLATE, "[]");
+    email.subject("Hello!").expect("subject");
+
+    assert_eq!(
+        "Mailtrap does not support overriding the subject of a template; define the subject in the template itself.",
+        payload_error(&email)
+    );
+}
+
+#[test]
+fn testRemoteTemplateRejectsCategory() {
+    let mut email = template_email(TEMPLATE, "[]");
+    email
+        .get_headers_mut()
+        .add(TagHeader::create("some-category").expect("tag"))
+        .expect("header");
+
+    assert_eq!(
+        "Mailtrap does not allow a category when using a template; define the category in the template itself.",
+        payload_error(&email)
+    );
 }

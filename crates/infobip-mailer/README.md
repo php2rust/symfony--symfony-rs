@@ -17,6 +17,7 @@ infobip+smtp://KEY@default[?require_tls=false]
   `smtp-api.infobip.com:587` with TLS required.
 - `InfobipTransportFactory` creates them from `infobip`, `infobip+api`,
   `infobip+smtp` and `infobip+smtps` DSNs.
+- A `TrackingHeader` becomes the provider's tracking settings.
 
 Tests: `cargo test -p symfony-infobip-mailer` (a mock HTTP client; no
 network).

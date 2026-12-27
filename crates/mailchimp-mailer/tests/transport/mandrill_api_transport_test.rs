@@ -6,10 +6,12 @@ use php_value::{Key, PhpArray, Value, json};
 use rstest::rstest;
 use symfony_mailchimp_mailer::transport::MandrillApiTransport;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailer::test::api::{at, callback_client, get, json_body};
+use symfony_mailer::test::api::{
+    array, at, callback_client, get, json_body, path, template_email, tracked_email,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
-use symfony_mailer::{Envelope, EnvelopeRef};
+use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::Email;
 use symfony_mime::part::{Body, DataPart};
 
@@ -291,4 +293,91 @@ fn testInlineImageWithoutContentIdKeepsFilenameAsName() {
         &Value::from("logo.png"),
         get(get(get(message, "images"), 0), "name")
     );
+}
+
+#[test]
+fn testReturnPathDomainHeaderIsAddedToPayload() {
+    let mut email = Email::new(None, None);
+    email
+        .get_headers_mut()
+        .add_text_header("X-MC-ReturnPathDomain", "foo-bar")
+        .expect("header");
+
+    let payload = alice_payload(&email);
+    let message = at(&payload, "message");
+
+    assert_eq!(&Value::from("foo-bar"), get(message, "return_path_domain"));
+    assert!(!has_key(message, "headers"));
+}
+
+#[test]
+fn testSendRemoteTemplate() {
+    let client = callback_client(|method, url, options| {
+        assert_eq!("POST", method);
+        assert_eq!(
+            "https://mandrillapp.com/api/1.0/messages/send-template.json",
+            url
+        );
+
+        let body = json_body(options);
+        assert_eq!(&Value::from("welcome"), at(&body, "template_name"));
+        assert_eq!(&array("[]"), at(&body, "template_content"));
+        let message = at(&body, "message");
+        assert_eq!(
+            &array(r#"[{"name": "firstName", "content": "Fabien"}]"#),
+            get(message, "global_merge_vars")
+        );
+        assert!(!has_key(message, "subject"));
+        assert!(get(message, "html").is_null());
+        assert!(get(message, "text").is_null());
+
+        foobar_response()
+    });
+
+    let mut mail = template_email("welcome", r#"{"firstName": "Fabien"}"#);
+    mail.to([address("saif.gmati@symfony.com", "Saif Eddin")])
+        .expect("to");
+    mail.from([address("fabpot@symfony.com", "Fabien")])
+        .expect("from");
+
+    let message = transport("KEY", Some(client))
+        .send(&SharedMessage::new(mail), None)
+        .expect("sent")
+        .expect("a message");
+
+    assert_eq!("foobar", message.get_message_id());
+}
+
+#[test]
+fn testRemoteTemplateWithSubject() {
+    let mut email = template_email("welcome", "[]");
+    email.subject("Hello!").expect("subject");
+
+    let payload = payload(
+        &email,
+        &envelope("fabpot@symfony.com", &["saif.gmati@symfony.com"]),
+    );
+
+    assert_eq!(&Value::from("welcome"), at(&payload, "template_name"));
+    let message = at(&payload, "message");
+    assert_eq!(&Value::from("Hello!"), get(message, "subject"));
+    assert!(!has_key(message, "global_merge_vars"));
+}
+
+#[test]
+fn testTrackingHeader() {
+    for flag in [true, false] {
+        let payload = Value::Array(alice_payload(&tracked_email(Some(flag), Some(flag))));
+
+        assert_eq!(&Value::Bool(flag), path(&payload, "message.track_opens"));
+        assert_eq!(&Value::Bool(flag), path(&payload, "message.track_clicks"));
+    }
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    let payload = Value::Array(alice_payload(&tracked_email(Some(true), None)));
+
+    assert_eq!(&Value::Bool(true), path(&payload, "message.track_opens"));
+    assert!(!has_key(path(&payload, "message"), "track_clicks"));
 }

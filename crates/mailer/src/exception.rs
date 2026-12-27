@@ -146,14 +146,19 @@ impl Class {
     }
 }
 
+/// The error of another library that an [`Error`] stands for.
+type Original = Box<dyn std::error::Error + Send + Sync>;
+
 /// A thrown exception.
 #[derive(Debug, Clone)]
 pub struct Error {
     class: Class,
     message: String,
     code: i64,
-    debug: String,
+    debug: Box<str>,
     previous: Option<Arc<dyn std::error::Error + Send + Sync>>,
+    /// The error of another library that this one stands for.
+    original: Option<Arc<Original>>,
     /// The response of an `HttpTransportException`.
     #[cfg(feature = "http-client")]
     response: Option<symfony_http_client::Response>,
@@ -166,8 +171,9 @@ impl Error {
             class,
             message: message.into(),
             code: 0,
-            debug: String::new(),
+            debug: Box::default(),
             previous: None,
+            original: None,
             #[cfg(feature = "http-client")]
             response: None,
         }
@@ -219,6 +225,37 @@ impl Error {
         self
     }
 
+    /// The exception of symfony/rate-limiter, with its class.
+    #[cfg(feature = "rate-limiter")]
+    pub(crate) fn from_rate_limiter(error: symfony_rate_limiter::Error) -> Self {
+        let mut ancestry = vec![error.class().to_owned()];
+        ancestry.extend(
+            [
+                "RuntimeException",
+                "BadMethodCallException",
+                "LogicException",
+                "InvalidArgumentException",
+            ]
+            .into_iter()
+            .filter(|class| *class != error.class() && error.is_a(class))
+            .map(str::to_owned),
+        );
+        if error.class() != "TypeError" {
+            ancestry.push("Exception".to_owned());
+        }
+        ancestry.push("Throwable".to_owned());
+        let mut thrown = Self::new(Class::Other(ancestry), error.message());
+        thrown.original = Some(Arc::new(Box::new(error)));
+        thrown
+    }
+
+    /// The error object of another library that this error stands for, when
+    /// it is a `T` (a `RateLimitExceededException` with its
+    /// `getRetryAfter()`).
+    pub fn original<T: std::error::Error + 'static>(&self) -> Option<&T> {
+        self.original.as_ref()?.downcast_ref()
+    }
+
     /// The class.
     pub fn class(&self) -> &Class {
         &self.class
@@ -256,7 +293,7 @@ impl Error {
 
     /// `appendDebug()` of a transport exception.
     pub fn append_debug(&mut self, debug: &str) {
-        self.debug.push_str(debug);
+        self.debug = format!("{}{debug}", self.debug).into();
     }
 
     /// `new UnsupportedSchemeException($dsn, $name, $supported)`.
@@ -313,17 +350,20 @@ fn bridge_package(provider: &str) -> Option<&'static str> {
     Some(match provider {
         "ahasend" => "symfony/aha-send-mailer",
         "azure" => "symfony/azure-mailer",
+        "cloudflare" => "symfony/cloudflare-mailer",
         "brevo" => "symfony/brevo-mailer",
         "gmail" => "symfony/google-mailer",
         "infobip" => "symfony/infobip-mailer",
         "mailersend" => "symfony/mailer-send-mailer",
         "mailgun" => "symfony/mailgun-mailer",
         "mailjet" => "symfony/mailjet-mailer",
+        "mailkite" => "symfony/mail-kite-mailer",
         "mailomat" => "symfony/mailomat-mailer",
         "mailpace" => "symfony/mail-pace-mailer",
         "mandrill" => "symfony/mailchimp-mailer",
         "postal" => "symfony/postal-mailer",
         "postmark" => "symfony/postmark-mailer",
+        "pufferpost" => "symfony/puffer-post-mailer",
         "mailtrap" => "symfony/mailtrap-mailer",
         "microsoftgraph" => "symfony/microsoft-graph-mailer",
         "resend" => "symfony/resend-mailer",
@@ -331,6 +371,8 @@ fn bridge_package(provider: &str) -> Option<&'static str> {
         "sendgrid" => "symfony/sendgrid-mailer",
         "ses" => "symfony/amazon-mailer",
         "sweego" => "symfony/sweego-mailer",
+        "turbosmtp" => "symfony/turbo-smtp-mailer",
+        "zohocpaas" => "symfony/zoho-cpaas-mailer",
         _ => return None,
     })
 }

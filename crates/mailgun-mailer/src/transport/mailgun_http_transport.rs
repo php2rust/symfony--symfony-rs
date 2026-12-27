@@ -23,6 +23,9 @@ use symfony_mime::part::{DataPart, MultipartPart};
 use super::add_mailgun_headers;
 use super::mailgun_api_transport::endpoint;
 
+/// `MailgunHttpTransport::class`.
+const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Transport\\MailgunHttpTransport";
+
 /// `class MailgunHttpTransport extends AbstractHttpTransport`.
 pub struct MailgunHttpTransport {
     http: AbstractHttpTransport,
@@ -57,7 +60,7 @@ impl MailgunHttpTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            http: AbstractHttpTransport::new(client, dispatcher, logger)?,
+            http: AbstractHttpTransport::new(client, dispatcher, logger)?.with_class(CLASS),
             key: key.into(),
             domain: domain.into(),
             region: region.map(ToOwned::to_owned),
@@ -193,5 +196,9 @@ impl TransportInterface for MailgunHttpTransport {
             .send(&self.to_string(), &message, envelope, |sent| {
                 self.do_send_http(sent)
             })
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.http.base)
     }
 }

@@ -12,7 +12,9 @@ use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailer::test::api::{at, callback_client, get, json_body, strings_of};
+use symfony_mailer::test::api::{
+    at, callback_client, get, has_key, json_body, path, strings_of, template_email, tracked_email,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::part::{Body, DataPart};
@@ -306,4 +308,66 @@ fn testSendAtHeader() {
 
     assert!(Value::from(1_746_626_400).identical(at(&payload, "send_at")));
     assert!(email.get_headers().has("Send-At"));
+}
+
+#[test]
+fn testRemoteTemplate() {
+    let payload = Value::Array(payload(
+        &template_email("d-12345", r#"{"firstName": "Fabien"}"#),
+        &alice_bob(),
+    ));
+
+    assert_eq!(&Value::from("d-12345"), get(&payload, "template_id"));
+    let personalization = path(&payload, "personalizations.0");
+    assert_eq!(
+        &decoded(r#"{"firstName": "Fabien"}"#),
+        get(personalization, "dynamic_template_data")
+    );
+    assert!(!has_key(&payload, "content"));
+    assert!(!has_key(personalization, "subject"));
+}
+
+#[test]
+fn testTrackingHeader() {
+    for flag in [true, false] {
+        let payload = Value::Array(payload(
+            &tracked_email(Some(flag), Some(flag)),
+            &alice_bob(),
+        ));
+
+        for setting in [
+            "open_tracking.enable",
+            "click_tracking.enable",
+            "click_tracking.enable_text",
+        ] {
+            assert_eq!(
+                &Value::Bool(flag),
+                path(&payload, &format!("tracking_settings.{setting}"))
+            );
+        }
+    }
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    let payload = Value::Array(payload(&tracked_email(Some(false), None), &alice_bob()));
+
+    assert_eq!(
+        &Value::Bool(false),
+        path(&payload, "tracking_settings.open_tracking.enable")
+    );
+    assert!(!has_key(
+        get(&payload, "tracking_settings"),
+        "click_tracking"
+    ));
+}
+
+#[test]
+fn testTrackingHeaderIsNotForwardedAsCustomHeader() {
+    let payload = Value::Array(payload(
+        &tracked_email(Some(true), Some(true)),
+        &alice_bob(),
+    ));
+
+    assert!(!has_key(&payload, "headers"));
 }

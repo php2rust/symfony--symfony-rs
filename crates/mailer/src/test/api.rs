@@ -4,12 +4,21 @@
 //!
 //! Upstream: none
 
+use std::sync::{Arc, Mutex, PoisonError};
+
 use php_value::{Key, PhpArray, Value};
 use symfony_http_client::mock_http_client::Returned;
-use symfony_http_client::response::JsonMockResponse;
+use symfony_http_client::response::{JsonMockResponse, MockResponse};
+use symfony_mime::{Address, Email};
 
+use crate::exception::Result;
+use crate::header::TrackingHeader;
+use crate::remote_template_email::{RemoteTemplateEmail, RemoteTemplateEmailExt as _};
+use crate::transport::TransportInterface;
+use crate::transport::abstract_http_transport::SharedHttpClient;
 use crate::transport::api_support::text;
 pub use crate::transport::api_support::{at, get};
+use crate::{Envelope, EnvelopeRef, SentMessage, SharedMessage};
 
 /// `$options['headers'][$index]`, as a string (`''` when not set).
 #[must_use]
@@ -28,6 +37,33 @@ pub fn json_body(options: &PhpArray) -> PhpArray {
         Ok(Value::Array(body)) => body,
         _ => PhpArray::new(),
     }
+}
+
+/// `json_decode($json, true)`: a literal PHP array.
+///
+/// # Panics
+///
+/// When it is not JSON (a test bug).
+#[must_use]
+pub fn array(json: &str) -> Value {
+    #[expect(clippy::expect_used, reason = "test helper: bad JSON is a test bug")]
+    php_value::json::decode_assoc(json.as_bytes(), 512, false).expect("JSON")
+}
+
+/// `isset($value[$key])` or a `null` element: `array_key_exists()`.
+#[must_use]
+pub fn has_key(value: &Value, key: &str) -> bool {
+    matches!(value, Value::Array(array) if array.contains_key(&Key::from(key)))
+}
+
+/// `$value[$path[0]][$path[1]]...` with the parts split at `.` (a part
+/// that is a number is a list index).
+#[must_use]
+pub fn path<'a>(value: &'a Value, path: &str) -> &'a Value {
+    path.split('.').fold(value, |value, part| {
+        part.parse::<i64>()
+            .map_or_else(|_| get(value, part), |index| get(value, index))
+    })
 }
 
 /// `(string) $value`.
@@ -60,8 +96,8 @@ pub fn json_response(body: &Value, http_code: i64) -> Returned {
 
 /// `new MockHttpClient()`.
 #[must_use]
-pub fn mock_client() -> crate::transport::abstract_http_transport::SharedHttpClient {
-    std::sync::Arc::new(symfony_http_client::MockHttpClient::new(
+pub fn mock_client() -> SharedHttpClient {
+    Arc::new(symfony_http_client::MockHttpClient::new(
         symfony_http_client::mock_http_client::ResponseFactory::None,
         None,
     ))
@@ -71,8 +107,8 @@ pub fn mock_client() -> crate::transport::abstract_http_transport::SharedHttpCli
 #[must_use]
 pub fn callback_client(
     callback: impl Fn(&str, &str, &PhpArray) -> Returned + Send + Sync + 'static,
-) -> crate::transport::abstract_http_transport::SharedHttpClient {
-    std::sync::Arc::new(symfony_http_client::MockHttpClient::new(
+) -> SharedHttpClient {
+    Arc::new(symfony_http_client::MockHttpClient::new(
         symfony_http_client::mock_http_client::ResponseFactory::callback(
             move |method, url, options| {
                 Ok(callback(method, &String::from_utf8_lossy(url), options))
@@ -80,4 +116,280 @@ pub fn callback_client(
         ),
         None,
     ))
+}
+
+/// `new Envelope(new Address($sender), $recipients)`.
+///
+/// # Panics
+///
+/// When an address is not valid (a test bug).
+#[must_use]
+#[expect(
+    clippy::expect_used,
+    reason = "test helper: a bad address is a test bug"
+)]
+pub fn envelope(sender: &str, recipients: &[&str]) -> EnvelopeRef {
+    let address = |address: &str| Address::new(address, "").expect("an address");
+    EnvelopeRef::new(
+        Envelope::new(
+            address(sender),
+            recipients
+                .iter()
+                .map(|recipient| address(recipient))
+                .collect(),
+        )
+        .expect("an envelope"),
+    )
+}
+
+/// What a transport did with one email: the request that its
+/// `MockHttpClient` got, and what `send()` gave.
+#[derive(Debug)]
+pub struct Exchange {
+    /// `$method`.
+    pub method: String,
+    /// `$url`.
+    pub url: String,
+    /// `$options`.
+    pub options: PhpArray,
+    /// `json_decode($options['body'], true)`.
+    pub body: Value,
+    /// The result of `send()`.
+    pub sent: Result<Option<SentMessage>>,
+}
+
+impl Exchange {
+    /// `$options['headers']`.
+    #[must_use]
+    pub fn headers(&self) -> Vec<String> {
+        strings_of(at(&self.options, "headers"))
+    }
+
+    /// `$sentMessage->getMessageId()`.
+    ///
+    /// # Panics
+    ///
+    /// When the email was not sent.
+    #[must_use]
+    #[expect(
+        clippy::expect_used,
+        reason = "test helper: an email that was not sent fails the test"
+    )]
+    pub fn message_id(&self) -> &str {
+        self.sent
+            .as_ref()
+            .expect("sent")
+            .as_ref()
+            .expect("a message")
+            .get_message_id()
+    }
+}
+
+/// Sends `$email` with the transport `make` gives for a mock client that
+/// answers `$body` with the status `$http_code`.
+///
+/// The request is empty when the transport threw before it.
+pub fn exchange<T: TransportInterface>(
+    make: impl FnOnce(SharedHttpClient) -> T,
+    email: Email,
+    envelope: Option<&EnvelopeRef>,
+    (body, http_code): (&str, i64),
+) -> Exchange {
+    let request = Arc::new(Mutex::new((String::new(), String::new(), PhpArray::new())));
+    let seen = Arc::clone(&request);
+    let body = body.to_owned();
+    let client = callback_client(move |method, url, options| {
+        *seen.lock().unwrap_or_else(PoisonError::into_inner) =
+            (method.to_owned(), url.to_owned(), options.clone());
+        let mut info = PhpArray::new();
+        info.insert("http_code", Value::from(http_code));
+        Returned::from(MockResponse::new(body.clone(), info))
+    });
+    let sent = make(client).send(&SharedMessage::new(email), envelope);
+    let (method, url, options) = request
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    Exchange {
+        body: Value::Array(json_body(&options)),
+        method,
+        url,
+        options,
+        sent,
+    }
+}
+
+/// `(new Email())->from($from)->to(...$to)`.
+///
+/// # Panics
+///
+/// When an address is not valid (a test bug).
+#[must_use]
+#[expect(
+    clippy::expect_used,
+    reason = "test helper: a bad address is a test bug"
+)]
+pub fn mail(from: &str, to: &[&str]) -> Email {
+    let mut email = Email::new(None, None);
+    email.from([from]).expect("from");
+    if !to.is_empty() {
+        email.to(to.iter().copied()).expect("to");
+    }
+    email
+}
+
+/// An email with the header `new TrackingHeader($opens, $clicks)`.
+///
+/// # Panics
+///
+/// When the header cannot be added (a test bug).
+#[must_use]
+#[expect(
+    clippy::expect_used,
+    reason = "test helper: a bad header is a test bug"
+)]
+pub fn tracked_email(opens: Option<bool>, clicks: Option<bool>) -> Email {
+    let mut email = Email::new(None, None);
+    email
+        .get_headers_mut()
+        .add(TrackingHeader::create(opens, clicks).expect("a tracking header"))
+        .expect("a header");
+    email
+}
+
+/// `(new RemoteTemplateEmail())->template($reference, $variables)`, with
+/// the variables as a JSON object.
+///
+/// # Panics
+///
+/// When the variables are not JSON (a test bug).
+#[must_use]
+#[expect(clippy::expect_used, reason = "test helper: bad JSON is a test bug")]
+pub fn template_email(reference: &str, variables: &str) -> Email {
+    let variables = match array(variables) {
+        Value::Array(variables) => variables,
+        _ => PhpArray::new(),
+    };
+    let mut email = RemoteTemplateEmail::create(None, None);
+    email
+        .remote_template(Some(reference), variables)
+        .expect("a remote template email");
+    email
+}
+
+/// `$email->getHeaders()->get($name)->toString()`, or an empty string
+/// when the email has no such header.
+///
+/// # Panics
+///
+/// When the header cannot be rendered.
+#[must_use]
+#[expect(
+    clippy::expect_used,
+    reason = "test helper: a bad header is a test bug"
+)]
+pub fn native_line(email: &Email, name: &str) -> String {
+    email
+        .get_headers()
+        .get(name)
+        .map_or_else(String::new, |header| {
+            String::from_utf8_lossy(&header.to_string().expect("a line")).into_owned()
+        })
+}
+
+/// `iterator_count($email->getHeaders()->all($name))`.
+#[must_use]
+pub fn count_headers(email: &Email, name: &str) -> usize {
+    email
+        .get_headers()
+        .all()
+        .filter(|(header, _)| header.eq_ignore_ascii_case(name))
+        .count()
+}
+
+/// The two flags of a bridge's own tracking headers: the header names of
+/// the opens and the clicks, and their texts `[on, off]`.
+#[derive(Debug, Clone, Copy)]
+pub struct NativeTracking {
+    pub opens: &'static str,
+    pub clicks: &'static str,
+    pub opens_texts: [&'static str; 2],
+    pub clicks_texts: [&'static str; 2],
+}
+
+impl NativeTracking {
+    /// The bridges' `testTrackingHeader()`: both flags on, and both off.
+    ///
+    /// # Panics
+    ///
+    /// When a header is not the expected one.
+    pub fn assert_both(&self, add: impl Fn(&mut Email)) {
+        for (index, flag) in [true, false].into_iter().enumerate() {
+            let mut email = tracked_email(Some(flag), Some(flag));
+            add(&mut email);
+            assert_eq!(
+                format!("{}: {}", self.opens, self.opens_texts[index]),
+                native_line(&email, self.opens)
+            );
+            assert_eq!(
+                format!("{}: {}", self.clicks, self.clicks_texts[index]),
+                native_line(&email, self.clicks)
+            );
+            assert!(!email.get_headers().has(TrackingHeader::NAME));
+        }
+    }
+
+    /// `testTrackingHeaderControlsOpensAndClicksIndependently()`: one flag
+    /// is off and the other is not set.
+    ///
+    /// # Panics
+    ///
+    /// When a header is not the expected one.
+    pub fn assert_one_off(&self, opens: bool, add: impl Fn(&mut Email)) {
+        let (set, text, unset) = if opens {
+            (self.opens, self.opens_texts[1], self.clicks)
+        } else {
+            (self.clicks, self.clicks_texts[1], self.opens)
+        };
+        let mut email = tracked_email(opens.then_some(false), (!opens).then_some(false));
+        add(&mut email);
+        assert_eq!(format!("{set}: {text}"), native_line(&email, set));
+        assert_eq!("", native_line(&email, unset));
+    }
+
+    /// `testExplicit...TrackingHeaderWinsOverTrackingHeader()`: the
+    /// provider's own header `native` is there first, and off.
+    ///
+    /// # Panics
+    ///
+    /// When a header is not the expected one.
+    #[expect(
+        clippy::expect_used,
+        reason = "test helper: a bad header is a test bug"
+    )]
+    pub fn assert_native_wins(&self, opens: bool, add: impl Fn(&mut Email)) {
+        let ((native, off), (other, on)) = if opens {
+            (
+                (self.opens, self.opens_texts[1]),
+                (self.clicks, self.clicks_texts[0]),
+            )
+        } else {
+            (
+                (self.clicks, self.clicks_texts[1]),
+                (self.opens, self.opens_texts[0]),
+            )
+        };
+        let mut email = Email::new(None, None);
+        email
+            .get_headers_mut()
+            .add_text_header(native, off)
+            .expect("a header")
+            .add(TrackingHeader::create(Some(true), Some(true)).expect("a tracking header"))
+            .expect("a header");
+        add(&mut email);
+        assert_eq!(1, count_headers(&email, native));
+        assert_eq!(format!("{native}: {off}"), native_line(&email, native));
+        assert_eq!(format!("{other}: {on}"), native_line(&email, other));
+        assert!(!email.get_headers().has(TrackingHeader::NAME));
+    }
 }

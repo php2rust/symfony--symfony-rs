@@ -9,25 +9,29 @@
 )]
 
 use std::rc::Rc;
-use std::sync::Arc;
-use std::time::Instant;
+use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex, PoisonError};
 
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, EventSubscriber};
+use php_value::{Value, php_array};
+use symfony_clock::test::ClockSensitiveTrait;
+use symfony_event_dispatcher::{
+    EventDispatcher, EventDispatcherInterface as _, EventSubscriber, Listener,
+};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_mailer::SharedMessage;
+use symfony_mailer::event::FailedMessageEvent;
 use symfony_mailer::event_listener::MessageListener;
 use symfony_mailer::transport::{AbstractTransport, NullTransport, TransportInterface};
+use symfony_mailer::{RemoteTemplateEmail, RemoteTemplateEmailExt, SharedMessage};
 use symfony_mime::raw_message::RawMessage;
+use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use symfony_rate_limiter::{RateLimit, RateLimiterFactory};
 use symfony_twig_bridge::mime::{BodyRenderer, EnvironmentFn, TemplatedEmail, TemplatedEmailExt};
 use twig::Environment;
 use twig::loader::{ArrayLoader, CompiledLoader};
 
-use crate::support::{FakeTransport, envelope, rejecting_dispatcher};
-
-/// `time() - $start`.
-fn elapsed(start: Instant) -> f64 {
-    start.elapsed().as_secs_f64()
-}
+use crate::support::{
+    CountingTransport, FakeTransport, NeverLimiter, envelope, rejecting_dispatcher,
+};
 
 /// `assertEqualsWithDelta($expected, $actual, 1)`.
 fn assert_near(expected: f64, actual: f64) {
@@ -39,27 +43,140 @@ fn assert_near(expected: f64, actual: f64) {
 
 #[test]
 fn testThrottling() {
+    let _guard = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time(true).expect("a clock");
     let transport = NullTransport::new(None, None);
     transport.base().set_max_per_second(2.0 / 10.0);
     let message = SharedMessage::from(RawMessage::new(""));
     let envelope = envelope("fabien@example.com", "helene@example.com");
+    // `$clock->now()->getTimestamp()`
+    let time = || php_value::ops::to_float(&Value::Int(clock.now().get_timestamp()));
 
-    let start = Instant::now();
-    transport.send(&message, Some(&envelope)).expect("sent");
-    assert_near(0.0, elapsed(start));
-    transport.send(&message, Some(&envelope)).expect("sent");
-    assert_near(5.0, elapsed(start));
-    transport.send(&message, Some(&envelope)).expect("sent");
-    assert_near(10.0, elapsed(start));
-    transport.send(&message, Some(&envelope)).expect("sent");
-    assert_near(15.0, elapsed(start));
+    let start = time();
+    for expected in [0.0, 5.0, 10.0, 15.0] {
+        transport.send(&message, Some(&envelope)).expect("sent");
+        assert_near(expected, time() - start);
+    }
 
-    let start = Instant::now();
+    let start = time();
     transport.base().set_max_per_second(-3.0);
-    transport.send(&message, Some(&envelope)).expect("sent");
-    assert_near(0.0, elapsed(start));
-    transport.send(&message, Some(&envelope)).expect("sent");
-    assert_near(0.0, elapsed(start));
+    for _ in 0..2 {
+        transport.send(&message, Some(&envelope)).expect("sent");
+        assert_near(0.0, time() - start);
+    }
+}
+
+#[test]
+fn testRateLimiting() {
+    let transport = CountingTransport::new(None);
+    let config = php_array![
+        "id" => "mailer",
+        "policy" => "fixed_window",
+        "limit" => 2i64,
+        "interval" => "1 hour",
+    ];
+    let factory =
+        RateLimiterFactory::new(&config, Arc::new(InMemoryStorage::new())).expect("a factory");
+    transport.base.set_rate_limiter_factory(Arc::new(factory));
+
+    let message = SharedMessage::from(RawMessage::new(""));
+    let envelope = envelope("fabien@example.com", "helene@example.com");
+    for _ in 0..2 {
+        let sent = transport.send(&message, Some(&envelope)).expect("sent");
+        assert!(sent.is_some());
+    }
+
+    let error = transport
+        .send(&message, Some(&envelope))
+        .expect_err("The third message should not have been sent.");
+    assert!(error.is_a(RATE_LIMIT_EXCEEDED), "{error}");
+    assert_eq!(2, transport.sent.load(Ordering::SeqCst));
+}
+
+const RATE_LIMIT_EXCEEDED: &str =
+    "Symfony\\Component\\RateLimiter\\Exception\\RateLimitExceededException";
+
+/// With a dispatcher, a message over the limit is a failed message: the
+/// limit is read between the `MessageEvent` and `doSend()`.
+#[test]
+fn rate_limit_dispatches_a_failed_message_event() {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let failures = Arc::new(Mutex::new(Vec::new()));
+    let seen = failures.clone();
+    dispatcher
+        .add_listener(
+            FailedMessageEvent::CLASS,
+            Listener::closure(move |event, _, _| {
+                let event = event
+                    .downcast_mut::<FailedMessageEvent>()
+                    .expect("a FailedMessageEvent");
+                seen.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(event.get_error().is_a(RATE_LIMIT_EXCEEDED));
+                Ok(())
+            }),
+            0,
+        )
+        .expect("listener");
+    let transport = CountingTransport::new(Some(dispatcher));
+    let retry_after = php_date::DateTimeImmutable::new("+30 seconds", None).expect("a date");
+    transport
+        .base
+        .set_rate_limiter_factory(Arc::new(NeverLimiter::new(RateLimit::new(
+            0,
+            retry_after,
+            false,
+            2,
+        ))));
+
+    transport
+        .send(
+            &SharedMessage::from(RawMessage::new("")),
+            Some(&envelope("fabien@example.com", "helene@example.com")),
+        )
+        .expect_err("over the limit");
+    assert_eq!(
+        vec![true],
+        *failures.lock().unwrap_or_else(PoisonError::into_inner)
+    );
+    assert_eq!(0, transport.sent.load(Ordering::SeqCst));
+}
+
+/// The e-mail with the remote template `welcome`.
+fn remote_template_email() -> SharedMessage {
+    let mut email = RemoteTemplateEmail::create(None, None);
+    email.from(["fabien@example.com"]).expect("from");
+    email.to(["helene@example.com"]).expect("to");
+    email
+        .remote_template(Some("welcome"), php_array!["firstName" => "Fabien"])
+        .expect("template");
+    SharedMessage::from(email)
+}
+
+#[test]
+fn testSendingRemoteTemplateEmailWithUnsupportedTransport() {
+    let transport = CountingTransport::new(Some(Arc::new(EventDispatcher::new())));
+
+    let error = transport
+        .send(&remote_template_email(), None)
+        .expect_err("not supported");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\LogicException"));
+    assert!(
+        error
+            .message()
+            .contains("does not support sending emails rendered from a remote template"),
+        "{error}"
+    );
+}
+
+#[test]
+fn testSendingRemoteTemplateEmailWithSupportedTransport() {
+    let transport = NullTransport::new(Some(Arc::new(EventDispatcher::new())), None);
+
+    let sent = transport
+        .send(&remote_template_email(), None)
+        .expect("sent");
+    assert!(sent.is_some());
 }
 
 #[test]

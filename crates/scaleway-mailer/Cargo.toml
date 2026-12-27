@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "Port of symfony/scaleway-mailer: the Scaleway transports of symfony/mailer"
+description = "Port of symfony/scaleway-mailer: the Scaleway transports and webhook of symfony/mailer"
 autotests = false
 
 [[test]]
@@ -12,15 +12,36 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# ScalewayPayloadConverter's dates and ScalewayRequestParser's timestamps.
+php-date = { workspace = true }
 php-value = { workspace = true }
 psr-log = { workspace = true }
+# The signature of a webhook request and its X.509 certificate chain.
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+sha1 = { version = "0.11.0", features = ["oid"] }
+sha2 = { version = "0.11.2", default-features = false, features = ["oid"] }
+# The cache of the signing certificates.
+symfony-cache-contracts = { path = "../cache-contracts" }
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
+# ScalewayRequestParser's Request and request matcher.
+symfony-http-foundation = { path = "../http-foundation" }
 symfony-mailer = { path = "../mailer", features = ["http-client"] }
 symfony-mime = { path = "../mime" }
+# ScalewayPayloadConverter's mailer events.
+symfony-remote-event = { path = "../remote-event" }
+# ScalewayRequestParser (an AbstractRequestParser).
+symfony-webhook = { path = "../webhook" }
+# hash('xxh128') of the certificate's cache key.
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+x509-cert = { version = "0.3.2", features = ["pem"] }
 
 [dev-dependencies]
+# The certificate chains of tests/webhook/certificate_test.rs.
+rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
 rstest = "0.26.1"
+symfony-cache = { path = "../cache" }
+symfony-webhook = { path = "../webhook", features = ["fixtures"] }
 
 [lints]
 workspace = true

@@ -34,7 +34,10 @@ pub type BodyPiece = Result<Vec<u8>>;
 pub enum MockBody {
     /// A string.
     Text(Vec<u8>),
-    /// An iterable of pieces, read once.
+    /// A list of pieces. A mock with a string or a list can answer several
+    /// requests.
+    List(Vec<Vec<u8>>),
+    /// An iterator of pieces, read once.
     Pieces(Box<dyn Iterator<Item = BodyPiece> + Send>),
 }
 
@@ -43,10 +46,9 @@ impl MockBody {
     pub fn pieces<I, T>(pieces: I) -> Self
     where
         I: IntoIterator<Item = T>,
-        I::IntoIter: Send + 'static,
         T: Into<Vec<u8>>,
     {
-        Self::Pieces(Box::new(pieces.into_iter().map(|p| Ok(p.into()))))
+        Self::List(pieces.into_iter().map(Into::into).collect())
     }
 
     /// An iterator of pieces, errors included.
@@ -453,6 +455,10 @@ impl MockResponse {
             .into_any()
             .downcast_ref::<Self>()
             .map(|mock| match &mut mock.fields().body {
+                Body::Given(Some(MockBody::Text(text))) => Some(MockBody::Text(text.clone())),
+                Body::Given(Some(MockBody::List(pieces))) => {
+                    Some(MockBody::iter(pieces.clone().into_iter().map(Ok)))
+                }
                 Body::Given(body) => body.take(),
                 _ => None,
             });

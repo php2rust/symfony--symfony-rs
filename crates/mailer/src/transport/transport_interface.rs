@@ -11,6 +11,7 @@ use std::sync::Arc;
 use crate::exception::Result;
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
+use crate::transport::abstract_transport::AbstractTransport;
 
 /// `interface TransportInterface extends \Stringable`: `Display` is
 /// `__toString()`; `Any` lets a caller reach the class (`instanceof`).
@@ -26,6 +27,23 @@ pub trait TransportInterface: Any + fmt::Display + Send + Sync {
         message: &SharedMessage,
         envelope: Option<&EnvelopeRef>,
     ) -> Result<Option<SentMessage>>;
+
+    /// The `AbstractTransport` part of a transport that extends it
+    /// (`$transport instanceof AbstractTransport`).
+    fn abstract_transport(&self) -> Option<&AbstractTransport> {
+        None
+    }
+
+    /// `stop()` of an `SmtpTransport`, a `SendmailTransport` or a
+    /// `RoundRobinTransport`: closes the connection, which the next message
+    /// opens again. Another transport has no connection to close.
+    ///
+    /// # Errors
+    ///
+    /// What the stream's `terminate()` throws.
+    fn stop_connection(&self) -> Result<()> {
+        Ok(())
+    }
 }
 
 /// A transport, shared as PHP shares objects.

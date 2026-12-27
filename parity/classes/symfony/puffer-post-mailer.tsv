@@ -1,0 +1,3 @@
+# symfony/puffer-post-mailer at 0d0b7a289c191ccbe18858687e7720f9087086d4: upstream file	classes	code lines	status	rust files
+Transport/PufferPostApiTransport.php	PufferPostApiTransport	180	ported	crates/puffer-post-mailer/src/transport/puffer_post_api_transport.rs
+Transport/PufferPostTransportFactory.php	PufferPostTransportFactory	23	ported	crates/puffer-post-mailer/src/transport/puffer_post_transport_factory.rs

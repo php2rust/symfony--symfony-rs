@@ -24,6 +24,8 @@ mandrill+smtp://USERNAME:PASSWORD@default
   `X-Mandrill-Signature` (HMAC-SHA1 of the URL and the sorted form fields)
   and `MailchimpPayloadConverter` turns each event of `mandrill_events`
   into a `MailerDeliveryEvent` or `MailerEngagementEvent`.
+- A `RemoteTemplateEmail` is sent with the template of the provider.
+- The `X-MC-ReturnPathDomain` header sets the return path domain.
 
 Tests: `cargo test -p symfony-mailchimp-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

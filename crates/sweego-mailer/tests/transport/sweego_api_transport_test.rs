@@ -251,3 +251,40 @@ fn testSendForIdnDomains() {
 
     assert_eq!("foobar", send(&transport, mail));
 }
+
+#[test]
+fn testSendWithCcAndBcc() {
+    let client = callback_client(|_, _, options| {
+        let payload = json_body(options);
+
+        for (key, address) in [
+            (
+                "recipients",
+                array(&[("email", "tony.stark@marvel.com"), ("name", "Tony Stark")]),
+            ),
+            (
+                "cc",
+                array(&[("email", "pepper@marvel.com"), ("name", "Pepper")]),
+            ),
+            ("bcc", array(&[("email", "nick.fury@marvel.com")])),
+        ] {
+            assert_eq!(&Value::Array(PhpArray::list([address])), at(&payload, key));
+        }
+        for name in ["Cc", "Bcc"] {
+            assert!(get(at(&payload, "headers"), name).is_null());
+        }
+
+        foobar_response()
+    });
+
+    let transport = transport(Some(client));
+
+    let mut mail = hello_email();
+    mail.text(Some(Body::from("Hello here!")), "utf-8")
+        .expect("text");
+    mail.add_cc([address("pepper@marvel.com", "Pepper")])
+        .expect("cc");
+    mail.add_bcc(["nick.fury@marvel.com"]).expect("bcc");
+
+    assert_eq!("foobar", send(&transport, mail));
+}

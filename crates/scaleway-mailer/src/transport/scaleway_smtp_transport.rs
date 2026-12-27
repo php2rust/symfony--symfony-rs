@@ -10,6 +10,9 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
 
+const CLASS: &str =
+    "Symfony\\Component\\Mailer\\Bridge\\Scaleway\\Transport\\ScalewaySmtpTransport";
+
 symfony_mailer::esmtp_subclass! {
     /// `final class ScalewaySmtpTransport extends EsmtpTransport`.
     ScalewaySmtpTransport
@@ -32,7 +35,8 @@ impl ScalewaySmtpTransport {
             logger,
             None,
             None,
-        );
+        )
+        .with_class(CLASS);
         esmtp.set_username(project_id);
         esmtp.set_password(token);
         Self { esmtp }

@@ -1,0 +1,100 @@
+//! Port of Symfony\Component\Mailer\Bridge\AhaSend\Tests\RemoteEvent\AhaSendPayloadConverterTest.php.
+//!
+//! Upstream: symfony/aha-send-mailer Tests/RemoteEvent/AhaSendPayloadConverterTest.php
+
+use php_value::{PhpArray, Value};
+use rstest::rstest;
+use symfony_aha_send_mailer::remote_event::AhaSendPayloadConverter;
+use symfony_mailer::test::api::array;
+use symfony_mailer::{Envelope, EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mime::Email;
+use symfony_mime::part::Body;
+use symfony_remote_event::event::MailerDeliveryEvent;
+use symfony_remote_event::{Event, ExceptionClass, PayloadConverterInterface};
+
+/// The payload of a `message.delivered` event with this `data`.
+fn payload(data: Value) -> PhpArray {
+    let mut payload = PhpArray::new();
+    payload.insert("type", Value::from("message.delivered"));
+    payload.insert("timestamp", Value::from("2024-10-27T19:37:30.928534039Z"));
+    payload.insert("data", data);
+    payload
+}
+
+/// `payload($messageIdHeader)`.
+fn payload_of(message_id_header: &str) -> PhpArray {
+    let mut data = PhpArray::new();
+    data.insert("recipient", Value::from("bar@example.com"));
+    data.insert("message_id_header", Value::from(message_id_header));
+    data.insert("id", Value::from("0199f1c2-7c4d-4e2a-9b1e-2f3a4b5c6d7e"));
+    payload(Value::Array(data))
+}
+
+/// `(new AhaSendPayloadConverter())->convert($payload)`, a delivery event.
+fn convert(payload: &PhpArray) -> MailerDeliveryEvent {
+    match AhaSendPayloadConverter.convert(payload).expect("an event") {
+        Event::MailerDelivery(event) => event,
+        event => panic!("a MailerDeliveryEvent, got {event:?}"),
+    }
+}
+
+#[test]
+fn testConvertUsesTheMessageIdHeaderAsId() {
+    let event = convert(&payload(array(
+        r#"{"recipient": "someone@example.com", "message_id_header": "message-id-header", "id": "ahasend-internal-id"}"#,
+    )));
+
+    assert_eq!("message-id-header", event.mailer().remote_event().get_id());
+    assert_eq!("someone@example.com", event.mailer().get_recipient_email());
+}
+
+#[test]
+fn testTheIdHasNoAngleBrackets() {
+    let event = convert(&payload_of(
+        "<0199f1c2-7c4d-4e2a-9b1e-2f3a4b5c6d7e@example.com>",
+    ));
+
+    assert_eq!(
+        "0199f1c2-7c4d-4e2a-9b1e-2f3a4b5c6d7e@example.com",
+        event.mailer().remote_event().get_id()
+    );
+}
+
+#[test]
+fn testTheIdMatchesTheMessageIdOfAnEmailSentOverSmtp() {
+    let mut email = Email::new(None, None);
+    email.from(["foo@example.com"]).expect("from");
+    email.to(["bar@example.com"]).expect("to");
+    email.subject("An email").expect("subject");
+    email
+        .text(Some(Body::from("Test email body")), "utf-8")
+        .expect("text");
+    let email = SharedMessage::new(email);
+    let envelope = EnvelopeRef::new(Envelope::create(&email).expect("envelope"));
+    let sent_message = SentMessage::new(&email, envelope).expect("a sent message");
+    let message = String::from_utf8(sent_message.to_string().expect("the message")).expect("UTF-8");
+    let header = message
+        .split("\r\n")
+        .find_map(|line| line.strip_prefix("Message-ID: "))
+        .expect("a Message-ID header");
+
+    let event = convert(&payload_of(header));
+
+    assert_eq!(
+        sent_message.get_message_id(),
+        event.mailer().remote_event().get_id()
+    );
+}
+
+/// `provideMalformedPayloads()`.
+#[rstest]
+#[case::missing_message_id_header(r#"{"recipient": "someone@example.com"}"#)]
+#[case::missing_recipient(r#"{"message_id_header": "message-id-header"}"#)]
+fn testConvertThrowsOnMalformedPayload(#[case] data: &str) {
+    let error = AhaSendPayloadConverter
+        .convert(&payload(array(data)))
+        .expect_err("a ParseException");
+
+    assert_eq!(ExceptionClass::Parse, error.class());
+    assert_eq!("The payload is malformed.", error.message());
+}

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/amazon-mailer Tests/Transport/SesHttpAsyncAwsTransportTest.php
 
-use php_value::Value;
+use php_value::{PhpArray, Value};
 use rstest::rstest;
 use symfony_amazon_mailer::transport::SesHttpAsyncAwsTransport;
 use symfony_mailer::SharedMessage;
@@ -155,4 +155,52 @@ fn testSendThrowsTransportExceptionOnNetworkFailure() {
         .unwrap_err();
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\HttpTransportException"));
     assert_eq!("Could not reach the remote Amazon server.", error.message());
+}
+
+/// Sends an email with `header_tenant` as its `X-SES-TENANT` header over a
+/// transport with `tenant`; `check` gets the request's content.
+fn send_with_tenant(
+    tenant: Option<&str>,
+    header_tenant: Option<&str>,
+    check: impl Fn(&PhpArray) + Send + Sync + 'static,
+) {
+    let client = callback_client(move |_, _, options| {
+        check(&json_body(options));
+        message_id_response()
+    });
+    let transport =
+        SesHttpAsyncAwsTransport::new(mocked_ses_client(&options(&[]), client), None, None);
+
+    let mut mail = hello_email();
+    if let Some(tenant) = header_tenant {
+        mail.get_headers_mut()
+            .add_text_header("X-SES-TENANT", tenant)
+            .unwrap();
+    }
+
+    transport
+        .set_tenant(tenant)
+        .send(&SharedMessage::new(mail), None)
+        .unwrap();
+}
+
+#[test]
+fn testSendWithTenant() {
+    send_with_tenant(Some("my-tenant"), None, |content| {
+        assert_eq!("my-tenant", string_of(at(content, "TenantName")));
+    });
+}
+
+#[test]
+fn testSendWithoutTenant() {
+    send_with_tenant(None, None, |content| {
+        assert!(!content.contains_key(&"TenantName".into()));
+    });
+}
+
+#[test]
+fn testSendWithTenantHeaderOverridesConfiguredTenant() {
+    send_with_tenant(Some("dsn-tenant"), Some("header-tenant"), |content| {
+        assert_eq!("header-tenant", string_of(at(content, "TenantName")));
+    });
 }

@@ -7,12 +7,12 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, base64};
+use php_value::{Key, PhpArray, Value, base64};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
-use symfony_mailer::exception::{Error, Result};
-use symfony_mailer::header::TagHeader;
+use symfony_mailer::exception::{Class, Error, Result};
+use symfony_mailer::header::{TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
     ResponseError, at, attachment_content_type, html_body, status_and_array, string, text,
@@ -35,10 +35,19 @@ const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Transport\\Aha
 /// recipient.
 const HEADERS_TO_BYPASS: [&str; 5] = ["to", "from", "subject", "reply-to", "bcc"];
 
+/// `withoutAngleBrackets($messageId)`.
+pub(crate) fn without_angle_brackets(message_id: &str) -> &str {
+    message_id
+        .strip_prefix('<')
+        .and_then(|id| id.strip_suffix('>'))
+        .unwrap_or(message_id)
+}
+
 /// `final class AhaSendApiTransport extends AbstractApiTransport`.
 pub struct AhaSendApiTransport {
     api: AbstractApiTransport,
     api_key: String,
+    account_id: Option<String>,
     dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
 }
 
@@ -52,20 +61,36 @@ impl fmt::Debug for AhaSendApiTransport {
 }
 
 impl AhaSendApiTransport {
-    /// `new AhaSendApiTransport($apiKey, $client, $dispatcher, $logger)`.
+    /// `new AhaSendApiTransport($apiKey, $client, $dispatcher, $logger,
+    /// $accountId)`: without an account id it sends through the legacy v1
+    /// API, which is deprecated.
     ///
     /// # Errors
     ///
-    /// What `HttpClient::create()` throws.
+    /// The `IncompleteDsnException` of a v2 key without an account id, and
+    /// what `HttpClient::create()` throws.
     pub fn new(
         api_key: impl Into<String>,
         client: Option<SharedHttpClient>,
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         logger: Option<Arc<dyn LoggerInterface>>,
+        account_id: Option<&str>,
     ) -> Result<Self> {
+        let api = AbstractApiTransport::new(client, dispatcher.clone(), logger)?;
+        let api_key = api_key.into();
+        let account_id = account_id
+            .filter(|id| truthy(id.as_bytes()))
+            .map(str::to_owned);
+        if account_id.is_none() && api_key.starts_with("aha-sk-") {
+            return Err(Error::new(
+                Class::IncompleteDsn,
+                "A v2 AhaSend API key requires an account id: use the \"ahasend+api://API_KEY:ACCOUNT_ID@default\" DSN.",
+            ));
+        }
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher.clone(), logger)?,
-            api_key: api_key.into(),
+            api,
+            api_key,
+            account_id,
             dispatcher,
         })
     }
@@ -84,13 +109,20 @@ impl AhaSendApiTransport {
         self
     }
 
-    fn do_send_api(&self, email: &Email, envelope: &EnvelopeRef) -> Result<Response> {
+    /// Sends `payload` to `path`: the response, its status code and its
+    /// decoded body.
+    fn request(
+        &self,
+        path: &str,
+        header: (&str, String),
+        payload: PhpArray,
+    ) -> Result<(Response, i64, PhpArray)> {
         let mut headers = PhpArray::new();
-        headers.insert("X-Api-Key", Value::from(self.api_key.as_str()));
+        headers.insert(header.0, Value::from(header.1));
         let mut options = PhpArray::new();
-        options.insert("json", Value::Array(Self::get_payload(email, envelope)?));
+        options.insert("json", Value::Array(payload));
         options.insert("headers", Value::Array(headers));
-        let url = format!("https://{}/v1/email/send", self.get_endpoint());
+        let url = format!("https://{}{path}", self.get_endpoint());
         let response = self
             .api
             .http
@@ -98,46 +130,117 @@ impl AhaSendApiTransport {
             .request("POST", url.as_bytes(), options)
             .map_err(|e| Error::from_throwable(Box::new(e)))?;
 
-        let (status_code, result) = match status_and_array(&response) {
-            Ok(decoded) => decoded,
+        match status_and_array(&response) {
+            Ok((status_code, result)) => Ok((response, status_code, result)),
             Err(ResponseError::Decoding {
                 status_code,
                 content,
-            }) => {
-                return Err(Error::http_transport(
-                    format!("Unable to send an email: {content} (code {status_code})."),
-                    response,
-                ));
-            }
-            Err(ResponseError::Transport(e)) => {
-                return Err(Error::http_transport(
-                    "Could not reach the remote AhaSend server.",
-                    response,
-                )
-                .with_previous(Arc::new(e)));
-            }
-        };
-
-        if 201 != status_code {
-            let content = response.get_content(false).map_or_else(
-                |_| String::new(),
-                |content| content.to_string_lossy().into_owned(),
-            );
-            return Err(Error::http_transport(
+            }) => Err(Error::http_transport(
                 format!("Unable to send an email: {content} (code {status_code})."),
                 response,
-            ));
+            )),
+            Err(ResponseError::Transport(e)) => Err(Error::http_transport(
+                "Could not reach the remote AhaSend server.",
+                response,
+            )
+            .with_previous(Arc::new(e))),
+        }
+    }
+
+    /// The exception for an unexpected status code.
+    fn unable_to_send(response: Response, status_code: i64) -> Error {
+        let content = response.get_content(false).map_or_else(
+            |_| String::new(),
+            |content| content.to_string_lossy().into_owned(),
+        );
+        Error::http_transport(
+            format!("Unable to send an email: {content} (code {status_code})."),
+            response,
+        )
+    }
+
+    /// `$this->dispatcher?->dispatch(new AhaSendDeliveryEvent($error))`.
+    fn dispatch_error(&self, error: &Value) -> Result<()> {
+        if let Some(dispatcher) = &self.dispatcher {
+            let mut event = AhaSendDeliveryEvent::new(text(error));
+            dispatcher
+                .dispatch(&mut event, None)
+                .map_err(Error::from_throwable)?;
+        }
+        Ok(())
+    }
+
+    fn do_send_api(
+        &self,
+        sent_message: &mut SentMessage,
+        email: &Email,
+        envelope: &EnvelopeRef,
+    ) -> Result<Response> {
+        let Some(account_id) = &self.account_id else {
+            return self.do_send_legacy_api(email, envelope);
+        };
+
+        let (response, status_code, result) = self.request(
+            &format!("/v2/accounts/{account_id}/messages"),
+            ("Authorization", format!("Bearer {}", self.api_key)),
+            Self::get_payload(email, envelope)?,
+        )?;
+
+        if 202 != status_code {
+            return Err(Self::unable_to_send(response, status_code));
+        }
+
+        // One entry per recipient. Responses from before "message_id_header"
+        // was added have the Message-ID header in "id". The angle brackets
+        // are removed so that the ID matches the one of the remote events.
+        let mut message_id = None;
+        if let Value::Array(data) = at(&result, "data") {
+            for message in data.values().filter_map(Value::as_array) {
+                let header = message
+                    .get(&Key::from("message_id_header"))
+                    .or_else(|| message.get(&Key::from("id")))
+                    .filter(|header| header.is_truthy());
+                if let (None, Some(header)) = (&message_id, header) {
+                    message_id = Some(without_angle_brackets(&text(header)).to_owned());
+                }
+
+                let error = at(message, "error");
+                if error.is_truthy() {
+                    self.dispatch_error(error)?;
+                }
+            }
+        }
+
+        if let Some(message_id) = message_id {
+            sent_message.set_message_id(message_id);
+        }
+
+        Ok(response)
+    }
+
+    /// `doSendLegacyApi($sentMessage, $email, $envelope)`: the v1 API.
+    fn do_send_legacy_api(&self, email: &Email, envelope: &EnvelopeRef) -> Result<Response> {
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/aha-send-mailer",
+            b"8.2",
+            b"Sending through the legacy AhaSend v1 API is deprecated, use a v2 API key and add your account id to the DSN.",
+        );
+
+        let (response, status_code, result) = self.request(
+            "/v1/email/send",
+            ("X-Api-Key", self.api_key.clone()),
+            Self::get_legacy_payload(email, envelope)?,
+        )?;
+
+        if 201 != status_code {
+            return Err(Self::unable_to_send(response, status_code));
         }
 
         if php_value::ops::to_int(at(&result, "fail_count")) > 0
-            && let Some(dispatcher) = &self.dispatcher
             && let Value::Array(errors) = at(&result, "errors")
         {
             for error in errors.values() {
-                let mut event = AhaSendDeliveryEvent::new(text(error));
-                dispatcher
-                    .dispatch(&mut event, None)
-                    .map_err(Error::from_throwable)?;
+                self.dispatch_error(error)?;
             }
         }
 
@@ -154,18 +257,75 @@ impl AhaSendApiTransport {
     }
 
     /// `getPayload($email, $envelope)` (private; public here for
-    /// upstream's `ReflectionMethod` tests). `"From"` and `"Subject"`
-    /// headers are handled by the message itself.
-    ///
-    /// Upstream's `prepareHeaders()` also adds the `AhaSend-Tags` header
-    /// to the email; the email is read-only here, and the payload holds
-    /// the header.
+    /// upstream's `ReflectionMethod` tests): the message of the v2 API.
+    /// `"From"` and `"Subject"` headers are handled by the message itself.
     ///
     /// # Errors
     ///
     /// When the envelope has no sender, or an address, header or
     /// attachment cannot be rendered.
     pub fn get_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
+        let (sender, recipients) = {
+            let envelope = envelope.lock();
+            (envelope.get_sender()?, envelope.get_recipients())
+        };
+        let mut payload = PhpArray::new();
+        payload.insert("recipients", Self::format_addresses(&recipients)?);
+        payload.insert("from", Value::Array(Self::format_address(&sender)?));
+        payload.insert("subject", email.get_subject().map_or(Value::Null, string));
+
+        if let Some(text) = text_body(email) {
+            payload.insert("text_content", string(text));
+        }
+        if let Some(html) = html_body(email) {
+            payload.insert("html_content", string(html));
+        }
+        // array_pop($replyTo): the last Reply-To
+        if let Some(reply_to) = email.get_reply_to().last() {
+            payload.insert("reply_to", Value::Array(Self::format_address(reply_to)?));
+        }
+
+        let (headers, tags) = Self::prepare_headers(email.get_headers())?;
+        if !headers.is_empty() {
+            payload.insert("headers", Value::Array(headers));
+        }
+        if !tags.is_empty() {
+            payload.insert(
+                "tags",
+                Value::Array(PhpArray::list(tags.into_iter().map(string))),
+            );
+        }
+        let mut tracking = PhpArray::new();
+        if let Some(header) = TrackingHeader::from_headers(email.get_headers()) {
+            if let Some(opens) = header.get_opens() {
+                tracking.insert("open", Value::Bool(opens));
+            }
+            if let Some(clicks) = header.get_clicks() {
+                tracking.insert("click", Value::Bool(clicks));
+            }
+        }
+        if !tracking.is_empty() {
+            payload.insert("tracking", Value::Array(tracking));
+        }
+
+        if !email.get_attachments().is_empty() {
+            payload.insert("attachments", Value::Array(Self::get_attachments(email)?));
+        }
+
+        Ok(payload)
+    }
+
+    /// `getLegacyPayload($email, $envelope)` (private; public here for
+    /// upstream's `ReflectionMethod` tests): the message of the v1 API.
+    ///
+    /// Upstream also adds the `AhaSend-Tags` header to the email; the
+    /// email is read-only here, and the payload holds the header.
+    ///
+    /// # Errors
+    ///
+    /// When the envelope has no sender, or an address, header or
+    /// attachment cannot be rendered.
+    pub fn get_legacy_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
         let (sender, recipients) = {
             let envelope = envelope.lock();
             (envelope.get_sender()?, envelope.get_recipients())
@@ -179,13 +339,28 @@ impl AhaSendApiTransport {
         if let Some(html) = html_body(email) {
             content.insert("html_body", string(html));
         }
-
-        // array_pop($replyTo): the last Reply-To
         if let Some(reply_to) = email.get_reply_to().last() {
             content.insert("reply_to", Value::Array(Self::format_address(reply_to)?));
         }
 
-        let headers = Self::prepare_headers(email.get_headers())?;
+        let (mut headers, tags) = Self::prepare_headers(email.get_headers())?;
+        if !tags.is_empty() {
+            headers.insert("AhaSend-Tags", string(tags.join(&b","[..])));
+        }
+        // the v1 API reads tracking settings from the message headers, not
+        // from a payload field
+        if let Some(tracking) = TrackingHeader::from_headers(email.get_headers()) {
+            for (name, flag) in [
+                ("AhaSend-Track-Opens", tracking.get_opens()),
+                ("AhaSend-Track-Clicks", tracking.get_clicks()),
+            ] {
+                if let Some(flag) = flag
+                    && !email.get_headers().has(name)
+                {
+                    headers.insert(name, Value::from(if flag { "true" } else { "false" }));
+                }
+            }
+        }
         if !headers.is_empty() {
             content.insert("headers", Value::Array(headers));
         }
@@ -202,8 +377,8 @@ impl AhaSendApiTransport {
         Ok(payload)
     }
 
-    /// `prepareHeaders($headers)`.
-    fn prepare_headers(headers: &Headers) -> Result<PhpArray> {
+    /// `prepareHeaders($headers)`: the headers, and the tags.
+    fn prepare_headers(headers: &Headers) -> Result<(PhpArray, Vec<Vec<u8>>)> {
         let mut headers_prepared = PhpArray::new();
         let mut tags = Vec::new();
         for (name, header) in headers.all() {
@@ -218,13 +393,14 @@ impl AhaSendApiTransport {
                 continue;
             }
 
+            if header.get_name().eq_ignore_ascii_case(TrackingHeader::NAME) {
+                continue;
+            }
+
             headers_prepared.insert(header.get_name(), string(header.get_body_as_string()?));
         }
-        if !tags.is_empty() {
-            headers_prepared.insert("AhaSend-Tags", string(tags.join(&b","[..])));
-        }
 
-        Ok(headers_prepared)
+        Ok((headers_prepared, tags))
     }
 
     /// `getAttachments($email)`.
@@ -295,7 +471,9 @@ impl AhaSendApiTransport {
 /// `assertEquals()` of two transports.
 impl PartialEq for AhaSendApiTransport {
     fn eq(&self, other: &Self) -> bool {
-        self.api_key == other.api_key && self.get_endpoint() == other.get_endpoint()
+        self.api_key == other.api_key
+            && self.account_id == other.account_id
+            && self.get_endpoint() == other.get_endpoint()
     }
 }
 
@@ -316,7 +494,11 @@ impl TransportInterface for AhaSendApiTransport {
             CLASS,
             message,
             envelope,
-            |_sent_message, email, envelope| self.do_send_api(&email, &envelope),
+            |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

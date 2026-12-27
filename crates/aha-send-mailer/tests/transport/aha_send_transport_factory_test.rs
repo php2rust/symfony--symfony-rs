@@ -35,8 +35,19 @@ impl AbstractTransportFactoryTestCase for AhaSendTransportFactoryTest {
 /// `new AhaSendApiTransport(self::USER, new MockHttpClient(), null,
 /// $logger)`.
 fn api() -> AhaSendApiTransport {
-    AhaSendApiTransport::new(USER, Some(mock_client()), None, Some(Arc::new(NullLogger)))
-        .expect("transport")
+    api_of(None)
+}
+
+/// [`api`] with an account id.
+fn api_of(account_id: Option<&str>) -> AhaSendApiTransport {
+    AhaSendApiTransport::new(
+        USER,
+        Some(mock_client()),
+        None,
+        Some(Arc::new(NullLogger)),
+        account_id,
+    )
+    .expect("transport")
 }
 
 /// The transports `createProvider()` expects.
@@ -56,6 +67,10 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
 
 #[rstest]
 #[case::api(dsn("ahasend+api", "default", Some(USER), None, None, &[]), Expected::Api(api()))]
+#[case::api_account_id(
+    dsn("ahasend+api", "default", Some(USER), Some("ACCOUNT_ID"), None, &[]),
+    Expected::Api(api_of(Some("ACCOUNT_ID")))
+)]
 #[case::api_host_port(
     dsn("ahasend+api", "example.com", Some(USER), Some(""), Some(8080), &[]),
     Expected::Api(api().set_host(Some("example.com")).set_port(Some(8080)))

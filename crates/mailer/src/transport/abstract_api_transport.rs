@@ -50,6 +50,14 @@ impl AbstractApiTransport {
         })
     }
 
+    /// The transport of a class that implements
+    /// `RemoteTemplateTransportInterface`.
+    #[must_use]
+    pub fn with_remote_templates(mut self) -> Self {
+        self.http = self.http.with_remote_templates();
+        self
+    }
+
     /// `send($message, $envelope)` of the transport `name`, of class
     /// `class` (`static::class`), whose `doSendApi()` is `do_send_api`.
     ///
@@ -64,9 +72,10 @@ impl AbstractApiTransport {
         envelope: Option<&EnvelopeRef>,
         do_send_api: impl FnOnce(&mut SentMessage, Email, EnvelopeRef) -> Result<Response>,
     ) -> Result<Option<SentMessage>> {
-        self.http.send(name, message, envelope, |sent_message| {
-            Self::do_send_http(class, sent_message, do_send_api)
-        })
+        self.http
+            .send_as(name, class, message, envelope, |sent_message| {
+                Self::do_send_http(class, sent_message, do_send_api)
+            })
     }
 
     /// `doSendHttp($message)`: the original message as an `Email`, given
@@ -119,16 +128,20 @@ impl AbstractApiTransport {
     #[must_use]
     pub fn get_recipients(email: &Email, envelope: &EnvelopeRef) -> Vec<Address> {
         let to = email.get_to();
+        let copies: Vec<Address> = email.get_cc().into_iter().chain(email.get_bcc()).collect();
         let envelope = envelope.lock();
         if envelope.recipients_from_message() {
-            // the objects of To, Cc and Bcc: only those of To stay
-            return to;
+            // the objects of To, Cc and Bcc: those of To stay, except an
+            // object that is also in Cc or Bcc
+            return to
+                .into_iter()
+                .filter(|address| !copies.iter().any(|copy| copy.is_same(address)))
+                .collect();
         }
         let is_in = |list: &[Address], address: &Address| {
             list.iter()
                 .any(|other| other.get_address() == address.get_address())
         };
-        let copies: Vec<Address> = email.get_cc().into_iter().chain(email.get_bcc()).collect();
         envelope
             .get_recipients()
             .into_iter()

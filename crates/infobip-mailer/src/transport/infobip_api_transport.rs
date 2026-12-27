@@ -15,6 +15,7 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
+use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
     at, attachment_filename, get, html_body, text, text_body,
@@ -277,6 +278,18 @@ impl InfobipApiTransport {
 
         Self::attachments_form_data(&mut fields, email)?;
 
+        // resolve the generic header first, so a native X-Infobip-Track* header always wins regardless of iteration order
+        if let Some(tracking) = TrackingHeader::from_headers(email.get_headers()) {
+            for (field, flag) in [
+                ("trackOpens", tracking.get_opens()),
+                ("trackClicks", tracking.get_clicks()),
+            ] {
+                if let Some(flag) = flag {
+                    fields.set(field, FormValue::String(flag.to_string().into_bytes()));
+                }
+            }
+        }
+
         for (name, header) in email.get_headers().all() {
             if let Some((_, field)) = HEADER_TO_MESSAGE.iter().find(|(h, _)| *h == name) {
                 fields.set(field, FormValue::String(header.get_body_as_string()?));
@@ -378,5 +391,9 @@ impl TransportInterface for InfobipApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

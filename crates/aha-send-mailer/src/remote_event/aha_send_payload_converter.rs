@@ -10,6 +10,8 @@ use symfony_mailer::transport::api_support::{at, get, text};
 use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
 use symfony_remote_event::{Event, Exception, ExceptionClass, PayloadConverterInterface, Result};
 
+use crate::transport::without_angle_brackets;
+
 /// `DateTimeImmutable::ATOM`.
 const ATOM: &str = "Y-m-d\\TH:i:sP";
 
@@ -29,7 +31,19 @@ impl PayloadConverterInterface for AhaSendPayloadConverter {
     fn convert(&self, payload: &PhpArray) -> Result<Event> {
         let event_type = text(at(payload, "type"));
         let data = at(payload, "data");
-        let id = text(get(data, "id"));
+        if get(data, "message_id_header").is_null() || get(data, "recipient").is_null() {
+            return Err(Exception::new(
+                ExceptionClass::Parse,
+                "The payload is malformed.",
+            ));
+        }
+
+        // Without its angle brackets, the Message-ID header is the ID of the
+        // SentMessage, whether the email was sent through the v2 API or over
+        // SMTP. "data.id" is AhaSend's own ID for the message, the "id" of the
+        // v2 send response.
+        let id = without_angle_brackets(&text(get(data, "message_id_header"))).to_owned();
+
         let mut event: Event =
             if ["message.clicked", "message.opened"].contains(&event_type.as_str()) {
                 let name = if event_type == "message.clicked" {

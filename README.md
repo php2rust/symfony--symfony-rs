@@ -48,13 +48,18 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-ldap`](crates/ldap/README.md) | `symfony/ldap` | `Ldap`, `Entry`, the ext-ldap adapter (connection with StartTLS and SASL binds, paged queries, collections, the entry manager and its update operations), `ldap_escape()`, and with feature `security` `LdapUser`, `LdapUserProvider`, `LdapAuthenticator`, `LdapBadge`, `CheckLdapCredentialsListener` and the role fetchers; its own LDAPv3 client |
 | [`symfony-mailer`](crates/mailer/README.md) | `symfony/mailer` | Envelopes, sent messages, the events and listeners, the null, round-robin, failover, routing, SMTP/ESMTP (TLS, STARTTLS, authenticators), sendmail and native transports, DSNs, `Transport::fromString()`, `Mailer` (message bus with feature `messenger`) |
 | [`symfony-postal-mailer`](crates/postal-mailer/README.md) | `symfony/postal-mailer` | The Postal API transport of symfony/mailer (`PostalApiTransport`, `PostalTransportFactory`) |
-| [`symfony-scaleway-mailer`](crates/scaleway-mailer/README.md) | `symfony/scaleway-mailer` | The Scaleway transports of symfony/mailer (`ScalewayApiTransport`, `ScalewaySmtpTransport`, `ScalewayTransportFactory`) |
+| [`symfony-scaleway-mailer`](crates/scaleway-mailer/README.md) | `symfony/scaleway-mailer` | The Scaleway transports and webhook of symfony/mailer (`ScalewayApiTransport`, `ScalewaySmtpTransport`, `ScalewayTransportFactory`, `ScalewayRequestParser`, `ScalewayPayloadConverter`) |
 | [`symfony-google-mailer`](crates/google-mailer/README.md) | `symfony/google-mailer` | the Gmail SMTP transport of symfony/mailer (`GmailSmtpTransport`, `GmailTransportFactory`) |
-| [`symfony-azure-mailer`](crates/azure-mailer/README.md) | `symfony/azure-mailer` | the Azure Communication Services API transport of symfony/mailer (`AzureApiTransport`, `AzureTransportFactory`) |
+| [`symfony-azure-mailer`](crates/azure-mailer/README.md) | `symfony/azure-mailer` | the Azure Communication Services API transport and webhook of symfony/mailer (`AzureApiTransport`, `AzureTransportFactory`, `AzureRequestParser`, `AzurePayloadConverter`) |
 | [`symfony-infobip-mailer`](crates/infobip-mailer/README.md) | `symfony/infobip-mailer` | the Infobip transports of symfony/mailer (`InfobipApiTransport`, `InfobipSmtpTransport`, `InfobipTransportFactory`) |
 | [`symfony-mail-pace-mailer`](crates/mail-pace-mailer/README.md) | `symfony/mail-pace-mailer` | the MailPace transports of symfony/mailer (`MailPaceApiTransport`, `MailPaceSmtpTransport`, `MailPaceTransportFactory`) |
 | [`symfony-sweego-mailer`](crates/sweego-mailer/README.md) | `symfony/sweego-mailer` | the Sweego transports and webhook of symfony/mailer (`SweegoApiTransport`, `SweegoSmtpTransport`, `SweegoTransportFactory`, `SweegoRequestParser`, `SweegoPayloadConverter`) |
 | [`symfony-resend-mailer`](crates/resend-mailer/README.md) | `symfony/resend-mailer` | the Resend transports and webhook of symfony/mailer (`ResendApiTransport`, `ResendSmtpTransport`, `ResendTransportFactory`, `ResendRequestParser`, `ResendPayloadConverter`) |
+| [`symfony-cloudflare-mailer`](crates/cloudflare-mailer/README.md) | `symfony/cloudflare-mailer` | the Cloudflare Email Sending transports of symfony/mailer (`CloudflareApiTransport`, `CloudflareSmtpTransport`, `CloudflareTransportFactory`) |
+| [`symfony-mail-kite-mailer`](crates/mail-kite-mailer/README.md) | `symfony/mail-kite-mailer` | the MailKite transports of symfony/mailer (`MailKiteApiTransport`, `MailKiteSmtpTransport`, `MailKiteTransportFactory`) |
+| [`symfony-puffer-post-mailer`](crates/puffer-post-mailer/README.md) | `symfony/puffer-post-mailer` | the PufferPost API transport of symfony/mailer (`PufferPostApiTransport`, `PufferPostTransportFactory`) |
+| [`symfony-turbo-smtp-mailer`](crates/turbo-smtp-mailer/README.md) | `symfony/turbo-smtp-mailer` | the TurboSMTP transports and webhook of symfony/mailer (`TurboSmtpApiTransport`, `TurboSmtpSmtpTransport`, `TurboSmtpTransportFactory`, `TurboSmtpRequestParser`, `TurboSmtpPayloadConverter`) |
+| [`symfony-zoho-cpaas-mailer`](crates/zoho-cpaas-mailer/README.md) | `symfony/zoho-cpaas-mailer` | the Zoho CPaaS (formerly ZeptoMail) transports of symfony/mailer (`ZohoCpaasApiTransport`, `ZohoCpaasSmtpTransport`, `ZohoCpaasTransportFactory`) |
 | [`symfony-mailomat-mailer`](crates/mailomat-mailer/README.md) | `symfony/mailomat-mailer` | the Mailomat transports and webhook of symfony/mailer (`MailomatApiTransport`, `MailomatSmtpTransport`, `MailomatTransportFactory`, `MailomatRequestParser`, `MailomatPayloadConverter`) |
 | [`symfony-brevo-mailer`](crates/brevo-mailer/README.md) | `symfony/brevo-mailer` | the Brevo transports and webhook of symfony/mailer (`BrevoApiTransport`, `BrevoSmtpTransport`, `BrevoTransportFactory`, `BrevoRequestParser`, `BrevoPayloadConverter`) |
 | [`symfony-mailer-send-mailer`](crates/mailer-send-mailer/README.md) | `symfony/mailer-send-mailer` | the MailerSend transports and webhook |
@@ -406,20 +411,20 @@ percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
-| symfony/aha-send-mailer | 27 | 27 | 0 | 0 |
+| symfony/aha-send-mailer | 48 | 48 | 0 | 0 |
 | symfony/all-my-sms-notifier | 13 | 13 | 0 | 0 |
 | symfony/amazon-dynamo-db-lock | 30 | 29 | 1 | 0 |
-| symfony/amazon-mailer | 18 | 18 | 0 | 0 |
+| symfony/amazon-mailer | 32 | 32 | 0 | 0 |
 | symfony/amazon-sns-notifier | 15 | 15 | 0 | 0 |
 | symfony/amazon-sqs-messenger | 96 | 92 | 4 | 0 |
 | symfony/amqp-messenger | 128 | 127 | 1 | 0 |
 | symfony/asset-mapper | 259 | 232 | 2 | 25 |
 | symfony/asset | 42 | 34 | 0 | 8 |
-| symfony/azure-mailer | 10 | 10 | 0 | 0 |
+| symfony/azure-mailer | 19 | 19 | 0 | 0 |
 | symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
 | symfony/beanstalkd-messenger | 57 | 54 | 3 | 0 |
 | symfony/bluesky-notifier | 30 | 30 | 0 | 0 |
-| symfony/brevo-mailer | 16 | 16 | 0 | 0 |
+| symfony/brevo-mailer | 24 | 24 | 0 | 0 |
 | symfony/brevo-notifier | 14 | 14 | 0 | 0 |
 | symfony/browser-kit | 242 | 240 | 2 | 0 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
@@ -428,6 +433,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/click-send-notifier | 15 | 15 | 0 | 0 |
 | symfony/clickatell-notifier | 13 | 13 | 0 | 0 |
 | symfony/clock | 41 | 40 | 1 | 0 |
+| symfony/cloudflare-mailer | 16 | 16 | 0 | 0 |
 | symfony/config | 459 | 449 | 10 | 0 |
 | symfony/console | 1,583 | 1,544 | 35 | 4 |
 | symfony/contact-everyone-notifier | 15 | 15 | 0 | 0 |
@@ -461,13 +467,13 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/gateway-api-notifier | 14 | 14 | 0 | 0 |
 | symfony/go-ip-notifier | 16 | 16 | 0 | 0 |
 | symfony/google-chat-notifier | 20 | 20 | 0 | 0 |
-| symfony/google-mailer | 4 | 4 | 0 | 0 |
+| symfony/google-mailer | 22 | 22 | 0 | 0 |
 | symfony/html-sanitizer | 131 | 125 | 0 | 6 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 1,482 | 1,221 | 237 | 24 |
 | symfony/http-foundation | 1,146 | 1,110 | 36 | 0 |
 | symfony/http-kernel | 1,531 | 1,488 | 41 | 2 |
-| symfony/infobip-mailer | 22 | 22 | 0 | 0 |
+| symfony/infobip-mailer | 27 | 27 | 0 | 0 |
 | symfony/infobip-notifier | 12 | 12 | 0 | 0 |
 | symfony/intl | 228 | 194 | 34 | 0 |
 | symfony/iqsms-notifier | 12 | 12 | 0 | 0 |
@@ -484,15 +490,16 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/loco-translation-provider | 65 | 65 | 0 | 0 |
 | symfony/lokalise-translation-provider | 26 | 26 | 0 | 0 |
 | symfony/lox24-notifier | 58 | 58 | 0 | 0 |
+| symfony/mail-kite-mailer | 15 | 15 | 0 | 0 |
 | symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
-| symfony/mailchimp-mailer | 32 | 32 | 0 | 0 |
-| symfony/mailer-send-mailer | 25 | 25 | 0 | 0 |
-| symfony/mailer | 143 | 143 | 0 | 0 |
-| symfony/mailgun-mailer | 29 | 29 | 0 | 0 |
-| symfony/mailjet-mailer | 21 | 21 | 0 | 0 |
+| symfony/mailchimp-mailer | 41 | 41 | 0 | 0 |
+| symfony/mailer-send-mailer | 35 | 35 | 0 | 0 |
+| symfony/mailer | 258 | 209 | 0 | 49 |
+| symfony/mailgun-mailer | 40 | 40 | 0 | 0 |
+| symfony/mailjet-mailer | 31 | 31 | 0 | 0 |
 | symfony/mailjet-notifier | 11 | 11 | 0 | 0 |
-| symfony/mailomat-mailer | 16 | 16 | 0 | 0 |
-| symfony/mailtrap-mailer | 19 | 19 | 0 | 0 |
+| symfony/mailomat-mailer | 17 | 17 | 0 | 0 |
+| symfony/mailtrap-mailer | 22 | 22 | 0 | 0 |
 | symfony/mastodon-notifier | 14 | 14 | 0 | 0 |
 | symfony/matrix-notifier | 16 | 16 | 0 | 0 |
 | symfony/mattermost-notifier | 12 | 12 | 0 | 0 |
@@ -519,25 +526,26 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/plivo-notifier | 15 | 15 | 0 | 0 |
 | symfony/po-editor-translation-provider | 20 | 20 | 0 | 0 |
 | symfony/postal-mailer | 7 | 7 | 0 | 0 |
-| symfony/postmark-mailer | 24 | 24 | 0 | 0 |
+| symfony/postmark-mailer | 33 | 33 | 0 | 0 |
 | symfony/prelude-notifier | 14 | 14 | 0 | 0 |
 | symfony/primotexto-notifier | 5 | 5 | 0 | 0 |
 | symfony/process | 188 | 172 | 14 | 2 |
 | symfony/property-access | 290 | 272 | 10 | 8 |
 | symfony/property-info | 220 | 202 | 2 | 16 |
 | symfony/psr-http-message-bridge | 38 | 37 | 1 | 0 |
+| symfony/puffer-post-mailer | 25 | 25 | 0 | 0 |
 | symfony/pushover-notifier | 12 | 12 | 0 | 0 |
 | symfony/pushy-notifier | 17 | 17 | 0 | 0 |
 | symfony/rate-limiter | 179 | 162 | 0 | 17 |
 | symfony/redis-messenger | 162 | 133 | 29 | 0 |
 | symfony/redlink-notifier | 12 | 12 | 0 | 0 |
 | symfony/remote-event | 3 | 1 | 0 | 2 |
-| symfony/resend-mailer | 22 | 22 | 0 | 0 |
+| symfony/resend-mailer | 25 | 25 | 0 | 0 |
 | symfony/ring-central-notifier | 15 | 15 | 0 | 0 |
 | symfony/rocket-chat-notifier | 18 | 18 | 0 | 0 |
 | symfony/routing | 1,145 | 1,084 | 3 | 58 |
 | symfony/runtime | 32 | 29 | 3 | 0 |
-| symfony/scaleway-mailer | 7 | 7 | 0 | 0 |
+| symfony/scaleway-mailer | 26 | 26 | 0 | 0 |
 | symfony/scheduler | 206 | 192 | 0 | 14 |
 | symfony/security-bundle | 364 | 364 | 0 | 0 |
 | symfony/security-core | 264 | 261 | 1 | 2 |
@@ -545,7 +553,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/security-http | 1,292 | 1,287 | 5 | 0 |
 | symfony/semaphore | 142 | 107 | 23 | 12 |
 | symfony/sendberry-notifier | 12 | 12 | 0 | 0 |
-| symfony/sendgrid-mailer | 33 | 33 | 0 | 0 |
+| symfony/sendgrid-mailer | 42 | 42 | 0 | 0 |
 | symfony/serializer | 1,419 | 1,360 | 10 | 49 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
 | symfony/sevenio-notifier | 15 | 15 | 0 | 0 |
@@ -564,7 +572,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/spot-hit-notifier | 13 | 13 | 0 | 0 |
 | symfony/stopwatch | 37 | 37 | 0 | 0 |
 | symfony/string | 303 | 302 | 1 | 0 |
-| symfony/sweego-mailer | 18 | 18 | 0 | 0 |
+| symfony/sweego-mailer | 20 | 20 | 0 | 0 |
 | symfony/sweego-notifier | 22 | 22 | 0 | 0 |
 | symfony/telegram-notifier | 35 | 35 | 0 | 0 |
 | symfony/telnyx-notifier | 12 | 12 | 0 | 0 |
@@ -573,6 +581,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/translation | 501 | 425 | 4 | 72 |
 | symfony/turbo-sms-notifier | 19 | 19 | 0 | 0 |
 | symfony/twig-bridge | 2,034 | 2,019 | 15 | 0 |
+| symfony/turbo-smtp-mailer | 21 | 21 | 0 | 0 |
 | symfony/twig-bundle | 44 | 43 | 1 | 0 |
 | symfony/twilio-notifier | 22 | 22 | 0 | 0 |
 | symfony/twitter-notifier | 14 | 14 | 0 | 0 |
@@ -590,8 +599,9 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yaml | 500 | 499 | 1 | 0 |
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
+| symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **35,765** | **33,726** | **1,348** | **691** |
+| **Total** | **36,147** | **34,059** | **1,348** | **740** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

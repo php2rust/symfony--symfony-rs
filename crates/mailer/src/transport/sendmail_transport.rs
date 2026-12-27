@@ -78,7 +78,7 @@ impl SendmailTransport {
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
-        let base = AbstractTransport::new(dispatcher.clone(), logger.clone());
+        let base = AbstractTransport::new(dispatcher.clone(), logger.clone()).with_class(CLASS);
         let command = match command {
             Some(command) => {
                 if !command.contains(" -bs") && !command.contains(" -t") {
@@ -151,6 +151,18 @@ impl SendmailTransport {
         self.transport = Some(transport);
     }
 
+    /// `stop()`: closes the connection of the `-bs` mode.
+    ///
+    /// # Errors
+    ///
+    /// What the stream's `terminate()` throws.
+    pub fn stop(&self) -> Result<()> {
+        match &self.transport {
+            Some(transport) => transport.stop_connection(),
+            None => Ok(()),
+        }
+    }
+
     fn do_send(&self, message: &mut SentMessage) -> Result<()> {
         let logger = self.base.get_logger();
         logger.debug(&format!("Email transport \"{CLASS}\" starting"), Vec::new());
@@ -209,6 +221,14 @@ impl TransportInterface for SendmailTransport {
         let name = self.to_string();
         self.base
             .send(&name, message, envelope, |sent| self.do_send(sent))
+    }
+
+    fn abstract_transport(&self) -> Option<&AbstractTransport> {
+        Some(&self.base)
+    }
+
+    fn stop_connection(&self) -> Result<()> {
+        self.stop()
     }
 }
 

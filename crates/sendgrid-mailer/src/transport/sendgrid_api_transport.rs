@@ -12,14 +12,14 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
-use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
     ResponseError, at, attachment_body, attachment_content_type, attachment_filename, get,
     html_body, status_and_array, string, text, text_body, truthy,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
 use symfony_mime::header::{DateHeader, Header, HeaderBody};
 use symfony_mime::{Address, Email};
 
@@ -32,7 +32,7 @@ const HOST: &str = "api.sendgrid.com";
 
 /// The headers Sendgrid does not let a message overwrite, see
 /// <https://sendgrid.api-docs.io/v3.0/mail-send/mail-send-errors#-Headers-Errors>.
-const PROTECTED_HEADERS: [&str; 12] = [
+const PROTECTED_HEADERS: [&str; 13] = [
     "x-sg-id",
     "x-sg-eid",
     "received",
@@ -45,6 +45,7 @@ const PROTECTED_HEADERS: [&str; 12] = [
     "subject",
     "content-type",
     "reply-to",
+    "x-track",
 ];
 
 /// `class SendgridApiTransport extends AbstractApiTransport`.
@@ -78,7 +79,7 @@ impl SendgridApiTransport {
         region: Option<String>,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            api: AbstractApiTransport::new(client, dispatcher, logger)?.with_remote_templates(),
             key: key.into(),
             region,
         })
@@ -176,6 +177,23 @@ impl SendgridApiTransport {
         PhpArray::list(addresses.iter().map(Self::stringify))
     }
 
+    /// The `tracking_settings` of a `TrackingHeader`.
+    fn tracking_settings(tracking: TrackingHeader) -> PhpArray {
+        let mut settings = PhpArray::new();
+        if let Some(opens) = tracking.get_opens() {
+            let mut open_tracking = PhpArray::new();
+            open_tracking.insert("enable", Value::Bool(opens));
+            settings.insert("open_tracking", Value::Array(open_tracking));
+        }
+        if let Some(clicks) = tracking.get_clicks() {
+            let mut click_tracking = PhpArray::new();
+            click_tracking.insert("enable", Value::Bool(clicks));
+            click_tracking.insert("enable_text", Value::Bool(clicks));
+            settings.insert("click_tracking", Value::Array(click_tracking));
+        }
+        settings
+    }
+
     /// `getPayload($email, $envelope)` (private; public here for upstream's
     /// `ReflectionMethod` tests).
     ///
@@ -184,12 +202,18 @@ impl SendgridApiTransport {
     /// When the envelope has no sender, a header cannot be rendered, the
     /// `Send-At` header is not a date, or there are more than 10 tags
     /// (`TransportException`).
+    #[expect(clippy::too_many_lines, reason = "one method, as upstream")]
     pub fn get_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
+        let template = email.get_remote_template();
         let sender = envelope.lock().get_sender()?;
         let mut payload = PhpArray::new();
         payload.insert("personalizations", Value::Array(PhpArray::new()));
         payload.insert("from", Self::stringify(&sender));
-        payload.insert("content", Value::Array(Self::get_content(email)));
+        if let Some(template) = template {
+            payload.insert("template_id", Value::from(template.get_reference()));
+        } else {
+            payload.insert("content", Value::Array(Self::get_content(email)));
+        }
         if !email.get_attachments().is_empty() {
             payload.insert("attachments", Value::Array(Self::get_attachments(email)?));
         }
@@ -201,7 +225,17 @@ impl SendgridApiTransport {
                 email, envelope,
             ))),
         );
-        personalization.insert("subject", email.get_subject().map_or(Value::Null, string));
+        if template.is_none() || email.get_subject().is_some() {
+            personalization.insert("subject", email.get_subject().map_or(Value::Null, string));
+        }
+        if let Some(template) = template
+            && !template.get_variables().is_empty()
+        {
+            personalization.insert(
+                "dynamic_template_data",
+                Value::Array(template.get_variables().clone()),
+            );
+        }
         let emails = Self::stringify_all(&email.get_cc());
         if !emails.is_empty() {
             personalization.insert("cc", Value::Array(emails));
@@ -219,6 +253,14 @@ impl SendgridApiTransport {
         let mut custom_arguments = PhpArray::new();
         let mut categories = Vec::new();
         let mut headers = PhpArray::new();
+
+        if let Some(tracking) = TrackingHeader::from_headers(email.get_headers()) {
+            let settings = Self::tracking_settings(tracking);
+            if !settings.is_empty() {
+                payload.insert("tracking_settings", Value::Array(settings));
+            }
+        }
+
         for (name, header) in email.get_headers().all() {
             // these headers can't be overwritten according to Sendgrid docs
             if PROTECTED_HEADERS.contains(&name) {
@@ -384,5 +426,9 @@ impl TransportInterface for SendgridApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }
