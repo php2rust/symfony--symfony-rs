@@ -11,18 +11,17 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{Handle, Value, php_array};
 use rstest::rstest;
-use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::event::RequestEvent;
+use symfony_http_kernel::event::{ExceptionEvent, RequestEvent};
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_bundle::security::{
     FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
     FirewallContextLocator, FirewallMap,
 };
 use symfony_security_http::firewall::FirewallListenerInterface;
-use symfony_security_http::firewall_map::{FirewallMapInterface, RegisteredListener};
+use symfony_security_http::firewall_map::{FirewallExceptionListener, FirewallMapInterface};
 
 const ATTRIBUTE_FIREWALL_CONTEXT: &str = "_firewall_context";
 
@@ -43,12 +42,8 @@ impl FirewallListenerInterface for StubListener {
     }
 }
 
-impl RegisteredListener for StubListener {
-    fn register(&self, _: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
-        Ok(())
-    }
-
-    fn unregister(&self, _: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
+impl FirewallExceptionListener for StubListener {
+    fn on_kernel_exception(&self, _: &mut ExceptionEvent) -> Result<(), Throwable> {
         Ok(())
     }
 }
@@ -167,7 +162,7 @@ fn testGetListeners(#[case] attributes: php_value::PhpArray, #[case] expected_st
         },
     ));
     let listener: Arc<dyn FirewallListenerInterface> = Arc::new(StubListener);
-    let exception_listener: Arc<dyn RegisteredListener> = Arc::new(StubListener);
+    let exception_listener: Arc<dyn FirewallExceptionListener> = Arc::new(StubListener);
     let logout_listener: Arc<dyn FirewallListenerInterface> = Arc::new(StubListener);
     let firewall_context: Arc<dyn FirewallContextInterface> = Arc::new(FirewallContext::new(
         vec![listener.clone()],

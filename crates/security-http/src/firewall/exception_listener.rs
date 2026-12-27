@@ -8,8 +8,9 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::{Handle, PhpArray, PhpString};
+use php_value::{Handle, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::{
     Callable, Closure, EventDispatcherInterface, EventObject, Listener, UndefinedMethod,
 };
@@ -23,13 +24,18 @@ use symfony_http_kernel::exception::{
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::authentication_trust_resolver::AuthenticationTrustResolverInterface;
+use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
+use symfony_security_core::authorization::voter::voter_interface::{ACCESS_DENIED, Vote};
 use symfony_security_core::exception::Class;
 
 use crate::authorization::AccessDeniedHandlerInterface;
-use crate::entry_point::{AuthenticationEntryPointInterface, NotAnEntryPointException};
+use crate::entry_point::{
+    AuthenticationEntryPointInterface, NotAnEntryPointException,
+    ReAuthenticationEntryPointInterface,
+};
 use crate::exception_object::ExceptionObject;
-use crate::firewall_map::RegisteredListener;
+use crate::firewall_map::FirewallExceptionListener;
 use crate::http_utils::HttpUtils;
 use crate::security_request_attributes::SecurityRequestAttributes;
 use crate::util::target_path_trait::save_target_path;
@@ -37,6 +43,8 @@ use crate::util::target_path_trait::save_target_path;
 /// `ExceptionListener::class`.
 pub const EXCEPTION_LISTENER: &str =
     "Symfony\\Component\\Security\\Http\\Firewall\\ExceptionListener";
+
+const EXPRESSION: &str = "Symfony\\Component\\ExpressionLanguage\\Expression";
 
 /// `class ExceptionListener`.
 pub struct ExceptionListener {
@@ -49,6 +57,7 @@ pub struct ExceptionListener {
     access_denied_handler: Option<Arc<dyn AccessDeniedHandlerInterface>>,
     logger: Option<Arc<dyn LoggerInterface>>,
     stateless: bool,
+    re_authentication_entry_point: Option<Arc<dyn ReAuthenticationEntryPointInterface>>,
     this: Weak<Self>,
 }
 
@@ -60,6 +69,7 @@ pub struct ExceptionListenerOptions {
     pub access_denied_handler: Option<Arc<dyn AccessDeniedHandlerInterface>>,
     pub logger: Option<Arc<dyn LoggerInterface>>,
     pub stateless: bool,
+    pub re_authentication_entry_point: Option<Arc<dyn ReAuthenticationEntryPointInterface>>,
 }
 
 fn shared(e: &Error) -> Throwable {
@@ -119,6 +129,7 @@ impl ExceptionListener {
             access_denied_handler: options.access_denied_handler,
             logger: options.logger,
             stateless: options.stateless,
+            re_authentication_entry_point: options.re_authentication_entry_point,
             this: this.clone(),
         })
     }
@@ -194,6 +205,7 @@ impl ExceptionListener {
         }
     }
 
+    #[expect(clippy::too_many_lines, reason = "one function per PHP method")]
     fn handle_access_denied_exception(
         &self,
         event: &mut ExceptionEvent,
@@ -213,10 +225,34 @@ impl ExceptionListener {
             .token_storage
             .get_token()
             .map_err(|e| Arc::new(e) as Throwable)?;
-        if !self
+        let is_full_fledged = self
             .authentication_trust_resolver
-            .is_full_fledged(token.as_deref())
+            .is_full_fledged(token.as_deref());
+
+        // a firewall entry point that already knows how to force a fresh
+        // proof is used without any configuration; one that only starts an
+        // ordinary login cannot be
+        let re_authentication_entry_point =
+            self.re_authentication_entry_point.as_deref().or_else(|| {
+                self.authentication_entry_point
+                    .as_deref()
+                    .and_then(AuthenticationEntryPointInterface::as_re_authentication_entry_point)
+            });
+
+        // a remembered user is known too, so a re-authentication is enough
+        // when a vote asks for one
+        if let Some(token) = &token
+            && (is_full_fledged
+                || self
+                    .authentication_trust_resolver
+                    .is_remember_me(Some(&**token)))
+            && let Some(entry_point) = re_authentication_entry_point
+            && let Some(attribute) = re_authentication_attribute(exception)
         {
+            return self.start_re_authentication(event, entry_point, token, attribute);
+        }
+
+        if !is_full_fledged {
             if let Some(logger) = &self.logger {
                 logger.debug(
                     "Access denied, the user is not fully authenticated; redirecting to authentication entry point.",
@@ -249,7 +285,7 @@ impl ExceptionListener {
 
         if let Some(logger) = &self.logger {
             logger.debug(
-                "Access denied, the user is neither anonymous, nor remember-me.",
+                "Access denied, the user is neither anonymous, nor remember-me, nor asked to re-authenticate.",
                 exception_context(Arc::clone(thrown)),
             );
         }
@@ -305,6 +341,48 @@ impl ExceptionListener {
         Ok(())
     }
 
+    /// Starts a re-authentication for the denied `attribute`.
+    fn start_re_authentication(
+        &self,
+        event: &mut ExceptionEvent,
+        entry_point: &dyn ReAuthenticationEntryPointInterface,
+        token: &TokenRef,
+        attribute: &str,
+    ) -> Result<(), Throwable> {
+        if let Some(logger) = &self.logger {
+            logger.debug(
+                "Starting a re-authentication for \"{attribute}\".",
+                vec![
+                    (
+                        "attribute".to_owned(),
+                        ContextValue::String(attribute.to_owned()),
+                    ),
+                    (
+                        "entry_point".to_owned(),
+                        ContextValue::String(entry_point.class().to_owned()),
+                    ),
+                ],
+            );
+        }
+
+        let request = event.get_request().clone();
+        if !self.stateless {
+            self.set_target_path(&request)?;
+        }
+
+        request.with_mut(|r| {
+            r.attributes_mut().set(
+                SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
+                Value::from(attribute),
+            );
+        });
+        event.set_response(Handle::new(
+            entry_point.start_re_authentication(&request, token)?,
+        ));
+
+        Ok(())
+    }
+
     fn handle_logout_exception(
         &self,
         event: &mut ExceptionEvent,
@@ -342,7 +420,10 @@ impl ExceptionListener {
             logger.debug("Calling Authentication entry point.", Vec::new());
         }
 
-        if !self.stateless {
+        // an entry point that only stands in has no authentication to start,
+        // so there is nothing for the user to come back to and no reason to
+        // start a session for it
+        if !self.stateless && !entry_point.is_fallback() {
             self.set_target_path(request)?;
         }
 
@@ -419,10 +500,49 @@ impl ExceptionListener {
     }
 }
 
-impl RegisteredListener for ExceptionListener {
-    /// Registers a `onKernelException` listener to take care of security
-    /// exceptions.
-    fn register(&self, dispatcher: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
+/// `getReAuthenticationAttribute($exception)`: the attribute a voter that
+/// denied the single denied attribute asked a re-authentication for.
+///
+/// Several attributes are left alone, as deciding them at once is
+/// deprecated since Symfony 8.2. The votes of the checks a voter makes on
+/// other attributes land in the same decision, so the request has to name
+/// the denied attribute for the denial to be told apart from them. An
+/// expression or a closure decides its checks apart, so the request of its
+/// voter names the check a re-authentication could grant.
+fn re_authentication_attribute(exception: &Error) -> Option<&str> {
+    let Class::AccessDenied(denied) = &exception.class else {
+        return None;
+    };
+    let [attribute] = denied.attributes.as_slice() else {
+        return None;
+    };
+    let checks_apart = attribute.as_object().is_some_and(|object| {
+        object.class() == php_value::object::Closure::CLASS
+            || object.class() == EXPRESSION
+            || object.instance_of(EXPRESSION)
+    });
+
+    denied
+        .access_decision
+        .as_ref()?
+        .votes
+        .iter()
+        .filter(|vote| vote.result == ACCESS_DENIED)
+        .filter_map(Vote::re_authentication_attribute)
+        .find(|requested| checks_apart || attribute.identical(&Value::from(*requested)))
+}
+
+impl ExceptionListener {
+    /// `register($dispatcher)`: registers an `onKernelException` listener
+    /// to take care of security exceptions. Deprecated since Symfony 8.2:
+    /// register `onKernelException()` on the `kernel.exception` event
+    /// instead.
+    ///
+    /// # Errors
+    ///
+    /// What the dispatcher throws.
+    pub fn register(&self, dispatcher: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
+        deprecated("register");
         if let Some(listener) = self.listener() {
             dispatcher
                 .add_listener(KernelEvents::EXCEPTION, listener, 1)
@@ -431,14 +551,37 @@ impl RegisteredListener for ExceptionListener {
         Ok(())
     }
 
-    /// Unregisters the dispatcher.
-    fn unregister(&self, dispatcher: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
+    /// `unregister($dispatcher)`: deprecated since Symfony 8.2, as
+    /// [`Self::register`].
+    ///
+    /// # Errors
+    ///
+    /// What the dispatcher throws.
+    pub fn unregister(&self, dispatcher: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
+        deprecated("unregister");
         if let Some(listener) = self.listener() {
             dispatcher
                 .remove_listener(KernelEvents::EXCEPTION, &listener)
                 .map_err(|e| Arc::new(e) as Throwable)?;
         }
         Ok(())
+    }
+}
+
+fn deprecated(method: &str) {
+    trigger_deprecation(
+        b"symfony/security-http",
+        b"8.2",
+        format!(
+            "The \"{EXCEPTION_LISTENER}::{method}()\" method is deprecated and will be removed in 9.0, register \"onKernelException()\" on the \"kernel.exception\" event instead."
+        )
+        .as_bytes(),
+    );
+}
+
+impl FirewallExceptionListener for ExceptionListener {
+    fn on_kernel_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable> {
+        Self::on_kernel_exception(self, event)
     }
 }
 

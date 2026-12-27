@@ -4,18 +4,19 @@
 //!
 //! Upstream: symfony/security-http Tests/EventListener/LoginThrottlingListenerTest.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use php_date::DateTimeImmutable;
 use php_value::{Handle, PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
-use symfony_event_dispatcher::Throwable;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener, Throwable};
 use symfony_http_foundation::rate_limiter::{
     Error as LimiterError, PeekableRequestRateLimiterInterface, RequestRateLimiterInterface,
 };
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
+use symfony_rate_limiter::event::rate_limit_exceeded_event::RateLimitExceededEvent;
 use symfony_rate_limiter::limiter_interface::State;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::storage::storage_interface::StorageInterface;
@@ -51,16 +52,21 @@ fn factory(limit: i64) -> RateLimiterFactory {
     RateLimiterFactory::new(&config, Arc::new(InMemoryStorage::new())).unwrap()
 }
 
+/// `createLimiter()`.
+fn create_limiter() -> Arc<DefaultLoginRateLimiter> {
+    Arc::new(
+        DefaultLoginRateLimiter::new(Arc::new(factory(6)), Arc::new(factory(3)), "$3cre7").unwrap(),
+    )
+}
+
 /// `setUp()`.
 #[fixture]
 fn case() -> Case {
     let request_stack = RequestStack::new([]);
-    let limiter = Arc::new(
-        DefaultLoginRateLimiter::new(Arc::new(factory(6)), Arc::new(factory(3)), "$3cre7").unwrap(),
-    );
+    let limiter = create_limiter();
 
     Case {
-        listener: LoginThrottlingListener::new(request_stack.clone(), limiter.clone(), false),
+        listener: LoginThrottlingListener::new(request_stack.clone(), limiter.clone(), false, None),
         request_stack,
         limiter,
     }
@@ -93,7 +99,7 @@ fn check_passport(
     passport: &Passport,
 ) -> Result<(), Throwable> {
     let mut event = CheckPassportEvent::new(DummyAuthenticator::shared(), passport.clone());
-    listener.check_passport(&mut event)
+    listener.check_passport(&mut event, None)
 }
 
 impl Case {
@@ -146,6 +152,7 @@ impl Case {
             self.request_stack.clone(),
             self.limiter.clone(),
             stateless,
+            None,
         );
         self
     }
@@ -283,7 +290,8 @@ fn testSuccessfulLoginDoesNotResetUntouchedPeekableLimiter(case: Case) {
     case.request_stack.push(create_request());
 
     let limiter = Arc::new(MockPeekableLimiter::default());
-    let listener = LoginThrottlingListener::new(case.request_stack.clone(), limiter.clone(), true);
+    let listener =
+        LoginThrottlingListener::new(case.request_stack.clone(), limiter.clone(), true, None);
     check_passport(&listener, &passport).unwrap();
     case.on_successful_login(&listener, &passport);
 
@@ -352,7 +360,7 @@ fn testThresholdDoesNotCountTheRoundingOfTheRetryInstant(case: Case) {
     case.request_stack.push(create_request());
 
     let limiter = Arc::new(MockRefusingLimiter::default());
-    let listener = LoginThrottlingListener::new(case.request_stack, limiter.clone(), true);
+    let listener = LoginThrottlingListener::new(case.request_stack, limiter.clone(), true, None);
 
     let threshold = assert_too_many_login_attempts(&listener, &create_passport("wouter"));
 
@@ -448,7 +456,7 @@ fn testStatelessSuccessfulLoginDoesNotWriteToTheStorageInAnUntouchedWindow(case:
     let passport = create_passport("wouter");
 
     let listener =
-        LoginThrottlingListener::new(case.request_stack.clone(), Arc::new(limiter), true);
+        LoginThrottlingListener::new(case.request_stack.clone(), Arc::new(limiter), true, None);
     check_passport(&listener, &passport).unwrap();
     case.on_successful_login(&listener, &passport);
 
@@ -488,7 +496,7 @@ fn testStatelessBurstGetsOneAttemptWhenOneTokenIsFreed(case: Case) {
     };
     let limiter = DefaultLoginRateLimiter::new(factory(6), factory(3), "$3cre7").unwrap();
     let listener =
-        LoginThrottlingListener::new(case.request_stack.clone(), Arc::new(limiter), true);
+        LoginThrottlingListener::new(case.request_stack.clone(), Arc::new(limiter), true, None);
 
     case.request_stack.push(create_request());
     let passport = create_passport("wouter");
@@ -550,4 +558,131 @@ fn testDoesNotShareTheLimitWithOtherIpv6NetworksOrIpv4MappedAddresses(case: Case
         }
         case.request_stack.pop();
     }
+}
+
+/// What a dispatcher's `RateLimitExceededEvent` listener keeps.
+type Dispatched = Arc<Mutex<Vec<(RateLimit, Option<String>, Option<String>)>>>;
+
+/// A dispatcher whose `RateLimitExceededEvent` listener keeps the events.
+fn rate_limit_dispatcher() -> (EventDispatcher, Dispatched) {
+    let events = Dispatched::default();
+    let record = Arc::clone(&events);
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_listener(
+            RateLimitExceededEvent::CLASS,
+            Listener::closure(move |event, _, _| {
+                let event = event.downcast_mut::<RateLimitExceededEvent>().unwrap();
+                record.lock().unwrap().push((
+                    event.get_rate_limit().clone(),
+                    event.get_limiter_name().map(str::to_owned),
+                    event.get_key().map(str::to_owned),
+                ));
+                Ok(())
+            }),
+            0,
+        )
+        .unwrap();
+    (dispatcher, events)
+}
+
+/// `checkPassport($event, CheckPassportEvent::class, $dispatcher)`.
+fn check_passport_with(
+    listener: &LoginThrottlingListener,
+    passport: &Passport,
+    dispatcher: &EventDispatcher,
+) -> Result<(), Throwable> {
+    let mut event = CheckPassportEvent::new(DummyAuthenticator::shared(), passport.clone());
+    listener.check_passport(&mut event, Some(dispatcher))
+}
+
+fn is_too_many_login_attempts(result: &Result<(), Throwable>) -> bool {
+    result.as_ref().is_err_and(|e| {
+        e.downcast_ref::<Error>()
+            .is_some_and(|e| matches!(e.class, Class::TooManyLoginAttempts(_)))
+    })
+}
+
+#[rstest]
+fn testDispatchesRateLimitExceededEventWhenThrottled(case: Case) {
+    let passport = create_passport("wouter");
+
+    case.request_stack.push(create_request());
+
+    let (dispatcher, dispatched) = rate_limit_dispatcher();
+
+    let listener = LoginThrottlingListener::new(
+        case.request_stack.clone(),
+        create_limiter(),
+        true,
+        Some("security.login_throttling.main.limiter".to_owned()),
+    );
+
+    for _ in 0..3 {
+        check_passport_with(&listener, &passport, &dispatcher).unwrap();
+        case.fail(&listener, Some(&passport));
+    }
+
+    assert!(is_too_many_login_attempts(&check_passport_with(
+        &listener,
+        &passport,
+        &dispatcher
+    )));
+
+    let dispatched = dispatched.lock().unwrap();
+    let (rate_limit, limiter_name, key) = dispatched.last().unwrap();
+    assert_eq!(
+        Some("security.login_throttling.main.limiter"),
+        limiter_name.as_deref()
+    );
+    assert_eq!(None, *key);
+    assert!(!rate_limit.is_accepted());
+    assert_eq!(0, rate_limit.get_remaining_tokens());
+    assert_eq!(3, rate_limit.get_limit());
+}
+
+#[rstest]
+fn testDispatchesTheRateLimitOfANonPeekableLimiter(case: Case) {
+    let _clock = php_value::clock::mock_at(1_729_990_780.75);
+
+    case.request_stack.push(create_request());
+
+    let limiter = Arc::new(MockRefusingLimiter::default());
+    let (dispatcher, dispatched) = rate_limit_dispatcher();
+
+    let listener = LoginThrottlingListener::new(
+        case.request_stack,
+        limiter.clone(),
+        true,
+        Some("app.rate_limiter".to_owned()),
+    );
+
+    assert!(is_too_many_login_attempts(&check_passport_with(
+        &listener,
+        &create_passport("wouter"),
+        &dispatcher
+    )));
+
+    assert_eq!(1, limiter.consumes.load(Ordering::SeqCst));
+    let retry_after = DateTimeImmutable::new("@1729990841", None).unwrap();
+    assert_eq!(
+        vec![(
+            RateLimit::new(0, retry_after, false, 3),
+            Some("app.rate_limiter".to_owned()),
+            None
+        )],
+        *dispatched.lock().unwrap()
+    );
+}
+
+#[rstest]
+fn testAcceptedDoesNotDispatchRateLimitExceededEvent(case: Case) {
+    case.request_stack.push(create_request());
+
+    let (dispatcher, dispatched) = rate_limit_dispatcher();
+    let listener = LoginThrottlingListener::new(case.request_stack, create_limiter(), true, None);
+
+    check_passport_with(&listener, &create_passport("wouter"), &dispatcher).unwrap();
+
+    assert_eq!(0, dispatched.lock().unwrap().len());
 }

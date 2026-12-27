@@ -18,15 +18,18 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_security_core::Error;
+use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
 use symfony_security_core::exception::Class;
+use symfony_security_core::user::InMemoryUser;
 use symfony_security_http::authentication::{
-    AuthenticationFailureHandlerInterface, DefaultAuthenticationFailureHandler,
+    AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
+    DefaultAuthenticationFailureHandler, DefaultAuthenticationSuccessHandler,
 };
 use symfony_security_http::exception_object::ExceptionObject;
 use symfony_security_http::http_utils::HttpUtils;
 use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
-use crate::common::{kernel, mock_session};
+use crate::common::{create_request, http_utils, kernel, mock_session};
 
 /// What `setUp()` makes.
 struct SetUp {
@@ -114,7 +117,61 @@ fn handler(
         Arc::new(HttpUtils::new(None, None, None, None)),
         options,
         logger,
+        None,
     )
+}
+
+/// `new DefaultAuthenticationFailureHandler($kernel, new HttpUtils(),
+/// $options, null, 'main')`.
+fn main_handler(
+    kernel: Arc<dyn HttpKernelInterface>,
+    options: &PhpArray,
+) -> DefaultAuthenticationFailureHandler {
+    DefaultAuthenticationFailureHandler::new(
+        kernel,
+        http_utils(),
+        options,
+        None,
+        Some("main".to_owned()),
+    )
+}
+
+const TARGET_PATH: &str = "_security.main.target_path";
+
+impl SetUp {
+    /// `$this->request->headers->set('Referer', $referer)`.
+    fn set_referer(&self, referer: &str) {
+        self.request
+            .with_mut(|r| r.headers_mut().set(b"Referer", referer, true))
+            .unwrap();
+    }
+
+    fn fail(&self, handler: &DefaultAuthenticationFailureHandler) -> ResponseHandle {
+        handler
+            .on_authentication_failure(&self.request, &self.exception)
+            .unwrap()
+    }
+
+    fn target_path(&self) -> Value {
+        self.session.get(TARGET_PATH, Value::Null).unwrap()
+    }
+
+    fn succeed(&self, handler: &DefaultAuthenticationSuccessHandler) -> String {
+        handler.set_firewall_name("main");
+        let user = Arc::new(InMemoryUser::new(Some("john"), None, Vec::new(), true).unwrap());
+        let token: TokenRef =
+            Arc::new(UsernamePasswordToken::new(user, "main", Vec::new()).unwrap());
+        let response = handler
+            .on_authentication_success(&self.request, &token)
+            .unwrap()
+            .unwrap();
+        target_url(&response)
+    }
+}
+
+/// `['use_referer' => true]`.
+fn use_referer() -> PhpArray {
+    php_array!["use_referer" => true]
 }
 
 /// `$result->getTargetUrl()`.
@@ -446,4 +503,172 @@ fn testCustomHttpSchemeRedirectionFromRequest(set_up: SetUp) {
 
         assert_eq!(failure_path, target_url(&result));
     }
+}
+
+/// `provideLegacyDefaultOptions()`.
+#[rstest]
+#[case::missing_use_referer(PhpArray::new(), Value::Null)]
+#[case::missing_always_use_default_target_path(
+    use_referer(),
+    Value::from("https://localhost/test")
+)]
+fn testSubclassWithLegacyDefaultOptions(
+    set_up: SetUp,
+    #[case] options: PhpArray,
+    #[case] expected_target: Value,
+) {
+    let handler = main_handler(kernel(), &options).with_default_options(
+        php_array![
+            "failure_path" => Value::Null,
+            "failure_forward" => false,
+            "login_path" => "/custom-login",
+            "failure_path_parameter" => "_failure_path",
+        ],
+        &options,
+    );
+    set_up.set_referer("https://localhost/test");
+
+    let response = set_up.fail(&handler);
+
+    assert_eq!("https://localhost/custom-login", target_url(&response));
+    assert_eq!(expected_target, set_up.target_path());
+}
+
+#[rstest]
+fn testExplicitSuccessTargetPrecedesRetainedReferer(set_up: SetUp) {
+    set_up.set_referer("https://localhost/test");
+    set_up.fail(&main_handler(kernel(), &use_referer()));
+    set_up
+        .request
+        .with_mut(|r| r.query_mut().set("_target_path", Value::from("/chosen")))
+        .unwrap();
+
+    let success_handler =
+        DefaultAuthenticationSuccessHandler::new(http_utils(), &PhpArray::new(), None);
+
+    assert_eq!("https://localhost/chosen", set_up.succeed(&success_handler));
+    assert_eq!(Value::from("https://localhost/test"), set_up.target_path());
+}
+
+#[rstest]
+fn testRefererFromAnotherHostIsNotStored(set_up: SetUp) {
+    let handler = main_handler(kernel(), &use_referer());
+
+    for referer in [
+        "https://external.example/test",
+        "https://localhost.external.example/test",
+        "https://localhost:8443/test",
+        "//external.example/test",
+        r"https:\\external.example/test",
+        "javascript:alert(1)//localhost/",
+    ] {
+        set_up.set_referer(referer);
+        set_up.fail(&handler);
+
+        assert!(!set_up.session.has(TARGET_PATH).unwrap(), "{referer}");
+    }
+
+    set_up.set_referer("http://localhost/test");
+    set_up.fail(&handler);
+
+    assert_eq!(Value::from("http://localhost/test"), set_up.target_path());
+}
+
+#[rstest]
+fn testRefererIsRetainedAfterFailedLogin(set_up: SetUp) {
+    let handler = main_handler(kernel(), &use_referer());
+    set_up.set_referer("https://localhost/test?filter=value");
+    set_up.fail(&handler);
+
+    set_up.set_referer("https://localhost/login");
+    set_up.fail(&handler);
+    let success_handler =
+        DefaultAuthenticationSuccessHandler::new(http_utils(), &use_referer(), None);
+
+    assert_eq!("https://localhost/test", set_up.succeed(&success_handler));
+    assert!(!set_up.session.has(TARGET_PATH).unwrap());
+}
+
+#[rstest]
+fn testRefererDoesNotReplaceStoredTargetPath(set_up: SetUp) {
+    set_up
+        .session
+        .set(TARGET_PATH, Value::from("https://localhost/protected"))
+        .unwrap();
+    set_up.set_referer("https://localhost/test");
+    set_up.fail(&main_handler(kernel(), &use_referer()));
+
+    assert_eq!(
+        Value::from("https://localhost/protected"),
+        set_up.target_path()
+    );
+}
+
+#[rstest]
+fn testRefererIsNotStoredWhenDisabledOrStateless(set_up: SetUp) {
+    set_up.set_referer("https://localhost/test");
+
+    set_up.fail(&main_handler(kernel(), &PhpArray::new()));
+    assert!(!set_up.session.has(TARGET_PATH).unwrap());
+
+    set_up.fail(&main_handler(
+        kernel(),
+        &php_array!["use_referer" => true, "always_use_default_target_path" => true],
+    ));
+    assert!(!set_up.session.has(TARGET_PATH).unwrap());
+
+    set_up
+        .request
+        .with_mut(|r| r.attributes_mut().set("_stateless", Value::Bool(true)));
+    set_up.fail(&main_handler(kernel(), &use_referer()));
+    assert!(!set_up.session.has(TARGET_PATH).unwrap());
+}
+
+#[rstest]
+fn testLoginRefererIsNotStored(set_up: SetUp) {
+    set_up.set_referer("https://localhost/login?error=1");
+    set_up.fail(&main_handler(kernel(), &use_referer()));
+
+    assert!(!set_up.session.has(TARGET_PATH).unwrap());
+}
+
+/// `['failure_forward' => true, 'use_referer' => true]`.
+fn forward_with_referer() -> PhpArray {
+    php_array!["failure_forward" => true, "use_referer" => true]
+}
+
+#[rstest]
+fn testCheckPathRefererIsNotStoredAfterForward(set_up: SetUp) {
+    let request = create_request("https://localhost/login_check", "POST", PhpArray::new());
+    request
+        .with_mut(|r| {
+            r.set_session(set_up.session.clone());
+            r.headers_mut()
+                .set(b"Referer", "https://localhost/login_check?error=1", true)
+        })
+        .unwrap();
+    main_handler(kernel(), &forward_with_referer())
+        .on_authentication_failure(&request, &set_up.exception)
+        .unwrap();
+
+    assert!(!set_up.session.has(TARGET_PATH).unwrap());
+}
+
+#[rstest]
+fn testForwardWithRefererAndNoSession(set_up: SetUp) {
+    let request = create_request("https://localhost/login_check", "GET", PhpArray::new());
+    request
+        .with_mut(|r| {
+            r.headers_mut()
+                .set(b"Referer", "https://localhost/test", true)
+        })
+        .unwrap();
+    let kernel = Arc::new(RecordingKernel::default());
+
+    let response = main_handler(kernel.clone(), &forward_with_referer())
+        .on_authentication_failure(&request, &set_up.exception)
+        .unwrap();
+
+    assert!(response.same(&kernel.response));
+    assert!(!request.with(|r| r.has_session(false)));
 }

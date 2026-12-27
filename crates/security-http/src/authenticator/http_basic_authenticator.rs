@@ -17,9 +17,10 @@ use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
 
+use super::debug::UnsupportedReasons;
 use super::form_login_authenticator::{UserProviderRef, loader_of, password_upgrade_badge};
 use super::passport::Passport;
-use super::passport::badge::UserBadge;
+use super::passport::badge::{AuthenticationMethodBadge, UserBadge};
 use super::passport::credentials::PasswordCredentials;
 use crate::authentication::authenticator_manager::AuthenticatorInterface;
 use crate::entry_point::AuthenticationEntryPointInterface;
@@ -91,7 +92,16 @@ impl AuthenticatorInterface for HttpBasicAuthenticator {
     }
 
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
-        Ok(Some(request.with(|r| r.headers().has("PHP_AUTH_USER"))))
+        Ok(Some(request.with(|r| {
+            let supported = r.headers().has("PHP_AUTH_USER");
+            if !supported {
+                UnsupportedReasons::add_to(r, || {
+                    "the request has no HTTP basic credentials, as \"PHP_AUTH_USER\" is not set"
+                        .to_owned()
+                });
+            }
+            supported
+        })))
     }
 
     fn authenticate(&self, request: &RequestHandle) -> Result<Passport, Throwable> {
@@ -106,7 +116,7 @@ impl AuthenticatorInterface for HttpBasicAuthenticator {
         let mut passport = Passport::new(
             user_badge,
             PasswordCredentials::new(password.as_str()),
-            Vec::new(),
+            vec![Arc::new(AuthenticationMethodBadge::password())],
         );
         if let Some(badge) = password_upgrade_badge(&self.user_provider, &password) {
             passport.add_badge(badge, None);

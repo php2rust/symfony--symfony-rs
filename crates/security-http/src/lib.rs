@@ -31,6 +31,7 @@ pub mod controller;
 pub mod entry_point;
 pub mod event;
 pub mod event_listener;
+pub mod exception;
 pub mod exception_object;
 pub mod firewall;
 pub mod firewall_map;
@@ -38,6 +39,10 @@ pub mod http_utils;
 pub mod impersonate;
 pub mod login_link;
 pub mod logout;
+#[cfg(feature = "oidc")]
+pub mod oauth2;
+#[cfg(feature = "oidc")]
+pub mod oidc;
 pub mod parameter_bag_utils;
 pub mod rate_limiter;
 pub mod remember_me;

@@ -38,6 +38,10 @@ fn boxed(e: symfony_http_foundation::exception::Error) -> Throwable {
 }
 
 impl AccessTokenExtractorInterface for FormEncodedBodyExtractor {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Http\\AccessToken\\FormEncodedBodyExtractor"
+    }
+
     fn extract_access_token(&self, request: &mut Request) -> Result<Option<String>, Throwable> {
         let content_type = request
             .headers()

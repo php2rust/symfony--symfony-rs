@@ -17,14 +17,14 @@ use symfony_http_kernel::controller_attribute_event::{
 };
 use symfony_http_kernel::controller_attributes_listener;
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::exception::{HttpArgs, PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::KernelEvents;
-use symfony_security_core::Error;
-use symfony_security_core::exception::Class;
+use symfony_http_kernel::recoverable_attribute::declare_recoverable;
 use symfony_security_csrf::csrf_token::CsrfToken;
 use symfony_security_csrf::csrf_token_manager_interface::CsrfTokenManagerInterface;
 
 use crate::attribute::is_csrf_token_valid::{IS_CSRF_TOKEN_VALID, IsCsrfTokenValid};
+use crate::exception::{INVALID_CSRF_TOKEN_EXCEPTION, invalid_csrf_token};
 
 /// `IsCsrfTokenValidAttributeListener::class`.
 pub const IS_CSRF_TOKEN_VALID_ATTRIBUTE_LISTENER: &str =
@@ -52,6 +52,7 @@ impl IsCsrfTokenValidAttributeListener {
         csrf_token_manager: Arc<dyn CsrfTokenManagerInterface>,
         expression_language: Option<Arc<dyn ExpressionEvaluator>>,
     ) -> Self {
+        declare_recoverable(IS_CSRF_TOKEN_VALID, &[INVALID_CSRF_TOKEN_EXCEPTION]);
         Self {
             csrf_token_manager,
             expression_language,
@@ -80,8 +81,7 @@ impl IsCsrfTokenValidAttributeListener {
     ///
     /// # Errors
     ///
-    /// `InvalidCsrfTokenException` (a security-core [`Error`]) for a
-    /// missing or invalid token, a `TypeError` for an id that is not a
+    /// [`invalid_csrf_token`] for a missing or invalid token, a `TypeError` for an id that is not a
     /// string, and what evaluating the id throws.
     pub fn on_kernel_controller_arguments(
         &self,
@@ -142,10 +142,7 @@ impl IsCsrfTokenValidAttributeListener {
                 .map_err(|e| -> Throwable { Arc::new(e) })?,
         };
         if !valid {
-            return Err(Arc::new(Error::new(
-                Class::InvalidCsrfToken,
-                "Invalid CSRF token.",
-            )));
+            return Err(invalid_csrf_token(HttpArgs::default()).throwable());
         }
 
         Ok(())

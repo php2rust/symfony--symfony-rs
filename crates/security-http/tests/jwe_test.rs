@@ -210,7 +210,7 @@ fn header_check(header: &[(&str, Value)]) -> Result<(), String> {
             .as_bytes(),
     );
     let jwe = Jwe::unserialize(format!("{encoded}..AAAA.AAAA.AAAA").as_bytes()).unwrap();
-    check_jwe_header(&jwe, &["ECDH-ES", "A128GCM"], 1000).map_err(|e| e.message)
+    check_jwe_header(&jwe, &["ECDH-ES", "A128GCM"], 1000, 0).map_err(|e| e.message)
 }
 
 #[rstest]

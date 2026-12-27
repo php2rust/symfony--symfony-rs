@@ -7,16 +7,17 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::url::http_build_query;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
-use symfony_http_foundation::request_stack::RequestStack;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_csrf::csrf_token_manager_interface::CsrfTokenManagerInterface;
 
 use crate::http_utils::UrlGenerator;
+use crate::util::UrlForm;
+use crate::util::url_parts::UrlParts;
 
 /// `LogoutUrlGenerator::class`.
 pub const LOGOUT_URL_GENERATOR: &str =
@@ -58,8 +59,23 @@ fn logic(message: &str) -> Throwable {
     PhpException::new(PhpClass::LogicException, message).throwable()
 }
 
-fn boxed(e: symfony_http_foundation::exception::Error) -> Throwable {
-    Arc::new(e)
+/// `$request->getUriForPath($path)` for an absolute URL, else
+/// `$request->getBaseUrl().$path`.
+pub(crate) fn url_for_path(
+    request: &RequestHandle,
+    path: &[u8],
+    reference_type: ReferenceType,
+) -> Result<PhpString, Throwable> {
+    request
+        .with_mut(|request: &mut Request| {
+            if reference_type == ReferenceType::AbsoluteUrl {
+                return request.get_uri_for_path(path);
+            }
+            let mut url = request.get_base_url()?.as_bytes().to_vec();
+            url.extend_from_slice(path);
+            Ok(PhpString::from(url))
+        })
+        .map_err(|e: symfony_http_foundation::exception::Error| Arc::new(e) as Throwable)
 }
 
 impl LogoutUrlGenerator {
@@ -126,6 +142,25 @@ impl LogoutUrlGenerator {
         self.generate_logout_url(key, ReferenceType::AbsoluteUrl)
     }
 
+    /// `getLogoutForm($key)`: the action and the hidden fields of a form
+    /// triggering the logout.
+    ///
+    /// Unlike the URLs, this keeps the CSRF token out of the address bar and
+    /// suits a logout endpoint restricted to POST requests. The fields hold
+    /// the CSRF token when the firewall enables CSRF protection, under its
+    /// `csrf_parameter` name, unless the route of the logout path takes it
+    /// as a placeholder. Render each field as a hidden input of a form
+    /// posted to the action.
+    ///
+    /// # Errors
+    ///
+    /// As [`LogoutUrlGenerator::get_logout_path`].
+    pub fn get_logout_form(&self, key: Option<&str>) -> Result<UrlForm, Throwable> {
+        Ok(self
+            .build_parts(key, ReferenceType::AbsolutePath)?
+            .into_form())
+    }
+
     /// `setCurrentFirewall($key, $context)`.
     pub fn set_current_firewall(&self, key: Option<&str>, context: Option<&str>) {
         let mut state = self.state();
@@ -144,9 +179,19 @@ impl LogoutUrlGenerator {
         key: Option<&str>,
         reference_type: ReferenceType,
     ) -> Result<PhpString, Throwable> {
+        Ok(self.build_parts(key, reference_type)?.into_url())
+    }
+
+    /// `buildParts($key, $referenceType)`.
+    fn build_parts(
+        &self,
+        key: Option<&str>,
+        reference_type: ReferenceType,
+    ) -> Result<UrlParts, Throwable> {
         let listener = self.get_listener(key)?;
         // `null === $logoutPath` cannot happen: the path is a string here
         let logout_path = listener.logout_path;
+        let csrf_parameter = listener.csrf_parameter.as_deref().map(PhpString::from);
 
         let mut parameters = PhpArray::new();
         if let Some(manager) = &listener.csrf_token_manager {
@@ -159,50 +204,36 @@ impl LogoutUrlGenerator {
             );
         }
 
-        if logout_path.starts_with('/') {
-            let Some(request_stack) = &self.request_stack else {
-                return Err(logic(
-                    "Unable to generate the logout URL without a RequestStack.",
-                ));
+        if !logout_path.starts_with('/') {
+            let Some(router) = &self.router else {
+                return Err(logic("Unable to generate the logout URL without a Router."));
             };
 
-            let Some(request) = request_stack.get_current_request() else {
-                return Err(logic(
-                    "Unable to generate the logout URL without a Request.",
-                ));
-            };
-
-            let mut url = request
-                .with_mut(|request: &mut Request| {
-                    if reference_type == ReferenceType::AbsoluteUrl {
-                        request
-                            .get_uri_for_path(logout_path.as_bytes())
-                            .map(|url| url.as_bytes().to_vec())
-                    } else {
-                        request.get_base_url().map(|base_url| {
-                            let mut url = base_url.as_bytes().to_vec();
-                            url.extend_from_slice(logout_path.as_bytes());
-                            url
-                        })
-                    }
-                })
-                .map_err(boxed)?;
-
-            if !parameters.is_empty() {
-                url.push(b'?');
-                url.extend(http_build_query(&parameters, b"&").unwrap_or_default());
-            }
-
-            return Ok(PhpString::from(url));
+            // the route may take the parameters as placeholders, only the
+            // others are left over
+            let url = router
+                .generate(logout_path.as_bytes(), parameters, reference_type)
+                .map_err(|e| Arc::new(e) as Throwable)?;
+            return Ok(UrlParts::split(&url, csrf_parameter));
         }
 
-        let Some(router) = &self.router else {
-            return Err(logic("Unable to generate the logout URL without a Router."));
+        let Some(request_stack) = &self.request_stack else {
+            return Err(logic(
+                "Unable to generate the logout URL without a RequestStack.",
+            ));
         };
 
-        router
-            .generate(logout_path.as_bytes(), parameters, reference_type)
-            .map_err(|e| Arc::new(e) as Throwable)
+        let Some(request) = request_stack.get_current_request() else {
+            return Err(logic(
+                "Unable to generate the logout URL without a Request.",
+            ));
+        };
+
+        Ok(UrlParts {
+            url: url_for_path(&request, logout_path.as_bytes(), reference_type)?,
+            parameters,
+            csrf_parameter,
+        })
     }
 
     /// `getListener($key)`.

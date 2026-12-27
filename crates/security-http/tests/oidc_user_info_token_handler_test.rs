@@ -13,8 +13,9 @@ use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_cache_contracts::CacheInterface;
+use symfony_http_client::chunk::DataChunk;
 use symfony_http_client::contracts::{
-    HttpClientInterface, Response, ResponseInterface, ResponseStream,
+    Chunk, HttpClientInterface, Response, ResponseInterface, ResponseStream,
 };
 use symfony_http_client::exception::{Exception, Result as ClientResult};
 use symfony_http_client::mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory};
@@ -52,7 +53,7 @@ impl ResponseInterface for StubResponse {
     }
 
     fn get_content(&self, _: bool) -> ClientResult<PhpString> {
-        Ok(PhpString::default())
+        Ok(PhpString::from(json(&self.claims)))
     }
 
     fn to_array(&self, _: bool) -> ClientResult<PhpArray> {
@@ -68,6 +69,14 @@ impl ResponseInterface for StubResponse {
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
         self
     }
+}
+
+/// `json_encode($array)`.
+fn json(array: &PhpArray) -> String {
+    php_value::json::encode(&Value::Array(array.clone()), 0, 512)
+        .unwrap()
+        .json
+        .unwrap()
 }
 
 type Respond = Box<dyn Fn(&[u8]) -> Response + Send + Sync>;
@@ -101,8 +110,12 @@ impl HttpClientInterface for StubClient {
         Ok((self.respond)(url))
     }
 
-    fn stream(&self, _: Vec<Response>, _: Option<f64>) -> ResponseStream {
-        Box::new(std::iter::empty())
+    /// Each response gives its `content` in one chunk.
+    fn stream(&self, responses: Vec<Response>, _: Option<f64>) -> ResponseStream {
+        Box::new(responses.into_iter().map(|response| {
+            let content = response.get_content(false)?;
+            Ok((response, Arc::new(DataChunk::new(0, content)) as Chunk))
+        }))
     }
 
     fn with_options(&self, _: PhpArray) -> Result<Self, Exception> {
@@ -404,8 +417,8 @@ fn testDiscoveryDoesNotCacheADowngradedUserInfoEndpoint() {
     );
 }
 
-#[rstest]
-fn testDiscoveryIsNotCachedWhenTheDiscoveryUrlIsUnknown() {
+/// A client whose discovery document has no known URL.
+fn client_of_an_unknown_url() -> Arc<StubClient> {
     let config_response = StubResponse::response(array(&[(
         "userinfo_endpoint",
         s("https://oidc.example.com/userinfo"),
@@ -413,24 +426,57 @@ fn testDiscoveryIsNotCachedWhenTheDiscoveryUrlIsUnknown() {
     let user_info_response =
         StubResponse::response(array(&[("sub", s("e21bf182-1538-406e-8ccb-e25a17aba39f"))]));
 
-    let client_mock = StubClient::new(move |url| {
+    StubClient::new(move |url| {
         if url == b".well-known/openid-configuration" {
             Arc::clone(&config_response)
         } else {
             Arc::clone(&user_info_response)
         }
-    });
+    })
+}
 
-    let handler = discovering(Arc::clone(&client_mock) as _, ArrayAdapter::new());
-
-    handler.get_user_badge_from("a-secret-token").unwrap();
-    handler.get_user_badge_from("a-secret-token").unwrap();
-
-    let requested_urls: Vec<String> = client_mock
+fn requested_urls(client: &StubClient) -> Vec<String> {
+    client
         .calls()
         .into_iter()
         .map(|(_, url, _)| String::from_utf8_lossy(&url).into_owned())
-        .collect();
+        .collect()
+}
+
+#[rstest]
+fn testDiscoveryIsNotCachedWhenTheDiscoveryUrlIsUnknown() {
+    let client_mock = client_of_an_unknown_url();
+    let cache = ArrayAdapter::new();
+    let handler = discovering(Arc::clone(&client_mock) as _, cache.clone());
+
+    handler.get_user_badge_from("a-secret-token").unwrap();
+    handler.get_user_badge_from("a-secret-token").unwrap();
+
+    // the instance memoizes the document, so the second authentication does
+    // not re-request it; not knowing the URL that served it still keeps it
+    // out of the cache
+    assert!(!cache.get_item(b"oidc_config.document").unwrap().is_hit());
+    assert_eq!(
+        vec![
+            ".well-known/openid-configuration",
+            "https://oidc.example.com/userinfo",
+            "https://oidc.example.com/userinfo",
+        ],
+        requested_urls(&client_mock)
+    );
+}
+
+#[rstest]
+fn testResetForcesANewDiscoveryOnTheNextAuthentication() {
+    let client_mock = client_of_an_unknown_url();
+    let handler = discovering(Arc::clone(&client_mock) as _, ArrayAdapter::new());
+
+    handler.get_user_badge_from("a-secret-token").unwrap();
+    handler.reset();
+    handler.get_user_badge_from("a-secret-token").unwrap();
+
+    // After reset(), the next authentication should request the discovery
+    // document again
     assert_eq!(
         vec![
             ".well-known/openid-configuration",
@@ -438,29 +484,31 @@ fn testDiscoveryIsNotCachedWhenTheDiscoveryUrlIsUnknown() {
             ".well-known/openid-configuration",
             "https://oidc.example.com/userinfo",
         ],
-        requested_urls
+        requested_urls(&client_mock)
     );
 }
 
 #[rstest]
-fn testDiscoveryRefreshesAConfigurationCachedAsRawJson() {
+#[case::the_decoded_document(false)]
+#[case::the_raw_json(true)]
+fn testDiscoveryIgnoresTheEntriesTheReplacedCodeCached(#[case] raw_json: bool) {
+    // the bare key holds what previous releases cached there, in formats of
+    // their own, unchecked: the document is read and stored under a key of
+    // its own instead
+    let document = array(&[(
+        "userinfo_endpoint",
+        s("http://169.254.169.254/latest/meta-data/"),
+    )]);
+    let legacy_entry = if raw_json {
+        s(&json(&document))
+    } else {
+        Value::Array(document)
+    };
     let cache = ArrayAdapter::new();
-    // an entry written before the discovered endpoints were checked
-    let raw = php_value::json::encode(
-        &Value::Array(array(&[(
-            "userinfo_endpoint",
-            s("http://169.254.169.254/latest/meta-data/"),
-        )])),
-        0,
-        512,
-    )
-    .unwrap()
-    .json
-    .unwrap();
     CacheInterface::get(
         &cache,
         b"oidc_config",
-        &mut |_, _| Ok(s(&raw)),
+        &mut |_, _| Ok(legacy_entry.clone()),
         None,
         &mut PhpArray::new(),
     )
@@ -488,8 +536,9 @@ fn testDiscoveryRefreshesAConfigurationCachedAsRawJson() {
         Some(PhpString::from("https://oidc.example.com/userinfo")),
         user_info_response.get_request_url()
     );
+    assert!(legacy_entry.identical(&cache.get_item(b"oidc_config").unwrap().get()));
     assert!(matches!(
-        cache.get_item(b"oidc_config").unwrap().get(),
+        cache.get_item(b"oidc_config.document").unwrap().get(),
         Value::Array(_)
     ));
 }

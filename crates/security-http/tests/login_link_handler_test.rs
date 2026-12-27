@@ -9,12 +9,13 @@ use std::sync::{Arc, Mutex};
 
 use php_value::clock::time;
 use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
-use php_value::url::rawurlencode;
-use php_value::{Handle, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php_value::url::{http_build_query, rawurlencode};
+use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use rstest::{fixture, rstest};
 use symfony_cache::array_adapter::ArrayAdapter;
 use symfony_cache::cache_item::CacheItem;
+use symfony_clock::MockClock;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_property_access::PropertyAccess;
@@ -152,7 +153,7 @@ impl UserProviderInterface for TestLoginLinkHandlerUserProvider {
 /// The `ArrayAdapter` that the test reads as the expired signature
 /// storage writes it.
 #[derive(Clone, Default)]
-struct SharedPool(Arc<ArrayAdapter>);
+pub(crate) struct SharedPool(pub(crate) Arc<ArrayAdapter>);
 
 impl CacheItemPoolInterface for SharedPool {
     type Item = CacheItem;
@@ -249,6 +250,16 @@ const EXTRA_FIELDS: [(&str, &str); 2] = [
 
 /// `createSignatureHash($username, $expires, $extraFields)`.
 fn create_signature_hash(username: &str, expires: i64, extra_fields: &[(&str, &str)]) -> String {
+    create_signature_hash_with(username, expires, extra_fields, &PhpArray::new())
+}
+
+/// `createSignatureHash($username, $expires, $extraFields, $parameters)`.
+fn create_signature_hash_with(
+    username: &str,
+    expires: i64,
+    extra_fields: &[(&str, &str)],
+    parameters: &PhpArray,
+) -> String {
     let hasher = SignatureHasher::new(
         Arc::new(PropertyAccess::create_property_accessor()),
         extra_fields
@@ -273,7 +284,9 @@ fn create_signature_hash(username: &str, expires: i64, extra_fields: &[(&str, &s
         field("lastAuthenticatedAt").map_or(Value::Null, Value::from),
     )
     .user();
-    hasher.compute_signature_hash(&user, expires).unwrap()
+    hasher
+        .compute_signature_hash_with(&user, expires, parameters)
+        .unwrap()
 }
 
 impl Case {
@@ -379,7 +392,7 @@ fn testCreateLoginLink(
 
     let login_link = case
         .create_linker(Some(router.clone()), None, None, &properties)
-        .create_login_link(&user, request.as_ref(), None)
+        .create_login_link(&user, request.as_ref(), None, &PhpArray::new())
         .unwrap();
 
     assert_eq!(login_link.get_url(), URL);
@@ -416,7 +429,7 @@ fn testCreateLoginLinkWithLifetime(case: Case) {
             None,
             &["emailProperty", "passwordProperty"],
         )
-        .create_login_link(&user, None, Some(1000))
+        .create_login_link(&user, None, Some(1000), &PhpArray::new())
         .unwrap();
 
     assert_eq!(login_link.get_url(), URL);
@@ -643,5 +656,319 @@ fn testConsumeLoginLinkWithTrailingNewlineInExpiration(case: Case) {
         linker.consume_login_link(&request),
         INVALID_LOGIN_LINK_EXCEPTION,
         Some("Invalid \"expires\" parameter."),
+    );
+}
+
+#[rstest]
+fn testCreateLoginLinkWithExtraParameters(case: Case) {
+    let router = Arc::new(MockRouter::default());
+
+    case.create_linker(Some(router.clone()), None, None, &PROPERTIES)
+        .create_login_link(
+            &weaverryan().user(),
+            None,
+            None,
+            &php_array!["ref" => "42", "foo" => "bar"],
+        )
+        .unwrap();
+
+    let generated = router.generated.lock().unwrap();
+    assert_eq!(1, generated.len());
+    let (name, parameters, reference_type) = &generated[0];
+    assert_eq!(b"app_check_login_link_route".as_slice(), name.as_slice());
+    assert_eq!(ReferenceType::AbsoluteUrl, *reference_type);
+    let get = |key: &str| parameters.get(&Key::from(key)).cloned();
+    let Some(Value::Int(expires)) = get("expires") else {
+        panic!("no expires");
+    };
+    let signed = php_array!["hash_parameters" => "foo,ref", "foo" => "bar", "ref" => "42"];
+    for (key, value) in &signed {
+        assert_eq!(Some(value), parameters.get(key));
+    }
+    assert_eq!(Some(Value::from("weaverryan")), get("user"));
+    assert_eq!(
+        Some(Value::from(
+            create_signature_hash_with("weaverryan", expires, &EXTRA_FIELDS, &signed).as_str()
+        )),
+        get("hash")
+    );
+}
+
+/// `Request::create('/login/verify?'.http_build_query($query))`.
+fn verify_request(query: &PhpArray) -> RequestHandle {
+    let query = http_build_query(query, b"&").unwrap();
+    create(&format!(
+        "/login/verify?{}",
+        String::from_utf8(query).unwrap()
+    ))
+}
+
+/// The query of a link whose `ref` is signed as `signed` and sent as `sent`.
+fn ref_query(signed: &Value, sent: Option<Value>) -> PhpArray {
+    let expires = time() + 500;
+    let signature = create_signature_hash_with(
+        "weaverryan",
+        expires,
+        &EXTRA_FIELDS,
+        &php_array!["hash_parameters" => "ref", "ref" => signed.clone()],
+    );
+
+    let mut query = PhpArray::new();
+    if let Some(sent) = sent {
+        query.insert("ref", sent);
+    }
+    query.insert("hash_parameters", Value::from("ref"));
+    query.insert("user", Value::from("weaverryan"));
+    query.insert("expires", Value::Int(expires));
+    query.insert("hash", Value::from(signature.as_str()));
+    query
+}
+
+#[rstest]
+#[case::string(Value::from("bar"), "bar")]
+#[case::zero_int(Value::Int(0), "0")]
+#[case::zero_string(Value::from("0"), "0")]
+#[case::empty_string(Value::from(""), "")]
+#[case::bool_false(Value::Bool(false), "0")]
+#[case::bool_true(Value::Bool(true), "1")]
+fn testConsumeLoginLinkWithExtraParameters(
+    case: Case,
+    #[case] value: Value,
+    #[case] expected: &str,
+) {
+    let request = verify_request(&ref_query(&value, Some(value.clone())));
+
+    assert_eq!(
+        Value::from(expected),
+        request.with(|r| r.query().get("ref", Value::Null).unwrap())
+    );
+
+    let user = weaverryan();
+    case.user_provider.create_user(&user);
+
+    let actual_user = case
+        .create_linker(None, None, None, &PROPERTIES)
+        .consume_login_link(&request)
+        .unwrap();
+    assert_eq!(user.properties(), actual_user.properties());
+}
+
+/// `consumeLoginLink($request)` throws an `InvalidLoginLinkException`.
+fn assert_rejected(case: &Case, request: &RequestHandle, message: Option<&str>) {
+    case.user_provider.create_user(&weaverryan());
+
+    assert_error(
+        case.create_linker(None, None, None, &PROPERTIES)
+            .consume_login_link(request),
+        INVALID_LOGIN_LINK_EXCEPTION,
+        message,
+    );
+}
+
+#[rstest]
+fn testConsumeLoginLinkRejectsATamperedExtraParameter(case: Case) {
+    let query = ref_query(&Value::from("good"), Some(Value::from("tampered")));
+
+    assert_rejected(&case, &verify_request(&query), None);
+}
+
+#[rstest]
+fn testConsumeLoginLinkRejectsAStrippedExtraParameter(case: Case) {
+    let query = ref_query(&Value::from("good"), None);
+
+    assert_rejected(
+        &case,
+        &verify_request(&query),
+        Some("Missing \"ref\" parameter."),
+    );
+}
+
+#[rstest]
+fn testConsumeLoginLinkRejectsAnAppendedParameterWithAnArrayValue(case: Case) {
+    let expires = time() + 500;
+    let signature = create_signature_hash("weaverryan", expires, &EXTRA_FIELDS);
+
+    assert_rejected(
+        &case,
+        &create(&format!(
+            "/login/verify?user=weaverryan&expires={expires}&hash={signature}&hash_parameters=x&x[]=1"
+        )),
+        Some("Invalid \"x\" parameter."),
+    );
+}
+
+#[rstest]
+fn testConsumeLoginLinkRejectsASignedParameterSentAsAnArray(case: Case) {
+    let query = ref_query(&Value::from("good"), Some(Value::Array(php_array!["evil"])));
+
+    assert_rejected(
+        &case,
+        &verify_request(&query),
+        Some("Invalid \"ref\" parameter."),
+    );
+}
+
+#[rstest]
+fn testConsumeLoginLinkRejectsAMalformedParameterName(case: Case) {
+    let expires = time() + 500;
+    let signature = create_signature_hash("weaverryan", expires, &EXTRA_FIELDS);
+
+    assert_rejected(
+        &case,
+        &create(&format!(
+            "/login/verify?user=weaverryan&expires={expires}&hash={signature}&hash_parameters=a[b&a[x]=1"
+        )),
+        Some("Invalid \"a[b\" parameter."),
+    );
+}
+
+#[rstest]
+fn testConsumeLoginLinkExposesTheVerifiedParameters(case: Case) {
+    case.user_provider.create_user(&weaverryan());
+    let linker = case.create_linker(None, None, None, &PROPERTIES);
+    let exposed = |request: &RequestHandle| {
+        request.with(|r| r.attributes().get("_login_link_parameters", Value::Null))
+    };
+
+    let expires = time() + 500;
+    let signed = php_array!["hash_parameters" => "foo,ref", "foo" => "bar", "ref" => "42"];
+    let signature = create_signature_hash_with("weaverryan", expires, &EXTRA_FIELDS, &signed);
+
+    let request = verify_request(&php_array![
+        "foo" => "bar",
+        "ref" => "42",
+        "hash_parameters" => "foo,ref",
+        "user" => "weaverryan",
+        "expires" => expires,
+        "hash" => signature.as_str(),
+    ]);
+
+    linker.consume_login_link(&request).unwrap();
+    assert!(exposed(&request).identical(&Value::Array(php_array!["foo" => "bar", "ref" => "42"])));
+
+    let signature = create_signature_hash("weaverryan", expires, &EXTRA_FIELDS);
+    let request = create(&format!(
+        "/login/verify?user=weaverryan&expires={expires}&hash={signature}"
+    ));
+
+    linker.consume_login_link(&request).unwrap();
+    assert!(exposed(&request).identical(&Value::Array(PhpArray::new())));
+}
+
+/// `createLoginLink()` with `parameters` throws an
+/// `\InvalidArgumentException`.
+fn assert_not_created(case: &Case, parameters: &PhpArray, message: &str) {
+    let e = case
+        .create_linker(None, None, None, &PROPERTIES)
+        .create_login_link(&weaverryan().user(), None, None, parameters)
+        .unwrap_err();
+
+    assert!(e.is_a("InvalidArgumentException"), "{e:?}");
+    assert_eq!(message, e.message);
+}
+
+#[rstest]
+#[case::user("user", "Login link parameter name \"user\" is reserved.")]
+#[case::expires("expires", "Login link parameter name \"expires\" is reserved.")]
+#[case::hash("hash", "Login link parameter name \"hash\" is reserved.")]
+#[case::listing(
+    "hash_parameters",
+    "Login link parameter name \"hash_parameters\" is reserved."
+)]
+#[case::comma(
+    "a,b",
+    "Login link parameter names must match \"[A-Za-z0-9_.-]+\", \"a,b\" given."
+)]
+#[case::brackets(
+    "a[b]",
+    "Login link parameter names must match \"[A-Za-z0-9_.-]+\", \"a[b]\" given."
+)]
+fn testCreateLoginLinkRejectsReservedAndMalformedParameterNames(
+    case: Case,
+    #[case] name: &str,
+    #[case] expected_message: &str,
+) {
+    assert_not_created(&case, &php_array![name => "value"], expected_message);
+}
+
+#[rstest]
+fn testCreateLoginLinkRejectsAnUnstringableParameterValue(case: Case) {
+    assert_not_created(
+        &case,
+        &php_array!["ref" => php_value::object::StdClass::object(PhpArray::new())],
+        "Login link parameter \"ref\" must be a scalar or a stringable object, \"stdClass\" given.",
+    );
+}
+
+/// A router whose `generate()` gives `/login/verify?` and the query.
+struct QueryRouter;
+
+impl LoginLinkUrlGenerator for QueryRouter {
+    fn generate(
+        &self,
+        _name: &[u8],
+        parameters: PhpArray,
+        _reference_type: ReferenceType,
+    ) -> Result<PhpString, RoutingError> {
+        let mut url = b"/login/verify?".to_vec();
+        url.extend(http_build_query(&parameters, b"&").unwrap());
+        Ok(PhpString::from(url))
+    }
+
+    fn get_context(&self) -> RequestContext {
+        RequestContext::default()
+    }
+
+    fn set_context(&self, _context: RequestContext) {}
+}
+
+#[rstest]
+fn testLoginLinkExpiresWithTheClock(case: Case) {
+    let clock = Arc::new(MockClock::new("2020-01-01 00:00:00 UTC", None).unwrap());
+    let user = weaverryan();
+    case.user_provider.create_user(&user);
+    let signature_hasher = SignatureHasher::new(
+        Arc::new(PropertyAccess::create_property_accessor()),
+        PROPERTIES.map(str::to_owned).to_vec(),
+        b"s3cret",
+        Some(ExpiredSignatureStorage::new(
+            case.expired_link_cache.clone(),
+            360,
+        )),
+        None,
+    )
+    .unwrap()
+    .with_clock(clock.clone());
+    let linker = LoginLinkHandler::new(
+        Arc::new(QueryRouter),
+        case.user_provider,
+        Arc::new(signature_hasher),
+        LoginLinkOptions {
+            route_name: Some("app_check_login_link_route".to_owned()),
+            lifetime: 600,
+        },
+    )
+    .with_clock(clock.clone());
+
+    let login_link = linker
+        .create_login_link(&user.clone().user(), None, None, &PhpArray::new())
+        .unwrap();
+
+    // 2020-01-01 00:10:00 UTC
+    assert_eq!(1_577_837_400, login_link.get_expires_at().timestamp());
+    assert_eq!(
+        user.properties(),
+        linker
+            .consume_login_link(&create(login_link.get_url()))
+            .unwrap()
+            .properties()
+    );
+
+    clock.sleep(601).unwrap();
+
+    assert_error(
+        linker.consume_login_link(&create(login_link.get_url())),
+        EXPIRED_LOGIN_LINK_EXCEPTION,
+        None,
     );
 }

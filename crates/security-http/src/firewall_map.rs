@@ -2,9 +2,8 @@
 //! FirewallMapInterface.php: the firewall listeners of each request
 //! matcher.
 //!
-//! A firewall's exception and logout listeners are not ported: the map
-//! holds them as [`RegisteredListener`]s (`register()`/`unregister()` on a
-//! dispatcher) and [`FirewallListenerInterface`]s.
+//! The map holds the exception listener as a [`FirewallExceptionListener`]
+//! and the logout listener as a [`FirewallListenerInterface`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -12,21 +11,22 @@
 
 use std::sync::Arc;
 
-use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::event::ExceptionEvent;
 use symfony_http_kernel::exception::Throwable;
 
 use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
 
-/// A listener the firewall registers on the dispatcher for the request
-/// (an `ExceptionListener`).
-pub trait RegisteredListener: Send + Sync {
-    /// `register($dispatcher)`.
-    fn register(&self, dispatcher: &dyn EventDispatcherInterface) -> Result<(), Throwable>;
-
-    /// `unregister($dispatcher)`.
-    fn unregister(&self, dispatcher: &dyn EventDispatcherInterface) -> Result<(), Throwable>;
+/// The exception listener of a firewall (an `ExceptionListener`), which the
+/// firewall calls for an exception of a request it handles.
+pub trait FirewallExceptionListener: Send + Sync {
+    /// `onKernelException($event)`.
+    ///
+    /// # Errors
+    ///
+    /// What the listener throws.
+    fn on_kernel_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable>;
 }
 
 /// What `getListeners()` returns: the authentication listeners, the
@@ -34,7 +34,7 @@ pub trait RegisteredListener: Send + Sync {
 #[derive(Clone, Default)]
 pub struct FirewallListeners {
     pub authentication: Vec<Arc<dyn FirewallListenerInterface>>,
-    pub exception: Option<Arc<dyn RegisteredListener>>,
+    pub exception: Option<Arc<dyn FirewallExceptionListener>>,
     pub logout: Option<Arc<dyn FirewallListenerInterface>>,
 }
 

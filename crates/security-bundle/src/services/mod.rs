@@ -97,7 +97,7 @@ use symfony_security_http::firewall::{
     AccessListener, AuthenticatorManagerListener, ChannelListener, ContextListener,
     ExceptionListener, ExceptionListenerOptions, FirewallListenerInterface,
 };
-use symfony_security_http::firewall_map::RegisteredListener;
+use symfony_security_http::firewall_map::FirewallExceptionListener;
 use symfony_security_http::http_utils::{HttpUtils, UrlGenerator, UrlMatcher};
 use symfony_security_http::logout::LogoutUrlGenerator;
 
@@ -480,13 +480,6 @@ fn subscriber(subscriber: Arc<dyn EventSubscriber>, interfaces: &'static [&'stat
     CallableObject::subscriber(subscriber)
         .with_interfaces(interfaces)
         .into_value()
-}
-
-/// What `reset()` of a firewall gives PHP code.
-fn reset_result(result: Result<(), Throwable>) -> Result<Value, Thrown> {
-    result
-        .map(|()| Value::Null)
-        .map_err(|e| symfony_http_kernel::exception::to_thrown(&*e))
 }
 
 /// The token storage methods PHP code calls: the services resetter's
@@ -1253,12 +1246,13 @@ fn register_http_classes(registry: &mut ClassRegistry) {
                 access_denied_handler: None,
                 logger: logger(&argument(arguments, 7, "logger")),
                 stateless: argument(arguments, 8, "stateless").is_truthy(),
+                re_authentication_entry_point: None,
             },
         );
         Ok(ServiceObject::value(
             EXCEPTION_LISTENER,
             &[],
-            listener as Arc<dyn RegisteredListener>,
+            listener as Arc<dyn FirewallExceptionListener>,
         ))
     });
     add(registry, LOGOUT_URL_GENERATOR, |arguments| {
@@ -1404,7 +1398,7 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                 1,
                 "exceptionListener",
                 "Symfony\\Component\\Security\\Http\\Firewall\\ExceptionListener",
-                ServiceObject::<dyn RegisteredListener>::of,
+                ServiceObject::<dyn FirewallExceptionListener>::of,
             )?;
             let logout = optional(
                 arguments,
@@ -1528,7 +1522,10 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                 let methods = Arc::clone(&listener);
                 Ok(CallableObject::subscriber(listener)
                     .with_interfaces(&[RESET_INTERFACE])
-                    .with_methods(&["reset"], move |_, _| Some(reset_result(methods.reset())))
+                    .with_methods(&["reset"], move |_, _| {
+                        methods.reset();
+                        Some(Ok(Value::Null))
+                    })
                     .into_value())
             } else {
                 let listener = Arc::new(FirewallListener::new(
@@ -1539,7 +1536,10 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                 let methods = Arc::clone(&listener);
                 Ok(CallableObject::subscriber(listener)
                     .with_interfaces(&[RESET_INTERFACE])
-                    .with_methods(&["reset"], move |_, _| Some(reset_result(methods.reset())))
+                    .with_methods(&["reset"], move |_, _| {
+                        methods.reset();
+                        Some(Ok(Value::Null))
+                    })
                     .into_value())
             }
         });

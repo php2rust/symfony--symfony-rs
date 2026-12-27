@@ -442,3 +442,30 @@ fn testAccessDeniedExceptionWithExceptionCode() {
     assert!(e.message.contains("Exception Code"));
     assert_eq!(10010, e.code);
 }
+
+#[test]
+fn testArgumentsAreMappedBeforeEvaluatingAClosureSubject() {
+    let post = Value::new_object(php_value::object::StdClass::default());
+    let mapped = post.clone();
+
+    let auth_checker = MockAuthorizationChecker::returning(true);
+    let event = ControllerArgumentsEvent::with_controller(
+        kernel(),
+        methods_controller("withClosureAsSubject"),
+        vec![symfony_http_kernel::map_payload_attribute::MapRequestPayload::default().object()],
+        request(),
+        None,
+    );
+
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone()).with_map_request_payload(
+        Arc::new(move |event| {
+            event.set_arguments(vec![mapped.clone()]);
+            Ok(())
+        }),
+    );
+    listener.on_kernel_controller_arguments(&event).unwrap();
+
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert!(calls[0].1.identical(&post));
+}

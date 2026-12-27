@@ -90,7 +90,12 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             stateless => stateless.is_truthy(),
         };
         Ok(subscriber(
-            Arc::new(LoginThrottlingListener::new(stack, limiter, stateless)),
+            Arc::new(LoginThrottlingListener::new(
+                stack,
+                limiter,
+                stateless,
+                string(arguments, 3, "limiterName"),
+            )),
             &[],
         ))
     });

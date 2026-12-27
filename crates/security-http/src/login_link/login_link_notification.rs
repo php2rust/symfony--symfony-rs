@@ -14,7 +14,7 @@
 
 use std::sync::{Arc, RwLock};
 
-use php_value::clock::time;
+use symfony_clock::Clock;
 use symfony_mailer::shared::SharedMessage as MailerMessage;
 use symfony_mime::Email;
 use symfony_notifier::message::SharedMessage;
@@ -83,13 +83,14 @@ fn floor(value: f64) -> i64 {
 }
 
 impl LoginLinkNotification {
-    /// `getDefaultContent($target)`, `now` being `time()`.
+    /// `getDefaultContent($target)`.
     #[expect(
         clippy::cast_precision_loss,
         reason = "PHP's `/` of two ints gives a float"
     )]
-    fn default_content(&self, target: &str, now: i64) -> String {
-        let duration = self.login_link_details.get_expires_at().timestamp() - now;
+    fn default_content(&self, target: &str) -> String {
+        let duration = self.login_link_details.get_expires_at().timestamp()
+            - Clock::get().now().get_timestamp();
         let minutes = floor(duration as f64 / 60.0);
         let mut duration_string =
             format!("{minutes} minute{}", if minutes == 1 { "" } else { "s" });
@@ -121,7 +122,7 @@ impl NotificationHooks for LoginLinkNotification {
         let phone = recipient.phone().unwrap_or_default();
         let subject = format!(
             "{} {}",
-            self.default_content("link", time()),
+            self.default_content("link"),
             self.login_link_details.get_url()
         );
         Some(
@@ -147,7 +148,7 @@ impl NotificationHooks for LoginLinkNotification {
         };
         let content = notification.get_content();
         let content = if content.is_empty() {
-            self.default_content("button below", time())
+            self.default_content("button below")
         } else {
             content
         };

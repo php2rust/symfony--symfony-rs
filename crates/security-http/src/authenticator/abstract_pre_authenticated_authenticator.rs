@@ -18,6 +18,7 @@ use symfony_security_core::authentication::token::storage::TokenStorageInterface
 use symfony_security_core::authentication::token::{PreAuthenticatedToken, TokenRef};
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
+use super::debug::UnsupportedReasons;
 use super::passport::Passport;
 use super::passport::badge::{PreAuthenticatedUserBadge, UserBadge};
 
@@ -106,6 +107,7 @@ impl AbstractPreAuthenticatedAuthenticator {
         let username = match request.with_mut(extract_username) {
             Ok(username) => username,
             Err(e) if e.is_a("BadCredentialsException") => {
+                request.with(|r| UnsupportedReasons::add_to(r, || e.message.clone()));
                 self.clear_token(&e).map_err(security)?;
 
                 self.debug(
@@ -135,6 +137,11 @@ impl AbstractPreAuthenticatedAuthenticator {
         };
 
         let Some(username) = username else {
+            request.with(|r| {
+                UnsupportedReasons::add_to(r, || {
+                    "no user identifier was found in the request".to_owned()
+                });
+            });
             self.debug(
                 "Skipping pre-authenticated authenticator no username could be extracted.",
                 None,
@@ -150,6 +157,13 @@ impl AbstractPreAuthenticatedAuthenticator {
             .map_err(security)?
             .is_some_and(|token| token.get_user_identifier() == username)
         {
+            request.with(|r| {
+                UnsupportedReasons::add_to(r, || {
+                    format!(
+                        "the user \"{username}\" already has a pre-authenticated token for this firewall"
+                    )
+                });
+            });
             self.debug(
                 "Skipping pre-authenticated authenticator as the user already has an existing session.",
                 None,

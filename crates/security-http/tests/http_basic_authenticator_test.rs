@@ -20,6 +20,7 @@ use symfony_security_http::authenticator::passport::credentials::{
     PasswordCredentials, password_credentials,
 };
 
+use crate::common::{authentication_methods, collect_unsupported_reasons};
 use crate::fixtures::PasswordUpgraderProvider;
 use crate::form_login_authenticator_test::in_memory_provider;
 
@@ -55,6 +56,7 @@ fn testExtractCredentialsAndUserFromRequest(user_provider: Arc<InMemoryUserProvi
         .badge::<PasswordCredentials>(password_credentials::CLASS)
         .unwrap();
     assert_eq!("ThePassword", credentials.get_password().unwrap());
+    assert_eq!(vec!["pwd"], authentication_methods(&passport));
 
     let loaded = passport.get_user().unwrap();
     let user = (&*user as &dyn php_value::PhpObject)
@@ -96,4 +98,24 @@ fn testUpgradePassword() {
         "ThePassword",
         badge.get_and_erase_plaintext_password().unwrap()
     );
+}
+
+#[rstest]
+fn testUnsupportedReasons(user_provider: Arc<InMemoryUserProvider>) {
+    let authenticator = HttpBasicAuthenticator::new("test", user_provider, None);
+
+    let missing = request(PhpArray::new());
+    let reasons = collect_unsupported_reasons(&missing);
+
+    assert_eq!(Some(false), authenticator.supports(&missing).unwrap());
+    assert_eq!(
+        vec!["the request has no HTTP basic credentials, as \"PHP_AUTH_USER\" is not set"],
+        reasons.all()
+    );
+
+    let request = credentials_request();
+    let reasons = collect_unsupported_reasons(&request);
+
+    assert_eq!(Some(true), authenticator.supports(&request).unwrap());
+    assert_eq!(0, reasons.all().len());
 }

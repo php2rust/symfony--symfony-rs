@@ -189,6 +189,10 @@ fn is_csrf_token_valid_attribute_listener(
 }
 
 /// Declares to `registry` the constructors of these services.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of the services and their constructor arguments"
+)]
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     add(registry, SWITCH_USER_LISTENER, switch_user_listener);
     add(registry, user_provider_listener::CLASS, |arguments| {
@@ -225,7 +229,23 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             USER_CHECKER_INTERFACE,
             user_checker_of,
         )?;
-        Ok(subscriber(Arc::new(UserCheckerListener::new(checker)), &[]))
+        let factory = optional(
+            arguments,
+            user_checker_listener::CLASS,
+            1,
+            "hasherFactory",
+            PASSWORD_HASHER_FACTORY_INTERFACE,
+            ServiceObject::<dyn PasswordHasherFactoryInterface>::of,
+        )?;
+        let hash_ldap_passwords = argument(arguments, 2, "hashLdapPasswords").is_truthy();
+        Ok(subscriber(
+            Arc::new(UserCheckerListener::new(
+                checker,
+                factory,
+                hash_ldap_passwords,
+            )),
+            &[],
+        ))
     });
     add(registry, session_strategy_listener::CLASS, |arguments| {
         let strategy = required(

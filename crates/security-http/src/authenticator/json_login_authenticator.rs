@@ -22,9 +22,12 @@ use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordTok
 use symfony_security_core::exception::Class;
 use symfony_translation_contracts::{TranslatorInterface, strtr};
 
-use super::form_login_authenticator::{UserProviderRef, loader_of, password_upgrade_badge};
+use super::debug::UnsupportedReasons;
+use super::form_login_authenticator::{
+    UserProviderRef, content_type, loader_of, password_upgrade_badge, path_mismatch,
+};
 use super::passport::Passport;
-use super::passport::badge::{RememberMeBadge, UserBadge};
+use super::passport::badge::{AuthenticationMethodBadge, RememberMeBadge, UserBadge};
 use super::passport::credentials::PasswordCredentials;
 use crate::authentication::authenticator_manager::AuthenticatorInterface;
 use crate::authentication::{
@@ -213,20 +216,41 @@ impl AuthenticatorInterface for JsonLoginAuthenticator {
         request.with_mut(|r| {
             let request_format = r.get_request_format(None).map_err(boxed)?;
             let content_type_format = r.get_content_type_format();
-            let is_json = |format: Option<PhpString>| {
+            let is_json = |format: Option<&PhpString>| {
                 format.is_some_and(|f| f.as_bytes().windows(4).any(|w| w == b"json"))
             };
-            if !is_json(request_format) && !is_json(content_type_format) {
+            if !is_json(request_format.as_ref()) && !is_json(content_type_format.as_ref()) {
+                UnsupportedReasons::add_to(r, || {
+                    let format = request_format.unwrap_or_default();
+                    let format = format.to_string_lossy();
+                    match content_type(r) {
+                        Some(content_type) => format!(
+                            "neither the request format \"{format}\" nor the \"Content-Type\" header \"{content_type}\" is a JSON one"
+                        ),
+                        None => format!(
+                            "the request format \"{format}\" is not a JSON one, and the request has no \"Content-Type\" header"
+                        ),
+                    }
+                });
                 return Ok(Some(false));
             }
 
-            if let Some(check_path) = self.options.get(&Key::from_bytes(b"check_path"))
-                && !self.http_utils.check_request_path(
-                    r,
-                    check_path.to_php_string().unwrap_or_default().as_bytes(),
-                )?
+            if let Some(check_path) = self
+                .options
+                .get(&Key::from_bytes(b"check_path"))
+                .filter(|check_path| !check_path.is_null())
             {
-                return Ok(Some(false));
+                let check_path = check_path.to_php_string().unwrap_or_default();
+                if !self
+                    .http_utils
+                    .check_request_path(r, check_path.as_bytes())?
+                {
+                    let path = r.get_path_info().map_err(boxed)?;
+                    UnsupportedReasons::add_to(r, || {
+                        path_mismatch(&path, "check_path", &check_path.to_string_lossy())
+                    });
+                    return Ok(Some(false));
+                }
             }
 
             Ok(Some(true))
@@ -261,9 +285,10 @@ impl AuthenticatorInterface for JsonLoginAuthenticator {
         let mut passport = Passport::new(
             user_badge,
             PasswordCredentials::new(credentials.password.as_str()),
-            vec![Arc::new(RememberMeBadge::new(php_value::object::to_array(
-                &data,
-            )))],
+            vec![
+                Arc::new(RememberMeBadge::new(php_value::object::to_array(&data))),
+                Arc::new(AuthenticationMethodBadge::password()),
+            ],
         );
 
         if let Some(badge) = password_upgrade_badge(&self.user_provider, &credentials.password) {

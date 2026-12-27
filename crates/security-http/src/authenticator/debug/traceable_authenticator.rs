@@ -19,9 +19,11 @@ use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 
+use super::unsupported_reasons::UnsupportedReasons;
 use crate::authentication::authenticator_manager::AuthenticatorInterface;
 use crate::authenticator::passport::Passport;
 use crate::entry_point::{AuthenticationEntryPointInterface, NotAnEntryPointException};
+use crate::security_request_attributes::SecurityRequestAttributes;
 
 /// `TraceableAuthenticator::class`.
 pub const CLASS: &str =
@@ -44,6 +46,9 @@ pub struct TraceableAuthenticatorInfo {
     pub badges: Vec<(String, bool)>,
     /// `exception`.
     pub exception: Option<Error>,
+    /// `unsupportedReasons`: why the authenticator did not support the
+    /// request.
+    pub unsupported_reasons: Vec<String>,
 }
 
 #[derive(Default)]
@@ -53,6 +58,7 @@ struct State {
     duration: Option<f64>,
     authenticated: Option<bool>,
     exception: Option<Error>,
+    unsupported_reasons: Vec<String>,
 }
 
 /// `final class TraceableAuthenticator`.
@@ -95,6 +101,7 @@ impl TraceableAuthenticator {
             authenticated: state.authenticated,
             badges,
             exception: state.exception.clone(),
+            unsupported_reasons: state.unsupported_reasons.clone(),
         }
     }
 
@@ -110,8 +117,22 @@ impl AuthenticatorInterface for TraceableAuthenticator {
     }
 
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
-        let supports = self.authenticator.supports(request)?;
-        self.lock().supports = supports;
+        let reasons = Arc::new(UnsupportedReasons::default());
+        request.with_mut(|r| {
+            r.attributes_mut().set(
+                SecurityRequestAttributes::UNSUPPORTED_REASONS,
+                reasons.value(),
+            );
+        });
+        let supports = self.authenticator.supports(request);
+        request.with_mut(|r| {
+            r.attributes_mut()
+                .remove(SecurityRequestAttributes::UNSUPPORTED_REASONS);
+        });
+        let mut state = self.lock();
+        state.unsupported_reasons = reasons.all();
+        let supports = supports?;
+        state.supports = supports;
         Ok(supports)
     }
 

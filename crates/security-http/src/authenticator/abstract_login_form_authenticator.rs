@@ -21,6 +21,7 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
 
+use super::debug::UnsupportedReasons;
 use crate::exception_object::ExceptionObject;
 use crate::security_request_attributes::SecurityRequestAttributes;
 
@@ -35,11 +36,28 @@ fn boxed(e: symfony_http_foundation::exception::Error) -> Throwable {
 /// What reading the request throws.
 pub fn supports(request: &mut Request, login_url: &[u8]) -> Result<bool, Throwable> {
     if !request.is_method("POST").map_err(boxed)? {
+        let method = request.get_method().map_err(boxed)?;
+        UnsupportedReasons::add_to(request, || {
+            format!(
+                "the request method is \"{}\", and only POST is supported",
+                method.to_string_lossy()
+            )
+        });
         return Ok(false);
     }
     let mut url = request.get_base_url().map_err(boxed)?.as_bytes().to_vec();
     url.extend_from_slice(request.get_path_info().map_err(boxed)?.as_bytes());
-    Ok(login_url == url.as_slice())
+    if login_url != url.as_slice() {
+        UnsupportedReasons::add_to(request, || {
+            format!(
+                "the request path \"{}\" does not match the login URL \"{}\"",
+                String::from_utf8_lossy(&url),
+                String::from_utf8_lossy(login_url)
+            )
+        });
+        return Ok(false);
+    }
+    Ok(true)
 }
 
 /// `onAuthenticationFailure($request, $exception)`: the exception goes

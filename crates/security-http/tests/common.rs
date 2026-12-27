@@ -5,7 +5,8 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::{Handle, Value};
-use symfony_http_foundation::request::{Parameters, Request};
+use psr_log::{Context, LogLevel, LoggerInterface};
+use symfony_http_foundation::request::{Create, Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
@@ -14,6 +15,8 @@ use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
 use symfony_security_core::Error;
 use symfony_security_core::authorization::{AccessDecision, AuthorizationCheckerInterface};
 use symfony_security_csrf::{CsrfToken, CsrfTokenManagerInterface, Error as CsrfError};
+use symfony_security_http::authenticator::debug::UnsupportedReasons;
+use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 /// `$this->createStub(HttpKernelInterface::class)`.
 struct StubKernel;
@@ -389,4 +392,209 @@ impl symfony_security_http::remember_me::RememberMeHandlerInterface for MockReme
         *self.cleared.lock().unwrap() += 1;
         Ok(())
     }
+}
+
+/// `$request->attributes->set(SecurityRequestAttributes::UNSUPPORTED_REASONS,
+/// $reasons = new UnsupportedReasons())`.
+pub fn collect_unsupported_reasons(request: &RequestHandle) -> Arc<UnsupportedReasons> {
+    let reasons = Arc::new(UnsupportedReasons::default());
+    request.with_mut(|r| {
+        r.attributes_mut().set(
+            SecurityRequestAttributes::UNSUPPORTED_REASONS,
+            reasons.value(),
+        );
+    });
+    reasons
+}
+
+/// `Request::create($uri, $method, server: $server)`.
+pub fn create_request(uri: &str, method: &str, server: php_value::PhpArray) -> RequestHandle {
+    Handle::new(
+        Request::create_with(
+            uri,
+            Create {
+                method: Some(method.into()),
+                server,
+                ..Create::default()
+            },
+        )
+        .unwrap(),
+    )
+}
+
+/// A logger that keeps its records.
+#[derive(Default)]
+pub struct RecordingLogger {
+    pub records: Mutex<Vec<(LogLevel, String, Context)>>,
+}
+
+impl RecordingLogger {
+    /// The messages of a level.
+    pub fn messages(&self, level: LogLevel) -> Vec<String> {
+        self.records
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(l, ..)| *l == level)
+            .map(|(_, message, _)| message.clone())
+            .collect()
+    }
+}
+
+impl LoggerInterface for RecordingLogger {
+    fn log(&self, level: LogLevel, message: &str, context: Context) {
+        self.records
+            .lock()
+            .unwrap()
+            .push((level, message.to_owned(), context));
+    }
+}
+
+/// `new HttpUtils()`.
+pub fn http_utils() -> Arc<symfony_security_http::http_utils::HttpUtils> {
+    Arc::new(symfony_security_http::http_utils::HttpUtils::new(
+        None, None, None, None,
+    ))
+}
+
+/// `$response->headers->get($name)`.
+pub fn response_header(response: &Response, name: &str) -> Option<String> {
+    response
+        .headers()
+        .get(name, None)
+        .map(|value| value.to_string_lossy().into_owned())
+}
+
+/// `$passport->getBadge(AuthenticationMethodBadge::class)->methods`.
+pub fn authentication_methods(
+    passport: &symfony_security_http::authenticator::passport::Passport,
+) -> Vec<String> {
+    use symfony_security_http::authenticator::passport::badge::{
+        AuthenticationMethodBadge, authentication_method_badge,
+    };
+    passport
+        .badge::<AuthenticationMethodBadge>(authentication_method_badge::CLASS)
+        .unwrap()
+        .methods
+        .clone()
+}
+
+/// `$this->createMock(PasswordHasherInterface::class)`: records what it
+/// hashes and what it verifies.
+#[derive(Default)]
+pub struct RecordingHasher {
+    pub hashed: Mutex<Vec<String>>,
+    pub verified: Mutex<Vec<String>>,
+}
+
+impl RecordingHasher {
+    pub fn hashed(&self) -> Vec<String> {
+        self.hashed.lock().unwrap().clone()
+    }
+
+    pub fn verified(&self) -> Vec<String> {
+        self.verified.lock().unwrap().clone()
+    }
+
+    /// `new PasswordHasherFactory([InMemoryUser::class => $hasher])`.
+    pub fn factory(
+        self: &Arc<Self>,
+    ) -> Arc<dyn symfony_password_hasher::PasswordHasherFactoryInterface> {
+        Arc::new(symfony_password_hasher::PasswordHasherFactory::new([(
+            symfony_security_core::user::in_memory_user::IN_MEMORY_USER,
+            symfony_password_hasher::HasherConfig::Hasher(self.clone()),
+        )]))
+    }
+}
+
+impl symfony_password_hasher::PasswordHasherInterface for RecordingHasher {
+    fn hash(
+        &self,
+        plain_password: &str,
+        _salt: Option<&str>,
+    ) -> Result<String, symfony_password_hasher::Error> {
+        self.hashed.lock().unwrap().push(plain_password.to_owned());
+        Ok("password-hash".to_owned())
+    }
+
+    fn verify(
+        &self,
+        _hashed_password: &str,
+        plain_password: &str,
+        _salt: Option<&str>,
+    ) -> Result<bool, symfony_password_hasher::Error> {
+        self.verified
+            .lock()
+            .unwrap()
+            .push(plain_password.to_owned());
+        Ok(false)
+    }
+
+    fn needs_rehash(&self, _hashed_password: &str) -> bool {
+        false
+    }
+
+    fn class_name(&self) -> &'static str {
+        "MockObject_PasswordHasherInterface"
+    }
+}
+
+/// `new PasswordHasherFactory([InMemoryUser::class => ['algorithm' =>
+/// 'plaintext']])`.
+pub fn plaintext_hasher_factory() -> Arc<dyn symfony_password_hasher::PasswordHasherFactoryInterface>
+{
+    Arc::new(symfony_password_hasher::PasswordHasherFactory::new([(
+        symfony_security_core::user::in_memory_user::IN_MEMORY_USER,
+        symfony_password_hasher::HasherConfig::options(
+            php_value::php_array!["algorithm" => "plaintext"],
+        ),
+    )]))
+}
+
+/// `new PasswordHasherFactory([])`.
+pub fn empty_hasher_factory() -> Arc<dyn symfony_password_hasher::PasswordHasherFactoryInterface> {
+    let none: [(&str, symfony_password_hasher::HasherConfig); 0] = [];
+    Arc::new(symfony_password_hasher::PasswordHasherFactory::new(none))
+}
+
+/// `LdapBadge::class`.
+pub const LDAP_BADGE: &str = "Symfony\\Component\\Ldap\\Security\\LdapBadge";
+
+/// `$this->createStub(BadgeInterface::class)`.
+#[derive(Debug)]
+pub struct StubBadge;
+
+impl symfony_security_http::authenticator::passport::badge::BadgeInterface for StubBadge {
+    fn class(&self) -> &'static str {
+        "TestStub_BadgeInterface"
+    }
+
+    fn is_resolved(&self) -> bool {
+        false
+    }
+}
+
+/// `new ResponseEvent($kernel, $request,
+/// HttpKernelInterface::MAIN_REQUEST, $response)`.
+pub fn response_event(
+    request: &RequestHandle,
+    response: &ResponseHandle,
+) -> symfony_http_kernel::event::ResponseEvent {
+    symfony_http_kernel::event::ResponseEvent::new(
+        kernel(),
+        request.clone(),
+        <dyn HttpKernelInterface>::MAIN_REQUEST,
+        response.clone(),
+        None,
+    )
+}
+
+/// What `f` gives, and the messages of the deprecations it triggers.
+pub fn collect_deprecations<R>(f: impl FnOnce() -> R) -> (R, Vec<String>) {
+    let (result, deprecations) = symfony_deprecation_contracts::collect(f);
+    let messages = deprecations
+        .iter()
+        .map(|deprecation| String::from_utf8_lossy(&deprecation.message).into_owned())
+        .collect();
+    (result, messages)
 }

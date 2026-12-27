@@ -5,10 +5,11 @@
 use php_value::Handle;
 use rstest::rstest;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::ResponseHandle;
 use symfony_security_http::event::LogoutEvent;
 use symfony_security_http::event_listener::ClearSiteDataLogoutListener;
 
-use crate::common::request;
+use crate::common::{request, response_event, response_header};
 
 #[rstest]
 #[case::all(&["*"], r#""*""#)]
@@ -45,4 +46,39 @@ fn testLogout(#[case] clear_site_data_config: &[&str], #[case] expected_header: 
             header.map(|h| h.to_string_lossy().into_owned())
         );
     });
+}
+
+#[test]
+fn testLogoutWithoutResponse() {
+    let request_handle = request();
+    let listener =
+        ClearSiteDataLogoutListener::new(vec!["cookies".to_owned(), "storage".to_owned()]);
+
+    listener
+        .on_logout(&LogoutEvent::new(request_handle.clone(), None))
+        .unwrap();
+
+    let clear_site_data =
+        |response: &ResponseHandle| response.with(|r| response_header(r, "Clear-Site-Data"));
+
+    let other_response = Handle::new(Response::default());
+    listener
+        .on_kernel_response(&response_event(&request(), &other_response))
+        .unwrap();
+    assert_eq!(None, clear_site_data(&other_response));
+
+    let response = Handle::new(Response::default());
+    listener
+        .on_kernel_response(&response_event(&request_handle, &response))
+        .unwrap();
+    assert_eq!(
+        Some(r#""cookies", "storage""#.to_owned()),
+        clear_site_data(&response)
+    );
+
+    let response = Handle::new(Response::default());
+    listener
+        .on_kernel_response(&response_event(&request_handle, &response))
+        .unwrap();
+    assert_eq!(None, clear_site_data(&response));
 }

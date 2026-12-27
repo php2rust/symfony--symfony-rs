@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_http::firewall::FirewallListenerInterface;
-use symfony_security_http::firewall_map::RegisteredListener;
+use symfony_security_http::firewall_map::FirewallExceptionListener;
 
 use crate::security::firewall_config::FirewallConfig;
 
@@ -35,7 +35,7 @@ pub trait FirewallContextInterface: Send + Sync {
     fn get_listeners(&self) -> Result<Vec<Arc<dyn FirewallListenerInterface>>, Throwable>;
 
     /// `getExceptionListener()`.
-    fn get_exception_listener(&self) -> Option<Arc<dyn RegisteredListener>>;
+    fn get_exception_listener(&self) -> Option<Arc<dyn FirewallExceptionListener>>;
 
     /// `getLogoutListener()`.
     fn get_logout_listener(&self) -> Option<Arc<dyn FirewallListenerInterface>>;
@@ -66,7 +66,7 @@ impl Default for Listeners {
 #[derive(Default)]
 pub struct FirewallContext {
     listeners: Mutex<Listeners>,
-    exception_listener: Option<Arc<dyn RegisteredListener>>,
+    exception_listener: Option<Arc<dyn FirewallExceptionListener>>,
     logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
     config: Option<Arc<FirewallConfig>>,
 }
@@ -76,7 +76,7 @@ impl FirewallContext {
     /// $logoutListener, $config)`.
     pub fn new(
         listeners: Vec<Arc<dyn FirewallListenerInterface>>,
-        exception_listener: Option<Arc<dyn RegisteredListener>>,
+        exception_listener: Option<Arc<dyn FirewallExceptionListener>>,
         logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
         config: Option<Arc<FirewallConfig>>,
     ) -> Self {
@@ -92,7 +92,7 @@ impl FirewallContext {
     /// makes them on each `getListeners()`.
     pub fn lazy(
         listeners: Arc<ListenerFactory>,
-        exception_listener: Option<Arc<dyn RegisteredListener>>,
+        exception_listener: Option<Arc<dyn FirewallExceptionListener>>,
         logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
         config: Option<Arc<FirewallConfig>>,
     ) -> Self {
@@ -131,7 +131,7 @@ impl FirewallContextInterface for FirewallContext {
         factory()
     }
 
-    fn get_exception_listener(&self) -> Option<Arc<dyn RegisteredListener>> {
+    fn get_exception_listener(&self) -> Option<Arc<dyn FirewallExceptionListener>> {
         self.exception_listener.clone()
     }
 

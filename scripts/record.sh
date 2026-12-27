@@ -109,6 +109,7 @@
 #   scripts/record.sh security-bundle-extension crates/security-bundle/tests/data/extension.json (MainConfiguration and SecurityExtension::load(); twig/twig from $TWIG_RS, default ../twigphp--Twig-rs)
 #   scripts/record.sh security-bundle-passes crates/security-bundle/tests/data/passes.json (the classes of the compiler-pass tests' compiled containers; twig/twig as above)
 #   scripts/record.sh security-bundle-session-domain crates/security-bundle/tests/data/session_domain.json (AddSessionDomainConstraintPassTest's containers: packages, classes, redirects)
+#   scripts/record.sh security-http-jws crates/security-http/tests/data/jws.json (web-token/jwt-library's signature algorithms: signatures, verifications and refusals; needs JOSE_VENDOR_DIR)
 #   scripts/record.sh security-http-jwe crates/security-http/tests/data/jwe.json (web-token/jwt-library's compact JWE: tokens, decryptions, Concat KDF; JOSE_VENDOR_DIR = a `composer require web-token/jwt-library:4.3.1` directory)
 #   scripts/record.sh twig-bridge-handler crates/twig-bridge/tests/data/handler_profiler.json (UndefinedCallableHandler, ProfilerExtension)
 #   scripts/record.sh twig-bridge-translation crates/twig-bridge/tests/data/translation.json (TranslationExtension without a translator; twig/twig from $TWIG_RS, default ../twigphp--Twig-rs)
@@ -2104,6 +2105,18 @@ security_http_jwe() {
     echo "JWE vectors written to $out"
 }
 
+security_http_jws() {
+    local out=crates/security-http/tests/data/jws.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "${JOSE_VENDOR_DIR:?a composer require web-token/jwt-library:4.3.1 directory}:/jose:ro" \
+        -v "$PWD":/work:ro -w /work \
+        php:8.4.27-cli-bookworm php oracle/recorders/security_http_jws.php > "$tmp"
+    python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); assert d["version"] == "4.3.1", d["version"]; print(len(d["signatures"]), "signatures,", len(d["verify"]), "verifications")' "$tmp"
+    mv "$tmp" "$out"
+    echo "JWS vectors written to $out"
+}
+
 security_bundle_functional_kernel() {
     local dir=crates/security-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
@@ -2587,6 +2600,7 @@ case "${1:-}" in
     security-bundle-passes) security_bundle_passes ;;
     security-bundle-session-domain) security_bundle_session_domain ;;
     security-http-jwe) security_http_jwe ;;
+    security-http-jws) security_http_jws ;;
     security-bundle-functional-kernel) security_bundle_functional_kernel ;;
     twig-bridge-handler) twig_bridge_handler ;;
     twig-bridge-translation) twig_bridge_translation ;;

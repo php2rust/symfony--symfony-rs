@@ -6,7 +6,9 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use php_value::datetime::{
+    DateTimeImmutable, date_default_timezone_get, date_default_timezone_set,
+};
 use php_value::{Handle, PhpArray, PhpObject, Value, base64};
 use rstest::{fixture, rstest};
 use sha2::{Digest, Sha256};
@@ -1168,4 +1170,44 @@ fn testConsumeRememberMeCookieBoundToTheRealmOnly(setup: Setup) {
 
     assert_eq!("wouter", user.get_user_identifier());
     assert_ne!(value, setup.stored_token_value("series1"));
+}
+
+#[rstest]
+fn testLastUsedIsNowInTheDefaultTimezone(setup: Setup) {
+    let _clock = php_value::clock::mock_at(1_234_567_890.5);
+    // The default timezone is per thread, so the next test does not see it.
+    assert!(date_default_timezone_set("Europe/Paris"));
+    let last_used = |series: &str| {
+        setup
+            .token_provider
+            .load_token_by_series(series)
+            .unwrap()
+            .get_last_used()
+            .format("Y-m-d H:i:s.u e")
+    };
+
+    let handler = setup.create_handler(None, setup.user_provider.clone(), None, None);
+    handler
+        .create_remember_me_cookie(&user("wouter", None))
+        .unwrap();
+
+    let (series, token_value) = setup.read_cookie_value();
+    assert_eq!(
+        "2009-02-14 00:31:30.500000 Europe/Paris",
+        last_used(&series)
+    );
+
+    php_value::clock::sleep(3600);
+    handler
+        .consume_remember_me_cookie(&RememberMeDetails::new(
+            "wouter",
+            360,
+            &format!("{series}:{token_value}"),
+        ))
+        .unwrap();
+
+    assert_eq!(
+        "2009-02-14 01:31:30.500000 Europe/Paris",
+        last_used(&series)
+    );
 }

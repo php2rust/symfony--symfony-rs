@@ -191,11 +191,29 @@ kernel_event!(RequestEvent, "RequestEvent", base);
 /// `evaluate()` call it.
 pub trait ExpressionEvaluator: Send + Sync {
     fn evaluate(&self, expression: &Expression, values: &PhpArray) -> Result<Value, Throwable>;
+
+    /// Whether `lint($expression, $names, Parser::IGNORE_UNKNOWN_FUNCTIONS)`
+    /// throws no `SyntaxError`: the expression only reads the variables
+    /// `names`.
+    fn reads_only(&self, expression: &Expression, names: &[&str]) -> bool {
+        let _ = (expression, names);
+        true
+    }
 }
 
 impl ExpressionEvaluator for ExpressionLanguage {
     fn evaluate(&self, expression: &Expression, values: &PhpArray) -> Result<Value, Throwable> {
         Self::evaluate(self, expression.clone(), values).map_err(|e| -> Throwable { Arc::new(e) })
+    }
+
+    fn reads_only(&self, expression: &Expression, names: &[&str]) -> bool {
+        let names = PhpArray::list(names.iter().map(|name| Value::from(*name)));
+        self.lint(
+            expression.clone(),
+            &names,
+            symfony_expression_language::IGNORE_UNKNOWN_FUNCTIONS,
+        )
+        .is_ok()
     }
 }
 

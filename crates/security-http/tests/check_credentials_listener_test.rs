@@ -25,6 +25,7 @@ use symfony_security_http::authenticator::passport::credentials::{
 use symfony_security_http::event::CheckPassportEvent;
 use symfony_security_http::event_listener::CheckCredentialsListener;
 
+use crate::common::{RecordingHasher, empty_hasher_factory, plaintext_hasher_factory};
 use crate::fixtures::{DummyAuthenticator, SaltedUser};
 
 #[fixture]
@@ -292,4 +293,44 @@ fn password_of_a_user_with_a_salt(#[case] salt: &'static str, #[case] valid: boo
     let outcome = CheckCredentialsListener::new(Arc::new(factory))
         .check_passport(&mut create_event(passport));
     assert_eq!(valid, outcome.is_ok());
+}
+
+/// `checkPassport()` for `new InMemoryUser('wouter', null)`.
+fn check_user_without_password(
+    hasher_factory: Arc<dyn PasswordHasherFactoryInterface>,
+    password: &str,
+) {
+    let user: UserRef =
+        Arc::new(InMemoryUser::new(Some("wouter"), None, Vec::new(), true).unwrap());
+    let mut event = create_event(Passport::new(
+        user_badge(&user),
+        PasswordCredentials::new(password),
+        Vec::new(),
+    ));
+
+    let e = CheckCredentialsListener::new(hasher_factory)
+        .check_passport(&mut event)
+        .unwrap_err();
+    assert!(e.is_a("BadCredentialsException"));
+    assert_eq!("The presented password is invalid.", e.message);
+}
+
+#[test]
+fn testUserWithoutPasswordHashesThePresentedPassword() {
+    let hasher = Arc::new(RecordingHasher::default());
+
+    check_user_without_password(hasher.factory(), "ThePa$$word");
+
+    assert_eq!(["ThePa$$word"], *hasher.hashed());
+    assert_eq!(0, hasher.verified().len());
+}
+
+#[rstest]
+#[case::no_hasher(empty_hasher_factory(), "ThePa$$word")]
+#[case::too_long(plaintext_hasher_factory(), &"a".repeat(4097))]
+fn testUserWithoutPasswordAndUnhashablePassword(
+    #[case] hashers: Arc<dyn PasswordHasherFactoryInterface>,
+    #[case] password: &str,
+) {
+    check_user_without_password(hashers, password);
 }

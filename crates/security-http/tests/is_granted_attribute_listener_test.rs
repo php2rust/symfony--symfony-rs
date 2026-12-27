@@ -8,7 +8,8 @@
 //!
 //! Upstream: symfony/security-http Tests/EventListener/IsGrantedAttributeListenerTest.php
 
-use std::sync::{Arc, OnceLock};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use php_value::{Handle, PhpArray, Value, php_array};
 use rstest::rstest;
@@ -17,9 +18,12 @@ use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
-use symfony_http_kernel::event::{ControllerArgumentsEvent, ResponseEvent};
-use symfony_http_kernel::exception::HttpException;
+use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator, ResponseEvent};
+use symfony_http_kernel::exception::{HttpException, Throwable};
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_http_kernel::map_payload_attribute::{
+    MapQueryString, MapRequestPayload, MapUploadedFile,
+};
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_core::authorization::access_decision_manager::Voters;
@@ -36,7 +40,9 @@ use symfony_security_core::authorization::{
 use symfony_security_core::exception::Class;
 use symfony_security_http::attribute::IsGranted;
 use symfony_security_http::event_listener::IsGrantedAttributeListener;
-use symfony_security_http::event_listener::is_granted_attribute_listener::CONTROLLER_ARGUMENTS_IS_GRANTED;
+use symfony_security_http::event_listener::is_granted_attribute_listener::{
+    CONTROLLER_ARGUMENTS_IS_GRANTED, MapRequestPayload as MapPayload,
+};
 
 use crate::common::{
     MockAuthorizationChecker, kernel, request, request_with_method, security_error,
@@ -60,6 +66,15 @@ fn attribute_controller(method: &str) -> Controller {
 
 /// `[new IsGrantedAttributeMethodsController(), $method]`.
 fn methods_controller(method: &str) -> Controller {
+    if method == "withMappedVariadicSubject" {
+        return action(
+            METHODS_CONTROLLER,
+            method,
+            &[],
+            vec![IsGranted::new("ROLE_ADMIN").with_subject("files").object()],
+        )
+        .with_parameters([Parameter::new("files").variadic()]);
+    }
     let (parameters, attribute): (&[&str], Option<IsGranted>) = match method {
         "admin" => (&[], Some(IsGranted::new("ROLE_ADMIN"))),
         "withSubject" => (
@@ -73,6 +88,18 @@ fn methods_controller(method: &str) -> Controller {
         "withMissingSubject" => (
             &[],
             Some(IsGranted::new("ROLE_ADMIN").with_subject("non_existent")),
+        ),
+        "withMappedSubject" => (
+            &["post"],
+            Some(IsGranted::new("ROLE_ADMIN").with_subject("post")),
+        ),
+        "withMappedSubjectExpression" => (
+            &["post"],
+            Some(IsGranted::new("ROLE_ADMIN").with_subject(expression("args[\"post\"]"))),
+        ),
+        "withMappedSubjectArray" => (
+            &["post", "arg2Name"],
+            Some(IsGranted::new("ROLE_ADMIN").with_subject(php_array!["post", "arg2Name"])),
         ),
         "notFound" => (
             &[],
@@ -423,6 +450,10 @@ fn testNotFoundHttpException() {
     let e = listener
         .on_kernel_controller_arguments(&event(methods_controller("notFound"), Vec::new()))
         .unwrap_err();
+    assert!(symfony_http_kernel::exception::instance_of(
+        &*e,
+        "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException"
+    ));
     let e = http_exception(&e);
     assert_eq!(e.get_message().as_bytes(), b"Not found");
     assert_eq!(e.get_status_code(), 404);
@@ -878,4 +909,214 @@ fn testIsGrantedWithNonClassController() {
     assert_eq!(1, calls.len());
     assert!(calls[0].0.identical(&Value::from("SOME_VOTER")));
     assert!(calls[0].1.is_null());
+}
+
+/// `new \stdClass()`.
+fn std_class() -> Value {
+    Value::new_object(php_value::object::StdClass::default())
+}
+
+/// A post whose `getAuthor()` gives `author`.
+#[derive(Debug)]
+struct PostWithAuthor;
+
+impl php_value::PhpObject for PostWithAuthor {
+    fn class(&self) -> &'static str {
+        "class@anonymous"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["getAuthor".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        name.eq_ignore_ascii_case("getAuthor")
+            .then(|| Ok(Value::from("author")))
+    }
+}
+
+/// `new ExpressionLanguage()`.
+fn real_expression_language() -> Arc<dyn ExpressionEvaluator> {
+    Arc::new(symfony_expression_language::expression_language::ExpressionLanguage::default())
+}
+
+/// `$mapRequestPayload`: sets the mapped arguments and counts its calls.
+fn mapping_to(arguments: Vec<Value>) -> (Arc<AtomicUsize>, MapPayload) {
+    let mappings = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&mappings);
+    let map_request_payload: MapPayload = Arc::new(move |event| {
+        event.set_arguments(arguments.clone());
+        count.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    });
+    (mappings, map_request_payload)
+}
+
+/// `provideSubjectsReadingUnmappedArguments()`: the method, the unmapped
+/// arguments, the mapped arguments and the expected subject.
+fn subjects_reading_unmapped_arguments(
+    case: &str,
+) -> (&'static str, Vec<Value>, Vec<Value>, Value) {
+    let post = std_class();
+    let payload = || MapRequestPayload::default().object();
+    match case {
+        "argument name" => (
+            "withMappedSubject",
+            vec![payload()],
+            vec![post.clone()],
+            post,
+        ),
+        "expression returning the argument" => (
+            "withMappedSubjectExpression",
+            vec![MapQueryString::default().object()],
+            vec![post.clone()],
+            post,
+        ),
+        "expression reading the argument" => (
+            "withExpressionInSubject",
+            vec![payload()],
+            vec![Value::new_object(PostWithAuthor)],
+            Value::from("author"),
+        ),
+        "array" => (
+            "withMappedSubjectArray",
+            vec![payload(), Value::from("arg2Value")],
+            vec![post.clone(), Value::from("arg2Value")],
+            Value::Array(php_array!["post" => post, "arg2Name" => "arg2Value"]),
+        ),
+        _ => {
+            let files = vec![std_class(), std_class()];
+            (
+                "withMappedVariadicSubject",
+                vec![MapUploadedFile::default().object()],
+                files.clone(),
+                Value::Array(PhpArray::list(files)),
+            )
+        }
+    }
+}
+
+/// The controller of an action, with or without an expression.
+fn any_controller(method: &str) -> Controller {
+    match method {
+        "withExpressionInSubject" | "withControllerPropertyAsSubject" => {
+            expression_controller(&Value::Object(Arc::new(MethodsControllerObject)), method)
+        }
+        _ => methods_controller(method),
+    }
+}
+
+#[rstest]
+#[case::argument_name("argument name")]
+#[case::expression_returning_the_argument("expression returning the argument")]
+#[case::expression_reading_the_argument("expression reading the argument")]
+#[case::array("array")]
+#[case::variadic("variadic")]
+fn testArgumentsAreMappedBeforeCheckingSubjectsThatReadThem(#[case] case: &str) {
+    let (method, unmapped_arguments, mapped_arguments, expected_subject) =
+        subjects_reading_unmapped_arguments(case);
+    let auth_checker = MockAuthorizationChecker::returning(true);
+
+    let (mappings, map_request_payload) = mapping_to(mapped_arguments);
+
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone())
+        .with_expression_language(real_expression_language())
+        .with_map_request_payload(map_request_payload);
+    listener
+        .on_kernel_controller_arguments(&event(any_controller(method), unmapped_arguments))
+        .unwrap();
+
+    assert_eq!(1, mappings.load(Ordering::SeqCst));
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert!(calls[0].1.identical(&expected_subject), "{:?}", calls[0].1);
+}
+
+/// An `ExpressionLanguage` that keeps the names of each `lint()`.
+struct LintingExpressionLanguage {
+    inner: Arc<dyn ExpressionEvaluator>,
+    linted_names: Mutex<Vec<Vec<String>>>,
+}
+
+impl ExpressionEvaluator for LintingExpressionLanguage {
+    fn evaluate(
+        &self,
+        expression: &symfony_expression_language::expression::Expression,
+        values: &PhpArray,
+    ) -> Result<Value, Throwable> {
+        self.inner.evaluate(expression, values)
+    }
+
+    fn reads_only(
+        &self,
+        expression: &symfony_expression_language::expression::Expression,
+        names: &[&str],
+    ) -> bool {
+        self.linted_names
+            .lock()
+            .unwrap()
+            .push(names.iter().map(|name| (*name).to_owned()).collect());
+
+        self.inner.reads_only(expression, names)
+    }
+}
+
+#[test]
+fn testExpressionSubjectIsLintedByTheExpressionLanguageThatEvaluatesIt() {
+    let expression_language = Arc::new(LintingExpressionLanguage {
+        inner: real_expression_language(),
+        linted_names: Mutex::default(),
+    });
+
+    let event = event(
+        methods_controller("withMappedSubjectExpression"),
+        vec![MapRequestPayload::default().object()],
+    );
+
+    let (_, map_request_payload) = mapping_to(vec![std_class()]);
+    let listener = IsGrantedAttributeListener::new(MockAuthorizationChecker::returning(true))
+        .with_expression_language(expression_language.clone())
+        .with_map_request_payload(map_request_payload);
+    listener.on_kernel_controller_arguments(&event).unwrap();
+
+    assert_eq!(
+        vec![vec!["request".to_owned(), "this".to_owned()]],
+        *expression_language.linted_names.lock().unwrap()
+    );
+}
+
+#[rstest]
+#[case::no_subject("admin", &[], Value::Null)]
+#[case::another_argument("withSubject", &["arg2Value"], Value::from("arg2Value"))]
+#[case::expression_not_reading_the_arguments("withControllerPropertyAsSubject", &[], Value::Int(42))]
+fn testArgumentsAreNotMappedForSubjectsThatDoNotReadThem(
+    #[case] method: &str,
+    #[case] other_arguments: &[&str],
+    #[case] expected_subject: Value,
+) {
+    let auth_checker = MockAuthorizationChecker::returning(true);
+
+    let mut unmapped_arguments = vec![MapRequestPayload::default().object()];
+    unmapped_arguments.extend(strings(other_arguments));
+
+    let (mappings, map_request_payload) = mapping_to(Vec::new());
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone())
+        .with_expression_language(real_expression_language())
+        .with_map_request_payload(map_request_payload);
+    listener
+        .on_kernel_controller_arguments(&event(any_controller(method), unmapped_arguments))
+        .unwrap();
+
+    assert_eq!(0, mappings.load(Ordering::SeqCst));
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert!(calls[0].1.identical(&expected_subject), "{:?}", calls[0].1);
 }

@@ -18,7 +18,6 @@ use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_http_kernel::services::{add_static, argument};
 use symfony_security_core::Error as SecurityError;
 use symfony_security_http::access_token::AccessTokenHandlerInterface;
-use symfony_security_http::access_token::oidc::OidcTokenHandler;
 use symfony_security_http::access_token::oidc::jose::{
     Algorithm, AlgorithmManager, Es256, Es384, Es512, Jwk, JwkSet, Ps256, Ps384, Ps512, Rs256,
     Rs384, Rs512,
@@ -26,6 +25,7 @@ use symfony_security_http::access_token::oidc::jose::{
 use symfony_security_http::access_token::oidc::jwe::{
     A128CbcHs256, A128Gcm, A192CbcHs384, A192Gcm, A256CbcHs512, A256Gcm, EcdhEs, EcdhSs, RsaOaep,
 };
+use symfony_security_http::access_token::oidc::{OidcTokenHandler, OidcTokenHandlerOptions};
 use symfony_security_http::authenticator::passport::badge::UserBadge;
 
 use super::access_token::HANDLER_INTERFACE;
@@ -238,6 +238,10 @@ pub fn handler_of(value: &Value) -> Option<Arc<dyn AccessTokenHandlerInterface>>
 }
 
 /// Registers the constructors and the static factories.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of the services and their constructor arguments"
+)]
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     // what `ContainerBuilder::willBeAvailable('web-token/jwt-library',
     // Algorithm::class)` looks for
@@ -302,7 +306,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         Ok(ServiceObject::value(JWK_CLASS, &[], Arc::new(jwk)))
     });
     // `new OidcTokenHandler($signatureAlgorithm, $signatureKeyset,
-    // $audience, $issuers, $claim, $logger, $clock)`.
+    // $audience, $issuers, $claim, $logger, $clock, $allowedTimeDrift,
+    // $enforceAtJwtType)`.
     add(registry, OIDC_TOKEN_HANDLER, |arguments| {
         let class = OIDC_TOKEN_HANDLER;
         let signature = required(
@@ -326,15 +331,34 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             symfony_clock::object::clock_of(value)
                 .map(|clock| clock as Arc<dyn symfony_clock::PsrClockInterface>)
         })?;
+        let audiences = match argument(arguments, 2, "audience") {
+            Value::Array(audiences) => audiences
+                .iter()
+                .map(|(_, audience)| audience.to_php_string().unwrap_or_default())
+                .map(|audience| audience.to_string_lossy().into_owned())
+                .collect(),
+            _ => vec![string(arguments, 2, "audience").unwrap_or_default()],
+        };
+        let enforce_at_jwt_type = argument(arguments, 8, "enforceAtJwtType");
         let handler = OidcTokenHandler::new(
             (*signature).clone(),
             keyset.map(|keyset| (*keyset).clone()),
-            &string(arguments, 2, "audience").unwrap_or_default(),
+            audiences,
             issuers,
-            &string(arguments, 4, "claim").unwrap_or_else(|| "sub".to_owned()),
-            logger(&argument(arguments, 5, "logger")),
-            clock,
-        );
+            OidcTokenHandlerOptions {
+                claim: string(arguments, 4, "claim").unwrap_or_else(|| "sub".to_owned()),
+                logger: logger(&argument(arguments, 5, "logger")),
+                clock,
+                allowed_time_drift: php_value::ops::to_int(&argument(
+                    arguments,
+                    7,
+                    "allowedTimeDrift",
+                )),
+                enforce_at_jwt_type: (!enforce_at_jwt_type.is_null())
+                    .then(|| enforce_at_jwt_type.is_truthy()),
+            },
+        )
+        .map_err(container_error)?;
         Ok(ServiceObject::with_methods(
             class,
             OIDC_TOKEN_HANDLER_INTERFACES,

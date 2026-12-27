@@ -434,6 +434,9 @@ pub enum HttpClass {
     TooEarly,
     UnavailableForLegalReasons,
     NotImplemented,
+    /// A direct subclass of `HttpException` that another component or the
+    /// application declares: its name.
+    Subclass(&'static str),
 }
 
 const HTTP_EXCEPTION: &str = "Symfony\\Component\\HttpKernel\\Exception\\HttpException";
@@ -511,6 +514,7 @@ impl HttpClass {
             Self::NotImplemented => {
                 "Symfony\\Component\\HttpKernel\\Exception\\NotImplementedHttpException"
             }
+            Self::Subclass(name) => name,
         }
     }
 
@@ -586,6 +590,12 @@ impl HttpException {
             code: args.code,
             lock: None,
         }
+    }
+
+    /// `new $class(...)`, for a class that another component or the
+    /// application declares as a direct subclass of `HttpException`.
+    pub fn subclass(class: &'static str, status_code: i64, args: HttpArgs) -> Self {
+        Self::of(HttpClass::Subclass(class), status_code, args)
     }
 
     /// `HttpException::fromStatusCode($statusCode, ...)`: the subclass for

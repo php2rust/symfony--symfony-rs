@@ -144,6 +144,7 @@ fn failure_handler_saves_the_error(login: Reported) {
         Arc::new(HttpUtils::default()),
         &PhpArray::new(),
         None,
+        None,
     )
     .on_authentication_failure(&login.request, &authentication_error())
     .unwrap();

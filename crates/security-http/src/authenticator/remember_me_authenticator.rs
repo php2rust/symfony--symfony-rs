@@ -18,6 +18,7 @@ use symfony_security_core::Error;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::authentication::token::{RememberMeToken, TokenRef};
 
+use super::debug::UnsupportedReasons;
 use super::passport::Passport;
 use super::passport::badge::UserBadge;
 use crate::authentication::authenticator_manager::AuthenticatorInterface;
@@ -39,6 +40,10 @@ pub struct RememberMeAuthenticator {
 
 fn security(e: Error) -> Throwable {
     Arc::new(e)
+}
+
+fn unsupported(request: &RequestHandle, reason: impl FnOnce() -> String) {
+    request.with(|r| UnsupportedReasons::add_to(r, reason));
 }
 
 impl RememberMeAuthenticator {
@@ -67,6 +72,9 @@ impl AuthenticatorInterface for RememberMeAuthenticator {
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         // do not overwrite already stored tokens (i.e. from the session)
         if self.token_storage.get_token().map_err(security)?.is_some() {
+            unsupported(request, || {
+                "a token is already stored, so the request is already authenticated".to_owned()
+            });
             return Ok(Some(false));
         }
 
@@ -81,18 +89,35 @@ impl AuthenticatorInterface for RememberMeAuthenticator {
             (cleared, cookie)
         });
         if cleared {
+            unsupported(request, || {
+                format!(
+                    "the \"{}\" cookie is being cleared by this request",
+                    self.cookie_name
+                )
+            });
             return Ok(Some(false));
         }
 
+        let Some(cookie) = cookie else {
+            unsupported(request, || {
+                format!("the request has no \"{}\" cookie", self.cookie_name)
+            });
+            return Ok(Some(false));
+        };
+
         // `!\is_scalar($cookie ?: null)`
-        let scalar = cookie.is_some_and(|cookie| {
-            cookie.is_truthy()
-                && matches!(
-                    cookie,
-                    Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
-                )
-        });
+        let scalar = cookie.is_truthy()
+            && matches!(
+                cookie,
+                Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+            );
         if !scalar {
+            unsupported(request, || {
+                format!(
+                    "the \"{}\" cookie is empty or not a scalar",
+                    self.cookie_name
+                )
+            });
             return Ok(Some(false));
         }
 

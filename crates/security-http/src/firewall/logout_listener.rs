@@ -13,7 +13,7 @@ use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 use symfony_security_core::exception::Class;
@@ -141,6 +141,8 @@ impl FirewallListenerInterface for LogoutListener {
     /// Performs the logout if requested.
     ///
     /// If a token manager is set, it validates the request's CSRF token.
+    /// Without a response from a logout listener, the controller of the
+    /// logout route builds it.
     fn authenticate(&self, event: &mut RequestEvent) -> Result<(), Throwable> {
         let request = event.get_request().clone();
 
@@ -152,16 +154,12 @@ impl FirewallListenerInterface for LogoutListener {
             .dispatch(&mut logout_event, None)
             .map_err(Arc::from)?;
 
-        let Some(response) = logout_event.get_response().cloned() else {
-            return Err(Arc::new(PhpException::new(
-                PhpClass::RuntimeException,
-                "No logout listener set the Response, make sure at least the DefaultLogoutListener is registered.",
-            )));
-        };
-
         self.token_storage.set_token(None).map_err(security)?;
 
-        event.set_response(response);
+        if let Some(response) = logout_event.get_response() {
+            event.set_response(response.clone());
+        }
+
         Ok(())
     }
 

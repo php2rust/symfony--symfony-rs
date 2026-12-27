@@ -12,26 +12,81 @@ use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
     UndefinedMethod,
 };
+use symfony_password_hasher::hasher::password_hasher_factory_interface::{
+    HasherSubject, PasswordHasherFactoryInterface,
+};
 use symfony_security_core::Error;
 use symfony_security_core::event::AuthenticationSuccessEvent;
+use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 
 use super::listener_call::{event_as, thrown};
-use crate::authenticator::passport::badge::pre_authenticated_user_badge;
+use super::password_timing;
+use super::password_user::PasswordUser;
+use crate::authenticator::passport::Passport;
+use crate::authenticator::passport::badge::{BadgeInterface, pre_authenticated_user_badge};
+use crate::authenticator::passport::credentials::{PasswordCredentials, password_credentials};
 use crate::event::CheckPassportEvent;
 
 /// `UserCheckerListener::class`.
 pub const CLASS: &str = "Symfony\\Component\\Security\\Http\\EventListener\\UserCheckerListener";
 
+/// `Symfony\Component\Ldap\Security\LdapBadge`.
+pub(super) const LDAP_BADGE: &str = "Symfony\\Component\\Ldap\\Security\\LdapBadge";
+
 /// `class UserCheckerListener implements EventSubscriberInterface`.
 pub struct UserCheckerListener {
     user_checker: Arc<dyn UserCheckerInterface>,
+    hasher_factory: Option<Arc<dyn PasswordHasherFactoryInterface>>,
+    hash_ldap_passwords: bool,
 }
 
 impl UserCheckerListener {
-    /// `new UserCheckerListener($userChecker)`.
-    pub fn new(user_checker: Arc<dyn UserCheckerInterface>) -> Self {
-        Self { user_checker }
+    /// `new UserCheckerListener($userChecker, $hasherFactory,
+    /// $hashLdapPasswords)`: with a hasher factory, the password of a user
+    /// that the checker refuses is hashed, so that it takes as long to
+    /// reject as a wrong password. `hash_ldap_passwords` also hashes the
+    /// password of LDAP logins, as needed when some users are not checked
+    /// by the LDAP server.
+    pub fn new(
+        user_checker: Arc<dyn UserCheckerInterface>,
+        hasher_factory: Option<Arc<dyn PasswordHasherFactoryInterface>>,
+        hash_ldap_passwords: bool,
+    ) -> Self {
+        Self {
+            user_checker,
+            hasher_factory,
+            hash_ldap_passwords,
+        }
+    }
+
+    /// `hashPassword($passport, $user)`.
+    fn hash_password(&self, passport: &Passport, user: &UserRef) -> Result<(), Error> {
+        let (Some(hasher_factory), Some(password_user)) =
+            (&self.hasher_factory, PasswordUser::of(user))
+        else {
+            return Ok(());
+        };
+        if !self.hash_ldap_passwords && passport.has_badge(LDAP_BADGE) {
+            return Ok(());
+        }
+
+        let Some(badge) = passport.badge::<PasswordCredentials>(password_credentials::CLASS) else {
+            return Ok(());
+        };
+        if badge.is_resolved() {
+            return Ok(());
+        }
+        let password = badge.get_password()?;
+        if password.is_empty() {
+            return Ok(());
+        }
+
+        password_timing::hash(
+            &**hasher_factory,
+            HasherSubject::Object(&password_user),
+            &password,
+        )
     }
 
     /// `preCheckCredentials($event)`.
@@ -45,7 +100,16 @@ impl UserCheckerListener {
             return Ok(());
         }
 
-        self.user_checker.check_pre_auth(&passport.get_user()?)
+        let user = passport.get_user()?;
+
+        match self.user_checker.check_pre_auth(&user) {
+            Err(e) if e.is_authentication_exception() => {
+                self.hash_password(passport, &user)?;
+
+                Err(e)
+            }
+            checked => checked,
+        }
     }
 
     /// `postCheckCredentials($event)`.

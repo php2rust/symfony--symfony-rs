@@ -517,6 +517,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/password-hasher | 91 | 91 | 0 | 0 |
 | symfony/phrase-translation-provider | 31 | 31 | 0 | 0 |
 | symfony/plivo-notifier | 15 | 15 | 0 | 0 |
+| symfony/po-editor-translation-provider | 20 | 20 | 0 | 0 |
 | symfony/postal-mailer | 7 | 7 | 0 | 0 |
 | symfony/postmark-mailer | 24 | 24 | 0 | 0 |
 | symfony/prelude-notifier | 14 | 14 | 0 | 0 |
@@ -541,7 +542,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/security-bundle | 364 | 364 | 0 | 0 |
 | symfony/security-core | 264 | 261 | 1 | 2 |
 | symfony/security-csrf | 111 | 111 | 0 | 0 |
-| symfony/security-http | 567 | 561 | 6 | 0 |
+| symfony/security-http | 1,292 | 1,287 | 5 | 0 |
 | symfony/semaphore | 142 | 107 | 23 | 12 |
 | symfony/sendberry-notifier | 12 | 12 | 0 | 0 |
 | symfony/sendgrid-mailer | 33 | 33 | 0 | 0 |
@@ -590,7 +591,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **35,020** | **32,980** | **1,349** | **691** |
+| **Total** | **35,765** | **33,726** | **1,348** | **691** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

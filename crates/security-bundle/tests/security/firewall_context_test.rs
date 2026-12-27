@@ -11,7 +11,7 @@ use symfony_security_bundle::security::{
     FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
 };
 use symfony_security_http::firewall::FirewallListenerInterface;
-use symfony_security_http::firewall_map::RegisteredListener;
+use symfony_security_http::firewall_map::FirewallExceptionListener;
 
 use super::firewall_map_test::StubListener;
 
@@ -25,7 +25,7 @@ fn testGetters() {
             ..FirewallConfigOptions::default()
         },
     ));
-    let exception_listener: Arc<dyn RegisteredListener> = Arc::new(StubListener);
+    let exception_listener: Arc<dyn FirewallExceptionListener> = Arc::new(StubListener);
     let logout_listener: Arc<dyn FirewallListenerInterface> = Arc::new(StubListener);
     let listeners: Vec<Arc<dyn FirewallListenerInterface>> = vec![Arc::new(StubListener)];
 

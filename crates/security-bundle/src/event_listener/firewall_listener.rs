@@ -11,7 +11,7 @@ use std::sync::Arc;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
-use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
+use symfony_http_kernel::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::KernelEvents;
 use symfony_security_http::Firewall;
@@ -52,14 +52,15 @@ pub struct FirewallListener {
 }
 
 impl FirewallListener {
-    /// `new FirewallListener($map, $dispatcher, $logoutUrlGenerator)`.
+    /// `new FirewallListener($map, $dispatcher, $logoutUrlGenerator)`; the firewall of
+    /// security-http 8.2 does not use the dispatcher.
     pub fn new(
         map: Map,
-        dispatcher: Arc<dyn EventDispatcherInterface>,
+        _dispatcher: Arc<dyn EventDispatcherInterface>,
         logout_url_generator: Arc<LogoutUrlGenerator>,
     ) -> Self {
         Self {
-            parent: Firewall::new(map.as_interface(), dispatcher),
+            parent: Firewall::new(map.as_interface()),
             map,
             logout_url_generator,
         }
@@ -107,26 +108,27 @@ impl FirewallListener {
         self.parent.on_kernel_request_with(event, call_listeners)
     }
 
-    /// `onKernelFinishRequest($event)`.
-    ///
-    /// # Errors
-    ///
-    /// What the exception listener throws.
-    pub fn on_kernel_finish_request(&self, event: &FinishRequestEvent) -> Result<(), Throwable> {
-        if event.is_main_request() {
-            self.logout_url_generator.set_current_firewall(None, None);
-        }
-
-        self.parent.on_kernel_finish_request(event)
-    }
-
-    /// `reset()`: the parent's.
+    /// `onKernelException($event)`: the parent's.
     ///
     /// # Errors
     ///
     /// What an exception listener throws.
-    pub fn reset(&self) -> Result<(), Throwable> {
-        self.parent.reset()
+    pub fn on_kernel_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable> {
+        self.parent.on_kernel_exception(event)
+    }
+
+    /// `onKernelFinishRequest($event)`.
+    pub fn on_kernel_finish_request(&self, event: &FinishRequestEvent) {
+        if event.is_main_request() {
+            self.logout_url_generator.set_current_firewall(None, None);
+        }
+
+        self.parent.on_kernel_finish_request(event);
+    }
+
+    /// `reset()`: the parent's.
+    pub fn reset(&self) {
+        self.parent.reset();
     }
 
     /// `getSubscribedEvents()`.
@@ -138,6 +140,10 @@ impl FirewallListener {
                     ("configureLogoutUrlGenerator", 8),
                     ("onKernelRequest", 8),
                 ]),
+            ),
+            (
+                KernelEvents::EXCEPTION,
+                Subscription::Prioritized("onKernelException", 1),
             ),
             (
                 KernelEvents::FINISH_REQUEST,
@@ -180,8 +186,15 @@ impl Callable for FirewallListener {
                 Some(event) => self.on_kernel_request(event),
                 None => return Err(type_error(method, RequestEvent::CLASS)),
             },
+            "onKernelException" => match event.downcast_mut::<ExceptionEvent>() {
+                Some(event) => self.on_kernel_exception(event),
+                None => return Err(type_error(method, ExceptionEvent::CLASS)),
+            },
             "onKernelFinishRequest" => match event.downcast_ref::<FinishRequestEvent>() {
-                Some(event) => self.on_kernel_finish_request(event),
+                Some(event) => {
+                    self.on_kernel_finish_request(event);
+                    Ok(())
+                }
                 None => return Err(type_error(method, FinishRequestEvent::CLASS)),
             },
             other => return Err(UndefinedMethod::error(FIREWALL_LISTENER, other)),

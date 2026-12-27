@@ -2,18 +2,20 @@
 //!
 //! Upstream: symfony/security-http Tests/Authenticator/Debug/TraceableAuthenticatorTest.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
+use php_value::Value;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, message_of};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::debug::TraceableAuthenticator;
+use symfony_security_http::authenticator::debug::{TraceableAuthenticator, UnsupportedReasons};
 use symfony_security_http::authenticator::passport::Passport;
 use symfony_security_http::authenticator::passport::badge::{UserBadge, user_badge};
+use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 use crate::common::request;
 
@@ -26,6 +28,35 @@ struct MockAuthenticator {
     passport: Option<Passport>,
     supports_calls: AtomicUsize,
     authenticate_calls: AtomicUsize,
+    /// `willReturnCallback()` of `supports()`.
+    callback: Option<Callback>,
+}
+
+type Callback = Box<dyn Fn(&RequestHandle) -> Result<bool, Throwable> + Send + Sync>;
+
+/// `createStub(AuthenticatorInterface::class)` whose `supports()` is the
+/// callback.
+fn stub(
+    callback: impl Fn(&RequestHandle) -> Result<bool, Throwable> + Send + Sync + 'static,
+) -> TraceableAuthenticator {
+    TraceableAuthenticator::new(Arc::new(MockAuthenticator {
+        supports: false,
+        passport: None,
+        supports_calls: AtomicUsize::new(0),
+        authenticate_calls: AtomicUsize::new(0),
+        callback: Some(Box::new(callback)),
+    }))
+}
+
+fn add_reason(request: &RequestHandle) {
+    request.with(|r| UnsupportedReasons::add_to(r, || "the moon is not full".to_owned()));
+}
+
+fn has_collector(request: &RequestHandle) -> bool {
+    request.with(|r| {
+        r.attributes()
+            .has(SecurityRequestAttributes::UNSUPPORTED_REASONS)
+    })
 }
 
 impl MockAuthenticator {
@@ -35,6 +66,7 @@ impl MockAuthenticator {
             passport,
             supports_calls: AtomicUsize::new(0),
             authenticate_calls: AtomicUsize::new(0),
+            callback: None,
         })
     }
 }
@@ -44,8 +76,11 @@ impl AuthenticatorInterface for MockAuthenticator {
         MOCK_CLASS
     }
 
-    fn supports(&self, _request: &RequestHandle) -> Result<Option<bool>, Throwable> {
+    fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         self.supports_calls.fetch_add(1, Ordering::SeqCst);
+        if let Some(callback) = &self.callback {
+            return callback(request).map(Some);
+        }
         Ok(Some(self.supports))
     }
 
@@ -121,4 +156,102 @@ fn testGetInfoWithoutAuth() {
     assert!(info.passport.is_none());
     assert_eq!(Vec::<(String, bool)>::new(), info.badges);
     assert_eq!(1, authenticator.supports_calls.load(Ordering::SeqCst));
+}
+
+const NO_REASON: Vec<String> = Vec::new();
+
+#[test]
+fn testUnsupportedReasonsAreCollected() {
+    let request = request();
+
+    let traceable = stub(|request| {
+        add_reason(request);
+
+        Ok(false)
+    });
+
+    assert_eq!(Some(false), traceable.supports(&request).unwrap());
+    assert_eq!(
+        vec!["the moon is not full"],
+        traceable.get_info().unsupported_reasons
+    );
+    assert!(!has_collector(&request));
+}
+
+#[test]
+fn testUnsupportedReasonsAreEmptyWhenTheAuthenticatorGivesNone() {
+    let request = request();
+
+    let traceable = stub(|_| Ok(false));
+    assert_eq!(NO_REASON, traceable.get_info().unsupported_reasons);
+
+    assert_eq!(Some(false), traceable.supports(&request).unwrap());
+    assert_eq!(NO_REASON, traceable.get_info().unsupported_reasons);
+    assert!(!has_collector(&request));
+}
+
+#[test]
+fn testUnsupportedReasonsAreResetOnEachCall() {
+    let request = request();
+    let calls = AtomicUsize::new(0);
+
+    let traceable = stub(move |request| {
+        if calls.fetch_add(1, Ordering::SeqCst) == 0 {
+            add_reason(request);
+
+            return Ok(false);
+        }
+
+        Ok(true)
+    });
+
+    traceable.supports(&request).unwrap();
+    assert_eq!(
+        vec!["the moon is not full"],
+        traceable.get_info().unsupported_reasons
+    );
+
+    assert_eq!(Some(true), traceable.supports(&request).unwrap());
+    assert_eq!(NO_REASON, traceable.get_info().unsupported_reasons);
+}
+
+#[test]
+fn testTheCollectorIsRemovedFromTheRequestWhenSupportsThrows() {
+    let request = request();
+
+    let traceable =
+        stub(|_| Err(PhpException::new(PhpClass::RuntimeException, "boom").throwable()));
+
+    let e = traceable.supports(&request).unwrap_err();
+    assert_eq!("boom", message_of(&*e).to_string_lossy());
+
+    assert!(!has_collector(&request));
+}
+
+#[test]
+fn testTheCollectorIsOnlyPresentDuringSupports() {
+    let request = request();
+    let seen = Arc::new(Mutex::new(Value::Null));
+
+    let sink = Arc::clone(&seen);
+    let traceable = stub(move |request| {
+        *sink.lock().unwrap() = request.with(|r| {
+            r.attributes()
+                .get(SecurityRequestAttributes::UNSUPPORTED_REASONS, Value::Null)
+        });
+
+        Ok(true)
+    });
+
+    assert!(!has_collector(&request));
+    traceable.supports(&request).unwrap();
+    assert!(
+        seen.lock()
+            .unwrap()
+            .as_object()
+            .unwrap()
+            .downcast_ref::<UnsupportedReasons>()
+            .is_some()
+    );
+    assert!(!has_collector(&request));
 }

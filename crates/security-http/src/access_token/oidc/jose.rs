@@ -1,9 +1,10 @@
 //! The subset of web-token/jwt-library (`Jose\Component\...`) that the OIDC
 //! token handlers and generator use: JWKs and key sets, the algorithm
-//! manager with `ES256`, `ES384` and `ES512`, compact JWS (build, serialize, unserialize,
-//! verify) and the header and claim checkers. Written from the library's
-//! documented behaviour (MIT); the ECDSA arithmetic is in the `RustCrypto` crates `p256`,
-//! `p384` and `p521` (PLAN.md row "OIDC's JOSE").
+//! manager with the ECDSA, RSA and HMAC algorithms, compact JWS (build,
+//! serialize, unserialize, verify) and the header and claim checkers.
+//! Written from the library's documented behaviour (MIT); the arithmetic is
+//! in the `RustCrypto` crates `p256`, `p384`, `p521`, `rsa` and `hmac`
+//! (PLAN.md row "OIDC's JOSE").
 //!
 //! Upstream: none
 
@@ -18,6 +19,9 @@ pub const INVALID_CLAIM_EXCEPTION: &str = "Jose\\Component\\Checker\\InvalidClai
 /// `Jose\Component\Checker\MissingMandatoryClaimException`.
 pub const MISSING_MANDATORY_CLAIM_EXCEPTION: &str =
     "Jose\\Component\\Checker\\MissingMandatoryClaimException";
+/// `Jose\Component\Checker\MissingMandatoryHeaderParameterException`.
+pub const MISSING_MANDATORY_HEADER_EXCEPTION: &str =
+    "Jose\\Component\\Checker\\MissingMandatoryHeaderParameterException";
 /// `Jose\Component\Checker\InvalidHeaderException`.
 pub const INVALID_HEADER_EXCEPTION: &str = "Jose\\Component\\Checker\\InvalidHeaderException";
 
@@ -117,6 +121,38 @@ impl Jwk {
         })
     }
 
+    /// `thumbprint('sha256')`: the thumbprint of RFC 7638 (of RFC 9964 for
+    /// an `AKP` key).
+    ///
+    /// # Errors
+    ///
+    /// `InvalidKeyException` for an `AKP` key without `alg`, or members
+    /// that JSON cannot hold.
+    pub fn thumbprint(&self) -> Result<String, Error> {
+        use sha2::Digest as _;
+
+        let members: &[&str] = if self.string("kty").as_deref() == Some("AKP") {
+            if !self.has("alg") {
+                return Err(invalid_argument(
+                    "Unable to compute the thumbprint of an AKP key without \"alg\".",
+                ));
+            }
+            &["alg", "kty", "pub"]
+        } else {
+            &["crv", "e", "k", "kty", "n", "x", "y"]
+        };
+        let mut values = PhpArray::new();
+        for member in members {
+            if let Some(value) = get(&self.values, member) {
+                values.insert(*member, value.clone());
+            }
+        }
+        let input = json_encode(&Value::Array(values))
+            .map_err(|_| invalid_argument("Unable to compute the key thumbprint"))?;
+
+        Ok(base64url_encode(&sha2::Sha256::digest(input.as_bytes())))
+    }
+
     pub(crate) fn string(&self, key: &str) -> Option<String> {
         match get(&self.values, key) {
             Some(Value::String(s)) => Some(s.to_string_lossy().into_owned()),
@@ -137,25 +173,31 @@ impl JwkSet {
         Self { keys }
     }
 
-    /// `JWKSet::createFromKeyData($data)`: the keys of `$data['keys']`; an
-    /// entry that is not a valid key is skipped.
+    /// `JWKSet::createFromKeyData($data)`: the keys of `$data['keys']`.
     ///
     /// # Errors
     ///
-    /// `InvalidArgumentException` without a `keys` array.
+    /// `InvalidArgumentException` without a `keys` array, or for a key
+    /// without a `kty`; `\TypeError` for an entry that is not an array.
     pub fn create_from_key_data(data: &PhpArray) -> Result<Self, Error> {
         let Some(Value::Array(keys)) = get(data, "keys") else {
             return Err(invalid_argument("Invalid data."));
         };
-        Ok(Self {
-            keys: keys
-                .iter()
-                .filter_map(|(_, value)| match value {
-                    Value::Array(values) => Jwk::new(values.clone()).ok(),
-                    _ => None,
-                })
-                .collect(),
-        })
+        let keys = keys
+            .iter()
+            .map(|(_, value)| match value {
+                Value::Array(values) => Jwk::new(values.clone()),
+                other => Err(Error::php(
+                    "TypeError",
+                    format!(
+                        "Jose\\Component\\Core\\JWK::__construct(): Argument #1 ($values) must be of type array, {} given",
+                        other.debug_type()
+                    ),
+                )),
+            })
+            .collect::<Result<_, _>>()?;
+
+        Ok(Self { keys })
     }
 
     /// `JWKSet::createFromJson($json)`.
@@ -228,7 +270,8 @@ impl JwkSet {
     }
 }
 
-/// `Jose\Component\Signature\Algorithm\SignatureAlgorithm`.
+/// `Jose\Component\Signature\Algorithm\SignatureAlgorithm`, and
+/// `MacAlgorithm`, whose `hash()` is `sign()` here.
 pub trait SignatureAlgorithm: Send + Sync {
     /// `name()`.
     fn name(&self) -> &'static str;
@@ -374,11 +417,74 @@ ecdsa_algorithm!(
     66
 );
 
-/// An RSA signature algorithm of web-token/jwt-library: a name for the
-/// manager only. RSA has no implementation here: its keys never sign nor
-/// verify (crates/security-http/README.md).
+/// A member of an RSA key as a number, without its leading zero bytes.
+fn rsa_number(key: &Jwk, name: &str) -> Result<rsa::BoxedUint, Error> {
+    let bytes = key
+        .string(name)
+        .and_then(|value| base64url_decode(value.as_bytes()))
+        .ok_or_else(|| invalid_argument(format!("The key parameter \"{name}\" is invalid.")))?;
+    let start = bytes.iter().position(|b| *b != 0).unwrap_or(bytes.len());
+
+    Ok(rsa::BoxedUint::from_be_slice_vartime(&bytes[start..]))
+}
+
+/// `checkKey($key)` of the RSA algorithms: an `RSA` key with `n` and `e`.
+fn check_rsa_key(key: &Jwk) -> Result<(), Error> {
+    if key.string("kty").as_deref() != Some("RSA") {
+        return Err(invalid_argument("Wrong key type."));
+    }
+    for k in ["n", "e"] {
+        if !key.has(k) {
+            return Err(invalid_argument(format!(
+                "The key parameter \"{k}\" is missing."
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// The largest modulus that a signature is verified with, in bits.
+const MAX_RSA_MODULUS_BITS: usize = 16384;
+
+/// The public key of a checked RSA key; `None` when its numbers make no key.
+fn rsa_public_key(key: &Jwk) -> Result<Option<rsa::PublicKey>, Error> {
+    Ok(rsa::PublicKey::new_with_size_limits(
+        rsa_number(key, "n")?,
+        rsa_number(key, "e")?,
+        0..=MAX_RSA_MODULUS_BITS,
+    )
+    .ok())
+}
+
+/// The private key of a checked RSA key, its primes recovered when the key
+/// does not carry them: only RSASSA-PSS signs with such a key
+/// (`openssl_sign()` refuses it).
+fn rsa_private_key(key: &Jwk, primes_required: bool) -> Result<rsa::PrivateKey, Error> {
+    if !key.has("d") {
+        return Err(invalid_argument("The key is not a private key."));
+    }
+    if primes_required && !(key.has("p") && key.has("q")) {
+        return Err(Error::php("RuntimeException", "Unable to sign"));
+    }
+    let primes = if key.has("p") && key.has("q") {
+        vec![rsa_number(key, "p")?, rsa_number(key, "q")?]
+    } else {
+        Vec::new()
+    };
+
+    rsa::PrivateKey::from_components(
+        rsa_number(key, "n")?,
+        rsa_number(key, "e")?,
+        rsa_number(key, "d")?,
+        primes,
+    )
+    .map_err(|_| Error::php("RuntimeException", "Unable to sign"))
+}
+
+/// An RSA signature algorithm of web-token/jwt-library: RSASSA-PKCS1-v1_5
+/// or RSASSA-PSS, whose salt is as long as the hash.
 macro_rules! rsa_signature_algorithm {
-    ($(#[$doc:meta])* $name:ident, $alg:literal) => {
+    ($(#[$doc:meta])* $name:ident, $alg:literal, $scheme:ident, $hash:ty) => {
         $(#[$doc])*
         #[derive(Debug, Clone, Copy, Default)]
         pub struct $name;
@@ -392,46 +498,159 @@ macro_rules! rsa_signature_algorithm {
                 &["RSA"]
             }
 
-            fn sign(&self, _key: &Jwk, _input: &[u8]) -> Result<Vec<u8>, Error> {
-                Err(Error::php("RuntimeException", "Please install the OpenSSL extension"))
+            fn sign(&self, key: &Jwk, input: &[u8]) -> Result<Vec<u8>, Error> {
+                use rsa::signature::{RandomizedSigner as _, SignatureEncoding as _};
+
+                check_rsa_key(key)?;
+                rsa::$scheme::SigningKey::<$hash>::new(rsa_private_key(key, $alg.starts_with("RS"))?)
+                    .try_sign_with_rng(&mut getrandom::SysRng, input)
+                    .map(|signature| signature.to_vec())
+                    .map_err(|_| Error::php("RuntimeException", "Unable to sign"))
             }
 
-            fn verify(&self, _key: &Jwk, _input: &[u8], _signature: &[u8]) -> Result<bool, Error> {
-                Err(Error::php("RuntimeException", "Please install the OpenSSL extension"))
+            fn verify(&self, key: &Jwk, input: &[u8], signature: &[u8]) -> Result<bool, Error> {
+                use rsa::signature::Verifier as _;
+
+                check_rsa_key(key)?;
+                let Some(key) = rsa_public_key(key)? else {
+                    return Ok(false);
+                };
+                let Ok(signature) = rsa::$scheme::Signature::try_from(signature) else {
+                    return Ok(false);
+                };
+                Ok(rsa::$scheme::VerifyingKey::<$hash>::new(key)
+                    .verify(input, &signature)
+                    .is_ok())
             }
         }
     };
 }
 
 rsa_signature_algorithm!(
-    /// `Jose\Component\Signature\Algorithm\RS256` (no implementation).
+    /// `Jose\Component\Signature\Algorithm\RS256`: RSASSA-PKCS1-v1_5 with
+    /// SHA-256.
     Rs256,
-    "RS256"
+    "RS256",
+    pkcs1v15,
+    sha2::Sha256
 );
 rsa_signature_algorithm!(
-    /// `Jose\Component\Signature\Algorithm\RS384` (no implementation).
+    /// `Jose\Component\Signature\Algorithm\RS384`: RSASSA-PKCS1-v1_5 with
+    /// SHA-384.
     Rs384,
-    "RS384"
+    "RS384",
+    pkcs1v15,
+    sha2::Sha384
 );
 rsa_signature_algorithm!(
-    /// `Jose\Component\Signature\Algorithm\RS512` (no implementation).
+    /// `Jose\Component\Signature\Algorithm\RS512`: RSASSA-PKCS1-v1_5 with
+    /// SHA-512.
     Rs512,
-    "RS512"
+    "RS512",
+    pkcs1v15,
+    sha2::Sha512
 );
 rsa_signature_algorithm!(
-    /// `Jose\Component\Signature\Algorithm\PS256` (no implementation).
+    /// `Jose\Component\Signature\Algorithm\PS256`: RSASSA-PSS with
+    /// SHA-256.
     Ps256,
-    "PS256"
+    "PS256",
+    pss,
+    sha2::Sha256
 );
 rsa_signature_algorithm!(
-    /// `Jose\Component\Signature\Algorithm\PS384` (no implementation).
+    /// `Jose\Component\Signature\Algorithm\PS384`: RSASSA-PSS with
+    /// SHA-384.
     Ps384,
-    "PS384"
+    "PS384",
+    pss,
+    sha2::Sha384
 );
 rsa_signature_algorithm!(
-    /// `Jose\Component\Signature\Algorithm\PS512` (no implementation).
+    /// `Jose\Component\Signature\Algorithm\PS512`: RSASSA-PSS with
+    /// SHA-512.
     Ps512,
-    "PS512"
+    "PS512",
+    pss,
+    sha2::Sha512
+);
+
+/// A MAC algorithm of web-token/jwt-library: `hash_hmac()` keyed with the
+/// `k` of an `oct` key, at least as long as the hash.
+macro_rules! hmac_algorithm {
+    ($(#[$doc:meta])* $name:ident, $alg:literal, $hash:ty, $size:literal) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, Copy, Default)]
+        pub struct $name;
+
+        impl $name {
+            fn mac(key: &Jwk, input: &[u8]) -> Result<hmac::Hmac<$hash>, Error> {
+                use hmac::{KeyInit as _, Mac as _};
+
+                if key.string("kty").as_deref() != Some("oct") {
+                    return Err(invalid_argument("Wrong key type."));
+                }
+                if !key.has("k") {
+                    return Err(invalid_argument("The key parameter \"k\" is missing."));
+                }
+                let k = key
+                    .string("k")
+                    .and_then(|k| base64url_decode(k.as_bytes()))
+                    .ok_or_else(|| invalid_argument("The key parameter \"k\" is invalid."))?;
+                if k.len() < $size {
+                    return Err(invalid_argument("Invalid key length."));
+                }
+                let mut mac = hmac::Hmac::<$hash>::new_from_slice(&k)
+                    .map_err(|_| invalid_argument("Invalid key length."))?;
+                mac.update(input);
+                Ok(mac)
+            }
+        }
+
+        impl SignatureAlgorithm for $name {
+            fn name(&self) -> &'static str {
+                $alg
+            }
+
+            fn allowed_key_types(&self) -> &'static [&'static str] {
+                &["oct"]
+            }
+
+            fn sign(&self, key: &Jwk, input: &[u8]) -> Result<Vec<u8>, Error> {
+                use hmac::Mac as _;
+
+                Ok(Self::mac(key, input)?.finalize().into_bytes().to_vec())
+            }
+
+            fn verify(&self, key: &Jwk, input: &[u8], signature: &[u8]) -> Result<bool, Error> {
+                use hmac::Mac as _;
+
+                Ok(Self::mac(key, input)?.verify_slice(signature).is_ok())
+            }
+        }
+    };
+}
+
+hmac_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\HS256`: HMAC with SHA-256.
+    Hs256,
+    "HS256",
+    sha2::Sha256,
+    32
+);
+hmac_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\HS384`: HMAC with SHA-384.
+    Hs384,
+    "HS384",
+    sha2::Sha384,
+    48
+);
+hmac_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\HS512`: HMAC with SHA-512.
+    Hs512,
+    "HS512",
+    sha2::Sha512,
+    64
 );
 
 /// `Jose\Component\Core\Algorithm`: an algorithm of a manager, by its
@@ -561,7 +780,9 @@ fn check_key_usage(key: &Jwk, usage: &str) -> Result<(), Error> {
             "verify"
         };
         let Value::Array(ops) = ops else {
-            return Err(invalid_argument("Unsupported key operation value."));
+            return Err(invalid_argument(
+                "Invalid key parameter \"key_ops\". Should be a list of key operations",
+            ));
         };
         if !ops
             .iter()
@@ -786,7 +1007,39 @@ pub(crate) fn invalid_header(message: &str) -> Error {
 /// `InvalidHeaderException` for an `alg` that is not in the list, or a
 /// `crit` header naming parameters that were not checked.
 pub fn check_algorithm_header(jws: &Jws, algorithms: &[&str]) -> Result<(), Error> {
+    check_header(jws, algorithms, None, &[])
+}
+
+/// `new HeaderCheckerManager([new AlgorithmChecker($algorithms), new
+/// CallableChecker('typ', ...)], [new JWSTokenSupport()])->check($jws, 0,
+/// $mandatory)`: with `types`, the `typ` header is one of them, in any case.
+///
+/// # Errors
+///
+/// `MissingMandatoryHeaderParameterException`, or `InvalidHeaderException`
+/// for an `alg` or a `typ` that is not in its list, or a `crit` header
+/// naming parameters that were not checked.
+pub fn check_header(
+    jws: &Jws,
+    algorithms: &[&str],
+    types: Option<&[&str]>,
+    mandatory: &[&str],
+) -> Result<(), Error> {
     let header = jws.protected_header();
+    let missing: Vec<&str> = mandatory
+        .iter()
+        .copied()
+        .filter(|name| get(header, name).is_none())
+        .collect();
+    if !missing.is_empty() {
+        return Err(Error::php(
+            MISSING_MANDATORY_HEADER_EXCEPTION,
+            format!(
+                "The following header parameters are mandatory: {}.",
+                missing.join(", ")
+            ),
+        ));
+    }
     let mut checked = Vec::new();
     if let Some(alg) = get(header, "alg") {
         let Value::String(alg) = alg else {
@@ -797,25 +1050,38 @@ pub fn check_algorithm_header(jws: &Jws, algorithms: &[&str]) -> Result<(), Erro
         }
         checked.push("alg");
     }
-    if let Some(crit) = get(header, "crit") {
-        let Value::Array(crit) = crit else {
-            return Err(invalid_header(
-                "The header \"crit\" must be a list of header parameters.",
-            ));
-        };
-        let missing: Vec<String> = crit
-            .iter()
-            .map(|(_, v)| {
-                php_value::ops::to_string(v).map_or_default(|s| s.to_string_lossy().into_owned())
-            })
-            .filter(|name| !checked.contains(&name.as_str()))
-            .collect();
-        if !missing.is_empty() {
-            return Err(invalid_header(&format!(
-                "One or more header parameters are marked as critical, but they are missing or have not been checked: {}.",
-                missing.join(", ")
-            )));
+    if let (Some(types), Some(typ)) = (types, get(header, "typ")) {
+        if !matches!(typ, Value::String(typ) if types.iter().any(|t| typ.as_bytes().eq_ignore_ascii_case(t.as_bytes())))
+        {
+            return Err(invalid_header("The \"typ\" header is invalid."));
         }
+        checked.push("typ");
+    }
+    let Some(crit) = get(header, "crit") else {
+        return Ok(());
+    };
+    let names: Option<Vec<String>> = match crit {
+        Value::Array(crit) => crit
+            .iter()
+            .map(|(_, name)| match name {
+                Value::String(name) => Some(name.to_string_lossy().into_owned()),
+                _ => None,
+            })
+            .collect(),
+        _ => None,
+    };
+    let names = names.ok_or_else(|| {
+        invalid_header("The header \"crit\" must be a list of header parameters.")
+    })?;
+    let unchecked: Vec<String> = names
+        .into_iter()
+        .filter(|name| !checked.contains(&name.as_str()))
+        .collect();
+    if !unchecked.is_empty() {
+        return Err(invalid_header(&format!(
+            "One or more header parameters are marked as critical, but they are missing or have not been checked: {}.",
+            unchecked.join(", ")
+        )));
     }
     Ok(())
 }
@@ -837,25 +1103,116 @@ fn numeric_date(value: &Value, message: &str) -> Result<f64, Error> {
     }
 }
 
-/// The claim checkers of `OidcTokenHandler::verifyClaims()`: `iat`,
-/// `nbf` and `exp` against `now` without drift, `aud` and `iss`, with
-/// `iat`, `exp`, `aud` and `iss` mandatory.
+/// A claim checker of `Jose\Component\Checker`.
+#[derive(Debug, Clone, Copy)]
+pub enum ClaimChecker<'a> {
+    /// `new IssuedAtChecker($clock, $allowedTimeDrift)`.
+    IssuedAt,
+    /// `new NotBeforeChecker($clock, $allowedTimeDrift)`.
+    NotBefore,
+    /// `new ExpirationTimeChecker($clock, $allowedTimeDrift)`.
+    ExpirationTime,
+    /// `new AudienceChecker($audience)`.
+    Audience(&'a str),
+    /// `new CallableChecker('aud', ...)`: one of these audiences is named.
+    AnyAudience(&'a [String]),
+    /// `new IssuerChecker($issuers)`.
+    Issuer(&'a [String]),
+}
+
+impl ClaimChecker<'_> {
+    /// `supportedClaim()`.
+    const fn claim(self) -> &'static str {
+        match self {
+            Self::IssuedAt => "iat",
+            Self::NotBefore => "nbf",
+            Self::ExpirationTime => "exp",
+            Self::Audience(_) | Self::AnyAudience(_) => "aud",
+            Self::Issuer(_) => "iss",
+        }
+    }
+
+    /// `checkClaim($value)` at `now`, with `drift` seconds of tolerance.
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "PHP compares an int to a float as floats"
+    )]
+    fn check(self, value: &Value, now: i64, drift: i64) -> Result<(), Error> {
+        let (now, drift) = (now as f64, drift as f64);
+        let valid = |ok: bool, message: &str| {
+            if ok {
+                Ok(())
+            } else {
+                Err(invalid_claim(message))
+            }
+        };
+        match self {
+            Self::IssuedAt => valid(
+                now >= numeric_date(value, "\"iat\" must be an integer.")? - drift,
+                "The JWT is issued in the future.",
+            ),
+            Self::NotBefore => valid(
+                now >= numeric_date(value, "\"nbf\" must be an integer.")? - drift,
+                "The JWT can not be used yet.",
+            ),
+            Self::ExpirationTime => valid(
+                now <= numeric_date(value, "\"exp\" must be an integer.")? + drift,
+                "The token expired.",
+            ),
+            Self::Audience(audience) => {
+                let named = match value {
+                    Value::String(value) => value.as_bytes() == audience.as_bytes(),
+                    Value::Array(values) => values.iter().any(
+                        |(_, v)| matches!(v, Value::String(v) if v.as_bytes() == audience.as_bytes()),
+                    ),
+                    _ => false,
+                };
+                valid(named, "Bad audience.")
+            }
+            Self::AnyAudience(audiences) => valid(
+                matches_audience(audiences, value),
+                "The \"aud\" claim is invalid.",
+            ),
+            Self::Issuer(issuers) => {
+                let Value::String(value) = value else {
+                    return Err(invalid_claim("Invalid value."));
+                };
+                valid(
+                    issuers.iter().any(|i| i.as_bytes() == value.as_bytes()),
+                    "Unknown issuer.",
+                )
+            }
+        }
+    }
+}
+
+/// `matchesAudience($audience)` of the token handlers: whether an `aud`
+/// claim (a string, or a list whose other values are ignored) names one of
+/// the audiences.
+pub(crate) fn matches_audience(audiences: &[String], value: &Value) -> bool {
+    let named = |value: &Value| matches!(value, Value::String(v) if audiences.iter().any(|a| a.as_bytes() == v.as_bytes()));
+    match value {
+        Value::Array(values) => values.iter().any(|(_, value)| named(value)),
+        value => named(value),
+    }
+}
+
+/// `(new ClaimCheckerManager($checkers))->check($claims, $mandatory)`: the
+/// mandatory claims first, then each checker in its order.
 ///
 /// # Errors
 ///
 /// `MissingMandatoryClaimException` or `InvalidClaimException`.
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "PHP compares an int to a float as floats"
-)]
 pub fn check_claims(
     claims: &PhpArray,
+    checkers: &[ClaimChecker<'_>],
+    mandatory: &[&str],
     now: i64,
-    audience: &str,
-    issuers: &[String],
+    drift: i64,
 ) -> Result<(), Error> {
-    let missing: Vec<&str> = ["iat", "exp", "aud", "iss"]
-        .into_iter()
+    let missing: Vec<&str> = mandatory
+        .iter()
+        .copied()
         .filter(|claim| get(claims, claim).is_none())
         .collect();
     if !missing.is_empty() {
@@ -867,40 +1224,9 @@ pub fn check_claims(
             ),
         ));
     }
-    let now = now as f64;
-    if let Some(iat) = get(claims, "iat")
-        && now < numeric_date(iat, "\"iat\" must be an integer.")?
-    {
-        return Err(invalid_claim("The JWT is issued in the future."));
-    }
-    if let Some(nbf) = get(claims, "nbf")
-        && now < numeric_date(nbf, "\"nbf\" must be an integer.")?
-    {
-        return Err(invalid_claim("The JWT can not be used yet."));
-    }
-    if let Some(exp) = get(claims, "exp")
-        && now > numeric_date(exp, "\"exp\" must be an integer.")?
-    {
-        return Err(invalid_claim("The token expired."));
-    }
-    if let Some(aud) = get(claims, "aud") {
-        let ok = match aud {
-            Value::String(aud) => aud.as_bytes() == audience.as_bytes(),
-            Value::Array(auds) => auds
-                .iter()
-                .any(|(_, a)| matches!(a, Value::String(a) if a.as_bytes() == audience.as_bytes())),
-            _ => false,
-        };
-        if !ok {
-            return Err(invalid_claim("Bad audience."));
-        }
-    }
-    if let Some(iss) = get(claims, "iss") {
-        let Value::String(iss) = iss else {
-            return Err(invalid_claim("Invalid value for \"iss\" claim."));
-        };
-        if !issuers.iter().any(|i| i.as_bytes() == iss.as_bytes()) {
-            return Err(invalid_claim("Unknown issuer."));
+    for checker in checkers {
+        if let Some(value) = get(claims, checker.claim()) {
+            checker.check(value, now, drift)?;
         }
     }
     Ok(())

@@ -2,10 +2,10 @@
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/doctrine-bridge symfony/twig-bridge symfony/twig-bundle (v8.1.14)
-# moved: symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-http symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
 # moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/asset-mapper symfony/css-selector symfony/event-dispatcher symfony/runtime symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-core symfony/string symfony/translation symfony/validator symfony/yaml (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-core symfony/security-http symfony/string symfony/translation symfony/validator symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -145,7 +145,7 @@ symfony/scheduler	v8.2.2	fff61ab08b04fed223ebc31eb44a681c5b0d9329	https://github
 symfony/security-bundle	v8.1.15	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be	https://github.com/symfony/security-bundle.git
 symfony/security-core	v8.2.2	f2000fe26901772676bf4f12553b94d87a79ff13	https://github.com/symfony/security-core.git
 symfony/security-csrf	v8.2.0	1accd7935b9e0113141e21903ebb8e8748825e1d	https://github.com/symfony/security-csrf.git
-symfony/security-http	v8.1.15	6bdf337c95ed16ea24e1ba47ae7c156ba80c0cc3	https://github.com/symfony/security-http.git
+symfony/security-http	v8.2.2	4978fc0cdd6b8520b1855436dac0d25b8dc2a9bb	https://github.com/symfony/security-http.git
 symfony/semaphore	v8.2.2	bb182dc94965a539b6f6d84e0fd312df0b6e36d0	https://github.com/symfony/semaphore.git
 symfony/sendberry-notifier	v8.1.0	432cd2588734043ceea7ba7eff10bb15a9002268	https://github.com/symfony/sendberry-notifier.git
 symfony/sendgrid-mailer	v8.1.7	a0d04df46e6ce07aec5e9533c9a00b846f843c01	https://github.com/symfony/sendgrid-mailer.git

@@ -6,10 +6,11 @@ use php_value::{Handle, Key};
 use symfony_http_foundation::cookie::SameSite;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::ResponseHandle;
 use symfony_security_http::event::LogoutEvent;
 use symfony_security_http::event_listener::{CookieClearingLogoutListener, CookieData};
 
-use crate::common::request;
+use crate::common::{request, response_event};
 
 #[test]
 fn testLogout() {
@@ -73,4 +74,50 @@ fn testLogout() {
     assert!(!cookie.is_secure());
     assert!(!cookie.is_partitioned());
     assert!(cookie.is_cleared());
+}
+
+#[test]
+fn testLogoutWithoutResponse() {
+    let request_handle = request();
+    let listener = CookieClearingLogoutListener::new(vec![(
+        "foo".to_owned(),
+        CookieData {
+            path: Some("/foo".to_owned()),
+            domain: Some("foo.foo".to_owned()),
+            ..CookieData::default()
+        },
+    )]);
+
+    listener
+        .on_logout(&LogoutEvent::new(request_handle.clone(), None))
+        .unwrap();
+
+    let cookies = |response: &ResponseHandle| {
+        let cookies = response.with(|r| r.headers().get_cookies(ResponseHeaderBag::COOKIES_FLAT));
+        let Cookies::Flat(cookies) = cookies.unwrap() else {
+            panic!("flat cookies");
+        };
+        cookies
+    };
+
+    let other_response = Handle::new(Response::default());
+    listener
+        .on_kernel_response(&response_event(&request(), &other_response))
+        .unwrap();
+    assert_eq!(0, cookies(&other_response).len());
+
+    let response = Handle::new(Response::default());
+    listener
+        .on_kernel_response(&response_event(&request_handle, &response))
+        .unwrap();
+    let cleared = cookies(&response);
+    assert_eq!(1, cleared.len());
+    assert_eq!("foo", cleared[0].name().to_string_lossy());
+    assert!(cleared[0].is_cleared());
+
+    let response = Handle::new(Response::default());
+    listener
+        .on_kernel_response(&response_event(&request_handle, &response))
+        .unwrap();
+    assert_eq!(0, cookies(&response).len());
 }

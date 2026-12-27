@@ -16,7 +16,7 @@ use symfony_http_foundation::rate_limiter::RequestRateLimiterInterface;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_kernel::exception::{PhpClass, PhpException};
-use symfony_rate_limiter::RateLimit;
+use symfony_rate_limiter::{RateLimit, RateLimitExceededEvent};
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
 
@@ -40,6 +40,7 @@ pub struct LoginThrottlingListener {
     request_stack: RequestStack,
     limiter: Arc<dyn RequestRateLimiterInterface>,
     stateless: bool,
+    limiter_name: Option<String>,
 }
 
 /// `new TooManyLoginAttemptsAuthenticationException($this->getThreshold($limit))`.
@@ -59,29 +60,37 @@ fn too_many_login_attempts(limit: &RateLimit) -> Throwable {
 }
 
 impl LoginThrottlingListener {
-    /// `new LoginThrottlingListener($requestStack, $limiter, $stateless)`:
-    /// whether the firewall is stateless (PHP's default). On stateless
+    /// `new LoginThrottlingListener($requestStack, $limiter, $stateless,
+    /// $limiterName)`: whether the firewall is stateless (PHP's default),
+    /// and the limiter's name for the `RateLimitExceededEvent`. On stateless
     /// firewalls, a successful login in an untouched window doesn't write to
     /// the storage of the limiter.
     pub fn new(
         request_stack: RequestStack,
         limiter: Arc<dyn RequestRateLimiterInterface>,
         stateless: bool,
+        limiter_name: Option<String>,
     ) -> Self {
         Self {
             request_stack,
             limiter,
             stateless,
+            limiter_name,
         }
     }
 
-    /// `checkPassport($event)`.
+    /// `checkPassport($event, $eventName, $dispatcher)`: the dispatcher gets
+    /// a `RateLimitExceededEvent` over the limit.
     ///
     /// # Errors
     ///
     /// `TooManyLoginAttemptsAuthenticationException` over the limit, and
     /// what the limiter or the user badge throws.
-    pub fn check_passport(&self, event: &mut CheckPassportEvent) -> Result<(), Throwable> {
+    pub fn check_passport(
+        &self,
+        event: &mut CheckPassportEvent,
+        dispatcher: Option<&dyn EventDispatcherInterface>,
+    ) -> Result<(), Throwable> {
         let passport = event.get_passport();
         let Some(badge) = passport.badge::<UserBadge>(user_badge::CLASS) else {
             return Ok(());
@@ -95,7 +104,7 @@ impl LoginThrottlingListener {
             )));
         };
 
-        request.with_mut(|request: &mut Request| {
+        let exceeded = request.with_mut(|request: &mut Request| -> Result<_, Throwable> {
             request.attributes_mut().set(
                 SecurityRequestAttributes::LAST_USERNAME,
                 Value::from(identifier.as_str()),
@@ -109,7 +118,7 @@ impl LoginThrottlingListener {
                 // remaining to be consumed. We check both anyway for safety
                 // in case third party implementations behave unexpectedly.
                 if !limit.is_accepted() || limit.get_remaining_tokens() == 0 {
-                    return Err(too_many_login_attempts(&limit));
+                    return Ok(Some(limit));
                 }
 
                 limit.get_remaining_tokens() == limit.get_limit()
@@ -127,18 +136,44 @@ impl LoginThrottlingListener {
                 .set(CONSUMED_ATTRIBUTE, Value::Bool(!untouched));
 
             if untouched {
-                return Ok(());
+                return Ok(None);
             }
 
             // consume before checking the credentials, so that concurrent
             // attempts are counted too
             let limit = self.limiter.consume(request)?;
-            if !limit.is_accepted() {
-                return Err(too_many_login_attempts(&limit));
-            }
 
-            Ok(())
-        })
+            Ok((!limit.is_accepted()).then_some(limit))
+        })?;
+
+        match exceeded {
+            Some(limit) => self.throw_too_many_login_attempts(&limit, dispatcher),
+            None => Ok(()),
+        }
+    }
+
+    /// `throwTooManyLoginAttempts($limit, $dispatcher)`.
+    fn throw_too_many_login_attempts(
+        &self,
+        limit: &RateLimit,
+        dispatcher: Option<&dyn EventDispatcherInterface>,
+    ) -> Result<(), Throwable> {
+        if let Some(dispatcher) = dispatcher {
+            // peek() accepts a hit that finds no token left, but the event
+            // reports a rejection
+            let rejected_limit = if limit.is_accepted() {
+                RateLimit::new(0, limit.get_retry_after().clone(), false, limit.get_limit())
+                    .with_reset_at(limit.get_reset_at().cloned())
+            } else {
+                limit.clone()
+            };
+            dispatcher.dispatch(
+                &mut RateLimitExceededEvent::new(rejected_limit, self.limiter_name.clone(), None),
+                None,
+            )?;
+        }
+
+        Err(too_many_login_attempts(limit))
     }
 
     /// `onSuccessfulLogin($event)`.
@@ -209,11 +244,12 @@ impl Callable for LoginThrottlingListener {
         method: &str,
         event: &mut dyn EventObject,
         _event_name: &str,
-        _dispatcher: &dyn EventDispatcherInterface,
+        dispatcher: &dyn EventDispatcherInterface,
     ) -> Result<(), Throwable> {
         match method {
             "checkPassport" => {
-                self.check_passport(event_as(event, CLASS, method, CheckPassportEvent::CLASS)?)
+                let event = event_as(event, CLASS, method, CheckPassportEvent::CLASS)?;
+                self.check_passport(event, Some(dispatcher))
             }
             "onFailedLogin" => {
                 self.on_failed_login(event_as(event, CLASS, method, LoginFailureEvent::CLASS)?)

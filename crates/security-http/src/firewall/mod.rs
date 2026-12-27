@@ -13,15 +13,19 @@ pub mod context_listener;
 pub mod exception_listener;
 pub mod firewall_listener_interface;
 pub mod logout_listener;
+#[cfg(feature = "oidc")]
+pub mod oidc_token_refresh_listener;
+mod refresh_user_result;
 pub mod switch_user_listener;
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
+use symfony_http_kernel::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::KernelEvents;
 
@@ -32,12 +36,17 @@ pub use crate::firewall::context_listener::ContextListener;
 pub use crate::firewall::exception_listener::{ExceptionListener, ExceptionListenerOptions};
 pub use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
 pub use crate::firewall::logout_listener::{LogoutListener, LogoutOptions};
+#[cfg(feature = "oidc")]
+pub use crate::firewall::oidc_token_refresh_listener::OidcTokenRefreshListener;
 pub use crate::firewall::switch_user_listener::SwitchUserListener;
-use crate::firewall_map::{FirewallMapInterface, RegisteredListener};
+use crate::firewall_map::{FirewallExceptionListener, FirewallMapInterface};
 
 /// A `callListeners($event, $listeners)` method.
 pub type CallListeners<'a> =
     dyn Fn(&mut RequestEvent, &[Arc<dyn FirewallListenerInterface>]) -> Result<(), Throwable> + 'a;
+
+/// The exception listener of each request that did not finish.
+type ExceptionListeners = Vec<(RequestHandle, Arc<dyn FirewallExceptionListener>)>;
 
 /// `Firewall::class`.
 pub const FIREWALL: &str = "Symfony\\Component\\Security\\Http\\Firewall";
@@ -45,26 +54,41 @@ pub const FIREWALL: &str = "Symfony\\Component\\Security\\Http\\Firewall";
 /// `class Firewall`.
 pub struct Firewall {
     map: Arc<dyn FirewallMapInterface>,
-    dispatcher: Arc<dyn EventDispatcherInterface>,
     /// `SplObjectStorage<Request, ExceptionListener>`.
-    exception_listeners: Mutex<Vec<(RequestHandle, Arc<dyn RegisteredListener>)>>,
+    exception_listeners: Mutex<ExceptionListeners>,
 }
 
 impl Firewall {
-    /// `new Firewall($map, $dispatcher)`.
-    pub fn new(
-        map: Arc<dyn FirewallMapInterface>,
-        dispatcher: Arc<dyn EventDispatcherInterface>,
-    ) -> Self {
+    /// `new Firewall($map)`.
+    pub fn new(map: Arc<dyn FirewallMapInterface>) -> Self {
         Self {
             map,
-            dispatcher,
             exception_listeners: Mutex::new(Vec::new()),
         }
     }
 
-    /// `onKernelRequest($event)`: registers the firewall's exception
-    /// listener and calls its authentication listeners, the logout
+    /// `new Firewall($map, $dispatcher)`: the deprecated signature. The
+    /// dispatcher is not used.
+    pub fn with_dispatcher(
+        map: Arc<dyn FirewallMapInterface>,
+        _dispatcher: Arc<dyn EventDispatcherInterface>,
+    ) -> Self {
+        trigger_deprecation(
+            b"symfony/security-http",
+            b"8.2",
+            format!("Passing an event dispatcher to \"{FIREWALL}::__construct()\" is deprecated, the argument will be removed in 9.0.").as_bytes(),
+        );
+        Self::new(map)
+    }
+
+    fn exception_listeners(&self) -> MutexGuard<'_, ExceptionListeners> {
+        self.exception_listeners
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `onKernelRequest($event)`: keeps the firewall's exception
+    /// listener for the request and calls its authentication listeners, the logout
     /// listener at its priority, until one sets a response.
     ///
     /// # Errors
@@ -92,11 +116,15 @@ impl Firewall {
         let listeners = self.map.get_listeners(event.get_request())?;
 
         if let Some(exception_listener) = &listeners.exception {
-            self.exception_listeners
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .push((event.get_request().clone(), Arc::clone(exception_listener)));
-            exception_listener.register(&*self.dispatcher)?;
+            let request = event.get_request();
+            let mut exception_listeners = self.exception_listeners();
+            match exception_listeners
+                .iter_mut()
+                .find(|(r, _)| r.same(request))
+            {
+                Some((_, known)) => *known = Arc::clone(exception_listener),
+                None => exception_listeners.push((request.clone(), Arc::clone(exception_listener))),
+            }
         }
 
         // Authentication listeners are pre-sorted by SortFirewallListenersPass
@@ -119,49 +147,36 @@ impl Firewall {
         call_listeners(event, &ordered)
     }
 
-    /// `onKernelFinishRequest($event)`: unregisters the request's
-    /// exception listener.
-    ///
-    /// # Errors
-    ///
-    /// What the exception listener throws.
-    pub fn on_kernel_finish_request(&self, event: &FinishRequestEvent) -> Result<(), Throwable> {
-        let request = event.get_request();
-        let listener = {
-            let mut listeners = self
-                .exception_listeners
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner);
-            listeners
-                .iter()
-                .position(|(r, _)| r.same(request))
-                .map(|at| listeners.remove(at).1)
-        };
-
-        match listener {
-            Some(listener) => listener.unregister(&*self.dispatcher),
-            None => Ok(()),
-        }
-    }
-
-    /// `reset()` of `ResetInterface`: unregisters the exception listeners
-    /// of the requests that did not finish.
+    /// `onKernelException($event)`: calls the exception listeners of the
+    /// requests that did not finish.
     ///
     /// # Errors
     ///
     /// What an exception listener throws.
-    pub fn reset(&self) -> Result<(), Throwable> {
-        let listeners = std::mem::take(
-            &mut *self
-                .exception_listeners
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner),
-        );
-        for (_, listener) in listeners {
-            listener.unregister(&*self.dispatcher)?;
+    pub fn on_kernel_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable> {
+        let listeners: Vec<_> = self
+            .exception_listeners()
+            .iter()
+            .map(|(_, listener)| Arc::clone(listener))
+            .collect();
+        for listener in listeners {
+            listener.on_kernel_exception(event)?;
         }
 
         Ok(())
+    }
+
+    /// `onKernelFinishRequest($event)`: forgets the request's exception
+    /// listener.
+    pub fn on_kernel_finish_request(&self, event: &FinishRequestEvent) {
+        let request = event.get_request();
+        self.exception_listeners().retain(|(r, _)| !r.same(request));
+    }
+
+    /// `reset()` of `ResetInterface`: forgets the exception listeners of
+    /// the requests that did not finish.
+    pub fn reset(&self) {
+        self.exception_listeners().clear();
     }
 
     /// `getSubscribedEvents()`.
@@ -170,6 +185,10 @@ impl Firewall {
             (
                 KernelEvents::REQUEST,
                 Subscription::Prioritized("onKernelRequest", 8),
+            ),
+            (
+                KernelEvents::EXCEPTION,
+                Subscription::Prioritized("onKernelException", 1),
             ),
             (
                 KernelEvents::FINISH_REQUEST,
@@ -220,8 +239,15 @@ impl Callable for Firewall {
                 Some(event) => self.on_kernel_request(event),
                 None => Err(type_error(method, RequestEvent::CLASS)),
             },
+            "onKernelException" => match event.downcast_mut::<ExceptionEvent>() {
+                Some(event) => self.on_kernel_exception(event),
+                None => Err(type_error(method, ExceptionEvent::CLASS)),
+            },
             "onKernelFinishRequest" => match event.downcast_ref::<FinishRequestEvent>() {
-                Some(event) => self.on_kernel_finish_request(event),
+                Some(event) => {
+                    self.on_kernel_finish_request(event);
+                    Ok(())
+                }
                 None => Err(type_error(method, FinishRequestEvent::CLASS)),
             },
             other => return Err(UndefinedMethod::error(FIREWALL, other)),

@@ -6,6 +6,12 @@
 //!
 //! Upstream: symfony/security-http Authorization/AccessDeniedHandlerInterface.php
 
+pub(crate) mod bearer_header;
+pub mod insufficient_scope_access_denied_handler;
+pub mod oauth2_scope_voter;
+
+pub use insufficient_scope_access_denied_handler::InsufficientScopeAccessDeniedHandler;
+pub use oauth2_scope_voter::OAuth2ScopeVoter;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;

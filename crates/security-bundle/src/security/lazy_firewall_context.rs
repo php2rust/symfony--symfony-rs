@@ -20,7 +20,7 @@ use symfony_security_core::Error;
 use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_http::event::LazyResponseEvent;
 use symfony_security_http::firewall::FirewallListenerInterface;
-use symfony_security_http::firewall_map::RegisteredListener;
+use symfony_security_http::firewall_map::FirewallExceptionListener;
 
 use crate::security::firewall_config::FirewallConfig;
 use crate::security::firewall_context::{
@@ -52,7 +52,7 @@ impl LazyFirewallContext {
     /// $logoutListener, $config, $tokenStorage)`.
     pub fn new(
         listeners: Vec<Arc<dyn FirewallListenerInterface>>,
-        exception_listener: Option<Arc<dyn RegisteredListener>>,
+        exception_listener: Option<Arc<dyn FirewallExceptionListener>>,
         logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
         config: Option<Arc<FirewallConfig>>,
         token_storage: Arc<TokenStorage>,
@@ -67,7 +67,7 @@ impl LazyFirewallContext {
     /// `listeners` makes them each time they are read.
     pub fn lazy(
         listeners: Arc<ListenerFactory>,
-        exception_listener: Option<Arc<dyn RegisteredListener>>,
+        exception_listener: Option<Arc<dyn FirewallExceptionListener>>,
         logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
         config: Option<Arc<FirewallConfig>>,
         token_storage: Arc<TokenStorage>,
@@ -108,7 +108,7 @@ impl FirewallContextInterface for LazyFirewallContext {
         }))
     }
 
-    fn get_exception_listener(&self) -> Option<Arc<dyn RegisteredListener>> {
+    fn get_exception_listener(&self) -> Option<Arc<dyn FirewallExceptionListener>> {
         self.parent.get_exception_listener()
     }
 

@@ -2,9 +2,14 @@
 //!
 //! Upstream: symfony/security-http Tests/Authentication/AuthenticationUtilsTest.php
 
-use php_value::{Handle, Value};
-use symfony_http_foundation::request::Request;
+use std::sync::Arc;
+
+use php_value::{Handle, Value, php_array};
+use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::session::Session;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
 use symfony_security_core::exception_object::ExceptionObject;
@@ -147,4 +152,129 @@ fn testLastUserNameIsDefinedInSession() {
 
     let (_, utils) = utils(request);
     assert!(Value::from("user").identical(&utils.get_last_username().unwrap()));
+}
+
+/// `Request::create('/login')`.
+fn login_request() -> Request {
+    Request::create("/login").unwrap()
+}
+
+/// `new Session($storage)`.
+fn session(storage: &Arc<MockArraySessionStorage>) -> Arc<dyn SessionInterface> {
+    Arc::new(Session::new(storage.clone(), None, None, None).unwrap())
+}
+
+#[test]
+fn testNewSessionIsNotStarted() {
+    let mut request = login_request();
+
+    let session = mock_session();
+    request.set_session(session.clone());
+
+    let (_, utils) = utils(request);
+    assert!(utils.get_last_authentication_error(true).unwrap().is_none());
+    assert_eq!(Value::from(""), utils.get_last_username().unwrap());
+    assert!(utils.get_re_authentication_attribute().unwrap().is_none());
+    assert!(!session.is_started());
+}
+
+#[test]
+fn testSessionOfThePreviousRequestIsRead() {
+    let authentication_error = authentication_error();
+
+    let storage = Arc::new(MockArraySessionStorage::new("MOCKSESSID", None));
+    storage.set_session_data(&php_array!["_sf2_attributes" => php_array![
+        SecurityRequestAttributes::AUTHENTICATION_ERROR => authentication_error.clone(),
+        SecurityRequestAttributes::LAST_USERNAME => "user",
+        SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE => "IS_AUTHENTICATED_RECENTLY",
+    ]]);
+
+    let mut request = Request::create_with(
+        "/login",
+        Create {
+            cookies: php_array!["MOCKSESSID" => "session-id"],
+            ..Create::default()
+        },
+    )
+    .unwrap();
+    request.set_session_factory(Arc::new(move |_| Ok(Some(session(&storage)))));
+
+    let (_, utils) = utils(request);
+    let error = utils.get_last_authentication_error(true).unwrap().unwrap();
+    assert!(authentication_error.identical(&error));
+    assert_eq!(Value::from("user"), utils.get_last_username().unwrap());
+    assert_eq!(
+        Some("IS_AUTHENTICATED_RECENTLY".to_owned()),
+        utils.get_re_authentication_attribute().unwrap()
+    );
+}
+
+#[test]
+fn testSessionWithAnIdButNoCookieIsRead() {
+    let storage = Arc::new(MockArraySessionStorage::new("MOCKSESSID", None));
+    storage.set_session_data(&php_array!["_sf2_attributes" => php_array![
+        SecurityRequestAttributes::LAST_USERNAME => "user",
+    ]]);
+
+    let session = session(&storage);
+    session.set_id("session-id").unwrap();
+
+    let mut request = login_request();
+    request.set_session(session);
+
+    let (_, utils) = utils(request);
+    assert_eq!(Value::from("user"), utils.get_last_username().unwrap());
+}
+
+#[test]
+fn testReAuthenticationAttributeWhenRequestHasAttribute() {
+    let mut request = login_request();
+    request.attributes_mut().set(
+        SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
+        Value::from("IS_AUTHENTICATED_RECENTLY"),
+    );
+
+    let (_, utils) = utils(request);
+    assert_eq!(
+        Some("IS_AUTHENTICATED_RECENTLY".to_owned()),
+        utils.get_re_authentication_attribute().unwrap()
+    );
+}
+
+#[test]
+fn testReAuthenticationAttributeInSession() {
+    let mut request = login_request();
+
+    let session = mock_session();
+    session
+        .set(
+            SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
+            Value::from("IS_AUTHENTICATED_VERY_RECENTLY"),
+        )
+        .unwrap();
+    request.set_session(session.clone());
+
+    // a mistyped password sends the user back to the same page, which still has to know
+    // what it is asking for; only a successful login ends the re-authentication
+    let (_, utils) = utils(request);
+    for _ in 0..2 {
+        assert_eq!(
+            Some("IS_AUTHENTICATED_VERY_RECENTLY".to_owned()),
+            utils.get_re_authentication_attribute().unwrap()
+        );
+    }
+    assert!(
+        session
+            .has(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE)
+            .unwrap()
+    );
+}
+
+#[test]
+fn testNoReAuthenticationAttribute() {
+    let mut request = login_request();
+    request.set_session(mock_session());
+
+    let (_, utils) = utils(request);
+    assert!(utils.get_re_authentication_attribute().unwrap().is_none());
 }

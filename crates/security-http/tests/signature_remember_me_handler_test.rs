@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use php_value::{Handle, PhpArray};
 use rstest::{fixture, rstest};
+use symfony_clock::MockClock;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
@@ -195,4 +196,50 @@ fn testClearRememberMeCookieKeepsTheCookiesOfOtherHandlers(setup: Setup) {
         ],
         cookies
     );
+}
+
+#[rstest]
+fn testRememberMeCookieExpiresWithTheClock(setup: Setup) {
+    let clock = Arc::new(MockClock::new("2020-01-01 00:00:00 UTC", None).unwrap());
+    let signature_hasher = SignatureHasher::new(
+        Arc::new(PropertyAccess::create_property_accessor()),
+        Vec::new(),
+        b"s3cret",
+        None,
+        None,
+    )
+    .unwrap()
+    .with_clock(clock.clone());
+    let handler = SignatureRememberMeHandler::new(
+        Arc::new(signature_hasher),
+        setup.user_provider.clone(),
+        setup.request_stack.clone(),
+        RememberMeOptions {
+            lifetime: 3600,
+            ..RememberMeOptions::default()
+        },
+        None,
+    )
+    .with_clock(clock.clone());
+    setup.user_provider.create_user(&wouter()).unwrap();
+
+    handler.create_remember_me_cookie(&wouter()).unwrap();
+
+    let cookie = remember_me_cookie(&setup.request).expect("the cookie attribute");
+    // 2020-01-01 01:00:00 UTC
+    assert_eq!(1_577_840_400, cookie.expires_time());
+
+    let remember_me_details =
+        RememberMeDetails::from_raw_cookie(&cookie.value().unwrap().to_string_lossy()).unwrap();
+    handler
+        .consume_remember_me_cookie(&remember_me_details)
+        .unwrap();
+
+    clock.sleep(3601).unwrap();
+
+    let e = handler
+        .consume_remember_me_cookie(&remember_me_details)
+        .unwrap_err();
+    assert!(e.is_a("AuthenticationException"));
+    assert_eq!("The cookie has expired.", e.message);
 }

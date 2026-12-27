@@ -171,15 +171,20 @@ fn testHandleMatchedPathWithoutCsrfValidation(setup: Setup) {
 
 #[rstest]
 fn testNoResponseSet(setup: Setup) {
-    let listener = setup.listener(None);
+    let listener = LogoutListener::new(
+        setup.token_storage.clone(),
+        Arc::new(HttpUtils::new(None, None, None, None)),
+        setup.event_dispatcher,
+        LogoutOptions::default(),
+        None,
+    );
     let request = create("/logout");
+    let mut event = event(request.clone());
 
     assert_eq!(Some(true), listener.supports(&request).unwrap());
-    let error = listener.authenticate(&mut event(request)).unwrap_err();
+    listener.authenticate(&mut event).unwrap();
 
-    // The stub token manager rejects the missing token first: a
-    // `LogoutException` is a `RuntimeException` too.
-    assert!(security_error(&error).is_a("RuntimeException"));
+    assert!(event.get_response().is_none());
 }
 
 #[rstest]

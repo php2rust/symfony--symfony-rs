@@ -34,7 +34,7 @@ use symfony_security_http::authenticator::passport::credentials::PasswordCredent
 use symfony_security_http::event::{AuthenticationTokenCreatedEvent, CheckPassportEvent};
 use symfony_security_http::event_listener::UserCheckerListener;
 
-use crate::common::request;
+use crate::common::{RecordingLogger, request};
 
 const DUMMY_SUPPORTS_AUTHENTICATOR: &str =
     "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\DummySupportsAuthenticator";
@@ -691,7 +691,7 @@ fn testAuthenticateUserRunsThePostAuthCheckOfTheUserChecker(setup: Setup) {
         .add_listener(
             AUTHENTICATION_SUCCESS,
             Listener::closure({
-                let listener = UserCheckerListener::new(user_checker.clone());
+                let listener = UserCheckerListener::new(user_checker.clone(), None, false);
                 move |event, _, _| {
                     let event = event.downcast_mut::<AuthenticationSuccessEvent>().unwrap();
                     Ok(listener.post_check_credentials(event)?)
@@ -992,4 +992,47 @@ fn testEraseCredentialsConstructorArgDeprecationWithFullLegacyPositionalArgs(set
     );
     assert_eq!(ExposeSecurityLevel::All, manager.expose_security_errors());
     assert_eq!(["BadgeX".to_owned()], manager.required_badges());
+}
+
+#[test]
+fn testSupportsLogsOneRecordListingTheCheckedAuthenticators() {
+    let supporting = Arc::new(TestInteractiveAuthenticator {
+        supports: Some(true),
+        ..TestInteractiveAuthenticator::default()
+    });
+    let skipped = create_dummy_supports_authenticator(Some(false));
+
+    let logger = Arc::new(RecordingLogger::default());
+    let setup = Setup::new();
+    let manager = setup.create_manager(
+        vec![
+            value(&skipped),
+            AuthenticatorObject::value(&dyn_authenticator(&supporting)),
+        ],
+        &[],
+        Some(logger.clone()),
+        ExposeSecurityLevel::None,
+    );
+
+    assert_eq!(Some(true), manager.supports(&setup.request).unwrap());
+    let classes =
+        |class: &str| ContextValue::Value(Value::Array(PhpArray::list([Value::from(class)])));
+    assert_eq!(
+        vec![(
+            LogLevel::Debug,
+            "Checked for authenticator support.".to_owned(),
+            vec![
+                ("firewall_name".to_owned(), ContextValue::from("main")),
+                (
+                    "supporting_authenticators".to_owned(),
+                    classes(TEST_INTERACTIVE_AUTHENTICATOR)
+                ),
+                (
+                    "skipped_authenticators".to_owned(),
+                    classes(DUMMY_SUPPORTS_AUTHENTICATOR)
+                ),
+            ]
+        )],
+        *logger.records.lock().unwrap()
+    );
 }

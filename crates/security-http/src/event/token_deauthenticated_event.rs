@@ -11,12 +11,16 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use symfony_event_dispatcher::EventObject;
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 
 /// `TokenDeauthenticatedEvent`.
 pub struct TokenDeauthenticatedEvent {
     original_token: TokenRef,
     request: RequestHandle,
+    reason: Option<String>,
+    provider_classes: Vec<String>,
+    exception: Option<Error>,
     propagation_stopped: AtomicBool,
 }
 
@@ -30,8 +34,49 @@ impl TokenDeauthenticatedEvent {
         Self {
             original_token,
             request,
+            reason: None,
+            provider_classes: Vec::new(),
+            exception: None,
             propagation_stopped: AtomicBool::new(false),
         }
+    }
+
+    /// `new TokenDeauthenticatedEvent($originalToken, $request, $reason,
+    /// $providerClasses, $exception)`: a sentence that explains the
+    /// deauthentication, the user providers that contributed to the
+    /// decision, and the reason a listener of `CheckRefreshedUserEvent`
+    /// gave to deauthenticate.
+    #[must_use]
+    pub fn with_reason(
+        mut self,
+        reason: Option<String>,
+        provider_classes: Vec<String>,
+        exception: Option<Error>,
+    ) -> Self {
+        self.reason = reason;
+        self.provider_classes = provider_classes;
+        self.exception = exception;
+        self
+    }
+
+    /// `getReason()`: a sentence that explains why the token was
+    /// deauthenticated, e.g. for display in the profiler.
+    pub fn get_reason(&self) -> Option<&str> {
+        self.reason.as_deref()
+    }
+
+    /// `getProviderClasses()`: the classes of the user providers that
+    /// detected a change in the user, or of the ones that could not find
+    /// the user.
+    pub fn get_provider_classes(&self) -> &[String] {
+        &self.provider_classes
+    }
+
+    /// `getException()`: the reason a listener of `CheckRefreshedUserEvent`
+    /// gave to deauthenticate the token, e.g. to tell the user why they
+    /// were logged out on their next login attempt.
+    pub fn get_exception(&self) -> Option<&Error> {
+        self.exception.as_ref()
     }
 
     /// `getOriginalToken()`.

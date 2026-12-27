@@ -92,8 +92,8 @@ The `oidc` token handler's run-time constructors (feature `oidc`:
 `services::oidc`, the algorithm services, `AlgorithmManagerFactory` and
 its `create()`, `JWKSet::createFromJson()`, `OidcTokenHandler` with its
 `enableJweSupport()` call) do not offer `enableDiscovery()`: a handler
-with `discovery` is built at compile time, not at run time. The RSA
-algorithm services exist but their keys never verify nor decrypt
+with `discovery` is built at compile time, not at run time. The
+`RSA-OAEP` algorithm service exists but its keys never decrypt
 (crates/security-http/README.md). AccessTokenTest's three OIDC tests
 are not compared with PHP's recording (their tokens depend on the time
 and web-token/jwt-library is not in the oracle's installation); they

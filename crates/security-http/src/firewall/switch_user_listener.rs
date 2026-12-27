@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpString, Value};
+use php_value::{Handle, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_http_foundation::redirect_response::RedirectResponse;
@@ -26,10 +26,14 @@ use symfony_security_core::exception::{Class, Error};
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::user_interface::user_value;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
+use symfony_security_csrf::{CsrfToken, CsrfTokenManagerRef};
 
+use crate::attribute::FirewallListenerOrder;
 use crate::event::SwitchUserEvent;
+use crate::firewall::authenticator_manager_listener::AUTHENTICATOR_MANAGER_LISTENER;
 use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
-use crate::http_utils::UrlGenerator;
+use crate::http_utils::{HttpUtils, UrlGenerator};
+use crate::parameter_bag_utils;
 use crate::security_events::SWITCH_USER;
 
 /// `SwitchUserListener::class`.
@@ -53,6 +57,11 @@ pub struct SwitchUserListener {
     stateless: bool,
     url_generator: Option<Arc<dyn UrlGenerator>>,
     target_route: Option<String>,
+    http_utils: Option<Arc<HttpUtils>>,
+    path: Option<String>,
+    csrf_token_manager: Option<CsrfTokenManagerRef>,
+    csrf_parameter: String,
+    csrf_token_id: String,
 }
 
 /// A security-core error as the kernel's throwable.
@@ -157,6 +166,11 @@ impl SwitchUserListener {
             stateless: false,
             url_generator: None,
             target_route: None,
+            http_utils: None,
+            path: None,
+            csrf_token_manager: None,
+            csrf_parameter: "_csrf_token".to_owned(),
+            csrf_token_id: "switch_user".to_owned(),
         })
     }
 
@@ -208,6 +222,149 @@ impl SwitchUserListener {
         self.url_generator = url_generator;
         self.target_route = target_route.map(str::to_owned);
         self
+    }
+
+    /// `$httpUtils` and `$path`: a dedicated endpoint for the switch, a
+    /// path or a route name.
+    ///
+    /// # Errors
+    ///
+    /// `\InvalidArgumentException` for a path without an `HttpUtils`.
+    pub fn with_path(
+        mut self,
+        http_utils: Option<Arc<HttpUtils>>,
+        path: Option<&str>,
+    ) -> Result<Self, Throwable> {
+        if path.is_some() && http_utils.is_none() {
+            return Err(PhpException::new(
+                PhpClass::InvalidArgumentException,
+                "A \"Symfony\\Component\\Security\\Http\\HttpUtils\" instance must be provided when the \"path\" option is set.",
+            )
+            .throwable());
+        }
+
+        self.http_utils = http_utils;
+        self.path = path.map(str::to_owned);
+        Ok(self)
+    }
+
+    /// `$csrfTokenManager`, `$csrfParameter` (`_csrf_token`) and
+    /// `$csrfTokenId` (`switch_user`).
+    #[must_use]
+    pub fn with_csrf(
+        mut self,
+        csrf_token_manager: Option<CsrfTokenManagerRef>,
+        csrf_parameter: &str,
+        csrf_token_id: &str,
+    ) -> Self {
+        self.csrf_token_manager = csrf_token_manager;
+        csrf_parameter.clone_into(&mut self.csrf_parameter);
+        csrf_token_id.clone_into(&mut self.csrf_token_id);
+        self
+    }
+
+    /// `$path` with its `$httpUtils`.
+    fn dedicated_path(&self) -> Option<(&HttpUtils, &str)> {
+        Some((self.http_utils.as_deref()?, self.path.as_deref()?))
+    }
+
+    /// The CSRF check of `authenticate()`.
+    fn check_csrf_token(&self, request: &RequestHandle) -> Result<(), Throwable> {
+        let Some(manager) = &self.csrf_token_manager else {
+            return Ok(());
+        };
+
+        let csrf_token = request.with_mut(|r| {
+            parameter_bag_utils::get_request_parameter_value(
+                r,
+                &self.csrf_parameter,
+                &PhpArray::new(),
+            )
+        })?;
+        let valid = match &csrf_token {
+            Value::String(value) => manager
+                .is_token_valid(&CsrfToken::new(
+                    &self.csrf_token_id,
+                    Some(&value.to_string_lossy()),
+                ))
+                .map_err(|e| security(Error::php("RuntimeException", e.to_string())))?,
+            _ => false,
+        };
+        if !valid {
+            return Err(security(Error::access_denied("Invalid CSRF token.")));
+        }
+
+        Ok(())
+    }
+
+    /// `$this->urlGenerator && $this->targetRoute && self::EXIT_VALUE !==
+    /// $username ? $this->urlGenerator->generate($this->targetRoute) :
+    /// null`.
+    fn target_route_url(&self, is_exit: bool) -> Result<Option<PhpString>, Throwable> {
+        match (&self.url_generator, &self.target_route) {
+            (Some(generator), Some(route)) if !matches!(route.as_str(), "" | "0") && !is_exit => {
+                generator
+                    .generate(
+                        route.as_bytes(),
+                        PhpArray::new(),
+                        ReferenceType::AbsolutePath,
+                    )
+                    .map(Some)
+                    .map_err(boxed)
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// The redirection after the switch.
+    fn redirect(&self, request: &RequestHandle, is_exit: bool) -> Result<Response, Throwable> {
+        if let Some((http_utils, _)) = self.dedicated_path() {
+            // on a dedicated endpoint there is no "current page" to return
+            // to, so resolve an explicit target: submitted path, then
+            // target_route, then "/"
+            let target_path = request.with_mut(|r| {
+                parameter_bag_utils::get_request_parameter_value(
+                    r,
+                    "_target_path",
+                    &PhpArray::new(),
+                )
+            })?;
+            let target_url = match target_path {
+                Value::String(url) if url.as_bytes().starts_with(b"/") => url,
+                _ => self
+                    .target_route_url(is_exit)?
+                    .unwrap_or_else(|| PhpString::from("/")),
+            };
+
+            return request
+                .with_mut(|r| http_utils.create_redirect_response(r, target_url.as_bytes(), 302))
+                .map(Response::from);
+        }
+
+        request
+            .with_mut(|r| {
+                r.query_mut().remove(&self.username_parameter);
+
+                if self.csrf_token_manager.is_some() {
+                    // keep the token out of the address bar, the history, the
+                    // logs and the Referer of the landing page
+                    r.query_mut().remove(&self.csrf_parameter);
+                }
+
+                let query =
+                    php_value::url::http_build_query(r.query().all(), b"&").unwrap_or_default();
+                r.server_mut()
+                    .set("QUERY_STRING", Value::String(PhpString::from(query)));
+
+                match self.target_route_url(is_exit)? {
+                    Some(url) => Ok(url),
+                    None => r.get_uri().map_err(boxed),
+                }
+            })
+            .and_then(|target| {
+                RedirectResponse::new(target, 302, Vec::<(&str, &str)>::new()).map_err(boxed)
+            })
+            .map(Response::from)
     }
 
     /// `attemptSwitchUser($request, $username)`: the new token.
@@ -376,9 +533,35 @@ impl FirewallListenerInterface for SwitchUserListener {
         SWITCH_USER_LISTENER
     }
 
+    fn order(&self) -> FirewallListenerOrder {
+        FirewallListenerOrder::after([AUTHENTICATOR_MANAGER_LISTENER])
+    }
+
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         request.with_mut(|r: &mut Request| {
             let parameter = self.username_parameter.as_str();
+            if let Some((http_utils, path)) = self.dedicated_path() {
+                // when scoped to a dedicated path, the parameter carries the
+                // target identity but no longer triggers the listener on
+                // every request
+                if !http_utils.check_request_path(r, path.as_bytes())? {
+                    return Ok(Some(false));
+                }
+
+                let username = parameter_bag_utils::get_request_parameter_value(
+                    r,
+                    parameter,
+                    &PhpArray::new(),
+                )?;
+                if !matches!(&username, Value::String(name) if !name.as_bytes().is_empty()) {
+                    return Ok(Some(false));
+                }
+
+                r.attributes_mut().set(SWITCH_USER_USERNAME, username);
+
+                return Ok(Some(true));
+            }
+
             // usernames can be falsy
             let mut username = r.query().get(parameter, Value::Null).map_err(boxed)?;
             if username.is_null() {
@@ -416,6 +599,8 @@ impl FirewallListenerInterface for SwitchUserListener {
             username
         });
 
+        self.check_csrf_token(&request)?;
+
         if self.token_storage.get_token().map_err(security)?.is_none() {
             return Err(security(Error::new(
                 Class::AuthenticationCredentialsNotFound,
@@ -452,28 +637,7 @@ impl FirewallListenerInterface for SwitchUserListener {
         }
 
         if !self.stateless {
-            let target = request.with_mut(|r: &mut Request| -> Result<PhpString, Throwable> {
-                r.query_mut().remove(&self.username_parameter);
-                let query =
-                    php_value::url::http_build_query(r.query().all(), b"&").unwrap_or_default();
-                r.server_mut()
-                    .set("QUERY_STRING", Value::String(PhpString::from(query)));
-
-                match (&self.url_generator, &self.target_route) {
-                    (Some(generator), Some(route)) if !route.is_empty() && !is_exit => generator
-                        .generate(
-                            route.as_bytes(),
-                            php_value::PhpArray::new(),
-                            ReferenceType::AbsolutePath,
-                        )
-                        .map_err(boxed),
-                    _ => r.get_uri().map_err(boxed),
-                }
-            })?;
-
-            let response =
-                RedirectResponse::new(target, 302, Vec::<(&str, &str)>::new()).map_err(boxed)?;
-            let response: Response = response.into();
+            let response = self.redirect(&request, is_exit)?;
             event.set_response(Handle::new(response));
         }
 

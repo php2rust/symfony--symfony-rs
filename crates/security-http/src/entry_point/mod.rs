@@ -1,20 +1,25 @@
 //! Port of Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface.php
+//! FallbackAuthenticationEntryPointInterface.php, ReAuthenticationEntryPointInterface.php
 //! and EntryPoint\Exception\NotAnEntryPointException.php: what starts the
 //! authentication of a request that needs it.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/security-http EntryPoint/AuthenticationEntryPointInterface.php EntryPoint/Exception/NotAnEntryPointException.php
+//! Upstream: symfony/security-http EntryPoint/AuthenticationEntryPointInterface.php EntryPoint/Exception/NotAnEntryPointException.php EntryPoint/FallbackAuthenticationEntryPointInterface.php EntryPoint/ReAuthenticationEntryPointInterface.php
+
+pub mod redirect_authentication_entry_point;
 
 use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
 use php_value::{Object, PhpArray, PhpObject, Value};
+pub use redirect_authentication_entry_point::RedirectAuthenticationEntryPoint;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
+use symfony_security_core::authentication::token::TokenRef;
 
 /// `interface AuthenticationEntryPointInterface`.
 pub trait AuthenticationEntryPointInterface: Send + Sync {
@@ -29,6 +34,57 @@ pub trait AuthenticationEntryPointInterface: Send + Sync {
         &self,
         request: &RequestHandle,
         auth_exception: Option<&Error>,
+    ) -> Result<Response, Throwable>;
+
+    /// `$entryPoint instanceof FallbackAuthenticationEntryPointInterface`:
+    /// an entry point that only stands in for a firewall that declares no
+    /// other one.
+    ///
+    /// An authenticator is one when it can answer an unauthenticated
+    /// request with a meaningful challenge, but has no authentication to
+    /// start and must therefore never win over an entry point that does,
+    /// e.g. a login form. It also gets no target path saved for it, so that
+    /// answering an unauthenticated request never starts a session.
+    fn is_fallback(&self) -> bool {
+        false
+    }
+
+    /// `$entryPoint instanceof ReAuthenticationEntryPointInterface`: the
+    /// entry point as one, in which case the firewall uses it for both
+    /// without any extra configuration.
+    fn as_re_authentication_entry_point(&self) -> Option<&dyn ReAuthenticationEntryPointInterface> {
+        None
+    }
+}
+
+/// `ReAuthenticationEntryPointInterface::class`.
+pub const RE_AUTHENTICATION_ENTRY_POINT_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Http\\EntryPoint\\ReAuthenticationEntryPointInterface";
+
+/// `FallbackAuthenticationEntryPointInterface::class`.
+pub const FALLBACK_AUTHENTICATION_ENTRY_POINT_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Http\\EntryPoint\\FallbackAuthenticationEntryPointInterface";
+
+/// `interface ReAuthenticationEntryPointInterface`: starts a fresh
+/// authentication for a user who is already authenticated.
+///
+/// This is not an [`AuthenticationEntryPointInterface`]: that one answers
+/// "who are you?" and an existing session already satisfies it. Here the
+/// user is known, and the only thing asked for is a fresh proof that they
+/// still hold their credentials; so the token is given, not an exception.
+pub trait ReAuthenticationEntryPointInterface: Send + Sync {
+    /// `$entryPoint::class`.
+    fn class(&self) -> &str;
+
+    /// `startReAuthentication($request, $token)`.
+    ///
+    /// # Errors
+    ///
+    /// What the entry point throws.
+    fn start_re_authentication(
+        &self,
+        request: &RequestHandle,
+        token: &TokenRef,
     ) -> Result<Response, Throwable>;
 }
 

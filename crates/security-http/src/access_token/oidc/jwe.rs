@@ -45,6 +45,12 @@ pub trait KeyEncryptionAlgorithm: Send + Sync {
     /// wrapping): its keys are checked for `deriveKey`/`deriveBits` too.
     fn is_key_agreement(&self) -> bool;
 
+    /// Whether the algorithm is a `DirectEncryption`: the key of the
+    /// recipient is the content encryption key.
+    fn is_direct_encryption(&self) -> bool {
+        false
+    }
+
     /// `JWEDecrypter::decryptCEK()` for this algorithm: the content
     /// encryption key of a recipient.
     ///
@@ -727,6 +733,76 @@ impl KeyEncryptionAlgorithm for RsaOaep {
     }
 }
 
+/// `Jose\Component\Encryption\Algorithm\KeyEncryption\Dir`: the key of
+/// the recipient is the content encryption key.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Dir;
+
+impl KeyEncryptionAlgorithm for Dir {
+    fn name(&self) -> &'static str {
+        "dir"
+    }
+
+    fn allowed_key_types(&self) -> &'static [&'static str] {
+        &["oct"]
+    }
+
+    fn is_key_agreement(&self) -> bool {
+        false
+    }
+
+    fn is_direct_encryption(&self) -> bool {
+        true
+    }
+
+    fn decrypt_cek(
+        &self,
+        content: &dyn ContentEncryptionAlgorithm,
+        key: &Jwk,
+        encrypted_key: Option<&[u8]>,
+        complete_header: &PhpArray,
+    ) -> Result<Vec<u8>, Error> {
+        check_encrypted_key_is_empty(encrypted_key)?;
+        Ok(self
+            .agreement_key_for_encryption(content, key, complete_header)?
+            .0)
+    }
+
+    /// `getCEK($key)`.
+    fn agreement_key_for_encryption(
+        &self,
+        _content: &dyn ContentEncryptionAlgorithm,
+        key: &Jwk,
+        _complete_header: &PhpArray,
+    ) -> Result<(Vec<u8>, PhpArray), Error> {
+        if key.string("kty").as_deref() != Some("oct") {
+            return Err(invalid_argument("Wrong key type."));
+        }
+        if !key.has("k") {
+            return Err(invalid_argument("The key parameter \"k\" is missing."));
+        }
+        let Value::String(k) = key.get("k")? else {
+            return Err(invalid_argument("The key parameter \"k\" is invalid."));
+        };
+        let cek = base64url_decode(k.as_bytes())
+            .ok_or_else(|| invalid_argument("The key parameter \"k\" is invalid."))?;
+        Ok((cek, PhpArray::new()))
+    }
+}
+
+/// The algorithm that the `alg` of a key must name, if it has one: the
+/// content encryption algorithm with direct encryption.
+fn key_algorithm_name(
+    key_encryption: &dyn KeyEncryptionAlgorithm,
+    content: &dyn ContentEncryptionAlgorithm,
+) -> &'static str {
+    if key_encryption.is_direct_encryption() {
+        content.name()
+    } else {
+        key_encryption.name()
+    }
+}
+
 /// `checkEncryptedKeyIsEmpty($recipient)`.
 fn check_encrypted_key_is_empty(encrypted_key: Option<&[u8]>) -> Result<(), Error> {
     if encrypted_key.is_some_and(|key| !key.is_empty()) {
@@ -968,7 +1044,10 @@ impl JweDecrypter {
         for key in jwkset.all() {
             let payload = (|| -> Result<Vec<u8>, Error> {
                 check_encryption_key_usage(key, "decryption", key_encryption.is_key_agreement())?;
-                check_key_algorithm(key, key_encryption.name())?;
+                check_key_algorithm(
+                    key,
+                    key_algorithm_name(key_encryption.as_ref(), content_encryption.as_ref()),
+                )?;
                 let cek = key_encryption.decrypt_cek(
                     content_encryption.as_ref(),
                     key,
@@ -1059,13 +1138,20 @@ impl JweBuilder {
             .ok_or_else(|| {
                 invalid_argument(format!("The algorithm \"{alg}\" is not supported."))
             })?;
-        if !key_algorithm.is_key_agreement() {
+        if !key_algorithm.is_key_agreement() && !key_algorithm.is_direct_encryption() {
             return Err(invalid_argument(format!(
                 "Unsupported key management mode \"{alg}\"."
             )));
         }
-        check_encryption_key_usage(recipient_key, "encryption", true)?;
-        check_key_algorithm(recipient_key, key_algorithm.name())?;
+        check_encryption_key_usage(
+            recipient_key,
+            "encryption",
+            key_algorithm.is_key_agreement(),
+        )?;
+        check_key_algorithm(
+            recipient_key,
+            key_algorithm_name(key_algorithm.as_ref(), content.as_ref()),
+        )?;
         let (cek, additional) =
             key_algorithm.agreement_key_for_encryption(content.as_ref(), recipient_key, header)?;
         // array_merge($additionalHeader, $sharedProtectedHeader)
@@ -1123,7 +1209,7 @@ fn header_date(value: &Value, message: &str) -> Result<f64, Error> {
     clippy::cast_precision_loss,
     reason = "PHP compares an int to a float as floats"
 )]
-pub fn check_jwe_header(jwe: &Jwe, algorithms: &[&str], now: i64) -> Result<(), Error> {
+pub fn check_jwe_header(jwe: &Jwe, algorithms: &[&str], now: i64, drift: i64) -> Result<(), Error> {
     let header = jwe.protected_header();
     let mut checked = Vec::new();
     if let Some(alg) = get(header, "alg") {
@@ -1150,21 +1236,21 @@ pub fn check_jwe_header(jwe: &Jwe, algorithms: &[&str], now: i64) -> Result<(), 
         }
         checked.push("cty");
     }
-    let now = now as f64;
+    let (now, drift) = (now as f64, drift as f64);
     if let Some(iat) = get(header, "iat") {
-        if now < header_date(iat, "The header \"iat\" must be an integer.")? {
+        if now < header_date(iat, "The header \"iat\" must be an integer.")? - drift {
             return Err(invalid_header("The JWT is issued in the future."));
         }
         checked.push("iat");
     }
     if let Some(nbf) = get(header, "nbf") {
-        if now < header_date(nbf, "\"nbf\" must be an integer.")? {
+        if now < header_date(nbf, "\"nbf\" must be an integer.")? - drift {
             return Err(invalid_header("The JWT can not be used yet."));
         }
         checked.push("nbf");
     }
     if let Some(exp) = get(header, "exp") {
-        if now > header_date(exp, "\"exp\" must be an integer.")? {
+        if now > header_date(exp, "\"exp\" must be an integer.")? + drift {
             return Err(invalid_header("The token expired."));
         }
         checked.push("exp");

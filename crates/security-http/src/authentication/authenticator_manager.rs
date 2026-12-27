@@ -35,7 +35,10 @@ use symfony_security_core::user::UserRef;
 use crate::authentication::expose_security_level::ExposeSecurityLevel;
 use crate::authenticator::passport::Passport;
 use crate::authenticator::passport::badge::{BadgeRef, UserBadge};
-use crate::entry_point::{AuthenticationEntryPointInterface, NotAnEntryPointException};
+use crate::entry_point::{
+    AuthenticationEntryPointInterface, NotAnEntryPointException,
+    ReAuthenticationEntryPointInterface,
+};
 use crate::event::{
     AuthenticationTokenCreatedEvent, CheckPassportEvent, InteractiveLoginEvent, LoginFailureEvent,
     LoginSuccessEvent,
@@ -161,6 +164,18 @@ impl AuthenticationEntryPointInterface for AuthenticatorEntryPoint {
             Some(entry_point) => entry_point.start(request, auth_exception),
             None => Err(Arc::new(NotAnEntryPointException::default())),
         }
+    }
+
+    fn is_fallback(&self) -> bool {
+        self.0
+            .as_entry_point()
+            .is_some_and(AuthenticationEntryPointInterface::is_fallback)
+    }
+
+    fn as_re_authentication_entry_point(&self) -> Option<&dyn ReAuthenticationEntryPointInterface> {
+        self.0
+            .as_entry_point()
+            .and_then(AuthenticationEntryPointInterface::as_re_authentication_entry_point)
     }
 }
 
@@ -659,6 +674,15 @@ impl AuthenticatorManager {
     }
 }
 
+/// `array_map(get_class(...), $authenticators)`.
+fn classes(authenticators: &[Value]) -> Value {
+    Value::Array(PhpArray::list(authenticators.iter().map(|authenticator| {
+        authenticator
+            .as_object()
+            .map_or(Value::Null, |object| Value::from(object.class()))
+    })))
+}
+
 /// A security-core error as a throwable.
 fn throwable(e: Error) -> Throwable {
     Arc::new(e)
@@ -732,23 +756,6 @@ impl AuthenticatorManagerInterface for AuthenticatorManager {
     }
 
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
-        if let Some(logger) = &self.logger {
-            let count = i64::try_from(self.authenticators.len()).unwrap_or(i64::MAX);
-            logger.debug(
-                "Checking for authenticator support.",
-                vec![
-                    (
-                        "firewall_name".to_owned(),
-                        ContextValue::from(self.firewall_name.as_str()),
-                    ),
-                    (
-                        "authenticators".to_owned(),
-                        ContextValue::from(Value::from(count)),
-                    ),
-                ],
-            );
-        }
-
         let mut authenticators = Vec::new();
         let mut skipped_authenticators = Vec::new();
         let mut lazy = true;
@@ -757,16 +764,6 @@ impl AuthenticatorManagerInterface for AuthenticatorManager {
                 Value::Object(object) => object.class().to_owned(),
                 other => other.debug_type(),
             };
-            if let Some(logger) = &self.logger {
-                logger.debug(
-                    "Checking support on authenticator.",
-                    context([
-                        ("firewall_name", self.firewall_name.as_str()),
-                        ("authenticator", class.as_str()),
-                    ]),
-                );
-            }
-
             let Some(authenticator) = AuthenticatorObject::of(value) else {
                 return Err(PhpException::new(
                     PhpClass::InvalidArgumentException,
@@ -779,20 +776,31 @@ impl AuthenticatorManagerInterface for AuthenticatorManager {
 
             let supports = authenticator.supports(request)?;
             if supports == Some(false) {
-                if let Some(logger) = &self.logger {
-                    logger.debug(
-                        "Authenticator does not support the request.",
-                        context([
-                            ("firewall_name", self.firewall_name.as_str()),
-                            ("authenticator", class.as_str()),
-                        ]),
-                    );
-                }
                 skipped_authenticators.push(value.clone());
             } else {
                 authenticators.push(value.clone());
                 lazy = lazy && supports.is_none();
             }
+        }
+
+        if let Some(logger) = &self.logger {
+            logger.debug(
+                "Checked for authenticator support.",
+                vec![
+                    (
+                        "firewall_name".to_owned(),
+                        ContextValue::from(self.firewall_name.as_str()),
+                    ),
+                    (
+                        "supporting_authenticators".to_owned(),
+                        ContextValue::from(classes(&authenticators)),
+                    ),
+                    (
+                        "skipped_authenticators".to_owned(),
+                        ContextValue::from(classes(&skipped_authenticators)),
+                    ),
+                ],
+            );
         }
 
         let empty = authenticators.is_empty();

@@ -67228,7 +67228,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "\/**\n * SessionAuthenticationStrategyInterface.\n *\n * Implementation are responsible for updating the session after an interactive\n * authentication attempt was successful.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n *\/",
+            "doc": "\/**\n * Updates the session after a successful interactive authentication, e.g. to prevent session fixation.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n *\/",
             "attributes": [],
             "methods": [
                 {

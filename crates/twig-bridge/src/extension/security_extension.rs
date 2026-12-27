@@ -345,7 +345,7 @@ impl SecurityExtension {
     pub fn get_impersonate_url(&self, identifier: &str) -> Result<PhpString, Throwable> {
         self.impersonate_url_generator.as_ref().map_or_else(
             || Ok(PhpString::from("")),
-            |g| g.generate_impersonation_url(identifier),
+            |g| g.generate_impersonation_url(identifier, None),
         )
     }
 
@@ -357,7 +357,7 @@ impl SecurityExtension {
     pub fn get_impersonate_path(&self, identifier: &str) -> Result<PhpString, Throwable> {
         self.impersonate_url_generator.as_ref().map_or_else(
             || Ok(PhpString::from("")),
-            |g| g.generate_impersonation_path(identifier),
+            |g| g.generate_impersonation_path(identifier, None),
         )
     }
 }

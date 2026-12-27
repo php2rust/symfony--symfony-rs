@@ -19,6 +19,7 @@ use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
 
 use super::listener_call::{event_as, thrown};
+use super::password_timing;
 use super::password_user::{PASSWORD_AUTHENTICATED_USER_INTERFACE, PasswordUser};
 use crate::authenticator::passport::badge::{
     BadgeInterface, PasswordUpgradeBadge, password_upgrade_badge,
@@ -79,6 +80,14 @@ impl CheckCredentialsListener {
             }
 
             let Some(password) = password_user.get_password_of_user() else {
+                // hash the presented password anyway, so that users without
+                // a password take as long to reject as the others
+                password_timing::hash(
+                    &*self.hasher_factory,
+                    HasherSubject::Object(&password_user),
+                    &presented_password,
+                )?;
+
                 return Err(Error::new(
                     Class::BadCredentials,
                     "The presented password is invalid.",

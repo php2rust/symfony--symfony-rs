@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpString};
+use php_value::{Handle, PhpArray, PhpString};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -24,7 +24,7 @@ use symfony_security_http::login_link::exception::{
 };
 use symfony_security_http::login_link::{LoginLinkDetails, LoginLinkHandlerInterface};
 
-use crate::common::{StubFailureHandler, StubSuccessHandler};
+use crate::common::{StubFailureHandler, StubSuccessHandler, collect_unsupported_reasons};
 
 /// `$this->createMock(LoginLinkHandlerInterface::class)`: records the
 /// requests of `consumeLoginLink()` and gives back `result`.
@@ -52,6 +52,7 @@ impl LoginLinkHandlerInterface for MockLoginLinkHandler {
         _user: &UserRef,
         _request: Option<&RequestHandle>,
         _lifetime: Option<i64>,
+        _parameters: &PhpArray,
     ) -> Result<LoginLinkDetails, Error> {
         unreachable!("createLoginLink() is not expected")
     }
@@ -229,4 +230,36 @@ fn testUserWithZeroIdentifier() {
     );
     assert!(Arc::ptr_eq(&user, &passport.get_user().unwrap()));
     assert_eq!(login_link_handler.consumed().len(), 1);
+}
+
+/// `provideUnsupportedReasons()`.
+#[rstest]
+#[case::other_path(
+    false,
+    create("/login?hash=abc123", "GET"),
+    &["the request path \"/login\" does not match the \"check_route\" option \"/validate_link\""]
+)]
+#[case::not_a_post(
+    true,
+    create("/validate_link?hash=abc123", "GET"),
+    &["the request method is \"GET\", and the \"check_post_only\" option requires POST"]
+)]
+#[case::supported(false, create("/validate_link?hash=abc123", "GET"), &[])]
+fn testUnsupportedReasons(
+    #[case] check_post_only: bool,
+    #[case] request: RequestHandle,
+    #[case] expected_reasons: &[&str],
+) {
+    let reasons = collect_unsupported_reasons(&request);
+    let authenticator = authenticator(
+        MockLoginLinkHandler::returning(None),
+        Some("/validate_link"),
+        check_post_only,
+    );
+
+    assert_eq!(
+        Some(expected_reasons.is_empty()),
+        authenticator.supports(&request).unwrap()
+    );
+    assert_eq!(expected_reasons, reasons.all());
 }

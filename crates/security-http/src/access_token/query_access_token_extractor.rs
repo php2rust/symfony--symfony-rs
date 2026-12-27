@@ -37,6 +37,10 @@ impl Default for QueryAccessTokenExtractor {
 }
 
 impl AccessTokenExtractorInterface for QueryAccessTokenExtractor {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Http\\AccessToken\\QueryAccessTokenExtractor"
+    }
+
     fn extract_access_token(&self, request: &mut Request) -> Result<Option<String>, Throwable> {
         let parameter = request
             .query()
