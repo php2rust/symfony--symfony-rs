@@ -6486,6 +6486,7 @@ dependencies = [
  "php2rs-php-fig-log",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rs-rustfony-string",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-value",

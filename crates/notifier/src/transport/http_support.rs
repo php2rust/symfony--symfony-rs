@@ -201,6 +201,23 @@ pub fn random_bytes(length: usize) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
+/// `filter_var($value, FILTER_VALIDATE_FLOAT, FILTER_NULL_ON_FAILURE)`,
+/// `null` as `None`: php-value's `filter_var()` has no float filter.
+pub fn validate_float(value: &Value) -> Option<f64> {
+    match value {
+        Value::Float(_) | Value::Int(_) | Value::Bool(true) => {
+            Some(php_value::ops::to_float(value))
+        }
+        Value::String(string) => {
+            match php_value::numeric::numeric_value(string.as_bytes().trim_ascii())? {
+                php_value::Number::Int(int) => Some(php_value::ops::to_float(&Value::Int(int))),
+                php_value::Number::Float(float) => Some(float),
+            }
+        }
+        _ => None,
+    }
+}
+
 /// `bin2hex(random_bytes($length))`.
 ///
 /// # Errors

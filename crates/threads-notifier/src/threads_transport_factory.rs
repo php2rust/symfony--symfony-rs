@@ -7,12 +7,10 @@
 use std::sync::Arc;
 
 use php_value::Value;
-use php_value::filter::{
-    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_FLOAT, FILTER_VALIDATE_INT, filter_var,
-};
-use php_value::ops::{to_float, to_int};
+use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_INT, filter_var};
+use php_value::ops::to_int;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_notifier::transport::http_support::text;
+use symfony_notifier::transport::http_support::{text, validate_float};
 use symfony_notifier::transport::{
     AbstractTransportFactory, ConfigurableTransport, Dsn, SharedHttpClient, SharedTransport,
     TransportFactoryInterface,
@@ -55,20 +53,18 @@ impl ThreadsTransportFactory {
         let access_token = AbstractTransportFactory::get_user(dsn)?;
         let user_id = text(&dsn.get_required_option("user_id")?);
         let api_version = text(&dsn.get_option("api_version", DEFAULT_API_VERSION.into()));
-        let poll_attempts = poll_option(
-            dsn,
-            "poll_attempts",
-            ThreadsTransport::POLL_ATTEMPTS,
+        let poll_attempts = filter_var(
+            &dsn.get_option("poll_attempts", ThreadsTransport::POLL_ATTEMPTS.into()),
             FILTER_VALIDATE_INT,
-            "an integer",
-        )?;
-        let poll_delay = poll_option(
-            dsn,
-            "poll_delay",
-            ThreadsTransport::POLL_DELAY_SECONDS,
-            FILTER_VALIDATE_FLOAT,
-            "a number",
-        )?;
+            &Value::Int(FILTER_NULL_ON_FAILURE),
+        )
+        .ok()
+        .filter(|value| !value.is_null());
+        let poll_attempts = valid(poll_attempts, "poll_attempts", "an integer")?;
+        let poll_delay = validate_float(
+            &dsn.get_option("poll_delay", ThreadsTransport::POLL_DELAY_SECONDS.into()),
+        );
+        let poll_delay = valid(poll_delay, "poll_delay", "a number")?;
 
         let transport = ThreadsTransport::new(
             &access_token,
@@ -77,7 +73,7 @@ impl ThreadsTransportFactory {
             self.base.client().cloned(),
             self.base.dispatcher().cloned(),
         )?
-        .with_polling(to_int(&poll_attempts), to_float(&poll_delay));
+        .with_polling(to_int(&poll_attempts), poll_delay);
         let host = (dsn.get_host() != "default").then(|| dsn.get_host());
         transport
             .set_host(host)
@@ -87,28 +83,13 @@ impl ThreadsTransportFactory {
     }
 }
 
-/// `filter_var($dsn->getOption($key, $default), $filter,
-/// FILTER_NULL_ON_FAILURE) ?? throw ...`.
-fn poll_option(
-    dsn: &Dsn,
-    key: &str,
-    default: impl Into<Value>,
-    filter: i64,
-    kind: &str,
-) -> Result<Value> {
-    let value = filter_var(
-        &dsn.get_option(key, default.into()),
-        filter,
-        &Value::Int(FILTER_NULL_ON_FAILURE),
-    )
-    .unwrap_or(Value::Null);
-    if value.is_null() {
-        return Err(Error::invalid_argument(format!(
+/// `filter_var(...) ?? throw new InvalidArgumentException(...)`.
+fn valid<T>(value: Option<T>, key: &str, kind: &str) -> Result<T> {
+    value.ok_or_else(|| {
+        Error::invalid_argument(format!(
             "Option \"{key}\" of the Threads Notifier transport must be {kind}."
-        )));
-    }
-
-    Ok(value)
+        ))
+    })
 }
 
 impl TransportFactoryInterface for ThreadsTransportFactory {

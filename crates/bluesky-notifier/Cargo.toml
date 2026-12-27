@@ -21,6 +21,7 @@ symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatch
 symfony-http-client = { path = "../http-client" }
 symfony-mime = { path = "../mime" }
 symfony-notifier = { path = "../notifier", features = ["http-client"] }
+symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 
 [dev-dependencies]
 rstest = "0.26.1"

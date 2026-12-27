@@ -18,6 +18,7 @@ use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, Shar
 use symfony_notifier::transport::http_support::{array, at, request, text};
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
+use symfony_string::unicode_string::pcre_graphemes;
 
 use crate::BlueskyOptions;
 use crate::bluesky_options::Media;
@@ -37,10 +38,8 @@ const TAG_MAX_GRAPHEMES: usize = 64;
 const TAG_REGEX: &str = r"/(?:^|\s)([#＃][^\s]*[^\s\d\p{P}][^\s\p{P}]*)/u";
 
 /// `preg_match_all('/\X/u', $tag)`.
-fn graphemes(tag: &[u8]) -> Result<usize> {
-    let pcre = Pcre::new(br"/\X/u").map_err(|error| Error::logic(error.to_string()))?;
-
-    Ok(pcre.captures_all(tag).map_or(0, |matches| matches.len()))
+fn graphemes(tag: &str) -> usize {
+    pcre_graphemes(tag).len()
 }
 
 const TRANSPORT: &str = "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface";
@@ -429,7 +428,9 @@ impl BlueskyTransport {
 
             // The lexicon caps the tag at 640 bytes and 64 graphemes; a
             // longer one makes the whole post fail.
-            if TAG_MAX_BYTES < tag.len() || TAG_MAX_GRAPHEMES < graphemes(tag)? {
+            if TAG_MAX_BYTES < tag.len()
+                || TAG_MAX_GRAPHEMES < graphemes(&String::from_utf8_lossy(tag))
+            {
                 continue;
             }
 

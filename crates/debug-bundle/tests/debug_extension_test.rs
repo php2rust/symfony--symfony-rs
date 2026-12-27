@@ -193,6 +193,19 @@ fn testServicesUsingDumpDestinationCreation(
     );
 }
 
+/// `new ContainerBuilder()` with the two parameters that the extension
+/// reads: its parameter bag knows the `%env()%` placeholders.
+fn env_container() -> ContainerBuilder {
+    set_installed_versions();
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(registry());
+    container.set_parameter("kernel.debug", true).unwrap();
+    container
+        .set_parameter("kernel.bundles", php_array!["DebugBundle" => DEBUG_BUNDLE])
+        .unwrap();
+    container
+}
+
 /// `$container->findDefinition('dump_server_public')->getArgument(0)` with
 /// the destination `tcp://%env(VAR_DUMPER_SERVER)%`.
 fn dump_server_host(container: &mut ContainerBuilder) -> Value {
@@ -218,7 +231,7 @@ fn dump_server_host(container: &mut ContainerBuilder) -> Value {
 
 #[test]
 fn testDumpDestinationUsesDefaultVarDumperServer() {
-    let mut container = create_container();
+    let mut container = env_container();
 
     assert_eq!(
         Value::from("tcp://127.0.0.1:9912"),
@@ -228,7 +241,7 @@ fn testDumpDestinationUsesDefaultVarDumperServer() {
 
 #[test]
 fn testDumpDestinationUsesUserDefinedVarDumperServer() {
-    let mut container = create_container();
+    let mut container = env_container();
     container
         .set_parameter("env(VAR_DUMPER_SERVER)", "192.168.0.1:1234")
         .unwrap();

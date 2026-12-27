@@ -41,7 +41,7 @@
 //! Upstream: symfony/dependency-injection ContainerBuilder.php
 
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::array::Key;
 use php_value::{PhpArray, PhpString, Value};
@@ -340,6 +340,9 @@ fn push_unique(list: &mut Vec<String>, item: &str) {
     }
 }
 
+/// The names and values that `set_parameter()` got.
+pub(crate) type SetParameters = Arc<Mutex<Vec<(String, Value)>>>;
+
 /// `ContainerBuilder`.
 #[expect(
     clippy::struct_excessive_bools,
@@ -391,6 +394,9 @@ pub struct ContainerBuilder {
     env_var_resolver: Option<Arc<dyn EnvVarResolver>>,
     /// `MergeExtensionConfigurationContainerBuilder`'s `$extensionClass`.
     merge_extension_class: Option<String>,
+    /// The parameters set while an extension loads, for the resolver of
+    /// the options that are inlined at compile time.
+    set_parameters: Option<SetParameters>,
     /// The third parameter of each attribute configurator, by its address.
     attribute_configurator_reflectors: HashMap<usize, AttributeConfiguratorReflector>,
     /// The builder as it is shared (`$this` in the closures
@@ -494,6 +500,7 @@ impl ContainerBuilder {
             bundle_classes: BundleClasses::new(),
             env_var_resolver: None,
             merge_extension_class: None,
+            set_parameters: None,
             attribute_configurator_reflectors: HashMap::new(),
             shared: None,
             this: None,
@@ -654,7 +661,20 @@ impl ContainerBuilder {
 
     /// `setParameter($name, $value)`.
     pub fn set_parameter(&mut self, name: &str, value: impl Into<Value>) -> Result<()> {
-        self.parameter_bag.set(name, value.into())
+        let value = value.into();
+        if let Some(parameters) = &self.set_parameters {
+            parameters
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push((name.to_owned(), value.clone()));
+        }
+        self.parameter_bag.set(name, value)
+    }
+
+    /// The parameters that `set_parameter()` sets from now on, in their
+    /// order.
+    pub(crate) fn record_set_parameters(&mut self) -> SetParameters {
+        Arc::clone(self.set_parameters.get_or_insert_default())
     }
 
     /// `Container::reset()`: resets the services, ignoring their errors,
