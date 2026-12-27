@@ -13,6 +13,8 @@ const INVALID_ARGUMENT: &str = "Symfony\\Component\\Notifier\\Exception\\Invalid
 
 #[test]
 fn testPushyOptions() {
+    // the global clock that the other tests mock
+    let _guard = ClockSensitiveTrait::before_test();
     let schedule = php_value::clock::time() + 3600;
     let options = PushyOptions::default()
         .to("device")
@@ -64,6 +66,8 @@ fn testTimeToLiveTooBig() {
 
 #[test]
 fn testScheduleTooBig() {
+    // the global clock that the other tests mock
+    let _guard = ClockSensitiveTrait::before_test();
     let error = PushyOptions::default()
         .schedule(php_value::clock::time() + 86_400 * 400)
         .unwrap_err();

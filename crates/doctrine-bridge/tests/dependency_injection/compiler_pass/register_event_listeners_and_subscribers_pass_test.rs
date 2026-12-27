@@ -349,7 +349,7 @@ fn testConstraintCrossingAPriorityThrows(mut container: ContainerBuilder) {
     );
     assert_eq!(
         "Cannot order the listeners of event \"foo\" on connection \"default\": the priority of \"b\" (0) contradicts its \"before\" constraint on \"a\" (10): raise it to 10 or more, remove it, or drop the constraint.",
-        error.to_string()
+        error.message()
     );
 }
 
