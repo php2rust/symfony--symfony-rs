@@ -135,6 +135,15 @@ pub fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Valu
     )
 }
 
+/// Declares the interfaces that `registry` does not know.
+pub fn add_interfaces(registry: &mut ClassRegistry, interfaces: &[&str]) {
+    for interface in interfaces {
+        if registry.class(interface).is_none() {
+            registry.add_class(ClassMetadata::interface(interface));
+        }
+    }
+}
+
 /// Gives the class `class` the constructor `constructor` in `registry`,
 /// keeping what the registry knows of the class.
 pub fn add_class(
@@ -143,6 +152,7 @@ pub fn add_class(
     interfaces: &[&str],
     constructor: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
 ) {
+    add_interfaces(registry, interfaces);
     let metadata = registry
         .class(class)
         .map_or_else(

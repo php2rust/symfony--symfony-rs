@@ -10,13 +10,20 @@
 use php_value::{PhpArray, Value, php_array};
 use symfony_bundle_test::{Passes, container, container_from, registry};
 use symfony_dependency_injection::ContainerBuilder;
+use symfony_dependency_injection::class_metadata::ClassMetadata;
 use symfony_dependency_injection::loader::lock;
 use symfony_type_info::bundle::TypeInfoBundle;
 use symfony_type_info::services;
 
 fn create_container(config: Option<PhpArray>) -> ContainerBuilder {
     let builder = container(
-        &registry(services::register_classes),
+        &registry(|registry| {
+            services::register_classes(registry);
+            // phpstan/phpdoc-parser is installed
+            registry.add_class(ClassMetadata::class(
+                "PHPStan\\PhpDocParser\\Parser\\PhpDocParser",
+            ));
+        }),
         &php_array!["kernel.debug" => false],
     )
     .unwrap();

@@ -5,16 +5,21 @@
 
 use std::sync::Arc;
 
-use symfony_dependency_injection::bundle_support::service::{add_class, argument, type_error};
+use symfony_dependency_injection::bundle_support::service::{
+    add_class, add_interfaces, argument, type_error,
+};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::object::arc_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_messenger::dependency_injection::services::HandlerObject;
 
+use crate::consumer::CONSUMER_INTERFACE;
 use crate::messenger::ConsumeRemoteEventHandler;
 
-/// Declares the constructor of `ConsumeRemoteEventHandler` to `registry`.
+/// Declares the constructor of `ConsumeRemoteEventHandler` and the
+/// consumer interface to `registry`.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    add_interfaces(registry, &[CONSUMER_INTERFACE]);
     add_class(
         registry,
         ConsumeRemoteEventHandler::CLASS,

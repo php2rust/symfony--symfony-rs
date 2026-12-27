@@ -107,8 +107,9 @@ pub struct TestKernel {
 }
 
 impl TestKernel {
-    /// A kernel of class `class` whose `registerBundles()` gives what
-    /// `bundles` does.
+    /// A kernel of class `class` whose `registerBundles()` gives
+    /// `ServicesBundle`, which each component bundle requires, and what
+    /// `bundles` does. The caller lists other required bundles.
     pub fn new<B, I>(class: &str, registry: &Arc<ClassRegistry>, bundles: B) -> Self
     where
         B: Fn() -> I + Send + Sync + 'static,
@@ -200,7 +201,10 @@ impl KernelSubclass for TestKernel {
         &self,
         _kernel: &AbstractKernel<Self>,
     ) -> Result<Vec<Arc<dyn BundleInterface>>> {
-        Ok((self.bundles)())
+        // Every component bundle has `#[RequiredBundle(ServicesBundle::class)]`.
+        let mut bundles = vec![Arc::new(ServicesBundle::bundle()) as Arc<dyn BundleInterface>];
+        bundles.extend((self.bundles)());
+        Ok(bundles)
     }
 
     fn build(&self, _kernel: &AbstractKernel<Self>, c: &mut ContainerBuilder) -> Result<()> {

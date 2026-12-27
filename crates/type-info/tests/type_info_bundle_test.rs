@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use php_value::{Value, php_array};
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
+use symfony_dependency_injection::class_metadata::ClassMetadata;
 use symfony_type_info::Type;
 use symfony_type_info::bundle::TypeInfoBundle;
 use symfony_type_info::reflection::Subject;
@@ -21,7 +22,13 @@ const DUMMY: &str = "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithCon
 fn resolver() -> Arc<dyn TypeResolverInterface> {
     let kernel = TestKernel::new(
         "Symfony\\Component\\TypeInfo\\Tests\\TestTypeInfoKernel",
-        &registry(services::register_classes),
+        &registry(|registry| {
+            services::register_classes(registry);
+            // phpstan/phpdoc-parser is installed
+            registry.add_class(ClassMetadata::class(
+                "PHPStan\\PhpDocParser\\Parser\\PhpDocParser",
+            ));
+        }),
         || [Arc::new(TypeInfoBundle::bundle()) as _],
     )
     .with_configuration(|container| {

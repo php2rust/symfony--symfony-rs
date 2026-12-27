@@ -140,6 +140,27 @@ fn testLockFromARootLevelDsn() {
     );
 }
 
+/// An inline definition's class, factory and arguments, for
+/// `assertEquals()`.
+fn plain_definition(value: &Value) -> Value {
+    if let Value::Array(values) = value {
+        let values = values.iter();
+        return Value::Array(
+            values
+                .map(|(key, value)| (key.clone(), plain_definition(value)))
+                .collect(),
+        );
+    }
+    let Some(definition) = Definition::from_value(value) else {
+        return value.clone();
+    };
+    Value::Array(php_array![
+        definition.class().map_or(Value::Null, Value::from),
+        definition.factory(),
+        plain_definition(&Value::Array(definition.arguments())),
+    ])
+}
+
 #[test]
 fn testNamedLocks() {
     let container = create_container(lock_named);
@@ -183,8 +204,8 @@ fn testNamedLocks() {
     let flock = container.get_definition(".lock.flock.store").unwrap();
     assert_eq!(2, definition.arguments().len());
     assert_eq!(
-        format!("{:?}", flock.argument(0).unwrap()),
-        format!("{:?}", definition.argument(0).unwrap())
+        plain_definition(&flock.argument(0).unwrap()),
+        plain_definition(&definition.argument(0).unwrap())
     );
     assert_eq!(Value::Bool(true), definition.argument(1).unwrap());
     assert!(definition.has_tag("lock.store"));

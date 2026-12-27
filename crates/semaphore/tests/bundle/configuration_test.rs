@@ -20,7 +20,7 @@ fn processed(config: impl Into<Value>) -> PhpArray {
 #[case("redis://default", php_array!["enabled" => true, "resources" => php_array!["default" => "redis://default"]])]
 #[case(php_array!["foo" => "redis://foo", "bar" => "redis://bar"], php_array!["enabled" => true, "resources" => php_array!["foo" => "redis://foo", "bar" => "redis://bar"]])]
 #[case(php_array!["default" => "redis://default"], php_array!["enabled" => true, "resources" => php_array!["default" => "redis://default"]])]
-#[case(php_array!["enabled" => false, 1 => "redis://default"], php_array!["enabled" => false, "resources" => php_array!["default" => "redis://default"]])]
+#[case(php_array!["enabled" => false, 0 => "redis://default"], php_array!["enabled" => false, "resources" => php_array!["default" => "redis://default"]])]
 #[case(php_array!["enabled" => false, "foo" => "redis://foo", "bar" => "redis://bar"], php_array!["enabled" => false, "resources" => php_array!["foo" => "redis://foo", "bar" => "redis://bar"]])]
 #[case(php_array!["enabled" => false, "default" => "redis://default"], php_array!["enabled" => false, "resources" => php_array!["default" => "redis://default"]])]
 #[case(php_array!["resources" => "redis://default"], php_array!["enabled" => true, "resources" => php_array!["default" => "redis://default"]])]
