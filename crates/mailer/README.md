@@ -46,11 +46,16 @@ in PHP is `clone_message()` and `clone_envelope()`.
 
 | `AbstractHttpTransport` (the client, `HttpClient::create()` when none is given; the response's `debug` info appended to the message or to the `HttpTransportException`) and `AbstractApiTransport` (only a `Message` is sent, `MessageConverter::toEmail()`) (feature `http-client`) | `Transport/AbstractHttpTransport.php`, `Transport/AbstractApiTransport.php`, `Exception/HttpTransportException.php` | AbstractApiTransportTest |
 | The `mailer:test` command (feature `console`) | `Command/MailerTestCommand.php` | MailerTestCommandTest |
+| `MailerBundle`, its compiler pass and the constructors of its services (feature `dependency-injection`); each bridge has `dependency_injection::register_classes()` | `MailerBundle.php`, `Resources/config/*.php`, `DependencyInjection/*.php` | ConfigurationTest, RemoveMissingDependenciesPassTest, MailerBundleTest |
 
 `AbstractTransport` refuses a twig-bridge `TemplatedEmail` that was not
 rendered (an `Email` whose subclass state is not rendered:
 `symfony_mime::EmailSubclass`).
 
-Not ported yet: `AbstractApiTransport::getRecipients()` (it compares the
-addresses by object identity); `MailerBundle` with its configuration and
-services (FrameworkBundle still has them).
+PHP's `openssl` extension is taken as loaded: `MailerBundle` knows the cipher
+names from a fixed table. The PGP/MIME listeners of the container take only the
+closure of a `PgpSigner` or `PgpEncrypter` service. An application makes the
+value of its own transport factory service with
+`dependency_injection::transport_factory_value()`, and declares the classes of
+the bridges that it uses to its class registry: PHP finds them with
+`class_exists()`.

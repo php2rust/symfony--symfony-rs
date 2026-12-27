@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod smsc_transport;
 pub mod smsc_transport_factory;
 

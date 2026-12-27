@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod bus;
 pub mod channel;
 pub mod chatter;

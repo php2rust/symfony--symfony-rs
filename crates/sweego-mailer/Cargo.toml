@@ -26,6 +26,19 @@ symfony-mime = { path = "../mime" }
 symfony-remote-event = { path = "../remote-event" }
 # SweegoRequestParser (an AbstractRequestParser).
 symfony-webhook = { path = "../webhook" }
+# The services of MailerBundle (feature `dependency-injection`).
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+
+[features]
+# The bridge's classes for a container's class registry
+# (`dependency_injection::register_classes()`).
+dependency-injection = [
+    "dep:symfony-clock",
+    "dep:symfony-dependency-injection",
+    "symfony-mailer/dependency-injection",
+    "symfony-webhook/dependency-injection",
+]
 
 [dev-dependencies]
 rstest = "0.26.1"

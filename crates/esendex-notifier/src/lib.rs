@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod esendex_options;
 pub mod esendex_transport;
 pub mod esendex_transport_factory;

@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod linked_in_author_type;
 pub mod linked_in_options;
 pub mod linked_in_transport;

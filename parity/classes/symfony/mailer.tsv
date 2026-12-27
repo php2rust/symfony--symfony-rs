@@ -2,7 +2,7 @@
 Command/MailerTestCommand.php	MailerTestCommand	53	ported	crates/mailer/src/command/mailer_test_command.rs
 DataCollector/MessageDataCollector.php	MessageDataCollector	33	ported	crates/mailer/src/data_collector/message_data_collector.rs
 DelayedEnvelope.php	DelayedEnvelope	63	ported	crates/mailer/src/envelope.rs
-DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	16	pending	
+DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	16	ported	crates/mailer/src/dependency_injection/remove_missing_dependencies_pass.rs
 Envelope.php	Envelope	62	ported	crates/mailer/src/envelope.rs
 Event/FailedMessageEvent.php	FailedMessageEvent	19	ported	crates/mailer/src/event/failed_message_event.rs
 Event/MessageEvent.php	MessageEvent	65	ported	crates/mailer/src/event/message_event.rs
@@ -35,16 +35,16 @@ Header/MetadataHeader.php	MetadataHeader	15	ported	crates/mailer/src/header/meta
 Header/TagHeader.php	TagHeader	9	ported	crates/mailer/src/header/tag_header.rs
 Header/TrackingHeader.php	TrackingHeader	53	ported	crates/mailer/src/header/tracking_header.rs
 Mailer.php	Mailer	46	ported	crates/mailer/src/mailer.rs
-MailerBundle.php	MailerBundle	515	pending	
+MailerBundle.php	MailerBundle	515	ported	crates/mailer/src/bundle/mod.rs
 MailerInterface.php	MailerInterface	7	ported	crates/mailer/src/mailer.rs
 Messenger/MessageHandler.php	MessageHandler	21	ported	crates/mailer/src/messenger/message_handler.rs
 Messenger/SendEmailMessage.php	SendEmailMessage	19	ported	crates/mailer/src/messenger/send_email_message.rs
 RemoteTemplate.php	RemoteTemplate	17	ported	crates/mailer/src/remote_template.rs
 RemoteTemplateEmail.php	RemoteTemplateEmail	48	ported	crates/mailer/src/remote_template_email.rs
-Resources/config/mailer.php	-	140	pending	
-Resources/config/mailer_debug.php	-	15	pending	
-Resources/config/mailer_transports.php	-	79	pending	
-Resources/config/mailer_webhook.php	-	106	pending	
+Resources/config/mailer.php	-	140	ported	crates/mailer/src/bundle/mailer_config.rs
+Resources/config/mailer_debug.php	-	15	ported	crates/mailer/src/bundle/mailer_debug_config.rs
+Resources/config/mailer_transports.php	-	79	ported	crates/mailer/src/bundle/mailer_transports_config.rs
+Resources/config/mailer_webhook.php	-	106	ported	crates/mailer/src/bundle/mailer_webhook_config.rs
 SentMessage.php	SentMessage	64	ported	crates/mailer/src/sent_message.rs
 Test/AbstractTransportFactoryTestCase.php	AbstractTransportFactoryTestCase	41	ported	crates/mailer/src/test/abstract_transport_factory_test_case.rs
 Test/Constraint/EmailCount.php	EmailCount	37	ported	crates/mailer/src/test/constraint/email_count.rs

@@ -22,7 +22,9 @@ use symfony_dependency_injection::bundle_support::config;
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, add_interfaces, argument, string_argument, type_error,
 };
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{
+    ClassRegistry, MethodMetadata, ParameterMetadata,
+};
 use symfony_http_client::dependency_injection::services::{
     HTTP_CLIENT_INTERFACE, HttpClientObject,
 };
@@ -54,6 +56,8 @@ pub const REQUEST_PARSER: &str = "Symfony\\Component\\Webhook\\Client\\RequestPa
 pub const WEBHOOK_CONTROLLER: &str = "Symfony\\Component\\Webhook\\Controller\\WebhookController";
 /// `RequestFactory::class`.
 pub const REQUEST_FACTORY: &str = "Symfony\\Component\\Webhook\\Test\\RequestFactory";
+const PAYLOAD_CONVERTER_INTERFACE: &str =
+    "Symfony\\Component\\RemoteEvent\\PayloadConverterInterface";
 const TRANSPORT_INTERFACE: &str = "Symfony\\Component\\Webhook\\Server\\TransportInterface";
 const TRANSPORT: &str = "Symfony\\Component\\Webhook\\Server\\Transport";
 const TRACEABLE_TRANSPORT: &str = "Symfony\\Component\\Webhook\\Server\\TraceableTransport";
@@ -93,6 +97,79 @@ pub fn parser_value(class: &str, parser: Arc<dyn RequestParserInterface>) -> Val
     Service::new(class, parser)
         .implementing(&[REQUEST_PARSER_INTERFACE])
         .into_value()
+}
+
+/// Declares to `registry` the request parser `class` of a bridge and its
+/// payload converter: `parameters` are the names and the types of the
+/// parser's constructor, `make` its constructor.
+pub fn add_request_parser(
+    registry: &mut ClassRegistry,
+    (class, converter): (&'static str, &'static str),
+    parameters: &[(&str, &str)],
+    make: fn(&PhpArray) -> Arc<dyn RequestParserInterface>,
+) {
+    add_class(
+        registry,
+        converter,
+        &[PAYLOAD_CONVERTER_INTERFACE],
+        move |_| {
+            Ok(Service::new(converter, ())
+                .implementing(&[PAYLOAD_CONVERTER_INTERFACE])
+                .into_value())
+        },
+    );
+    declare_parser(registry, class, parameters, 1, make);
+}
+
+/// Declares to `registry` the request parser `class` of a bridge that has
+/// no payload converter: each of its `parameters` has a default value.
+pub fn add_plain_request_parser(
+    registry: &mut ClassRegistry,
+    class: &'static str,
+    parameters: &[(&str, &str)],
+    make: fn(&PhpArray) -> Arc<dyn RequestParserInterface>,
+) {
+    declare_parser(registry, class, parameters, 0, make);
+}
+
+/// Declares the parser `class`, the first `required` of whose parameters
+/// have no default value.
+fn declare_parser(
+    registry: &mut ClassRegistry,
+    class: &'static str,
+    parameters: &[(&str, &str)],
+    required: usize,
+    make: fn(&PhpArray) -> Arc<dyn RequestParserInterface>,
+) {
+    add_class(registry, class, &[REQUEST_PARSER_INTERFACE], move |a| {
+        Ok(parser_value(class, make(a)))
+    });
+    if let Some(known) = registry.class(class) {
+        let parameters = parameters
+            .iter()
+            .enumerate()
+            .map(|(i, (name, ty))| {
+                let parameter = ParameterMetadata::new(name, Some(ty));
+                if i < required {
+                    parameter
+                } else {
+                    parameter.with_default(Value::Null)
+                }
+            })
+            .collect();
+        registry.add_class(
+            (*known)
+                .clone()
+                .with_method(MethodMetadata::public("__construct").with_parameters(parameters)),
+        );
+    }
+}
+
+/// Declares the constant `name` of the class `class`.
+pub fn add_class_constant(registry: &mut ClassRegistry, class: &str, name: &str, value: &Value) {
+    if let Some(known) = registry.class(class) {
+        registry.add_class((*known).clone().with_constant(name, value.clone()));
+    }
 }
 
 /// The request parser a PHP value holds.

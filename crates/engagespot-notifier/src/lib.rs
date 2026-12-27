@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod engagespot_options;
 pub mod engagespot_transport;
 pub mod engagespot_transport_factory;

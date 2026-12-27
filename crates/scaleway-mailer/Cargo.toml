@@ -35,6 +35,23 @@ symfony-webhook = { path = "../webhook" }
 # hash('xxh128') of the certificate's cache key.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 x509-cert = { version = "0.3.2", features = ["pem"] }
+# The services of MailerBundle (feature `dependency-injection`).
+symfony-cache = { path = "../cache", optional = true }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+
+[features]
+# The bridge's classes for a container's class registry
+# (`dependency_injection::register_classes()`).
+dependency-injection = [
+    "dep:symfony-clock",
+    "dep:symfony-dependency-injection",
+    "dep:symfony-cache",
+    "symfony-cache/dependency-injection",
+    "symfony-http-client/dependency-injection",
+    "symfony-mailer/dependency-injection",
+    "symfony-webhook/dependency-injection",
+]
 
 [dev-dependencies]
 # The certificate chains of tests/webhook/certificate_test.rs.

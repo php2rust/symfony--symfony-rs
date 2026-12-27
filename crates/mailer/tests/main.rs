@@ -17,11 +17,17 @@ mod abstract_transport_test;
 mod command;
 #[cfg(feature = "data-collector")]
 mod data_collector;
+#[cfg(feature = "dependency-injection")]
+mod dependency_injection;
 mod dsn_test;
 mod envelope_test;
 mod event_listener;
 mod failover_transport_test;
 mod header;
+#[cfg(feature = "dependency-injection")]
+mod mailer_bundle_test;
+#[cfg(feature = "dependency-injection")]
+mod mailer_services_test;
 mod mailer_test;
 #[cfg(feature = "messenger")]
 mod message_events_test;

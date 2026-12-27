@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod redlink_options;
 pub mod redlink_transport;
 pub mod redlink_transport_factory;

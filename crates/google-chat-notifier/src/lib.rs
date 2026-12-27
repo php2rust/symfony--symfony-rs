@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod google_chat_options;
 pub mod google_chat_transport;
 pub mod google_chat_transport_factory;

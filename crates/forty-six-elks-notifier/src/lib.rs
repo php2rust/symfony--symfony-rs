@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod forty_six_elks_transport;
 pub mod forty_six_elks_transport_factory;
 

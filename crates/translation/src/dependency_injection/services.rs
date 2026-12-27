@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::ClassRegistry;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use symfony_dependency_injection::bundle_support::service::Service;
 use symfony_dependency_injection::class_metadata::ClassMetadata;
 pub use symfony_translation_contracts::translator_object::{Methods, TranslatorObject};
 use symfony_translation_contracts::{LocaleAwareInterface, TranslatorInterface};
@@ -20,6 +21,7 @@ use symfony_translation_contracts::{LocaleAwareInterface, TranslatorInterface};
 use super::TRANSLATOR_INTERFACE;
 use crate::data_collector_translator::{DataCollectorTranslator, TranslatorBag};
 use crate::formatter::{IntlFormatterInterface, MessageFormatter, MessageFormatterInterface};
+use crate::html_translator::HtmlTranslator;
 use crate::identity_translator::IdentityTranslator;
 use crate::loader::{
     CsvFileLoader, IcuDatFileLoader, IcuResFileLoader, IniFileLoader, JsonFileLoader,
@@ -359,12 +361,64 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(IDENTITY_TRANSLATOR, Arc::new(|_| identity_translator()));
     add(MESSAGE_FORMATTER, Arc::new(construct_message_formatter));
     add(locale_switcher::CLASS, Arc::new(construct_locale_switcher));
+    add(HTML_TRANSLATOR, Arc::new(construct_html_translator));
     for (class, loader) in LOADERS {
         add(
             class,
             Arc::new(move |arguments| LoaderObject::value(class, loader(arguments))),
         );
     }
+}
+
+/// `Symfony\Component\Translation\HtmlTranslator`.
+pub const HTML_TRANSLATOR: &str = "Symfony\\Component\\Translation\\HtmlTranslator";
+
+/// The HTML translator of a `translator.html` service.
+pub fn html_translator_of(value: &Value) -> Option<Arc<HtmlTranslator>> {
+    Service::<Arc<HtmlTranslator>>::of(value).cloned()
+}
+
+/// `new HtmlTranslator($translator, $charset)`.
+fn construct_html_translator(arguments: &PhpArray) -> Value {
+    let given = argument(arguments, 0, "translator")
+        .cloned()
+        .unwrap_or_default();
+    let translator = match (translator_bag_of(&given), TranslatorObject::of(&given)) {
+        (Some(bag), _) => HtmlTranslator::new(bag),
+        (None, Some(translator)) => HtmlTranslator::with_translator(translator),
+        (None, None) => HtmlTranslator::with_translator(Arc::new(IdentityTranslator::default())),
+    };
+    let translator = match argument(arguments, 1, "charset").and_then(string_of) {
+        Some(charset) => translator.with_charset(&charset),
+        None => translator,
+    };
+    Service::new(HTML_TRANSLATOR, Arc::new(translator))
+        .with_methods(&["trans"], |translator, name, arguments| {
+            name.eq_ignore_ascii_case("trans").then(|| {
+                let array = |i: usize| {
+                    let given = arguments.get(i).and_then(Value::as_array);
+                    given.cloned().unwrap_or_default()
+                };
+                let id = arguments.first().and_then(Value::to_php_string);
+                let domain = arguments.get(3).and_then(optional_string);
+                let locale = arguments.get(4).and_then(optional_string);
+                translator
+                    .trans(
+                        id.unwrap_or_default().as_bytes(),
+                        &array(1),
+                        &array(2),
+                        domain.as_deref(),
+                        locale.as_deref(),
+                    )
+                    .map(Value::String)
+            })
+        })
+        .into_value()
+}
+
+/// A `?string` argument.
+fn optional_string(value: &Value) -> Option<String> {
+    (!value.is_null()).then(|| string_of(value)).flatten()
 }
 
 /// `Symfony\Component\Translation\DataCollectorTranslator`.

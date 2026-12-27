@@ -1,9 +1,13 @@
-//! The run-time services of `FrameworkBundle`'s `mailer.php`,
-//! `mailer_transports.php` and `mailer_debug.php` for a container's class
-//! registry (feature `dependency-injection`): the mailer, the `Transport`
-//! factory and the transport factories, the messenger handler, the
-//! listeners and (feature `data-collector`) the `mailer.data_collector`
-//! collector.
+//! The compiler pass of `MailerBundle`, and the run-time services of its
+//! `mailer.php`, `mailer_transports.php` and `mailer_debug.php` for a
+//! container's class registry (feature `dependency-injection`): the
+//! mailer, the `Transport` factory and the transport factories, the
+//! messenger handler, the listeners, (feature `console`) the
+//! `mailer:test` command and (feature `data-collector`) the
+//! `mailer.data_collector` collector.
+//!
+//! A bridge declares its transport factory with
+//! [`add_transport_factory`].
 //!
 //! `Transport` walks the container's `mailer.transport_factory` iterator
 //! at each `fromString()`, as PHP walks its `iterable`: a factory is made
@@ -14,27 +18,38 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "pgp")]
+mod pgp_services;
+mod remove_missing_dependencies_pass;
+
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use symfony_dependency_injection::bundle_support::service::{Service, add_interfaces};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
+use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, callable_of, dispatcher_of};
-use symfony_messenger::dependency_injection::services::{HandlerObject, bus_of};
+use symfony_http_client::dependency_injection::services::HttpClientObject;
+use symfony_messenger::dependency_injection::services::{HandlerObject, bus_of, declare_handler};
 use symfony_mime::address::AddressArg;
 use symfony_mime::dependency_injection::mailer_objects::{
     BODY_RENDERER_INTERFACE, BodyRendererObject, DKIM_SIGNER, DkimSignerObject, HEADERS,
-    HeadersObject, SMimeSignerObject,
+    HeadersObject, SMimeSignerObject, header_value,
 };
+use symfony_rate_limiter::service_object::RateLimiterFactoryObject;
 
 use crate::event_listener::dkim_signed_message_listener::DkimSignedMessageListener;
 use crate::event_listener::envelope_listener::EnvelopeListener;
+use crate::event_listener::in_memory_smime_certificate_repository::InMemorySmimeCertificateRepository;
 use crate::event_listener::message_listener::MessageListener;
-use crate::event_listener::message_logger_listener::MessageLoggerListener;
+use crate::event_listener::message_logger_listener::{Disabled, MessageLoggerListener};
 use crate::event_listener::messenger_transport_listener::MessengerTransportListener;
 use crate::event_listener::smime_certificate_repository_interface::SmimeCertificateRepositoryInterface;
 use crate::event_listener::smime_encrypted_message_listener::{
@@ -42,6 +57,7 @@ use crate::event_listener::smime_encrypted_message_listener::{
 };
 use crate::event_listener::smime_signed_message_listener::SmimeSignedMessageListener;
 use crate::exception::Error as MailerError;
+use crate::header::TrackingHeader;
 use crate::mailer::{Mailer, MailerInterface};
 use crate::messenger::message_handler::MessageHandler;
 use crate::transport::abstract_transport_factory::AbstractTransportFactory;
@@ -49,10 +65,12 @@ use crate::transport::native_transport_factory::NativeTransportFactory;
 use crate::transport::null_transport_factory::NullTransportFactory;
 use crate::transport::sendmail_transport_factory::SendmailTransportFactory;
 use crate::transport::smtp::EsmtpTransportFactory;
-use crate::transport::transport_factory_interface::SharedTransportFactory;
+use crate::transport::transport_factory_interface::{
+    SharedTransportFactory, TransportFactoryInterface,
+};
 use crate::transport::transport_interface::{SharedTransport, TransportInterface};
 use crate::transport::transports::Transports;
-use crate::transport_factory::Transport;
+use crate::transport_factory::{RateLimiterLocator, Transport};
 use crate::{EnvelopeRef, SentMessage, SharedMessage};
 
 /// `Mailer::class`.
@@ -88,8 +106,21 @@ const SMIME_ENCRYPTED_MESSAGE_LISTENER: &str =
 /// `SmimeCertificateRepositoryInterface::class`.
 const SMIME_CERTIFICATE_REPOSITORY_INTERFACE: &str =
     "Symfony\\Component\\Mailer\\EventListener\\SmimeCertificateRepositoryInterface";
+/// `InMemorySmimeCertificateRepository::class`.
+pub const IN_MEMORY_SMIME_CERTIFICATE_REPOSITORY: &str =
+    "Symfony\\Component\\Mailer\\EventListener\\InMemorySmimeCertificateRepository";
+/// `InMemoryPgpPublicKeyRepository::class`.
+pub const IN_MEMORY_PGP_PUBLIC_KEY_REPOSITORY: &str =
+    "Symfony\\Component\\Mailer\\EventListener\\InMemoryPgpPublicKeyRepository";
 /// `Symfony\Contracts\Service\ResetInterface`.
 const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
+
+const ABSTRACT_TRANSPORT_FACTORY: &str =
+    "Symfony\\Component\\Mailer\\Transport\\AbstractTransportFactory";
+const PGP_PUBLIC_KEY_REPOSITORY_INTERFACE: &str =
+    "Symfony\\Component\\Mailer\\EventListener\\PgpPublicKeyRepositoryInterface";
+const EVENT_SUBSCRIBER_INTERFACE: &str =
+    "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
 
 /// The value at `index` (or `name`) of a constructor's arguments, `null`
 /// when it is not given.
@@ -168,6 +199,24 @@ impl PhpObject for TransportObject {
     fn to_php_string(&self) -> Option<php_value::PhpString> {
         Some(self.transport.to_string().into())
     }
+
+    fn methods(&self) -> Vec<String> {
+        if self.class == TRANSPORTS {
+            vec!["close".to_owned()]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+        // `Transports::close()`, of the `kernel.reset` tag
+        (self.class == TRANSPORTS && name.eq_ignore_ascii_case("close")).then(|| {
+            self.transport
+                .stop_connection()
+                .map(|()| Value::Null)
+                .map_err(|e| thrown(&e))
+        })
+    }
 }
 
 /// The transport a PHP value holds, if it is a transport service.
@@ -216,42 +265,35 @@ fn transport_factory_of(value: &Value) -> Option<SharedTransportFactory> {
 
 /// `__construct($dispatcher, $client, $logger)` of a transport factory.
 fn factory_base(arguments: &PhpArray) -> AbstractTransportFactory {
-    AbstractTransportFactory::new(
+    let mut base = AbstractTransportFactory::new(
         dispatcher_of(&argument(arguments, 0, "dispatcher")),
         logger_of(&argument(arguments, 2, "logger")),
-    )
+    );
+    base.client =
+        HttpClientObject::of(&argument(arguments, 1, "client")).map(|client| Arc::new(client) as _);
+    base
 }
 
-/// `new NullTransportFactory($dispatcher, $client, $logger)`.
-fn new_null_transport_factory(arguments: &PhpArray) -> Value {
-    Value::new_object(TransportFactoryObject {
-        class: NULL_TRANSPORT_FACTORY,
-        factory: Arc::new(NullTransportFactory::new(factory_base(arguments))),
-    })
+/// A transport factory of the class `class`, as a PHP value: what an
+/// application's own factory service gives.
+pub fn transport_factory_value(class: &'static str, factory: SharedTransportFactory) -> Value {
+    Value::new_object(TransportFactoryObject { class, factory })
 }
 
-/// `new SendmailTransportFactory($dispatcher, $client, $logger)`.
-fn new_sendmail_transport_factory(arguments: &PhpArray) -> Value {
-    Value::new_object(TransportFactoryObject {
-        class: SendmailTransportFactory::CLASS,
-        factory: Arc::new(SendmailTransportFactory::new(factory_base(arguments))),
-    })
-}
-
-/// `new EsmtpTransportFactory($dispatcher, $client, $logger)`.
-fn new_esmtp_transport_factory(arguments: &PhpArray) -> Value {
-    Value::new_object(TransportFactoryObject {
-        class: EsmtpTransportFactory::CLASS,
-        factory: Arc::new(EsmtpTransportFactory::new(factory_base(arguments))),
-    })
-}
-
-/// `new NativeTransportFactory($dispatcher, $client, $logger)`.
-fn new_native_transport_factory(arguments: &PhpArray) -> Value {
-    Value::new_object(TransportFactoryObject {
-        class: NativeTransportFactory::CLASS,
-        factory: Arc::new(NativeTransportFactory::new(factory_base(arguments))),
-    })
+/// Declares to `registry` the transport factory `class`, a child class of
+/// `AbstractTransportFactory` that `make` constructs from its arguments.
+pub fn add_transport_factory<F: TransportFactoryInterface + 'static>(
+    registry: &mut ClassRegistry,
+    class: &'static str,
+    make: fn(AbstractTransportFactory) -> F,
+) {
+    add_interfaces(registry, &[TRANSPORT_FACTORY_INTERFACE]);
+    add(registry, class, &[TRANSPORT_FACTORY_INTERFACE], move |a| {
+        Ok(transport_factory_value(
+            class,
+            Arc::new(make(factory_base(a))),
+        ))
+    });
 }
 
 /// The `Transport` service: `fromStrings()` and `fromString()`.
@@ -356,9 +398,39 @@ impl TransportInterface for LazyTransports {
             Err(error) => Err(error.clone()),
         }
     }
+
+    fn stop_connection(&self) -> crate::Result<()> {
+        match self.made.get() {
+            Some(Ok(transports)) => transports.close(),
+            // no message was sent: no connection is open
+            _ => Ok(()),
+        }
+    }
 }
 
-/// `new Transport($factories)`.
+/// `$rateLimiterLocator`: the rate limiter factories of the locator
+/// `value` by the name of their transport.
+fn rate_limiters(value: Value) -> RateLimiterLocator {
+    Arc::new(move |name| {
+        let Some(locator) =
+            symfony_dependency_injection::object::downcast::<ServiceLocator>(&value)
+        else {
+            return Ok(None);
+        };
+        if !locator.has(name) {
+            return Ok(None);
+        }
+        let service = locator.get(name).map_err(|e| {
+            symfony_mime::Error::foreign(
+                vec![e.class(), "Exception".to_owned(), "Throwable".to_owned()],
+                e.message(),
+            )
+        })?;
+        Ok(RateLimiterFactoryObject::of(&service))
+    })
+}
+
+/// `new Transport($factories, $rateLimiterLocator)`.
 fn new_transport(arguments: &PhpArray) -> Result<Value> {
     let factories = argument(arguments, 0, "factories");
     let transport =
@@ -389,6 +461,12 @@ fn new_transport(arguments: &PhpArray) -> Result<Value> {
                 &factories,
             ));
         };
+    let locator = argument(arguments, 1, "rateLimiterLocator");
+    let transport = if locator.is_null() {
+        transport
+    } else {
+        transport.with_rate_limiters(rate_limiters(locator))
+    };
     Ok(Value::new_object(TransportBuilderObject(transport)))
 }
 
@@ -653,11 +731,29 @@ fn new_smime_encrypted_message_listener(arguments: &PhpArray) -> Result<Value> {
     Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
 }
 
-/// `new MessageLoggerListener()`: with `reset()` (`kernel.reset`).
-fn new_message_logger_listener() -> Value {
-    let listener = Arc::new(MessageLoggerListener::new(None));
+/// `new MessageLoggerListener($disabled)`: with `reset()`
+/// (`kernel.reset`).
+fn new_message_logger_listener(arguments: &PhpArray) -> Result<Value> {
+    let disabled_value = argument(arguments, 0, "disabled");
+    let disabled: Option<Disabled> = if disabled_value.is_null() {
+        None
+    } else {
+        let Some(disabled) = Closure::from_value(&disabled_value).cloned() else {
+            return Err(type_error(
+                &format!("{}::__construct", MessageLoggerListener::CLASS),
+                1,
+                "disabled",
+                "?Closure",
+                &disabled_value,
+            ));
+        };
+        Some(Box::new(move || {
+            disabled.invoke(&[]).is_ok_and(|v| v.is_truthy())
+        }))
+    };
+    let listener = Arc::new(MessageLoggerListener::new(disabled));
     let reset = Arc::clone(&listener);
-    CallableObject::subscriber(listener)
+    Ok(CallableObject::subscriber(listener)
         .with_interfaces(&[RESET_INTERFACE])
         .with_methods(&["reset"], move |name, _| {
             name.eq_ignore_ascii_case("reset").then(|| {
@@ -665,7 +761,7 @@ fn new_message_logger_listener() -> Value {
                 Ok(Value::Null)
             })
         })
-        .into_value()
+        .into_value())
 }
 
 /// The `MessageLoggerListener` a PHP value holds, if it is one.
@@ -675,58 +771,219 @@ pub fn message_logger_listener_of(value: &Value) -> Option<Arc<MessageLoggerList
     any.downcast::<MessageLoggerListener>().ok()
 }
 
+/// `find...PathFor($email)` of a repository in memory.
+type FindPath = Box<dyn Fn(&str) -> crate::Result<Option<String>> + Send + Sync>;
+
+/// A repository in memory of the class `class`, whose `method` `find` is;
+/// the listeners call it by name.
+fn in_memory_repository(
+    class: &'static str,
+    interface: &'static [&'static str],
+    method: &'static [&'static str],
+    find: FindPath,
+) -> Value {
+    Service::new(class, find)
+        .implementing(interface)
+        .with_methods(method, |find, _, arguments| {
+            let email = arguments.first().and_then(text).unwrap_or_default();
+            Some(
+                find(&email)
+                    .map(|path| path.map_or(Value::Null, Value::from))
+                    .map_err(|e| thrown(&e)),
+            )
+        })
+        .into_value()
+}
+
+/// The paths of a repository in memory by email address.
+fn paths(files: &Value) -> Vec<(String, String)> {
+    files.as_array().map_or_default(|files| {
+        files
+            .iter()
+            .map(|(email, path)| {
+                (
+                    String::from_utf8_lossy(&email.bytes()).into_owned(),
+                    text(path).unwrap_or_default(),
+                )
+            })
+            .collect()
+    })
+}
+
+/// `new InMemorySmimeCertificateRepository($certificates)`.
+fn new_in_memory_smime_certificate_repository(arguments: &PhpArray) -> Value {
+    let repository =
+        InMemorySmimeCertificateRepository::new(paths(&argument(arguments, 0, "certificates")));
+    in_memory_repository(
+        IN_MEMORY_SMIME_CERTIFICATE_REPOSITORY,
+        &[SMIME_CERTIFICATE_REPOSITORY_INTERFACE],
+        &["findCertificatePathFor"],
+        Box::new(move |email| repository.find_certificate_path_for(email)),
+    )
+}
+
+/// `new TrackingHeader($opens, $clicks)`.
+fn new_tracking_header(arguments: &PhpArray) -> Result<Value> {
+    let flag = |position, name| match argument(arguments, position, name) {
+        Value::Null => None,
+        flag => Some(flag.is_truthy()),
+    };
+    let header = TrackingHeader::create(flag(0, "opens"), flag(1, "clicks"))
+        .map_err(|e| container_error(&e.into()))?;
+    Ok(header_value(TrackingHeader::CLASS, header.into()))
+}
+
 /// Adds `class` to `registry` with `constructor`, keeping what the
 /// registry knows of it.
-fn add(registry: &mut ClassRegistry, class: &str, constructor: fn(&PhpArray) -> Result<Value>) {
+fn add(
+    registry: &mut ClassRegistry,
+    class: &str,
+    interfaces: &[&str],
+    constructor: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
+) {
     let metadata = registry
         .class(class)
-        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+        .map_or_else(
+            || ClassMetadata::class(class).with_interfaces(interfaces),
+            |c| (*c).clone(),
+        )
         .with_constructor(constructor);
     registry.add_class(metadata);
 }
 
-/// Declares to `registry` the constructors of the mailer services.
+/// Declares to `registry` the classes and interfaces of the mailer
+/// services, with their constructors.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    add(registry, MAILER, new_mailer);
-    add(registry, TRANSPORT, new_transport);
-    add(registry, NULL_TRANSPORT_FACTORY, |a| {
-        Ok(new_null_transport_factory(a))
-    });
-    add(registry, SendmailTransportFactory::CLASS, |a| {
-        Ok(new_sendmail_transport_factory(a))
-    });
-    add(registry, EsmtpTransportFactory::CLASS, |a| {
-        Ok(new_esmtp_transport_factory(a))
-    });
-    add(registry, NativeTransportFactory::CLASS, |a| {
-        Ok(new_native_transport_factory(a))
-    });
-    add(registry, MessageHandler::CLASS, new_message_handler);
-    add(registry, ENVELOPE_LISTENER, new_envelope_listener);
-    add(registry, MessageListener::CLASS, new_message_listener);
+    add_interfaces(
+        registry,
+        &[
+            MAILER_INTERFACE,
+            TRANSPORT_INTERFACE,
+            TRANSPORT_FACTORY_INTERFACE,
+            SMIME_CERTIFICATE_REPOSITORY_INTERFACE,
+            PGP_PUBLIC_KEY_REPOSITORY_INTERFACE,
+            RESET_INTERFACE,
+        ],
+    );
+    add(registry, MAILER, &[MAILER_INTERFACE], new_mailer);
+    add(registry, TRANSPORT, &[], new_transport);
+    if registry.class(TRANSPORTS).is_none() {
+        registry
+            .add_class(ClassMetadata::class(TRANSPORTS).with_interfaces(&[TRANSPORT_INTERFACE]));
+    }
+    if registry.class(ABSTRACT_TRANSPORT_FACTORY).is_none() {
+        registry.add_class(
+            ClassMetadata::class(ABSTRACT_TRANSPORT_FACTORY)
+                .with_abstract(true)
+                .with_interfaces(&[TRANSPORT_FACTORY_INTERFACE]),
+        );
+    }
+    add_transport_factory(registry, NULL_TRANSPORT_FACTORY, NullTransportFactory::new);
+    add_transport_factory(
+        registry,
+        SendmailTransportFactory::CLASS,
+        SendmailTransportFactory::new,
+    );
+    add_transport_factory(
+        registry,
+        EsmtpTransportFactory::CLASS,
+        EsmtpTransportFactory::new,
+    );
+    add_transport_factory(
+        registry,
+        NativeTransportFactory::CLASS,
+        NativeTransportFactory::new,
+    );
+    add(registry, MessageHandler::CLASS, &[], new_message_handler);
+    declare_handler(
+        registry,
+        MessageHandler::CLASS,
+        "Symfony\\Component\\Mailer\\Messenger\\SendEmailMessage",
+    );
+    add(registry, TrackingHeader::CLASS, &[], new_tracking_header);
+    add(
+        registry,
+        IN_MEMORY_SMIME_CERTIFICATE_REPOSITORY,
+        &[SMIME_CERTIFICATE_REPOSITORY_INTERFACE],
+        |a| Ok(new_in_memory_smime_certificate_repository(a)),
+    );
+    register_listeners(registry);
+    #[cfg(feature = "pgp")]
+    pgp_services::register_classes(registry);
+    #[cfg(feature = "console")]
+    register_command(registry);
+    #[cfg(feature = "data-collector")]
+    collector::register_classes(registry);
+}
+
+/// The listeners.
+fn register_listeners(registry: &mut ClassRegistry) {
+    let subscriber = &[EVENT_SUBSCRIBER_INTERFACE];
+    add_interfaces(registry, subscriber);
+    add(
+        registry,
+        ENVELOPE_LISTENER,
+        subscriber,
+        new_envelope_listener,
+    );
+    add(
+        registry,
+        MessageListener::CLASS,
+        subscriber,
+        new_message_listener,
+    );
     add(
         registry,
         DKIM_SIGNED_MESSAGE_LISTENER,
+        subscriber,
         new_dkim_signed_message_listener,
     );
     add(
         registry,
         SMIME_SIGNED_MESSAGE_LISTENER,
+        subscriber,
         new_smime_signed_message_listener,
     );
     add(
         registry,
         SMIME_ENCRYPTED_MESSAGE_LISTENER,
+        subscriber,
         new_smime_encrypted_message_listener,
     );
-    add(registry, MessageLoggerListener::CLASS, |_| {
-        Ok(new_message_logger_listener())
-    });
-    add(registry, MESSENGER_TRANSPORT_LISTENER, |_| {
+    add(
+        registry,
+        MessageLoggerListener::CLASS,
+        &[EVENT_SUBSCRIBER_INTERFACE, RESET_INTERFACE],
+        new_message_logger_listener,
+    );
+    add(registry, MESSENGER_TRANSPORT_LISTENER, subscriber, |_| {
         Ok(CallableObject::subscriber(Arc::new(MessengerTransportListener)).into_value())
     });
-    #[cfg(feature = "data-collector")]
-    collector::register_classes(registry);
+}
+
+/// The `mailer:test` command (feature `console`).
+#[cfg(feature = "console")]
+fn register_command(registry: &mut ClassRegistry) {
+    use symfony_console::application::SharedCommand;
+    use symfony_dependency_injection::exception::from_thrown;
+
+    use crate::command::mailer_test_command::MailerTestCommand;
+
+    add(registry, MailerTestCommand::CLASS, &[], |arguments| {
+        let transport_value = argument(arguments, 0, "transport");
+        let transport = transport_of(&transport_value).ok_or_else(|| {
+            type_error(
+                &format!("{}::__construct", MailerTestCommand::CLASS),
+                1,
+                "transport",
+                TRANSPORT_INTERFACE,
+                &transport_value,
+            )
+        })?;
+        let command = MailerTestCommand::command(transport)
+            .map_err(|error| from_thrown(error.class(), error.message()))?;
+        Ok(SharedCommand::new(command).to_value())
+    });
 }
 
 /// The `mailer.data_collector` service (feature `data-collector`).
@@ -777,6 +1034,7 @@ mod collector {
         add(
             registry,
             MessageDataCollector::CLASS,
+            &[],
             new_message_data_collector,
         );
     }

@@ -6322,11 +6322,13 @@ name = "symfony-aha-send-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -6342,6 +6344,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6369,6 +6372,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -6383,6 +6387,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6524,6 +6529,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "sha2 0.11.3",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -6540,6 +6546,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6568,6 +6575,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mime",
  "symfony-notifier",
@@ -6583,6 +6591,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -6598,6 +6607,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6696,6 +6706,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6707,6 +6718,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6718,6 +6730,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6737,6 +6750,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -6785,6 +6799,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6797,6 +6812,7 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-translation",
 ]
@@ -6875,6 +6891,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7017,6 +7034,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7049,6 +7067,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7081,6 +7100,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7102,6 +7122,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7114,6 +7135,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7128,6 +7150,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7159,6 +7182,7 @@ dependencies = [
  "rsa",
  "rstest",
  "sha2 0.11.3",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7222,6 +7246,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7305,6 +7330,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7316,6 +7342,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7327,6 +7354,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7338,6 +7366,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7370,6 +7399,7 @@ dependencies = [
  "rsa",
  "rstest",
  "sha2 0.11.3",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7563,6 +7593,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7575,6 +7606,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7586,6 +7618,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7607,6 +7640,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7618,6 +7652,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7687,6 +7722,7 @@ dependencies = [
  "php2rust-dom",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7777,6 +7813,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7788,6 +7825,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7800,6 +7838,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7811,6 +7850,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7852,6 +7892,7 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-translation",
 ]
@@ -7863,6 +7904,7 @@ dependencies = [
  "php2rs-php-fig-log",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-translation",
  "zip",
@@ -7876,6 +7918,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-notifier",
@@ -7891,6 +7934,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7904,6 +7948,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7918,6 +7963,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7947,17 +7993,28 @@ dependencies = [
  "rustls",
  "serde_json",
  "socket2",
+ "symfony-aha-send-mailer",
+ "symfony-bundle-test",
+ "symfony-config",
  "symfony-dependency-injection",
+ "symfony-dotenv",
  "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-mailer",
+ "symfony-mailgun-mailer",
+ "symfony-mailomat-mailer",
  "symfony-messenger",
  "symfony-mime",
  "symfony-rate-limiter",
+ "symfony-resend-mailer",
+ "symfony-scaleway-mailer",
+ "symfony-sendgrid-mailer",
+ "symfony-sweego-mailer",
  "symfony-twig-bridge",
+ "symfony-yaml",
 ]
 
 [[package]]
@@ -7969,6 +8026,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7982,11 +8040,13 @@ name = "symfony-mailgun-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -8006,6 +8066,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -8021,6 +8082,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8030,10 +8092,12 @@ name = "symfony-mailomat-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -8051,6 +8115,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -8066,6 +8131,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mime",
  "symfony-notifier",
@@ -8078,6 +8144,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mime",
  "symfony-notifier",
@@ -8091,6 +8158,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8102,6 +8170,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8113,6 +8182,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8169,6 +8239,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -8182,6 +8253,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8225,6 +8297,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8278,14 +8351,25 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-bluesky-notifier",
+ "symfony-bundle-test",
+ "symfony-config",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
+ "symfony-fake-chat-notifier",
+ "symfony-fake-sms-notifier",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-lox24-notifier",
  "symfony-mailer",
  "symfony-messenger",
  "symfony-mime",
+ "symfony-slack-notifier",
+ "symfony-smsbox-notifier",
+ "symfony-sweego-notifier",
+ "symfony-twilio-notifier",
+ "symfony-vonage-notifier",
 ]
 
 [[package]]
@@ -8296,6 +8380,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8309,6 +8394,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-http-client",
  "symfony-notifier",
@@ -8342,6 +8428,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8354,6 +8441,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8374,6 +8462,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8386,6 +8475,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "sha1 0.11.0",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8399,6 +8489,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8487,6 +8578,7 @@ dependencies = [
  "rstest",
  "sha1 0.11.0",
  "symfony-cache",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mime",
  "symfony-translation",
@@ -8499,6 +8591,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8510,6 +8603,7 @@ dependencies = [
  "php2rs-php-fig-log",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-translation",
 ]
@@ -8522,6 +8616,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -8536,6 +8631,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -8551,6 +8647,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8562,6 +8659,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8647,6 +8745,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -8659,6 +8758,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8672,6 +8772,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8721,6 +8822,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8746,10 +8848,12 @@ name = "symfony-resend-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -8765,6 +8869,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8776,6 +8881,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8787,11 +8893,13 @@ dependencies = [
  "opis-json-schema",
  "php2rs-php-fig-container",
  "php2rs-php-fig-log",
+ "php2rs-rustfony-console",
  "php2rs-rustfony-deprecation-contracts",
  "php2rust-regex",
  "php2rust-value",
  "rstest",
  "serde_json",
+ "symfony-bundle-test",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-expression-language",
@@ -8835,6 +8943,7 @@ name = "symfony-scaleway-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
@@ -8845,6 +8954,7 @@ dependencies = [
  "sha2 0.11.3",
  "symfony-cache",
  "symfony-cache-contracts",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -9052,6 +9162,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9062,12 +9173,14 @@ version = "0.1.0"
 dependencies = [
  "p256",
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rsa",
  "rstest",
  "sha2 0.11.3",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -9131,6 +9244,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9142,6 +9256,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9153,6 +9268,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9164,6 +9280,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9176,6 +9293,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9188,6 +9306,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9199,6 +9318,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9210,6 +9330,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9222,6 +9343,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
  "symfony-serializer",
@@ -9234,6 +9356,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9248,6 +9371,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-intl",
@@ -9263,6 +9387,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9274,6 +9399,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9285,6 +9411,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9296,6 +9423,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9319,10 +9447,12 @@ name = "symfony-sweego-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -9335,9 +9465,11 @@ dependencies = [
 name = "symfony-sweego-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-notifier",
@@ -9353,6 +9485,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9364,6 +9497,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9375,6 +9509,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9386,6 +9521,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9412,10 +9548,18 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "serde_json",
+ "symfony-bundle-test",
+ "symfony-cache",
  "symfony-config",
+ "symfony-crowdin-translation-provider",
  "symfony-dependency-injection",
+ "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-loco-translation-provider",
+ "symfony-lokalise-translation-provider",
+ "symfony-phrase-translation-provider",
+ "symfony-po-editor-translation-provider",
  "symfony-routing",
  "symfony-translation",
  "symfony-var-exporter",
@@ -9456,6 +9600,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9470,6 +9615,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -9564,6 +9710,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-notifier",
@@ -9580,6 +9727,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "sha1 0.11.0",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mime",
  "symfony-notifier",
@@ -9627,6 +9775,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9707,10 +9856,12 @@ dependencies = [
 name = "symfony-vonage-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
  "sha2 0.11.3",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-notifier",
@@ -9812,6 +9963,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9863,6 +10015,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9874,6 +10027,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9887,6 +10041,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -9899,6 +10054,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-notifier",
 ]

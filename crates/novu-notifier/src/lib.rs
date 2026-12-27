@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod novu_options;
 pub mod novu_subscriber_recipient;
 pub mod novu_transport;

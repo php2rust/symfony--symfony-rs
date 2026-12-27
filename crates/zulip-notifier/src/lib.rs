@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod zulip_options;
 pub mod zulip_transport;
 pub mod zulip_transport_factory;

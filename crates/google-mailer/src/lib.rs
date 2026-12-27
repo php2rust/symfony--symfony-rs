@@ -3,6 +3,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 mod token_manager;
 pub mod transport;
 

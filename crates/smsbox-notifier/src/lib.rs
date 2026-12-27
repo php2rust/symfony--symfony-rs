@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod enums;
 pub mod smsbox_options;
 pub mod smsbox_transport;

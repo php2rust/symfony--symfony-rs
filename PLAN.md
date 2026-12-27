@@ -2439,6 +2439,17 @@ workspace. For the same reason
 `testTheEncryptedTypesAreDeclaredOnTheConnectionOfTheirEntityManager` stays
 `pending`.
 
+Update (December 27, 2026), component bundles 7: `RouterBundle`,
+`TranslationBundle`, `MailerBundle` and `NotifierBundle` are ported with their
+configuration, services, compiler passes and the classes that 8.2 moves out of
+FrameworkBundle, each behind the feature `dependency-injection` of its crate.
+The 25 Mailer bridges, the 5 Translation bridges and the 85 Notifier bridges
+declare the constructors of their factories and webhook request parsers with
+`dependency_injection::register_classes()`; a bundle finds a bridge when the
+application's class registry has its classes, as PHP does with
+`class_exists()`. FrameworkBundle stays on 8.1 and keeps its own copies until
+its 8.2 port.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

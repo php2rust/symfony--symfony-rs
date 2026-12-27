@@ -39,8 +39,9 @@ symfony-http-foundation = { path = "../http-foundation", optional = true }
 # symfony/mailer when it is installed.
 symfony-mailer = { path = "../mailer", optional = true }
 symfony-mime = { path = "../mime", optional = true }
-# The container services of FrameworkBundle's notifier configuration
-# (feature `dependency-injection`).
+# NotifierBundle and the container services (feature
+# `dependency-injection`).
+symfony-config = { path = "../config", optional = true }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 # NotificationDataCollector (feature `data-collector`; symfony/http-kernel
 # is in upstream's require-dev only).
@@ -56,12 +57,35 @@ http-client = ["dep:symfony-http-client"]
 messenger = ["dep:symfony-messenger"]
 http-foundation = ["dep:symfony-http-foundation"]
 mailer = ["dep:symfony-mailer", "dep:symfony-mime"]
-dependency-injection = ["messenger", "dep:symfony-dependency-injection", "symfony-event-dispatcher/dependency-injection"]
+# NotifierBundle, its compiler pass and its services.
+dependency-injection = [
+    "http-client",
+    "http-foundation",
+    "mailer",
+    "messenger",
+    "dep:symfony-config",
+    "dep:symfony-dependency-injection",
+    "symfony-event-dispatcher/dependency-injection",
+    "symfony-http-client/data-collector",
+    "symfony-http-client/dependency-injection",
+    "symfony-mailer/dependency-injection",
+]
 data-collector = ["dependency-injection", "http-foundation", "dep:symfony-http-kernel"]
 
 [dev-dependencies]
 symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 rstest = "0.26.1"
+symfony-bundle-test = { path = "../bundle-test" }
+# The webhook request parsers of NotifierBundleTest.
+symfony-bluesky-notifier = { path = "../bluesky-notifier", features = ["dependency-injection"] }
+symfony-fake-chat-notifier = { path = "../fake-chat-notifier", features = ["dependency-injection"] }
+symfony-fake-sms-notifier = { path = "../fake-sms-notifier", features = ["dependency-injection"] }
+symfony-lox24-notifier = { path = "../lox24-notifier", features = ["dependency-injection"] }
+symfony-slack-notifier = { path = "../slack-notifier", features = ["dependency-injection"] }
+symfony-smsbox-notifier = { path = "../smsbox-notifier", features = ["dependency-injection"] }
+symfony-sweego-notifier = { path = "../sweego-notifier", features = ["dependency-injection"] }
+symfony-twilio-notifier = { path = "../twilio-notifier", features = ["dependency-injection"] }
+symfony-vonage-notifier = { path = "../vonage-notifier", features = ["dependency-injection"] }
 # The tests' messages, envelopes and sessions.
 symfony-messenger = { path = "../messenger" }
 symfony-http-foundation = { path = "../http-foundation" }

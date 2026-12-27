@@ -8,6 +8,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod catalogue;
 #[cfg(feature = "console")]
 pub mod command;
@@ -35,6 +37,8 @@ pub mod reader;
 pub mod static_message;
 pub mod test;
 pub mod translatable_message;
+#[cfg(feature = "dependency-injection")]
+pub mod translations_cache_warmer;
 pub mod translator;
 pub mod translator_bag;
 pub mod util;

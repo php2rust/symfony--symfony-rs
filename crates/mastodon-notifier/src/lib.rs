@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod mastodon_options;
 pub mod mastodon_transport;
 pub mod mastodon_transport_factory;

@@ -135,6 +135,22 @@ pub fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Valu
     )
 }
 
+/// The constructor argument at `position`, or named `name`, read by `of`.
+///
+/// # Errors
+///
+/// PHP's `TypeError` when `of` gives none.
+pub fn typed_argument<T>(
+    arguments: &PhpArray,
+    class: &str,
+    (position, name): (i64, &str),
+    ty: &str,
+    of: impl FnOnce(&Value) -> Option<T>,
+) -> Result<T> {
+    let value = argument(arguments, position, name);
+    of(&value).ok_or_else(|| type_error(class, position, name, ty, &value))
+}
+
 /// Declares the interfaces that `registry` does not know.
 pub fn add_interfaces(registry: &mut ClassRegistry, interfaces: &[&str]) {
     for interface in interfaces {

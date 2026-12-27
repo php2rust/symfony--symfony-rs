@@ -6,6 +6,8 @@
 pub mod amazon_sns_options;
 pub mod amazon_sns_transport;
 pub mod amazon_sns_transport_factory;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 
 pub use amazon_sns_options::AmazonSnsOptions;
 pub use amazon_sns_transport::{AmazonSnsTransport, SnsApi};

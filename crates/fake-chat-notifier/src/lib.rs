@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod fake_chat_email_transport;
 pub mod fake_chat_logger_transport;
 pub mod fake_chat_transport_factory;

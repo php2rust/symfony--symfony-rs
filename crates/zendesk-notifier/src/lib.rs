@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod zendesk_options;
 pub mod zendesk_transport;
 pub mod zendesk_transport_factory;

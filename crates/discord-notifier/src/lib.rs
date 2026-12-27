@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod discord_bot_transport;
 pub mod discord_options;
 pub mod discord_transport;

@@ -7,6 +7,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod phrase_provider;
 pub mod phrase_provider_factory;
 

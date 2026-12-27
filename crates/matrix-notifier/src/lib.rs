@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod matrix_options;
 pub mod matrix_transport;
 pub mod matrix_transport_factory;

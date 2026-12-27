@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod rocket_chat_options;
 pub mod rocket_chat_transport;
 pub mod rocket_chat_transport_factory;

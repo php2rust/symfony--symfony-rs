@@ -28,6 +28,17 @@ symfony-remote-event = { path = "../remote-event" }
 # AzureRequestParser (an AbstractRequestParser).
 symfony-webhook = { path = "../webhook" }
 sha2 = { version = "0.11.2", default-features = false }
+# The services of MailerBundle (feature `dependency-injection`).
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+
+[features]
+# The bridge's classes for a container's class registry
+# (`dependency_injection::register_classes()`).
+dependency-injection = [
+    "dep:symfony-dependency-injection",
+    "symfony-mailer/dependency-injection",
+    "symfony-webhook/dependency-injection",
+]
 
 [dev-dependencies]
 rstest = "0.26.1"

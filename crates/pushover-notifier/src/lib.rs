@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod pushover_options;
 pub mod pushover_transport;
 pub mod pushover_transport_factory;

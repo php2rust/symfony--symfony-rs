@@ -19,6 +19,8 @@
 
 pub mod alias;
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod compiled_route;
 pub mod compiled_url_generator;
 pub mod compiled_url_generator_dumper;
@@ -37,6 +39,8 @@ pub mod loader;
 mod ordered;
 mod php;
 pub mod php_tokens;
+#[cfg(feature = "dependency-injection")]
+pub mod redirectable_compiled_url_matcher;
 pub mod redirectable_url_matcher;
 pub mod request_context;
 pub mod request_context_object;
@@ -46,6 +50,10 @@ pub mod route_collection;
 pub mod route_compiler;
 #[cfg(feature = "config")]
 pub mod router;
+#[cfg(feature = "dependency-injection")]
+pub mod router_cache_warmer;
+#[cfg(feature = "console")]
+pub mod router_match_command;
 pub mod service_url_generator;
 pub mod static_prefix_collection;
 pub mod traceable_url_matcher;

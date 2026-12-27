@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod pager_duty_options;
 pub mod pager_duty_transport;
 pub mod pager_duty_transport_factory;

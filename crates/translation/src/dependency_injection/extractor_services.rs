@@ -12,7 +12,9 @@ use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::ClassRegistry;
 use symfony_dependency_injection::class_metadata::ClassMetadata;
 
-use super::services::{argument, string_of};
+#[cfg(feature = "php-ast")]
+use super::services::argument;
+use super::services::string_of;
 use crate::exception::Error;
 use crate::extractor::{ChainExtractor, ExtractorInterface, Resource};
 use crate::loader::LoaderObject;

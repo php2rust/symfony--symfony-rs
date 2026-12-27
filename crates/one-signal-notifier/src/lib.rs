@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod one_signal_options;
 pub mod one_signal_transport;
 pub mod one_signal_transport_factory;

@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod ring_central_options;
 pub mod ring_central_transport;
 pub mod ring_central_transport_factory;

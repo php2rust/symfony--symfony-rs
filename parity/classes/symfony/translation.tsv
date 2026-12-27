@@ -1,12 +1,12 @@
 # symfony/translation at 54f1854785d1530bc925058d8e34f424bc53fded: upstream file	classes	code lines	status	rust files
-CacheWarmer/TranslationsCacheWarmer.php	TranslationsCacheWarmer	35	pending	
+CacheWarmer/TranslationsCacheWarmer.php	TranslationsCacheWarmer	35	ported	crates/translation/src/translations_cache_warmer.rs
 Catalogue/AbstractOperation.php	AbstractOperation	111	ported	crates/translation/src/catalogue/abstract_operation.rs
 Catalogue/MergeOperation.php	MergeOperation	43	ported	crates/translation/src/catalogue/merge_operation.rs
 Catalogue/OperationInterface.php	OperationInterface	10	ported	crates/translation/src/catalogue/operation_interface.rs
 Catalogue/TargetOperation.php	TargetOperation	47	ported	crates/translation/src/catalogue/target_operation.rs
 CatalogueMetadataAwareInterface.php	CatalogueMetadataAwareInterface	7	ported	crates/translation/src/message_catalogue.rs
-Command/TranslationDebugCommand.php	TranslationDebugCommand	310	pending	
-Command/TranslationExtractCommand.php	TranslationExtractCommand	393	pending	
+Command/TranslationDebugCommand.php	TranslationDebugCommand	310	ported	crates/translation/src/command/translation_debug_command.rs
+Command/TranslationExtractCommand.php	TranslationExtractCommand	393	ported	crates/translation/src/command/translation_extract_command.rs
 Command/TranslationLintCommand.php	TranslationLintCommand	96	ported	crates/translation/src/command/translation_lint_command.rs
 Command/TranslationPullCommand.php	TranslationPullCommand	134	ported	crates/translation/src/command/translation_pull_command.rs
 Command/TranslationPushCommand.php	TranslationPushCommand	128	ported	crates/translation/src/command/translation_push_command.rs
@@ -17,12 +17,12 @@ DataCollector/TranslationDataCollector.php	TranslationDataCollector	94	ported	cr
 DataCollectorTranslator.php	DataCollectorTranslator	103	ported	crates/translation/src/data_collector_translator.rs
 DependencyInjection/DataCollectorTranslatorPass.php	DataCollectorTranslatorPass	18	ported	crates/translation/src/dependency_injection/data_collector_translator_pass.rs
 DependencyInjection/LoggingTranslatorPass.php	LoggingTranslatorPass	37	ported	crates/translation/src/dependency_injection/logging_translator_pass.rs
-DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	21	pending	
+DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	21	ported	crates/translation/src/dependency_injection/remove_missing_dependencies_pass.rs
 DependencyInjection/TranslationDumperPass.php	TranslationDumperPass	17	ported	crates/translation/src/dependency_injection/translation_dumper_pass.rs
 DependencyInjection/TranslationExtractorPass.php	TranslationExtractorPass	17	ported	crates/translation/src/dependency_injection/translation_extractor_pass.rs
 DependencyInjection/TranslationLintCommandPass.php	TranslationLintCommandPass	18	ported	crates/translation/src/dependency_injection/translation_lint_command_pass.rs
 DependencyInjection/TranslationUpdateCommandPass.php	TranslationUpdateCommandPass	16	ported	crates/translation/src/dependency_injection/translation_update_command_pass.rs
-DependencyInjection/Translator.php	Translator	130	pending	
+DependencyInjection/Translator.php	Translator	130	ported	crates/translation/src/dependency_injection/translator.rs crates/translation/src/dependency_injection/translator_object.rs
 DependencyInjection/TranslatorPass.php	TranslatorPass	66	ported	crates/translation/src/dependency_injection/translator_pass.rs
 DependencyInjection/TranslatorPathsPass.php	TranslatorPathsPass	98	ported	crates/translation/src/dependency_injection/translator_paths_pass.rs
 Dumper/CsvFileDumper.php	CsvFileDumper	27	ported	crates/translation/src/dumper/csv_file_dumper.rs
@@ -97,12 +97,12 @@ PseudoLocalizationTranslator.php	PseudoLocalizationTranslator	276	ported	crates/
 Reader/TranslationReader.php	TranslationReader	27	ported	crates/translation/src/reader/mod.rs
 Reader/TranslationReaderInterface.php	TranslationReaderInterface	6	ported	crates/translation/src/reader/mod.rs
 Resources/bin/translation-status.php	-	235	n/a: developer script that checks the status of Symfony's own translation files	
-Resources/config/console.php	-	71	pending	
-Resources/config/html_translator.php	-	9	pending	
-Resources/config/identity_translator.php	-	10	pending	
-Resources/config/translation.php	-	144	pending	
-Resources/config/translation_debug.php	-	19	pending	
-Resources/config/translation_providers.php	-	102	pending	
+Resources/config/console.php	-	71	ported	crates/translation/src/bundle/console_config.rs
+Resources/config/html_translator.php	-	9	ported	crates/translation/src/bundle/html_translator_config.rs
+Resources/config/identity_translator.php	-	10	ported	crates/translation/src/bundle/identity_translator_config.rs
+Resources/config/translation.php	-	144	ported	crates/translation/src/bundle/translation_config.rs
+Resources/config/translation_debug.php	-	19	ported	crates/translation/src/bundle/translation_debug_config.rs
+Resources/config/translation_providers.php	-	102	ported	crates/translation/src/bundle/translation_providers_config.rs
 Resources/data/parents.php	-	166	n/a: data, shipped converted to JSON (parents.json, scripts/record.sh translation-translator)	
 Resources/functions.php	-	7	ported	crates/translation/src/functions.rs
 StaticMessage.php	StaticMessage	18	ported	crates/translation/src/static_message.rs
@@ -110,7 +110,7 @@ Test/AbstractProviderFactoryTestCase.php	AbstractProviderFactoryTestCase	37	port
 Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	19	ported	crates/translation/src/test/incomplete_dsn_test_trait.rs
 Test/ProviderTestCase.php	ProviderTestCase	54	ported	crates/translation/src/test/provider_test_case.rs
 TranslatableMessage.php	TranslatableMessage	34	ported	crates/translation/src/translatable_message.rs
-TranslationBundle.php	TranslationBundle	301	pending	
+TranslationBundle.php	TranslationBundle	301	ported	crates/translation/src/bundle/mod.rs
 Translator.php	Translator	323	ported	crates/translation/src/translator.rs
 TranslatorBag.php	TranslatorBag	69	ported	crates/translation/src/translator_bag.rs
 TranslatorBagInterface.php	TranslatorBagInterface	7	ported	crates/translation/src/translator.rs crates/translation/src/translator_bag.rs

@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod twitter_options;
 pub mod twitter_transport;
 pub mod twitter_transport_factory;
