@@ -97,7 +97,8 @@ impl ChatworkTransport {
         let message_body = body_builder.body(&message.subject()).get_message_body();
 
         let endpoint = format!(
-            "https://{}/v2/rooms/{}/messages",
+            "{}://{}/v2/rooms/{}/messages",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.room_id
         );

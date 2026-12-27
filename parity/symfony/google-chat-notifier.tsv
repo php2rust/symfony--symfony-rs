@@ -1,4 +1,4 @@
-# symfony/google-chat-notifier at 8d71bfbfdf30223d44e326e5524f6df72e9b175c: upstream test	method	status	rust test
+# symfony/google-chat-notifier at f3032da89054a9532c632b415b3295fdcf009dfd: upstream test	method	status	rust test
 Tests/GoogleChatOptionsTest.php	GoogleChatOptionsTest::testOptionsWithThread	ported	crates/google-chat-notifier/tests/google_chat_options_test.rs::testOptionsWithThread
 Tests/GoogleChatOptionsTest.php	GoogleChatOptionsTest::testToArrayWithCardV2	ported	crates/google-chat-notifier/tests/google_chat_options_test.rs::testToArrayWithCardV2
 Tests/GoogleChatTransportFactoryTest.php	GoogleChatTransportFactoryTest::testCreate	ported	crates/google-chat-notifier/tests/google_chat_transport_factory_test.rs::testCreate

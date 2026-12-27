@@ -7,7 +7,7 @@ Port of [symfony/amazon-sns-notifier](https://github.com/symfony/amazon-sns-noti
 
 ```text
 sns://ACCESS_KEY:SECRET_KEY@default?region=REGION[&profile=PROFILE]
-sns://ACCESS_KEY:SECRET_KEY@HOST:PORT?region=REGION[&sslmode=disable]
+sns://ACCESS_KEY:SECRET_KEY@HOST:PORT?region=REGION[&ssl=false]
 ```
 
 | PHP | Rust |

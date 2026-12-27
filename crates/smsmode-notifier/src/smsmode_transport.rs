@@ -89,7 +89,11 @@ impl SmsmodeTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/sms/v1/messages", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/sms/v1/messages",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let mut options = sms.options().map_or_else(PhpArray::new, |o| o.to_array());
         set_nested(&mut options, "body", "text", Value::from(sms.subject()));

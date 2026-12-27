@@ -124,7 +124,11 @@ impl EsendexTransport {
         let response = request(
             &self.client,
             "POST",
-            &format!("https://{}/v1.0/messagedispatcher", self.get_endpoint()),
+            &format!(
+                "{}://{}/v1.0/messagedispatcher",
+                self.base.http_scheme(),
+                self.get_endpoint()
+            ),
             array([
                 ("auth_basic", auth_basic(&self.email, &self.password)),
                 (

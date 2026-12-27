@@ -1,0 +1,4 @@
+# symfony/facebook-page-notifier at 6a363b9ebe64163c6dac1d1478c799e747200635: upstream file	classes	code lines	status	rust files
+FacebookPageOptions.php	FacebookPageOptions	25	ported	crates/facebook-page-notifier/src/facebook_page_options.rs
+FacebookPageTransport.php	FacebookPageTransport	74	ported	crates/facebook-page-notifier/src/facebook_page_transport.rs
+FacebookPageTransportFactory.php	FacebookPageTransportFactory	25	ported	crates/facebook-page-notifier/src/facebook_page_transport_factory.rs

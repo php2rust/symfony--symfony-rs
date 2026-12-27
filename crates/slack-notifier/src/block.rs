@@ -14,6 +14,7 @@ pub mod slack_divider_block;
 pub mod slack_header_block;
 pub mod slack_image_block;
 pub mod slack_image_block_element;
+pub mod slack_plain_text_input_block;
 pub mod slack_section_block;
 
 pub use slack_actions_block::SlackActionsBlock;
@@ -23,6 +24,7 @@ pub use slack_divider_block::SlackDividerBlock;
 pub use slack_header_block::SlackHeaderBlock;
 pub use slack_image_block::SlackImageBlock;
 pub use slack_image_block_element::SlackImageBlockElement;
+pub use slack_plain_text_input_block::SlackPlainTextInputBlock;
 pub use slack_section_block::SlackSectionBlock;
 
 /// `interface SlackBlockInterface`.
@@ -42,6 +44,20 @@ pub trait SlackBlockElementInterface: std::fmt::Debug + Send + Sync {
 pub(crate) fn php_logic_exception(message: impl Into<String>) -> Error {
     Error::other(
         vec![
+            "LogicException".to_owned(),
+            "Exception".to_owned(),
+            "Throwable".to_owned(),
+        ],
+        message,
+    )
+}
+
+/// `throw new \LengthException($message)`: PHP's own `LengthException`,
+/// not the notifier's.
+pub(crate) fn length_exception(message: impl Into<String>) -> Error {
+    Error::other(
+        vec![
+            "LengthException".to_owned(),
             "LogicException".to_owned(),
             "Exception".to_owned(),
             "Throwable".to_owned(),

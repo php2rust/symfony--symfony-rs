@@ -15,8 +15,16 @@ fn factory() -> TelegramTransportFactory {
     "telegram://user:password@host.test?channel=testChannel"
 )]
 #[case::d1(
-    "telegram://host.test?channel=testChannel&sslmode=disable",
+    "telegram://host.test?channel=testChannel&ssl=false",
     "telegram://user:password@host.test?channel=testChannel&sslmode=disable"
+)]
+#[case::d2(
+    "telegram://host.test?channel=testChannel&ssl=false",
+    "telegram://user:password@host.test?channel=testChannel&ssl=false"
+)]
+#[case::d3(
+    "telegram://host.test?channel=testChannel",
+    "telegram://user:password@host.test?channel=testChannel&ssl=true"
 )]
 fn testCreate(factory: TelegramTransportFactory, #[case] expected: &str, #[case] dsn: &str) {
     test_case::create(&factory, expected, dsn);

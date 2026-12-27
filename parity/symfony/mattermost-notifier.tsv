@@ -1,4 +1,4 @@
-# symfony/mattermost-notifier at 351d08817a1618ed0c6bd41424a718574ca89079: upstream test	method	status	rust test
+# symfony/mattermost-notifier at 0cd46f92451f1b9ce98f452da59bcc5fb3c2ad6a: upstream test	method	status	rust test
 Tests/MattermostTransportFactoryTest.php	MattermostTransportFactoryTest::testCreate	ported	crates/mattermost-notifier/tests/mattermost_transport_factory_test.rs::testCreate
 Tests/MattermostTransportFactoryTest.php	MattermostTransportFactoryTest::testIncompleteDsnException	ported	crates/mattermost-notifier/tests/mattermost_transport_factory_test.rs::testIncompleteDsnException
 Tests/MattermostTransportFactoryTest.php	MattermostTransportFactoryTest::testMissingRequiredOptionException	ported	crates/mattermost-notifier/tests/mattermost_transport_factory_test.rs::testMissingRequiredOptionException

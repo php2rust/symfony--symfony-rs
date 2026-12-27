@@ -10,5 +10,6 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod line_bot_options_test;
 mod line_bot_transport_factory_test;
 mod line_bot_transport_test;

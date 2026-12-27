@@ -116,7 +116,11 @@ impl PreludeTransport {
             body.insert(key.clone(), value.clone());
         }
 
-        let endpoint = format!("https://{}/v2/notify", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v2/notify",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

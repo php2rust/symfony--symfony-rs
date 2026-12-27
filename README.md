@@ -72,6 +72,8 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-amazon-mailer`](crates/amazon-mailer/README.md) | `symfony/amazon-mailer` | the Amazon SES transports (API, HTTP and SMTP) on the Rust port of async-aws/ses |
 | [`symfony-mailchimp-mailer`](crates/mailchimp-mailer/README.md) | `symfony/mailchimp-mailer` | the Mandrill transports and the Mailchimp webhook |
 | [`symfony-microsoft-graph-mailer`](crates/microsoft-graph-mailer/README.md) | `symfony/microsoft-graph-mailer` | the Microsoft Graph transport |
+| [`symfony-facebook-page-notifier`](crates/facebook-page-notifier/README.md) | `symfony/facebook-page-notifier` | the Facebook Page chat transport |
+| [`symfony-instagram-notifier`](crates/instagram-notifier/README.md) | `symfony/instagram-notifier` | the Instagram chat transport (image feed posts and Reels) |
 | [`symfony-microsoft-teams-notifier`](crates/microsoft-teams-notifier/README.md) | `symfony/microsoft-teams-notifier` | the `MicrosoftTeams` chat transport |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
@@ -140,6 +142,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-slack-notifier`](crates/slack-notifier/README.md) | `symfony/slack-notifier` | the `Slack` chat transport |
 | [`symfony-sms-biuras-notifier`](crates/sms-biuras-notifier/README.md) | `symfony/sms-biuras-notifier` | the `SmsBiuras` SMS transport |
 | [`symfony-sms-factor-notifier`](crates/sms-factor-notifier/README.md) | `symfony/sms-factor-notifier` | the `SMSFactor` SMS transport |
+| [`symfony-sms-proxima-notifier`](crates/sms-proxima-notifier/README.md) | `symfony/sms-proxima-notifier` | the SMS Proxima texter transport |
 | [`symfony-sms-sluzba-notifier`](crates/sms-sluzba-notifier/README.md) | `symfony/sms-sluzba-notifier` | the `sms-sluzba.cz` SMS transport |
 | [`symfony-smsapi-notifier`](crates/smsapi-notifier/README.md) | `symfony/smsapi-notifier` | the `Smsapi` SMS transport |
 | [`symfony-smsbox-notifier`](crates/smsbox-notifier/README.md) | `symfony/smsbox-notifier` | the `Smsbox` SMS transport |
@@ -151,11 +154,13 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-telegram-notifier`](crates/telegram-notifier/README.md) | `symfony/telegram-notifier` | the `Telegram` chat transport |
 | [`symfony-telnyx-notifier`](crates/telnyx-notifier/README.md) | `symfony/telnyx-notifier` | the `Telnyx` SMS transport |
 | [`symfony-termii-notifier`](crates/termii-notifier/README.md) | `symfony/termii-notifier` | the `Termii` SMS transport |
+| [`symfony-threads-notifier`](crates/threads-notifier/README.md) | `symfony/threads-notifier` | the Threads chat transport |
 | [`symfony-turbo-sms-notifier`](crates/turbo-sms-notifier/README.md) | `symfony/turbo-sms-notifier` | the `TurboSMS` SMS transport |
 | [`symfony-twitter-notifier`](crates/twitter-notifier/README.md) | `symfony/twitter-notifier` | the `Twitter` chat transport |
 | [`symfony-twilio-notifier`](crates/twilio-notifier/README.md) | `symfony/twilio-notifier` | the `Twilio` SMS transport and webhook |
 | [`symfony-unifonic-notifier`](crates/unifonic-notifier/README.md) | `symfony/unifonic-notifier` | the `Unifonic` SMS transport |
 | [`symfony-vonage-notifier`](crates/vonage-notifier/README.md) | `symfony/vonage-notifier` | the `Vonage` SMS transport and webhook |
+| [`symfony-whats-app-notifier`](crates/whats-app-notifier/README.md) | `symfony/whats-app-notifier` | the `WhatsApp` Cloud API chat transport |
 | [`symfony-yunpian-notifier`](crates/yunpian-notifier/README.md) | `symfony/yunpian-notifier` | the `Yunpian` SMS transport |
 | [`symfony-zendesk-notifier`](crates/zendesk-notifier/README.md) | `symfony/zendesk-notifier` | the `Zendesk` chat transport |
 | [`symfony-zulip-notifier`](crates/zulip-notifier/README.md) | `symfony/zulip-notifier` | the `Zulip` chat transport |
@@ -415,7 +420,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/all-my-sms-notifier | 13 | 13 | 0 | 0 |
 | symfony/amazon-dynamo-db-lock | 30 | 29 | 1 | 0 |
 | symfony/amazon-mailer | 32 | 32 | 0 | 0 |
-| symfony/amazon-sns-notifier | 15 | 15 | 0 | 0 |
+| symfony/amazon-sns-notifier | 16 | 16 | 0 | 0 |
 | symfony/amazon-sqs-messenger | 96 | 92 | 4 | 0 |
 | symfony/amqp-messenger | 128 | 127 | 1 | 0 |
 | symfony/asset-mapper | 259 | 232 | 2 | 25 |
@@ -423,7 +428,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/azure-mailer | 19 | 19 | 0 | 0 |
 | symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
 | symfony/beanstalkd-messenger | 57 | 54 | 3 | 0 |
-| symfony/bluesky-notifier | 30 | 30 | 0 | 0 |
+| symfony/bluesky-notifier | 36 | 36 | 0 | 0 |
 | symfony/brevo-mailer | 24 | 24 | 0 | 0 |
 | symfony/brevo-notifier | 14 | 14 | 0 | 0 |
 | symfony/browser-kit | 242 | 240 | 2 | 0 |
@@ -439,7 +444,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/contact-everyone-notifier | 15 | 15 | 0 | 0 |
 | symfony/crowdin-translation-provider | 36 | 36 | 0 | 0 |
 | symfony/css-selector | 94 | 87 | 7 | 0 |
-| symfony/debug-bundle | 11 | 11 | 0 | 0 |
+| symfony/debug-bundle | 13 | 13 | 0 | 0 |
 | symfony/dependency-injection | 1,800 | 1,720 | 80 | 0 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/discord-notifier | 36 | 36 | 0 | 0 |
@@ -455,11 +460,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/event-dispatcher | 273 | 273 | 0 | 0 |
 | symfony/expo-notifier | 10 | 10 | 0 | 0 |
 | symfony/expression-language | 152 | 133 | 5 | 14 |
+| symfony/facebook-page-notifier | 20 | 20 | 0 | 0 |
 | symfony/fake-chat-notifier | 29 | 29 | 0 | 0 |
 | symfony/fake-sms-notifier | 27 | 27 | 0 | 0 |
 | symfony/filesystem | 174 | 168 | 6 | 0 |
 | symfony/finder | 160 | 154 | 6 | 0 |
-| symfony/firebase-notifier | 21 | 21 | 0 | 0 |
+| symfony/firebase-notifier | 29 | 29 | 0 | 0 |
 | symfony/form | 3,240 | 3,219 | 18 | 3 |
 | symfony/forty-six-elks-notifier | 13 | 13 | 0 | 0 |
 | symfony/framework-bundle | 1,151 | 1,142 | 9 | 0 |
@@ -475,17 +481,18 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/http-kernel | 1,531 | 1,488 | 41 | 2 |
 | symfony/infobip-mailer | 27 | 27 | 0 | 0 |
 | symfony/infobip-notifier | 12 | 12 | 0 | 0 |
+| symfony/instagram-notifier | 28 | 28 | 0 | 0 |
 | symfony/intl | 228 | 194 | 34 | 0 |
 | symfony/iqsms-notifier | 12 | 12 | 0 | 0 |
 | symfony/isendpro-notifier | 14 | 14 | 0 | 0 |
 | symfony/json-path | 264 | 251 | 3 | 10 |
 | symfony/json-streamer | 331 | 316 | 5 | 10 |
-| symfony/kaz-info-teh-notifier | 14 | 14 | 0 | 0 |
+| symfony/kaz-info-teh-notifier | 15 | 15 | 0 | 0 |
 | symfony/ldap | 82 | 82 | 0 | 0 |
 | symfony/light-sms-notifier | 13 | 13 | 0 | 0 |
-| symfony/line-bot-notifier | 14 | 14 | 0 | 0 |
-| symfony/line-notify-notifier | 12 | 12 | 0 | 0 |
-| symfony/linked-in-notifier | 21 | 21 | 0 | 0 |
+| symfony/line-bot-notifier | 20 | 20 | 0 | 0 |
+| symfony/line-notify-notifier | 13 | 13 | 0 | 0 |
+| symfony/linked-in-notifier | 23 | 23 | 0 | 0 |
 | symfony/lock | 518 | 446 | 56 | 16 |
 | symfony/loco-translation-provider | 65 | 65 | 0 | 0 |
 | symfony/lokalise-translation-provider | 26 | 26 | 0 | 0 |
@@ -510,17 +517,17 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/microsoft-teams-notifier | 110 | 110 | 0 | 0 |
 | symfony/mime | 508 | 488 | 17 | 3 |
 | symfony/mobyt-notifier | 16 | 16 | 0 | 0 |
-| symfony/monolog-bridge | 79 | 79 | 0 | 0 |
-| symfony/notifier | 78 | 77 | 1 | 0 |
-| symfony/novu-notifier | 13 | 13 | 0 | 0 |
-| symfony/ntfy-notifier | 16 | 16 | 0 | 0 |
+| symfony/monolog-bridge | 85 | 85 | 0 | 0 |
+| symfony/notifier | 103 | 84 | 1 | 18 |
+| symfony/novu-notifier | 15 | 15 | 0 | 0 |
+| symfony/ntfy-notifier | 17 | 17 | 0 | 0 |
 | symfony/object-mapper | 321 | 304 | 0 | 17 |
 | symfony/octopush-notifier | 14 | 14 | 0 | 0 |
 | symfony/one-signal-notifier | 17 | 17 | 0 | 0 |
 | symfony/options-resolver | 236 | 235 | 1 | 0 |
 | symfony/orange-sms-notifier | 12 | 12 | 0 | 0 |
 | symfony/ovh-cloud-notifier | 15 | 15 | 0 | 0 |
-| symfony/pager-duty-notifier | 14 | 14 | 0 | 0 |
+| symfony/pager-duty-notifier | 17 | 16 | 1 | 0 |
 | symfony/password-hasher | 91 | 91 | 0 | 0 |
 | symfony/phrase-translation-provider | 31 | 31 | 0 | 0 |
 | symfony/plivo-notifier | 15 | 15 | 0 | 0 |
@@ -535,7 +542,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/psr-http-message-bridge | 38 | 37 | 1 | 0 |
 | symfony/puffer-post-mailer | 25 | 25 | 0 | 0 |
 | symfony/pushover-notifier | 12 | 12 | 0 | 0 |
-| symfony/pushy-notifier | 17 | 17 | 0 | 0 |
+| symfony/pushy-notifier | 20 | 19 | 1 | 0 |
 | symfony/rate-limiter | 179 | 162 | 0 | 17 |
 | symfony/redis-messenger | 162 | 133 | 29 | 0 |
 | symfony/redlink-notifier | 12 | 12 | 0 | 0 |
@@ -560,11 +567,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/simple-textin-notifier | 13 | 13 | 0 | 0 |
 | symfony/sinch-notifier | 12 | 12 | 0 | 0 |
 | symfony/sipgate-notifier | 13 | 13 | 0 | 0 |
-| symfony/slack-notifier | 39 | 39 | 0 | 0 |
+| symfony/slack-notifier | 45 | 45 | 0 | 0 |
 | symfony/sms-biuras-notifier | 14 | 14 | 0 | 0 |
 | symfony/sms-factor-notifier | 11 | 11 | 0 | 0 |
+| symfony/sms-proxima-notifier | 8 | 8 | 0 | 0 |
 | symfony/sms-sluzba-notifier | 12 | 12 | 0 | 0 |
-| symfony/smsapi-notifier | 12 | 12 | 0 | 0 |
+| symfony/smsapi-notifier | 13 | 13 | 0 | 0 |
 | symfony/smsbox-notifier | 39 | 39 | 0 | 0 |
 | symfony/smsc-notifier | 11 | 11 | 0 | 0 |
 | symfony/smsense-notifier | 14 | 14 | 0 | 0 |
@@ -573,10 +581,11 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/stopwatch | 37 | 37 | 0 | 0 |
 | symfony/string | 303 | 302 | 1 | 0 |
 | symfony/sweego-mailer | 20 | 20 | 0 | 0 |
-| symfony/sweego-notifier | 22 | 22 | 0 | 0 |
-| symfony/telegram-notifier | 35 | 35 | 0 | 0 |
+| symfony/sweego-notifier | 24 | 24 | 0 | 0 |
+| symfony/telegram-notifier | 44 | 44 | 0 | 0 |
 | symfony/telnyx-notifier | 12 | 12 | 0 | 0 |
 | symfony/termii-notifier | 15 | 15 | 0 | 0 |
+| symfony/threads-notifier | 24 | 24 | 0 | 0 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 501 | 425 | 4 | 72 |
 | symfony/turbo-sms-notifier | 19 | 19 | 0 | 0 |
@@ -591,17 +600,18 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/validator | 1,678 | 1,603 | 34 | 41 |
 | symfony/var-dumper | 256 | 196 | 60 | 0 |
 | symfony/var-exporter | 119 | 69 | 50 | 0 |
-| symfony/vonage-notifier | 19 | 19 | 0 | 0 |
+| symfony/vonage-notifier | 20 | 20 | 0 | 0 |
 | symfony/web-link | 93 | 89 | 1 | 3 |
 | symfony/web-profiler-bundle | 110 | 108 | 2 | 0 |
 | symfony/webhook | 80 | 55 | 0 | 25 |
+| symfony/whats-app-notifier | 25 | 25 | 0 | 0 |
 | symfony/workflow | 255 | 194 | 0 | 61 |
 | symfony/yaml | 500 | 499 | 1 | 0 |
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **36,147** | **34,059** | **1,348** | **740** |
+| **Total** | **36,338** | **34,230** | **1,350** | **758** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

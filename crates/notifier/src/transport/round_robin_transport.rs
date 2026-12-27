@@ -9,7 +9,6 @@
 //! Upstream: symfony/notifier Transport/RoundRobinTransport.php Transport/FailoverTransport.php
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::transport_interface::{SharedTransport, TransportInterface};
 use crate::exception::TRANSPORT_EXCEPTION_INTERFACE;
@@ -36,10 +35,23 @@ struct State {
     current: Option<usize>,
 }
 
-/// `microtime(true)`.
-fn microtime() -> f64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
+/// `now()`: the global clock's time with the feature `clock` (PHP's
+/// `class_exists(Clock::class)`), else `microtime(true)`.
+#[cfg(feature = "clock")]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "PHP adds the int timestamp to the float fraction"
+)]
+fn now() -> f64 {
+    let now = symfony_clock::Clock::get().now();
+    now.get_timestamp() as f64 + f64::from(now.get_microsecond()) / 1e6
+}
+
+/// The same without the clock component.
+#[cfg(not(feature = "clock"))]
+fn now() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
@@ -162,7 +174,7 @@ impl RoundRobinTransport {
     /// `RoundRobinTransport::getNextTransport($message)`.
     #[expect(
         clippy::cast_precision_loss,
-        reason = "PHP compares the float microtime() with the int retry period"
+        reason = "PHP compares the float now() with the int retry period"
     )]
     fn round_robin_next(&self, state: &mut State, message: &dyn MessageInterface) -> Option<usize> {
         if state.cursor == -1 {
@@ -179,7 +191,7 @@ impl RoundRobinTransport {
             match state.dead.iter().position(|(i, _)| *i == index) {
                 None => break,
                 Some(dead) => {
-                    if microtime() - state.dead[dead].1 > self.retry_period as f64 {
+                    if now() - state.dead[dead].1 > self.retry_period as f64 {
                         state.dead.remove(dead);
                         break;
                     }
@@ -231,7 +243,7 @@ impl TransportInterface for RoundRobinTransport {
                 Err(e) if e.is_a(TRANSPORT_EXCEPTION_INTERFACE) => {
                     let mut state = self.lock();
                     let index = self.object_index(index);
-                    let now = microtime();
+                    let now = now();
                     match state.dead.iter_mut().find(|(i, _)| *i == index) {
                         Some(entry) => entry.1 = now,
                         None => state.dead.push((index, now)),

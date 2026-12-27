@@ -14,7 +14,7 @@ use symfony_remote_event::event::SmsEvent;
 use symfony_vonage_notifier::webhook::VonageRequestParser;
 use symfony_webhook::client::{Parsed, RequestParserInterface};
 use symfony_webhook::hash::hash_hmac_binary;
-use symfony_webhook::test::{AbstractRequestParserTestCase, default_request};
+use symfony_webhook::test::{AbstractRequestParserTestCase, default_request, mock_clock};
 use symfony_webhook::{ExceptionClass, Result};
 
 /// The `iat` claim of the tokens `createJwt()` makes.
@@ -72,7 +72,7 @@ struct VonageRequestParserTest;
 
 impl AbstractRequestParserTestCase for VonageRequestParserTest {
     fn create_request_parser(&self) -> Box<dyn RequestParserInterface> {
-        Box::new(VonageRequestParser)
+        Box::new(VonageRequestParser::new())
     }
 
     fn get_secret(&self) -> String {
@@ -133,7 +133,9 @@ fn testParse(#[case] payload: &str, #[case] expected: SmsEvent) {
 
 /// The `RejectWebhookException` a parse of the request throws.
 fn rejected(mut request: Request, message: &str) {
-    let error = VonageRequestParser.parse(&mut request, SECRET).unwrap_err();
+    let error = VonageRequestParser::new()
+        .parse(&mut request, SECRET)
+        .unwrap_err();
     assert_eq!(
         Some(ExceptionClass::RejectWebhook),
         error.as_webhook().map(symfony_webhook::Exception::class),
@@ -163,9 +165,21 @@ fn testAcceptSignedRequestWithinTolerance(#[case] offset: i64) {
     let mut request = VonageRequestParserTest.create_request(DELIVERED).unwrap();
     let _clock = clock::mock(ISSUED_AT + offset);
 
-    let parsed = VonageRequestParser.parse(&mut request, SECRET).unwrap();
+    let parsed = VonageRequestParser::new()
+        .parse(&mut request, SECRET)
+        .unwrap();
 
     assert!(parsed.is_some());
+}
+
+#[test]
+fn testTheTimestampIsCheckedAgainstTheGivenClock() {
+    let mut request = VonageRequestParserTest.create_request(DELIVERED).unwrap();
+    let _clock = clock::mock(ISSUED_AT + 86400);
+
+    let parser = VonageRequestParser::new().with_clock(mock_clock(ISSUED_AT));
+
+    assert!(parser.parse(&mut request, SECRET).unwrap().is_some());
 }
 
 #[test]

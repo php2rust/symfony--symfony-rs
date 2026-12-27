@@ -143,7 +143,11 @@ impl LightSmsTransport {
         let signature = self.generate_signature(&data);
         data.insert("signature", Value::from(signature));
 
-        let endpoint = format!("https://{}/external/get/send.php", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/external/get/send.php",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "GET",

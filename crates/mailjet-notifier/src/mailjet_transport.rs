@@ -78,7 +78,11 @@ impl MailjetTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/v4/sms-send", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v4/sms-send",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let message_from = sms.get_from();
         let from = if message_from.is_empty() {

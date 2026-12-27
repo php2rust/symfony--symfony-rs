@@ -149,7 +149,11 @@ impl TurboSmsTransport {
             from_message
         };
 
-        let endpoint = format!("https://{}/message/send.json", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/message/send.json",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

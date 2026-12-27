@@ -1,4 +1,4 @@
-# symfony/discord-notifier at 9e403b81fbcb3b6954e0e03d138198834b7fc3df: upstream file	classes	code lines	status	rust files
+# symfony/discord-notifier at 1736ed6da46413ce2531dc33703a6354b250fba4: upstream file	classes	code lines	status	rust files
 DiscordBotTransport.php	DiscordBotTransport	79	ported	crates/discord-notifier/src/discord_bot_transport.rs
 DiscordOptions.php	DiscordOptions	51	ported	crates/discord-notifier/src/discord_options.rs
 DiscordTransport.php	DiscordTransport	75	ported	crates/discord-notifier/src/discord_transport.rs

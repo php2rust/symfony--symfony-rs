@@ -108,7 +108,11 @@ impl ClickSendTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/v3/sms/send", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v3/sms/send",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let mut options = sms.options().map_or_else(PhpArray::new, |o| o.to_array());
         options.insert("body", Value::from(sms.subject()));
         options.insert(

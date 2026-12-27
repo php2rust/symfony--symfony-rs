@@ -5,11 +5,11 @@ Port of [symfony/ntfy-notifier](https://github.com/symfony/ntfy-notifier)
 of `symfony-notifier`.
 
 ```text
-ntfy://[USER:PASSWORD@]default/TOPIC?secureHttp=true
+ntfy://[USER:PASSWORD@]default/TOPIC?ssl=true
 ```
 
 - `NtfyTransport` posts a `PushMessage` as JSON to the ntfy server
-  (`https://ntfy.sh` by default, `http` with `secureHttp=off`); a user and
+  (`https://ntfy.sh` by default, `http` with `ssl=false` or the older `secureHttp=off`); a user and
   password give basic auth, a password alone is a bearer token. The
   reply's `id` is the sent message's id.
 - `NtfyOptions` holds the ntfy message fields (priority, tags, delay,

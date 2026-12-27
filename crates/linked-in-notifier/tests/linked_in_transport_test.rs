@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use rstest::rstest;
-use symfony_linked_in_notifier::LinkedInTransport;
+use symfony_linked_in_notifier::{LinkedInAuthorType, LinkedInTransport};
 use symfony_notifier::message::{ChatMessage, SharedMessage};
 use symfony_notifier::notification::Notification;
 use symfony_notifier::test::http::{
@@ -28,8 +28,17 @@ fn create_transport(client: Option<SharedHttpClient>) -> LinkedInTransport {
     transport
 }
 
+/// `createTransport($client, 'organization')`.
+fn create_organization_transport(client: Option<SharedHttpClient>) -> LinkedInTransport {
+    create_transport(client).with_author_type(LinkedInAuthorType::Organization)
+}
+
 #[rstest]
 #[case::d0("linkedin://host.test", create_transport(None))]
+#[case::d1(
+    "linkedin://host.test?author=organization",
+    create_organization_transport(None)
+)]
 fn testToString(#[case] expected: &str, #[case] transport: LinkedInTransport) {
     test_case::to_string(expected, &transport);
 }
@@ -123,6 +132,19 @@ fn testSendWithNotification() {
     let transport = create_transport(Some(body_checking_client()));
 
     transport.send(&chat_message).unwrap();
+}
+
+#[test]
+fn testSendWithOrganizationAuthor() {
+    let expected_body = r#"{"specificContent":{"com.linkedin.ugc.ShareContent":{"shareCommentary":{"attributes":[],"text":"testMessage"},"shareMediaCategory":"NONE"}},"visibility":{"com.linkedin.ugc.MemberNetworkVisibility":"PUBLIC"},"lifecycleState":"PUBLISHED","author":"urn:li:organization:AccountId"}"#;
+    let client = callback_client(move |_method, _url, options| {
+        assert_eq!(expected_body, text(at(options, "body")));
+
+        Returned::Response(mock_response(r#"{"id":"42"}"#, 201))
+    });
+    let transport = create_organization_transport(Some(client));
+
+    transport.send(&chat("testMessage")).unwrap();
 }
 
 #[test]

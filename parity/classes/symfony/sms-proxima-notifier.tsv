@@ -1,0 +1,4 @@
+# symfony/sms-proxima-notifier at dac058c1be745b2911432dbf91e3f266448003b0: upstream file	classes	code lines	status	rust files
+SmsProximaOptions.php	SmsProximaOptions	34	ported	crates/sms-proxima-notifier/src/sms_proxima_options.rs
+SmsProximaTransport.php	SmsProximaTransport	80	ported	crates/sms-proxima-notifier/src/sms_proxima_transport.rs
+SmsProximaTransportFactory.php	SmsProximaTransportFactory	26	ported	crates/sms-proxima-notifier/src/sms_proxima_transport_factory.rs

@@ -1,4 +1,4 @@
-# symfony/prelude-notifier at b5421261f7d3f36f92d6f6bd0981190b07e6021e: upstream test	method	status	rust test
+# symfony/prelude-notifier at 3dba205deba0a2f9abb7b66c5e988057e98bd0d6: upstream test	method	status	rust test
 Tests/PreludeTransportFactoryTest.php	PreludeTransportFactoryTest::testCreate	ported	crates/prelude-notifier/tests/prelude_transport_factory_test.rs::testCreate
 Tests/PreludeTransportFactoryTest.php	PreludeTransportFactoryTest::testIncompleteDsnException	ported	crates/prelude-notifier/tests/prelude_transport_factory_test.rs::testIncompleteDsnException
 Tests/PreludeTransportFactoryTest.php	PreludeTransportFactoryTest::testSupports	ported	crates/prelude-notifier/tests/prelude_transport_factory_test.rs::testSupports

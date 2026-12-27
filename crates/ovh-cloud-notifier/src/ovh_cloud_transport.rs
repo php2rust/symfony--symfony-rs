@@ -122,7 +122,8 @@ impl OvhCloudTransport {
         };
 
         let endpoint = format!(
-            "https://{}/1.0/sms/{}/jobs",
+            "{}://{}/1.0/sms/{}/jobs",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.service_name
         );
@@ -237,7 +238,11 @@ impl OvhCloudTransport {
 
     /// `calculateTimeDelta()`: the server's time minus the local time.
     fn calculate_time_delta(&self) -> Result<i64> {
-        let endpoint = format!("https://{}/1.0/auth/time", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/1.0/auth/time",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(&self.client, "GET", &endpoint, PhpArray::new())?;
 
         let content = response

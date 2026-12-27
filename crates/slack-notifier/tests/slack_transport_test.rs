@@ -11,9 +11,10 @@ use symfony_notifier::test::http::{
     Returned, callback_client, header_lines, json_body, mock_client, mock_response,
     responses_client,
 };
-use symfony_notifier::test::messages::{chat, dummy, sms};
+use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
+use symfony_slack_notifier::block::{SlackPlainTextInputBlock, SlackSectionBlock};
 use symfony_slack_notifier::{SlackOptions, SlackSentMessage, SlackTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> SlackTransport {
@@ -273,6 +274,57 @@ fn testUpdateMessage() {
     let transport = create_transport_for(Some(client), Some("another-channel"));
 
     let sent_message: SentMessage = transport.send(&chat_message).unwrap().unwrap();
+
+    assert_eq!(
+        Some("1503435956.000247".to_owned()),
+        sent_message.get_message_id()
+    );
+}
+
+#[test]
+fn testSlackTransportSendsMessageWithInputBlock() {
+    let mut section = SlackSectionBlock::new();
+    section.text("testMessage", true, true, false);
+    let input = SlackPlainTextInputBlock::new(
+        "Time spent",
+        "time_spent_input",
+        Some("Enter some text here"),
+    )
+    .unwrap();
+    let slack_options = SlackOptions::default()
+        .block(&section)
+        .unwrap()
+        .block(&input)
+        .unwrap();
+
+    let client = callback_client(|_method, _url, options| {
+        assert_json_body(
+            r#"{
+                "blocks": [
+                    {"type": "section", "text": {"type": "mrkdwn", "text": "testMessage", "verbatim": false}},
+                    {
+                        "type": "input",
+                        "element": {
+                            "type": "plain_text_input",
+                            "action_id": "time_spent_input",
+                            "placeholder": {"type": "plain_text", "text": "Enter some text here"}
+                        },
+                        "label": {"type": "plain_text", "text": "Time spent"}
+                    }
+                ],
+                "channel": "testChannel",
+                "text": "testMessage"
+            }"#,
+            options,
+        );
+        ok_response()
+    });
+    let transport = create_transport_for(Some(client), Some("testChannel"));
+
+    let sent_message = transport
+        .send(&chat_with("testMessage", options(slack_options)))
+        .unwrap()
+        .unwrap();
 
     assert_eq!(
         Some("1503435956.000247".to_owned()),

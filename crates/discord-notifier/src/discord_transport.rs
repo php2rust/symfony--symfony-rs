@@ -92,7 +92,8 @@ impl DiscordTransport {
         options.insert("content", Value::from(message.subject()));
 
         let endpoint = format!(
-            "https://{}/api/webhooks/{}/{}",
+            "{}://{}/api/webhooks/{}/{}",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.webhook_id,
             self.token

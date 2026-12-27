@@ -1,5 +1,6 @@
-# symfony/line-notify-notifier at 70d23e1e64007a940522659e003aadbaebf90166: upstream test	method	status	rust test
+# symfony/line-notify-notifier at b7fbf23e23d073671261f538a1653355fa09c8d5: upstream test	method	status	rust test
 Tests/LineNotifyTransportFactoryTest.php	LineNotifyTransportFactoryTest::testCreate	ported	crates/line-notify-notifier/tests/line_notify_transport_factory_test.rs::testCreate
+Tests/LineNotifyTransportFactoryTest.php	LineNotifyTransportFactoryTest::testCreateIsDeprecated	ported	crates/line-notify-notifier/tests/line_notify_transport_factory_test.rs::testCreateIsDeprecated
 Tests/LineNotifyTransportFactoryTest.php	LineNotifyTransportFactoryTest::testIncompleteDsnException	ported	crates/line-notify-notifier/tests/line_notify_transport_factory_test.rs::testIncompleteDsnException
 Tests/LineNotifyTransportFactoryTest.php	LineNotifyTransportFactoryTest::testSupports	ported	crates/line-notify-notifier/tests/line_notify_transport_factory_test.rs::testSupports
 Tests/LineNotifyTransportFactoryTest.php	LineNotifyTransportFactoryTest::testUnsupportedSchemeException	ported	crates/line-notify-notifier/tests/line_notify_transport_factory_test.rs::testUnsupportedSchemeException

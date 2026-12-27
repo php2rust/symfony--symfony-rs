@@ -1,7 +1,8 @@
-# symfony/amazon-sns-notifier at 0ed6aca60b32bce46f2f4ad2e94f33d0581f98eb: upstream test	method	status	rust test
+# symfony/amazon-sns-notifier at 7d3b28587c8c37eaee13ec82308b2265c741ae5d: upstream test	method	status	rust test
 Tests/AmazonSnsOptionsTest.php	AmazonSnsOptionsTest::testGetRecipientId	ported	crates/amazon-sns-notifier/tests/amazon_sns_options_test.rs::testGetRecipientId
 Tests/AmazonSnsOptionsTest.php	AmazonSnsOptionsTest::testToArray	ported	crates/amazon-sns-notifier/tests/amazon_sns_options_test.rs::testToArray
 Tests/AmazonSnsTransportFactoryTest.php	AmazonSnsTransportFactoryTest::testCreate	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_factory_test.rs::testCreate
+Tests/AmazonSnsTransportFactoryTest.php	AmazonSnsTransportFactoryTest::testEndpointUsesTheConfiguredScheme	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_factory_test.rs::testEndpointUsesTheConfiguredScheme
 Tests/AmazonSnsTransportFactoryTest.php	AmazonSnsTransportFactoryTest::testSupports	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_factory_test.rs::testSupports
 Tests/AmazonSnsTransportFactoryTest.php	AmazonSnsTransportFactoryTest::testUnsupportedSchemeException	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_factory_test.rs::testUnsupportedSchemeException
 Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testCanSetCustomHost	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testCanSetCustomHost

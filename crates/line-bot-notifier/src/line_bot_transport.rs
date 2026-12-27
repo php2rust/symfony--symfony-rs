@@ -4,14 +4,19 @@
 //!
 //! Upstream: symfony/line-bot-notifier LineBotTransport.php
 
+use std::any::Any;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
 use symfony_notifier::transport::http_support::{array, at, request, status_code, to_array};
-use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
+use symfony_notifier::transport::{
+    AbstractTransport, SharedHttpClient, http_client, supports_with_options,
+};
 use symfony_notifier::{Error, Result};
+
+use crate::LineBotOptions;
 
 const HOST: &str = "api.line.me";
 
@@ -68,7 +73,7 @@ impl LineBotTransport {
     }
 
     fn supports_message(message: &dyn MessageInterface) -> bool {
-        message.downcast_ref::<ChatMessage>().is_some()
+        supports_with_options::<ChatMessage, LineBotOptions>(message)
     }
 
     fn do_send(&self, message: &SharedMessage) -> Result<SentMessage> {
@@ -80,25 +85,45 @@ impl LineBotTransport {
             ));
         };
 
+        let mut options = match message.options() {
+            Some(options) => {
+                if !(&*options as &dyn Any).is::<LineBotOptions>() {
+                    return Err(Error::unsupported_options(
+                        Self::CLASS,
+                        LineBotOptions::CLASS,
+                        &options.class(),
+                    ));
+                }
+                options.to_array()
+            }
+            None => PhpArray::new(),
+        };
+        if at(&options, "to").is_null() {
+            let to = message
+                .recipient_id()
+                .filter(|id| !id.is_empty() && id != "0")
+                .unwrap_or_else(|| self.receiver.clone());
+            options.insert("to", Value::from(to));
+        }
+        options.insert(
+            "messages",
+            Value::Array(PhpArray::list([Value::Array(array([
+                ("type", Value::from("text")),
+                ("text", Value::from(chat.subject())),
+            ]))])),
+        );
+
         let response = request(
             &self.client,
             "POST",
-            &format!("https://{}/v2/bot/message/push", self.get_endpoint()),
+            &format!(
+                "{}://{}/v2/bot/message/push",
+                self.base.http_scheme(),
+                self.get_endpoint()
+            ),
             array([
                 ("auth_bearer", Value::from(self.access_token.as_str())),
-                (
-                    "json",
-                    Value::Array(array([
-                        ("to", Value::from(self.receiver.as_str())),
-                        (
-                            "messages",
-                            Value::Array(PhpArray::list([Value::Array(array([
-                                ("type", Value::from("text")),
-                                ("text", Value::from(chat.subject())),
-                            ]))])),
-                        ),
-                    ])),
-                ),
+                ("json", Value::Array(options)),
             ]),
         )?;
 

@@ -143,7 +143,7 @@ impl Lox24Transport {
         let response = request(
             &self.client,
             "POST",
-            &format!("https://{}/sms", self.get_endpoint()),
+            &format!("{}://{}/sms", self.base.http_scheme(), self.get_endpoint()),
             array([
                 (
                     "headers",

@@ -1,4 +1,4 @@
-# symfony/one-signal-notifier at 9b336f3cfe371394b63ec1e05c354034284b315a: upstream file	classes	code lines	status	rust files
+# symfony/one-signal-notifier at a5cd1087f4e1ce0aa641b627317249897db10c8d: upstream file	classes	code lines	status	rust files
 OneSignalOptions.php	OneSignalOptions	67	ported	crates/one-signal-notifier/src/one_signal_options.rs
-OneSignalTransport.php	OneSignalTransport	83	ported	crates/one-signal-notifier/src/one_signal_transport.rs
+OneSignalTransport.php	OneSignalTransport	84	ported	crates/one-signal-notifier/src/one_signal_transport.rs
 OneSignalTransportFactory.php	OneSignalTransportFactory	23	ported	crates/one-signal-notifier/src/one_signal_transport_factory.rs

@@ -1,4 +1,4 @@
-# symfony/pushover-notifier at f3061100d569572c75602a51f0d973287ff8070c: upstream test	method	status	rust test
+# symfony/pushover-notifier at ae00b2dd580c6c0ec97cfb1475fe5647f7133c47: upstream test	method	status	rust test
 Tests/PushoverTransportFactoryTest.php	PushoverTransportFactoryTest::testCreate	ported	crates/pushover-notifier/tests/pushover_transport_factory_test.rs::testCreate
 Tests/PushoverTransportFactoryTest.php	PushoverTransportFactoryTest::testSupports	ported	crates/pushover-notifier/tests/pushover_transport_factory_test.rs::testSupports
 Tests/PushoverTransportFactoryTest.php	PushoverTransportFactoryTest::testUnsupportedSchemeException	ported	crates/pushover-notifier/tests/pushover_transport_factory_test.rs::testUnsupportedSchemeException

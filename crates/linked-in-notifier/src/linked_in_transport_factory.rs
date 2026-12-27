@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use php_value::Value;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::transport::{
     AbstractTransportFactory, ConfigurableTransport, Dsn, SharedHttpClient, SharedTransport,
@@ -13,7 +14,7 @@ use symfony_notifier::transport::{
 };
 use symfony_notifier::{Error, Result};
 
-use crate::LinkedInTransport;
+use crate::{LinkedInAuthorType, LinkedInTransport};
 
 const SCHEME: &str = "linkedin";
 
@@ -49,14 +50,23 @@ impl LinkedInTransportFactory {
         let account_id = AbstractTransportFactory::get_password(dsn)?;
         let host = (dsn.get_host() != "default").then(|| dsn.get_host());
         let port = dsn.get_port(None);
+        let author = dsn.get_option("author", Value::Null);
+        let author_type = LinkedInAuthorType::from_dsn_option(match &author {
+            Value::String(author) => author.to_str(),
+            _ => None,
+        })?;
 
         let transport = LinkedInTransport::new(
             &auth_token,
             &account_id,
             self.base.client().cloned(),
             self.base.dispatcher().cloned(),
-        )?;
-        transport.set_host(host).set_port(port);
+        )?
+        .with_author_type(author_type);
+        transport
+            .set_host(host)
+            .set_port(port)
+            .set_ssl(AbstractTransportFactory::get_ssl(dsn));
         Ok(transport)
     }
 }

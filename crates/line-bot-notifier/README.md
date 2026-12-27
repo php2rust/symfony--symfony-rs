@@ -11,6 +11,7 @@ linebot://ACCESS_TOKEN@default?receiver=RECEIVER
 - `LineBotTransport` sends a `ChatMessage` as a text message to the
   receiver: a JSON POST with a bearer token to
   `https://api.line.me/v2/bot/message/push`.
+- `LineBotOptions` sets the receiver of one message.
 - `LineBotTransportFactory` creates the transport from a `linebot` DSN; the
   `receiver` option must be a string.
 

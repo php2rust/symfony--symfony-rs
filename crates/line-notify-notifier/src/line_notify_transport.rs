@@ -72,7 +72,11 @@ impl LineNotifyTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/api/notify", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/notify",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

@@ -42,7 +42,7 @@ fn registry() -> Arc<ClassRegistry> {
 /// The installed version of the bundle, which the configuration's
 /// documentation URL names.
 fn set_installed_versions() {
-    symfony_config::composer::set_installed_versions([("symfony/debug-bundle", Some("8.1.0.0"))]);
+    symfony_config::composer::set_installed_versions([("symfony/debug-bundle", Some("8.2.0.0"))]);
 }
 
 /// `createContainer()`.
@@ -190,6 +190,56 @@ fn testServicesUsingDumpDestinationCreation(
     assert_eq!(
         expected_output.map_or(Value::Null, Value::from),
         argument(&container, "cli_dumper_public")
+    );
+}
+
+/// `$container->findDefinition('dump_server_public')->getArgument(0)` with
+/// the destination `tcp://%env(VAR_DUMPER_SERVER)%`.
+fn dump_server_host(container: &mut ContainerBuilder) -> Value {
+    load(
+        container,
+        php_array!["dump_destination" => "tcp://%env(VAR_DUMPER_SERVER)%"],
+    );
+    container
+        .set_alias("dump_server_public", "var_dumper.dump_server")
+        .unwrap()
+        .set_public(true);
+    container
+        .register("request_stack", Some(request_stack_object::CLASS))
+        .unwrap();
+    compile_container(container);
+
+    container
+        .find_definition("dump_server_public")
+        .unwrap()
+        .argument(0)
+        .unwrap()
+}
+
+#[test]
+fn testDumpDestinationUsesDefaultVarDumperServer() {
+    let mut container = create_container();
+
+    assert_eq!(
+        Value::from("tcp://127.0.0.1:9912"),
+        dump_server_host(&mut container)
+    );
+}
+
+#[test]
+fn testDumpDestinationUsesUserDefinedVarDumperServer() {
+    let mut container = create_container();
+    container
+        .set_parameter("env(VAR_DUMPER_SERVER)", "192.168.0.1:1234")
+        .unwrap();
+
+    assert_eq!(
+        Value::from("tcp://192.168.0.1:1234"),
+        dump_server_host(&mut container)
+    );
+    assert_eq!(
+        Value::from("192.168.0.1:1234"),
+        container.get_parameter("env(VAR_DUMPER_SERVER)").unwrap()
     );
 }
 

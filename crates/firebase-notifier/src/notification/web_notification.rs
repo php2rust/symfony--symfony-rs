@@ -4,13 +4,14 @@
 //!
 //! Upstream: symfony/firebase-notifier Notification/WebNotification.php
 
-use crate::firebase_options::firebase_options;
+use crate::firebase_options::firebase_notification;
 
-firebase_options! {
-    /// `final class WebNotification extends FirebaseOptions`.
+firebase_notification! {
+    /// `final class WebNotification extends FirebaseOptions`: deprecated since
+    /// Symfony 8.2, use [`FirebaseOptions`](crate::FirebaseOptions).
     pub struct WebNotification = "Symfony\\Component\\Notifier\\Bridge\\Firebase\\Notification\\WebNotification";
     /// `icon($icon)`.
-    icon("icon": &str);
+    icon(add_webpush_option, "icon": &str);
     /// `clickAction($clickAction)`.
-    click_action("click_action": &str);
+    click_action(add_webpush_option, "click_action": &str);
 }

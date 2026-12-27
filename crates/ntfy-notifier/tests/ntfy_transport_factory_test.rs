@@ -11,7 +11,9 @@ use symfony_notifier::event::SentMessageEvent;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 use symfony_notifier::test::http::json_response;
 use symfony_notifier::test::messages::push;
-use symfony_notifier::transport::{Dsn, TransportFactoryInterface as _};
+use symfony_notifier::transport::{
+    ConfigurableTransport as _, Dsn, TransportFactoryInterface as _,
+};
 use symfony_ntfy_notifier::NtfyTransportFactory;
 
 #[fixture]
@@ -64,8 +66,13 @@ fn testSecureHttpOption() {
         let transport = NtfyTransportFactory::default()
             .create_ntfy(&Dsn::new(&format!("ntfy://user:password@default/test?{query}")).unwrap())
             .unwrap();
-        // `(new \ReflectionProperty($transport, 'secureHttp'))->getValue($transport)`.
-        assert_eq!(secure_http, transport.secure_http(), "{query}");
+        // `(new \ReflectionProperty(AbstractTransport::class, 'ssl'))->getValue($transport)`.
+        let scheme = if secure_http { "https" } else { "http" };
+        assert_eq!(
+            scheme,
+            transport.abstract_transport().http_scheme(),
+            "{query}"
+        );
     }
 }
 

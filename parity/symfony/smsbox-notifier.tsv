@@ -1,4 +1,4 @@
-# symfony/smsbox-notifier at 94c87bad417a2879ec8bd81c977f32c93e6dd149: upstream test	method	status	rust test
+# symfony/smsbox-notifier at 03c66c2482296ad9a5044076804e39ab69cdf2c2: upstream test	method	status	rust test
 Tests/Enum/ModeTest.php	ModeTest::testModeValues	ported	crates/smsbox-notifier/tests/enum/mode_test.rs::testModeValues
 Tests/SmsboxOptionsTest.php	SmsboxOptionsTest::testDateInWrongFormat	ported	crates/smsbox-notifier/tests/smsbox_options_test.rs::testDateInWrongFormat
 Tests/SmsboxOptionsTest.php	SmsboxOptionsTest::testDateIsCalledWithDateTime	ported	crates/smsbox-notifier/tests/smsbox_options_test.rs::testDateIsCalledWithDateTime

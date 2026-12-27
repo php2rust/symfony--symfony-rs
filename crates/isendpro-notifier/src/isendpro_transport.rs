@@ -131,7 +131,11 @@ impl IsendproTransport {
         let response = request(
             &self.client,
             "POST",
-            &format!("https://{}/cgi-bin/sms", self.get_endpoint()),
+            &format!(
+                "{}://{}/cgi-bin/sms",
+                self.base.http_scheme(),
+                self.get_endpoint()
+            ),
             array([
                 (
                     "headers",

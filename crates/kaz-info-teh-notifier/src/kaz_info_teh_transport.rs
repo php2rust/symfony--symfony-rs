@@ -53,7 +53,8 @@ impl KazInfoTehTransport {
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            base: AbstractTransport::new(dispatcher),
+            // the vendor endpoint is only served over plain HTTP
+            base: AbstractTransport::new(dispatcher).without_ssl(),
             client: http_client(client)?,
             username: username.to_owned(),
             password: password.to_owned(),
@@ -103,7 +104,7 @@ impl KazInfoTehTransport {
             }
         };
 
-        let endpoint = format!("http://{}/api", self.get_endpoint());
+        let endpoint = format!("{}://{}/api", self.base.http_scheme(), self.get_endpoint());
         let from = sms.get_from();
         let originator = if from.is_empty() {
             self.sender.as_str()

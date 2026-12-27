@@ -117,7 +117,11 @@ impl ZulipTransport {
             options.insert("to", Value::from(self.channel.as_str()));
         }
 
-        let endpoint = format!("https://{}/api/v1/messages", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/v1/messages",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let response = request(
             &self.client,

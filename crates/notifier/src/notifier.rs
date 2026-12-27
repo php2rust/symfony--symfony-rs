@@ -1,8 +1,9 @@
-//! Port of symfony/notifier Notifier.php and NotifierInterface.php.
+//! Port of symfony/notifier Notifier.php, NotifierInterface.php and
+//! AdminRecipientsProviderInterface.php.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/notifier Notifier.php NotifierInterface.php
+//! Upstream: symfony/notifier Notifier.php NotifierInterface.php AdminRecipientsProviderInterface.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -11,7 +12,19 @@ use crate::notification::SharedNotification;
 use crate::recipient::{NoRecipient, RecipientInterface, SharedRecipient};
 use crate::{Error, Result};
 
-/// `NotifierInterface`.
+/// `AdminRecipientsProviderInterface`: provides the recipients that
+/// administrative notifications are sent to.
+pub trait AdminRecipientsProviderInterface: Send + Sync {
+    /// `getAdminRecipients()`.
+    fn get_admin_recipients(&self) -> Vec<SharedRecipient>;
+}
+
+/// `AdminRecipientsProviderInterface::class`.
+pub const ADMIN_RECIPIENTS_PROVIDER_INTERFACE: &str =
+    "Symfony\\Component\\Notifier\\AdminRecipientsProviderInterface";
+
+/// `NotifierInterface`: sends notifications to recipients through channels
+/// such as email, chat or SMS.
 pub trait NotifierInterface: Send + Sync {
     /// `send($notification, ...$recipients)`.
     ///
@@ -21,10 +34,28 @@ pub trait NotifierInterface: Send + Sync {
     fn send(&self, notification: &SharedNotification, recipients: &[SharedRecipient])
     -> Result<()>;
 
-    /// `getAdminRecipients()`, or `None` when the class has no such method
-    /// (`method_exists()`).
-    fn get_admin_recipients(&self) -> Option<Vec<SharedRecipient>> {
+    /// The notifier as an `AdminRecipientsProviderInterface`, when the
+    /// class implements it (`instanceof`).
+    fn as_admin_recipients_provider(&self) -> Option<&dyn AdminRecipientsProviderInterface> {
         None
+    }
+
+    /// `getAdminRecipients()`, or `None` when the class has no such method
+    /// (`method_exists()`). A class that has the method without
+    /// `AdminRecipientsProviderInterface` is deprecated.
+    fn get_admin_recipients(&self) -> Option<Vec<SharedRecipient>> {
+        self.as_admin_recipients_provider()
+            .map(AdminRecipientsProviderInterface::get_admin_recipients)
+    }
+
+    /// `get_debug_type($notifier)`: the name of an anonymous class for a
+    /// notifier that has none.
+    #[expect(
+        clippy::unnecessary_literal_bound,
+        reason = "an implementation can give a name that it holds"
+    )]
+    fn class_name(&self) -> &str {
+        "Symfony\\Component\\Notifier\\NotifierInterface@anonymous"
     }
 }
 
@@ -50,7 +81,8 @@ pub enum Channels {
     Locator(Arc<dyn ChannelLocator>),
 }
 
-/// `final class Notifier implements NotifierInterface`.
+/// `final class Notifier implements NotifierInterface,
+/// AdminRecipientsProviderInterface`.
 pub struct Notifier {
     channels: Channels,
     policy: Option<Arc<dyn ChannelPolicyInterface>>,
@@ -186,12 +218,20 @@ impl NotifierInterface for Notifier {
         Ok(())
     }
 
-    fn get_admin_recipients(&self) -> Option<Vec<SharedRecipient>> {
-        Some(
-            self.admin_recipients
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .clone(),
-        )
+    fn as_admin_recipients_provider(&self) -> Option<&dyn AdminRecipientsProviderInterface> {
+        Some(self)
+    }
+
+    fn class_name(&self) -> &str {
+        Self::CLASS
+    }
+}
+
+impl AdminRecipientsProviderInterface for Notifier {
+    fn get_admin_recipients(&self) -> Vec<SharedRecipient> {
+        self.admin_recipients
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 }

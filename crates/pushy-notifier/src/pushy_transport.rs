@@ -99,7 +99,12 @@ impl PushyTransport {
             )));
         }
 
-        let endpoint = format!("https://{}?api_key={}", self.get_endpoint(), self.api_key);
+        let endpoint = format!(
+            "{}://{}?api_key={}",
+            self.base.http_scheme(),
+            self.get_endpoint(),
+            self.api_key
+        );
         let response = request(
             &self.client,
             "POST",

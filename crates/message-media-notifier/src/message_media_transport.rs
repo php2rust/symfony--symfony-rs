@@ -105,7 +105,11 @@ impl MessageMediaTransport {
         options.insert("destination_number", Value::from(sms.get_phone()));
         options.insert("content", Value::from(sms.subject()));
 
-        let endpoint = format!("https://{}/v1/messages", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v1/messages",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

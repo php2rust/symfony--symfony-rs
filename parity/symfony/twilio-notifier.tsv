@@ -1,4 +1,4 @@
-# symfony/twilio-notifier at d52cb69dc7e68441be7832317928e885ac7bca1e: upstream test	method	status	rust test
+# symfony/twilio-notifier at 76744546714d1f62865da55044090842fc75df98: upstream test	method	status	rust test
 Tests/TwilioTransportFactoryTest.php	TwilioTransportFactoryTest::testCreate	ported	crates/twilio-notifier/tests/twilio_transport_factory_test.rs::testCreate
 Tests/TwilioTransportFactoryTest.php	TwilioTransportFactoryTest::testIncompleteDsnException	ported	crates/twilio-notifier/tests/twilio_transport_factory_test.rs::testIncompleteDsnException
 Tests/TwilioTransportFactoryTest.php	TwilioTransportFactoryTest::testMissingRequiredOptionException	ported	crates/twilio-notifier/tests/twilio_transport_factory_test.rs::testMissingRequiredOptionException

@@ -1,4 +1,4 @@
-# symfony/iqsms-notifier at 1aa6be98d86902b93e235f830155fe36d81bbb8b: upstream test	method	status	rust test
+# symfony/iqsms-notifier at 4a8627269f8d16c82f9384a5914c7e186dbe8478: upstream test	method	status	rust test
 Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testCreate	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testCreate
 Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testIncompleteDsnException	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testIncompleteDsnException
 Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testMissingRequiredOptionException	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testMissingRequiredOptionException

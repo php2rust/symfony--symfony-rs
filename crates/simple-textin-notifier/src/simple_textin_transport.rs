@@ -84,7 +84,11 @@ impl SimpleTextinTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/v2/api/messages", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v2/api/messages",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let given = sms.get_from();
         let account_phone = if given.is_empty() {

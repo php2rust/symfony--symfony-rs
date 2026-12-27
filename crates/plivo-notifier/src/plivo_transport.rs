@@ -111,7 +111,8 @@ impl PlivoTransport {
         }
 
         let endpoint = format!(
-            "https://{}/v1/Account/{}/Message/",
+            "{}://{}/v1/Account/{}/Message/",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.auth_id
         );

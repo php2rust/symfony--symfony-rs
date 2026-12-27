@@ -1,8 +1,7 @@
 //! Upstream: symfony/notifier Tests/Transport/FailoverTransportTest.php
 
-use std::thread::sleep;
-use std::time::Duration;
-
+use symfony_clock::Seconds;
+use symfony_clock::test::ClockSensitiveTrait;
 use symfony_notifier::transport::{TransportInterface, failover_transport};
 
 use crate::support::{DummyMessage, MockTransport, Send};
@@ -77,6 +76,8 @@ fn testSendOneDead() {
 
 #[test]
 fn testSendAllDeadWithinRetryPeriod() {
+    let _guard = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time(true).expect("a clock");
     let message = DummyMessage::shared();
     let t1 = MockTransport::new("t1", true, vec![Send::Throw]);
     let t2 = MockTransport::new(
@@ -87,9 +88,9 @@ fn testSendAllDeadWithinRetryPeriod() {
     let t = failover_transport(vec![t1.shared(), t2.shared()], Some(40)).expect("transport");
 
     t.send(&message).expect("sent");
-    sleep(Duration::from_secs(4));
+    clock.sleep(Seconds::from(4.0)).expect("slept");
     t.send(&message).expect("sent");
-    sleep(Duration::from_secs(4));
+    clock.sleep(Seconds::from(4.0)).expect("slept");
 
     let error = t.send(&message).expect_err("RuntimeException");
     assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\RuntimeException"));
@@ -99,13 +100,15 @@ fn testSendAllDeadWithinRetryPeriod() {
 
 #[test]
 fn testSendOneDeadButRecover() {
+    let _guard = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time(true).expect("a clock");
     let message = DummyMessage::shared();
     let t1 = MockTransport::new("t1", true, vec![Send::Throw, Send::Sent("t1")]);
     let t2 = MockTransport::new("t2", true, vec![Send::Sent("t1"), Send::Throw]);
     let t = failover_transport(vec![t1.shared(), t2.shared()], Some(1)).expect("transport");
 
     t.send(&message).expect("sent");
-    sleep(Duration::from_secs(2));
+    clock.sleep(Seconds::from(2.0)).expect("slept");
     t.send(&message).expect("sent");
 
     assert_eq!((2, 2), (t1.send_calls(), t2.send_calls()));

@@ -536,6 +536,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "symfony/expo-notifier",
     ),
     (
+        "facebook-page",
+        "FacebookPage\\FacebookPageTransportFactory",
+        "symfony/facebook-page-notifier",
+    ),
+    (
         "fakechat",
         "FakeChat\\FakeChatTransportFactory",
         "symfony/fake-chat-notifier",
@@ -579,6 +584,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "infobip",
         "Infobip\\InfobipTransportFactory",
         "symfony/infobip-notifier",
+    ),
+    (
+        "instagram",
+        "Instagram\\InstagramTransportFactory",
+        "symfony/instagram-notifier",
     ),
     (
         "iqsms",
@@ -806,6 +816,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "symfony/sms-factor-notifier",
     ),
     (
+        "sms-proxima",
+        "SmsProxima\\SmsProximaTransportFactory",
+        "symfony/sms-proxima-notifier",
+    ),
+    (
         "smsmode",
         "Smsmode\\SmsmodeTransportFactory",
         "symfony/smsmode-notifier",
@@ -846,6 +861,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "symfony/termii-notifier",
     ),
     (
+        "threads",
+        "Threads\\ThreadsTransportFactory",
+        "symfony/threads-notifier",
+    ),
+    (
         "turbosms",
         "TurboSms\\TurboSmsTransportFactory",
         "symfony/turbo-sms-notifier",
@@ -869,6 +889,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "vonage",
         "Vonage\\VonageTransportFactory",
         "symfony/vonage-notifier",
+    ),
+    (
+        "whatsapp",
+        "WhatsApp\\WhatsAppTransportFactory",
+        "symfony/whats-app-notifier",
     ),
     (
         "yunpian",

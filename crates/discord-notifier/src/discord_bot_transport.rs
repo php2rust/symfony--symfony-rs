@@ -97,7 +97,8 @@ impl DiscordBotTransport {
         options.insert("content", Value::from(message.subject()));
 
         let endpoint = format!(
-            "https://{}/api/channels/{}/messages",
+            "{}://{}/api/channels/{}/messages",
+            self.base.http_scheme(),
             self.get_endpoint(),
             String::from_utf8_lossy(&php_value::url::rawurlencode(channel_id.as_bytes()))
         );

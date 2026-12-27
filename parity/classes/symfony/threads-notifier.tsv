@@ -1,0 +1,4 @@
+# symfony/threads-notifier at 8d83fbb0a419cdf10ddd27448f77e1f600d94090: upstream file	classes	code lines	status	rust files
+ThreadsOptions.php	ThreadsOptions	55	ported	crates/threads-notifier/src/threads_options.rs
+ThreadsTransport.php	ThreadsTransport	191	ported	crates/threads-notifier/src/threads_transport.rs
+ThreadsTransportFactory.php	ThreadsTransportFactory	28	ported	crates/threads-notifier/src/threads_transport_factory.rs

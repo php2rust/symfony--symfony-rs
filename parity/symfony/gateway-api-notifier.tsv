@@ -1,4 +1,4 @@
-# symfony/gateway-api-notifier at b4c17b41e96964b28f8a4c677cb36543f2475bd9: upstream test	method	status	rust test
+# symfony/gateway-api-notifier at 424275b9c9f7801bff316b358484b427efefeb7f: upstream test	method	status	rust test
 Tests/GatewayApiOptionsTest.php	GatewayApiOptionsTest::testGatewayApiOptions	ported	crates/gateway-api-notifier/tests/gateway_api_options_test.rs::testGatewayApiOptions
 Tests/GatewayApiTransportFactoryTest.php	GatewayApiTransportFactoryTest::testCreate	ported	crates/gateway-api-notifier/tests/gateway_api_transport_factory_test.rs::testCreate
 Tests/GatewayApiTransportFactoryTest.php	GatewayApiTransportFactoryTest::testIncompleteDsnException	ported	crates/gateway-api-notifier/tests/gateway_api_transport_factory_test.rs::testIncompleteDsnException

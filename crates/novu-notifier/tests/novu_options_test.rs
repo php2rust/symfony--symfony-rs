@@ -15,6 +15,13 @@ fn overrides() -> PhpArray {
     )])
 }
 
+fn context() -> PhpArray {
+    PhpArray::from_iter([
+        ("tenant", Value::from("tenant-id")),
+        ("app", Value::from("app-id")),
+    ])
+}
+
 #[test]
 fn testToArray() {
     let options = NovuOptions::new(
@@ -27,7 +34,8 @@ fn testToArray() {
         None,
         overrides(),
         PhpArray::new(),
-    );
+    )
+    .with_context(context());
 
     assert_same_array(
         PhpArray::from_iter([
@@ -38,6 +46,7 @@ fn testToArray() {
             ("avatar", Value::Null),
             ("locale", Value::Null),
             ("overrides", Value::Array(overrides())),
+            ("context", Value::Array(context())),
         ]),
         options.to_array(),
     );

@@ -112,7 +112,7 @@ impl ChannelInterface for EmailChannel {
         if missing_from {
             let Some(from) = &self.from else {
                 return Err(Error::logic(format!(
-                    "To send the \"{}\" notification by email, you must configure a \"from\" header by either setting a sender in the global \"envelope\" of the mailer configuration or by setting a \"from\" header in the \"asEmailMessage()\" method.",
+                    "To send the \"{}\" notification by email, you must configure a \"from\" header by either setting a \"From\" header in the global \"headers\" or a sender in the global \"envelope\" of the mailer configuration or by setting a \"from\" header in the \"asEmailMessage()\" method.",
                     notification.class()
                 )));
             };

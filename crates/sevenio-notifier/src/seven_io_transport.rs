@@ -92,7 +92,11 @@ impl SevenIoTransport {
         } else {
             Value::from(given.as_str())
         };
-        let endpoint = format!("https://{}/api/sms", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/sms",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

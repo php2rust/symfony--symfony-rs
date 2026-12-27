@@ -133,7 +133,8 @@ impl GoogleChatTransport {
         let thread_key =
             truthy(options.get_thread_key()).or_else(|| truthy(self.thread_key.as_deref()));
         let url = format!(
-            "https://{}/v1/spaces/{}/messages?key={}&token={}{}",
+            "{}://{}/v1/spaces/{}/messages?key={}&token={}{}",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.space,
             urlencode(&self.access_key),

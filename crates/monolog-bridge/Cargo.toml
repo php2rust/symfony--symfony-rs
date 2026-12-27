@@ -25,6 +25,8 @@ symfony-event-dispatcher = { path = "../event-dispatcher" }
 # MailerHandler sends e-mails.
 symfony-mailer = { path = "../mailer" }
 symfony-mime = { path = "../mime" }
+# NotifierHandler's deprecated notifiers.
+symfony-deprecation-contracts = { workspace = true }
 # NotifierHandler sends notifications.
 symfony-notifier = { path = "../notifier" }
 # ElasticsearchLogstashHandler posts records.

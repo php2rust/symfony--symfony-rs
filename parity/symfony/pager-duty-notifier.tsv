@@ -1,5 +1,8 @@
-# symfony/pager-duty-notifier at d6fbb5bc458b8f7dfe446f88f53f4e8432813371: upstream test	method	status	rust test
+# symfony/pager-duty-notifier at 636239d56a25e9a3ac4ac68ad8e5d5d879486039: upstream test	method	status	rust test
 Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testAttachCustomDetails	ported	crates/pager-duty-notifier/tests/pager_duty_options_test.rs::testAttachCustomDetails
+Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testDefaultTimestampFollowsClockMockWithoutTheClockComponent	n/a: ClassExistsMock hides the Clock component at run time; in Rust the crate always has it	
+Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testDefaultTimestampFollowsTheGivenClock	ported	crates/pager-duty-notifier/tests/pager_duty_options_test.rs::testDefaultTimestampFollowsTheGivenClock
+Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testDefaultTimestampFollowsTheGlobalClock	ported	crates/pager-duty-notifier/tests/pager_duty_options_test.rs::testDefaultTimestampFollowsTheGlobalClock
 Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testPayloadOptionsAreKept	ported	crates/pager-duty-notifier/tests/pager_duty_options_test.rs::testPayloadOptionsAreKept
 Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testTimestampIsNormalizedToRfc3339Extended	ported	crates/pager-duty-notifier/tests/pager_duty_options_test.rs::testTimestampIsNormalizedToRfc3339Extended
 Tests/PagerDutyTransportFactoryTest.php	PagerDutyTransportFactoryTest::testCreate	ported	crates/pager-duty-notifier/tests/pager_duty_transport_factory_test.rs::testCreate

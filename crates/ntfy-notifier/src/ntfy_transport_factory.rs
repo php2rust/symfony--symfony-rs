@@ -52,11 +52,13 @@ impl NtfyTransportFactory {
             .and_then(|path| path.get(1..))
             .unwrap_or_default();
 
-        let secure_http = dsn.get_boolean_option("secureHttp", true);
+        // "secureHttp" is the legacy spelling of the "ssl" option
+        let ssl = AbstractTransportFactory::get_ssl(dsn)
+            .unwrap_or_else(|| dsn.get_boolean_option("secureHttp", true));
 
         let mut transport = NtfyTransport::new(
             topic,
-            secure_http,
+            ssl,
             self.base.client().cloned(),
             self.base.dispatcher().cloned(),
         )?;

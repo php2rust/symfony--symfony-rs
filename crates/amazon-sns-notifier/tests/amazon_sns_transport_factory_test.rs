@@ -5,6 +5,7 @@
 use rstest::{fixture, rstest};
 use symfony_amazon_sns_notifier::AmazonSnsTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
+use symfony_notifier::transport::Dsn;
 
 /// `new AmazonSnsTransportFactory()`. Upstream sets `AWS_PROFILE` and
 /// `AWS_REGION` in `$_ENV`; the Rust `Configuration` reads no `$_ENV`,
@@ -40,4 +41,27 @@ fn testUnsupportedSchemeException(
     #[case] message: Option<&str>,
 ) {
     test_case::unsupported_scheme_exception(&factory, dsn, message);
+}
+
+#[rstest]
+#[case::https_by_default("sns://host.test", "https://host.test")]
+#[case::ssl_disabled("sns://host.test?ssl=false", "http://host.test")]
+#[case::ssl_enabled("sns://host.test?ssl=true", "https://host.test")]
+#[case::legacy_sslmode("sns://host.test?sslmode=disable", "http://host.test")]
+#[case::ssl_wins_over_sslmode("sns://host.test?ssl=true&sslmode=disable", "https://host.test")]
+fn testEndpointUsesTheConfiguredScheme(
+    factory: AmazonSnsTransportFactory,
+    #[case] dsn: &str,
+    #[case] expected_endpoint: &str,
+) {
+    let transport = factory.create_amazon_sns(&Dsn::new(dsn).unwrap()).unwrap();
+
+    assert_eq!(
+        Some(expected_endpoint),
+        transport
+            .sns_client()
+            .get_configuration()
+            .get("endpoint")
+            .unwrap()
+    );
 }

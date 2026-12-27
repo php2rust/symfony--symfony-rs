@@ -108,7 +108,11 @@ impl MicrosoftTeamsTransport {
         }
 
         let path = message.recipient_id().unwrap_or_else(|| self.path.clone());
-        let endpoint = format!("https://{}{path}", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}{path}",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

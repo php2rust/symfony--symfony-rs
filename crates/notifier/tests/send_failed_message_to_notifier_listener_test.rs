@@ -8,6 +8,7 @@ use symfony_messenger::event::WorkerMessageFailedEvent;
 use symfony_messenger::exception::thrown;
 use symfony_notifier::event_listener::SendFailedMessageToNotifierListener;
 use symfony_notifier::notification::IMPORTANCE_HIGH;
+use symfony_notifier::notifier::AdminRecipientsProviderInterface;
 use symfony_notifier::recipient::{Recipient, SharedRecipient};
 use symfony_notifier::{NotifierInterface, SharedNotification};
 
@@ -19,6 +20,14 @@ struct Notifier {
     recipients: Mutex<Vec<SharedRecipient>>,
     sent: Mutex<bool>,
     admin_recipients: Option<Vec<SharedRecipient>>,
+    /// Whether the class implements `AdminRecipientsProviderInterface`.
+    is_provider: bool,
+}
+
+impl AdminRecipientsProviderInterface for Notifier {
+    fn get_admin_recipients(&self) -> Vec<SharedRecipient> {
+        self.admin_recipients.clone().unwrap_or_default()
+    }
 }
 
 impl NotifierInterface for Notifier {
@@ -31,6 +40,10 @@ impl NotifierInterface for Notifier {
         *self.recipients.lock().expect("lock") = recipients.to_vec();
         *self.sent.lock().expect("lock") = true;
         Ok(())
+    }
+
+    fn as_admin_recipients_provider(&self) -> Option<&dyn AdminRecipientsProviderInterface> {
+        self.is_provider.then_some(self)
     }
 
     fn get_admin_recipients(&self) -> Option<Vec<SharedRecipient>> {
@@ -88,6 +101,7 @@ fn testItSendsToAdminRecipients() {
         Arc::new(Recipient::new("admin@example.com", "").expect("recipient"));
     let notifier = Arc::new(Notifier {
         admin_recipients: Some(vec![recipient.clone()]),
+        is_provider: true,
         ..Notifier::default()
     });
 
@@ -111,4 +125,31 @@ fn testItSendsNothingWhenTheMessageWillBeRetried() {
         .expect("nothing");
 
     assert!(!*notifier.sent.lock().expect("lock"));
+}
+
+#[test]
+fn testItSendsToAdminRecipientsOfANotifierThatDoesNotImplementTheInterface() {
+    let recipient: SharedRecipient =
+        Arc::new(Recipient::new("admin@example.com", "").expect("recipient"));
+    let notifier = Arc::new(Notifier {
+        admin_recipients: Some(vec![recipient.clone()]),
+        ..Notifier::default()
+    });
+
+    let (sent, deprecations) = symfony_deprecation_contracts::collect(|| {
+        SendFailedMessageToNotifierListener::new(notifier.clone())
+            .on_message_failed(&create_event())
+    });
+
+    sent.expect("sent");
+    assert_eq!(
+        vec![
+            "Since symfony/notifier 8.2: Declaring \"getAdminRecipients()\" on \"Symfony\\Component\\Notifier\\NotifierInterface@anonymous\" without implementing \"Symfony\\Component\\Notifier\\AdminRecipientsProviderInterface\" is deprecated."
+                .to_owned()
+        ],
+        deprecations.iter().map(|d| String::from_utf8_lossy(&d.message)).collect::<Vec<_>>()
+    );
+    let recipients = notifier.recipients.lock().expect("lock");
+    assert_eq!(1, recipients.len());
+    assert!(Arc::ptr_eq(&recipient, &recipients[0]));
 }

@@ -41,6 +41,12 @@ impl LineNotifyTransportFactory {
     ///
     /// `UnsupportedSchemeException`, `IncompleteDsnException`.
     pub fn create_line_notify(&self, dsn: &Dsn) -> Result<LineNotifyTransport> {
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/line-notify-notifier",
+            b"8.2",
+            b"The \"symfony/line-notify-notifier\" package is deprecated as LINE Notify was shut down, use \"symfony/line-bot-notifier\" instead.",
+        );
+
         if dsn.get_scheme() != SCHEME {
             return Err(Error::unsupported_scheme(dsn, Some(SCHEME), &[SCHEME]));
         }
@@ -54,7 +60,10 @@ impl LineNotifyTransportFactory {
             self.base.client().cloned(),
             self.base.dispatcher().cloned(),
         )?;
-        transport.set_host(host).set_port(port);
+        transport
+            .set_host(host)
+            .set_port(port)
+            .set_ssl(AbstractTransportFactory::get_ssl(dsn));
         Ok(transport)
     }
 }

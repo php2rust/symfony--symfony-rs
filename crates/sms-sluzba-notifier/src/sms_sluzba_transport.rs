@@ -85,7 +85,8 @@ impl SmsSluzbaTransport {
         };
 
         let endpoint = format!(
-            "https://{}/apixml30/receiver?login={}&password={}",
+            "{}://{}/apixml30/receiver?login={}&password={}",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.username,
             self.password

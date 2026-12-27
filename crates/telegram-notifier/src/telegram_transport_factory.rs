@@ -59,14 +59,16 @@ impl TelegramTransportFactory {
         let channel = dsn.get_string_option("channel");
         let host = (dsn.get_host() != "default").then(|| dsn.get_host());
         let port = dsn.get_port(None);
-        let disable_https = dsn.get_string_option("sslmode").as_deref() == Some("disable");
+        // "sslmode=disable" is the legacy spelling of the "ssl=false" option
+        let ssl = AbstractTransportFactory::get_ssl(dsn)
+            .unwrap_or_else(|| dsn.get_string_option("sslmode").as_deref() != Some("disable"));
 
         let transport = TelegramTransport::new(
             &token,
             channel.as_deref(),
             self.base.client().cloned(),
             self.base.dispatcher().cloned(),
-            disable_https,
+            !ssl,
         )?;
         transport.set_host(host).set_port(port);
         Ok(transport)

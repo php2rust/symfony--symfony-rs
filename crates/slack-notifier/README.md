@@ -22,7 +22,7 @@ slack://TOKEN@default?channel=CHANNEL
   update a sent message.
 - `block` holds the blocks (`SlackActionsBlock`, `SlackContextBlock`,
   `SlackDividerBlock`, `SlackHeaderBlock`, `SlackImageBlock`,
-  `SlackSectionBlock`) and the elements (`SlackButtonBlockElement`,
+  `SlackPlainTextInputBlock`, `SlackSectionBlock`) and the elements (`SlackButtonBlockElement`,
   `SlackImageBlockElement`).
 - `SlackTransportFactory` creates the transport from a `slack` DSN.
 

@@ -39,13 +39,12 @@ pub struct MatrixTransport {
     base: AbstractTransport,
     client: SharedHttpClient,
     access_token: String,
-    ssl: bool,
 }
 
 impl std::fmt::Debug for MatrixTransport {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("MatrixTransport")
-            .field("ssl", &self.ssl)
+            .field("base", &self.base)
             .finish_non_exhaustive()
     }
 }
@@ -77,11 +76,13 @@ impl MatrixTransport {
         client: Option<SharedHttpClient>,
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     ) -> Result<Self> {
+        let base = AbstractTransport::new(dispatcher);
+        base.set_ssl(Some(ssl));
+
         Ok(Self {
-            base: AbstractTransport::new(dispatcher),
+            base,
             client: http_client(client)?,
             access_token: access_token.to_owned(),
-            ssl,
         })
     }
 
@@ -90,7 +91,7 @@ impl MatrixTransport {
     fn get_endpoint(&self, full: bool) -> String {
         let (host, port) = self.base.host_and_port();
         let mut endpoint = if full {
-            format!("{}://", self.get_scheme())
+            format!("{}://", self.base.http_scheme())
         } else {
             String::new()
         };
@@ -294,11 +295,6 @@ impl MatrixTransport {
         let response = self.request("GET", "/_matrix/client/v3/account/whoami", PhpArray::new())?;
 
         to_array_throw(&response)
-    }
-
-    /// `getScheme()`.
-    const fn get_scheme(&self) -> &'static str {
-        if self.ssl { "https" } else { "http" }
     }
 
     /// `request($method, $uri, $options)`: adds the access token, and

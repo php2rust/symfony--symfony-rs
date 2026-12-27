@@ -254,7 +254,11 @@ impl SmsboxTransport {
             Self::add_variables(&mut options, &variable)?;
         }
 
-        let endpoint = format!("https://{}/1.1/api.php", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/1.1/api.php",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

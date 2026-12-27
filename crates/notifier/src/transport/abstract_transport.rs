@@ -26,6 +26,10 @@ pub const HOST: &str = "localhost";
 pub struct AbstractTransport {
     dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     endpoint: Mutex<(Option<String>, Option<i64>)>,
+    /// `$this->ssl`.
+    ssl: Mutex<Option<bool>>,
+    /// `static::SSL`.
+    default_ssl: bool,
 }
 
 impl std::fmt::Debug for AbstractTransport {
@@ -33,7 +37,8 @@ impl std::fmt::Debug for AbstractTransport {
         f.debug_struct("AbstractTransport")
             .field("dispatcher", &self.dispatcher.is_some())
             .field("endpoint", &self.endpoint)
-            .finish()
+            .field("http_scheme", &self.http_scheme())
+            .finish_non_exhaustive()
     }
 }
 
@@ -67,8 +72,8 @@ pub fn http_client(client: Option<SharedHttpClient>) -> Result<SharedHttpClient>
     }
 }
 
-/// A transport that extends `AbstractTransport`: `setHost()` and
-/// `setPort()` (the bridges' tests set them).
+/// A transport that extends `AbstractTransport`: `setHost()`, `setPort()`
+/// and `setSsl()` (the bridges' tests set them).
 pub trait ConfigurableTransport: super::TransportInterface {
     /// The `AbstractTransport` part.
     fn abstract_transport(&self) -> &AbstractTransport;
@@ -90,6 +95,15 @@ pub trait ConfigurableTransport: super::TransportInterface {
         self.abstract_transport().set_port(port);
         self
     }
+
+    /// `setSsl($ssl)`.
+    fn set_ssl(&self, ssl: Option<bool>) -> &Self
+    where
+        Self: Sized,
+    {
+        self.abstract_transport().set_ssl(ssl);
+        self
+    }
 }
 
 impl AbstractTransport {
@@ -98,6 +112,31 @@ impl AbstractTransport {
         Self {
             dispatcher,
             endpoint: Mutex::new((None, None)),
+            ssl: Mutex::new(None),
+            default_ssl: true,
+        }
+    }
+
+    /// `const SSL = false`: a transport that uses plain HTTP by default.
+    #[must_use]
+    pub fn without_ssl(mut self) -> Self {
+        self.default_ssl = false;
+        self
+    }
+
+    /// `setSsl($ssl)`: `None` restores the transport's default.
+    pub fn set_ssl(&self, ssl: Option<bool>) -> &Self {
+        *self.ssl.lock().unwrap_or_else(PoisonError::into_inner) = ssl;
+        self
+    }
+
+    /// `getHttpScheme()`.
+    pub fn http_scheme(&self) -> &'static str {
+        let ssl = *self.ssl.lock().unwrap_or_else(PoisonError::into_inner);
+        if ssl.unwrap_or(self.default_ssl) {
+            "https"
+        } else {
+            "http"
         }
     }
 

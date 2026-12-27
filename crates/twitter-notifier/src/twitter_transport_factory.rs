@@ -77,7 +77,8 @@ impl TwitterTransportFactory {
         )?;
         transport
             .set_host((dsn.get_host() != "default").then(|| dsn.get_host()))
-            .set_port(dsn.get_port(None));
+            .set_port(dsn.get_port(None))
+            .set_ssl(AbstractTransportFactory::get_ssl(dsn));
         Ok(transport)
     }
 }

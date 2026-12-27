@@ -1,4 +1,4 @@
-# symfony/all-my-sms-notifier at 595e5aca47161411751955586a45e52dd9bb28a9: upstream test	method	status	rust test
+# symfony/all-my-sms-notifier at 0609ceecfb105ecbd5498e3a2bdad0d7b9ff89a5: upstream test	method	status	rust test
 Tests/AllMySmsOptionsTest.php	AllMySmsOptionsTest::testAllMySmsOptions	ported	crates/all-my-sms-notifier/tests/all_my_sms_options_test.rs::testAllMySmsOptions
 Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testCreate	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs::testCreate
 Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testIncompleteDsnException	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs::testIncompleteDsnException

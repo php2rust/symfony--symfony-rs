@@ -1,4 +1,4 @@
-# symfony/termii-notifier at dbf1412967300e49381376b1bc7044d222878e18: upstream test	method	status	rust test
+# symfony/termii-notifier at 064f45d7318a46620643b358a6379deaaa2f4375: upstream test	method	status	rust test
 Tests/TermiiOptionsTest.php	TermiiOptionsTest::testTermiiOptions	ported	crates/termii-notifier/tests/termii_options_test.rs::testTermiiOptions
 Tests/TermiiTransportFactoryTest.php	TermiiTransportFactoryTest::testCreate	ported	crates/termii-notifier/tests/termii_transport_factory_test.rs::testCreate
 Tests/TermiiTransportFactoryTest.php	TermiiTransportFactoryTest::testIncompleteDsnException	ported	crates/termii-notifier/tests/termii_transport_factory_test.rs::testIncompleteDsnException

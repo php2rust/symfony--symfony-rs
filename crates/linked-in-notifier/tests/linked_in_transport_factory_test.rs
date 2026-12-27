@@ -3,6 +3,7 @@
 use rstest::{fixture, rstest};
 use symfony_linked_in_notifier::LinkedInTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
+use symfony_notifier::transport::Dsn;
 
 #[fixture]
 fn factory() -> LinkedInTransportFactory {
@@ -11,6 +12,14 @@ fn factory() -> LinkedInTransportFactory {
 
 #[rstest]
 #[case::d0("linkedin://host.test", "linkedin://accessToken:UserId@host.test")]
+#[case::with_organization_author(
+    "linkedin://host.test?author=organization",
+    "linkedin://accessToken:OrganizationId@host.test?author=organization"
+)]
+#[case::with_person_author(
+    "linkedin://host.test",
+    "linkedin://accessToken:UserId@host.test?author=person"
+)]
 fn testCreate(factory: LinkedInTransportFactory, #[case] expected: &str, #[case] dsn: &str) {
     test_case::create(&factory, expected, dsn);
 }
@@ -40,4 +49,19 @@ fn testIncompleteDsnException(
     #[case] message: Option<&str>,
 ) {
     test_case::incomplete_dsn_exception(&factory, dsn, message);
+}
+
+#[rstest]
+fn testInvalidAuthorOptionThrows(factory: LinkedInTransportFactory) {
+    let error = factory
+        .create_linked_in(
+            &Dsn::new("linkedin://accessToken:UserId@default?author=company").unwrap(),
+        )
+        .unwrap_err();
+
+    assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\InvalidArgumentException"));
+    assert_eq!(
+        "Invalid LinkedIn DSN author option \"company\". Supported values: \"person\", \"organization\".",
+        error.message()
+    );
 }

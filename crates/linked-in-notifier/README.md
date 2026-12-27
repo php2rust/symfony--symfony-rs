@@ -5,7 +5,7 @@ Port of [symfony/linked-in-notifier](https://github.com/symfony/linked-in-notifi
 chat transport of `symfony-notifier`.
 
 ```text
-linkedin://ACCESS_TOKEN:USER_ID@default
+linkedin://ACCESS_TOKEN:USER_ID@default?author=organization
 ```
 
 - `LinkedInTransport` posts a `ChatMessage` as a UGC post (JSON, bearer
@@ -16,6 +16,8 @@ linkedin://ACCESS_TOKEN:USER_ID@default
   LifecycleStateShare, ShareContentShare, ShareMediaShare,
   VisibilityShare}` build its parts and check their values (a
   `LogicException` for a value upstream does not allow).
+- `LinkedInAuthorType`: the post is by a person (the default) or by an
+  organization (`author=organization` in the DSN).
 - `LinkedInTransportFactory` creates the transport from a `linkedin` DSN.
 
 Tests: `cargo test -p symfony-linked-in-notifier` (a mock HTTP client; no

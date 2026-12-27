@@ -214,7 +214,11 @@ impl TwitterTransport {
         } else {
             "api."
         };
-        let url = format!("https://{}{url}", self.get_endpoint().replace("api.", host));
+        let url = format!(
+            "{}://{}{url}",
+            self.base.http_scheme(),
+            self.get_endpoint().replace("api.", host)
+        );
 
         let mut headers: Vec<Value> = match at(&options, "headers") {
             Value::Array(headers) => headers.values().cloned().collect(),

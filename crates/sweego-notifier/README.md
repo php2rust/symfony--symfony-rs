@@ -11,14 +11,15 @@ sweego://API_KEY@default?region=REGION&campaign_type=TYPE&bat=BAT&campaign_id=ID
 - `SweegoTransport` posts an `SmsMessage` as JSON to
   `https://api.sweego.io/send`, with the API key in the `Api-Key` header.
   The DSN settings (`SweegoSettings`) are the defaults; `SweegoOptions` on
-  the message overrides them. A status other than 200 is an error; the
+  the message overrides them, also the region. A status other than 200 is an error; the
   first of the reply's `swg_uids` is the sent message's id.
 - `SweegoTransportFactory` creates the transport from a `sweego` DSN. The
   `region` and `campaign_type` options are required.
 - `webhook::SweegoRequestParser` checks the `webhook-signature` header (an
   HMAC-SHA256 of the id, timestamp and body, with a 300-second window on
   the timestamp) and turns an `sms_sent` event into a delivered
-  `SmsEvent`.
+  `SmsEvent` and the `sms_clicked` and `sms_stop` events into a
+  `RemoteEvent`. `with_clock()` is the `$clock` argument.
 
 Tests: `cargo test -p symfony-sweego-notifier` (a mock HTTP client and a
 mocked clock; no network).

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value, base64, clock, ops};
+use php_value::{PhpString, Value, base64, ops};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_matcher::header_request_matcher::HeaderRequestMatcher;
@@ -16,7 +16,7 @@ use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_notifier::transport::http_support::{at, text};
 use symfony_remote_event::Event;
 use symfony_remote_event::event::SmsEvent;
-use symfony_webhook::client::{AbstractRequestParser, Parsed};
+use symfony_webhook::client::{AbstractRequestParser, Parsed, RequestClock, SharedClock};
 use symfony_webhook::hash::{hash_equals, hash_hmac_binary};
 use symfony_webhook::{Error, Exception, Result};
 
@@ -30,8 +30,10 @@ const TIMESTAMP_TOLERANCE: i64 = 300;
 /// `final class SweegoRequestParser extends AbstractRequestParser`.
 ///
 /// See <https://learn.sweego.io/docs/webhooks/sms_events>.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct SweegoRequestParser;
+#[derive(Clone, Debug, Default)]
+pub struct SweegoRequestParser {
+    clock: RequestClock,
+}
 
 /// `$request->headers->get($name)`.
 fn header(request: &Request, name: &str) -> Option<PhpString> {
@@ -44,11 +46,27 @@ fn isset(payload: &php_value::PhpArray, key: &str) -> bool {
 }
 
 impl SweegoRequestParser {
+    /// `new SweegoRequestParser()`.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            clock: RequestClock::SYSTEM,
+        }
+    }
+
+    /// The `$clock` argument: the clock that a timestamp is compared with,
+    /// in place of the system's time.
+    #[must_use]
+    pub fn with_clock(mut self, clock: SharedClock) -> Self {
+        self.clock = clock.into();
+        self
+    }
+
     /// `validateSignature($request, $secret)`.
-    fn validate_signature(request: &mut Request, secret: &str) -> Result<()> {
+    fn validate_signature(&self, request: &mut Request, secret: &str) -> Result<()> {
         let timestamp = header(request, "webhook-timestamp").unwrap_or_default();
 
-        if (clock::time() - ops::to_int(&Value::String(timestamp.clone()))).abs()
+        if (self.clock.time() - ops::to_int(&Value::String(timestamp.clone()))).abs()
             > TIMESTAMP_TOLERANCE
         {
             return Err(
@@ -106,7 +124,7 @@ impl AbstractRequestParser for SweegoRequestParser {
             ));
         }
 
-        Self::validate_signature(request, secret)?;
+        self.validate_signature(request, secret)?;
 
         let payload = request.to_array()?;
 
@@ -121,10 +139,19 @@ impl AbstractRequestParser for SweegoRequestParser {
             Value::String(event_type) if event_type.as_bytes() == b"sms_sent" => {
                 SmsEvent::DELIVERED
             }
+            Value::String(event_type) if event_type.as_bytes() == b"sms_clicked" => {
+                SmsEvent::CLICKED
+            }
+            Value::String(event_type) if event_type.as_bytes() == b"sms_stop" => {
+                SmsEvent::UNSUBSCRIBED
+            }
             _ => {
                 return Err(Exception::reject(
                     406,
-                    format!("Unsupported event \"{}\".", text(at(&payload, "event"))),
+                    format!(
+                        "Unsupported event \"{}\".",
+                        text(at(&payload, "event_type"))
+                    ),
                 )
                 .into());
             }

@@ -95,7 +95,11 @@ impl IqsmsTransport {
         let response = request(
             &self.client,
             "POST",
-            &format!("https://{}/messages/v2/send.json", self.get_endpoint()),
+            &format!(
+                "{}://{}/messages/v2/send.json",
+                self.base.http_scheme(),
+                self.get_endpoint()
+            ),
             array([(
                 "json",
                 Value::Array(array([

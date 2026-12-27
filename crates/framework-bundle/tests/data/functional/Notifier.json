@@ -221750,6 +221750,34 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Notifier\\AdminRecipientsProviderInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/notifier/AdminRecipientsProviderInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Provides the recipients that administrative notifications are sent to.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "getAdminRecipients",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return RecipientInterface[]\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Notifier\\Channel\\AbstractChannel",
             "kind": "class",
             "internal": false,
@@ -225532,7 +225560,8 @@
             "final": true,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\Notifier\\NotifierInterface"
+                "Symfony\\Component\\Notifier\\NotifierInterface",
+                "Symfony\\Component\\Notifier\\AdminRecipientsProviderInterface"
             ],
             "traits": [],
             "doc": "/**\n * @author Fabien Potencier <fabien@symfony.com>\n */",
@@ -225629,7 +225658,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "array",
-                    "doc": "/**\n     * @return RecipientInterface[]\n     */",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -225728,7 +225757,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Interface for the Notifier system.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Sends notifications to recipients through channels such as email, chat or SMS.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -226511,7 +226540,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEZpcmViYXNlXEZpcmViYXNlVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEZhY2Vib29rUGFnZVxGYWNlYm9va1BhZ2VUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226521,7 +226550,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEZvcnR5U2l4RWxrc1xGb3J0eVNpeEVsa3NUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEZpcmViYXNlXEZpcmViYXNlVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226531,7 +226560,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEZyZWVNb2JpbGVcRnJlZU1vYmlsZVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEZvcnR5U2l4RWxrc1xGb3J0eVNpeEVsa3NUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226541,7 +226570,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEdhdGV3YXlBcGlcR2F0ZXdheUFwaVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEZyZWVNb2JpbGVcRnJlZU1vYmlsZVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226551,7 +226580,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEdvSXBcR29JcFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEdhdGV3YXlBcGlcR2F0ZXdheUFwaVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226561,7 +226590,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEdvb2dsZUNoYXRcR29vZ2xlQ2hhdFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEdvSXBcR29JcFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226571,7 +226600,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEluZm9iaXBcSW5mb2JpcFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEdvb2dsZUNoYXRcR29vZ2xlQ2hhdFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226581,7 +226610,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXElxc21zXElxc21zVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEluZm9iaXBcSW5mb2JpcFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226591,7 +226620,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXElzZW5kcHJvXElzZW5kcHJvVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEluc3RhZ3JhbVxJbnN0YWdyYW1UcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226601,7 +226630,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEpvbGlOb3RpZlxKb2xpTm90aWZUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXElxc21zXElxc21zVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226611,7 +226640,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEthekluZm9UZWhcS2F6SW5mb1RlaFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXElzZW5kcHJvXElzZW5kcHJvVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226621,7 +226650,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExpZ2h0U21zXExpZ2h0U21zVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEpvbGlOb3RpZlxKb2xpTm90aWZUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226631,7 +226660,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExpbmVCb3RcTGluZUJvdFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXEthekluZm9UZWhcS2F6SW5mb1RlaFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226641,7 +226670,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExpbmVOb3RpZnlcTGluZU5vdGlmeVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExpZ2h0U21zXExpZ2h0U21zVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226651,7 +226680,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExpbmtlZEluXExpbmtlZEluVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExpbmVCb3RcTGluZUJvdFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226661,7 +226690,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExveDI0XExveDI0VHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExpbmVOb3RpZnlcTGluZU5vdGlmeVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226671,7 +226700,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1haWxqZXRcTWFpbGpldFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExpbmtlZEluXExpbmtlZEluVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226681,7 +226710,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1hc3RvZG9uXE1hc3RvZG9uVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXExveDI0XExveDI0VHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226691,7 +226720,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1hdHJpeFxNYXRyaXhUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1haWxqZXRcTWFpbGpldFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226701,7 +226730,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1hdHRlcm1vc3RcTWF0dGVybW9zdFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1hc3RvZG9uXE1hc3RvZG9uVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226711,7 +226740,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1lc3NhZ2VCaXJkXE1lc3NhZ2VCaXJkVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1hdHJpeFxNYXRyaXhUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226721,7 +226750,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1lc3NhZ2VNZWRpYVxNZXNzYWdlTWVkaWFUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1hdHRlcm1vc3RcTWF0dGVybW9zdFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226731,7 +226760,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1pY3Jvc29mdFRlYW1zXE1pY3Jvc29mdFRlYW1zVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1lc3NhZ2VCaXJkXE1lc3NhZ2VCaXJkVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226741,7 +226770,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1vYnl0XE1vYnl0VHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1lc3NhZ2VNZWRpYVxNZXNzYWdlTWVkaWFUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226751,7 +226780,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE5vdnVcTm92dVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1pY3Jvc29mdFRlYW1zXE1pY3Jvc29mdFRlYW1zVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226761,7 +226790,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE50ZnlcTnRmeVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE1vYnl0XE1vYnl0VHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226771,7 +226800,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE9jdG9wdXNoXE9jdG9wdXNoVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE5vdnVcTm92dVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226781,7 +226810,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE9uZVNpZ25hbFxPbmVTaWduYWxUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE50ZnlcTnRmeVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226791,7 +226820,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE9yYW5nZVNtc1xPcmFuZ2VTbXNUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE9jdG9wdXNoXE9jdG9wdXNoVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226801,7 +226830,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE92aENsb3VkXE92aENsb3VkVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE9uZVNpZ25hbFxPbmVTaWduYWxUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226811,7 +226840,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFBhZ2VyRHV0eVxQYWdlckR1dHlUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE9yYW5nZVNtc1xPcmFuZ2VTbXNUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226821,7 +226850,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFBsaXZvXFBsaXZvVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXE92aENsb3VkXE92aENsb3VkVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226831,7 +226860,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFByZWx1ZGVcUHJlbHVkZVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFBhZ2VyRHV0eVxQYWdlckR1dHlUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226841,7 +226870,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFByaW1vdGV4dG9cUHJpbW90ZXh0b1RyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFBsaXZvXFBsaXZvVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226851,7 +226880,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFB1c2hvdmVyXFB1c2hvdmVyVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFByZWx1ZGVcUHJlbHVkZVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226861,7 +226890,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFB1c2h5XFB1c2h5VHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFByaW1vdGV4dG9cUHJpbW90ZXh0b1RyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226871,7 +226900,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFJlZGxpbmtcUmVkbGlua1RyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFB1c2hvdmVyXFB1c2hvdmVyVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226881,7 +226910,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFJpbmdDZW50cmFsXFJpbmdDZW50cmFsVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFB1c2h5XFB1c2h5VHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226891,7 +226920,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFJvY2tldENoYXRcUm9ja2V0Q2hhdFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFJlZGxpbmtcUmVkbGlua1RyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226901,7 +226930,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNlbmRiZXJyeVxTZW5kYmVycnlUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFJpbmdDZW50cmFsXFJpbmdDZW50cmFsVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226911,7 +226940,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNldmVuaW9cU2V2ZW5Jb1RyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFJvY2tldENoYXRcUm9ja2V0Q2hhdFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226921,7 +226950,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNpcGdhdGVcU2lwZ2F0ZVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNlbmRiZXJyeVxTZW5kYmVycnlUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226931,7 +226960,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNpbXBsZVRleHRpblxTaW1wbGVUZXh0aW5UcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNldmVuaW9cU2V2ZW5Jb1RyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226941,7 +226970,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNpbmNoXFNpbmNoVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNpcGdhdGVcU2lwZ2F0ZVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -226951,7 +226980,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNsYWNrXFNsYWNrVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNpbXBsZVRleHRpblxTaW1wbGVUZXh0aW5UcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226961,7 +226990,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc2FwaVxTbXNhcGlUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNpbmNoXFNpbmNoVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226971,7 +227000,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc0JpdXJhc1xTbXNCaXVyYXNUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNsYWNrXFNsYWNrVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -226981,7 +227010,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc2JveFxTbXNib3hUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc2FwaVxTbXNhcGlUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -226991,7 +227020,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc2NcU21zY1RyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc0JpdXJhc1xTbXNCaXVyYXNUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -227001,7 +227030,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc2Vuc2VcU21zZW5zZVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc2JveFxTbXNib3hUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -227011,7 +227040,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc0ZhY3RvclxTbXNGYWN0b3JUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc2NcU21zY1RyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -227021,7 +227050,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc21vZGVcU21zbW9kZVRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc2Vuc2VcU21zZW5zZVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -227031,7 +227060,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc1NsdXpiYVxTbXNTbHV6YmFUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc0ZhY3RvclxTbXNGYWN0b3JUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -227041,7 +227070,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNwb3RIaXRcU3BvdEhpdFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc21vZGVcU21zbW9kZVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -227051,7 +227080,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFN3ZWVnb1xTd2VlZ29UcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc1Byb3hpbWFcU21zUHJveGltYVRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -227061,7 +227090,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFRlbGVncmFtXFRlbGVncmFtVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNtc1NsdXpiYVxTbXNTbHV6YmFUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -227071,7 +227100,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFRlbG55eFxUZWxueXhUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFNwb3RIaXRcU3BvdEhpdFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -227081,7 +227110,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFRlcm1paVxUZXJtaWlUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFN3ZWVnb1xTd2VlZ29UcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -227091,7 +227120,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFR1cmJvU21zXFR1cmJvU21zVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFRlbGVncmFtXFRlbGVncmFtVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -227101,7 +227130,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFR3aWxpb1xUd2lsaW9UcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFRlbG55eFxUZWxueXhUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -227111,7 +227140,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFR3aXR0ZXJcVHdpdHRlclRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFRlcm1paVxUZXJtaWlUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -227121,7 +227150,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFVuaWZvbmljXFVuaWZvbmljVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFRocmVhZHNcVGhyZWFkc1RyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -227131,7 +227160,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFZvbmFnZVxWb25hZ2VUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFR1cmJvU21zXFR1cmJvU21zVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -227141,7 +227170,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFl1bnBpYW5cWXVucGlhblRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFR3aWxpb1xUd2lsaW9UcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -227151,13 +227180,63 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFplbmRlc2tcWmVuZGVza1RyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFR3aXR0ZXJcVHdpdHRlclRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
                                 [
                                     "int",
                                     78
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFVuaWZvbmljXFVuaWZvbmljVHJhbnNwb3J0RmFjdG9yeQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    79
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFZvbmFnZVxWb25hZ2VUcmFuc3BvcnRGYWN0b3J5"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    80
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFdoYXRzQXBwXFdoYXRzQXBwVHJhbnNwb3J0RmFjdG9yeQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    81
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFl1bnBpYW5cWXVucGlhblRyYW5zcG9ydEZhY3Rvcnk="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    82
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTm90aWZpZXJcQnJpZGdlXFplbmRlc2tcWmVuZGVza1RyYW5zcG9ydEZhY3Rvcnk="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    83
                                 ],
                                 [
                                     "string",
@@ -227289,6 +227368,27 @@
                         }
                     ],
                     "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getSsl",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dsn",
+                            "type": "Symfony\\Component\\Notifier\\Transport\\Dsn",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
                     "doc": null,
                     "attributes": []
                 }
@@ -227788,7 +227888,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Konstantin Myakshin <molodchick@gmail.com>\n */",
+            "doc": "/**\n * Creates a Notifier transport from a DSN.\n *\n * @author Konstantin Myakshin <molodchick@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {

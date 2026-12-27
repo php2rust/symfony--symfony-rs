@@ -314,6 +314,87 @@ fn testParseFacetsUrlWithEmoji() {
 }
 
 #[test]
+fn testParseFacetsHashTags() {
+    // "#123" gets no facet: a tag needs at least one character that is
+    // neither a digit nor punctuation
+    let output = parse_facets("Salut #test #123 #テスト http://bsky.app", None);
+    assert_facets(
+        r#"[
+            {"index":{"byteStart":6,"byteEnd":11},"features":[{"$type":"app.bsky.richtext.facet#tag","tag":"test"}]},
+            {"index":{"byteStart":17,"byteEnd":27},"features":[{"$type":"app.bsky.richtext.facet#tag","tag":"テスト"}]},
+            {"index":{"byteStart":28,"byteEnd":43},"features":[{"$type":"app.bsky.richtext.facet#link","uri":"http://bsky.app"}]}
+        ]"#,
+        &output,
+    );
+}
+
+#[test]
+fn testParseFacetsHashTagWithEmoji() {
+    let output = parse_facets("💩💩💩 #tag", None);
+    assert_facets(
+        r#"[
+            {"index":{"byteStart":13,"byteEnd":17},"features":[{"$type":"app.bsky.richtext.facet#tag","tag":"tag"}]}
+        ]"#,
+        &output,
+    );
+}
+
+#[test]
+fn testParseFacetsHashTagsSharingAPrefixDoNotOverlap() {
+    let output = parse_facets("#php #php8 #php84", None);
+    assert_facets(
+        r#"[
+            {"index":{"byteStart":0,"byteEnd":4},"features":[{"$type":"app.bsky.richtext.facet#tag","tag":"php"}]},
+            {"index":{"byteStart":5,"byteEnd":10},"features":[{"$type":"app.bsky.richtext.facet#tag","tag":"php8"}]},
+            {"index":{"byteStart":11,"byteEnd":17},"features":[{"$type":"app.bsky.richtext.facet#tag","tag":"php84"}]}
+        ]"#,
+        &output,
+    );
+}
+
+#[test]
+fn testParseFacetsHashTagInsideUrlIsNotATag() {
+    let output = parse_facets("go http://bsky.app#fragment #fragment", None);
+    assert_facets(
+        r#"[
+            {"index":{"byteStart":3,"byteEnd":27},"features":[{"$type":"app.bsky.richtext.facet#link","uri":"http://bsky.app#fragment"}]},
+            {"index":{"byteStart":28,"byteEnd":37},"features":[{"$type":"app.bsky.richtext.facet#tag","tag":"fragment"}]}
+        ]"#,
+        &output,
+    );
+}
+
+#[test]
+fn testParseFacetsHashTagBoundaries() {
+    let output = parse_facets("#foo_bar #foo-bar ＃fullwidth #tag. #ab😀cd", None);
+    let Value::Array(output) = output else {
+        panic!("a list of facets");
+    };
+    let tags: Vec<String> = output
+        .iter()
+        .map(|(_, facet)| text(get(get(get(facet, "features"), 0), "tag")))
+        .collect();
+
+    assert_eq!(
+        vec!["foo_bar", "foo-bar", "fullwidth", "tag", "ab😀cd"],
+        tags
+    );
+}
+
+#[test]
+fn testParseFacetsHashTagTooLongIsSkipped() {
+    assert_facets(
+        "[]",
+        &parse_facets(&format!("ok #{}", "a".repeat(641)), None),
+    );
+    assert_facets(
+        "[]",
+        &parse_facets(&format!("ok #{}", "é".repeat(65)), None),
+    );
+    assert!(parse_facets(&format!("ok #{}", "a".repeat(64)), None).is_truthy());
+}
+
+#[test]
 fn testParseFacetsUrlsSharingAPrefixDoNotOverlap() {
     let output = parse_facets("a https://ex.com b https://ex.com/x", None);
     assert_facets(

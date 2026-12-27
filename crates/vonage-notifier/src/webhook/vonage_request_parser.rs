@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, base64, clock, ops};
+use php_value::{PhpArray, PhpString, Value, base64, ops};
 use sha2::{Digest, Sha256};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::{ContentValue, Request};
@@ -17,7 +17,7 @@ use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_notifier::transport::http_support::{at, text};
 use symfony_remote_event::Event;
 use symfony_remote_event::event::SmsEvent;
-use symfony_webhook::client::{AbstractRequestParser, Parsed};
+use symfony_webhook::client::{AbstractRequestParser, Parsed, RequestClock, SharedClock};
 use symfony_webhook::hash::{hash_equals, hash_hmac_binary};
 use symfony_webhook::{Error, Exception, Result};
 
@@ -29,8 +29,10 @@ const INVALID_ARGUMENT_EXCEPTION: &str =
 const TIMESTAMP_TOLERANCE: i64 = 300;
 
 /// `final class VonageRequestParser extends AbstractRequestParser`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct VonageRequestParser;
+#[derive(Clone, Debug, Default)]
+pub struct VonageRequestParser {
+    clock: RequestClock,
+}
 
 /// `hash('sha256', $data)`.
 fn sha256_hex(data: &[u8]) -> String {
@@ -56,8 +58,24 @@ fn reject(message: &str) -> Error {
 }
 
 impl VonageRequestParser {
+    /// `new VonageRequestParser()`.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            clock: RequestClock::SYSTEM,
+        }
+    }
+
+    /// The `$clock` argument: the clock that a timestamp is compared with,
+    /// in place of the system's time.
+    #[must_use]
+    pub fn with_clock(mut self, clock: SharedClock) -> Self {
+        self.clock = clock.into();
+        self
+    }
+
     /// `validateSignature($jwt, $secret)`: the claims of the token.
-    fn validate_signature(jwt: &[u8], secret: &str) -> Result<PhpArray> {
+    fn validate_signature(&self, jwt: &[u8], secret: &str) -> Result<PhpArray> {
         let token_parts: Vec<&[u8]> = jwt.split(|&b| b == b'.').collect();
         let [header, payload, signature] = token_parts[..] else {
             return Err(reject("Signature is wrong."));
@@ -86,7 +104,7 @@ impl VonageRequestParser {
             Value::Null => 0,
             iat => ops::to_int(iat),
         };
-        if (clock::time() - iat).abs() > TIMESTAMP_TOLERANCE {
+        if (self.clock.time() - iat).abs() > TIMESTAMP_TOLERANCE {
             return Err(reject("Timestamp is outside the allowed time window."));
         }
 
@@ -124,7 +142,7 @@ impl AbstractRequestParser for VonageRequestParser {
             .as_bytes()
             .get("Bearer ".len()..)
             .unwrap_or_default();
-        let claims = Self::validate_signature(jwt, secret)?;
+        let claims = self.validate_signature(jwt, secret)?;
 
         let content = match request.get_content(false)? {
             ContentValue::String(body) => body,

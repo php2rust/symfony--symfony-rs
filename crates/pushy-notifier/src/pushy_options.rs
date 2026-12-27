@@ -6,6 +6,7 @@
 
 use php_date::DateTimeImmutable;
 use php_value::{Key, PhpArray, Thrown, Value};
+use symfony_clock::{Clock, SharedClock};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::notification::{
     IMPORTANCE_HIGH, IMPORTANCE_LOW, IMPORTANCE_MEDIUM, IMPORTANCE_URGENT, Notification,
@@ -15,9 +16,18 @@ use symfony_notifier::{Error, Result};
 use crate::InterruptionLevel;
 
 /// `final class PushyOptions implements MessageOptionsInterface`.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct PushyOptions {
     options: PhpArray,
+    clock: Option<SharedClock>,
+}
+
+impl std::fmt::Debug for PushyOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PushyOptions")
+            .field("options", &self.options)
+            .finish_non_exhaustive()
+    }
 }
 
 impl PushyOptions {
@@ -27,7 +37,18 @@ impl PushyOptions {
     /// `new PushyOptions($options)`.
     #[must_use]
     pub fn new(options: PhpArray) -> Self {
-        Self { options }
+        Self {
+            options,
+            clock: None,
+        }
+    }
+
+    /// The `$clock` argument: the clock that the schedule time is compared
+    /// with, in place of the global clock.
+    #[must_use]
+    pub fn with_clock(mut self, clock: SharedClock) -> Self {
+        self.clock = Some(clock);
+        self
     }
 
     /// `PushyOptions::fromNotification($notification)`.
@@ -99,17 +120,16 @@ impl PushyOptions {
     ///
     /// # Errors
     ///
-    /// `InvalidArgumentException` for a time that is not a timestamp or is
-    /// a year or more away.
+    /// `InvalidArgumentException` for a time that is a year or more away.
     pub fn schedule(self, seconds: i64) -> Result<Self> {
-        let Ok(time) = DateTimeImmutable::create_from_format("U", &seconds.to_string(), None)
-        else {
-            return Err(Error::invalid_argument(
-                "Pushy notification schedule time must be correct Unix timestamp.",
-            ));
-        };
-
-        let in_a_year = DateTimeImmutable::new("+1 year", None)
+        let now = self
+            .clock
+            .as_ref()
+            .map_or_else(|| Clock::get().now(), |clock| clock.now());
+        let time = DateTimeImmutable::create_from_timestamp(seconds)
+            .map_err(|error| Error::from_throwable(Box::new(error)))?;
+        let in_a_year = now
+            .modify("+1 year")
             .map_err(|error| Error::from_throwable(Box::new(error)))?;
         if time >= in_a_year {
             return Err(Error::invalid_argument(

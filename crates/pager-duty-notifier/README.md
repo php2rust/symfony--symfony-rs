@@ -14,6 +14,7 @@ pagerduty://TOKEN@SUBDOMAIN.pagerduty.com
   reply's `dedup_key` is the sent message's id.
 - `PagerDutyOptions` holds the routing key, event action, severity,
   timestamp (`RFC3339_EXTENDED`), images, links and custom details.
+  `with_clock()` gives it a clock for the default timestamp.
 - `PagerDutyTransportFactory` creates the transport from a `pagerduty`
   DSN; the host must end with `.pagerduty.com`.
 

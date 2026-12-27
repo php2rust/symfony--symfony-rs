@@ -18,7 +18,6 @@ fn testIOSNotificationOptions() {
 
     assert_same_array(
         PhpArray::from_iter([
-            ("to", Value::from("device_token")),
             (
                 "notification",
                 Value::Array(PhpArray::from_iter([
@@ -30,11 +29,15 @@ fn testIOSNotificationOptions() {
                 "data",
                 Value::Array(PhpArray::from_iter([("key", Value::from("value"))])),
             ),
+            ("topic", Value::from("device_token")),
         ]),
         notification.to_array(),
     );
 
-    assert_eq!(Some("device_token".to_owned()), notification.recipient_id());
+    assert_eq!(
+        Some("[topic]device_token".to_owned()),
+        notification.recipient_id()
+    );
 }
 
 #[test]
@@ -56,35 +59,54 @@ fn testIOSNotificationWithAllOptions() {
         ]));
 
     let expected = PhpArray::from_iter([
-        ("to", Value::from("device_token")),
         (
             "notification",
             Value::Array(PhpArray::from_iter([
                 ("title", Value::from("New Title")),
                 ("body", Value::from("New Body")),
-                ("sound", Value::from("default")),
-                ("badge", Value::from("5")),
-                ("click_action", Value::from("OPEN_ACTIVITY")),
-                ("subtitle", Value::from("Test Subtitle")),
-                ("body_loc_key", Value::from("body_key")),
-                (
-                    "body_loc_args",
-                    Value::Array(PhpArray::list([Value::from("arg1"), Value::from("arg2")])),
-                ),
-                ("title_loc_key", Value::from("title_key")),
-                (
-                    "title_loc_args",
-                    Value::Array(PhpArray::list([
-                        Value::from("title_arg1"),
-                        Value::from("title_arg2"),
-                    ])),
-                ),
             ])),
         ),
         (
             "data",
             Value::Array(PhpArray::from_iter([("custom", Value::from("data"))])),
         ),
+        (
+            "apns",
+            Value::Array(PhpArray::from_iter([(
+                "payload",
+                Value::Array(PhpArray::from_iter([(
+                    "aps",
+                    Value::Array(PhpArray::from_iter([
+                        ("sound", Value::from("default")),
+                        ("badge", Value::from("5")),
+                        ("category", Value::from("OPEN_ACTIVITY")),
+                        (
+                            "alert",
+                            Value::Array(PhpArray::from_iter([
+                                ("subtitle", Value::from("Test Subtitle")),
+                                ("body_loc_key", Value::from("body_key")),
+                                (
+                                    "body_loc_args",
+                                    Value::Array(PhpArray::list([
+                                        Value::from("arg1"),
+                                        Value::from("arg2"),
+                                    ])),
+                                ),
+                                ("title_loc_key", Value::from("title_key")),
+                                (
+                                    "title_loc_args",
+                                    Value::Array(PhpArray::list([
+                                        Value::from("title_arg1"),
+                                        Value::from("title_arg2"),
+                                    ])),
+                                ),
+                            ])),
+                        ),
+                    ])),
+                )])),
+            )])),
+        ),
+        ("topic", Value::from("device_token")),
     ]);
 
     assert_same_array(expected, notification.to_array());
@@ -101,16 +123,29 @@ fn testIOSNotificationChaining() {
 
     assert_same_array(
         PhpArray::from_iter([
-            ("to", Value::from("device_token")),
-            (
-                "notification",
-                Value::Array(PhpArray::from_iter([
-                    ("sound", Value::from("ping.aiff")),
-                    ("badge", Value::from("10")),
-                    ("subtitle", Value::from("Important")),
-                ])),
-            ),
+            ("notification", Value::Array(PhpArray::new())),
             ("data", Value::Array(PhpArray::list([]))),
+            (
+                "apns",
+                Value::Array(PhpArray::from_iter([(
+                    "payload",
+                    Value::Array(PhpArray::from_iter([(
+                        "aps",
+                        Value::Array(PhpArray::from_iter([
+                            ("sound", Value::from("ping.aiff")),
+                            ("badge", Value::from("10")),
+                            (
+                                "alert",
+                                Value::Array(PhpArray::from_iter([(
+                                    "subtitle",
+                                    Value::from("Important"),
+                                )])),
+                            ),
+                        ])),
+                    )])),
+                )])),
+            ),
+            ("topic", Value::from("device_token")),
         ]),
         result.to_array(),
     );

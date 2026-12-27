@@ -1,7 +1,7 @@
-# symfony/debug-bundle at 2da1f202b38f646dbee032529cfd8e727cd12cd1: upstream file	classes	code lines	status	rust files
+# symfony/debug-bundle at 87a86ad560d11c6489923e772bd3ee69a5a56291: upstream file	classes	code lines	status	rust files
 Command/ServerDumpPlaceholderCommand.php	ServerDumpPlaceholderCommand	29	ported	crates/debug-bundle/src/command/server_dump_placeholder_command.rs
 DebugBundle.php	DebugBundle	32	ported	crates/debug-bundle/src/debug_bundle.rs
 DependencyInjection/Compiler/DumpDataCollectorPass.php	DumpDataCollectorPass	24	ported	crates/debug-bundle/src/dependency_injection/compiler/dump_data_collector_pass.rs
-DependencyInjection/Configuration.php	Configuration	42	ported	crates/debug-bundle/src/dependency_injection/configuration.rs
-DependencyInjection/DebugExtension.php	DebugExtension	65	ported	crates/debug-bundle/src/dependency_injection/debug_extension.rs
-Resources/config/services.php	-	120	ported	crates/debug-bundle/src/resources/config/services.rs
+DependencyInjection/Configuration.php	Configuration	43	ported	crates/debug-bundle/src/dependency_injection/configuration.rs
+DependencyInjection/DebugExtension.php	DebugExtension	68	ported	crates/debug-bundle/src/dependency_injection/debug_extension.rs
+Resources/config/services.php	-	117	ported	crates/debug-bundle/src/resources/config/services.rs

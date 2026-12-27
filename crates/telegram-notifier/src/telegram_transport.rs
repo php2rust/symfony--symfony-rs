@@ -42,6 +42,12 @@ const EXCLUSIVE_OPTIONS: [&str; 11] = [
     "sticker",
 ];
 
+/// `MEDIA_TYPES`.
+const MEDIA_TYPES: [&str; 5] = ["photo", "video", "document", "audio", "animation"];
+
+/// `SPOILER_MEDIA_TYPES`.
+const SPOILER_MEDIA_TYPES: [&str; 3] = ["photo", "video", "animation"];
+
 /// The `MarkdownV2` characters to escape, outside markup; see
 /// <https://core.telegram.org/bots/api#markdownv2-style>.
 const MARKDOWN_V2_RESERVED: &str = r"/\\[\x01-\x7E]|\|\||^(?:\*\*)?>|!\[|([.!#+\-=|{}>])/m";
@@ -56,14 +62,13 @@ pub struct TelegramTransport {
     client: SharedHttpClient,
     token: String,
     chat_channel: Option<String>,
-    disable_https: bool,
 }
 
 impl std::fmt::Debug for TelegramTransport {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("TelegramTransport")
             .field("chat_channel", &self.chat_channel)
-            .field("disable_https", &self.disable_https)
+            .field("base", &self.base)
             .finish_non_exhaustive()
     }
 }
@@ -75,8 +80,11 @@ fn isset(options: &PhpArray, key: &str) -> bool {
 
 /// `getPath($options)`: the Bot API method.
 fn get_path(options: &PhpArray) -> &'static str {
+    if isset(options, "message_id") {
+        return get_edit_method(options);
+    }
+
     [
-        ("message_id", "editMessageText"),
         ("callback_query_id", "answerCallbackQuery"),
         ("photo", "sendPhoto"),
         ("location", "sendLocation"),
@@ -93,6 +101,54 @@ fn get_path(options: &PhpArray) -> &'static str {
     .map_or("sendMessage", |(_, path)| path)
 }
 
+/// `getEditMethod($options)`.
+fn get_edit_method(options: &PhpArray) -> &'static str {
+    if MEDIA_TYPES.iter().any(|media| isset(options, media)) {
+        "editMessageMedia"
+    } else if isset(options, "edit_caption") {
+        "editMessageCaption"
+    } else {
+        "editMessageText"
+    }
+}
+
+/// `buildInputMedia($options, $text)`: the media option as the `media`
+/// object of `editMessageMedia`.
+fn build_input_media(mut options: PhpArray, text: &str) -> Result<PhpArray> {
+    let Some(media_type) = MEDIA_TYPES
+        .into_iter()
+        .find(|media_type| isset(&options, media_type))
+    else {
+        return Ok(options);
+    };
+
+    let source = at(&options, media_type).clone();
+    if matches!(source, Value::Resource(_)) {
+        return Err(Error::logic(
+            "Editing a message with a locally uploaded media is not supported yet, use a URL or a Telegram file ID instead.",
+        ));
+    }
+
+    let mut media = array([
+        ("type", Value::from(media_type)),
+        ("media", source),
+        ("caption", Value::from(text)),
+    ]);
+    if isset(&options, "parse_mode") {
+        media.insert("parse_mode", at(&options, "parse_mode").clone());
+    }
+    if isset(&options, "has_spoiler") && SPOILER_MEDIA_TYPES.contains(&media_type) {
+        media.insert("has_spoiler", at(&options, "has_spoiler").clone());
+    }
+
+    options.insert("media", Value::Array(media));
+    for key in [media_type, "caption", "parse_mode", "has_spoiler"] {
+        options.remove(&Key::from(key));
+    }
+
+    Ok(options)
+}
+
 /// `getAction($options)`.
 fn get_action(options: &PhpArray) -> &'static str {
     if isset(options, "message_id") {
@@ -107,6 +163,7 @@ fn get_action(options: &PhpArray) -> &'static str {
 /// `getTextOption($options)`: the key of the message text, if any.
 fn get_text_option(options: &PhpArray) -> Option<&'static str> {
     [
+        ("edit_caption", Some("caption")),
         ("photo", Some("caption")),
         ("audio", Some("caption")),
         ("document", Some("caption")),
@@ -145,6 +202,13 @@ fn expand_options(mut options: PhpArray, options_for_expand: &[&str]) -> PhpArra
 
 /// `ensureExclusiveOptionsNotDuplicated($options)`.
 fn ensure_exclusive_options_not_duplicated(options: &PhpArray) -> Result<()> {
+    // editing a message replaces its media, so "message_id" pairs with a
+    // single media type
+    let edits_one_media = isset(options, "message_id")
+        && 1 == MEDIA_TYPES
+            .iter()
+            .filter(|media_type| options.contains_key(&Key::from(**media_type)))
+            .count();
     let used_exclusive_options: Vec<String> = options
         .keys()
         .map(|key| match key {
@@ -152,6 +216,7 @@ fn ensure_exclusive_options_not_duplicated(options: &PhpArray) -> Result<()> {
             Key::Str(s) => s.to_string_lossy().into_owned(),
         })
         .filter(|key| EXCLUSIVE_OPTIONS.contains(&key.as_str()))
+        .filter(|key| !edits_one_media || key != "message_id")
         .collect();
     if used_exclusive_options.len() > 1 {
         let used: Vec<&str> = used_exclusive_options.iter().map(String::as_str).collect();
@@ -198,12 +263,14 @@ impl TelegramTransport {
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         disable_https: bool,
     ) -> Result<Self> {
+        let base = AbstractTransport::new(dispatcher);
+        base.set_ssl(Some(!disable_https));
+
         Ok(Self {
-            base: AbstractTransport::new(dispatcher),
+            base,
             client: http_client(client)?,
             token: token.to_owned(),
             chat_channel: chat_channel.map(str::to_owned),
-            disable_https,
         })
     }
 
@@ -215,9 +282,9 @@ impl TelegramTransport {
         let formatted_options = http_build_query(&array([
             ("channel", nullable(self.chat_channel.as_deref())),
             (
-                "sslmode",
-                if self.disable_https {
-                    Value::from("disable")
+                "ssl",
+                if "http" == self.base.http_scheme() {
+                    Value::from("false")
                 } else {
                     Value::Null
                 },
@@ -238,7 +305,7 @@ impl TelegramTransport {
 
     /// The request options: `$options` after the uploads, the text, and
     /// the expanded `contact`, `location` and `venue` arrays.
-    fn prepare(&self, chat: &ChatMessage) -> Result<(PhpArray, &'static str)> {
+    fn prepare(&self, chat: &ChatMessage) -> Result<(PhpArray, &'static str, String)> {
         let mut options = chat.options().map_or_else(PhpArray::new, |o| o.to_array());
         let mut options_container = "json";
         if !isset(&options, "chat_id") {
@@ -280,7 +347,7 @@ impl TelegramTransport {
         if let Some(message_option) = get_text_option(&options) {
             options.insert(message_option, Value::from(subject.as_str()));
         }
-        Ok((options, options_container))
+        Ok((options, options_container, subject))
     }
 
     /// <https://core.telegram.org/bots/api>.
@@ -293,14 +360,18 @@ impl TelegramTransport {
             ));
         };
 
-        let (options, options_container) = self.prepare(chat)?;
-        let method = get_path(&options);
+        let (mut options, options_container, subject) = self.prepare(chat)?;
         ensure_exclusive_options_not_duplicated(&options)?;
+        let method = get_path(&options);
+        if "editMessageMedia" == method {
+            options = build_input_media(options, &subject)?;
+        }
+        options.remove(&Key::from("edit_caption"));
         let options = expand_options(options, &["contact", "location", "venue"]);
-        let protocol_schema = if self.disable_https { "http" } else { "https" };
 
         let endpoint = format!(
-            "{protocol_schema}://{}/bot{}/{method}",
+            "{}://{}/bot{}/{method}",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.token
         );

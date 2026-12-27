@@ -99,7 +99,11 @@ impl OctopushTransport {
             given
         };
 
-        let endpoint = format!("https://{}/api/sms/json", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/sms/json",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let response = request(
             &self.client,

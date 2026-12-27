@@ -1,4 +1,4 @@
-# symfony/redlink-notifier at c7422d229ecc4f519eb5809608836406efdffb24: upstream test	method	status	rust test
+# symfony/redlink-notifier at 885f92ab118194f5d3053ba8fe6bc13e73dbd23a: upstream test	method	status	rust test
 Tests/RedlinkTransportFactoryTest.php	RedlinkTransportFactoryTest::testCreate	ported	crates/redlink-notifier/tests/redlink_transport_factory_test.rs::testCreate
 Tests/RedlinkTransportFactoryTest.php	RedlinkTransportFactoryTest::testIncompleteDsnException	ported	crates/redlink-notifier/tests/redlink_transport_factory_test.rs::testIncompleteDsnException
 Tests/RedlinkTransportFactoryTest.php	RedlinkTransportFactoryTest::testMissingRequiredOptionException	ported	crates/redlink-notifier/tests/redlink_transport_factory_test.rs::testMissingRequiredOptionException

@@ -66,6 +66,34 @@ pub fn content(response: &Response) -> Result<String> {
         .map_err(|error| Error::from_throwable(Box::new(error)))
 }
 
+/// `($response->getInfo('pause_handler') ?? sleep(...))($seconds)`: lets
+/// the client drive the wait when it can, so that a loop does not block
+/// the other requests.
+///
+/// # Errors
+///
+/// What the handler throws; a `ValueError` for a negative `sleep()`.
+pub fn pause(response: &Response, seconds: f64) -> Result<()> {
+    use symfony_http_client::callback;
+
+    let handler = response.get_info(Some("pause_handler"));
+    if !handler.is_null() {
+        callback::call(&handler, &[Value::Float(seconds)])
+            .map_err(|error| Error::from_throwable(Box::new(error)))?;
+        return Ok(());
+    }
+
+    // `sleep()` takes an integer: the fraction is lost.
+    let seconds = u64::try_from(php_value::ops::float_to_int(seconds)).map_err(|_| {
+        Error::other(
+            vec!["ValueError".to_owned(), "Error".to_owned()],
+            "sleep(): Argument #1 ($seconds) must be greater than or equal to 0",
+        )
+    })?;
+    std::thread::sleep(std::time::Duration::from_secs(seconds));
+    Ok(())
+}
+
 /// `$array[$key]` (`null` when it is not set).
 #[must_use]
 pub fn at<'a>(array: &'a PhpArray, key: &str) -> &'a Value {

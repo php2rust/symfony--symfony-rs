@@ -94,7 +94,7 @@ impl FreeMobileTransport {
             )));
         }
 
-        let endpoint = format!("https://{}", self.get_endpoint());
+        let endpoint = format!("{}://{}", self.base.http_scheme(), self.get_endpoint());
         let response = request(
             &self.client,
             "POST",

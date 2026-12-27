@@ -1,7 +1,7 @@
 # Symfony Notifier
 
-Private workspace crate: a port of `symfony/notifier` v8.1.15
-(`494c9fbc`). MIT; Symfony source and tests copyright Fabien Potencier. No
+Private workspace crate: a port of `symfony/notifier` v8.2.2
+(`4c083635`). MIT; Symfony source and tests copyright Fabien Potencier. No
 PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
@@ -21,9 +21,15 @@ notifier
 ```
 
 A PHP object that is shared (a notification, a message, a transport) is an
-`Arc` here; the setters take `&self`. No transport bridge is ported:
-`class_exists()` of a bridge factory is false, as in this package alone
+`Arc` here; the setters take `&self`. The transport bridges are
+crates of their own: `class_exists()` of a bridge factory is false, as in this package alone
 (tests mock it with `exception::with_bridge_classes()`).
+
+With 8.2, each bridge has the `ssl` DSN option (`ssl=false` sends over
+plain HTTP). In a bridge of one's own, `AbstractTransport::http_scheme()`
+and `AbstractTransportFactory::get_ssl()` read it. The feature `clock` makes
+the retry period of the round-robin and failover transports follow the
+global clock of symfony/clock. `NotifierBundle` is not ported yet.
 
 | Contract | Source | Evidence |
 |---|---|---|

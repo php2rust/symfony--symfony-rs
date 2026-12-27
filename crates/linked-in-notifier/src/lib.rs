@@ -4,11 +4,13 @@
 //!
 //! Upstream: none
 
+pub mod linked_in_author_type;
 pub mod linked_in_options;
 pub mod linked_in_transport;
 pub mod linked_in_transport_factory;
 pub mod share;
 
+pub use linked_in_author_type::LinkedInAuthorType;
 pub use linked_in_options::LinkedInOptions;
 pub use linked_in_transport::LinkedInTransport;
 pub use linked_in_transport_factory::LinkedInTransportFactory;

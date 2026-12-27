@@ -87,7 +87,7 @@ impl MastodonTransport {
         url: &str,
         mut options: PhpArray,
     ) -> std::result::Result<Response, HttpClientException> {
-        let url = format!("https://{}{url}", self.get_endpoint());
+        let url = format!("{}://{}{url}", self.base.http_scheme(), self.get_endpoint());
 
         options.insert("auth_bearer", Value::from(self.access_token.as_str()));
 

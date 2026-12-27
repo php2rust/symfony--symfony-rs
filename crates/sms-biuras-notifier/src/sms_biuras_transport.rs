@@ -169,7 +169,7 @@ impl SmsBiurasTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/api?", self.get_endpoint());
+        let endpoint = format!("{}://{}/api?", self.base.http_scheme(), self.get_endpoint());
         let given = sms.get_from();
         let from = if given.is_empty() {
             self.from.clone()

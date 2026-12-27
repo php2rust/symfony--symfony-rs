@@ -1,6 +1,9 @@
-# symfony/pushy-notifier at 5406ef95ff837ca978ee32702633a07d1180eb27: upstream test	method	status	rust test
+# symfony/pushy-notifier at ab330b18ee234fa02c6c284c4c8e2a859a2e3b1c: upstream test	method	status	rust test
 Tests/PushyOptionsTest.php	PushyOptionsTest::testCollapseKeyTooLong	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testCollapseKeyTooLong
 Tests/PushyOptionsTest.php	PushyOptionsTest::testPushyOptions	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testPushyOptions
+Tests/PushyOptionsTest.php	PushyOptionsTest::testScheduleBoundFollowsClockMockWithoutTheClockComponent	n/a: ClassExistsMock hides the Clock component at run time; in Rust the crate always has it	
+Tests/PushyOptionsTest.php	PushyOptionsTest::testScheduleBoundFollowsTheGivenClock	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testScheduleBoundFollowsTheGivenClock
+Tests/PushyOptionsTest.php	PushyOptionsTest::testScheduleBoundFollowsTheGlobalClock	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testScheduleBoundFollowsTheGlobalClock
 Tests/PushyOptionsTest.php	PushyOptionsTest::testScheduleTooBig	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testScheduleTooBig
 Tests/PushyOptionsTest.php	PushyOptionsTest::testTimeToLiveTooBig	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testTimeToLiveTooBig
 Tests/PushyTransportFactoryTest.php	PushyTransportFactoryTest::testCreate	ported	crates/pushy-notifier/tests/pushy_transport_factory_test.rs::testCreate

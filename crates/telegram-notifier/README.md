@@ -5,20 +5,20 @@ Port of [symfony/telegram-notifier](https://github.com/symfony/telegram-notifier
 transport of `symfony-notifier`, through the Bot API.
 
 ```text
-telegram://TOKEN@default?channel=CHAT_ID&sslmode=disable
+telegram://TOKEN@default?channel=CHAT_ID&ssl=false
 ```
 
 - `TelegramTransport` posts a `ChatMessage` to
   `https://api.telegram.org/bot<TOKEN>/<method>`. The method comes from the
   options: `sendMessage` by default, `editMessageText`,
-  `answerCallbackQuery`, `sendPhoto`, `sendLocation`, `sendAudio`,
+  `editMessageMedia`, `editMessageCaption`, `answerCallbackQuery`, `sendPhoto`, `sendLocation`, `sendAudio`,
   `sendDocument`, `sendVideo`, `sendAnimation`, `sendVenue`,
   `sendContact` or `sendSticker`. More than one of these options is a
   `MultipleExclusiveOptionsUsedException`. In `MarkdownV2` mode (the
   default) the reserved characters outside the markup are escaped.
   Uploaded files (`upload_photo()` and the other `upload_*()` setters) go
   as a `multipart/form-data` body; all other requests are JSON.
-  `sslmode=disable` sends over plain HTTP. Errors never show the token.
+  `ssl=false` (or the older `sslmode=disable`) sends over plain HTTP. Errors never show the token.
 - `TelegramOptions` and the `reply::markup` builders (`InlineKeyboardMarkup`,
   `ReplyKeyboardMarkup`, `ReplyKeyboardRemove`, `ForceReply` and their
   buttons) make the request options.

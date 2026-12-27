@@ -1,4 +1,4 @@
-# symfony/forty-six-elks-notifier at 8de72e78331d7310224d7979d123f2e92843b695: upstream test	method	status	rust test
+# symfony/forty-six-elks-notifier at e6849c5cd5744ca6182365c52af01cbc97cc1766: upstream test	method	status	rust test
 Tests/FortySixElksTransportFactoryTest.php	FortySixElksTransportFactoryTest::testCreate	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_factory_test.rs::testCreate
 Tests/FortySixElksTransportFactoryTest.php	FortySixElksTransportFactoryTest::testIncompleteDsnException	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_factory_test.rs::testIncompleteDsnException
 Tests/FortySixElksTransportFactoryTest.php	FortySixElksTransportFactoryTest::testSupports	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_factory_test.rs::testSupports

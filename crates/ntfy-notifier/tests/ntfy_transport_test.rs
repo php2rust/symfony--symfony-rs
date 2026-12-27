@@ -118,6 +118,34 @@ fn testSend() {
     );
 }
 
+/// A client that wants the plain HTTP endpoint.
+fn plain_http_client() -> SharedHttpClient {
+    callback_client(|_method, url, _options| {
+        assert!(url.starts_with("http://ntfy.sh"), "{url}");
+
+        Returned::Response(json_response(
+            &Value::Array(PhpArray::from_iter([
+                ("id", Value::from("2BYIwRmvBKcv")),
+                ("event", Value::from("message")),
+            ])),
+            200,
+        ))
+    })
+}
+
+#[test]
+fn testSendUsesPlainHttpWhenSslIsDisabled() {
+    NtfyTransport::new("test", false, Some(plain_http_client()), None)
+        .unwrap()
+        .send(&push("Hello", "World", None))
+        .unwrap();
+
+    create_transport(Some(plain_http_client()))
+        .set_ssl(Some(false))
+        .send(&push("Hello", "World", None))
+        .unwrap();
+}
+
 #[test]
 fn testSendWithPassword() {
     let transport = create_transport(Some(checking_client(Some(

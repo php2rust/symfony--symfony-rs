@@ -1,4 +1,4 @@
-# symfony/message-bird-notifier at cd0c6884121fbec8bc38efdce7e4a87bfc30a488: upstream test	method	status	rust test
+# symfony/message-bird-notifier at f03b4be9d5b8b4fa81bbe01ef4bb7ae89985de16: upstream test	method	status	rust test
 Tests/MessageBirdOptionsTest.php	MessageBirdOptionsTest::testMessageBirdOptions	ported	crates/message-bird-notifier/tests/message_bird_options_test.rs::testMessageBirdOptions
 Tests/MessageBirdTransportFactoryTest.php	MessageBirdTransportFactoryTest::testCreate	ported	crates/message-bird-notifier/tests/message_bird_transport_factory_test.rs::testCreate
 Tests/MessageBirdTransportFactoryTest.php	MessageBirdTransportFactoryTest::testIncompleteDsnException	ported	crates/message-bird-notifier/tests/message_bird_transport_factory_test.rs::testIncompleteDsnException

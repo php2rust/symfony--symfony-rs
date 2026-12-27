@@ -88,7 +88,11 @@ impl PushoverTransport {
         options.insert("token", Value::from(self.app_token.as_str()));
         options.insert("user", Value::from(self.user_key.as_str()));
 
-        let endpoint = format!("https://{}/1/messages.json", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/1/messages.json",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

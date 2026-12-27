@@ -1,6 +1,10 @@
 //! Upstream: symfony/pushy-notifier Tests/PushyOptionsTest.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value};
+use symfony_clock::MockClock;
+use symfony_clock::test::ClockSensitiveTrait;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 use symfony_pushy_notifier::{InterruptionLevel, PushyOptions};
@@ -69,6 +73,52 @@ fn testScheduleTooBig() {
             .message()
             .contains("Pushy notification schedule time cannot exceed 1 year.")
     );
+}
+
+/// `InvalidArgumentException` with the message of the one-year limit.
+fn assert_exceeds_one_year(error: &symfony_notifier::Error) {
+    assert!(error.is_a(INVALID_ARGUMENT));
+    assert!(
+        error
+            .message()
+            .contains("Pushy notification schedule time cannot exceed 1 year.")
+    );
+}
+
+#[test]
+fn testScheduleBoundFollowsTheGlobalClock() {
+    let _guard = ClockSensitiveTrait::before_test();
+    let one_year_later = ClockSensitiveTrait::mock_time("2020-01-01 00:00:00")
+        .unwrap()
+        .now()
+        .modify("+1 year")
+        .unwrap()
+        .get_timestamp();
+
+    let options = PushyOptions::default()
+        .schedule(one_year_later - 1)
+        .unwrap();
+    assert_eq!(
+        Some(&Value::Int(one_year_later - 1)),
+        options.to_array().get(&"schedule".into())
+    );
+
+    let error = PushyOptions::default()
+        .schedule(one_year_later)
+        .unwrap_err();
+    assert_exceeds_one_year(&error);
+}
+
+#[test]
+fn testScheduleBoundFollowsTheGivenClock() {
+    let clock = MockClock::new("2020-01-01 00:00:00", None).unwrap();
+    let one_year_later = clock.now().modify("+1 year").unwrap().get_timestamp();
+
+    let error = PushyOptions::default()
+        .with_clock(Arc::new(clock))
+        .schedule(one_year_later)
+        .unwrap_err();
+    assert_exceeds_one_year(&error);
 }
 
 #[test]

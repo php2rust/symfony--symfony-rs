@@ -81,7 +81,11 @@ impl ClickatellTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/rest/message", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/rest/message",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let options = array([
             (
                 "from",

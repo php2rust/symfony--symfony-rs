@@ -1,4 +1,4 @@
-# symfony/microsoft-teams-notifier at d34d3e57ee31275e23806de5c2e5dd90b664cb8e: upstream file	classes	code lines	status	rust files
+# symfony/microsoft-teams-notifier at ae262d42f0c4420cd73e7ad53fcc038d0f9ff353: upstream file	classes	code lines	status	rust files
 Action/ActionCard.php	ActionCard	25	ported	crates/microsoft-teams-notifier/src/action/action_card.rs
 Action/ActionCardCompatibleActionInterface.php	ActionCardCompatibleActionInterface	4	ported	crates/microsoft-teams-notifier/src/action.rs
 Action/ActionInterface.php	ActionInterface	5	ported	crates/microsoft-teams-notifier/src/action.rs
