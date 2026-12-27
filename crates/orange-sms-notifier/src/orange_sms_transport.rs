@@ -116,7 +116,8 @@ impl OrangeSmsTransport {
             given
         };
         let url = format!(
-            "https://{}/smsmessaging/v1/outbound/{}/requests",
+            "{}://{}/smsmessaging/v1/outbound/{}/requests",
+            self.base.http_scheme(),
             self.get_endpoint(),
             encoded(&format!("tel:{from}"))
         );
@@ -164,7 +165,11 @@ impl OrangeSmsTransport {
     }
 
     fn get_access_token(&self) -> Result<String> {
-        let url = format!("https://{}/oauth/v3/token", self.get_endpoint());
+        let url = format!(
+            "{}://{}/oauth/v3/token",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let headers = array([
             (
                 "Content-Type",

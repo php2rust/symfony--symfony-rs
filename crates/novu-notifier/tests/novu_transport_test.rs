@@ -24,23 +24,29 @@ fn novu_push() -> SharedMessage {
     push(
         "test",
         "{}",
-        Some(options(NovuOptions::new(
-            Some("123"),
-            None,
-            None,
-            Some("test@example.com"),
-            None,
-            None,
-            None,
-            PhpArray::from_iter([(
-                "email",
-                Value::Array(PhpArray::from_iter([
-                    ("from", Value::from("no-reply@example.com")),
-                    ("senderName", Value::from("No-Reply")),
-                ])),
-            )]),
-            PhpArray::new(),
-        ))),
+        Some(options(
+            NovuOptions::new(
+                Some("123"),
+                None,
+                None,
+                Some("test@example.com"),
+                None,
+                None,
+                None,
+                PhpArray::from_iter([(
+                    "email",
+                    Value::Array(PhpArray::from_iter([
+                        ("from", Value::from("no-reply@example.com")),
+                        ("senderName", Value::from("No-Reply")),
+                    ])),
+                )]),
+                PhpArray::new(),
+            )
+            .with_context(PhpArray::from_iter([
+                ("tenant", Value::from("tenant-id")),
+                ("app", Value::from("app-id")),
+            ])),
+        )),
     )
 }
 

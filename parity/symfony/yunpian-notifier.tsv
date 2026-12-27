@@ -1,4 +1,4 @@
-# symfony/yunpian-notifier at 3caf0fd6f3d055729b3a2fef7ecd813bbbfad048: upstream test	method	status	rust test
+# symfony/yunpian-notifier at db15bfe52f75a2812d93c6eee22ae1c54218f973: upstream test	method	status	rust test
 Tests/YunpianTransportFactoryTest.php	YunpianTransportFactoryTest::testCreate	ported	crates/yunpian-notifier/tests/yunpian_transport_factory_test.rs::testCreate
 Tests/YunpianTransportFactoryTest.php	YunpianTransportFactoryTest::testIncompleteDsnException	ported	crates/yunpian-notifier/tests/yunpian_transport_factory_test.rs::testIncompleteDsnException
 Tests/YunpianTransportFactoryTest.php	YunpianTransportFactoryTest::testSupports	ported	crates/yunpian-notifier/tests/yunpian_transport_factory_test.rs::testSupports

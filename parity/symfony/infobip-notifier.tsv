@@ -1,4 +1,4 @@
-# symfony/infobip-notifier at dde8d620e229bf4295300f2be550ed09d80853db: upstream test	method	status	rust test
+# symfony/infobip-notifier at c6a031602c6669a162c29cb1b8b64325740ad772: upstream test	method	status	rust test
 Tests/InfobipTransportFactoryTest.php	InfobipTransportFactoryTest::testCreate	ported	crates/infobip-notifier/tests/infobip_transport_factory_test.rs::testCreate
 Tests/InfobipTransportFactoryTest.php	InfobipTransportFactoryTest::testIncompleteDsnException	ported	crates/infobip-notifier/tests/infobip_transport_factory_test.rs::testIncompleteDsnException
 Tests/InfobipTransportFactoryTest.php	InfobipTransportFactoryTest::testMissingRequiredOptionException	ported	crates/infobip-notifier/tests/infobip_transport_factory_test.rs::testMissingRequiredOptionException

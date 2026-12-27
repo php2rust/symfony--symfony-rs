@@ -1,4 +1,4 @@
-# symfony/discord-notifier at 9e403b81fbcb3b6954e0e03d138198834b7fc3df: upstream test	method	status	rust test
+# symfony/discord-notifier at 1736ed6da46413ce2531dc33703a6354b250fba4: upstream test	method	status	rust test
 Tests/DiscordBotTransportTest.php	DiscordBotTransportTest::testCanSetCustomHost	ported	crates/discord-notifier/tests/discord_bot_transport_test.rs::testCanSetCustomHost
 Tests/DiscordBotTransportTest.php	DiscordBotTransportTest::testCanSetCustomHostAndPort	ported	crates/discord-notifier/tests/discord_bot_transport_test.rs::testCanSetCustomHostAndPort
 Tests/DiscordBotTransportTest.php	DiscordBotTransportTest::testCanSetCustomPort	ported	crates/discord-notifier/tests/discord_bot_transport_test.rs::testCanSetCustomPort

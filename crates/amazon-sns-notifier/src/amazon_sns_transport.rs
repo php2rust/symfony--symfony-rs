@@ -133,6 +133,12 @@ impl AmazonSnsTransport {
         }
     }
 
+    /// `$this->snsClient`.
+    #[must_use]
+    pub const fn sns_client(&self) -> &Arc<dyn SnsApi> {
+        &self.sns_client
+    }
+
     /// The `$client` of `AbstractTransport`.
     #[must_use]
     pub const fn client(&self) -> Option<&SharedHttpClient> {

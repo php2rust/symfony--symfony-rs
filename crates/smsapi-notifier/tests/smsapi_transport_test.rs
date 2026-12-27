@@ -1,8 +1,12 @@
 //! Upstream: symfony/smsapi-notifier Tests/SmsapiTransportTest.php
 
+use php_value::PhpArray;
 use rstest::rstest;
+use symfony_http_client::MockResponse;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{mock_client, mock_response, responses_client};
+use symfony_notifier::test::http::{
+    Returned, callback_client, mock_client, mock_response, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
@@ -104,6 +108,29 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&create_transport(None));
+}
+
+#[rstest]
+#[case::https_by_default(None, "https://test.host/sms.do")]
+#[case::plain_http_when_ssl_is_disabled(Some(false), "http://test.host/sms.do")]
+#[case::https_when_ssl_is_enabled(Some(true), "https://test.host/sms.do")]
+fn testSendUsesTheConfiguredScheme(
+    #[case] ssl: Option<bool>,
+    #[case] expected_endpoint: &'static str,
+) {
+    let client = callback_client(move |_method, url, _options| {
+        assert_eq!(expected_endpoint, url);
+
+        Returned::Response(MockResponse::new(
+            "{\"list\":[{\"id\":\"1\"}]}",
+            PhpArray::new(),
+        ))
+    });
+
+    create_transport(Some(client))
+        .set_ssl(ssl)
+        .send(&sms("0611223344", "Hello!"))
+        .unwrap();
 }
 
 #[rstest]

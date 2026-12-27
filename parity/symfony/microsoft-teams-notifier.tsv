@@ -1,4 +1,4 @@
-# symfony/microsoft-teams-notifier at d34d3e57ee31275e23806de5c2e5dd90b664cb8e: upstream test	method	status	rust test
+# symfony/microsoft-teams-notifier at ae262d42f0c4420cd73e7ad53fcc038d0f9ff353: upstream test	method	status	rust test
 Tests/Action/ActionCardTest.php	ActionCardTest::testAction	ported	crates/microsoft-teams-notifier/tests/action/action_card_test.rs::testAction
 Tests/Action/ActionCardTest.php	ActionCardTest::testInput	ported	crates/microsoft-teams-notifier/tests/action/action_card_test.rs::testInput
 Tests/Action/ActionCardTest.php	ActionCardTest::testName	ported	crates/microsoft-teams-notifier/tests/action/action_card_test.rs::testName

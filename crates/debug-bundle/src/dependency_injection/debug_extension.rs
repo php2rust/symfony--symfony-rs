@@ -63,6 +63,13 @@ impl DebugExtension {
 
     /// `load()` on the shared container.
     fn load_shared(&self, configs: &[Value], shared: &SharedContainer) -> Result<()> {
+        {
+            let mut c = container(shared);
+            if !c.has_parameter("env(VAR_DUMPER_SERVER)") {
+                c.set_parameter("env(VAR_DUMPER_SERVER)", "127.0.0.1:9912")?;
+            }
+        }
+
         let configuration = self
             .base
             .get_configuration(&mut lock(shared), || Box::new(Configuration::new()))?

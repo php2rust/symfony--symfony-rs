@@ -88,7 +88,11 @@ impl PagerDutyTransport {
         payload.insert("source", Value::from(push.subject()));
         options.insert("payload", Value::Array(payload));
 
-        let endpoint = format!("https://{}/v2/enqueue", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v2/enqueue",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

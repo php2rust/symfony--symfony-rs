@@ -16,6 +16,8 @@ use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, get, text};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
+use symfony_telegram_notifier::reply::markup::InlineKeyboardMarkup;
+use symfony_telegram_notifier::reply::markup::button::InlineKeyboardButton;
 use symfony_telegram_notifier::{TelegramOptions, TelegramTransport};
 
 /// `Fixtures/image.png` (a 1x1 PNG), written to a temporary file because
@@ -110,11 +112,11 @@ fn assert_sent(transport: &TelegramTransport, message: &SharedMessage) {
     create_transport_with(None, Some("testChannel"), false)
 )]
 #[case::d2(
-    "telegram://api.telegram.org?sslmode=disable",
+    "telegram://api.telegram.org?ssl=false",
     create_transport_with(None, None, true)
 )]
 #[case::d3(
-    "telegram://api.telegram.org?channel=testChannel&sslmode=disable",
+    "telegram://api.telegram.org?channel=testChannel&ssl=false",
     create_transport_with(None, Some("testChannel"), true)
 )]
 fn testToString(#[case] expected: &str, #[case] transport: TelegramTransport) {
@@ -218,8 +220,14 @@ fn testSendWithOptions() {
 
 #[test]
 fn testSendWithOptionForEditMessage() {
-    let client = callback_client(|_method, url, _options| {
+    let client = callback_client(|_method, url, options| {
         assert!(url.ends_with("/editMessageText"), "{url}");
+        assert_equals_canonicalizing(
+            &json(
+                r#"{"chat_id": "testChannel", "message_id": 123, "text": "testMessage", "parse_mode": "MarkdownV2"}"#,
+            ),
+            &json_body(options),
+        );
 
         sent_response()
     });
@@ -231,6 +239,173 @@ fn testSendWithOptionForEditMessage() {
             options(TelegramOptions::default().edit(123)),
         ))
         .unwrap();
+}
+
+/// Sends `subject` for `testChannel`; `check` gets the request's JSON body,
+/// and the URL must end with `/{method}`.
+fn send_edit(
+    subject: &str,
+    message_options: TelegramOptions,
+    method: &'static str,
+    check: impl Fn(&PhpArray) + Send + Sync + 'static,
+) {
+    let client = callback_client(move |_method, url, options| {
+        assert!(url.ends_with(&format!("/{method}")), "{url}");
+        let Value::Array(body) = json_body(options) else {
+            panic!("no JSON object");
+        };
+        check(&body);
+
+        sent_response()
+    });
+
+    create_transport_with(Some(client), Some("testChannel"), false)
+        .send(&chat_with(subject, options(message_options)))
+        .unwrap();
+}
+
+#[rstest]
+#[case::photo_by_http_url(TelegramOptions::default().edit(123).photo("https://localhost/photo.png"), "photo", "https://localhost/photo.png")]
+#[case::photo_by_file_id(TelegramOptions::default().edit(123).photo("ABCDEF"), "photo", "ABCDEF")]
+#[case::video_by_http_url(TelegramOptions::default().edit(123).video("https://localhost/video.mp4"), "video", "https://localhost/video.mp4")]
+#[case::video_by_file_id(TelegramOptions::default().edit(123).video("ABCDEF"), "video", "ABCDEF")]
+#[case::document_by_http_url(TelegramOptions::default().edit(123).document("https://localhost/document.odt"), "document", "https://localhost/document.odt")]
+#[case::document_by_file_id(TelegramOptions::default().edit(123).document("ABCDEF"), "document", "ABCDEF")]
+#[case::audio_by_http_url(TelegramOptions::default().edit(123).audio("https://localhost/audio.ogg"), "audio", "https://localhost/audio.ogg")]
+#[case::audio_by_file_id(TelegramOptions::default().edit(123).audio("ABCDEF"), "audio", "ABCDEF")]
+#[case::animation_by_http_url(TelegramOptions::default().edit(123).animation("https://localhost/animation.gif"), "animation", "https://localhost/animation.gif")]
+#[case::animation_by_file_id(TelegramOptions::default().edit(123).animation("ABCDEF"), "animation", "ABCDEF")]
+fn testSendWithOptionForEditMessageMedia(
+    #[case] message_options: TelegramOptions,
+    #[case] media_type: &'static str,
+    #[case] media: &'static str,
+) {
+    send_edit(
+        "testMessage",
+        message_options,
+        "editMessageMedia",
+        move |body| {
+            let expected = json(&format!(
+                r#"{{"chat_id": "testChannel", "message_id": 123, "media": {{"type": "{media_type}", "media": "{media}", "caption": "testMessage", "parse_mode": "MarkdownV2"}}}}"#
+            ));
+            assert_equals_canonicalizing(&expected, &Value::Array(body.clone()));
+        },
+    );
+}
+
+#[test]
+fn testSendWithOptionForEditMessageMediaEscapesCaptionOnce() {
+    send_edit(
+        "I contain a . and a !",
+        TelegramOptions::default()
+            .edit(123)
+            .photo("https://localhost/photo.png"),
+        "editMessageMedia",
+        |body| {
+            assert_eq!(
+                &Value::from(r"I contain a \. and a \!"),
+                get(at(body, "media"), "caption")
+            );
+            for key in ["caption", "photo", "parse_mode"] {
+                assert!(!body.contains_key(&key.into()), "{key}");
+            }
+        },
+    );
+}
+
+#[test]
+fn testSendWithOptionForEditMessageCaption() {
+    send_edit(
+        "testMessage",
+        TelegramOptions::default().edit_caption(123),
+        "editMessageCaption",
+        |body| {
+            assert_equals_canonicalizing(
+                &json(
+                    r#"{"chat_id": "testChannel", "message_id": 123, "caption": "testMessage", "parse_mode": "MarkdownV2"}"#,
+                ),
+                &Value::Array(body.clone()),
+            );
+        },
+    );
+}
+
+#[test]
+fn testSendWithOptionForEditMessageMediaWithSpoiler() {
+    send_edit(
+        "testMessage",
+        TelegramOptions::default()
+            .edit(123)
+            .photo("https://localhost/photo.png")
+            .has_spoiler(true),
+        "editMessageMedia",
+        |body| {
+            assert_eq!(&Value::Bool(true), get(at(body, "media"), "has_spoiler"));
+            assert!(!body.contains_key(&"has_spoiler".into()));
+        },
+    );
+}
+
+#[test]
+fn testSendWithOptionForEditMessageMediaKeepsReplyMarkupTopLevel() {
+    let markup = InlineKeyboardMarkup::new()
+        .inline_keyboard(&[InlineKeyboardButton::new("Click").callback_data("click")]);
+    send_edit(
+        "testMessage",
+        TelegramOptions::default()
+            .edit(123)
+            .photo("https://localhost/photo.png")
+            .reply_markup(&markup),
+        "editMessageMedia",
+        |body| {
+            assert!(body.contains_key(&"reply_markup".into()));
+            assert!(get(at(body, "media"), "reply_markup").is_null());
+        },
+    );
+}
+
+#[test]
+fn testSendWithOptionForEditMessageCaptionWithHtmlParseModeDoesNotEscape() {
+    send_edit(
+        "I contain a . and a !",
+        TelegramOptions::default()
+            .parse_mode(TelegramOptions::PARSE_MODE_HTML)
+            .edit_caption(123),
+        "editMessageCaption",
+        |body| {
+            assert_equals_canonicalizing(
+                &json(
+                    r#"{"chat_id": "testChannel", "message_id": 123, "caption": "I contain a . and a !", "parse_mode": "HTML"}"#,
+                ),
+                &Value::Array(body.clone()),
+            );
+        },
+    );
+}
+
+#[test]
+fn testSendWithOptionForEditMessageMediaByLocalUploadThrows() {
+    let client = callback_client(|_method, _url, _options| {
+        panic!("Telegram API should not be called");
+    });
+
+    let error = create_transport_with(Some(client), Some("testChannel"), false)
+        .send(&chat_with(
+            "testMessage",
+            options(
+                TelegramOptions::default()
+                    .edit(123)
+                    .upload_photo(fixture_file()),
+            ),
+        ))
+        .unwrap_err();
+
+    assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\LogicException"));
+    assert!(
+        error
+            .message()
+            .contains("Editing a message with a locally uploaded media is not supported yet")
+    );
 }
 
 #[test]
@@ -583,7 +758,10 @@ fn testSendContactWithOptions() {
 }
 
 #[rstest]
-#[case::edit(TelegramOptions::default().edit(1).video(""))]
+#[case::edit_and_answerCallbackQuery(TelegramOptions::default().edit(1).answer_callback_query("", false, 0))]
+#[case::edit_and_location(TelegramOptions::default().edit(1).location(48.8566, 2.3522))]
+#[case::edit_and_sticker(TelegramOptions::default().edit(1).sticker("", None))]
+#[case::edit_and_two_media(TelegramOptions::default().edit(1).photo("").video(""))]
 #[case::answerCallbackQuery(TelegramOptions::default().answer_callback_query("", false, 0).video(""))]
 #[case::photo(TelegramOptions::default().photo("").video(""))]
 #[case::location(TelegramOptions::default().location(48.8566, 2.3522).video(""))]

@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use php_value::Value;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use super::dsn::Dsn;
@@ -79,6 +80,12 @@ impl AbstractTransportFactory {
                 Some(&format!("{}://{}", dsn.get_scheme(), dsn.get_host())),
             )
         })
+    }
+
+    /// `getSsl($dsn)`: the `ssl` option, `None` when it is not set.
+    pub fn get_ssl(dsn: &Dsn) -> Option<bool> {
+        (!dsn.get_option("ssl", Value::Null).is_null())
+            .then(|| dsn.get_boolean_option("ssl", false))
     }
 
     /// `getPassword($dsn)`.

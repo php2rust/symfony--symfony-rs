@@ -1,4 +1,4 @@
-# symfony/expo-notifier at ea8ed4555f296d06cac89539b121fc3c3845241b: upstream file	classes	code lines	status	rust files
+# symfony/expo-notifier at 705c9e775e711f07f8cede90119172af3e46796e: upstream file	classes	code lines	status	rust files
 ExpoOptions.php	ExpoOptions	82	ported	crates/expo-notifier/src/expo_options.rs
 ExpoTransport.php	ExpoTransport	69	ported	crates/expo-notifier/src/expo_transport.rs
 ExpoTransportFactory.php	ExpoTransportFactory	22	ported	crates/expo-notifier/src/expo_transport_factory.rs

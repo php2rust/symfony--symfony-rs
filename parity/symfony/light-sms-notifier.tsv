@@ -1,4 +1,4 @@
-# symfony/light-sms-notifier at d296ceaca08a2c73b2b3a49ef573d463b5c171b1: upstream test	method	status	rust test
+# symfony/light-sms-notifier at d45a71358f8c3158d00e2ed54292cd8ca65eefbf: upstream test	method	status	rust test
 Tests/LightSmsTransportFactoryTest.php	LightSmsTransportFactoryTest::testCreate	ported	crates/light-sms-notifier/tests/light_sms_transport_factory_test.rs::testCreate
 Tests/LightSmsTransportFactoryTest.php	LightSmsTransportFactoryTest::testIncompleteDsnException	ported	crates/light-sms-notifier/tests/light_sms_transport_factory_test.rs::testIncompleteDsnException
 Tests/LightSmsTransportFactoryTest.php	LightSmsTransportFactoryTest::testSupports	ported	crates/light-sms-notifier/tests/light_sms_transport_factory_test.rs::testSupports

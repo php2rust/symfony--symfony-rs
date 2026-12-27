@@ -1,4 +1,4 @@
-# symfony/clickatell-notifier at 64186c39863b125dbec105acbd7dedc398396fda: upstream test	method	status	rust test
+# symfony/clickatell-notifier at e61ca5d9de20319792f0aacc51398d8afbdb0333: upstream test	method	status	rust test
 Tests/ClickatellTransportFactoryTest.php	ClickatellTransportFactoryTest::testCreate	ported	crates/clickatell-notifier/tests/clickatell_transport_factory_test.rs::testCreate
 Tests/ClickatellTransportFactoryTest.php	ClickatellTransportFactoryTest::testIncompleteDsnException	ported	crates/clickatell-notifier/tests/clickatell_transport_factory_test.rs::testIncompleteDsnException
 Tests/ClickatellTransportFactoryTest.php	ClickatellTransportFactoryTest::testSupports	ported	crates/clickatell-notifier/tests/clickatell_transport_factory_test.rs::testSupports

@@ -6486,6 +6486,7 @@ dependencies = [
  "php2rs-php-fig-log",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rs-rustfony-string",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-value",
@@ -6962,6 +6963,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-facebook-page-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-fake-chat-notifier"
 version = "0.1.0"
 dependencies = [
@@ -7007,9 +7019,13 @@ dependencies = [
 name = "symfony-firebase-notifier"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.4.4",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
+ "rsa",
  "rstest",
+ "sha2 0.11.3",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7380,6 +7396,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-instagram-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-intl"
 version = "0.1.0"
 dependencies = [
@@ -7500,6 +7527,7 @@ dependencies = [
 name = "symfony-line-notify-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
@@ -7930,6 +7958,7 @@ version = "0.1.0"
 dependencies = [
  "monolog",
  "php2rs-rustfony-console",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-var-dumper",
  "php2rust-date",
  "php2rust-regex",
@@ -7952,6 +7981,8 @@ name = "symfony-notifier"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
+ "php2rs-rustfony-clock",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-regex",
  "php2rust-value",
@@ -7970,6 +8001,7 @@ dependencies = [
 name = "symfony-novu-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
@@ -8069,6 +8101,7 @@ dependencies = [
 name = "symfony-pager-duty-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
@@ -8319,6 +8352,7 @@ dependencies = [
 name = "symfony-pushy-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
@@ -8820,6 +8854,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-sms-proxima-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-sms-sluzba-notifier"
 version = "0.1.0"
 dependencies = [
@@ -8975,6 +9020,17 @@ dependencies = [
 
 [[package]]
 name = "symfony-termii-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
+name = "symfony-threads-notifier"
 version = "0.1.0"
 dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
@@ -9379,6 +9435,17 @@ dependencies = [
  "symfony-messenger",
  "symfony-remote-event",
  "symfony-serializer",
+]
+
+[[package]]
+name = "symfony-whats-app-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-notifier",
 ]
 
 [[package]]

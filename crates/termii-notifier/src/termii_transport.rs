@@ -117,7 +117,11 @@ impl TermiiTransport {
             )));
         }
 
-        let endpoint = format!("https://{}/api/sms/send", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/sms/send",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

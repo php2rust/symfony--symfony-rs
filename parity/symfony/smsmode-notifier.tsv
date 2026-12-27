@@ -1,4 +1,4 @@
-# symfony/smsmode-notifier at 3ed1e97bf5bfe48a88105f8497738e17486ea897: upstream test	method	status	rust test
+# symfony/smsmode-notifier at f84017802a9c86cf94016e98e1162953e4f35026: upstream test	method	status	rust test
 Tests/SmsmodeOptionsTest.php	SmsmodeOptionsTest::testSmsmodeOptions	ported	crates/smsmode-notifier/tests/smsmode_options_test.rs::testSmsmodeOptions
 Tests/SmsmodeTransportFactoryTest.php	SmsmodeTransportFactoryTest::testCreate	ported	crates/smsmode-notifier/tests/smsmode_transport_factory_test.rs::testCreate
 Tests/SmsmodeTransportFactoryTest.php	SmsmodeTransportFactoryTest::testIncompleteDsnException	ported	crates/smsmode-notifier/tests/smsmode_transport_factory_test.rs::testIncompleteDsnException

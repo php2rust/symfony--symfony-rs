@@ -1,4 +1,4 @@
-# symfony/simple-textin-notifier at d8c5f7817960e649168bd2920a8bb863fe290614: upstream test	method	status	rust test
+# symfony/simple-textin-notifier at 7a461a2290893b569ab797c9ef8cd5bab687a96f: upstream test	method	status	rust test
 Tests/SimpleTextinTransportFactoryTest.php	SimpleTextinTransportFactoryTest::testCreate	ported	crates/simple-textin-notifier/tests/simple_textin_transport_factory_test.rs::testCreate
 Tests/SimpleTextinTransportFactoryTest.php	SimpleTextinTransportFactoryTest::testIncompleteDsnException	ported	crates/simple-textin-notifier/tests/simple_textin_transport_factory_test.rs::testIncompleteDsnException
 Tests/SimpleTextinTransportFactoryTest.php	SimpleTextinTransportFactoryTest::testSupports	ported	crates/simple-textin-notifier/tests/simple_textin_transport_factory_test.rs::testSupports

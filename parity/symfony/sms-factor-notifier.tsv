@@ -1,4 +1,4 @@
-# symfony/sms-factor-notifier at 6e2164c563743f47d8b4ae462956b0cc7657fe3c: upstream test	method	status	rust test
+# symfony/sms-factor-notifier at 383a1fa96a6e4f0e49a9cdca1e0c6d1a9a63b74c: upstream test	method	status	rust test
 Tests/SmsFactorTransportFactoryTest.php	SmsFactorTransportFactoryTest::testCreate	ported	crates/sms-factor-notifier/tests/sms_factor_transport_factory_test.rs::testCreate
 Tests/SmsFactorTransportFactoryTest.php	SmsFactorTransportFactoryTest::testIncompleteDsnException	ported	crates/sms-factor-notifier/tests/sms_factor_transport_factory_test.rs::testIncompleteDsnException
 Tests/SmsFactorTransportFactoryTest.php	SmsFactorTransportFactoryTest::testSupports	ported	crates/sms-factor-notifier/tests/sms_factor_transport_factory_test.rs::testSupports

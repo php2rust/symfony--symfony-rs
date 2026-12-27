@@ -16,11 +16,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use monolog::handler::{FormattableHandlerInterface, HandlerInterface, TestHandler};
 use monolog::{Level, LogRecord, Logger, SharedHandler};
-use php_value::{PhpArray, php_array};
+use php_value::{PhpArray, Thrown, php_array};
 use rstest::rstest;
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::{Command, SUCCESS};
-use symfony_console::console_events;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_event::ConsoleEvent;
 use symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
@@ -33,6 +32,7 @@ use symfony_console::output::output::{
     VERBOSITY_QUIET, VERBOSITY_SILENT, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
 use symfony_console::output::shared_output::SharedOutputRef;
+use symfony_console::{console_events, env};
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface, EventSubscriber,
     Listener,
@@ -597,5 +597,98 @@ fn testNestedCommandsDoNotCloseHandler() {
             handler.is_handling(&record(Level::Debug)),
         ),
         "Handler must still be active after nested command terminates, and closed after main command terminates"
+    );
+}
+
+/// `createHandler($channels, $output, $bubble)`: a command ran with the
+/// channels in `$_ENV['SYMFONY_CONSOLE_LOG_CHANNELS']`.
+fn create_handler(channels: &[&str], bubble: bool) -> Result<ConsoleHandler, Thrown> {
+    let (_, output) = debug_buffered_output();
+    let handler = handler(None, bubble, &[]);
+
+    env::set_env("SYMFONY_CONSOLE_LOG_CHANNELS", Some(&channels.join(", ")));
+    let result = handler.on_command(&command_event("foo", &output));
+    env::set_env("SYMFONY_CONSOLE_LOG_CHANNELS", None);
+
+    result.map(|()| handler)
+}
+
+/// `RecordFactory::create(Level::Info, 'My info message', $channel)`.
+fn channel_record(channel: &str) -> LogRecord {
+    RecordFactory {
+        level: Level::Info,
+        message: "My info message".to_owned(),
+        channel: channel.to_owned(),
+        ..RecordFactory::default()
+    }
+    .create()
+}
+
+#[rstest]
+#[case::no_channel_selected(&[], "app", true)]
+#[case::the_channel_is_included(&["app"], "app", true)]
+#[case::another_channel_is_included(&["app"], "doctrine", false)]
+#[case::the_channel_is_one_of_the_included_ones(&["app", "doctrine"], "doctrine", true)]
+#[case::the_channel_is_excluded(&["!event"], "event", false)]
+#[case::another_channel_is_excluded(&["!event"], "app", true)]
+#[case::the_channel_is_one_of_the_excluded_ones(&["!event", "!php"], "php", false)]
+fn testChannelFiltering(
+    #[case] channels: &[&str],
+    #[case] channel: &str,
+    #[case] is_handling: bool,
+) {
+    let handler = create_handler(channels, true).unwrap();
+
+    assert_eq!(
+        is_handling,
+        handler.is_handling(&channel_record(channel)),
+        "SYMFONY_CONSOLE_LOG_CHANNELS selects the channels written to the console"
+    );
+}
+
+#[rstest]
+#[case::an_excluded_channel_after_an_included_one(&["app", "!event"])]
+#[case::an_included_channel_after_an_excluded_one(&["!event", "app"])]
+fn testIncludedAndExcludedChannelsCannotBeCombined(#[case] channels: &[&str]) {
+    let error = create_handler(channels, true).unwrap_err();
+
+    assert_eq!("InvalidArgumentException", error.class);
+    assert_eq!(
+        "Cannot combine included and excluded channels in \"SYMFONY_CONSOLE_LOG_CHANNELS\".",
+        error.message.to_string_lossy()
+    );
+}
+
+#[test]
+fn testChannelsAreNotReadWhenTheHandlerIsBuilt() {
+    env::set_env("SYMFONY_CONSOLE_LOG_CHANNELS", Some("!app"));
+    let handler = handler(Some(debug_buffered_output().1), true, &[]);
+    env::set_env("SYMFONY_CONSOLE_LOG_CHANNELS", None);
+
+    assert!(
+        handler.is_handling(&channel_record("app")),
+        "the channels are only read when a command runs, so building the logger for a web request cannot fail on them"
+    );
+}
+
+#[test]
+fn testChannelFilteringAllowsPropagation() {
+    let console_handler: SharedHandler = Arc::new(create_handler(&["app"], false).unwrap());
+    let sibling = Arc::new(TestHandler::new(Level::Debug, true).unwrap());
+    let logger = Logger::with(
+        "doctrine",
+        vec![console_handler, Arc::clone(&sibling) as SharedHandler],
+        Vec::new(),
+        None,
+        None,
+    );
+
+    logger
+        .add_record(Level::Warning, "hello", PhpArray::new(), None)
+        .unwrap();
+
+    assert!(
+        sibling.has_records(Level::Warning).unwrap(),
+        "sibling handler must still receive the records of the channels filtered out of the console"
     );
 }

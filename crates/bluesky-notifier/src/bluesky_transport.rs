@@ -18,12 +18,29 @@ use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, Shar
 use symfony_notifier::transport::http_support::{array, at, request, text};
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
+use symfony_string::unicode_string::pcre_graphemes;
 
 use crate::BlueskyOptions;
 use crate::bluesky_options::Media;
 
 /// `AbstractTransport::HOST`: the transport has no host of its own.
 const HOST: &str = "localhost";
+
+/// `TAG_MAX_BYTES`.
+const TAG_MAX_BYTES: usize = 640;
+
+/// `TAG_MAX_GRAPHEMES`.
+const TAG_MAX_GRAPHEMES: usize = 64;
+
+/// Based on <https://github.com/bluesky-social/atproto/blob/main/packages/api/src/rich-text/detection.ts>:
+/// a tag needs at least one character that is neither a digit nor
+/// punctuation, and trailing punctuation is left out.
+const TAG_REGEX: &str = r"/(?:^|\s)([#＃][^\s]*[^\s\d\p{P}][^\s\p{P}]*)/u";
+
+/// `preg_match_all('/\X/u', $tag)`.
+fn graphemes(tag: &str) -> usize {
+    pcre_graphemes(tag).len()
+}
 
 const TRANSPORT: &str = "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface";
 const DECODING: &str = "Symfony\\Contracts\\HttpClient\\Exception\\DecodingExceptionInterface";
@@ -177,7 +194,8 @@ impl BlueskyTransport {
             &self.client,
             "POST",
             &format!(
-                "https://{}/xrpc/com.atproto.repo.createRecord",
+                "{}://{}/xrpc/com.atproto.repo.createRecord",
+                self.base.http_scheme(),
                 self.get_endpoint()
             ),
             array([
@@ -292,7 +310,8 @@ impl BlueskyTransport {
             &self.client,
             "POST",
             &format!(
-                "https://{}/xrpc/com.atproto.server.createSession",
+                "{}://{}/xrpc/com.atproto.server.createSession",
+                self.base.http_scheme(),
                 self.get_endpoint()
             ),
             array([(
@@ -345,7 +364,8 @@ impl BlueskyTransport {
                 &self.client,
                 "GET",
                 &format!(
-                    "https://{}/xrpc/com.atproto.identity.resolveHandle",
+                    "{}://{}/xrpc/com.atproto.identity.resolveHandle",
+                    self.base.http_scheme(),
                     self.get_endpoint()
                 ),
                 array([(
@@ -398,13 +418,40 @@ impl BlueskyTransport {
             ));
         }
 
-        Ok(PhpArray::list(facets))
+        for found in Self::get_match_and_position(text, TAG_REGEX)? {
+            // The marker is "#" or the fullwidth "＃", which is 3 bytes.
+            let tag = found
+                .text
+                .strip_prefix(b"#")
+                .or_else(|| found.text.strip_prefix("＃".as_bytes()))
+                .unwrap_or(&found.text);
+
+            // The lexicon caps the tag at 640 bytes and 64 graphemes; a
+            // longer one makes the whole post fail.
+            if TAG_MAX_BYTES < tag.len()
+                || TAG_MAX_GRAPHEMES < graphemes(&String::from_utf8_lossy(tag))
+            {
+                continue;
+            }
+
+            facets.push(Self::facet(
+                &found,
+                array([
+                    ("$type", Value::from("app.bsky.richtext.facet#tag")),
+                    ("tag", Value::String(PhpString::from(tag))),
+                ]),
+            ));
+        }
+
+        facets.sort_by_key(|(start, _)| *start);
+
+        Ok(PhpArray::list(facets.into_iter().map(|(_, facet)| facet)))
     }
 
-    /// One facet: its byte range and its one feature.
-    fn facet(found: &MatchAndPosition, feature: PhpArray) -> Value {
+    /// One facet: its first byte, and its byte range and its one feature.
+    fn facet(found: &MatchAndPosition, feature: PhpArray) -> (usize, Value) {
         let to_int = |n: usize| Value::Int(i64::try_from(n).unwrap_or(i64::MAX));
-        Value::Array(array([
+        let facet = Value::Array(array([
             (
                 "index",
                 Value::Array(array([
@@ -416,17 +463,19 @@ impl BlueskyTransport {
                 "features",
                 Value::Array(PhpArray::list([Value::Array(feature)])),
             ),
-        ]))
+        ]));
+
+        (found.start, facet)
     }
 
     /// `getMatchAndPosition($text, $regex)`: the first group of each match
-    /// (`ByteString::match()` with `PREG_PATTERN_ORDER |
-    /// PREG_OFFSET_CAPTURE`), with its byte offsets.
+    /// (`preg_match_all()` with `PREG_OFFSET_CAPTURE`), with its byte
+    /// offsets; none when PCRE cannot match the text.
     fn get_match_and_position(text: &[u8], regex: &str) -> Result<Vec<MatchAndPosition>> {
         let pcre = Pcre::new(regex.as_bytes()).map_err(|error| Error::logic(error.to_string()))?;
-        let matches = pcre
-            .captures_all(text)
-            .map_err(|error| Error::logic(error.to_string()))?;
+        let Ok(matches) = pcre.captures_all(text) else {
+            return Ok(Vec::new());
+        };
 
         Ok(matches
             .into_iter()
@@ -451,7 +500,8 @@ impl BlueskyTransport {
                 &self.client,
                 "POST",
                 &format!(
-                    "https://{}/xrpc/com.atproto.repo.uploadBlob",
+                    "{}://{}/xrpc/com.atproto.repo.uploadBlob",
+                    self.base.http_scheme(),
                     self.get_endpoint()
                 ),
                 array([

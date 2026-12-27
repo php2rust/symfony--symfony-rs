@@ -50,11 +50,10 @@ impl AmazonSnsTransportFactory {
 
         let host = (dsn.get_host() != "default").then(|| dsn.get_host());
         let port = dsn.get_port(None);
-        let protocol = if dsn.get_option("sslmode", Value::Null) == Value::from("disable") {
-            "http"
-        } else {
-            "https"
-        };
+        // "sslmode=disable" is the legacy spelling of the "ssl=false" option
+        let ssl = AbstractTransportFactory::get_ssl(dsn)
+            .unwrap_or_else(|| dsn.get_option("sslmode", Value::Null) != Value::from("disable"));
+        let protocol = if ssl { "https" } else { "http" };
 
         let mut options = PhpArray::new();
         if let Some(host) = host {

@@ -1,0 +1,4 @@
+# symfony/whats-app-notifier at ba8db3e3c44dc013cc321c6df5fcdbc5e6a1c8e5: upstream file	classes	code lines	status	rust files
+WhatsAppOptions.php	WhatsAppOptions	36	ported	crates/whats-app-notifier/src/whats_app_options.rs
+WhatsAppTransport.php	WhatsAppTransport	103	ported	crates/whats-app-notifier/src/whats_app_transport.rs
+WhatsAppTransportFactory.php	WhatsAppTransportFactory	25	ported	crates/whats-app-notifier/src/whats_app_transport_factory.rs

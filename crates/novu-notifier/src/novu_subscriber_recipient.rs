@@ -7,6 +7,16 @@
 use php_value::PhpArray;
 use symfony_notifier::recipient::RecipientInterface;
 
+use crate::NovuOptions;
+
+fn deprecated(message: &str) {
+    symfony_deprecation_contracts::trigger_deprecation(
+        b"symfony/novu-notifier",
+        b"8.2",
+        message.as_bytes(),
+    );
+}
+
 /// `class NovuSubscriberRecipient implements RecipientInterface`.
 #[derive(Debug, Clone, Default)]
 pub struct NovuSubscriberRecipient {
@@ -42,6 +52,14 @@ impl NovuSubscriberRecipient {
         locale: Option<&str>,
         overrides: PhpArray,
     ) -> Self {
+        if !overrides.is_empty() {
+            deprecated(&format!(
+                "Passing \"$overrides\" to \"{}::__construct()\" is deprecated, pass them to \"{}\" instead.",
+                Self::CLASS,
+                NovuOptions::CLASS
+            ));
+        }
+
         Self {
             subscriber_id: subscriber_id.to_owned(),
             first_name: first_name.map(str::to_owned),
@@ -96,9 +114,16 @@ impl NovuSubscriberRecipient {
         self.locale.as_deref()
     }
 
-    /// `getOverrides()`.
+    /// `getOverrides()`: deprecated since Symfony 8.2, give the overrides
+    /// to [`NovuOptions`].
     #[must_use]
     pub fn get_overrides(&self) -> &PhpArray {
+        deprecated(&format!(
+            "The \"{}::getOverrides()\" method is deprecated, pass overrides to \"{}\" instead.",
+            Self::CLASS,
+            NovuOptions::CLASS
+        ));
+
         &self.overrides
     }
 }

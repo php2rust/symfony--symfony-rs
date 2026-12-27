@@ -2,7 +2,7 @@
 # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.
 # set	path	PHP finfo	port
 # samples: 107 of 124 files match
-# upstream: 18036 of 18441 files match
+# upstream: 18019 of 18429 files match
 samples	HWP2016.hwp.testfile	application/x-hwp	application/hwp+zip
 samples	HWP2016.hwpx.zip.testfile	application/x-hwp+zip	application/octet-stream
 samples	a.rar	application/x-rar	application/vnd.rar
@@ -177,6 +177,7 @@ upstream	upstream/symfony/event-dispatcher-contracts/composer.json	application/j
 upstream	upstream/symfony/event-dispatcher/composer.json	application/json	text/plain
 upstream	upstream/symfony/expo-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/expression-language/composer.json	application/json	text/plain
+upstream	upstream/symfony/facebook-page-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/fake-chat-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/fake-sms-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/filesystem/composer.json	application/json	text/plain
@@ -232,6 +233,7 @@ upstream	upstream/symfony/http-foundation/composer.json	application/json	text/pl
 upstream	upstream/symfony/http-kernel/composer.json	application/json	text/plain
 upstream	upstream/symfony/infobip-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/infobip-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/instagram-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/intl/composer.json	application/json	text/plain
 upstream	upstream/symfony/iqsms-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/isendpro-notifier/composer.json	application/json	text/plain
@@ -369,6 +371,7 @@ upstream	upstream/symfony/sipgate-notifier/composer.json	application/json	text/p
 upstream	upstream/symfony/slack-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/sms-biuras-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/sms-factor-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/sms-proxima-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/sms-sluzba-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/smsapi-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/smsbox-notifier/composer.json	application/json	text/plain
@@ -383,6 +386,7 @@ upstream	upstream/symfony/sweego-notifier/composer.json	application/json	text/pl
 upstream	upstream/symfony/telegram-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/telnyx-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/termii-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/threads-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/translation-contracts/composer.json	application/json	text/plain
 upstream	upstream/symfony/translation/composer.json	application/json	text/plain
 upstream	upstream/symfony/tui/composer.json	application/json	text/plain
@@ -410,6 +414,7 @@ upstream	upstream/symfony/web-profiler-bundle/Resources/views/Script/Mermaid/Mak
 upstream	upstream/symfony/web-profiler-bundle/Resources/views/Script/Mermaid/mermaid-flowchart-v2.min.js	application/javascript	text/javascript
 upstream	upstream/symfony/web-profiler-bundle/composer.json	application/json	text/plain
 upstream	upstream/symfony/webhook/composer.json	application/json	text/plain
+upstream	upstream/symfony/whats-app-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/workflow/CHANGELOG.md	text/plain	text/x-c++
 upstream	upstream/symfony/workflow/composer.json	application/json	text/plain
 upstream	upstream/symfony/yaml/composer.json	application/json	text/plain

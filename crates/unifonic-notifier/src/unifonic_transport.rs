@@ -83,7 +83,11 @@ impl UnifonicTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/rest/SMS/messages", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/rest/SMS/messages",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let mut body = array([
             ("AppSid", Value::from(self.app_sid.as_str())),

@@ -4,6 +4,9 @@ Port of [symfony/line-notify-notifier](https://github.com/symfony/line-notify-no
 (pin in `parity/packages.tsv`): the [LINE Notify](https://notify-bot.line.me/doc/en/)
 chat transport of `symfony-notifier`.
 
+Deprecated since Symfony 8.2: LINE Notify was shut down. Use
+`symfony-line-bot-notifier`.
+
 ```text
 linenotify://TOKEN@default
 ```

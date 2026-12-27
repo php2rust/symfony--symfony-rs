@@ -106,7 +106,8 @@ impl RocketChatTransport {
         options.insert("text", Value::from(chat.subject()));
 
         let endpoint = format!(
-            "https://{}/hooks/{}",
+            "{}://{}/hooks/{}",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.access_token
         );

@@ -157,7 +157,11 @@ impl SlackTransport {
             "chat.postMessage"
         };
 
-        let endpoint = format!("https://{}/api/{api_method}", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/{api_method}",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

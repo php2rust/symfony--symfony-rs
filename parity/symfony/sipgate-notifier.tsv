@@ -1,4 +1,4 @@
-# symfony/sipgate-notifier at ac2bbd1b0f7cb2e25568ebe82a0f0218b66f916e: upstream test	method	status	rust test
+# symfony/sipgate-notifier at c325ccda4d39e3fac96fb0a20de946833a88106b: upstream test	method	status	rust test
 Tests/SipgateTransportFactoryTest.php	SipgateTransportFactoryTest::testCreate	ported	crates/sipgate-notifier/tests/sipgate_transport_factory_test.rs::testCreate
 Tests/SipgateTransportFactoryTest.php	SipgateTransportFactoryTest::testIncompleteDsnException	ported	crates/sipgate-notifier/tests/sipgate_transport_factory_test.rs::testIncompleteDsnException
 Tests/SipgateTransportFactoryTest.php	SipgateTransportFactoryTest::testSupports	ported	crates/sipgate-notifier/tests/sipgate_transport_factory_test.rs::testSupports

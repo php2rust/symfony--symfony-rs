@@ -52,6 +52,7 @@ impl ConfigurationInterface for Configuration {
             .default_value(Value::Int(-1))?
             .end()
             .scalar_node("dump_destination")?
+            .resolves_at_compile_time(true)
             .info("A stream URL where dumps should be written to.")
             .example(
                 "php://stderr, or tcp://%env(VAR_DUMPER_SERVER)% when using the \"server:dump\" command",

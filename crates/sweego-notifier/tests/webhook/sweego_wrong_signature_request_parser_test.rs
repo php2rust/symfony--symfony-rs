@@ -17,7 +17,7 @@ impl AbstractRequestParserTestCase for SweegoWrongSignatureRequestParserTest {
     /// Upstream expects the `RejectWebhookException` here; `testParse`
     /// checks it.
     fn create_request_parser(&self) -> Box<dyn RequestParserInterface> {
-        Box::new(SweegoRequestParser)
+        Box::new(SweegoRequestParser::new())
     }
 
     fn get_secret(&self) -> String {

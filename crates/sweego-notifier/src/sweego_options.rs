@@ -16,6 +16,8 @@ symfony_notifier::array_options! {
     shorten_urls("shorten_urls": bool);
     /// `shortenWithProtocol($shortenWithProtocol)`.
     shorten_with_protocol("shorten_with_protocol": bool);
+    /// `region($region)`.
+    region("region": &str);
 }
 
 impl SweegoOptions {

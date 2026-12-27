@@ -14,6 +14,7 @@ pushy://API_KEY@default
   request URL, so the key does not leak.
 - `PushyOptions` holds the device, time to live, schedule, collapse key and
   the notification's body, badge, thread and `InterruptionLevel`.
+  `with_clock()` is the `$clock` argument.
 - `PushyTransportFactory` creates the transport from a `pushy` DSN.
 
 Tests: `cargo test -p symfony-pushy-notifier` (a mock HTTP client; no

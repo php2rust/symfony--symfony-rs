@@ -7,21 +7,24 @@
 use std::sync::{Arc, Mutex};
 
 use monolog::handler::HandlerInterface;
-use monolog::{Level, LevelSpec, LogRecord};
-use rstest::rstest;
+use monolog::{Level, LogRecord};
 use symfony_monolog_bridge::handler::NotifierHandler;
 use symfony_notifier::exception::Result;
-use symfony_notifier::notification::{IMPORTANCE_HIGH, IMPORTANCE_URGENT, SharedNotification};
-use symfony_notifier::notifier::NotifierInterface;
+use symfony_notifier::notification::{
+    IMPORTANCE_HIGH, IMPORTANCE_LOW, IMPORTANCE_URGENT, SharedNotification,
+};
+use symfony_notifier::notifier::{AdminRecipientsProviderInterface, NotifierInterface};
 use symfony_notifier::recipient::{Recipient, SharedRecipient};
 
 use crate::record_factory::RecordFactory;
 
 /// The anonymous notifiers: `send()` keeps the notification and the
 /// recipients; `getAdminRecipients()` exists only when `admin_recipients`
-/// is set.
+/// is set, and the class is an `AdminRecipientsProviderInterface` when
+/// `provider` is set.
 #[derive(Default)]
 struct RecordingNotifier {
+    provider: bool,
     notification: Mutex<Option<SharedNotification>>,
     recipients: Mutex<Vec<SharedRecipient>>,
     admin_recipients: Option<Vec<SharedRecipient>>,
@@ -38,8 +41,19 @@ impl NotifierInterface for RecordingNotifier {
         Ok(())
     }
 
+    fn as_admin_recipients_provider(&self) -> Option<&dyn AdminRecipientsProviderInterface> {
+        self.provider
+            .then_some(self as &dyn AdminRecipientsProviderInterface)
+    }
+
     fn get_admin_recipients(&self) -> Option<Vec<SharedRecipient>> {
         self.admin_recipients.clone()
+    }
+}
+
+impl AdminRecipientsProviderInterface for RecordingNotifier {
+    fn get_admin_recipients(&self) -> Vec<SharedRecipient> {
+        self.admin_recipients.clone().unwrap_or_default()
     }
 }
 
@@ -99,6 +113,7 @@ fn testHandleBatchWithoutAdminRecipients() {
 fn testHandleSendsToAdminRecipients() {
     let recipient: SharedRecipient = Arc::new(Recipient::new("admin@example.com", "").unwrap());
     let notifier = Arc::new(RecordingNotifier {
+        provider: true,
         admin_recipients: Some(vec![Arc::clone(&recipient)]),
         ..RecordingNotifier::default()
     });
@@ -112,24 +127,63 @@ fn testHandleSendsToAdminRecipients() {
     assert!(Arc::ptr_eq(&recipient, &recipients[0]));
 }
 
-/// `provideLevelsBelowError()`.
-#[rstest]
-#[case::level(LevelSpec::from(Level::Warning))]
-#[case::name(LevelSpec::from("warning"))]
-fn testLevelBelowErrorIsRaisedToError(#[case] level: LevelSpec) {
+#[test]
+fn testHandleIgnoresWarningsByDefault() {
     let notifier = Arc::new(RecordingNotifier::default());
-    let handler = NotifierHandler::new(Arc::clone(&notifier) as _, level, true).unwrap();
+
+    let stopped = NotifierHandler::with_notifier(Arc::clone(&notifier) as _)
+        .handle(record(Level::Warning, "Something looks wrong"))
+        .unwrap();
+
+    assert!(!stopped);
+    assert!(notifier.notification.lock().unwrap().is_none());
+}
+
+#[test]
+fn testHandleWarningsWhenTheLevelIsWarning() {
+    let notifier = Arc::new(RecordingNotifier::default());
+    let handler = NotifierHandler::new(Arc::clone(&notifier) as _, Level::Warning, true).unwrap();
 
     handler
-        .handle(record(Level::Warning, "Not handled"))
+        .handle(record(Level::Notice, "Not handled"))
         .unwrap();
     assert!(notifier.notification.lock().unwrap().is_none());
 
     handler
-        .handle(record(Level::Error, "Something went wrong"))
+        .handle(record(Level::Warning, "Something looks wrong"))
         .unwrap();
     assert_eq!(
-        "Something went wrong",
+        "Something looks wrong",
         notifier.notification().get_subject()
     );
+    assert_eq!(IMPORTANCE_LOW, notifier.notification().get_importance());
+}
+
+#[test]
+fn testHandleSendsToAdminRecipientsOfANotifierThatDoesNotImplementTheInterface() {
+    let recipient: SharedRecipient = Arc::new(Recipient::new("admin@example.com", "").unwrap());
+    let notifier = Arc::new(RecordingNotifier {
+        admin_recipients: Some(vec![Arc::clone(&recipient)]),
+        ..RecordingNotifier::default()
+    });
+
+    let (_, deprecations) = symfony_deprecation_contracts::collect(|| {
+        NotifierHandler::with_notifier(Arc::clone(&notifier) as _)
+            .handle(record(Level::Error, "Something went wrong"))
+            .unwrap()
+    });
+
+    assert_eq!(
+        vec![format!(
+            "Since symfony/notifier 8.2: Declaring \"getAdminRecipients()\" on \"{}\" without implementing \"Symfony\\Component\\Notifier\\AdminRecipientsProviderInterface\" is deprecated.",
+            notifier.class_name()
+        )],
+        deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message))
+            .collect::<Vec<_>>()
+    );
+    let recipients = notifier.recipients.lock().unwrap();
+    assert_eq!(1, recipients.len());
+    assert!(Arc::ptr_eq(&recipient, &recipients[0]));
 }

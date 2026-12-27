@@ -1,0 +1,103 @@
+//! Port of Symfony\Component\Notifier\Bridge\Threads\ThreadsTransportFactory.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/threads-notifier ThreadsTransportFactory.php
+
+use std::sync::Arc;
+
+use php_value::Value;
+use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_INT, filter_var};
+use php_value::ops::to_int;
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_notifier::transport::http_support::{text, validate_float};
+use symfony_notifier::transport::{
+    AbstractTransportFactory, ConfigurableTransport, Dsn, SharedHttpClient, SharedTransport,
+    TransportFactoryInterface,
+};
+use symfony_notifier::{Error, Result};
+
+use crate::ThreadsTransport;
+
+const SCHEME: &str = "threads";
+const DEFAULT_API_VERSION: &str = "v1.0";
+
+/// `final class ThreadsTransportFactory extends AbstractTransportFactory`.
+#[derive(Debug, Clone, Default)]
+pub struct ThreadsTransportFactory {
+    base: AbstractTransportFactory,
+}
+
+impl ThreadsTransportFactory {
+    /// `new ThreadsTransportFactory($dispatcher, $client)`.
+    #[must_use]
+    pub fn new(
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        client: Option<SharedHttpClient>,
+    ) -> Self {
+        Self {
+            base: AbstractTransportFactory::with_client(dispatcher, client),
+        }
+    }
+
+    /// `create($dsn)` as a `ThreadsTransport`.
+    ///
+    /// # Errors
+    ///
+    /// `UnsupportedSchemeException`, `IncompleteDsnException`, `MissingRequiredOptionException`, `InvalidArgumentException`.
+    pub fn create_threads(&self, dsn: &Dsn) -> Result<ThreadsTransport> {
+        if dsn.get_scheme() != SCHEME {
+            return Err(Error::unsupported_scheme(dsn, Some(SCHEME), &[SCHEME]));
+        }
+
+        let access_token = AbstractTransportFactory::get_user(dsn)?;
+        let user_id = text(&dsn.get_required_option("user_id")?);
+        let api_version = text(&dsn.get_option("api_version", DEFAULT_API_VERSION.into()));
+        let poll_attempts = filter_var(
+            &dsn.get_option("poll_attempts", ThreadsTransport::POLL_ATTEMPTS.into()),
+            FILTER_VALIDATE_INT,
+            &Value::Int(FILTER_NULL_ON_FAILURE),
+        )
+        .ok()
+        .filter(|value| !value.is_null());
+        let poll_attempts = valid(poll_attempts, "poll_attempts", "an integer")?;
+        let poll_delay = validate_float(
+            &dsn.get_option("poll_delay", ThreadsTransport::POLL_DELAY_SECONDS.into()),
+        );
+        let poll_delay = valid(poll_delay, "poll_delay", "a number")?;
+
+        let transport = ThreadsTransport::new(
+            &access_token,
+            &user_id,
+            &api_version,
+            self.base.client().cloned(),
+            self.base.dispatcher().cloned(),
+        )?
+        .with_polling(to_int(&poll_attempts), poll_delay);
+        let host = (dsn.get_host() != "default").then(|| dsn.get_host());
+        transport
+            .set_host(host)
+            .set_port(dsn.get_port(None))
+            .set_ssl(AbstractTransportFactory::get_ssl(dsn));
+        Ok(transport)
+    }
+}
+
+/// `filter_var(...) ?? throw new InvalidArgumentException(...)`.
+fn valid<T>(value: Option<T>, key: &str, kind: &str) -> Result<T> {
+    value.ok_or_else(|| {
+        Error::invalid_argument(format!(
+            "Option \"{key}\" of the Threads Notifier transport must be {kind}."
+        ))
+    })
+}
+
+impl TransportFactoryInterface for ThreadsTransportFactory {
+    fn create(&self, dsn: &Dsn) -> Result<SharedTransport> {
+        Ok(Arc::new(self.create_threads(dsn)?))
+    }
+
+    fn supports(&self, dsn: &Dsn) -> bool {
+        AbstractTransportFactory::supports(dsn, &[SCHEME])
+    }
+}

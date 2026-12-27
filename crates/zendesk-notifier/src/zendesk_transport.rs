@@ -83,7 +83,11 @@ impl ZendeskTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/api/v2/tickets.json", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/v2/tickets.json",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let content = chat
             .get_notification()

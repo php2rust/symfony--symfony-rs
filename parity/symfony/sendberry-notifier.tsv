@@ -1,4 +1,4 @@
-# symfony/sendberry-notifier at 432cd2588734043ceea7ba7eff10bb15a9002268: upstream test	method	status	rust test
+# symfony/sendberry-notifier at 2543b31d7bf0610a690e762eb4cdc4f386730811: upstream test	method	status	rust test
 Tests/SendberryTransportFactoryTest.php	SendberryTransportFactoryTest::testCreate	ported	crates/sendberry-notifier/tests/sendberry_transport_factory_test.rs::testCreate
 Tests/SendberryTransportFactoryTest.php	SendberryTransportFactoryTest::testIncompleteDsnException	ported	crates/sendberry-notifier/tests/sendberry_transport_factory_test.rs::testIncompleteDsnException
 Tests/SendberryTransportFactoryTest.php	SendberryTransportFactoryTest::testMissingRequiredOptionException	ported	crates/sendberry-notifier/tests/sendberry_transport_factory_test.rs::testMissingRequiredOptionException

@@ -1,4 +1,7 @@
-# symfony/line-bot-notifier at fd8b7a589f5c84ccb18d01eb289a29ca841be74c: upstream test	method	status	rust test
+# symfony/line-bot-notifier at 69ae12950852b495b8ab0670d4e46b3379a40da3: upstream test	method	status	rust test
+Tests/LineBotOptionsTest.php	LineBotOptionsTest::testConstructWithOptions	ported	crates/line-bot-notifier/tests/line_bot_options_test.rs::testConstructWithOptions
+Tests/LineBotOptionsTest.php	LineBotOptionsTest::testEmptyOptions	ported	crates/line-bot-notifier/tests/line_bot_options_test.rs::testEmptyOptions
+Tests/LineBotOptionsTest.php	LineBotOptionsTest::testTo	ported	crates/line-bot-notifier/tests/line_bot_options_test.rs::testTo
 Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testCreate	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testCreate
 Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testDsnToken	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testDsnToken
 Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testIncompleteDsnException	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testIncompleteDsnException
@@ -8,7 +11,10 @@ Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testUnsupport
 Tests/LineBotTransportTest.php	LineBotTransportTest::testCanSetCustomHost	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testCanSetCustomHost
 Tests/LineBotTransportTest.php	LineBotTransportTest::testCanSetCustomHostAndPort	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testCanSetCustomHostAndPort
 Tests/LineBotTransportTest.php	LineBotTransportTest::testCanSetCustomPort	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testCanSetCustomPort
+Tests/LineBotTransportTest.php	LineBotTransportTest::testSendUsesTheReceiverFromTheDsn	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testSendUsesTheReceiverFromTheDsn
+Tests/LineBotTransportTest.php	LineBotTransportTest::testSendUsesTheRecipientFromTheOptions	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testSendUsesTheRecipientFromTheOptions
 Tests/LineBotTransportTest.php	LineBotTransportTest::testSendWithErrorResponseThrows	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testSendWithErrorResponseThrows
+Tests/LineBotTransportTest.php	LineBotTransportTest::testSendWithForeignOptionsThrows	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testSendWithForeignOptionsThrows
 Tests/LineBotTransportTest.php	LineBotTransportTest::testSupportedMessages	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testSupportedMessages
 Tests/LineBotTransportTest.php	LineBotTransportTest::testToString	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testToString
 Tests/LineBotTransportTest.php	LineBotTransportTest::testUnsupportedMessages	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testUnsupportedMessages

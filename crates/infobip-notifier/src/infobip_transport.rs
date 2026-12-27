@@ -82,7 +82,11 @@ impl InfobipTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/sms/2/text/advanced", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/sms/2/text/advanced",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let destination = Value::Array(array([("to", Value::from(sms.get_phone()))]));
         let sms_message = Value::Array(array([
             (

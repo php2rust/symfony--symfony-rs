@@ -121,7 +121,11 @@ impl MobytTransport {
         };
         options.insert("sender", Value::from(sender));
 
-        let endpoint = format!("https://{}/API/v1.0/REST/sms", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/API/v1.0/REST/sms",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

@@ -6,29 +6,30 @@
 
 use php_value::PhpArray;
 
-use crate::firebase_options::firebase_options;
+use crate::firebase_options::firebase_notification;
 
-firebase_options! {
-    /// `final class AndroidNotification extends FirebaseOptions`.
+firebase_notification! {
+    /// `final class AndroidNotification extends FirebaseOptions`: deprecated since
+    /// Symfony 8.2, use [`FirebaseOptions`](crate::FirebaseOptions).
     pub struct AndroidNotification = "Symfony\\Component\\Notifier\\Bridge\\Firebase\\Notification\\AndroidNotification";
     /// `channelId($channelId)`.
-    channel_id("android_channel_id": &str);
+    channel_id(add_android_option, "channel_id": &str);
     /// `icon($icon)`.
-    icon("icon": &str);
+    icon(add_android_option, "icon": &str);
     /// `sound($sound)`.
-    sound("sound": &str);
+    sound(add_android_option, "sound": &str);
     /// `tag($tag)`.
-    tag("tag": &str);
+    tag(add_android_option, "tag": &str);
     /// `color($color)`.
-    color("color": &str);
+    color(add_android_option, "color": &str);
     /// `clickAction($clickAction)`.
-    click_action("click_action": &str);
+    click_action(add_android_option, "click_action": &str);
     /// `bodyLocKey($bodyLocKey)`.
-    body_loc_key("body_loc_key": &str);
+    body_loc_key(add_android_option, "body_loc_key": &str);
     /// `bodyLocArgs($bodyLocArgs)`.
-    body_loc_args("body_loc_args": PhpArray);
+    body_loc_args(add_android_option, "body_loc_args": PhpArray);
     /// `titleLocKey($titleLocKey)`.
-    title_loc_key("title_loc_key": &str);
+    title_loc_key(add_android_option, "title_loc_key": &str);
     /// `titleLocArgs($titleLocArgs)`.
-    title_loc_args("title_loc_args": PhpArray);
+    title_loc_args(add_android_option, "title_loc_args": PhpArray);
 }

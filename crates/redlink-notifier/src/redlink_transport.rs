@@ -107,7 +107,8 @@ impl RedlinkTransport {
         };
 
         let endpoint = format!(
-            "https://{}/{}/sms",
+            "{}://{}/{}/sms",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.version.as_deref().unwrap_or_default()
         );

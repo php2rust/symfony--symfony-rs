@@ -118,7 +118,8 @@ impl RingCentralTransport {
         }
 
         let endpoint = format!(
-            "https://{}/restapi/v1.0/account/~/extension/~/sms",
+            "{}://{}/restapi/v1.0/account/~/extension/~/sms",
+            self.base.http_scheme(),
             self.get_endpoint()
         );
         let response = request(

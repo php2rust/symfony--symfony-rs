@@ -6,6 +6,7 @@
 
 use php_date::DateTimeImmutable;
 use php_value::{Key, PhpArray, Value};
+use symfony_clock::{Clock, SharedClock};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::transport::http_support::{array, at, get, text};
 use symfony_notifier::{Error, Result};
@@ -38,6 +39,22 @@ impl PagerDutyOptions {
         severity: &str,
         options: PhpArray,
     ) -> Result<Self> {
+        Self::with_clock(routing_key, event_action, severity, options, None)
+    }
+
+    /// The same with the `$clock` argument: the clock of the default
+    /// timestamp, in place of the global clock.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::new()`].
+    pub fn with_clock(
+        routing_key: &str,
+        event_action: &str,
+        severity: &str,
+        options: PhpArray,
+        clock: Option<&SharedClock>,
+    ) -> Result<Self> {
         if !["trigger", "acknowledge", "resolve"].contains(&event_action) {
             return Err(Error::invalid_argument(
                 "Invalid \"event_action\" option given.",
@@ -60,8 +77,7 @@ impl PagerDutyOptions {
                     )
                 })?
         } else {
-            DateTimeImmutable::new("now", None)
-                .map_err(|error| Error::from_throwable(Box::new(error)))?
+            clock.map_or_else(|| Clock::get().now(), |clock| clock.now())
         };
 
         this.options.insert("routing_key", Value::from(routing_key));

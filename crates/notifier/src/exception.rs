@@ -170,6 +170,17 @@ pub struct Error {
 /// The notifier's result.
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// The classes of an error that is not this crate's: the ones of an HTTP
+/// client exception, or only `Throwable`.
+fn ancestry_of(error: &(dyn std::error::Error + Send + Sync + 'static)) -> Vec<String> {
+    #[cfg(feature = "http-client")]
+    if let Some(error) = error.downcast_ref::<symfony_http_client::Exception>() {
+        return error.ancestry();
+    }
+    let _ = error;
+    vec!["Throwable".to_owned()]
+}
+
 impl Error {
     /// `new $class($message)`.
     pub fn new(class: Class, message: impl Into<String>) -> Self {
@@ -381,7 +392,7 @@ impl Error {
             Ok(error) => *error,
             Err(error) => {
                 let message = error.to_string();
-                Self::other(vec!["Throwable".to_owned()], message).with_previous(Arc::from(error))
+                Self::other(ancestry_of(error.as_ref()), message).with_previous(Arc::from(error))
             }
         }
     }
@@ -536,6 +547,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "symfony/expo-notifier",
     ),
     (
+        "facebook-page",
+        "FacebookPage\\FacebookPageTransportFactory",
+        "symfony/facebook-page-notifier",
+    ),
+    (
         "fakechat",
         "FakeChat\\FakeChatTransportFactory",
         "symfony/fake-chat-notifier",
@@ -579,6 +595,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "infobip",
         "Infobip\\InfobipTransportFactory",
         "symfony/infobip-notifier",
+    ),
+    (
+        "instagram",
+        "Instagram\\InstagramTransportFactory",
+        "symfony/instagram-notifier",
     ),
     (
         "iqsms",
@@ -806,6 +827,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "symfony/sms-factor-notifier",
     ),
     (
+        "sms-proxima",
+        "SmsProxima\\SmsProximaTransportFactory",
+        "symfony/sms-proxima-notifier",
+    ),
+    (
         "smsmode",
         "Smsmode\\SmsmodeTransportFactory",
         "symfony/smsmode-notifier",
@@ -846,6 +872,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "symfony/termii-notifier",
     ),
     (
+        "threads",
+        "Threads\\ThreadsTransportFactory",
+        "symfony/threads-notifier",
+    ),
+    (
         "turbosms",
         "TurboSms\\TurboSmsTransportFactory",
         "symfony/turbo-sms-notifier",
@@ -869,6 +900,11 @@ const SCHEME_TO_PACKAGE_MAP: &[(&str, &str, &str)] = &[
         "vonage",
         "Vonage\\VonageTransportFactory",
         "symfony/vonage-notifier",
+    ),
+    (
+        "whatsapp",
+        "WhatsApp\\WhatsAppTransportFactory",
+        "symfony/whats-app-notifier",
     ),
     (
         "yunpian",

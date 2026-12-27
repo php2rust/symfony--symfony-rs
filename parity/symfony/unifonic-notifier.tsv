@@ -1,4 +1,4 @@
-# symfony/unifonic-notifier at 9affe0b98aa188048fec00d70ad193b8b7da8ea6: upstream test	method	status	rust test
+# symfony/unifonic-notifier at 749fc33101fee345bccee9d43a1198fbd5b010fb: upstream test	method	status	rust test
 Tests/UnifonicTransportFactoryTest.php	UnifonicTransportFactoryTest::testCreate	ported	crates/unifonic-notifier/tests/unifonic_transport_factory_test.rs::testCreate
 Tests/UnifonicTransportFactoryTest.php	UnifonicTransportFactoryTest::testIncompleteDsnException	ported	crates/unifonic-notifier/tests/unifonic_transport_factory_test.rs::testIncompleteDsnException
 Tests/UnifonicTransportFactoryTest.php	UnifonicTransportFactoryTest::testSupports	ported	crates/unifonic-notifier/tests/unifonic_transport_factory_test.rs::testSupports

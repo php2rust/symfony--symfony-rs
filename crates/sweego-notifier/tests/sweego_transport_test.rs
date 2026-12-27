@@ -165,6 +165,7 @@ fn testSendSmsMessageWithOptions() {
         ("bat", Value::Null),
         ("shorten_urls", Value::Bool(true)),
         ("shorten_with_protocol", Value::Bool(false)),
+        ("region", Value::from("RE")),
     ]));
 
     let sms_message = sms_with(

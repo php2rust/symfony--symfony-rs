@@ -53,7 +53,9 @@ impl PagerDutyTransportFactory {
             self.base.client().cloned(),
             self.base.dispatcher().cloned(),
         )?;
-        transport.set_host(Some(host));
+        transport
+            .set_host(Some(host))
+            .set_ssl(AbstractTransportFactory::get_ssl(dsn));
         Ok(transport)
     }
 

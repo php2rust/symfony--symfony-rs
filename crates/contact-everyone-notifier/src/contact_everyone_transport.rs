@@ -125,7 +125,11 @@ impl ContactEveryoneTransport {
         options.insert("to", Value::from(sms.get_phone()));
         options.insert("msg", Value::from(sms.subject()));
 
-        let endpoint = format!("https://{}/api/light/diffusions/sms", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/light/diffusions/sms",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

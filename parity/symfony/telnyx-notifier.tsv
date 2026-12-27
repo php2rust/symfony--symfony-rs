@@ -1,4 +1,4 @@
-# symfony/telnyx-notifier at 5e813bbea1a115db5deb63fea3074588985cb9e1: upstream test	method	status	rust test
+# symfony/telnyx-notifier at fc2dd1f6ec008f2076510365bf8c7e9d8c5ef217: upstream test	method	status	rust test
 Tests/TelnyxTransportFactoryTest.php	TelnyxTransportFactoryTest::testCreate	ported	crates/telnyx-notifier/tests/telnyx_transport_factory_test.rs::testCreate
 Tests/TelnyxTransportFactoryTest.php	TelnyxTransportFactoryTest::testIncompleteDsnException	ported	crates/telnyx-notifier/tests/telnyx_transport_factory_test.rs::testIncompleteDsnException
 Tests/TelnyxTransportFactoryTest.php	TelnyxTransportFactoryTest::testMissingRequiredOptionException	ported	crates/telnyx-notifier/tests/telnyx_transport_factory_test.rs::testMissingRequiredOptionException

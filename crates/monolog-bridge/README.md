@@ -1,7 +1,7 @@
 # Symfony Monolog Bridge
 
-Private workspace crate: a port of `symfony/monolog-bridge` v8.1.15
-(`fcef9545`) on [monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs).
+Private workspace crate: a port of `symfony/monolog-bridge` v8.2.2
+(`55a34949`) on [monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source code
 is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -33,7 +33,7 @@ assert_eq!(processor.count_errors(None), 1);
 | `RouteProcessor`: controller, route and route parameters of each running request in `extra.requests` | `Processor/RouteProcessor.php` | RouteProcessorTest |
 | `TokenProcessor`, `SwitchUserTokenProcessor` (on `AbstractTokenProcessor`): the token (or the impersonator's token) in `extra`, re-entrant calls skipped | `Processor/AbstractTokenProcessor.php`, `Processor/TokenProcessor.php`, `Processor/SwitchUserTokenProcessor.php` | TokenProcessorTest, SwitchUserTokenProcessorTest |
 | `WebProcessor`: Monolog's web processor fed from the main request's server parameters and client IP | `Processor/WebProcessor.php` | WebProcessorTest |
-| `ConsoleHandler`: the level from the output's verbosity (default or own map, silent output), records written as `ConsoleFormatter` markup at the output's verbosity, the output taken from `console.command` (its error output) and closed at the outermost `console.terminate` (nested commands kept), interactive-only mode that stops bubbling | `Handler/ConsoleHandler.php` | ConsoleHandlerTest |
+| `ConsoleHandler`: the level from the output's verbosity (default or own map, silent output), records written as `ConsoleFormatter` markup at the output's verbosity, the output taken from `console.command` (its error output) and closed at the outermost `console.terminate` (nested commands kept), interactive-only mode that stops bubbling, the channels of `SYMFONY_CONSOLE_LOG_CHANNELS` (read when a command runs) | `Handler/ConsoleHandler.php` | ConsoleHandlerTest |
 | `ChromePhpHandler`, `FirePHPHandler`: Monolog's headers kept and added to the main response on `kernel.response`, only when the request's user agent (or `X-FirePHP-Version`) accepts them | `Handler/ChromePhpHandler.php`, `Handler/FirePHPHandler.php` | ChromePhpHandlerTest, FirePHPHandlerTest |
 | `ElasticsearchLogstashHandler`: records sent as one `_bulk` request (index header with `_type` before Elasticsearch 7), `LogstashFormatter` by default, responses checked without blocking and at the end | `Handler/ElasticsearchLogstashHandler.php` | ElasticsearchLogstashHandlerTest |
 | `MailerHandler`: an e-mail from a template or a callback (built lazily), the subject from the highest record (truncated with `[...]`, max length checks), HTML or text body by formatter | `Handler/MailerHandler.php` | MailerHandlerTest |

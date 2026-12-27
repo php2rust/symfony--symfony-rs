@@ -87,7 +87,11 @@ impl SipgateTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/v2/sessions/sms", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v2/sessions/sms",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let options = array([
             ("smsId", nullable(self.sender_id.as_deref())),

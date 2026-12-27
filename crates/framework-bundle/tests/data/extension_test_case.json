@@ -227369,6 +227369,34 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Notifier\\AdminRecipientsProviderInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/symfony/notifier/AdminRecipientsProviderInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Provides the recipients that administrative notifications are sent to.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "getAdminRecipients",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return RecipientInterface[]\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Notifier\\Channel\\AbstractChannel",
             "kind": "class",
             "internal": false,
@@ -228215,7 +228243,8 @@
             "final": true,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\Notifier\\NotifierInterface"
+                "Symfony\\Component\\Notifier\\NotifierInterface",
+                "Symfony\\Component\\Notifier\\AdminRecipientsProviderInterface"
             ],
             "traits": [],
             "doc": "/**\n * @author Fabien Potencier <fabien@symfony.com>\n */",
@@ -228312,7 +228341,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "array",
-                    "doc": "/**\n     * @return RecipientInterface[]\n     */",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -228411,7 +228440,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Interface for the Notifier system.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Sends notifications to recipients through channels such as email, chat or SMS.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -228568,6 +228597,27 @@
                         }
                     ],
                     "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getSsl",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dsn",
+                            "type": "Symfony\\Component\\Notifier\\Transport\\Dsn",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
                     "doc": null,
                     "attributes": []
                 }
@@ -228759,7 +228809,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Konstantin Myakshin <molodchick@gmail.com>\n */",
+            "doc": "/**\n * Creates a Notifier transport from a DSN.\n *\n * @author Konstantin Myakshin <molodchick@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {

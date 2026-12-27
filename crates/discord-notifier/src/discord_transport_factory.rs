@@ -51,7 +51,10 @@ impl TransportFactoryInterface for DiscordTransportFactory {
                     self.base.client().cloned(),
                     self.base.dispatcher().cloned(),
                 )?;
-                transport.set_host(host).set_port(port);
+                transport
+                    .set_host(host)
+                    .set_port(port)
+                    .set_ssl(AbstractTransportFactory::get_ssl(dsn));
                 Ok(Arc::new(transport))
             }
             "discord+bot" => {
@@ -61,7 +64,10 @@ impl TransportFactoryInterface for DiscordTransportFactory {
                     self.base.client().cloned(),
                     self.base.dispatcher().cloned(),
                 )?;
-                transport.set_host(host).set_port(port);
+                transport
+                    .set_host(host)
+                    .set_port(port)
+                    .set_ssl(AbstractTransportFactory::get_ssl(dsn));
                 Ok(Arc::new(transport))
             }
             _ => Err(Error::unsupported_scheme(dsn, Some("discord"), &SCHEMES)),

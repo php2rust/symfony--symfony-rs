@@ -1,4 +1,4 @@
-# symfony/click-send-notifier at efde428ff834a4f843439ec2befb103968b1f804: upstream test	method	status	rust test
+# symfony/click-send-notifier at d4ad87a7ebef24280b3ea10eecf650253e848328: upstream test	method	status	rust test
 Tests/ClickSendOptionsTest.php	ClickSendOptionsTest::testClickSendOptions	ported	crates/click-send-notifier/tests/click_send_options_test.rs::testClickSendOptions
 Tests/ClickSendTransportFactoryTest.php	ClickSendTransportFactoryTest::testCreate	ported	crates/click-send-notifier/tests/click_send_transport_factory_test.rs::testCreate
 Tests/ClickSendTransportFactoryTest.php	ClickSendTransportFactoryTest::testIncompleteDsnException	ported	crates/click-send-notifier/tests/click_send_transport_factory_test.rs::testIncompleteDsnException

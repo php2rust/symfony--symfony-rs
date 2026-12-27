@@ -1,19 +1,19 @@
-# symfony/monolog-bridge at fcef95457becede1c0cefc17b9fbc1f2344a13fc: upstream file	classes	code lines	status	rust files
-Command/ServerLogCommand.php	ServerLogCommand	135	ported	crates/monolog-bridge/src/command/server_log_command.rs
+# symfony/monolog-bridge at 55a34949a871168681047916502252f2d76d305f: upstream file	classes	code lines	status	rust files
+Command/ServerLogCommand.php	ServerLogCommand	136	ported	crates/monolog-bridge/src/command/server_log_command.rs
 Formatter/ConsoleFormatter.php	ConsoleFormatter	151	ported	crates/monolog-bridge/src/formatter/console_formatter.rs
 Formatter/VarDumperFormatter.php	VarDumperFormatter	26	ported	crates/monolog-bridge/src/formatter/var_dumper_formatter.rs
 Handler/ChromePhpHandler.php	ChromePhpHandler	40	ported	crates/monolog-bridge/src/handler/chrome_php_handler.rs
-Handler/ConsoleHandler.php	ConsoleHandler	134	ported	crates/monolog-bridge/src/handler/console_handler.rs
+Handler/ConsoleHandler.php	ConsoleHandler	165	ported	crates/monolog-bridge/src/handler/console_handler.rs
 Handler/ElasticsearchLogstashHandler.php	ElasticsearchLogstashHandler	120	ported	crates/monolog-bridge/src/handler/elasticsearch_logstash_handler.rs
 Handler/FingersCrossed/HttpCodeActivationStrategy.php	HttpCodeActivationStrategy	43	ported	crates/monolog-bridge/src/handler/fingers_crossed/http_code_activation_strategy.rs
 Handler/FirePHPHandler.php	FirePHPHandler	42	ported	crates/monolog-bridge/src/handler/fire_php_handler.rs
 Handler/MailerHandler.php	MailerHandler	97	ported	crates/monolog-bridge/src/handler/mailer_handler.rs
-Handler/NotifierHandler.php	NotifierHandler	53	ported	crates/monolog-bridge/src/handler/notifier_handler.rs
+Handler/NotifierHandler.php	NotifierHandler	63	ported	crates/monolog-bridge/src/handler/notifier_handler.rs
 Handler/ServerLogHandler.php	ServerLogHandler	77	ported	crates/monolog-bridge/src/handler/server_log_handler.rs
-Processor/AbstractTokenProcessor.php	AbstractTokenProcessor	34	ported	crates/monolog-bridge/src/processor/abstract_token_processor.rs
-Processor/ConsoleCommandProcessor.php	ConsoleCommandProcessor	50	ported	crates/monolog-bridge/src/processor/console_command_processor.rs
+Processor/AbstractTokenProcessor.php	AbstractTokenProcessor	35	ported	crates/monolog-bridge/src/processor/abstract_token_processor.rs
+Processor/ConsoleCommandProcessor.php	ConsoleCommandProcessor	52	ported	crates/monolog-bridge/src/processor/console_command_processor.rs
 Processor/DebugProcessor.php	DebugProcessor	63	ported	crates/monolog-bridge/src/processor/debug_processor.rs
-Processor/RouteProcessor.php	RouteProcessor	58	ported	crates/monolog-bridge/src/processor/route_processor.rs
+Processor/RouteProcessor.php	RouteProcessor	59	ported	crates/monolog-bridge/src/processor/route_processor.rs
 Processor/SwitchUserTokenProcessor.php	SwitchUserTokenProcessor	18	ported	crates/monolog-bridge/src/processor/switch_user_token_processor.rs
 Processor/TokenProcessor.php	TokenProcessor	13	ported	crates/monolog-bridge/src/processor/token_processor.rs
 Processor/WebProcessor.php	WebProcessor	25	ported	crates/monolog-bridge/src/processor/web_processor.rs

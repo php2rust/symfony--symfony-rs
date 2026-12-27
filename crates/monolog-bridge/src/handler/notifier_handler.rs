@@ -7,10 +7,11 @@
 use std::sync::Arc;
 
 use monolog::handler::{AbstractHandler, HandlerInterface};
-use monolog::{Level, LevelSpec, LogRecord, Logger};
+use monolog::{Level, LevelSpec, LogRecord};
 use php_value::{Key, Thrown, Value};
 use symfony_notifier::notification::{Notification, NotificationException};
-use symfony_notifier::notifier::NotifierInterface;
+use symfony_notifier::notifier::{ADMIN_RECIPIENTS_PROVIDER_INTERFACE, NotifierInterface};
+use symfony_notifier::recipient::SharedRecipient;
 
 /// `Symfony\Bridge\Monolog\Handler\NotifierHandler`.
 pub const CLASS: &str = "Symfony\\Bridge\\Monolog\\Handler\\NotifierHandler";
@@ -31,8 +32,7 @@ impl std::fmt::Debug for NotifierHandler {
 }
 
 impl NotifierHandler {
-    /// `new NotifierHandler($notifier, $level, $bubble)`: a level below
-    /// `Error` is `Error`.
+    /// `new NotifierHandler($notifier, $level, $bubble)`.
     ///
     /// # Errors
     ///
@@ -42,12 +42,6 @@ impl NotifierHandler {
         level: impl Into<LevelSpec>,
         bubble: bool,
     ) -> Result<Self, Thrown> {
-        let level = Logger::to_monolog_level(level)?;
-        let level = if level.is_lower_than(Level::Error) {
-            Level::Error
-        } else {
-            level
-        };
         Ok(Self {
             base: AbstractHandler::new(level, bubble)?,
             notifier,
@@ -87,10 +81,29 @@ impl NotifierHandler {
         };
         notification.importance_from_log_level_name(record.level.get_name());
 
-        let recipients = self.notifier.get_admin_recipients().unwrap_or_default();
         self.notifier
-            .send(&Arc::new(notification), &recipients)
+            .send(&Arc::new(notification), &self.get_admin_recipients())
             .map_err(|e| Thrown::new(e.class_name(), e.message(), 0))
+    }
+
+    /// `getAdminRecipients()`.
+    fn get_admin_recipients(&self) -> Vec<SharedRecipient> {
+        if let Some(provider) = self.notifier.as_admin_recipients_provider() {
+            return provider.get_admin_recipients();
+        }
+        let Some(recipients) = self.notifier.get_admin_recipients() else {
+            return Vec::new();
+        };
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/notifier",
+            b"8.2",
+            format!(
+                "Declaring \"getAdminRecipients()\" on \"{}\" without implementing \"{ADMIN_RECIPIENTS_PROVIDER_INTERFACE}\" is deprecated.",
+                self.notifier.class_name()
+            )
+            .as_bytes(),
+        );
+        recipients
     }
 
     /// `getHighestRecord($records)`: the first record of the highest level.

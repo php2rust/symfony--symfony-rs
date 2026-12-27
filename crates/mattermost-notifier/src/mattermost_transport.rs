@@ -111,7 +111,11 @@ impl MattermostTransport {
             options.insert("channel_id", Value::from(channel_id));
         }
 
-        let endpoint = format!("https://{}/api/v4/posts", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/v4/posts",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let response = request(
             &self.client,

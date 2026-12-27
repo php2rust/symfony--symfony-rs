@@ -14,6 +14,7 @@
 
 mod abstract_channel_test;
 mod abstract_transport_factory_test;
+mod abstract_transport_test;
 mod browser_channel_test;
 mod channel_policy_test;
 mod chatter_test;

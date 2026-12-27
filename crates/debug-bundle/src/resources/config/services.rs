@@ -39,10 +39,6 @@ fn source_context_provider() -> Result<Value> {
     reason = "one service file, ported statement by statement"
 )]
 pub(super) fn configure(container: &ContainerConfigurator, console_formatter: bool) -> Result<()> {
-    container
-        .parameters()
-        .set("env(VAR_DUMPER_SERVER)", "127.0.0.1:9912")?;
-
     let services = container.services()?;
     services
         .set(Some("twig.extension.dump"), Some(DUMP_EXTENSION))?

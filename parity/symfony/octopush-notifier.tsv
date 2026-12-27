@@ -1,4 +1,4 @@
-# symfony/octopush-notifier at ed4246a44fb354c991c3dde3d3e8ba076ce47ea4: upstream test	method	status	rust test
+# symfony/octopush-notifier at fcf11f47ffe513b161a4ce300c9553da8d417b25: upstream test	method	status	rust test
 Tests/OctopushTransportFactoryTest.php	OctopushTransportFactoryTest::testCreate	ported	crates/octopush-notifier/tests/octopush_transport_factory_test.rs::testCreate
 Tests/OctopushTransportFactoryTest.php	OctopushTransportFactoryTest::testIncompleteDsnException	ported	crates/octopush-notifier/tests/octopush_transport_factory_test.rs::testIncompleteDsnException
 Tests/OctopushTransportFactoryTest.php	OctopushTransportFactoryTest::testMissingRequiredOptionException	ported	crates/octopush-notifier/tests/octopush_transport_factory_test.rs::testMissingRequiredOptionException

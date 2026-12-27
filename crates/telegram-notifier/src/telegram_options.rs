@@ -96,6 +96,15 @@ impl TelegramOptions {
         self.set("reply_markup", Value::Array(markup.to_array()))
     }
 
+    /// `editCaption($messageId)`: edits the caption of a message that
+    /// contains media, and does not send the media again. The subject of
+    /// the message is the new caption.
+    #[must_use]
+    pub fn edit_caption(self, message_id: i64) -> Self {
+        self.set("message_id", Value::Int(message_id))
+            .set("edit_caption", Value::Bool(true))
+    }
+
     /// `answerCallbackQuery($callbackQueryId, $showAlert = false,
     /// $cacheTime = 0)`.
     #[must_use]

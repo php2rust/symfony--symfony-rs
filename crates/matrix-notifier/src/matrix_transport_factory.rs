@@ -49,7 +49,7 @@ impl MatrixTransportFactory {
         let token = text(&dsn.get_required_option("accessToken")?);
         let host = Some(dsn.get_host());
         let port = dsn.get_port(None);
-        let ssl = dsn.get_boolean_option("ssl", true);
+        let ssl = AbstractTransportFactory::get_ssl(dsn).unwrap_or(true);
 
         let transport = MatrixTransport::new(
             &token,

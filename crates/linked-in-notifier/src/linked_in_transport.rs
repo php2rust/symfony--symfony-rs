@@ -20,8 +20,8 @@ use symfony_notifier::transport::{
 };
 use symfony_notifier::{Error, Result};
 
-use crate::LinkedInOptions;
 use crate::share::{AuthorShare, LifecycleStateShare, ShareContentShare, VisibilityShare};
+use crate::{LinkedInAuthorType, LinkedInOptions};
 
 const HOST: &str = "api.linkedin.com";
 
@@ -31,12 +31,14 @@ pub struct LinkedInTransport {
     client: SharedHttpClient,
     auth_token: String,
     account_id: String,
+    author_type: LinkedInAuthorType,
 }
 
 impl std::fmt::Debug for LinkedInTransport {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("LinkedInTransport")
             .field("account_id", &self.account_id)
+            .field("author_type", &self.author_type)
             .finish_non_exhaustive()
     }
 }
@@ -63,7 +65,15 @@ impl LinkedInTransport {
             client: http_client(client)?,
             auth_token: auth_token.to_owned(),
             account_id: account_id.to_owned(),
+            author_type: LinkedInAuthorType::Person,
         })
+    }
+
+    /// The `$authorType` argument of the constructor.
+    #[must_use]
+    pub fn with_author_type(mut self, author_type: LinkedInAuthorType) -> Self {
+        self.author_type = author_type;
+        self
     }
 
     fn get_endpoint(&self) -> String {
@@ -71,7 +81,14 @@ impl LinkedInTransport {
     }
 
     fn dsn_string(&self) -> String {
-        format!("linkedin://{}", self.get_endpoint())
+        let query = match self.author_type {
+            LinkedInAuthorType::Person => String::new(),
+            author_type @ LinkedInAuthorType::Organization => {
+                format!("?author={}", author_type.value())
+            }
+        };
+
+        format!("linkedin://{}{query}", self.get_endpoint())
     }
 
     fn supports_message(message: &dyn MessageInterface) -> bool {
@@ -100,12 +117,18 @@ impl LinkedInTransport {
                 }
             },
             None => chat.get_notification().map(|notification| {
-                LinkedInOptions::from_notification(&notification)
-                    .author(&AuthorShare::new(&self.account_id, AuthorShare::PERSON))
+                LinkedInOptions::from_notification(&notification).author(&AuthorShare::new(
+                    &self.account_id,
+                    self.author_type.value(),
+                ))
             }),
         };
 
-        let endpoint = format!("https://{}/v2/ugcPosts", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v2/ugcPosts",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
 
         let body = options.map_or_else(
             || self.body_from_message_with_no_option(chat),
@@ -140,12 +163,13 @@ impl LinkedInTransport {
         let result = to_array(&response)?;
 
         let id = at(&result, "id");
-        if !id.is_truthy() {
+        if id.is_null() || *id == Value::from("") {
+            let error = match at(&result, "error") {
+                Value::Null => "missing post id".to_owned(),
+                error => text(error),
+            };
             return Err(Error::http_transport(
-                format!(
-                    "Unable to post the Linkedin message: \"{}\".",
-                    text(at(&result, "error"))
-                ),
+                format!("Unable to post the Linkedin message: \"{error}\"."),
                 &response,
             ));
         }
@@ -162,7 +186,10 @@ impl LinkedInTransport {
             .specific_content(&ShareContentShare::from_text(&message.subject()))
             .visibility(&VisibilityShare::default())
             .lifecycle_state(&LifecycleStateShare::default())
-            .author(&AuthorShare::new(&self.account_id, AuthorShare::PERSON))
+            .author(&AuthorShare::new(
+                &self.account_id,
+                self.author_type.value(),
+            ))
             .to_array()
     }
 }

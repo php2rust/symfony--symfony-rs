@@ -1,4 +1,4 @@
-# symfony/smsapi-notifier at fe8f448e586884cdcee39d34a9d441b155495e45: upstream test	method	status	rust test
+# symfony/smsapi-notifier at 86906b59f3ee91a15b097dc41cd341d515453114: upstream test	method	status	rust test
 Tests/SmsapiTransportFactoryTest.php	SmsapiTransportFactoryTest::testCreate	ported	crates/smsapi-notifier/tests/smsapi_transport_factory_test.rs::testCreate
 Tests/SmsapiTransportFactoryTest.php	SmsapiTransportFactoryTest::testIncompleteDsnException	ported	crates/smsapi-notifier/tests/smsapi_transport_factory_test.rs::testIncompleteDsnException
 Tests/SmsapiTransportFactoryTest.php	SmsapiTransportFactoryTest::testSupports	ported	crates/smsapi-notifier/tests/smsapi_transport_factory_test.rs::testSupports
@@ -6,6 +6,7 @@ Tests/SmsapiTransportFactoryTest.php	SmsapiTransportFactoryTest::testUnsupported
 Tests/SmsapiTransportTest.php	SmsapiTransportTest::testCanSetCustomHost	ported	crates/smsapi-notifier/tests/smsapi_transport_test.rs::testCanSetCustomHost
 Tests/SmsapiTransportTest.php	SmsapiTransportTest::testCanSetCustomHostAndPort	ported	crates/smsapi-notifier/tests/smsapi_transport_test.rs::testCanSetCustomHostAndPort
 Tests/SmsapiTransportTest.php	SmsapiTransportTest::testCanSetCustomPort	ported	crates/smsapi-notifier/tests/smsapi_transport_test.rs::testCanSetCustomPort
+Tests/SmsapiTransportTest.php	SmsapiTransportTest::testSendUsesTheConfiguredScheme	ported	crates/smsapi-notifier/tests/smsapi_transport_test.rs::testSendUsesTheConfiguredScheme
 Tests/SmsapiTransportTest.php	SmsapiTransportTest::testSupportedMessages	ported	crates/smsapi-notifier/tests/smsapi_transport_test.rs::testSupportedMessages
 Tests/SmsapiTransportTest.php	SmsapiTransportTest::testThrowExceptionWhenMessageWasNotSent	ported	crates/smsapi-notifier/tests/smsapi_transport_test.rs::testThrowExceptionWhenMessageWasNotSent
 Tests/SmsapiTransportTest.php	SmsapiTransportTest::testToString	ported	crates/smsapi-notifier/tests/smsapi_transport_test.rs::testToString

@@ -81,6 +81,10 @@ impl NovuTransport {
             Value::Null => Value::Array(PhpArray::new()),
             overrides => overrides.clone(),
         };
+        let context = match at(&options, "context") {
+            Value::Null => Value::Array(PhpArray::new()),
+            context => context.clone(),
+        };
         // json_decode() without $associative: an object, sent as a form
         // field, encodes like the array; invalid JSON is null.
         let payload =
@@ -105,9 +109,14 @@ impl NovuTransport {
             ),
             ("payload", payload),
             ("overrides", overrides),
+            ("context", context),
         ]);
 
-        let endpoint = format!("https://{}/v1/events/trigger", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/v1/events/trigger",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

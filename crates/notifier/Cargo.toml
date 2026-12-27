@@ -12,7 +12,7 @@ autotests = false
 [[test]]
 name = "integration"
 path = "tests/main.rs"
-required-features = ["mailer", "http-foundation", "messenger"]
+required-features = ["mailer", "http-foundation", "messenger", "clock"]
 
 [dependencies]
 # parse_url(), parse_str(), rawurldecode(), FILTER_VALIDATE_BOOLEAN for Dsn;
@@ -24,6 +24,10 @@ php-pcre = { workspace = true }
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 # The listeners are event subscribers.
 symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-deprecation-contracts = { workspace = true }
+# The global clock of RoundRobinTransport's retry period (feature `clock`;
+# symfony/clock is only suggested upstream).
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
 # random_int() of RoundRobinTransport.
 getrandom = "0.4"
 # The message bus (feature `messenger`): SendFailedMessageToNotifierListener,
@@ -47,6 +51,7 @@ symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-http-client = { path = "../http-client", optional = true }
 
 [features]
+clock = ["dep:symfony-clock"]
 http-client = ["dep:symfony-http-client"]
 messenger = ["dep:symfony-messenger"]
 http-foundation = ["dep:symfony-http-foundation"]
@@ -55,6 +60,7 @@ dependency-injection = ["messenger", "dep:symfony-dependency-injection", "symfon
 data-collector = ["dependency-injection", "http-foundation", "dep:symfony-http-kernel"]
 
 [dev-dependencies]
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 rstest = "0.26.1"
 # The tests' messages, envelopes and sessions.
 symfony-messenger = { path = "../messenger" }

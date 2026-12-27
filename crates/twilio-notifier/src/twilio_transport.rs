@@ -102,7 +102,8 @@ impl TwilioTransport {
         }
 
         let endpoint = format!(
-            "https://{}/2010-04-01/Accounts/{}/Messages.json",
+            "{}://{}/2010-04-01/Accounts/{}/Messages.json",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.account_sid
         );

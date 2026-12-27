@@ -68,6 +68,7 @@ services:
       - ../upstream/symfony/http-client-contracts:/demo/vendor/symfony/http-client-contracts:ro
       - ../upstream/symfony/security-csrf:/demo/vendor/symfony/security-csrf:ro
       - ../upstream/symfony/translation-contracts:/demo/vendor/symfony/translation-contracts:ro
+      - ../upstream/symfony/debug-bundle:/demo/vendor/symfony/debug-bundle:ro
   # Recorders that boot the demo's kernel (di_container.php): /demo stays
   # read-only and the kernel writes its cache to a tmpfs on /demo/var.
   # `docker compose run` has no --tmpfs flag, so the service declares it.

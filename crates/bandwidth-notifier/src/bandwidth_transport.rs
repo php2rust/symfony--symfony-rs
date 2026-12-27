@@ -160,7 +160,8 @@ impl BandwidthTransport {
         }
 
         let endpoint = format!(
-            "https://{}/api/v2/users/{}/messages",
+            "{}://{}/api/v2/users/{}/messages",
+            self.base.http_scheme(),
             self.get_endpoint(),
             String::from_utf8_lossy(&php_value::url::rawurlencode(text(&account_id).as_bytes()))
         );

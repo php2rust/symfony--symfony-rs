@@ -212,7 +212,7 @@ impl SweegoTransport {
             ));
         };
 
-        let endpoint = format!("https://{}/send", self.get_endpoint());
+        let endpoint = format!("{}://{}/send", self.base.http_scheme(), self.get_endpoint());
         let response = request(
             &self.client,
             "POST",

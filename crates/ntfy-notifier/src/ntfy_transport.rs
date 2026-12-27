@@ -29,7 +29,6 @@ pub struct NtfyTransport {
     base: AbstractTransport,
     client: SharedHttpClient,
     topic: String,
-    secure_http: bool,
     user: Option<String>,
     password: Option<String>,
 }
@@ -38,7 +37,7 @@ impl std::fmt::Debug for NtfyTransport {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("NtfyTransport")
             .field("topic", &self.topic)
-            .field("secure_http", &self.secure_http)
+            .field("base", &self.base)
             .field("user", &self.user)
             .finish_non_exhaustive()
     }
@@ -48,22 +47,24 @@ impl NtfyTransport {
     /// `NtfyTransport::class`.
     pub const CLASS: &'static str = "Symfony\\Component\\Notifier\\Bridge\\Ntfy\\NtfyTransport";
 
-    /// `new NtfyTransport($topic, $secureHttp, $client, $dispatcher)`.
+    /// `new NtfyTransport($topic, $ssl, $client, $dispatcher)`.
     ///
     /// # Errors
     ///
     /// What `HttpClient::create()` throws when no client is given.
     pub fn new(
         topic: &str,
-        secure_http: bool,
+        ssl: bool,
         client: Option<SharedHttpClient>,
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     ) -> Result<Self> {
+        let base = AbstractTransport::new(dispatcher);
+        base.set_ssl(Some(ssl));
+
         Ok(Self {
-            base: AbstractTransport::new(dispatcher),
+            base,
             client: http_client(client)?,
             topic: topic.to_owned(),
-            secure_http,
             user: None,
             password: None,
         })
@@ -73,12 +74,6 @@ impl NtfyTransport {
     #[must_use]
     pub fn get_topic(&self) -> &str {
         &self.topic
-    }
-
-    /// The private `$secureHttp` (read by reflection in the tests).
-    #[must_use]
-    pub fn secure_http(&self) -> bool {
-        self.secure_http
     }
 
     /// `setPassword($password)`.
@@ -161,7 +156,7 @@ impl NtfyTransport {
             _ => {}
         }
 
-        let scheme = if self.secure_http { "https" } else { "http" };
+        let scheme = self.base.http_scheme();
         let endpoint = format!("{scheme}://{}", self.get_endpoint());
         let response = request(
             &self.client,

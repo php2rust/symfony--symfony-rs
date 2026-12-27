@@ -1,6 +1,10 @@
 //! Upstream: symfony/pager-duty-notifier Tests/PagerDutyOptionsTest.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value};
+use symfony_clock::test::ClockSensitiveTrait;
+use symfony_clock::{MockClock, SharedClock};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 use symfony_notifier::transport::http_support::{at, get};
@@ -88,5 +92,51 @@ fn testAttachCustomDetails() {
             ("load avg", Value::Float(0.75)),
         ]),
         details,
+    );
+}
+
+/// `new MockClock('2015-07-17 08:42:58.315', 'UTC')`.
+fn mock_clock() -> MockClock {
+    MockClock::new("2015-07-17 08:42:58.315", Some("UTC".into())).unwrap()
+}
+
+#[test]
+fn testDefaultTimestampFollowsTheGlobalClock() {
+    let _guard = ClockSensitiveTrait::before_test();
+    ClockSensitiveTrait::mock_time(mock_clock().now().into_inner()).unwrap();
+
+    let options = PagerDutyOptions::new("routing-key", "trigger", "info", PhpArray::new()).unwrap();
+
+    assert_same_array(
+        PhpArray::from_iter([
+            ("routing_key", Value::from("routing-key")),
+            ("event_action", Value::from("trigger")),
+            (
+                "payload",
+                Value::Array(PhpArray::from_iter([
+                    ("severity", Value::from("info")),
+                    ("timestamp", Value::from("2015-07-17T08:42:58.315+00:00")),
+                ])),
+            ),
+        ]),
+        options.to_array(),
+    );
+}
+
+#[test]
+fn testDefaultTimestampFollowsTheGivenClock() {
+    let clock: SharedClock = Arc::new(mock_clock());
+    let options = PagerDutyOptions::with_clock(
+        "routing-key",
+        "trigger",
+        "info",
+        PhpArray::new(),
+        Some(&clock),
+    )
+    .unwrap();
+
+    assert_eq!(
+        &Value::from("2015-07-17T08:42:58.315+00:00"),
+        get(at(&options.to_array(), "payload"), "timestamp")
     );
 }

@@ -320,6 +320,29 @@ impl Exception {
             || self.interface().is_some_and(|i| i.is_a(class))
     }
 
+    /// The class, its PHP parents and the contract interfaces: every name
+    /// that [`Exception::is_a`] accepts, the class first.
+    pub fn ancestry(&self) -> Vec<String> {
+        let interfaces = [
+            "DecodingExceptionInterface",
+            "TimeoutExceptionInterface",
+            "TransportExceptionInterface",
+            "ClientExceptionInterface",
+            "RedirectionExceptionInterface",
+            "ServerExceptionInterface",
+            "HttpExceptionInterface",
+            "ExceptionInterface",
+        ]
+        .map(|name| format!("Symfony\\Contracts\\HttpClient\\Exception\\{name}"))
+        .into_iter()
+        .filter(|name| self.is_a(name));
+        std::iter::once(self.class())
+            .chain(self.kind.parents().iter().map(|&name| name.to_owned()))
+            .chain(interfaces)
+            .chain(std::iter::once("Throwable".to_owned()))
+            .collect()
+    }
+
     /// The exception as a thrown PHP value, its previous ones chained.
     pub fn to_thrown(&self) -> Thrown {
         let mut thrown = Thrown::new(self.class(), self.message.clone(), self.code);

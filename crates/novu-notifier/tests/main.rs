@@ -11,5 +11,6 @@
 )]
 
 mod novu_options_test;
+mod novu_subscriber_recipient_test;
 mod novu_transport_factory_test;
 mod novu_transport_test;

@@ -1,4 +1,4 @@
-# symfony/message-media-notifier at 03a385f5e34f19e227ac6b31cc19fd2e7e3d4efe: upstream test	method	status	rust test
+# symfony/message-media-notifier at 96312263fcc79a6fa59e12b85ca3c62e93fbc10a: upstream test	method	status	rust test
 Tests/MessageMediaOptionsTest.php	MessageMediaOptionsTest::testMessageMediaOptions	ported	crates/message-media-notifier/tests/message_media_options_test.rs::testMessageMediaOptions
 Tests/MessageMediaTransportFactoryTest.php	MessageMediaTransportFactoryTest::testCreate	ported	crates/message-media-notifier/tests/message_media_transport_factory_test.rs::testCreate
 Tests/MessageMediaTransportFactoryTest.php	MessageMediaTransportFactoryTest::testIncompleteDsnException	ported	crates/message-media-notifier/tests/message_media_transport_factory_test.rs::testIncompleteDsnException

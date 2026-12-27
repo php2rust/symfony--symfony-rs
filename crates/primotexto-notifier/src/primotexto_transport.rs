@@ -102,7 +102,8 @@ impl PrimotextoTransport {
         options.insert("message", Value::from(sms.subject()));
 
         let endpoint = format!(
-            "https://{}/v2/notification/messages/send",
+            "{}://{}/v2/notification/messages/send",
+            self.base.http_scheme(),
             self.get_endpoint()
         );
         let response = request(

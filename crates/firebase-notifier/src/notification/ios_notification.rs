@@ -6,25 +6,26 @@
 
 use php_value::PhpArray;
 
-use crate::firebase_options::firebase_options;
+use crate::firebase_options::firebase_notification;
 
-firebase_options! {
-    /// `final class IOSNotification extends FirebaseOptions`.
+firebase_notification! {
+    /// `final class IOSNotification extends FirebaseOptions`: deprecated since
+    /// Symfony 8.2, use [`FirebaseOptions`](crate::FirebaseOptions).
     pub struct IOSNotification = "Symfony\\Component\\Notifier\\Bridge\\Firebase\\Notification\\IOSNotification";
     /// `sound($sound)`.
-    sound("sound": &str);
+    sound(add_apns_option, "sound": &str);
     /// `badge($badge)`.
-    badge("badge": &str);
+    badge(add_apns_option, "badge": &str);
     /// `clickAction($clickAction)`.
-    click_action("click_action": &str);
+    click_action(add_apns_option, "category": &str);
     /// `subtitle($subtitle)`.
-    subtitle("subtitle": &str);
+    subtitle(add_apns_alert_option, "subtitle": &str);
     /// `bodyLocKey($bodyLocKey)`.
-    body_loc_key("body_loc_key": &str);
+    body_loc_key(add_apns_alert_option, "body_loc_key": &str);
     /// `bodyLocArgs($bodyLocArgs)`.
-    body_loc_args("body_loc_args": PhpArray);
+    body_loc_args(add_apns_alert_option, "body_loc_args": PhpArray);
     /// `titleLocKey($titleLocKey)`.
-    title_loc_key("title_loc_key": &str);
+    title_loc_key(add_apns_alert_option, "title_loc_key": &str);
     /// `titleLocArgs($titleLocArgs)`.
-    title_loc_args("title_loc_args": PhpArray);
+    title_loc_args(add_apns_alert_option, "title_loc_args": PhpArray);
 }

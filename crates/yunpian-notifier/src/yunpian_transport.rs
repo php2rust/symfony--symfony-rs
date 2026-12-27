@@ -80,7 +80,10 @@ impl YunpianTransport {
         }
 
         // Upstream sends to `self::HOST`, not to `getEndpoint()`.
-        let endpoint = format!("https://{HOST}/v2/sms/single_send.json");
+        let endpoint = format!(
+            "{}://{HOST}/v2/sms/single_send.json",
+            self.base.http_scheme()
+        );
         let response = request(
             &self.client,
             "POST",

@@ -81,7 +81,8 @@ impl SinchTransport {
         };
 
         let endpoint = format!(
-            "https://{}/xms/v1/{}/batches",
+            "{}://{}/xms/v1/{}/batches",
+            self.base.http_scheme(),
             self.get_endpoint(),
             self.account_sid
         );

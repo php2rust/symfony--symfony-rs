@@ -111,7 +111,11 @@ impl BrevoTransport {
         let response = request(
             &self.client,
             "POST",
-            &format!("https://{}/v3/transactionalSMS/send", self.get_endpoint()),
+            &format!(
+                "{}://{}/v3/transactionalSMS/send",
+                self.base.http_scheme(),
+                self.get_endpoint()
+            ),
             array([
                 ("json", Value::Array(body)),
                 ("headers", Value::Array(headers)),

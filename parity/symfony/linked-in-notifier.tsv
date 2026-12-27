@@ -1,4 +1,4 @@
-# symfony/linked-in-notifier at 83a45677c9e77c8b98316d0ef0a81d047954c5bd: upstream test	method	status	rust test
+# symfony/linked-in-notifier at 95e6cdc694e18aef308c6e0055c65692a427d2a2: upstream test	method	status	rust test
 Tests/LinkedInOptionsTest.php	LinkedInOptionsTest::testFromNotification	ported	crates/linked-in-notifier/tests/linked_in_options_test.rs::testFromNotification
 Tests/LinkedInOptionsTest.php	LinkedInOptionsTest::testFromNotificationWithoutContent	ported	crates/linked-in-notifier/tests/linked_in_options_test.rs::testFromNotificationWithoutContent
 Tests/LinkedInOptionsTest.php	LinkedInOptionsTest::testLinkedInOptions	ported	crates/linked-in-notifier/tests/linked_in_options_test.rs::testLinkedInOptions
@@ -6,6 +6,7 @@ Tests/LinkedInOptionsTest.php	LinkedInOptionsTest::testLinkedInOptionsWithAllMet
 Tests/LinkedInOptionsTest.php	LinkedInOptionsTest::testOptionsChaining	ported	crates/linked-in-notifier/tests/linked_in_options_test.rs::testOptionsChaining
 Tests/LinkedInTransportFactoryTest.php	LinkedInTransportFactoryTest::testCreate	ported	crates/linked-in-notifier/tests/linked_in_transport_factory_test.rs::testCreate
 Tests/LinkedInTransportFactoryTest.php	LinkedInTransportFactoryTest::testIncompleteDsnException	ported	crates/linked-in-notifier/tests/linked_in_transport_factory_test.rs::testIncompleteDsnException
+Tests/LinkedInTransportFactoryTest.php	LinkedInTransportFactoryTest::testInvalidAuthorOptionThrows	ported	crates/linked-in-notifier/tests/linked_in_transport_factory_test.rs::testInvalidAuthorOptionThrows
 Tests/LinkedInTransportFactoryTest.php	LinkedInTransportFactoryTest::testSupports	ported	crates/linked-in-notifier/tests/linked_in_transport_factory_test.rs::testSupports
 Tests/LinkedInTransportFactoryTest.php	LinkedInTransportFactoryTest::testUnsupportedSchemeException	ported	crates/linked-in-notifier/tests/linked_in_transport_factory_test.rs::testUnsupportedSchemeException
 Tests/LinkedInTransportTest.php	LinkedInTransportTest::testCanSetCustomHost	ported	crates/linked-in-notifier/tests/linked_in_transport_test.rs::testCanSetCustomHost
@@ -16,6 +17,7 @@ Tests/LinkedInTransportTest.php	LinkedInTransportTest::testSendWithErrorResponse
 Tests/LinkedInTransportTest.php	LinkedInTransportTest::testSendWithInvalidOptions	ported	crates/linked-in-notifier/tests/linked_in_transport_test.rs::testSendWithInvalidOptions
 Tests/LinkedInTransportTest.php	LinkedInTransportTest::testSendWithNotification	ported	crates/linked-in-notifier/tests/linked_in_transport_test.rs::testSendWithNotification
 Tests/LinkedInTransportTest.php	LinkedInTransportTest::testSendWithOptions	ported	crates/linked-in-notifier/tests/linked_in_transport_test.rs::testSendWithOptions
+Tests/LinkedInTransportTest.php	LinkedInTransportTest::testSendWithOrganizationAuthor	ported	crates/linked-in-notifier/tests/linked_in_transport_test.rs::testSendWithOrganizationAuthor
 Tests/LinkedInTransportTest.php	LinkedInTransportTest::testSupportedMessages	ported	crates/linked-in-notifier/tests/linked_in_transport_test.rs::testSupportedMessages
 Tests/LinkedInTransportTest.php	LinkedInTransportTest::testToString	ported	crates/linked-in-notifier/tests/linked_in_transport_test.rs::testToString
 Tests/LinkedInTransportTest.php	LinkedInTransportTest::testUnsupportedMessages	ported	crates/linked-in-notifier/tests/linked_in_transport_test.rs::testUnsupportedMessages

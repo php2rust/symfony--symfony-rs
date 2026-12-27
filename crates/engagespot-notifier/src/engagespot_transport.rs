@@ -92,7 +92,7 @@ impl EngagespotTransport {
             ));
         };
 
-        let endpoint = format!("https://{}", self.get_endpoint());
+        let endpoint = format!("{}://{}", self.base.http_scheme(), self.get_endpoint());
         let options = message
             .options()
             .map_or_else(PhpArray::new, |options| options.to_array());

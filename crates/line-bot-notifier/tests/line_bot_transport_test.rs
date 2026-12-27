@@ -3,11 +3,13 @@
 use php_value::{PhpArray, Value};
 use rstest::rstest;
 use symfony_http_client::{MockResponse, Response};
-use symfony_line_bot_notifier::LineBotTransport;
-use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{json_encode, mock_client, responses_client};
-use symfony_notifier::test::messages::{chat, dummy, sms};
-use symfony_notifier::test::transport_test_case as test_case;
+use symfony_line_bot_notifier::{LineBotOptions, LineBotTransport};
+use symfony_notifier::message::{MessageOptionsInterface as _, SharedMessage};
+use symfony_notifier::test::http::{
+    Returned, callback_client, json_body, json_encode, json_response, mock_client, responses_client,
+};
+use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
+use symfony_notifier::test::{TestOptions, assert_same_array, transport_test_case as test_case};
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
 
 fn create_transport(client: Option<SharedHttpClient>) -> LineBotTransport {
@@ -30,6 +32,10 @@ fn testToString(#[case] expected: &str, #[case] transport: LineBotTransport) {
 
 #[rstest]
 #[case::d0(chat("Hello!"), create_transport(None))]
+#[case::d1(
+    chat_with("Hello!", options(LineBotOptions::default())),
+    create_transport(None)
+)]
 fn testSupportedMessages(#[case] message: SharedMessage, #[case] transport: LineBotTransport) {
     test_case::supported_messages(&message, &transport);
 }
@@ -85,5 +91,66 @@ fn testSendWithErrorResponseThrows() {
     assert!(
         message[at + "testMessage".len() + 1..].contains("400: \"testDescription\""),
         "{error}"
+    );
+}
+
+/// A client that wants `testMessage` for the receiver.
+fn receiver_client(receiver: &'static str) -> SharedHttpClient {
+    callback_client(move |_method, _url, options| {
+        let Value::Array(body) = json_body(options) else {
+            panic!("no JSON object");
+        };
+        assert_same_array(
+            PhpArray::from_iter([
+                ("to", Value::from(receiver)),
+                (
+                    "messages",
+                    Value::Array(PhpArray::list([Value::Array(PhpArray::from_iter([
+                        ("type", Value::from("text")),
+                        ("text", Value::from("testMessage")),
+                    ]))])),
+                ),
+            ]),
+            body,
+        );
+
+        Returned::Response(json_response(&Value::Array(PhpArray::new()), 200))
+    })
+}
+
+#[test]
+fn testSendUsesTheReceiverFromTheDsn() {
+    create_transport(Some(receiver_client("testReceiver")))
+        .send(&chat("testMessage"))
+        .unwrap();
+}
+
+#[test]
+fn testSendUsesTheRecipientFromTheOptions() {
+    create_transport(Some(receiver_client("customReceiver")))
+        .send(&chat_with(
+            "testMessage",
+            options(LineBotOptions::default().to("customReceiver")),
+        ))
+        .unwrap();
+}
+
+#[test]
+fn testSendWithForeignOptionsThrows() {
+    let foreign = TestOptions::default();
+    let class = foreign.class();
+
+    let error = create_transport(None)
+        .send(&chat_with("testMessage", options(foreign)))
+        .unwrap_err();
+
+    assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\UnsupportedOptionsException"));
+    assert_eq!(
+        format!(
+            "The \"{}\" transport only supports instances of \"{}\" for options (instance of \"{class}\" given).",
+            LineBotTransport::CLASS,
+            LineBotOptions::CLASS
+        ),
+        error.message()
     );
 }

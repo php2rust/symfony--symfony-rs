@@ -5,6 +5,7 @@
 mod slack_actions_block_test;
 mod slack_context_block_test;
 mod slack_header_block_test;
+mod slack_plain_text_input_block_test;
 mod slack_section_block_test;
 
 /// A PHP array from its JSON text (`json_decode($json, true)`).

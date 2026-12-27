@@ -103,7 +103,11 @@ impl SendberryTransport {
             }
         }
 
-        let endpoint = format!("https://{}/SMS/SEND", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/SMS/SEND",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

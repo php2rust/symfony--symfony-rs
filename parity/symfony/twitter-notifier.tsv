@@ -1,4 +1,4 @@
-# symfony/twitter-notifier at a6866856331c261ecedf342ed31aa68de99b288c: upstream test	method	status	rust test
+# symfony/twitter-notifier at 438c8beb9f2013a9781d0f5bbe6f54a9335dfc94: upstream test	method	status	rust test
 Tests/TwitterTransportFactoryTest.php	TwitterTransportFactoryTest::testCreate	ported	crates/twitter-notifier/tests/twitter_transport_factory_test.rs::testCreate
 Tests/TwitterTransportFactoryTest.php	TwitterTransportFactoryTest::testIncompleteDsnException	ported	crates/twitter-notifier/tests/twitter_transport_factory_test.rs::testIncompleteDsnException
 Tests/TwitterTransportFactoryTest.php	TwitterTransportFactoryTest::testSupports	ported	crates/twitter-notifier/tests/twitter_transport_factory_test.rs::testSupports

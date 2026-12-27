@@ -18,7 +18,6 @@ fn testAndroidNotificationOptions() {
 
     assert_same_array(
         PhpArray::from_iter([
-            ("to", Value::from("device_token")),
             (
                 "notification",
                 Value::Array(PhpArray::from_iter([
@@ -30,11 +29,15 @@ fn testAndroidNotificationOptions() {
                 "data",
                 Value::Array(PhpArray::from_iter([("key", Value::from("value"))])),
             ),
+            ("topic", Value::from("device_token")),
         ]),
         notification.to_array(),
     );
 
-    assert_eq!(Some("device_token".to_owned()), notification.recipient_id());
+    assert_eq!(
+        Some("[topic]device_token".to_owned()),
+        notification.recipient_id()
+    );
 }
 
 #[test]
@@ -58,37 +61,45 @@ fn testAndroidNotificationWithAllOptions() {
         ]));
 
     let expected = PhpArray::from_iter([
-        ("to", Value::from("device_token")),
         (
             "notification",
             Value::Array(PhpArray::from_iter([
                 ("title", Value::from("New Title")),
                 ("body", Value::from("New Body")),
-                ("android_channel_id", Value::from("channel_123")),
-                ("icon", Value::from("notification_icon")),
-                ("sound", Value::from("notification_sound")),
-                ("tag", Value::from("tag_123")),
-                ("color", Value::from("#FF0000")),
-                ("click_action", Value::from("OPEN_ACTIVITY")),
-                ("body_loc_key", Value::from("body_key")),
-                (
-                    "body_loc_args",
-                    Value::Array(PhpArray::list([Value::from("arg1"), Value::from("arg2")])),
-                ),
-                ("title_loc_key", Value::from("title_key")),
-                (
-                    "title_loc_args",
-                    Value::Array(PhpArray::list([
-                        Value::from("title_arg1"),
-                        Value::from("title_arg2"),
-                    ])),
-                ),
             ])),
         ),
         (
             "data",
             Value::Array(PhpArray::from_iter([("custom", Value::from("data"))])),
         ),
+        (
+            "android",
+            Value::Array(PhpArray::from_iter([(
+                "notification",
+                Value::Array(PhpArray::from_iter([
+                    ("channel_id", Value::from("channel_123")),
+                    ("icon", Value::from("notification_icon")),
+                    ("sound", Value::from("notification_sound")),
+                    ("tag", Value::from("tag_123")),
+                    ("color", Value::from("#FF0000")),
+                    ("click_action", Value::from("OPEN_ACTIVITY")),
+                    ("body_loc_key", Value::from("body_key")),
+                    (
+                        "body_loc_args",
+                        Value::Array(PhpArray::list([Value::from("arg1"), Value::from("arg2")])),
+                    ),
+                    ("title_loc_key", Value::from("title_key")),
+                    (
+                        "title_loc_args",
+                        Value::Array(PhpArray::list([
+                            Value::from("title_arg1"),
+                            Value::from("title_arg2"),
+                        ])),
+                    ),
+                ])),
+            )])),
+        ),
+        ("topic", Value::from("device_token")),
     ]);
 
     assert_same_array(expected, notification.to_array());
@@ -102,15 +113,19 @@ fn testAndroidNotificationChaining() {
 
     assert_same_array(
         PhpArray::from_iter([
-            ("to", Value::from("device_token")),
-            (
-                "notification",
-                Value::Array(PhpArray::from_iter([
-                    ("android_channel_id", Value::from("test_channel")),
-                    ("icon", Value::from("test_icon")),
-                ])),
-            ),
+            ("notification", Value::Array(PhpArray::new())),
             ("data", Value::Array(PhpArray::list([]))),
+            (
+                "android",
+                Value::Array(PhpArray::from_iter([(
+                    "notification",
+                    Value::Array(PhpArray::from_iter([
+                        ("channel_id", Value::from("test_channel")),
+                        ("icon", Value::from("test_icon")),
+                    ])),
+                )])),
+            ),
+            ("topic", Value::from("device_token")),
         ]),
         result.to_array(),
     );

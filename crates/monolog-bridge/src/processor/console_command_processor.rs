@@ -14,10 +14,12 @@ use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_event::ConsoleEvent;
 use symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
 use symfony_event_dispatcher::{
-    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
+    Subscription, UndefinedMethod,
 };
 
 use super::listener_type_error;
+use crate::handler::console_handler;
 
 /// `Symfony\Bridge\Monolog\Processor\ConsoleCommandProcessor`.
 pub const CLASS: &str = "Symfony\\Bridge\\Monolog\\Processor\\ConsoleCommandProcessor";
@@ -112,11 +114,15 @@ impl ConsoleCommandProcessor {
                 console_events::COMMAND,
                 Subscription::Prioritized("addCommandData", 1),
             ),
-            // lower than ConsoleHandler::onTerminate() (-255) so that records logged
-            // on ConsoleEvents::TERMINATE still carry the command information
+            // records logged on ConsoleEvents::TERMINATE must still carry the command information
             (
                 console_events::TERMINATE,
-                Subscription::Prioritized("removeCommandData", -2048),
+                Subscription::Keyed(SubscribedMethod {
+                    method: "removeCommandData",
+                    priority: Some(-2048),
+                    after: vec![console_handler::CLASS],
+                    ..SubscribedMethod::default()
+                }),
             ),
         ]
     }

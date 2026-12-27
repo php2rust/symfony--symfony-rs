@@ -60,7 +60,10 @@ impl ZulipTransportFactory {
             self.base.client().cloned(),
             self.base.dispatcher().cloned(),
         )?;
-        transport.set_host(Some(host)).set_port(port);
+        transport
+            .set_host(Some(host))
+            .set_port(port)
+            .set_ssl(AbstractTransportFactory::get_ssl(dsn));
         Ok(transport)
     }
 }

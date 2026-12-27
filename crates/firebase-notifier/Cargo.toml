@@ -12,7 +12,12 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# The signed JWT of a request.
+getrandom = { version = "0.4.3", features = ["sys_rng"] }
 php-value = { workspace = true }
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+sha2 = { version = "0.11.2", default-features = false }
+symfony-deprecation-contracts = { workspace = true }
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 symfony-notifier = { path = "../notifier", features = ["http-client"] }

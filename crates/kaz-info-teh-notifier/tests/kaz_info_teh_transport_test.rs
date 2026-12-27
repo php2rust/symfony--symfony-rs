@@ -78,6 +78,29 @@ fn testCanSetCustomHostAndPort() {
 }
 
 #[rstest]
+#[case::plain_http_by_default(None, "http://test.host/api?")]
+#[case::https_when_ssl_is_enabled(Some(true), "https://test.host/api?")]
+#[case::plain_http_when_ssl_is_disabled(Some(false), "http://test.host/api?")]
+fn testSendUsesTheConfiguredScheme(
+    #[case] ssl: Option<bool>,
+    #[case] expected_endpoint: &'static str,
+) {
+    let client = callback_client(move |_method, url, _options| {
+        assert!(url.starts_with(expected_endpoint), "{url}");
+
+        Returned::Response(MockResponse::new(
+            "<?xml version=\"1.0\" encoding=\"utf-8\" ?><acceptreport><statuscode>0</statuscode></acceptreport>",
+            PhpArray::new(),
+        ))
+    });
+
+    create_transport(Some(client))
+        .set_ssl(ssl)
+        .send(&sms("77000000000", "Hello!"))
+        .unwrap();
+}
+
+#[rstest]
 #[case::d0(
     200,
     r#"<?xml version="1.0" encoding="utf-8" ?><acceptreport><statuscode>1</statuscode><statusmessage>Status code is not valid</statusmessage></acceptreport>"#,

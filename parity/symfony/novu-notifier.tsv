@@ -1,5 +1,7 @@
-# symfony/novu-notifier at 0bc0a54e72f2483417a347d44be9b20f432e9251: upstream test	method	status	rust test
+# symfony/novu-notifier at 647fa89854c36f2b731fd562cfe0105a6aafa01e: upstream test	method	status	rust test
 Tests/NovuOptionsTest.php	NovuOptionsTest::testToArray	ported	crates/novu-notifier/tests/novu_options_test.rs::testToArray
+Tests/NovuSubscriberRecipientTest.php	NovuSubscriberRecipientTest::testGetOverridesIsDeprecated	ported	crates/novu-notifier/tests/novu_subscriber_recipient_test.rs::testGetOverridesIsDeprecated
+Tests/NovuSubscriberRecipientTest.php	NovuSubscriberRecipientTest::testPassingOverridesIsDeprecated	ported	crates/novu-notifier/tests/novu_subscriber_recipient_test.rs::testPassingOverridesIsDeprecated
 Tests/NovuTransportFactoryTest.php	NovuTransportFactoryTest::testCreate	ported	crates/novu-notifier/tests/novu_transport_factory_test.rs::testCreate
 Tests/NovuTransportFactoryTest.php	NovuTransportFactoryTest::testIncompleteDsnException	ported	crates/novu-notifier/tests/novu_transport_factory_test.rs::testIncompleteDsnException
 Tests/NovuTransportFactoryTest.php	NovuTransportFactoryTest::testSupports	ported	crates/novu-notifier/tests/novu_transport_factory_test.rs::testSupports

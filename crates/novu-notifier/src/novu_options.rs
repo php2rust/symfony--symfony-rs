@@ -19,6 +19,7 @@ pub struct NovuOptions {
     locale: Option<String>,
     overrides: PhpArray,
     options: PhpArray,
+    context: PhpArray,
 }
 
 impl NovuOptions {
@@ -53,7 +54,17 @@ impl NovuOptions {
             locale: locale.map(str::to_owned),
             overrides,
             options,
+            context: PhpArray::new(),
         }
+    }
+
+    /// The `$context` argument of the constructor.
+    ///
+    /// See <https://docs.novu.co/platform/workflow/advanced-features/contexts/manage-contexts>.
+    #[must_use]
+    pub fn with_context(mut self, context: PhpArray) -> Self {
+        self.context = context;
+        self
     }
 }
 
@@ -81,6 +92,7 @@ impl MessageOptionsInterface for NovuOptions {
         array.insert("avatar", nullable(self.avatar.as_ref()));
         array.insert("locale", nullable(self.locale.as_ref()));
         array.insert("overrides", Value::Array(self.overrides.clone()));
+        array.insert("context", Value::Array(self.context.clone()));
 
         array
     }

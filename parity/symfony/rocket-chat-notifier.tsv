@@ -1,4 +1,4 @@
-# symfony/rocket-chat-notifier at 98157bf7dcb5d88ee0532118c633e6ac0fb2925b: upstream test	method	status	rust test
+# symfony/rocket-chat-notifier at bded74b609de201d8a4ce115bd222d7139d7cf63: upstream test	method	status	rust test
 Tests/RocketChatOptionsTest.php	RocketChatOptionsTest::testEmptyAttachments	ported	crates/rocket-chat-notifier/tests/rocket_chat_options_test.rs::testEmptyAttachments
 Tests/RocketChatOptionsTest.php	RocketChatOptionsTest::testRocketChatOptions	ported	crates/rocket-chat-notifier/tests/rocket_chat_options_test.rs::testRocketChatOptions
 Tests/RocketChatOptionsTest.php	RocketChatOptionsTest::testRocketChatOptionsChaining	ported	crates/rocket-chat-notifier/tests/rocket_chat_options_test.rs::testRocketChatOptionsChaining

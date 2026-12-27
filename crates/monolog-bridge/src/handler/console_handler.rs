@@ -12,7 +12,6 @@ use monolog::handler::{
 };
 use monolog::{Level, LogRecord, SharedFormatter, SharedProcessor};
 use php_value::Thrown;
-use symfony_console::console_events;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
 use symfony_console::input::input::Input;
@@ -21,6 +20,7 @@ use symfony_console::output::output::{
     VERBOSITY_VERY_VERBOSE,
 };
 use symfony_console::output::shared_output::{SharedOutput, SharedOutputRef};
+use symfony_console::{console_events, env};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
@@ -30,6 +30,8 @@ use crate::processor::listener_type_error;
 
 /// `Symfony\Bridge\Monolog\Handler\ConsoleHandler`.
 pub const CLASS: &str = "Symfony\\Bridge\\Monolog\\Handler\\ConsoleHandler";
+
+const CHANNELS: &str = "SYMFONY_CONSOLE_LOG_CHANNELS";
 
 /// The default `$verbosityLevelMap`.
 pub const DEFAULT_VERBOSITY_LEVEL_MAP: [(i64, Level); 5] = [
@@ -55,14 +57,30 @@ pub struct ConsoleHandlerOptions {
     pub interactive_only: bool,
 }
 
+/// The channels of the `SYMFONY_CONSOLE_LOG_CHANNELS` environment
+/// variable: all when there are none.
+#[derive(Debug, Default)]
+struct Channels {
+    names: Vec<String>,
+    /// The names are the channels that are not written.
+    exclude: bool,
+}
+
 /// `ConsoleHandler`: writes the records to the console output, at the
 /// level the output's verbosity maps to.
+///
+/// Logs can also be restricted to a subset of channels with the
+/// `SYMFONY_CONSOLE_LOG_CHANNELS` environment variable, which takes a
+/// comma-separated list of channels and is read when a command runs. `!`
+/// before every channel excludes them instead. Included and excluded
+/// channels cannot be combined.
 pub struct ConsoleHandler {
     base: AbstractHandler,
     output: Mutex<Option<SharedOutput>>,
     /// `$this->input?->isInteractive()`, read when the input is set.
     input_interactive: Mutex<Option<bool>>,
     nested_command_depth: AtomicU64,
+    channels: Mutex<Channels>,
     verbosity_level_map: Vec<(i64, Level)>,
     console_formatter_options: ConsoleFormatterOptions,
     interactive_only: bool,
@@ -98,6 +116,7 @@ impl ConsoleHandler {
             output: Mutex::new(options.output.map(SharedOutput::new)),
             input_interactive: Mutex::default(),
             nested_command_depth: AtomicU64::new(0),
+            channels: Mutex::default(),
             verbosity_level_map,
             console_formatter_options: options.console_formatter_options,
             interactive_only: options.interactive_only,
@@ -150,16 +169,69 @@ impl ConsoleHandler {
     /// `onCommand($event)`: before a command runs, the handler takes its
     /// input and, for the outermost command, the error output of its
     /// output (when the event shares the output).
-    pub fn on_command(&self, event: &ConsoleCommandEvent) {
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` when `SYMFONY_CONSOLE_LOG_CHANNELS`
+    /// has included and excluded channels.
+    pub fn on_command(&self, event: &ConsoleCommandEvent) -> Result<(), Thrown> {
         self.set_input(event.input());
 
         if self.nested_command_depth.fetch_add(1, Ordering::SeqCst) + 1 != 1 {
-            return;
+            return Ok(());
+        }
+
+        if let Some(channels) = env::env(CHANNELS)
+            .or_else(|| env::server(CHANNELS))
+            .or_else(|| env::getenv(CHANNELS))
+        {
+            self.set_channels(&channels)?;
         }
 
         if let Some(output) = event.shared_output() {
             *self.output() = Some(SharedOutput::error_output_of(output));
         }
+        Ok(())
+    }
+
+    fn channels(&self) -> MutexGuard<'_, Channels> {
+        self.channels.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `setChannels(explode(',', $channels))`.
+    fn set_channels(&self, channels: &str) -> Result<(), Thrown> {
+        let mut selected = self.channels();
+        *selected = Channels::default();
+
+        for channel in channels.split(',') {
+            let channel = channel.trim_matches([' ', '\n', '\r', '\t', '\x0b', '\0']);
+            if channel.is_empty() {
+                continue;
+            }
+            let (exclude, channel) = channel
+                .strip_prefix('!')
+                .map_or((false, channel), |channel| (true, channel));
+
+            if !selected.names.is_empty() && exclude != selected.exclude {
+                return Err(Thrown::new(
+                    "InvalidArgumentException",
+                    "Cannot combine included and excluded channels in \"SYMFONY_CONSOLE_LOG_CHANNELS\".",
+                    0,
+                ));
+            }
+
+            selected.exclude = exclude;
+            selected.names.push(channel.to_owned());
+        }
+
+        Ok(())
+    }
+
+    /// `isHandlingChannel($channel)`.
+    fn is_handling_channel(&self, channel: &str) -> bool {
+        let channels = self.channels();
+        channels.names.is_empty()
+            || channels.exclude != channels.names.iter().any(|name| name == channel)
     }
 
     /// `onTerminate($event)`: after the outermost command ran, the output
@@ -263,6 +335,7 @@ impl HandlerInterface for ConsoleHandler {
     fn is_handling(&self, record: &LogRecord) -> bool {
         self.update_level()
             && self.base.is_handling(record)
+            && self.is_handling_channel(&record.channel)
             && (!self.interactive_only || self.input_interactive() == Some(true))
     }
 
@@ -338,8 +411,7 @@ impl Callable for ConsoleHandler {
                 let event = event.downcast_ref::<ConsoleCommandEvent>().ok_or_else(|| {
                     listener_type_error(CLASS, method, ConsoleCommandEvent::CLASS)
                 })?;
-                self.on_command(event);
-                Ok(())
+                Ok(self.on_command(event)?)
             }
             "onTerminate" => {
                 let event = event

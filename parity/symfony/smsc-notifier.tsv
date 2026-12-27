@@ -1,4 +1,4 @@
-# symfony/smsc-notifier at 68a887316d839785563b44153138b3e7125e6646: upstream test	method	status	rust test
+# symfony/smsc-notifier at 500aa8eebe865b4cd3598217b23dfb4fe080da2d: upstream test	method	status	rust test
 Tests/SmscTransportFactoryTest.php	SmscTransportFactoryTest::testCreate	ported	crates/smsc-notifier/tests/smsc_transport_factory_test.rs::testCreate
 Tests/SmscTransportFactoryTest.php	SmscTransportFactoryTest::testMissingRequiredOptionException	ported	crates/smsc-notifier/tests/smsc_transport_factory_test.rs::testMissingRequiredOptionException
 Tests/SmscTransportFactoryTest.php	SmscTransportFactoryTest::testSupports	ported	crates/smsc-notifier/tests/smsc_transport_factory_test.rs::testSupports

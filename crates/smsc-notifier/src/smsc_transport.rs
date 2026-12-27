@@ -108,7 +108,11 @@ impl SmscTransport {
             ("time", Value::from("0-24")),
         ]);
 
-        let endpoint = format!("https://{}/sys/send.php", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/sys/send.php",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

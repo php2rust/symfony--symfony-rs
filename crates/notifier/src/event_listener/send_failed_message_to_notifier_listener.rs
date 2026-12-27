@@ -18,7 +18,8 @@ use symfony_messenger::exception::wrapped_exceptions;
 use crate::Error;
 use crate::exception::Class;
 use crate::notification::{IMPORTANCE_HIGH, Notification, NotificationException};
-use crate::notifier::NotifierInterface;
+use crate::notifier::{ADMIN_RECIPIENTS_PROVIDER_INTERFACE, NotifierInterface};
+use crate::recipient::SharedRecipient;
 
 const CLASS: &str =
     "Symfony\\Component\\Notifier\\EventListener\\SendFailedMessageToNotifierListener";
@@ -68,8 +69,28 @@ impl SendFailedMessageToNotifierListener {
             event.get_envelope().message_class(),
             notification.get_subject()
         ));
-        let recipients = self.notifier.get_admin_recipients().unwrap_or_default();
-        self.notifier.send(&Arc::new(notification), &recipients)
+        self.notifier
+            .send(&Arc::new(notification), &self.get_admin_recipients())
+    }
+
+    /// `getAdminRecipients()`.
+    fn get_admin_recipients(&self) -> Vec<SharedRecipient> {
+        if let Some(provider) = self.notifier.as_admin_recipients_provider() {
+            return provider.get_admin_recipients();
+        }
+        let Some(recipients) = self.notifier.get_admin_recipients() else {
+            return Vec::new();
+        };
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/notifier",
+            b"8.2",
+            format!(
+                "Declaring \"getAdminRecipients()\" on \"{}\" without implementing \"{ADMIN_RECIPIENTS_PROVIDER_INTERFACE}\" is deprecated.",
+                self.notifier.class_name()
+            )
+            .as_bytes(),
+        );
+        recipients
     }
 }
 

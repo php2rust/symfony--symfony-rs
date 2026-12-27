@@ -126,7 +126,7 @@ impl GoIpTransport {
         let response = request(
             &self.client,
             "GET",
-            &format!("https://{}", self.get_endpoint()),
+            &format!("{}://{}", self.base.http_scheme(), self.get_endpoint()),
             array([(
                 "query",
                 Value::Array(array([

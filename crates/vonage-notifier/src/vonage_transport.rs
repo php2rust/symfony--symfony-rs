@@ -86,7 +86,11 @@ impl VonageTransport {
         let response = request(
             &self.client,
             "POST",
-            &format!("https://{}/sms/json", self.get_endpoint()),
+            &format!(
+                "{}://{}/sms/json",
+                self.base.http_scheme(),
+                self.get_endpoint()
+            ),
             array([(
                 "body",
                 Value::Array(array([

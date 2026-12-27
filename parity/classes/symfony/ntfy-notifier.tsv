@@ -1,4 +1,4 @@
-# symfony/ntfy-notifier at cf7025c4f4945833e290ae0a9dd193f2a5f29acc: upstream file	classes	code lines	status	rust files
+# symfony/ntfy-notifier at 72db82fe4c9f6d8554362589ba6030bf635a6039: upstream file	classes	code lines	status	rust files
 NtfyOptions.php	NtfyOptions	131	ported	crates/ntfy-notifier/src/ntfy_options.rs
-NtfyTransport.php	NtfyTransport	93	ported	crates/ntfy-notifier/src/ntfy_transport.rs
+NtfyTransport.php	NtfyTransport	95	ported	crates/ntfy-notifier/src/ntfy_transport.rs
 NtfyTransportFactory.php	NtfyTransportFactory	32	ported	crates/ntfy-notifier/src/ntfy_transport_factory.rs

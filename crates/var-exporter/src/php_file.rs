@@ -102,7 +102,7 @@ fn returned(mut parser: Parser<'_>) -> Result<Returned, Unsupported> {
 }
 
 /// The call that code exported by var-exporter < 8.1 returns.
-const LEGACY_HYDRATE: &[u8] = b"\\Symfony\\Component\\VarExporter\\Internal\\Hydrator::hydrate(";
+const LEGACY_HYDRATE: &[u8] = b"Symfony\\Component\\VarExporter\\Internal\\Hydrator::hydrate(";
 
 /// What `include` of a file of code that `VarExporter::export()` wrote
 /// returns (`<?php return <code>;`): `Err` with what PHP throws, such as
@@ -119,7 +119,12 @@ pub fn include_exported(source: &[u8]) -> Result<Result<Value, Exception>, Unsup
         return Err(parser.error("only `return <exported value>;` is supported"));
     }
     parser.skip_trivia();
-    if parser.src[parser.pos..].starts_with(LEGACY_HYDRATE) {
+    let rest = parser.rest();
+    if rest
+        .strip_prefix(b"\\")
+        .unwrap_or(rest)
+        .starts_with(LEGACY_HYDRATE)
+    {
         // Its arguments only clone empty objects: the call throws
         return Ok(legacy_hydrate().map(|()| Value::Null));
     }

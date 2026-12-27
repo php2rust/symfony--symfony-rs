@@ -166,7 +166,11 @@ impl OneSignalTransport {
             );
         }
 
-        let endpoint = format!("https://{}/api/v1/notifications", self.get_endpoint());
+        let endpoint = format!(
+            "{}://{}/api/v1/notifications",
+            self.base.http_scheme(),
+            self.get_endpoint()
+        );
         let response = request(
             &self.client,
             "POST",

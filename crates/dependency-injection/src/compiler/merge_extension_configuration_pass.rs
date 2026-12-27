@@ -247,7 +247,9 @@ fn load(
 
     // The extension has the container while it loads, so that the resolver
     // reads the env vars from a builder of its own, with the same
-    // parameters.
+    // parameters. The ones the extension sets before it processes its
+    // configuration (the defaults of env vars) come through a list.
+    let set_parameters = tmp_container.record_set_parameters();
     let mut resolving = ContainerBuilder::for_extension(
         extension.class(),
         tmp_container.get_parameter_bag().clone(),
@@ -261,6 +263,14 @@ fn load(
             let mut state = state.lock().unwrap_or_else(PoisonError::into_inner);
             let (resolving, inlined) = &mut *state;
             let path = String::from_utf8_lossy(path).into_owned();
+            let new_parameters = std::mem::take(
+                &mut *set_parameters
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner),
+            );
+            for (name, value) in new_parameters {
+                resolving.set_parameter(&name, value).map_err(cfg)?;
+            }
             let mut used_envs = Vec::new();
             let value = resolving
                 .resolve_static_value(value, &mut used_envs)

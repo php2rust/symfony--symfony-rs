@@ -58,7 +58,11 @@ impl SmsapiTransportFactory {
             self.base.client().cloned(),
             self.base.dispatcher().cloned(),
         )?;
-        transport.set_fast(fast).set_host(host).set_port(port);
+        transport
+            .set_fast(fast)
+            .set_host(host)
+            .set_port(port)
+            .set_ssl(AbstractTransportFactory::get_ssl(dsn));
         transport.set_test(test);
         Ok(transport)
     }

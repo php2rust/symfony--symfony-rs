@@ -3,14 +3,15 @@
 //!
 //! Upstream: symfony/sweego-notifier Tests/Webhook/SweegoRequestParserTest.php
 
-use php_value::{PhpArray, PhpString, Value, clock};
+use php_value::{PhpArray, PhpString, Value, base64, clock};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_remote_event::Event;
 use symfony_remote_event::event::SmsEvent;
 use symfony_sweego_notifier::webhook::SweegoRequestParser;
 use symfony_webhook::client::{Parsed, RequestParserInterface};
-use symfony_webhook::test::AbstractRequestParserTestCase;
+use symfony_webhook::hash::hash_hmac_binary;
+use symfony_webhook::test::{AbstractRequestParserTestCase, mock_clock};
 use symfony_webhook::{Error, ExceptionClass, Result};
 
 const SECRET: &str = "GvLY88Uyj70jQm3fUwYyWmAaiz98wWim";
@@ -19,6 +20,14 @@ const TIMESTAMP: i64 = 1_725_290_740;
 
 /// `Fixtures/sent.json`.
 pub const SENT: &str = include_str!("fixtures/sent.json");
+
+/// `Fixtures/clicked.json`.
+const CLICKED: &str = include_str!("fixtures/clicked.json");
+
+/// `Fixtures/stop.json`.
+const STOP: &str = include_str!("fixtures/stop.json");
+
+const WEBHOOK_ID: &str = "a5ccc627-6e43-4012-bb29-f1bfe3a3d13e";
 
 /// `Request::create('/', 'POST', [], [], [], $server, $payload)`.
 pub fn request(server: &[(&str, &str)], payload: &str) -> Result<Request> {
@@ -41,7 +50,7 @@ struct SweegoRequestParserTest;
 
 impl AbstractRequestParserTestCase for SweegoRequestParserTest {
     fn create_request_parser(&self) -> Box<dyn RequestParserInterface> {
-        Box::new(SweegoRequestParser)
+        Box::new(SweegoRequestParser::new())
     }
 
     fn get_secret(&self) -> String {
@@ -51,39 +60,39 @@ impl AbstractRequestParserTestCase for SweegoRequestParserTest {
     /// Upstream also calls `ClockMock::withClockMock(1725290740)` here; the
     /// tests hold that mock (a guard) while they parse.
     fn create_request(&self, payload: &str) -> Result<Request> {
+        let signature = base64::encode(&hash_hmac_binary(
+            "sha256",
+            format!("{WEBHOOK_ID}.{TIMESTAMP}.{payload}").as_bytes(),
+            &base64::decode(SECRET.as_bytes()),
+        )?);
         request(
             &[
                 ("Content-Type", "application/json"),
-                ("HTTP_webhook-id", "a5ccc627-6e43-4012-bb29-f1bfe3a3d13e"),
-                ("HTTP_webhook-timestamp", "1725290740"),
-                (
-                    "HTTP_webhook-signature",
-                    "qL7CgyWXWDvo031SgV1IH0IdwgiL9mh3jVKNxjqsLkI=",
-                ),
+                ("HTTP_webhook-id", WEBHOOK_ID),
+                ("HTTP_webhook-timestamp", &TIMESTAMP.to_string()),
+                ("HTTP_webhook-signature", &signature),
             ],
             payload,
         )
     }
 }
 
-/// `Fixtures/sent.php`: the expected event.
-fn sent() -> SmsEvent {
-    let Ok(Value::Array(payload)) = php_value::json::decode_assoc(SENT.as_bytes(), 512, true)
+/// `Fixtures/<name>.php`: the expected event.
+fn expected(name: &str, payload: &str) -> SmsEvent {
+    let Ok(Value::Array(payload)) = php_value::json::decode_assoc(payload.as_bytes(), 512, true)
     else {
         panic!("a JSON object");
     };
-    let mut wh = SmsEvent::new(
-        SmsEvent::DELIVERED,
-        "03-f237cd16-a013-4e35-a279-c9eaa994e82b",
-        payload,
-    );
+    let mut wh = SmsEvent::new(name, "03-f237cd16-a013-4e35-a279-c9eaa994e82b", payload);
     wh.set_recipient_phone("0033612345678");
     wh
 }
 
 /// `AbstractRequestParserTestCase::testParse()`, one case per fixture.
 #[rstest]
-#[case::sent(SENT, sent())]
+#[case::clicked(CLICKED, expected(SmsEvent::CLICKED, CLICKED))]
+#[case::sent(SENT, expected(SmsEvent::DELIVERED, SENT))]
+#[case::stop(STOP, expected(SmsEvent::UNSUBSCRIBED, STOP))]
 fn testParse(#[case] payload: &str, #[case] expected: SmsEvent) {
     let _clock = clock::mock(TIMESTAMP);
 
@@ -140,6 +149,22 @@ fn testAcceptSignedRequestWithinTolerance(#[case] offset: i64) {
 
     assert!(
         test.create_request_parser()
+            .parse(&mut request, &test.get_secret())
+            .unwrap()
+            .is_some()
+    );
+}
+
+#[test]
+fn testTheTimestampIsCheckedAgainstTheGivenClock() {
+    let test = SweegoRequestParserTest;
+    let mut request = test.create_request(SENT).unwrap();
+    let _clock = clock::mock(TIMESTAMP + 86400);
+
+    let parser = SweegoRequestParser::new().with_clock(mock_clock(TIMESTAMP));
+
+    assert!(
+        parser
             .parse(&mut request, &test.get_secret())
             .unwrap()
             .is_some()

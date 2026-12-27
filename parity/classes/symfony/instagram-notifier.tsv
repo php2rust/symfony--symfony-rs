@@ -1,0 +1,4 @@
+# symfony/instagram-notifier at 8f1193a40346eb92dae3f61cc8b53eecfe79ad4d: upstream file	classes	code lines	status	rust files
+InstagramOptions.php	InstagramOptions	74	ported	crates/instagram-notifier/src/instagram_options.rs
+InstagramTransport.php	InstagramTransport	183	ported	crates/instagram-notifier/src/instagram_transport.rs
+InstagramTransportFactory.php	InstagramTransportFactory	28	ported	crates/instagram-notifier/src/instagram_transport_factory.rs

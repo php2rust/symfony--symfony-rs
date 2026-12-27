@@ -49,6 +49,29 @@ fn testAnswerCallbackQuery(#[case] cache_time: i64) {
 }
 
 #[test]
+fn testEdit() {
+    let options = TelegramOptions::default().edit(123);
+
+    assert_same_array(
+        PhpArray::from_iter([("message_id", Value::Int(123))]),
+        options.to_array(),
+    );
+}
+
+#[test]
+fn testEditCaption() {
+    let options = TelegramOptions::default().edit_caption(123);
+
+    assert_same_array(
+        PhpArray::from_iter([
+            ("message_id", Value::Int(123)),
+            ("edit_caption", Value::Bool(true)),
+        ]),
+        options.to_array(),
+    );
+}
+
+#[test]
 fn testTelegramOptions() {
     let options = TelegramOptions::new(PhpArray::from_iter([
         ("chat_id", Value::from("123456")),
