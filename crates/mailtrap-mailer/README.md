@@ -23,6 +23,7 @@ mailtrap+smtp://PASSWORD@default[?require_tls=false]
 - `MailtrapRequestParser` (a webhook `AbstractRequestParser`) checks the
   `Mailtrap-Signature` HMAC, and `MailtrapPayloadConverter` turns each of
   the `events` into a `MailerDeliveryEvent` or `MailerEngagementEvent`.
+- A `RemoteTemplateEmail` is sent with the template of the provider.
 
 Tests: `cargo test -p symfony-mailtrap-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

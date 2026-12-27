@@ -11,7 +11,9 @@ use symfony_mailomat_mailer::remote_event::MailomatPayloadConverter;
 use symfony_mailomat_mailer::webhook::MailomatRequestParser;
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::hash::hash_hmac;
-use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::test::{
+    AbstractRequestParserTestCase, equals_recorded, mock_clock, recorded_fixture,
+};
 use symfony_webhook::{Error, ExceptionClass, Result};
 
 const SECRET: &str = "NgD3IyUA0oLfkM5IyL8tdMNJeIYeBXOpAcnulN1du1aqh3jFbo766lKdJvMePUy5";
@@ -161,6 +163,22 @@ fn testToleranceZeroDisablesTimestampCheck() {
     let mut request = build_signed_request(body, EVENT_ID, EVENT, "1718004211", "sha256", SECRET);
 
     let parser = MailomatRequestParser::new(MailomatPayloadConverter, 0);
+    assert!(
+        parser
+            .parse(&mut request, SECRET)
+            .expect("parsed")
+            .is_some()
+    );
+}
+
+#[test]
+fn testTheTimestampIsCheckedAgainstTheGivenClock() {
+    let payload = delivered().replace('\n', "\r\n");
+    let mut request =
+        build_signed_request(&payload, EVENT_ID, EVENT, "1718004211", "sha256", SECRET);
+    let parser = MailomatRequestParser::new(MailomatPayloadConverter, 43200)
+        .with_clock(mock_clock(1_718_004_211));
+
     assert!(
         parser
             .parse(&mut request, SECRET)

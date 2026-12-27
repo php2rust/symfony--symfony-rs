@@ -5,10 +5,15 @@
 use php_value::{PhpArray, Value, base64};
 use rstest::rstest;
 use symfony_amazon_mailer::transport::SesApiAsyncAwsTransport;
+use symfony_mailer::exception::Class;
 use symfony_mailer::header::MetadataHeader;
-use symfony_mailer::test::api::{at, callback_client, get, json_body, string_of, strings_of};
+use symfony_mailer::test::api::{
+    array, at, callback_client, get, has_key, json_body, path, string_of, strings_of,
+};
 use symfony_mailer::transport::TransportInterface;
-use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
+use symfony_mailer::{
+    Envelope, EnvelopeRef, RemoteTemplateEmail, RemoteTemplateEmailExt as _, SharedMessage,
+};
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::raw_message::RawMessage;
 use symfony_mime::{Address, Email};
@@ -398,4 +403,141 @@ fn testSendRawMessage() {
         .unwrap();
 
     assert_eq!("foobar", message.get_message_id());
+}
+
+/// Sends an email with `header_tenant` as its `X-SES-TENANT` header over a
+/// transport with `tenant`; `check` gets the request's content.
+fn send_with_tenant(
+    tenant: Option<&str>,
+    header_tenant: Option<&str>,
+    check: impl Fn(&PhpArray) + Send + Sync + 'static,
+) {
+    let transport = mocked(move |_, _, options| {
+        check(&json_body(options));
+        message_id_response()
+    });
+
+    let mut mail = hello_email();
+    if let Some(tenant) = header_tenant {
+        mail.get_headers_mut()
+            .add_text_header("X-SES-TENANT", tenant)
+            .unwrap();
+    }
+
+    transport
+        .set_tenant(tenant)
+        .send(&SharedMessage::new(mail), None)
+        .unwrap();
+}
+
+#[test]
+fn testSendWithTenant() {
+    send_with_tenant(Some("my-tenant"), None, |content| {
+        assert_eq!("my-tenant", string_of(at(content, "TenantName")));
+    });
+}
+
+#[test]
+fn testSendWithoutTenant() {
+    send_with_tenant(None, None, |content| {
+        assert!(!content.contains_key(&"TenantName".into()));
+    });
+}
+
+#[test]
+fn testSendWithTenantHeaderOverridesConfiguredTenant() {
+    send_with_tenant(Some("dsn-tenant"), Some("header-tenant"), |content| {
+        assert_eq!("header-tenant", string_of(at(content, "TenantName")));
+    });
+}
+
+#[test]
+fn testSendWithTenantHeaderDoesNotLeakAsCustomHeader() {
+    send_with_tenant(None, Some("header-tenant"), |content| {
+        assert_eq!("header-tenant", string_of(at(content, "TenantName")));
+        assert!(!has_key(get(at(content, "Content"), "Simple"), "Headers"));
+    });
+}
+
+/// `(new RemoteTemplateEmail())->to(...)->from(...)->template('welcome',
+/// $variables)`.
+fn template_email(variables: PhpArray) -> Email {
+    let mut mail = RemoteTemplateEmail::create(None, None);
+    mail.to([address("saif.gmati@symfony.com", "Saif Eddin")])
+        .unwrap();
+    mail.from([address("fabpot@symfony.com", "Fabien")])
+        .unwrap();
+    mail.remote_template(Some("welcome"), variables).unwrap();
+    mail
+}
+
+#[test]
+fn testSendRemoteTemplate() {
+    let transport = mocked(|method, url, options| {
+        assert_eq!("POST", method);
+        assert_eq!(
+            "https://email.us-east-1.amazonaws.com/v2/email/outbound-emails",
+            url
+        );
+
+        let content = Value::Array(json_body(options));
+        let template = path(&content, "Content.Template");
+        assert_eq!("welcome", string_of(get(template, "TemplateName")));
+        assert_eq!(
+            r#"{"firstName":"Fabien"}"#,
+            string_of(get(template, "TemplateData"))
+        );
+        assert_eq!(
+            &array(r#"[{"Name": "X-Custom-Header", "Value": "foobar"}]"#),
+            get(template, "Headers")
+        );
+        assert!(!has_key(get(&content, "Content"), "Simple"));
+
+        message_id_response()
+    });
+
+    let mut variables = PhpArray::new();
+    variables.insert("firstName", Value::from("Fabien"));
+    let mut mail = template_email(variables);
+    mail.get_headers_mut()
+        .add_text_header("X-Custom-Header", "foobar")
+        .unwrap();
+
+    let message = transport
+        .send(&SharedMessage::new(mail), None)
+        .unwrap()
+        .expect("a sent message");
+
+    assert_eq!("foobar", message.get_message_id());
+}
+
+/// The `InvalidArgumentException` of sending `mail`.
+fn invalid_argument(mail: Email) -> String {
+    let error = SesApiAsyncAwsTransport::new(ses_client(&options(&[])), None, None)
+        .send(&SharedMessage::new(mail), None)
+        .unwrap_err();
+    assert_eq!(&Class::InvalidArgument, error.class());
+    error.message().to_owned()
+}
+
+#[test]
+fn testRemoteTemplateRejectsSubject() {
+    let mut mail = template_email(PhpArray::new());
+    mail.subject("Hello!").unwrap();
+
+    assert_eq!(
+        "Amazon SES does not support overriding the subject of a template; define the subject in the template itself.",
+        invalid_argument(mail)
+    );
+}
+
+#[test]
+fn testRemoteTemplateRejectsAttachments() {
+    let mut mail = template_email(PhpArray::new());
+    mail.add_part(DataPart::new("some attachment", Some(b"attachment.txt"), None, None).unwrap());
+
+    assert_eq!(
+        "The Amazon SES API does not support attachments when using a remote template.",
+        invalid_argument(mail)
+    );
 }

@@ -17,7 +17,8 @@ use symfony_mailer::{Envelope, EnvelopeRef, Result, SentMessage, SharedMessage};
 use symfony_mime::Email;
 use symfony_mime::part::Body;
 
-use crate::support::address;
+use crate::smtp::dummy_stream::DummyStream;
+use crate::support::{address, interactive_sendmail};
 
 /// A directory with the fake sendmail scripts.
 struct Fixtures {
@@ -234,4 +235,20 @@ fn testDoesNotThrowWhenInteractive() {
         format!("{} -bs", fixtures.script("fake-failing-sendmail.sh")),
         fixtures.args()
     );
+}
+
+#[test]
+fn testStopStopsTheInteractiveTransport() {
+    let (mail, envelope) = default_mail_and_envelope();
+
+    let stream = DummyStream::default();
+    let sendmail_transport = interactive_sendmail(&stream);
+    sendmail_transport.send(&mail, Some(&envelope)).unwrap();
+    assert!(!stream.is_closed());
+
+    sendmail_transport.stop().unwrap();
+    assert!(stream.is_closed());
+
+    sendmail_transport.send(&mail, Some(&envelope)).unwrap();
+    assert!(!stream.is_closed());
 }

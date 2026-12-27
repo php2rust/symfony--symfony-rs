@@ -137,7 +137,7 @@ fn testMissingSmtpUtf8() {
         .unwrap_err();
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\InvalidArgumentException"));
     assert_eq!(
-        "Invalid addresses: non-ASCII characters not supported in local-part of email.",
+        "The SMTP server does not support the SMTPUTF8 extension required to send to addresses with non-ASCII characters in their local-part.",
         error.message()
     );
 }
@@ -228,7 +228,7 @@ fn testConstructorWithDefaultAuthenticators() {
         .expect_err("Symfony\\Component\\Mailer\\Exception\\TransportException to be thrown");
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
     assert!(error.message().starts_with(
-        "Failed to authenticate on SMTP server with username \"testuser\" using the following authenticators: \"CRAM-MD5\", \"LOGIN\", \"PLAIN\", \"XOAUTH2\"."
+        "Failed to authenticate on SMTP server with username \"testuser\" using the following authenticators: \"CRAM-MD5\", \"PLAIN\", \"LOGIN\", \"XOAUTH2\"."
     ));
 
     assert_eq!(
@@ -237,11 +237,11 @@ fn testConstructorWithDefaultAuthenticators() {
             "AUTH CRAM-MD5\r\n",
             "dGVzdHVzZXIgNTdlYzg2ODM5OWZhZThjY2M5OWFhZGVjZjhiZTAwNmY=\r\n",
             "RSET\r\n",
+            "AUTH PLAIN dGVzdHVzZXIAdGVzdHVzZXIAcDRzc3cwcmQ=\r\n",
+            "RSET\r\n",
             "AUTH LOGIN\r\n",
             "dGVzdHVzZXI=\r\n",
             "cDRzc3cwcmQ=\r\n",
-            "RSET\r\n",
-            "AUTH PLAIN dGVzdHVzZXIAdGVzdHVzZXIAcDRzc3cwcmQ=\r\n",
             "RSET\r\n",
             "AUTH XOAUTH2 dXNlcj10ZXN0dXNlcgFhdXRoPUJlYXJlciBwNHNzdzByZAEB\r\n",
             "RSET\r\n",

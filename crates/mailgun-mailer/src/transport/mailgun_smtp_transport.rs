@@ -15,6 +15,8 @@ use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 
 use super::add_mailgun_headers;
 
+const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Transport\\MailgunSmtpTransport";
+
 symfony_mailer::esmtp_subclass! {
     /// `class MailgunSmtpTransport extends EsmtpTransport`.
     MailgunSmtpTransport, own_send
@@ -36,7 +38,8 @@ impl MailgunSmtpTransport {
             Some(region) if region != "us" => format!("smtp.{region}.mailgun.org"),
             _ => "smtp.mailgun.org".to_owned(),
         };
-        let esmtp = EsmtpTransport::new(&host, 587, Some(false), dispatcher, logger, None, None);
+        let esmtp = EsmtpTransport::new(&host, 587, Some(false), dispatcher, logger, None, None)
+            .with_class(CLASS);
         esmtp.set_require_tls(true);
         esmtp.set_username(username);
         esmtp.set_password(password);
@@ -60,4 +63,6 @@ impl TransportInterface for MailgunSmtpTransport {
 
         self.esmtp.send(message, envelope)
     }
+
+    symfony_mailer::esmtp_subclass!(@inherited);
 }

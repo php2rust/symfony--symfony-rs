@@ -1,17 +1,20 @@
 //! Upstream: symfony/mailer Tests/Transport/RoundRobinTransportTest.php
 
 use std::sync::Arc;
-use std::thread::sleep;
-use std::time::Duration;
 
 use psr_log::{ContextValue, LogLevel};
+use symfony_clock::Seconds;
+use symfony_clock::test::ClockSensitiveTrait;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::transport::{RoundRobinTransport, TransportInterface};
 use symfony_mime::Message;
 use symfony_mime::header::{HeaderBody, Headers};
 use symfony_mime::raw_message::RawMessage;
 
-use crate::support::{Behavior, MockTransport, RecordingLogger, failure};
+use crate::smtp::dummy_stream::DummyStream;
+use crate::support::{
+    Behavior, MockTransport, RecordingLogger, envelope, failure, interactive_sendmail, smtp,
+};
 
 fn raw() -> SharedMessage {
     SharedMessage::from(RawMessage::new(""))
@@ -112,6 +115,8 @@ fn testSendOneDeadAndRecoveryNotWithinRetryPeriod() {
 
 #[test]
 fn testSendOneDeadAndRecoveryWithinRetryPeriod() {
+    let _guard = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time(true).expect("a clock");
     let t1 = MockTransport::new("t1");
     let t2 = MockTransport::with("t2", vec![failure(), Behavior::Null]);
     let t =
@@ -121,7 +126,7 @@ fn testSendOneDeadAndRecoveryWithinRetryPeriod() {
     assert_transports(&t, Some(1), &[]);
     t.send(&raw(), None).expect("sent");
     assert_transports(&t, Some(1), &[&t2]);
-    sleep(Duration::from_secs(5));
+    clock.sleep(Seconds::Int(5)).expect("sleep");
     t.send(&raw(), None).expect("sent");
     assert_transports(&t, Some(0), &[]);
     t.send(&raw(), None).expect("sent");
@@ -211,4 +216,41 @@ fn testFailureDebugInformation() {
     assert!(error.is_transport_exception());
     assert!(error.debug().contains("Transport \"t1\": Debug message 1"));
     assert!(error.debug().contains("Transport \"t2\": Debug message 2"));
+}
+
+#[test]
+fn testStopStopsTheTransportsThatHoldAConnection() {
+    let stream = DummyStream::default();
+    let nested_stream = DummyStream::default();
+    let sendmail_stream = DummyStream::default();
+    let nested =
+        RoundRobinTransport::failover(vec![smtp(&nested_stream)], None, None).expect("transport");
+    let transport = RoundRobinTransport::new(
+        vec![
+            smtp(&stream),
+            Arc::new(nested),
+            Arc::new(interactive_sendmail(&sendmail_stream)),
+            MockTransport::new("t").shared(),
+        ],
+        None,
+        None,
+    )
+    .expect("transport");
+    let envelope = envelope("sender@example.org", "recipient@example.org");
+    let message = SharedMessage::from(RawMessage::new("Message"));
+    let streams = [&stream, &nested_stream, &sendmail_stream];
+
+    for _ in 0..4 {
+        transport.send(&message, Some(&envelope)).expect("sent");
+    }
+    assert!(streams.iter().all(|stream| !stream.is_closed()));
+
+    transport.stop().expect("stopped");
+
+    assert!(streams.iter().all(|stream| stream.is_closed()));
+
+    for _ in 0..4 {
+        transport.send(&message, Some(&envelope)).expect("sent");
+    }
+    assert!(streams.iter().all(|stream| !stream.is_closed()));
 }

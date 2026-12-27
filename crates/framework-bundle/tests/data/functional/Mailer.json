@@ -116773,7 +116773,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "Symfony\\Component\\Mime\\Address",
-                    "doc": "/**\n     * @return Address Returns a \"mailbox\" as specified by RFC 2822\n     *                 Must be converted to an \"addr-spec\" when used as a \"MAIL FROM\" value in SMTP (use getAddress())\n     */",
+                    "doc": "/**\n     * @return Address Returns a \"mailbox\" as specified by RFC 5322\n     *                 Must be converted to an \"addr-spec\" when used as a \"MAIL FROM\" value in SMTP (use getAddress())\n     */",
                     "attributes": []
                 },
                 {
@@ -117805,7 +117805,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Interface for mailers able to send emails synchronously and/or asynchronously.\n *\n * Implementations must support synchronous and asynchronous sending.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Sends emails, synchronously or through a message bus.\n *\n * Implementations must support synchronous and asynchronous sending.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -118373,6 +118373,17 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "rateLimiterLocator",
+                            "type": "?Psr\\Container\\ContainerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -118431,6 +118442,17 @@
                                     ]
                                 ]
                             ]
+                        },
+                        {
+                            "name": "rateLimiter",
+                            "type": "?Symfony\\Component\\RateLimiter\\RateLimiterFactoryInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "Symfony\\Component\\Mailer\\Transport\\TransportInterface",
@@ -118558,6 +118580,15 @@
                     "type": "iterable",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "rateLimiterLocator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
                 }
             ],
             "constants": [
@@ -118603,7 +118634,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxHb29nbGVcVHJhbnNwb3J0XEdtYWlsVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxDbG91ZGZsYXJlXFRyYW5zcG9ydFxDbG91ZGZsYXJlVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -118613,7 +118644,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxJbmZvYmlwXFRyYW5zcG9ydFxJbmZvYmlwVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxHb29nbGVcVHJhbnNwb3J0XEdtYWlsVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -118623,7 +118654,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsZXJTZW5kXFRyYW5zcG9ydFxNYWlsZXJTZW5kVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxJbmZvYmlwXFRyYW5zcG9ydFxJbmZvYmlwVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -118633,7 +118664,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsZ3VuXFRyYW5zcG9ydFxNYWlsZ3VuVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsZXJTZW5kXFRyYW5zcG9ydFxNYWlsZXJTZW5kVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -118643,7 +118674,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsamV0XFRyYW5zcG9ydFxNYWlsamV0VHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsZ3VuXFRyYW5zcG9ydFxNYWlsZ3VuVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -118653,7 +118684,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsb21hdFxUcmFuc3BvcnRcTWFpbG9tYXRUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsamV0XFRyYW5zcG9ydFxNYWlsamV0VHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -118663,7 +118694,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsUGFjZVxUcmFuc3BvcnRcTWFpbFBhY2VUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsS2l0ZVxUcmFuc3BvcnRcTWFpbEtpdGVUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -118673,7 +118704,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsY2hpbXBcVHJhbnNwb3J0XE1hbmRyaWxsVHJhbnNwb3J0RmFjdG9yeQ=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsb21hdFxUcmFuc3BvcnRcTWFpbG9tYXRUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -118683,7 +118714,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxQb3N0YWxcVHJhbnNwb3J0XFBvc3RhbFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsUGFjZVxUcmFuc3BvcnRcTWFpbFBhY2VUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -118693,7 +118724,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxQb3N0bWFya1xUcmFuc3BvcnRcUG9zdG1hcmtUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsY2hpbXBcVHJhbnNwb3J0XE1hbmRyaWxsVHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -118703,7 +118734,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsdHJhcFxUcmFuc3BvcnRcTWFpbHRyYXBUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxQb3N0YWxcVHJhbnNwb3J0XFBvc3RhbFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -118713,7 +118744,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNaWNyb3NvZnRHcmFwaFxUcmFuc3BvcnRcTWljcm9zb2Z0R3JhcGhUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxQb3N0bWFya1xUcmFuc3BvcnRcUG9zdG1hcmtUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -118723,7 +118754,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxSZXNlbmRcVHJhbnNwb3J0XFJlc2VuZFRyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxQdWZmZXJQb3N0XFRyYW5zcG9ydFxQdWZmZXJQb3N0VHJhbnNwb3J0RmFjdG9yeQ=="
                                 ]
                             ],
                             [
@@ -118733,7 +118764,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxTY2FsZXdheVxUcmFuc3BvcnRcU2NhbGV3YXlUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNYWlsdHJhcFxUcmFuc3BvcnRcTWFpbHRyYXBUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -118743,7 +118774,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxTZW5kZ3JpZFxUcmFuc3BvcnRcU2VuZGdyaWRUcmFuc3BvcnRGYWN0b3J5"
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxNaWNyb3NvZnRHcmFwaFxUcmFuc3BvcnRcTWljcm9zb2Z0R3JhcGhUcmFuc3BvcnRGYWN0b3J5"
                                 ]
                             ],
                             [
@@ -118753,7 +118784,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxBbWF6b25cVHJhbnNwb3J0XFNlc1RyYW5zcG9ydEZhY3Rvcnk="
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxSZXNlbmRcVHJhbnNwb3J0XFJlc2VuZFRyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ],
                             [
@@ -118763,7 +118794,57 @@
                                 ],
                                 [
                                     "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxTY2FsZXdheVxUcmFuc3BvcnRcU2NhbGV3YXlUcmFuc3BvcnRGYWN0b3J5"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    20
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxTZW5kZ3JpZFxUcmFuc3BvcnRcU2VuZGdyaWRUcmFuc3BvcnRGYWN0b3J5"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    21
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxBbWF6b25cVHJhbnNwb3J0XFNlc1RyYW5zcG9ydEZhY3Rvcnk="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    22
+                                ],
+                                [
+                                    "string",
                                     "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxTd2VlZ29cVHJhbnNwb3J0XFN3ZWVnb1RyYW5zcG9ydEZhY3Rvcnk="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    23
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxUdXJib1NtdHBcVHJhbnNwb3J0XFR1cmJvU210cFRyYW5zcG9ydEZhY3Rvcnk="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    24
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcTWFpbGVyXEJyaWRnZVxab2hvQ3BhYXNcVHJhbnNwb3J0XFpvaG9DcGFhc1RyYW5zcG9ydEZhY3Rvcnk="
                                 ]
                             ]
                         ]
@@ -118875,6 +118956,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "setRateLimiterFactory",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "rateLimiterFactory",
+                            "type": "Symfony\\Component\\RateLimiter\\RateLimiterFactoryInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * Sets the rate limiter used to throttle the messages sent by this transport.\n     *\n     * When the limit is exceeded, send() throws a RateLimitExceededException.\n     *\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "doSend",
                     "returns": null,
                     "visibility": "protected",
@@ -118928,6 +119030,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "ensureRemoteTemplateSupport",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Symfony\\Component\\Mime\\RawMessage",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "checkThrottling",
                     "returns": null,
                     "visibility": "private",
@@ -118935,6 +119058,27 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "now",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "clock",
+                            "type": "?Psr\\Clock\\ClockInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "float",
                     "doc": null,
                     "attributes": []
                 }
@@ -118971,6 +119115,17 @@
                     "default": [
                         "float",
                         "0000000000000000"
+                    ]
+                },
+                {
+                    "name": "rateLimiterFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\RateLimiter\\RateLimiterFactoryInterface",
+                    "attributes": [],
+                    "default": [
+                        "null"
                     ]
                 },
                 {
@@ -119524,7 +119679,9 @@
             "abstract": false,
             "final": true,
             "parent": "Symfony\\Component\\Mailer\\Transport\\AbstractTransport",
-            "interfaces": [],
+            "interfaces": [
+                "Symfony\\Component\\Mailer\\Transport\\RemoteTemplateTransportInterface"
+            ],
             "traits": [],
             "doc": "/**\n * Pretends messages have been sent, but just ignores them.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
@@ -119611,6 +119768,22 @@
                     "attributes": []
                 }
             ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Mailer\\Transport\\RemoteTemplateTransportInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/mailer/Transport/RemoteTemplateTransportInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Implemented by transports that can send a {@see RemoteTemplateEmail} by\n * delegating the rendering of the email to a template hosted by the mail provider.\n *\n * @author Florent Blaison <florent.blaison@gmail.com>\n */",
+            "attributes": [],
+            "methods": [],
             "properties": [],
             "constants": []
         },
@@ -119783,7 +119956,7 @@
                 "Stringable"
             ],
             "traits": [],
-            "doc": "/**\n * Interface for all mailer transports.\n *\n * When sending emails, you should prefer MailerInterface implementations\n * as they allow asynchronous sending.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Sends emails synchronously and returns information about the sent message.\n *\n * When sending emails, you should prefer MailerInterface implementations\n * as they allow asynchronous sending.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -119900,6 +120073,17 @@
                     "parameters": [],
                     "return": "string",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "close",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Stops the SMTP transports, which reconnect on the next message.\n     */",
                     "attributes": []
                 }
             ],

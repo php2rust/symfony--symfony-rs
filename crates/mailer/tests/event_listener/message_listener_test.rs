@@ -4,8 +4,8 @@ use rstest::rstest;
 use symfony_mailer::event::MessageEvent;
 use symfony_mailer::event_listener::MessageListener;
 use symfony_mailer::{EnvelopeRef, SharedMessage};
-use symfony_mime::Message;
 use symfony_mime::header::{Header, Headers, MailboxListHeader, UnstructuredHeader};
+use symfony_mime::{AddressListEntry, Group, Message};
 
 use crate::support::{address, envelope};
 
@@ -18,6 +18,17 @@ fn mailboxes(name: &str, addresses: &[&str]) -> Header {
         MailboxListHeader::new(name, addresses.iter().map(|a| address(a)).collect())
             .expect("header"),
     )
+}
+
+fn mailbox_list(name: &str, addresses: Vec<AddressListEntry>) -> Header {
+    Header::MailboxList(MailboxListHeader::new(name, addresses).expect("header"))
+}
+
+/// `new Group('Watchers', [new Address('bcc-default@example.com')])`.
+fn watchers() -> AddressListEntry {
+    Group::new("Watchers", [address("bcc-default@example.com")])
+        .expect("group")
+        .into()
 }
 
 fn headers(list: Vec<Header>) -> Headers {
@@ -67,6 +78,15 @@ const DEFAULT_RULES: &[(&str, i64)] = &MessageListener::DEFAULT_RULES;
     headers(vec![mailboxes(
         "bcc",
         &["bcc-initial@example.com", "bcc-default@example.com", "bcc-default-1@example.com"]
+    )]),
+    DEFAULT_RULES
+)]
+#[case::bcc_add_a_bcc_holding_a_group_unique_header(
+    headers(vec![mailboxes("bcc", &["bcc-initial@example.com"])]),
+    headers(vec![mailbox_list("bcc", vec![watchers()])]),
+    headers(vec![mailbox_list(
+        "bcc",
+        vec![address("bcc-initial@example.com").into(), watchers()]
     )]),
     DEFAULT_RULES
 )]

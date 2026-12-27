@@ -11,7 +11,9 @@ use symfony_http_foundation::request::{Create, Request};
 use symfony_resend_mailer::remote_event::ResendPayloadConverter;
 use symfony_resend_mailer::webhook::ResendRequestParser;
 use symfony_webhook::client::RequestParserInterface;
-use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::test::{
+    AbstractRequestParserTestCase, equals_recorded, mock_clock, recorded_fixture,
+};
 use symfony_webhook::{Error, ExceptionClass, Result};
 
 /// `createRequest()`'s `ClockMock::withClockMock(1712569389)`.
@@ -203,5 +205,21 @@ fn testRejectForgedSignatureBeforeParsingThePayload() {
             "No signatures found matching the expected signature.".to_owned()
         ),
         test.rejected(&mut request)
+    );
+}
+
+#[test]
+fn testTheTimestampIsCheckedAgainstTheGivenClock() {
+    let test = ResendRequestParserTest;
+    let mut request = test.create_request(&sent()).expect("a request");
+    let _clock = clock::mock(TIMESTAMP + 86400);
+
+    let parser = ResendRequestParser::new(ResendPayloadConverter).with_clock(mock_clock(TIMESTAMP));
+
+    assert!(
+        parser
+            .parse(&mut request, &test.get_secret())
+            .expect("parsed")
+            .is_some()
     );
 }

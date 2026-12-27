@@ -15,6 +15,9 @@ use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, HeaderBody, Headers};
 
+const CLASS: &str =
+    "Symfony\\Component\\Mailer\\Bridge\\MailPace\\Transport\\MailPaceSmtpTransport";
+
 symfony_mailer::esmtp_subclass! {
     /// `final class MailPaceSmtpTransport extends EsmtpTransport`.
     MailPaceSmtpTransport, own_send
@@ -36,7 +39,8 @@ impl MailPaceSmtpTransport {
             logger,
             None,
             None,
-        );
+        )
+        .with_class(CLASS);
         esmtp.set_require_tls(true);
         esmtp.set_username(id);
         esmtp.set_password(id);
@@ -102,4 +106,6 @@ impl TransportInterface for MailPaceSmtpTransport {
 
         self.esmtp.send(message, envelope)
     }
+
+    symfony_mailer::esmtp_subclass!(@inherited);
 }

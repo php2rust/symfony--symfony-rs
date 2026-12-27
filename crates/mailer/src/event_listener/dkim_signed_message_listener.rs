@@ -36,6 +36,8 @@ impl std::fmt::Debug for DkimSignedMessageListener {
 impl DkimSignedMessageListener {
     /// `DkimSignedMessageListener::class`.
     pub const CLASS: &'static str = CLASS;
+    /// `DkimSignedMessageListener::PRIORITY`.
+    pub const PRIORITY: i64 = -228;
 
     /// `new DkimSignedMessageListener($signer)`.
     pub fn new(signer: Arc<DkimSigner>) -> Self {
@@ -86,7 +88,7 @@ impl EventSubscriber for DkimSignedMessageListener {
     fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
         vec![(
             MessageEvent::CLASS,
-            Subscription::Prioritized("onMessage", -128),
+            Subscription::Prioritized("onMessage", Self::PRIORITY),
         )]
     }
 }

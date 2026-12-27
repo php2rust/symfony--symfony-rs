@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, clock, ops};
+use php_value::{Value, ops};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::header_bag::HeaderBag;
 use symfony_http_foundation::request::Request;
@@ -17,7 +17,7 @@ use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_mailer::exception::Error as MailerError;
 use symfony_mailer::transport::api_support::get;
 use symfony_remote_event::PayloadConverterInterface;
-use symfony_webhook::client::{AbstractRequestParser, Parsed};
+use symfony_webhook::client::{AbstractRequestParser, Parsed, RequestClock, SharedClock};
 use symfony_webhook::hash::{hash_equals, hash_hmac};
 use symfony_webhook::{Error, Exception, Result};
 
@@ -33,9 +33,10 @@ const HEADER_TIMESTAMP: &str = "X-MOM-Webhook-Timestamp";
 const HEADER_SIGNATURE: &str = "X-MOM-Webhook-Signature";
 
 /// `final class MailomatRequestParser extends AbstractRequestParser`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct MailomatRequestParser {
     converter: MailomatPayloadConverter,
+    clock: RequestClock,
     timestamp_tolerance: i64,
 }
 
@@ -58,8 +59,17 @@ impl MailomatRequestParser {
     pub const fn new(converter: MailomatPayloadConverter, timestamp_tolerance: i64) -> Self {
         Self {
             converter,
+            clock: RequestClock::SYSTEM,
             timestamp_tolerance,
         }
+    }
+
+    /// The `$clock` argument: the clock that a timestamp is compared with,
+    /// in place of the system's time.
+    #[must_use]
+    pub fn with_clock(mut self, clock: SharedClock) -> Self {
+        self.clock = clock.into();
+        self
     }
 
     /// `validateSignature($headers, $secret)`.
@@ -82,7 +92,7 @@ impl MailomatRequestParser {
         let digits = !timestamp.is_empty() && timestamp.as_bytes().iter().all(u8::is_ascii_digit);
         if self.timestamp_tolerance > 0
             && (!digits
-                || (clock::time() - ops::to_int(&Value::String(timestamp.clone()))).abs()
+                || (self.clock.time() - ops::to_int(&Value::String(timestamp.clone()))).abs()
                     > self.timestamp_tolerance)
         {
             return Err(

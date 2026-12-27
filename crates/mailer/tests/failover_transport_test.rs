@@ -1,9 +1,9 @@
 //! Upstream: symfony/mailer Tests/Transport/FailoverTransportTest.php
 
 use std::sync::Arc;
-use std::thread::sleep;
-use std::time::Duration;
 
+use symfony_clock::Seconds;
+use symfony_clock::test::ClockSensitiveTrait;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::transport::{RoundRobinTransport, TransportInterface};
 use symfony_mime::raw_message::RawMessage;
@@ -80,6 +80,8 @@ fn testSendOneDead() {
 
 #[test]
 fn testSendOneDeadAndRecoveryWithinRetryPeriod() {
+    let _guard = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time(true).expect("a clock");
     let t1 = MockTransport::with("t1", vec![failure(), Behavior::Null]);
     let t2 = MockTransport::with(
         "t2",
@@ -89,16 +91,16 @@ fn testSendOneDeadAndRecoveryWithinRetryPeriod() {
         .expect("transport");
     t.send(&raw(), None).expect("sent"); // t1>fail - t2>sent
     assert_transports(&t, 0, &[&t1]);
-    sleep(Duration::from_secs(4));
+    clock.sleep(Seconds::Int(4)).expect("sleep");
     t.send(&raw(), None).expect("sent"); // t2>sent
     assert_transports(&t, 0, &[&t1]);
-    sleep(Duration::from_secs(4));
+    clock.sleep(Seconds::Int(4)).expect("sleep");
     t.send(&raw(), None).expect("sent"); // t2>sent
     assert_transports(&t, 0, &[&t1]);
-    sleep(Duration::from_secs(4));
+    clock.sleep(Seconds::Int(4)).expect("sleep");
     t.send(&raw(), None).expect("sent"); // t2>fail - t1>sent
     assert_transports(&t, 1, &[&t2]);
-    sleep(Duration::from_secs(4));
+    clock.sleep(Seconds::Int(4)).expect("sleep");
     t.send(&raw(), None).expect("sent"); // t1>sent
     assert_transports(&t, 1, &[&t2]);
     assert_eq!(4, t2.calls());
@@ -106,14 +108,16 @@ fn testSendOneDeadAndRecoveryWithinRetryPeriod() {
 
 #[test]
 fn testSendAllDeadWithinRetryPeriod() {
+    let _guard = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time(true).expect("a clock");
     let t1 = MockTransport::with("t1", vec![failure()]);
     let t2 = MockTransport::with("t2", vec![Behavior::Null, Behavior::Null, failure()]);
     let t = RoundRobinTransport::failover(vec![t1.shared(), t2.shared()], Some(40), None)
         .expect("transport");
     t.send(&raw(), None).expect("sent");
-    sleep(Duration::from_secs(4));
+    clock.sleep(Seconds::Int(4)).expect("sleep");
     t.send(&raw(), None).expect("sent");
-    sleep(Duration::from_secs(4));
+    clock.sleep(Seconds::Int(4)).expect("sleep");
     let error = t.send(&raw(), None).expect_err("all transports fail");
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
     assert!(error.message().contains("All transports failed."));
@@ -122,14 +126,16 @@ fn testSendAllDeadWithinRetryPeriod() {
 
 #[test]
 fn testSendOneDeadButRecover() {
+    let _guard = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time(true).expect("a clock");
     let t1 = MockTransport::with("t1", vec![failure(), Behavior::Null]);
     let t2 = MockTransport::with("t2", vec![Behavior::Null, Behavior::Null, failure()]);
     let t = RoundRobinTransport::failover(vec![t1.shared(), t2.shared()], Some(1), None)
         .expect("transport");
     t.send(&raw(), None).expect("sent");
-    sleep(Duration::from_secs(1));
+    clock.sleep(Seconds::Int(1)).expect("sleep");
     t.send(&raw(), None).expect("sent");
-    sleep(Duration::from_secs(1));
+    clock.sleep(Seconds::Int(1)).expect("sleep");
     t.send(&raw(), None).expect("sent");
     assert_eq!(3, t2.calls());
 }

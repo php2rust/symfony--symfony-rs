@@ -116,22 +116,33 @@ fn text(value: &Value) -> Option<String> {
 impl TransportFactoryInterface for SesTransportFactory {
     fn create(&self, dsn: &Dsn) -> Result<SharedTransport> {
         let scheme = dsn.get_scheme();
+        // $dsn->getOption('tenant') ?: null
+        let tenant = dsn.get_option("tenant", Value::Null);
+        let tenant = text(&tenant).filter(|_| tenant.is_truthy());
 
         if "ses+smtp" == scheme || "ses+smtps" == scheme {
-            return Ok(Arc::new(self.create_smtp(dsn)?));
+            return Ok(Arc::new(
+                self.create_smtp(dsn)?.set_tenant(tenant.as_deref()),
+            ));
         }
 
         match scheme {
-            "ses+api" => Ok(Arc::new(SesApiAsyncAwsTransport::new(
-                self.ses_client(dsn)?,
-                self.base.dispatcher.clone(),
-                self.base.logger.clone(),
-            ))),
-            "ses" | "ses+https" => Ok(Arc::new(SesHttpAsyncAwsTransport::new(
-                self.ses_client(dsn)?,
-                self.base.dispatcher.clone(),
-                self.base.logger.clone(),
-            ))),
+            "ses+api" => Ok(Arc::new(
+                SesApiAsyncAwsTransport::new(
+                    self.ses_client(dsn)?,
+                    self.base.dispatcher.clone(),
+                    self.base.logger.clone(),
+                )
+                .set_tenant(tenant.as_deref()),
+            )),
+            "ses" | "ses+https" => Ok(Arc::new(
+                SesHttpAsyncAwsTransport::new(
+                    self.ses_client(dsn)?,
+                    self.base.dispatcher.clone(),
+                    self.base.logger.clone(),
+                )
+                .set_tenant(tenant.as_deref()),
+            )),
             _ => Err(Error::unsupported_scheme(
                 dsn,
                 Some("ses"),

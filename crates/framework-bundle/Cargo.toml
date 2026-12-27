@@ -115,7 +115,7 @@ symfony-translation-contracts = { package = "php2rs-rustfony-translation-contrac
 symfony-http-client = { path = "../http-client", features = ["dependency-injection", "data-collector"] }
 # The mailer and messenger services (mailer.php, messenger.php) and
 # MailerAssertionsTrait.
-symfony-mailer = { path = "../mailer", features = ["dependency-injection", "data-collector"] }
+symfony-mailer = { path = "../mailer", features = ["clock", "dependency-injection", "data-collector"] }
 # The workflow compiler passes and the classes of a workflow definition
 # (WorkflowValidatorPass builds the definitions).
 symfony-workflow = { path = "../workflow", features = ["dependency-injection", "data-collector"] }

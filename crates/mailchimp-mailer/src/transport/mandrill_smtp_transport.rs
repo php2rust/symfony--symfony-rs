@@ -15,6 +15,9 @@ use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 
 use super::add_mandrill_headers;
 
+const CLASS: &str =
+    "Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Transport\\MandrillSmtpTransport";
+
 symfony_mailer::esmtp_subclass! {
     /// `class MandrillSmtpTransport extends EsmtpTransport`.
     MandrillSmtpTransport, own_send
@@ -38,7 +41,8 @@ impl MandrillSmtpTransport {
             logger,
             None,
             None,
-        );
+        )
+        .with_class(CLASS);
         esmtp.set_require_tls(true);
         esmtp.set_username(username);
         esmtp.set_password(password);
@@ -62,4 +66,6 @@ impl TransportInterface for MandrillSmtpTransport {
 
         self.esmtp.send(message, envelope)
     }
+
+    symfony_mailer::esmtp_subclass!(@inherited);
 }

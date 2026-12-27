@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use php_value::numeric::{Number, numeric_value};
-use php_value::{PhpString, Value, base64, clock};
+use php_value::{PhpString, Value, base64};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_matcher::is_json_request_matcher::IsJsonRequestMatcher;
@@ -16,7 +16,7 @@ use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_mailer::exception::Error as MailerError;
 use symfony_mailer::transport::api_support::get;
 use symfony_remote_event::PayloadConverterInterface;
-use symfony_webhook::client::{AbstractRequestParser, Parsed};
+use symfony_webhook::client::{AbstractRequestParser, Parsed, RequestClock, SharedClock};
 use symfony_webhook::hash::{hash_equals, hash_hmac_binary};
 use symfony_webhook::{Error, Exception, Result};
 
@@ -30,9 +30,10 @@ const INVALID_ARGUMENT_EXCEPTION: &str =
 const TIMESTAMP_TOLERANCE: i64 = 300;
 
 /// `final class AhaSendRequestParser extends AbstractRequestParser`.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default)]
 pub struct AhaSendRequestParser {
     converter: AhaSendPayloadConverter,
+    clock: RequestClock,
 }
 
 /// `empty($value)` of a header value: `""` and `"0"`.
@@ -49,7 +50,18 @@ impl AhaSendRequestParser {
     /// `new AhaSendRequestParser($converter)`.
     #[must_use]
     pub const fn new(converter: AhaSendPayloadConverter) -> Self {
-        Self { converter }
+        Self {
+            converter,
+            clock: RequestClock::SYSTEM,
+        }
+    }
+
+    /// The `$clock` argument: the clock that a timestamp is compared with,
+    /// in place of the system's time.
+    #[must_use]
+    pub fn with_clock(mut self, clock: SharedClock) -> Self {
+        self.clock = clock.into();
+        self
     }
 
     /// `sign($eventID, $timestamp, $payload, $secret)`.
@@ -102,7 +114,7 @@ impl AbstractRequestParser for AhaSendRequestParser {
         if seconds <= 0 {
             return Err(Exception::reject(406, "Invalid timestamp.").into());
         }
-        if clock::time().saturating_sub(seconds).saturating_abs() > TIMESTAMP_TOLERANCE {
+        if self.clock.time().saturating_sub(seconds).saturating_abs() > TIMESTAMP_TOLERANCE {
             return Err(
                 Exception::reject(406, "Timestamp is outside the allowed time window.").into(),
             );

@@ -29,6 +29,9 @@ mailgun+smtp://USERNAME:PASSWORD@default[?region=eu&require_tls=false]
   `MailerDeliveryEvent` or `MailerEngagementEvent`.
 
 The form body is sent as one string, not as upstream's iterable.
+- A `RemoteTemplateEmail` is sent with the template of the provider.
+- The `template` header is deprecated.
+- The request parser takes a clock (`with_clock()`).
 
 Tests: `cargo test -p symfony-mailgun-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

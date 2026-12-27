@@ -25,6 +25,8 @@ mailjet+smtp://ACCESS_KEY:SECRET_KEY@default[?require_tls=false]
 The compat `filter_var()` does not port `FILTER_VALIDATE_EMAIL`, so the
 `X-MJ-TemplateErrorReporting` check uses PHP 8.4's pattern from
 `ext/filter` (with its 320-byte limit) through `php-pcre`.
+- A `RemoteTemplateEmail` is sent with the template of the provider.
+- The `X-MJ-TemplateID` header is deprecated.
 
 Tests: `cargo test -p symfony-mailjet-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

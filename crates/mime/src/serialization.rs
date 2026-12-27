@@ -577,6 +577,24 @@ pub fn register_email_subclass(class: &'static str, read: EmailSubclassReader) {
     }
 }
 
+/// What makes an object of a class from its serialized properties.
+pub type ObjectReader = fn(PhpArray) -> std::result::Result<Object, Thrown>;
+
+/// The classes of the objects that a registered subclass of `Email` holds.
+static OBJECT_CLASSES: std::sync::RwLock<Vec<(&'static str, ObjectReader)>> =
+    std::sync::RwLock::new(Vec::new());
+
+/// Registers a class whose objects a subclass of `Email` holds (mailer's
+/// `RemoteTemplate`): `unserialize()` makes them with `read`.
+pub fn register_object_class(class: &'static str, read: ObjectReader) {
+    let mut classes = OBJECT_CLASSES
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if !classes.iter().any(|(c, _)| *c == class) {
+        classes.push((class, read));
+    }
+}
+
 /// The `__unserialize()` of a registered subclass of `Email`.
 fn email_subclass(class: &str) -> Option<EmailSubclassReader> {
     EMAIL_SUBCLASSES
@@ -1343,6 +1361,14 @@ fn classes() -> Classes {
     }
     let date: TryConstructor = Arc::new(|data| date_time_immutable(&data));
     classes.allow_with_try(DATE_TIME_IMMUTABLE, date);
+    let objects = OBJECT_CLASSES
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    for (class, read) in objects {
+        let read: TryConstructor = Arc::new(read);
+        classes.allow_with_try(class, read);
+    }
     classes
 }
 

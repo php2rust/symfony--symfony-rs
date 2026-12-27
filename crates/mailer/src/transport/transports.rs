@@ -50,6 +50,18 @@ impl Transports {
         }
         Ok(Self { transports: list })
     }
+
+    /// `close()`: stops the SMTP transports, which reconnect on the next
+    /// message.
+    ///
+    /// # Errors
+    ///
+    /// What the first `stop()` that fails throws.
+    pub fn close(&self) -> Result<()> {
+        self.transports
+            .iter()
+            .try_for_each(|(_, transport)| transport.stop_connection())
+    }
 }
 
 impl TransportInterface for Transports {

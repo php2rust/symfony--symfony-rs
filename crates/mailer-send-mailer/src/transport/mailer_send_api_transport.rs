@@ -12,11 +12,12 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
+use symfony_mailer::header::{TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{at, attachment_filename, get, string, text, truthy};
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
-use symfony_mime::header::HeaderBody;
+use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
+use symfony_mime::header::{Header, HeaderBody, Headers};
 use symfony_mime::{Address, Email};
 
 /// `getEndpoint()`'s default host.
@@ -27,6 +28,27 @@ const CLASS: &str =
 
 /// `Symfony\Component\HttpClient\Exception\JsonException`.
 const JSON_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\JsonException";
+
+/// The values of the tag headers, at most 5.
+pub(super) fn tags(headers: &Headers) -> Result<Vec<Vec<u8>>> {
+    let mut tags = Vec::new();
+    for (_, header) in headers.all() {
+        if let Header::Unstructured(value) = header
+            && TagHeader::is(header)
+        {
+            if 5 == tags.len() {
+                return Err(Error::transport(format!(
+                    "Too many \"{}\" instances present in the email headers. MailerSend does not accept more than 5 tags on an email.",
+                    TagHeader::CLASS
+                )));
+            }
+
+            tags.push(value.get_value().to_vec());
+        }
+    }
+
+    Ok(tags)
+}
 
 /// `final class MailerSendApiTransport extends AbstractApiTransport`.
 pub struct MailerSendApiTransport {
@@ -56,7 +78,7 @@ impl MailerSendApiTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            api: AbstractApiTransport::new(client, dispatcher, logger)?.with_remote_templates(),
             key: key.into(),
         })
     }
@@ -157,9 +179,17 @@ impl MailerSendApiTransport {
         Ok(response)
     }
 
-    /// `getPayload($email, $envelope)`.
-    fn get_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
+    /// `getPayload($email, $envelope)` (private; public here for upstream's
+    /// `ReflectionMethod` tests).
+    ///
+    /// # Errors
+    ///
+    /// When the envelope has no sender, the email has more than 5 tags, or
+    /// an attachment cannot be rendered.
+    pub fn get_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
         let sender = envelope.lock().get_sender()?;
+        let template = email.get_remote_template();
+        let recipients = AbstractApiTransport::get_recipients(email, envelope);
 
         let mut from = PhpArray::new();
         // array_filter(): an empty name is left out.
@@ -172,11 +202,25 @@ impl MailerSendApiTransport {
 
         let mut payload = PhpArray::new();
         payload.insert("from", Value::Array(from));
-        payload.insert(
-            "to",
-            Self::prepare_addresses(&AbstractApiTransport::get_recipients(email, envelope)),
-        );
-        payload.insert("subject", email.get_subject().map_or(Value::Null, string));
+        payload.insert("to", Self::prepare_addresses(&recipients));
+        if template.is_none() || email.get_subject().is_some() {
+            payload.insert("subject", email.get_subject().map_or(Value::Null, string));
+        }
+        if let Some(template) = template {
+            payload.insert("template_id", Value::from(template.get_reference()));
+            let variables = template.get_variables();
+            if !variables.is_empty() {
+                payload.insert(
+                    "personalization",
+                    Value::Array(PhpArray::list(recipients.iter().map(|recipient| {
+                        let mut personalization = PhpArray::new();
+                        personalization.insert("email", string(recipient.get_address()));
+                        personalization.insert("data", Value::Array(variables.clone()));
+                        Value::Array(personalization)
+                    }))),
+                );
+            }
+        }
 
         let attachments = Self::prepare_attachments(email)?;
         if !attachments.is_empty() {
@@ -212,6 +256,29 @@ impl MailerSendApiTransport {
             .filter(|h| truthy(h))
         {
             payload.insert("html", string(html));
+        }
+
+        if let Some(tracking) = TrackingHeader::from_headers(email.get_headers()) {
+            let mut settings = PhpArray::new();
+            for (field, flag) in [
+                ("track_opens", tracking.get_opens()),
+                ("track_clicks", tracking.get_clicks()),
+            ] {
+                if let Some(flag) = flag {
+                    settings.insert(field, Value::Bool(flag));
+                }
+            }
+            if !settings.is_empty() {
+                payload.insert("settings", Value::Array(settings));
+            }
+        }
+
+        let tags = tags(email.get_headers())?;
+        if !tags.is_empty() {
+            payload.insert(
+                "tags",
+                Value::Array(PhpArray::list(tags.into_iter().map(string))),
+            );
         }
 
         Ok(payload)
@@ -296,5 +363,9 @@ impl TransportInterface for MailerSendApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

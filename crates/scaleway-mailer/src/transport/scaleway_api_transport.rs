@@ -286,4 +286,8 @@ impl TransportInterface for ScalewayApiTransport {
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
     }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
+    }
 }

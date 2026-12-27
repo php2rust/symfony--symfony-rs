@@ -4,12 +4,13 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value};
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{
-    at, callback_client, get, header_line, json_body, json_response, string_of, strings_of,
+    array, at, callback_client, get, header_line, json_body, json_response, string_of, strings_of,
+    template_email,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -339,4 +340,32 @@ fn testSendForIdnDomains() {
         .expect("html");
 
     assert_eq!("foobar", send(&transport, mail));
+}
+
+#[test]
+fn testRemoteTemplate() {
+    let payload = ResendApiTransport::get_payload(
+        &template_email("tpl_123", r#"{"firstName": "Fabien"}"#),
+        &envelope(),
+    )
+    .expect("payload");
+
+    assert_eq!(
+        &array(r#"{"id": "tpl_123", "variables": {"firstName": "Fabien"}}"#),
+        at(&payload, "template")
+    );
+    for key in ["subject", "text", "html"] {
+        assert!(!payload.contains_key(&Key::from(key)));
+    }
+}
+
+#[test]
+fn testRemoteTemplateWithSubject() {
+    let mut email = template_email("tpl_123", "[]");
+    email.subject("Hello!").expect("subject");
+
+    let payload = ResendApiTransport::get_payload(&email, &envelope()).expect("payload");
+
+    assert_eq!(&Value::from("Hello!"), at(&payload, "subject"));
+    assert_eq!(&array(r#"{"id": "tpl_123"}"#), at(&payload, "template"));
 }

@@ -23,6 +23,7 @@ mailomat://USERNAME:PASSWORD@default
   `X-MOM-Webhook-Signature` HMAC and the timestamp window (43200 s by
   default, 0 turns it off), and `MailomatPayloadConverter` turns the
   payload into a `MailerDeliveryEvent` or `MailerEngagementEvent`.
+- The request parser takes a clock (`with_clock()`).
 
 Tests: `cargo test -p symfony-mailomat-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

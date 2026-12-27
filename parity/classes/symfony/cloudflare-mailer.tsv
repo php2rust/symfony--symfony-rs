@@ -1,0 +1,4 @@
+# symfony/cloudflare-mailer at 88192be1c0c075f098db6eede9711ebd14353f37: upstream file	classes	code lines	status	rust files
+Transport/CloudflareApiTransport.php	CloudflareApiTransport	128	ported	crates/cloudflare-mailer/src/transport/cloudflare_api_transport.rs
+Transport/CloudflareSmtpTransport.php	CloudflareSmtpTransport	13	ported	crates/cloudflare-mailer/src/transport/cloudflare_smtp_transport.rs
+Transport/CloudflareTransportFactory.php	CloudflareTransportFactory	29	ported	crates/cloudflare-mailer/src/transport/cloudflare_transport_factory.rs

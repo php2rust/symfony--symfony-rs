@@ -6290,6 +6290,7 @@ name = "symfony-aha-send-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
@@ -6447,8 +6448,11 @@ dependencies = [
  "rstest",
  "sha2 0.11.3",
  "symfony-http-client",
+ "symfony-http-foundation",
  "symfony-mailer",
  "symfony-mime",
+ "symfony-remote-event",
+ "symfony-webhook",
 ]
 
 [[package]]
@@ -6496,6 +6500,7 @@ name = "symfony-brevo-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
@@ -6629,6 +6634,19 @@ name = "symfony-clock"
 version = "0.1.0"
 dependencies = [
  "php2rs-rustfony-clock",
+]
+
+[[package]]
+name = "symfony-cloudflare-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-mailer",
+ "symfony-mime",
 ]
 
 [[package]]
@@ -7166,10 +7184,17 @@ dependencies = [
 name = "symfony-google-mailer"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.4.4",
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rsa",
  "rstest",
+ "sha2 0.11.3",
+ "symfony-http-client",
  "symfony-mailer",
+ "symfony-mime",
 ]
 
 [[package]]
@@ -7560,6 +7585,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-mail-kite-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-mailer",
+ "symfony-mime",
+]
+
+[[package]]
 name = "symfony-mail-pace-mailer"
 version = "0.1.0"
 dependencies = [
@@ -7597,8 +7635,11 @@ dependencies = [
  "md-5",
  "php2rs-compatibility-tools",
  "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
  "php2rs-rustfony-console",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-date",
  "php2rust-regex",
  "php2rust-twig",
  "php2rust-value",
@@ -7616,6 +7657,7 @@ dependencies = [
  "symfony-mailer",
  "symfony-messenger",
  "symfony-mime",
+ "symfony-rate-limiter",
  "symfony-twig-bridge",
 ]
 
@@ -7641,6 +7683,7 @@ name = "symfony-mailgun-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
@@ -7658,6 +7701,7 @@ name = "symfony-mailjet-mailer"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-regex",
@@ -8248,6 +8292,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-puffer-post-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-mailer",
+ "symfony-mime",
+]
+
+[[package]]
 name = "symfony-pushover-notifier"
 version = "0.1.0"
 dependencies = [
@@ -8402,11 +8459,23 @@ version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
  "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-date",
  "php2rust-value",
+ "rcgen",
+ "rsa",
  "rstest",
+ "sha1 0.11.0",
+ "sha2 0.11.3",
+ "symfony-cache",
+ "symfony-cache-contracts",
  "symfony-http-client",
+ "symfony-http-foundation",
  "symfony-mailer",
  "symfony-mime",
+ "symfony-remote-event",
+ "symfony-webhook",
+ "twox-hash",
+ "x509-cert 0.3.2",
 ]
 
 [[package]]
@@ -8986,6 +9055,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-turbo-smtp-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-date",
+ "php2rust-regex",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-http-foundation",
+ "symfony-mailer",
+ "symfony-mime",
+ "symfony-remote-event",
+ "symfony-webhook",
+]
+
+[[package]]
 name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
@@ -9351,6 +9438,20 @@ dependencies = [
  "rstest",
  "symfony-http-client",
  "symfony-notifier",
+]
+
+[[package]]
+name = "symfony-zoho-cpaas-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rust-regex",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-mailer",
+ "symfony-mime",
 ]
 
 [[package]]

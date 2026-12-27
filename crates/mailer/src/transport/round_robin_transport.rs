@@ -19,7 +19,7 @@ use psr_log::{ContextValue, LoggerInterface, NullLogger};
 use crate::exception::{Error, Result};
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
-use crate::transport::abstract_transport::microtime;
+use crate::transport::abstract_transport::clock_microtime;
 use crate::transport::transport_interface::{SharedTransport, TransportInterface};
 
 /// Which class the transport is.
@@ -212,7 +212,7 @@ impl RoundRobinTransport {
             match state.dead.iter().position(|(i, _)| *i == index) {
                 None => break,
                 Some(position) => {
-                    if microtime() - state.dead[position].1 > self.retry_period as f64 {
+                    if clock_microtime() - state.dead[position].1 > self.retry_period as f64 {
                         state.dead.remove(position);
                         break;
                     }
@@ -225,6 +225,17 @@ impl RoundRobinTransport {
         }
         state.cursor = self.move_cursor(cursor);
         Some(usize::try_from(cursor).unwrap_or(0))
+    }
+
+    /// `stop()`: closes the connections of the transports.
+    ///
+    /// # Errors
+    ///
+    /// What the first `stop()` that fails throws.
+    pub fn stop(&self) -> Result<()> {
+        self.transports
+            .iter()
+            .try_for_each(|transport| transport.stop_connection())
     }
 
     /// `getNextTransport()`.
@@ -263,7 +274,7 @@ impl TransportInterface for RoundRobinTransport {
                         vec![("exception".to_owned(), ContextValue::Exception(Arc::new(e)))],
                     );
                     let mut state = self.lock();
-                    let now = microtime();
+                    let now = clock_microtime();
                     let index = self.object_index(index);
                     match state.dead.iter_mut().find(|(i, _)| *i == index) {
                         Some(entry) => entry.1 = now,
@@ -274,6 +285,10 @@ impl TransportInterface for RoundRobinTransport {
             }
         }
         Err(exception.unwrap_or_else(|| Error::transport("No transports found.")))
+    }
+
+    fn stop_connection(&self) -> Result<()> {
+        self.stop()
     }
 }
 

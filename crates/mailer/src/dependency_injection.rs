@@ -37,7 +37,9 @@ use crate::event_listener::message_listener::MessageListener;
 use crate::event_listener::message_logger_listener::MessageLoggerListener;
 use crate::event_listener::messenger_transport_listener::MessengerTransportListener;
 use crate::event_listener::smime_certificate_repository_interface::SmimeCertificateRepositoryInterface;
-use crate::event_listener::smime_encrypted_message_listener::SmimeEncryptedMessageListener;
+use crate::event_listener::smime_encrypted_message_listener::{
+    OnMissingCertificate, SmimeEncryptedMessageListener,
+};
 use crate::event_listener::smime_signed_message_listener::SmimeSignedMessageListener;
 use crate::exception::Error as MailerError;
 use crate::mailer::{Mailer, MailerInterface};
@@ -607,7 +609,24 @@ impl SmimeCertificateRepositoryInterface for ObjectCertificateRepository {
     }
 }
 
-/// `new SmimeEncryptedMessageListener($smimeRepository, $cipher)`.
+/// The `$onMissingCertificate` argument (`send_unencrypted` by default).
+fn on_missing_certificate(value: &Value) -> OnMissingCertificate {
+    let Some(value) = text(value) else {
+        return OnMissingCertificate::default();
+    };
+    [
+        OnMissingCertificate::SendUnencrypted,
+        OnMissingCertificate::Fail,
+        OnMissingCertificate::Skip,
+    ]
+    .into_iter()
+    .find(|mode| mode.as_str() == value)
+    // PHP goes on with the encryption for every other string
+    .unwrap_or(OnMissingCertificate::Encrypt)
+}
+
+/// `new SmimeEncryptedMessageListener($smimeRepository, $cipher,
+/// $onMissingCertificate, $encryptForSender, $logger)`.
 fn new_smime_encrypted_message_listener(arguments: &PhpArray) -> Result<Value> {
     let repository = argument(arguments, 0, "smimeRepository");
     if !repository
@@ -627,6 +646,9 @@ fn new_smime_encrypted_message_listener(arguments: &PhpArray) -> Result<Value> {
     let listener = SmimeEncryptedMessageListener::new(
         Arc::new(ObjectCertificateRepository(repository)),
         cipher,
+        on_missing_certificate(&argument(arguments, 2, "onMissingCertificate")),
+        argument(arguments, 3, "encryptForSender").is_truthy(),
+        logger_of(&argument(arguments, 4, "logger")),
     );
     Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
 }

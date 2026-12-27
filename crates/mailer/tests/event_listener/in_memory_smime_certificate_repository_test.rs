@@ -1,0 +1,29 @@
+//! Upstream: symfony/mailer Tests/EventListener/InMemorySmimeCertificateRepositoryTest.php
+
+use symfony_mailer::event_listener::{
+    InMemorySmimeCertificateRepository, SmimeCertificateRepositoryInterface,
+};
+
+fn find(repository: &InMemorySmimeCertificateRepository, email: &str) -> Option<String> {
+    repository
+        .find_certificate_path_for(email)
+        .expect("no exception")
+}
+
+#[test]
+fn testReturnsTheConfiguredCertificatePath() {
+    let repository =
+        InMemorySmimeCertificateRepository::new([("user@example.com", "/path/to/user.crt")]);
+
+    assert_eq!(
+        Some("/path/to/user.crt"),
+        find(&repository, "user@example.com").as_deref()
+    );
+}
+
+#[test]
+fn testReturnsNullForUnknownAddress() {
+    let repository = InMemorySmimeCertificateRepository::default();
+
+    assert_eq!(None, find(&repository, "unknown@example.com"));
+}

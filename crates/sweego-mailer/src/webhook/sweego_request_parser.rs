@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value, base64, clock, ops};
+use php_value::{PhpString, Value, base64, ops};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_matcher::header_request_matcher::HeaderRequestMatcher;
@@ -15,7 +15,7 @@ use symfony_http_foundation::request_matcher::method_request_matcher::MethodRequ
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_mailer::exception::Error as MailerError;
 use symfony_remote_event::PayloadConverterInterface;
-use symfony_webhook::client::{AbstractRequestParser, Parsed};
+use symfony_webhook::client::{AbstractRequestParser, Parsed, RequestClock, SharedClock};
 use symfony_webhook::hash::{hash_equals, hash_hmac_binary};
 use symfony_webhook::{Error, Exception, Result};
 
@@ -29,9 +29,10 @@ const INVALID_ARGUMENT_EXCEPTION: &str =
 const TIMESTAMP_TOLERANCE: i64 = 300;
 
 /// `final class SweegoRequestParser extends AbstractRequestParser`.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default)]
 pub struct SweegoRequestParser {
     converter: SweegoPayloadConverter,
+    clock: RequestClock,
 }
 
 /// `$request->headers->get($name)`.
@@ -53,14 +54,25 @@ impl SweegoRequestParser {
     /// `new SweegoRequestParser($converter)`.
     #[must_use]
     pub const fn new(converter: SweegoPayloadConverter) -> Self {
-        Self { converter }
+        Self {
+            converter,
+            clock: RequestClock::SYSTEM,
+        }
+    }
+
+    /// The `$clock` argument: the clock that a timestamp is compared with,
+    /// in place of the system's time.
+    #[must_use]
+    pub fn with_clock(mut self, clock: SharedClock) -> Self {
+        self.clock = clock.into();
+        self
     }
 
     /// `validateSignature($request, $secret)`.
-    fn validate_signature(request: &mut Request, secret: &str) -> Result<()> {
+    fn validate_signature(&self, request: &mut Request, secret: &str) -> Result<()> {
         let timestamp = header(request, "webhook-timestamp").unwrap_or_default();
 
-        if (clock::time() - ops::to_int(&Value::String(timestamp.clone()))).abs()
+        if (self.clock.time() - ops::to_int(&Value::String(timestamp.clone()))).abs()
             > TIMESTAMP_TOLERANCE
         {
             return Err(
@@ -126,7 +138,7 @@ impl AbstractRequestParser for SweegoRequestParser {
             return Err(Exception::reject(406, "Signature is required.").into());
         }
 
-        Self::validate_signature(request, secret)?;
+        self.validate_signature(request, secret)?;
 
         let content = Value::Array(request.to_array()?);
 

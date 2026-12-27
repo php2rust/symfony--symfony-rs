@@ -12,13 +12,13 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
-use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
     ResponseError, at, attachment_content_type, get, status_and_array, string, text,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, HeaderBody};
 use symfony_mime::{Address, Email};
 
@@ -29,7 +29,7 @@ const CLASS: &str =
     "Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Transport\\MandrillApiTransport";
 
 /// The headers `getPayload()` does not send as headers.
-const SKIPPED_HEADERS: [&str; 7] = [
+const SKIPPED_HEADERS: [&str; 9] = [
     "from",
     "to",
     "cc",
@@ -37,6 +37,8 @@ const SKIPPED_HEADERS: [&str; 7] = [
     "subject",
     "content-type",
     "x-mc-subaccount",
+    "x-mc-returnpathdomain",
+    "x-track",
 ];
 
 /// `getEndpoint()` of the Mandrill transports.
@@ -120,7 +122,7 @@ impl MandrillApiTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            api: AbstractApiTransport::new(client, dispatcher, logger)?.with_remote_templates(),
             key: key.into(),
         })
     }
@@ -147,7 +149,15 @@ impl MandrillApiTransport {
     ) -> Result<Response> {
         let mut options = PhpArray::new();
         options.insert("json", Value::Array(self.get_payload(email, envelope)?));
-        let url = format!("https://{}/api/1.0/messages/send.json", self.get_endpoint());
+        let endpoint = if email.get_remote_template().is_some() {
+            "send-template"
+        } else {
+            "send"
+        };
+        let url = format!(
+            "https://{}/api/1.0/messages/{endpoint}.json",
+            self.get_endpoint()
+        );
         let response = self
             .api
             .http
@@ -198,7 +208,9 @@ impl MandrillApiTransport {
     ///
     /// When the envelope has no sender, or a header or attachment cannot
     /// be rendered.
+    #[expect(clippy::too_many_lines, reason = "one method, as upstream")]
     pub fn get_payload(&self, email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
+        let template = email.get_remote_template();
         let sender = envelope.lock().get_sender()?;
         let mut message = PhpArray::new();
         message.insert(
@@ -215,15 +227,30 @@ impl MandrillApiTransport {
                 .and_then(AbstractApiTransport::body_string)
                 .map_or(Value::Null, string),
         );
-        message.insert("subject", email.get_subject().map_or(Value::Null, string));
+        if template.is_none() || email.get_subject().is_some() {
+            message.insert("subject", email.get_subject().map_or(Value::Null, string));
+        }
         message.insert("from_email", string(sender.get_address()));
         message.insert(
             "to",
             Value::Array(Self::get_recipients_payload(email, envelope)),
         );
 
+        if let Some(template) = template {
+            for (name, content) in template.get_variables() {
+                let mut variable = PhpArray::new();
+                variable.insert("name", Value::from(name.clone()));
+                variable.insert("content", content.clone());
+                push(&mut message, "global_merge_vars", Value::Array(variable));
+            }
+        }
+
         if let Some(subaccount) = email.get_headers().get("X-MC-Subaccount") {
             message.insert("subaccount", string(subaccount.get_body_as_string()?));
+        }
+
+        if let Some(domain) = email.get_headers().get("X-MC-ReturnPathDomain") {
+            message.insert("return_path_domain", string(domain.get_body_as_string()?));
         }
 
         if !sender.get_name().is_empty() {
@@ -255,6 +282,17 @@ impl MandrillApiTransport {
                 push(&mut message, "images", Value::Array(att));
             } else {
                 push(&mut message, "attachments", Value::Array(att));
+            }
+        }
+
+        if let Some(tracking) = TrackingHeader::from_headers(email.get_headers()) {
+            for (field, flag) in [
+                ("track_opens", tracking.get_opens()),
+                ("track_clicks", tracking.get_clicks()),
+            ] {
+                if let Some(flag) = flag {
+                    message.insert(field, Value::Bool(flag));
+                }
             }
         }
 
@@ -298,6 +336,10 @@ impl MandrillApiTransport {
         let mut payload = PhpArray::new();
         payload.insert("key", Value::from(self.key.as_str()));
         payload.insert("message", Value::Array(message));
+        if let Some(template) = template {
+            payload.insert("template_name", Value::from(template.get_reference()));
+            payload.insert("template_content", Value::Array(PhpArray::new()));
+        }
 
         Ok(payload)
     }
@@ -377,5 +419,9 @@ impl TransportInterface for MandrillApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

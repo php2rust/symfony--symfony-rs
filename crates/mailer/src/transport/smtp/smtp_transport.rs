@@ -351,7 +351,7 @@ impl SmtpState {
     fn do_mail_from_command(&mut self, address: &[u8], smtputf8: bool) -> Result<()> {
         if smtputf8 && !self.server_supports_smtp_utf8() {
             return Err(Error::invalid_argument(
-                "Invalid addresses: non-ASCII characters not supported in local-part of email.",
+                "The SMTP server does not support the SMTPUTF8 extension required to send to addresses with non-ASCII characters in their local-part.",
             ));
         }
         let mut command = b"MAIL FROM:<".to_vec();
@@ -499,7 +499,7 @@ impl SmtpTransport {
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Self {
-        let base = AbstractTransport::new(dispatcher, logger);
+        let base = AbstractTransport::new(dispatcher, logger).with_class(CLASS);
         let stream = stream.unwrap_or_else(|| Box::new(SocketStream::new()));
         let state = SmtpState::new(stream, base.get_logger().clone());
         Self {
@@ -513,6 +513,11 @@ impl SmtpTransport {
             base,
             state: Mutex::new(state),
         }
+    }
+
+    /// The class that extends this one.
+    pub(crate) const fn set_class(&mut self, class: &'static str) {
+        self.base.set_class(class);
     }
 
     pub(crate) fn state(&self) -> MutexGuard<'_, SmtpState> {
@@ -636,6 +641,14 @@ impl TransportInterface for SmtpTransport {
                 Ok(sent)
             }
         }
+    }
+
+    fn abstract_transport(&self) -> Option<&AbstractTransport> {
+        Some(&self.base)
+    }
+
+    fn stop_connection(&self) -> Result<()> {
+        self.stop()
     }
 }
 

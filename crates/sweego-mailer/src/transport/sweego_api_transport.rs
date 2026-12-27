@@ -156,6 +156,16 @@ impl SweegoApiTransport {
         payload.insert("campaign-type", Value::from("transac"));
         payload.insert("channel", Value::from("email"));
 
+        let emails = email.get_cc();
+        if !emails.is_empty() {
+            payload.insert("cc", Self::format_addresses(&emails)?);
+        }
+
+        let emails = email.get_bcc();
+        if !emails.is_empty() {
+            payload.insert("bcc", Self::format_addresses(&emails)?);
+        }
+
         // Sweego API supports a single reply-to address
         if let Some(reply_to) = email.get_reply_to().first() {
             payload.insert("reply-to", Self::format_address(reply_to)?);
@@ -225,7 +235,7 @@ impl SweegoApiTransport {
         let mut headers_prepared = PhpArray::new();
         for (name, header) in headers.all() {
             // Sweego API does not accept those headers, and a Bcc header would show the Bcc addresses to every recipient.
-            if ["to", "bcc", "from", "subject", "reply-to"].contains(&name) {
+            if ["to", "cc", "bcc", "from", "subject", "reply-to"].contains(&name) {
                 continue;
             }
 
@@ -288,5 +298,9 @@ impl TransportInterface for SweegoApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

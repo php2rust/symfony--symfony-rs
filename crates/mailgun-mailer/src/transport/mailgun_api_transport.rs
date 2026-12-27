@@ -9,17 +9,20 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value, path, url};
 use psr_log::LoggerInterface;
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
-use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::abstract_transport::stringify_addresses;
 use symfony_mailer::transport::api_support::{
-    ResponseError, at, attachment_filename, status_and_array, string, text,
+    ResponseError, at, attachment_filename, json_or_throw, status_and_array, string, text,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::{
+    EnvelopeRef, RemoteTemplateEmail, RemoteTemplateEmailExt as _, SentMessage, SharedMessage,
+};
 use symfony_mime::header::{Header, HeaderBody};
 use symfony_mime::part::multipart::form_data_part::{FormKey, FormValue};
 use symfony_mime::part::{DataPart, MultipartPart};
@@ -161,7 +164,7 @@ impl MailgunApiTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            api: AbstractApiTransport::new(client, dispatcher, logger)?.with_remote_templates(),
             key: key.into(),
             domain: domain.into(),
             region: region.map(ToOwned::to_owned),
@@ -255,6 +258,7 @@ impl MailgunApiTransport {
     ///
     /// When the envelope has no sender, or an address, header or
     /// attachment cannot be rendered.
+    #[expect(clippy::too_many_lines, reason = "one method, as upstream")]
     pub fn get_payload(email: &mut Email, envelope: &EnvelopeRef) -> Result<Payload> {
         let sender = envelope.lock().get_sender()?;
         email
@@ -276,11 +280,14 @@ impl MailgunApiTransport {
                 email, envelope,
             ))?),
         );
-        set(
-            &mut payload,
-            "subject",
-            FormValue::String(email.get_subject().unwrap_or_default()),
-        );
+        let template = email.get_remote_template();
+        if template.is_none() || email.get_subject().is_some() {
+            set(
+                &mut payload,
+                "subject",
+                FormValue::String(email.get_subject().unwrap_or_default()),
+            );
+        }
         set(
             &mut payload,
             "attachment",
@@ -318,8 +325,31 @@ impl MailgunApiTransport {
             set(&mut payload, "html", FormValue::String(html));
         }
 
+        // resolve the generic header first, so a native o:/h:/t:/v: header always wins regardless of iteration order
+        if let Some(tracking) = TrackingHeader::from_headers(email.get_headers()) {
+            for (field, flag) in [
+                ("o:tracking-opens", tracking.get_opens()),
+                ("o:tracking-clicks", tracking.get_clicks()),
+            ] {
+                if let Some(flag) = flag {
+                    let value: &[u8] = if flag { b"yes" } else { b"no" };
+                    set(&mut payload, field, FormValue::String(value.to_vec()));
+                }
+            }
+        }
+
         for (name, header) in email.get_headers().all() {
-            if ["from", "to", "cc", "bcc", "subject", "content-type"].contains(&name) {
+            if [
+                "from",
+                "to",
+                "cc",
+                "bcc",
+                "subject",
+                "content-type",
+                "x-track",
+            ]
+            .contains(&name)
+            {
                 continue;
             }
 
@@ -347,6 +377,17 @@ impl MailgunApiTransport {
             let header_name = if ["h:", "t:", "o:", "v:"].contains(&prefix)
                 || ["recipient-variables", "template", "amp-html"].contains(&name)
             {
+                if "template" == name {
+                    trigger_deprecation(
+                        b"symfony/mailgun-mailer",
+                        b"8.2",
+                        format!(
+                            "Using the \"template\" email header to select a Mailgun template is deprecated, use a \"{}\" instead.",
+                            RemoteTemplateEmail::CLASS
+                        )
+.as_bytes(),
+                    );
+                }
                 header.get_name().to_owned()
             } else {
                 format!("h:{}", header.get_name())
@@ -357,6 +398,23 @@ impl MailgunApiTransport {
                 header_name.as_str(),
                 FormValue::String(header.get_body_as_string()?),
             );
+        }
+
+        if let Some(template) = template {
+            set(
+                &mut payload,
+                "template",
+                FormValue::String(template.get_reference().into()),
+            );
+            let variables = template.get_variables();
+            if !variables.is_empty() {
+                let encoded = json_or_throw(variables)?;
+                set(
+                    &mut payload,
+                    "t:variables",
+                    FormValue::String(encoded.into()),
+                );
+            }
         }
 
         Ok(payload)
@@ -468,5 +526,9 @@ impl TransportInterface for MailgunApiTransport {
                 self.do_send_api(sent_message, &mut email, &envelope)
             },
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

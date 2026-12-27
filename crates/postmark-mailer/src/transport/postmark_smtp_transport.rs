@@ -11,11 +11,14 @@ use std::sync::Arc;
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::exception::{Error, Result};
-use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, Headers};
+
+const CLASS: &str =
+    "Symfony\\Component\\Mailer\\Bridge\\Postmark\\Transport\\PostmarkSmtpTransport";
 
 /// `class PostmarkSmtpTransport extends EsmtpTransport`.
 #[derive(Debug)]
@@ -46,7 +49,8 @@ impl PostmarkSmtpTransport {
             logger,
             None,
             None,
-        );
+        )
+        .with_class(CLASS);
         esmtp.set_require_tls(true);
         esmtp.set_username(id);
         esmtp.set_password(id);
@@ -109,6 +113,12 @@ impl PostmarkSmtpTransport {
             }
         }
 
+        TrackingHeader::replace_with_native(
+            headers,
+            ("X-PM-TrackOpens", ["true", "false"]),
+            ("X-PM-TrackLinks", ["HtmlAndText", "None"]),
+        )?;
+
         if let Some(message_stream) = &self.message_stream
             && !headers.has("X-PM-Message-Stream")
         {
@@ -137,6 +147,8 @@ impl TransportInterface for PostmarkSmtpTransport {
 
         self.esmtp.send(message, envelope)
     }
+
+    symfony_mailer::esmtp_subclass!(@inherited);
 }
 
 /// `assertEquals()` of two transports.

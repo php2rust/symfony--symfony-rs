@@ -23,6 +23,8 @@ resend://resend:API_KEY@default
   `svix-timestamp` window (300 s), and `ResendPayloadConverter` turns the
   payload into a `MailerDeliveryEvent` (with the drop reason) or
   `MailerEngagementEvent`.
+- A `RemoteTemplateEmail` is sent with the template of the provider.
+- The request parser takes a clock (`with_clock()`).
 
 Tests: `cargo test -p symfony-resend-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

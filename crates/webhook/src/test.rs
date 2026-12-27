@@ -234,3 +234,17 @@ fn event_equals(expected: &serde_json::Value, event: &symfony_remote_event::Even
         _ => false,
     }
 }
+
+/// `new MockClock('@'.$timestamp)`.
+///
+/// # Panics
+///
+/// When the timestamp is not a date (a test bug).
+#[must_use]
+pub fn mock_clock(timestamp: i64) -> symfony_clock::SharedClock {
+    #[expect(clippy::expect_used, reason = "test helper: a bad date is a test bug")]
+    std::sync::Arc::new(
+        symfony_clock::MockClock::new(format!("@{timestamp}").as_str(), None)
+            .expect("a mock clock"),
+    )
+}

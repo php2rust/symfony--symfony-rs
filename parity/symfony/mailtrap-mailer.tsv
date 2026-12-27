@@ -1,6 +1,9 @@
-# symfony/mailtrap-mailer at 1fb9f33ade0c344db8b6d1c8879edbf5ced804d3: upstream test	method	status	rust test
+# symfony/mailtrap-mailer at 2464f71581b254b39bda8842af0e1c93c321cfa8: upstream test	method	status	rust test
 Tests/Transport/MailtrapApiTransportTest.php	MailtrapApiTransportTest::testCustomHeader	ported	crates/mailtrap-mailer/tests/transport/mailtrap_api_transport_test.rs::testCustomHeader
 Tests/Transport/MailtrapApiTransportTest.php	MailtrapApiTransportTest::testMultipleTagsAreNotAllowed	ported	crates/mailtrap-mailer/tests/transport/mailtrap_api_transport_test.rs::testMultipleTagsAreNotAllowed
+Tests/Transport/MailtrapApiTransportTest.php	MailtrapApiTransportTest::testRemoteTemplate	ported	crates/mailtrap-mailer/tests/transport/mailtrap_api_transport_test.rs::testRemoteTemplate
+Tests/Transport/MailtrapApiTransportTest.php	MailtrapApiTransportTest::testRemoteTemplateRejectsCategory	ported	crates/mailtrap-mailer/tests/transport/mailtrap_api_transport_test.rs::testRemoteTemplateRejectsCategory
+Tests/Transport/MailtrapApiTransportTest.php	MailtrapApiTransportTest::testRemoteTemplateRejectsSubject	ported	crates/mailtrap-mailer/tests/transport/mailtrap_api_transport_test.rs::testRemoteTemplateRejectsSubject
 Tests/Transport/MailtrapApiTransportTest.php	MailtrapApiTransportTest::testSendThrowsForErrorResponse	ported	crates/mailtrap-mailer/tests/transport/mailtrap_api_transport_test.rs::testSendThrowsForErrorResponse
 Tests/Transport/MailtrapApiTransportTest.php	MailtrapApiTransportTest::testSendToLiveApi	ported	crates/mailtrap-mailer/tests/transport/mailtrap_api_transport_test.rs::testSendToLiveApi
 Tests/Transport/MailtrapApiTransportTest.php	MailtrapApiTransportTest::testSendToSandboxApi	ported	crates/mailtrap-mailer/tests/transport/mailtrap_api_transport_test.rs::testSendToSandboxApi

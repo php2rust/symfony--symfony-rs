@@ -126129,7 +126129,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Interface for mailers able to send emails synchronously and/or asynchronously.\n *\n * Implementations must support synchronous and asynchronous sending.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Sends emails, synchronously or through a message bus.\n *\n * Implementations must support synchronous and asynchronous sending.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {

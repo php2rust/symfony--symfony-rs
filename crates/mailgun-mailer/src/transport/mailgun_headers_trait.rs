@@ -5,7 +5,7 @@
 //! Upstream: symfony/mailgun-mailer Transport/MailgunHeadersTrait.php
 
 use php_value::{PhpArray, Value, json};
-use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::api_support::string;
 use symfony_mime::Result;
 use symfony_mime::header::{Header, Headers};
@@ -55,6 +55,12 @@ pub fn add_mailgun_headers(headers: &mut Headers) -> Result<()> {
             }
         }
     }
+
+    TrackingHeader::replace_with_native(
+        headers,
+        ("X-Mailgun-Track-Opens", ["yes", "no"]),
+        ("X-Mailgun-Track-Clicks", ["yes", "no"]),
+    )?;
 
     if !metadata.is_empty() {
         // json_encode($metadata): an array of strings always encodes

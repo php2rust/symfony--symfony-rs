@@ -20,6 +20,10 @@ use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 use super::add_mandrill_headers;
 use super::mandrill_api_transport::{endpoint, error_response};
 
+/// `MandrillHttpTransport::class`.
+const CLASS: &str =
+    "Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Transport\\MandrillHttpTransport";
+
 /// `class MandrillHttpTransport extends AbstractHttpTransport`.
 pub struct MandrillHttpTransport {
     http: AbstractHttpTransport,
@@ -48,7 +52,7 @@ impl MandrillHttpTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            http: AbstractHttpTransport::new(client, dispatcher, logger)?,
+            http: AbstractHttpTransport::new(client, dispatcher, logger)?.with_class(CLASS),
             key: key.into(),
         })
     }
@@ -165,5 +169,9 @@ impl TransportInterface for MandrillHttpTransport {
             .send(&self.to_string(), &message, envelope, |sent| {
                 self.do_send_http(sent)
             })
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.http.base)
     }
 }

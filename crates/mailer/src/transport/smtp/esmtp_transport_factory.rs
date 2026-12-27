@@ -9,7 +9,6 @@ use std::any::Any;
 use std::sync::Arc;
 
 use php_value::array::Key;
-use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
 use php_value::{PhpArray, Value, ops};
 
 use super::esmtp_transport::EsmtpTransport;
@@ -28,11 +27,6 @@ pub struct EsmtpTransportFactory {
     base: AbstractTransportFactory,
 }
 
-/// `filter_var($value, FILTER_VALIDATE_BOOL)`.
-fn is_true(value: &Value) -> bool {
-    filter_var(value, FILTER_VALIDATE_BOOLEAN, &Value::Null).is_ok_and(|v| v.is_truthy())
-}
-
 /// `'' === $value`.
 fn is_empty_string(value: &Value) -> bool {
     matches!(value, Value::String(s) if s.is_empty())
@@ -43,6 +37,31 @@ fn string(value: &Value) -> String {
     value
         .to_php_string()
         .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+}
+
+/// The `timeout` option: a positive number of seconds.
+fn timeout_option(dsn: &Dsn) -> Result<Option<f64>> {
+    let timeout = dsn.get_option("timeout", Value::Null);
+    if timeout.is_null() {
+        return Ok(None);
+    }
+    let is_numeric = match &timeout {
+        Value::Int(_) | Value::Float(_) => true,
+        Value::String(text) => php_value::numeric::is_numeric(text.as_bytes()),
+        _ => false,
+    };
+    let seconds = ops::to_float(&timeout);
+    if !is_numeric || seconds <= 0.0 {
+        let given = if matches!(timeout, Value::Array(_)) {
+            "Array".to_owned()
+        } else {
+            string(&timeout)
+        };
+        return Err(Error::invalid_argument(format!(
+            "The \"timeout\" option is not valid: it must be a positive number of seconds, \"{given}\" given."
+        )));
+    }
+    Ok(Some(seconds))
 }
 
 impl EsmtpTransportFactory {
@@ -61,13 +80,13 @@ impl EsmtpTransportFactory {
     ///
     /// The `UnsupportedSchemeException` of another scheme, and the
     /// `InvalidArgumentException` of a local domain with control
-    /// characters.
+    /// characters and of a `timeout` that is no positive number.
     pub fn create_esmtp(&self, dsn: &Dsn) -> Result<EsmtpTransport> {
         if !SCHEMES.contains(&dsn.get_scheme()) {
             return Err(Error::unsupported_scheme(dsn, Some("smtp"), SCHEMES));
         }
         let auto_tls = is_empty_string(&dsn.get_option("auto_tls", Value::Null))
-            || is_true(&dsn.get_option("auto_tls", Value::Bool(true)));
+            || dsn.get_boolean_option("auto_tls", true);
         let tls = if dsn.get_scheme() == "smtps" {
             Some(true)
         } else if auto_tls {
@@ -88,6 +107,8 @@ impl EsmtpTransportFactory {
         transport.set_auto_tls(auto_tls);
         transport.set_require_tls(dsn.get_boolean_option("require_tls", false));
 
+        let timeout = timeout_option(dsn)?;
+
         transport.with_stream(|stream| {
             let stream: &mut dyn Any = stream;
             let Some(stream) = stream.downcast_mut::<SocketStream>() else {
@@ -97,13 +118,16 @@ impl EsmtpTransportFactory {
             if !source_ip.is_empty() {
                 stream.set_source_ip(&source_ip);
             }
+            if let Some(timeout) = timeout {
+                stream.set_timeout(timeout);
+            }
             let mut options = stream.get_stream_options().clone();
             let mut ssl = match options.get(&Key::from("ssl")) {
                 Some(Value::Array(ssl)) => ssl.clone(),
                 _ => PhpArray::new(),
             };
             let no_verify = !is_empty_string(&dsn.get_option("verify_peer", Value::Null))
-                && !is_true(&dsn.get_option("verify_peer", Value::Bool(true)));
+                && !dsn.get_boolean_option("verify_peer", true);
             if no_verify {
                 ssl.insert("verify_peer", Value::Bool(false));
                 ssl.insert("verify_peer_name", Value::Bool(false));

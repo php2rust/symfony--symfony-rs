@@ -116,6 +116,13 @@ fn no_auto_tls(port: i64, tls: bool) -> EsmtpTransport {
     transport
 }
 
+/// `$transport->getStream()->setTimeout($timeout)`.
+fn with_timeout(port: i64, tls: bool, timeout: f64) -> EsmtpTransport {
+    let transport = esmtp("example.com", port, tls);
+    with_socket(&transport, |stream| stream.set_timeout(timeout));
+    transport
+}
+
 fn require_tls() -> EsmtpTransport {
     let transport = esmtp("example.com", 465, true);
     transport.set_require_tls(true);
@@ -132,6 +139,7 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
 
 #[rstest]
 #[case::smtp(dsn("smtp", "localhost"), esmtp("localhost", 25, false))]
+#[case::auto_tls_empty(Dsn::from_string("smtp://localhost?auto_tls=").unwrap(), esmtp("localhost", 25, false))]
 #[case::credentials(
     dsn_with("smtps", "example.com", USER, PASSWORD, 99, PhpArray::new()),
     {
@@ -184,6 +192,14 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
         t
     }
 )]
+#[case::timeout(
+    Dsn::from_string("smtps://:@example.com:465?timeout=10").unwrap(),
+    with_timeout(465, true, 10.0)
+)]
+#[case::timeout_fraction(
+    Dsn::from_string("smtp://:@example.com:25?timeout=2.5").unwrap(),
+    with_timeout(25, false, 2.5)
+)]
 #[case::auto_tls_false(dsn_with("smtp", "example.com", "", "", 25, php_array!["auto_tls" => false]), no_auto_tls(25, false))]
 #[case::auto_tls_false_port_0(dsn_with("smtp", "example.com", "", "", 0, php_array!["auto_tls" => false]), no_auto_tls(25, false))]
 #[case::auto_tls_query(Dsn::from_string("smtp://:@example.com?auto_tls=false").unwrap(), no_auto_tls(25, false))]
@@ -224,4 +240,52 @@ fn testUnsupportedSchemeException(#[case] dsn: Dsn) {
         panic!("an unsupported scheme");
     };
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\UnsupportedSchemeException"));
+}
+
+#[rstest]
+#[case::zero("0")]
+#[case::negative("-1")]
+#[case::text("abc")]
+fn testInvalidTimeout(#[case] timeout: &str) {
+    let dsn = Dsn::from_string(&format!("smtp://example.com?timeout={timeout}")).unwrap();
+
+    let error = get_factory().create_esmtp(&dsn).expect_err("not valid");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\InvalidArgumentException"));
+    assert_eq!(
+        format!(
+            "The \"timeout\" option is not valid: it must be a positive number of seconds, \"{timeout}\" given."
+        ),
+        error.message()
+    );
+}
+
+/// The transport of the DSN, and the deprecation for the option.
+fn create_with_deprecation(dsn: &str, option: &str) -> EsmtpTransport {
+    let dsn = Dsn::from_string(dsn).unwrap();
+    let (transport, deprecations) =
+        symfony_deprecation_contracts::collect(|| get_factory().create_esmtp(&dsn));
+    assert_eq!(
+        vec![format!(
+            "Since symfony/mailer 8.2: Value \"ture\" of the \"{option}\" DSN option is not a boolean; reading it as false is deprecated and will throw in 9.0."
+        )],
+        deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect::<Vec<_>>()
+    );
+    transport.expect("a transport")
+}
+
+#[test]
+fn testNonBooleanVerifyPeerOption() {
+    let transport = create_with_deprecation("smtps://example.com?verify_peer=ture", "verify_peer");
+
+    assert_eq!(format!("{:?}", no_verify()), format!("{transport:?}"));
+}
+
+#[test]
+fn testNonBooleanAutoTlsOption() {
+    let transport = create_with_deprecation("smtp://example.com?auto_tls=ture", "auto_tls");
+
+    assert!(!transport.is_auto_tls());
 }

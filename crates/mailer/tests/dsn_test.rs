@@ -105,6 +105,7 @@ fn testInvalidDsn(#[case] dsn: &str, #[case] exception_message: &str) {
 #[case::no(false, "scheme://localhost?enabled=no", "enabled", false)]
 #[case::missing_default_false(false, "scheme://localhost", "not_existant", false)]
 #[case::missing_default_true(true, "scheme://localhost", "not_existant", true)]
+#[case::empty(false, "scheme://localhost?enabled=", "enabled", true)]
 fn testGetBooleanOption(
     #[case] expected: bool,
     #[case] dsn_string: &str,
@@ -113,4 +114,27 @@ fn testGetBooleanOption(
 ) {
     let dsn = Dsn::from_string(dsn_string).expect("a valid DSN");
     assert_eq!(expected, dsn.get_boolean_option(option, default));
+}
+
+#[rstest]
+#[case::typo("scheme://localhost?enabled=ture", "ture")]
+#[case::enabled("scheme://localhost?enabled=enabled", "enabled")]
+#[case::two("scheme://localhost?enabled=2", "2")]
+#[case::array("scheme://localhost?enabled[]=1", "array")]
+fn testGetBooleanOptionWithANonBooleanValue(#[case] dsn_string: &str, #[case] value: &str) {
+    let dsn = Dsn::from_string(dsn_string).expect("a valid DSN");
+
+    let (option, deprecations) =
+        symfony_deprecation_contracts::collect(|| dsn.get_boolean_option("enabled", false));
+
+    assert!(!option);
+    assert_eq!(
+        vec![format!(
+            "Since symfony/mailer 8.2: Value \"{value}\" of the \"enabled\" DSN option is not a boolean; reading it as false is deprecated and will throw in 9.0."
+        )],
+        deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect::<Vec<_>>()
+    );
 }

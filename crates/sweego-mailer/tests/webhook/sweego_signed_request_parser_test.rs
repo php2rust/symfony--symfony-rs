@@ -9,7 +9,9 @@ use symfony_http_foundation::request::Request;
 use symfony_sweego_mailer::remote_event::SweegoPayloadConverter;
 use symfony_sweego_mailer::webhook::SweegoRequestParser;
 use symfony_webhook::client::RequestParserInterface;
-use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::test::{
+    AbstractRequestParserTestCase, equals_recorded, mock_clock, recorded_fixture,
+};
 use symfony_webhook::{ExceptionClass, Result};
 
 use super::sweego_request_parser_test::{fixtures, request};
@@ -97,6 +99,24 @@ fn testAcceptSignedRequestWithinTolerance(#[case] offset: i64) {
 
     assert!(
         test.create_request_parser()
+            .parse(&mut request, &test.get_secret())
+            .expect("parsed")
+            .is_some()
+    );
+}
+
+#[test]
+fn testTheTimestampIsCheckedAgainstTheGivenClock() {
+    let test = SweegoSignedRequestParserTest;
+    let mut request = test
+        .create_request(&recorded_fixture(fixtures(), "delivered.json").payload)
+        .expect("a request");
+    let _clock = clock::mock(TIMESTAMP + 86400);
+
+    let parser = SweegoRequestParser::new(SweegoPayloadConverter).with_clock(mock_clock(TIMESTAMP));
+
+    assert!(
+        parser
             .parse(&mut request, &test.get_secret())
             .expect("parsed")
             .is_some()

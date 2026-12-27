@@ -1,0 +1,34 @@
+//! Port of Symfony\Component\Mailer\Bridge\Mailjet\Tests\Transport\MailjetSmtpTransportTest.php.
+//!
+//! Upstream: symfony/mailjet-mailer Tests/Transport/MailjetSmtpTransportTest.php
+
+use symfony_mailer::test::api::NativeTracking;
+use symfony_mailjet_mailer::transport::MailjetSmtpTransport;
+use symfony_mime::Email;
+
+const TRACKING: NativeTracking = NativeTracking {
+    opens: "X-Mailjet-TrackOpen",
+    clicks: "X-Mailjet-TrackClick",
+    opens_texts: ["1", "0"],
+    clicks_texts: ["1", "0"],
+};
+
+/// `addMailjetHeaders()`, through `ReflectionMethod`.
+fn add_mailjet_headers(email: &mut Email) {
+    MailjetSmtpTransport::add_mailjet_headers(email.get_headers_mut()).expect("headers");
+}
+
+#[test]
+fn testTrackingHeader() {
+    TRACKING.assert_both(add_mailjet_headers);
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    TRACKING.assert_one_off(true, add_mailjet_headers);
+}
+
+#[test]
+fn testExplicitMailjetTrackingHeaderWinsOverTrackingHeader() {
+    TRACKING.assert_native_wins(false, add_mailjet_headers);
+}

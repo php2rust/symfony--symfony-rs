@@ -656,6 +656,9 @@ impl Email {
 
     /// `getBody()`: the body set with `setBody()`, or the generated one.
     pub fn get_body(&self) -> Result<Part> {
+        if let Some(body) = self.subclass().and_then(EmailSubclass::body) {
+            return Ok(body);
+        }
         if let Some(body) = self.message.get_body() {
             return Ok(body.clone());
         }
@@ -679,6 +682,12 @@ impl Email {
     }
 
     fn ensure_body_valid(&self, generated: &Generated) -> Result<()> {
+        if let Some(checked) = self
+            .subclass()
+            .and_then(|subclass| subclass.ensure_body_valid(self))
+        {
+            return checked;
+        }
         if self.text.is_none()
             && self.html.is_none()
             && generated.attachments.is_empty()

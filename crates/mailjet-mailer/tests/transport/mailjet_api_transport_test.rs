@@ -6,7 +6,11 @@ use php_value::{Key, PhpArray, Value, json};
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
-use symfony_mailer::test::api::{at, callback_client, get, json_response};
+use symfony_mailer::exception::Class;
+use symfony_mailer::header::TrackingHeader;
+use symfony_mailer::test::api::{
+    at, callback_client, get, has_key, json_response, path, template_email, tracked_email,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
@@ -372,4 +376,118 @@ fn testInlineWithoutCustomContentId() {
 
     assert!(Value::from("text.txt").identical(&content_id));
     assert_eq!(1, inlined.len());
+}
+
+/// `getPayload($email, $envelope)['Messages'][0]`, through
+/// `ReflectionMethod`.
+fn first_message(email: &Email) -> Value {
+    let payload = transport(None, false)
+        .get_payload(email, &foo_bar_envelope())
+        .expect("payload");
+    path(&Value::Array(payload), "Messages.0").clone()
+}
+
+#[test]
+fn testRemoteTemplate() {
+    let message = first_message(&template_email("12345", r#"{"firstName": "Fabien"}"#));
+
+    assert_eq!(&Value::Int(12345), get(&message, "TemplateID"));
+    assert_eq!(&Value::Bool(true), get(&message, "TemplateLanguage"));
+    assert_eq!(
+        &decoded(r#"{"firstName": "Fabien"}"#),
+        get(&message, "Variables")
+    );
+    for key in ["Subject", "TextPart", "HTMLPart"] {
+        assert!(!has_key(&message, key));
+    }
+}
+
+#[test]
+fn testRemoteTemplateWithSubject() {
+    let mut email = template_email("12345", "[]");
+    email.subject("Hello!").expect("subject");
+
+    let message = first_message(&email);
+
+    assert_eq!(&Value::from("Hello!"), get(&message, "Subject"));
+    assert_eq!(&Value::Int(12345), get(&message, "TemplateID"));
+}
+
+#[test]
+fn testRemoteTemplateWithNonNumericReference() {
+    let error = transport(None, false)
+        .get_payload(&template_email("welcome", "[]"), &foo_bar_envelope())
+        .expect_err("an InvalidArgumentException");
+
+    assert_eq!(&Class::InvalidArgument, error.class());
+    assert_eq!(
+        "The Mailjet API expects a numeric template id, \"welcome\" given.",
+        error.message()
+    );
+}
+
+#[test]
+fn testDeprecatedTemplateIdHeader() {
+    let mut email = Email::new(None, None);
+    email.subject("Hello!").expect("subject");
+    email
+        .get_headers_mut()
+        .add_text_header("X-MJ-TemplateID", "12345")
+        .expect("header");
+
+    let (message, deprecations) = symfony_deprecation_contracts::collect(|| first_message(&email));
+
+    assert_eq!(
+        vec![
+            "Since symfony/mailjet-mailer 8.2: Using the \"X-MJ-TemplateID\" email header to select a Mailjet template is deprecated, use a \"Symfony\\Component\\Mailer\\RemoteTemplateEmail\" instead.".to_owned()
+        ],
+        deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(&Value::Int(12345), get(&message, "TemplateID"));
+}
+
+#[test]
+fn testTrackingHeader() {
+    for (flag, text) in [(true, "enabled"), (false, "disabled")] {
+        let message = first_message(&tracked_email(Some(flag), Some(flag)));
+
+        assert_eq!(&Value::from(text), get(&message, "TrackClicks"));
+        assert_eq!(&Value::from(text), get(&message, "TrackOpens"));
+    }
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    let message = first_message(&tracked_email(Some(false), None));
+
+    assert_eq!(&Value::from("disabled"), get(&message, "TrackOpens"));
+    assert!(!has_key(&message, "TrackClicks"));
+}
+
+#[test]
+fn testExplicitMailjetTrackingHeadersOverrideTrackingHeaderRegardlessOfOrder() {
+    let mut tracking_header_first = tracked_email(Some(false), Some(false));
+    tracking_header_first
+        .get_headers_mut()
+        .add_text_header("X-Mailjet-TrackClick", "account_default")
+        .expect("header");
+    let mut native_header_first = Email::new(None, None);
+    native_header_first
+        .get_headers_mut()
+        .add_text_header("X-Mailjet-TrackClick", "account_default")
+        .expect("header")
+        .add(TrackingHeader::create(Some(false), Some(false)).expect("tracking"))
+        .expect("header");
+
+    for email in [tracking_header_first, native_header_first] {
+        let message = first_message(&email);
+        assert_eq!(
+            &Value::from("account_default"),
+            get(&message, "TrackClicks")
+        );
+        assert_eq!(&Value::from("disabled"), get(&message, "TrackOpens"));
+    }
 }

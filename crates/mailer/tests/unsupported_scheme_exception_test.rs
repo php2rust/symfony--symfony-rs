@@ -32,6 +32,11 @@ fn dsn(scheme: &str) -> Dsn {
 #[case::sendgrid("sendgrid", "symfony/sendgrid-mailer")]
 #[case::ses("ses", "symfony/amazon-mailer")]
 #[case::sweego("sweego", "symfony/sweego-mailer")]
+#[case::cloudflare("cloudflare", "symfony/cloudflare-mailer")]
+#[case::mailkite("mailkite", "symfony/mail-kite-mailer")]
+#[case::pufferpost("pufferpost", "symfony/puffer-post-mailer")]
+#[case::turbosmtp("turbosmtp", "symfony/turbo-smtp-mailer")]
+#[case::zohocpaas("zohocpaas", "symfony/zoho-cpaas-mailer")]
 fn testMessageWhereSchemeIsPartOfSchemeToPackageMap(#[case] scheme: &str, #[case] package: &str) {
     assert_eq!(
         format!(

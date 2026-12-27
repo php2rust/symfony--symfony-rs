@@ -17,10 +17,13 @@ use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, Headers};
 
+const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\Amazon\\Transport\\SesSmtpTransport";
+
 /// `class SesSmtpTransport extends EsmtpTransport`.
 #[derive(Debug)]
 pub struct SesSmtpTransport {
     esmtp: EsmtpTransport,
+    tenant: Option<String>,
 }
 
 impl SesSmtpTransport {
@@ -49,7 +52,8 @@ impl SesSmtpTransport {
 
         let tls = [465, 2465].contains(&port);
 
-        let esmtp = EsmtpTransport::new(&host, port, Some(tls), dispatcher, logger, None, None);
+        let esmtp = EsmtpTransport::new(&host, port, Some(tls), dispatcher, logger, None, None)
+            .with_class(CLASS);
 
         if !tls {
             esmtp.set_require_tls(true);
@@ -57,7 +61,17 @@ impl SesSmtpTransport {
 
         esmtp.set_username(username);
         esmtp.set_password(password);
-        Self { esmtp }
+        Self {
+            esmtp,
+            tenant: None,
+        }
+    }
+
+    /// `setTenant($tenant)`.
+    #[must_use]
+    pub fn set_tenant(mut self, tenant: Option<&str>) -> Self {
+        self.tenant = tenant.map(str::to_owned);
+        self
     }
 
     /// `new SesSmtpTransport($username, $password)`: the defaults of the
@@ -69,12 +83,13 @@ impl SesSmtpTransport {
 
     /// `addSesHeaders($message)` (private; public here for upstream's
     /// `ReflectionMethod` test): the metadata headers become one
-    /// `X-SES-MESSAGE-TAGS` text header.
+    /// `X-SES-MESSAGE-TAGS` text header, and the tenant an
+    /// `X-SES-TENANT` header.
     ///
     /// # Errors
     ///
     /// When the header cannot be added.
-    pub fn add_ses_headers(headers: &mut Headers) -> Result<()> {
+    pub fn add_ses_headers(&self, headers: &mut Headers) -> Result<()> {
         // the generator of all() walks a copy of the headers
         let metadata_headers: Vec<(String, String, Vec<u8>)> = headers
             .all()
@@ -101,6 +116,12 @@ impl SesSmtpTransport {
             headers.add_text_header("X-SES-MESSAGE-TAGS", metadata.join(&b", "[..]))?;
         }
 
+        if let Some(tenant) = &self.tenant
+            && !headers.has("X-SES-TENANT")
+        {
+            headers.add_text_header("X-SES-TENANT", tenant.as_str())?;
+        }
+
         Ok(())
     }
 }
@@ -116,13 +137,15 @@ impl TransportInterface for SesSmtpTransport {
         if message.is_message() {
             let message = message.clone_message();
             message
-                .with_headers_mut(Self::add_ses_headers)
+                .with_headers_mut(|headers| self.add_ses_headers(headers))
                 .transpose()?;
             return self.esmtp.send(&message, envelope);
         }
 
         self.esmtp.send(message, envelope)
     }
+
+    symfony_mailer::esmtp_subclass!(@inherited);
 }
 
 impl Deref for SesSmtpTransport {

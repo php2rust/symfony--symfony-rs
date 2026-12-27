@@ -10,4 +10,6 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod support;
+mod token_manager_test;
 mod transport;

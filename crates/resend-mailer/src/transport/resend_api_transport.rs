@@ -19,7 +19,7 @@ use symfony_mailer::transport::api_support::{
     text, text_body,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, Headers};
 use symfony_mime::{Address, Email};
 
@@ -53,7 +53,7 @@ impl ResendApiTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            api: AbstractApiTransport::new(client, dispatcher, logger)?.with_remote_templates(),
             api_key: api_key.into(),
         })
     }
@@ -156,6 +156,7 @@ impl ResendApiTransport {
     /// When the envelope has no sender, a header cannot be rendered, or
     /// there are more than 50 addresses in a field.
     pub fn get_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
+        let template = email.get_remote_template();
         let sender = envelope.lock().get_sender()?;
         let mut payload = PhpArray::new();
         payload.insert("from", string(sender.to_string()?));
@@ -163,7 +164,17 @@ impl ResendApiTransport {
             "to",
             Self::format_addresses(&AbstractApiTransport::get_recipients(email, envelope))?,
         );
-        payload.insert("subject", email.get_subject().map_or(Value::Null, string));
+        if template.is_none() || email.get_subject().is_some() {
+            payload.insert("subject", email.get_subject().map_or(Value::Null, string));
+        }
+        if let Some(template) = template {
+            let mut content = PhpArray::new();
+            content.insert("id", Value::from(template.get_reference()));
+            if !template.get_variables().is_empty() {
+                content.insert("variables", Value::Array(template.get_variables().clone()));
+            }
+            payload.insert("template", Value::Array(content));
+        }
         let attachments = Self::prepare_attachments(email)?;
         if !attachments.is_empty() {
             payload.insert("attachments", Value::Array(attachments));
@@ -300,5 +311,9 @@ impl TransportInterface for ResendApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

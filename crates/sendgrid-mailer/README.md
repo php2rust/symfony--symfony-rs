@@ -30,6 +30,8 @@ sendgrid+smtp://KEY@default[?region=eu]
 (ECDSA) crates: the key may be RSA or EC P-256 (Sendgrid's own keys), other
 key types give `Public key is wrong.` (PLAN.md "Sendgrid's webhook
 signatures").
+- A `RemoteTemplateEmail` is sent with the template of the provider.
+- The request parser takes a clock (`with_clock()`).
 
 Tests: `cargo test -p symfony-sendgrid-mailer` (a mock HTTP client; no
 network). `tests/data/webhook_fixtures.json` holds upstream's webhook

@@ -3,6 +3,7 @@
 //! Upstream: symfony/mailgun-mailer Tests/Transport/MailgunSmtpTransportTest.php
 
 use symfony_mailer::header::{MetadataHeader, TagHeader};
+use symfony_mailer::test::api::NativeTracking;
 use symfony_mailgun_mailer::transport::add_mailgun_headers;
 use symfony_mime::Email;
 use symfony_mime::header::Header;
@@ -40,4 +41,31 @@ fn testTagAndMetadataHeaders() {
         "X-Mailgun-Variables: {\"Color\":\"blue\",\"Client-ID\":\"12345\"}",
         line(headers.get("X-Mailgun-Variables").expect("variables"))
     );
+}
+
+const TRACKING: NativeTracking = NativeTracking {
+    opens: "X-Mailgun-Track-Opens",
+    clicks: "X-Mailgun-Track-Clicks",
+    opens_texts: ["yes", "no"],
+    clicks_texts: ["yes", "no"],
+};
+
+/// `addMailgunHeaders()`, through `ReflectionMethod`.
+fn add_headers(email: &mut Email) {
+    add_mailgun_headers(email.get_headers_mut()).expect("headers");
+}
+
+#[test]
+fn testTrackingHeader() {
+    TRACKING.assert_both(add_headers);
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    TRACKING.assert_one_off(false, add_headers);
+}
+
+#[test]
+fn testExplicitMailgunTrackingHeaderWinsOverTrackingHeader() {
+    TRACKING.assert_native_wins(true, add_headers);
 }

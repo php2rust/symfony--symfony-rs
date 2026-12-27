@@ -2,9 +2,10 @@
 
 use symfony_mailer::envelope::{DELAYED_CLASS, Recipient};
 use symfony_mailer::{Envelope, SharedMessage};
+use symfony_mime::group::AddressListArg;
 use symfony_mime::header::{Header, Headers, PathHeader};
 use symfony_mime::raw_message::RawMessage;
-use symfony_mime::{Address, Message};
+use symfony_mime::{Address, Group, Message};
 
 fn address(email: &str) -> Address {
     Address::new(email, "").expect("valid address")
@@ -12,6 +13,11 @@ fn address(email: &str) -> Address {
 
 fn named(email: &str, name: &str) -> Address {
     Address::new(email, name).expect("valid address")
+}
+
+/// `new Group($name, $addresses)`.
+fn group(name: &str, addresses: Vec<Address>) -> Group {
+    Group::new(name, addresses).expect("valid group")
 }
 
 fn envelope_of(headers: Headers) -> Envelope {
@@ -273,4 +279,63 @@ fn testFromRawMessages() {
     let message = SharedMessage::from(RawMessage::new("Some raw email message"));
     let error = Envelope::create(&message).expect_err("a raw message");
     assert!(error.is_a("LogicException"));
+}
+
+#[test]
+fn testRecipientsFromHeadersExpandGroups() {
+    let mut headers = Headers::default();
+    headers
+        .add_mailbox_list_header("From", ["from@symfony.com"])
+        .expect("header");
+    headers
+        .add_mailbox_list_header("To", [group("undisclosed-recipients", vec![])])
+        .expect("header");
+    let friends = vec![address("helene@symfony.com"), address("thomas@symfony.com")];
+    headers
+        .add_mailbox_list_header(
+            "Bcc",
+            [
+                AddressListArg::from(group("Friends", friends)),
+                AddressListArg::from("fabien@symfony.com"),
+            ],
+        )
+        .expect("header");
+    assert_eq!(
+        vec![
+            address("helene@symfony.com"),
+            address("thomas@symfony.com"),
+            address("fabien@symfony.com"),
+        ],
+        envelope_of(headers).get_recipients()
+    );
+}
+
+#[test]
+fn testSenderFromHeadersUsesTheFirstMailboxOfAGroup() {
+    let from = named("from@symfony.com", "from");
+    let mut headers = Headers::default();
+    headers
+        .add_mailbox_list_header("From", [group("Friends", vec![from.clone()])])
+        .expect("header");
+    headers
+        .add_mailbox_list_header("To", ["to@symfony.com"])
+        .expect("header");
+    assert_eq!(from, envelope_of(headers).get_sender().expect("a sender"));
+}
+
+#[test]
+fn testSenderFromHeadersFailsWhenFromHasNoMailbox() {
+    let mut headers = Headers::default();
+    headers
+        .add_mailbox_list_header("From", [group("Automated System", vec![])])
+        .expect("header");
+    headers
+        .add_mailbox_list_header("To", ["to@symfony.com"])
+        .expect("header");
+    let error = envelope_of(headers).get_sender().expect_err("no sender");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\LogicException"));
+    assert_eq!(
+        "Unable to determine the sender of the message.",
+        error.message()
+    );
 }

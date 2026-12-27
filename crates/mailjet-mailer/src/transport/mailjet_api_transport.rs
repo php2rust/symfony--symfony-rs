@@ -9,18 +9,23 @@ use std::sync::{Arc, LazyLock};
 
 use php_pcre::Pcre;
 use php_value::filter::{FILTER_VALIDATE_BOOL, filter_var};
-use php_value::{PhpArray, Value, json};
+use php_value::{PhpArray, Value, json, ops};
 use psr_log::LoggerInterface;
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Class, Error, Result};
+use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
     ResponseError, at, attachment_filename, get, html_body, status_and_array, string, text,
     text_body, truthy,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mailer::{
+    EnvelopeRef, RemoteTemplate, RemoteTemplateEmail, RemoteTemplateEmailExt as _, SentMessage,
+    SharedMessage,
+};
 use symfony_mime::header::HeaderBody;
 use symfony_mime::{Address, Email};
 
@@ -168,7 +173,7 @@ impl MailjetApiTransport {
         sandbox: bool,
     ) -> Result<Self> {
         Ok(Self {
-            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            api: AbstractApiTransport::new(client, dispatcher, logger)?.with_remote_templates(),
             public_key: public_key.into(),
             private_key: private_key.into(),
             sandbox,
@@ -266,6 +271,25 @@ impl MailjetApiTransport {
         Ok(response)
     }
 
+    /// The fields of a remote template.
+    fn add_template(message: &mut PhpArray, template: &RemoteTemplate) -> Result<()> {
+        let reference = template.get_reference();
+        if reference.is_empty() || !reference.bytes().all(|c| c.is_ascii_digit()) {
+            return Err(Error::invalid_argument(format!(
+                "The Mailjet API expects a numeric template id, \"{reference}\" given."
+            )));
+        }
+        message.insert(
+            "TemplateID",
+            Value::from(ops::to_int(&Value::from(reference))),
+        );
+        message.insert("TemplateLanguage", Value::Bool(true));
+        if !template.get_variables().is_empty() {
+            message.insert("Variables", Value::Array(template.get_variables().clone()));
+        }
+        Ok(())
+    }
+
     /// `getPayload($email, $envelope)` (private; public here for upstream's
     /// `ReflectionMethod` tests).
     ///
@@ -278,6 +302,7 @@ impl MailjetApiTransport {
         let html = html_body(email);
         let (attachments, inlines) = Self::prepare_attachments(email)?;
 
+        let template = email.get_remote_template();
         let sender = envelope.lock().get_sender()?;
         let mut message = PhpArray::new();
         message.insert("From", Self::format_address(&sender));
@@ -285,7 +310,9 @@ impl MailjetApiTransport {
             "To",
             Self::format_addresses(&AbstractApiTransport::get_recipients(email, envelope)),
         );
-        message.insert("Subject", email.get_subject().map_or(Value::Null, string));
+        if template.is_none() || email.get_subject().is_some() {
+            message.insert("Subject", email.get_subject().map_or(Value::Null, string));
+        }
         message.insert("Attachments", Value::Array(attachments));
         message.insert("InlinedAttachments", Value::Array(inlines));
         let emails = email.get_cc();
@@ -313,14 +340,44 @@ impl MailjetApiTransport {
             message.insert("HTMLPart", string(html));
         }
 
+        // resolve the generic header first, so a native x-mailjet-track* header always wins regardless of iteration order
+        if let Some(tracking) = TrackingHeader::from_headers(email.get_headers()) {
+            for (field, flag) in [
+                ("TrackOpens", tracking.get_opens()),
+                ("TrackClicks", tracking.get_clicks()),
+            ] {
+                if let Some(flag) = flag {
+                    message.insert(
+                        field,
+                        Value::from(if flag { "enabled" } else { "disabled" }),
+                    );
+                }
+            }
+        }
+
         let mut custom_headers = PhpArray::new();
         for (header_name, header) in email.get_headers().all() {
             if let Some((_, field, cast)) = HEADER_TO_MESSAGE
                 .iter()
                 .find(|(name, _, _)| *name == header_name)
             {
+                if "x-mj-templateid" == header_name {
+                    trigger_deprecation(
+                        b"symfony/mailjet-mailer",
+                        b"8.2",
+                        format!(
+                            "Using the \"X-MJ-TemplateID\" email header to select a Mailjet template is deprecated, use a \"{}\" instead.",
+                            RemoteTemplateEmail::CLASS
+                        )
+.as_bytes(),
+                    );
+                }
                 let body = String::from_utf8_lossy(&header.get_body_as_string()?).into_owned();
                 message.insert(*field, Self::cast_custom_header(&body, *cast)?);
+                continue;
+            }
+
+            if header_name.eq_ignore_ascii_case(TrackingHeader::NAME) {
                 continue;
             }
 
@@ -336,6 +393,10 @@ impl MailjetApiTransport {
         }
         if !custom_headers.is_empty() {
             message.insert("Headers", Value::Array(custom_headers));
+        }
+
+        if let Some(template) = template {
+            Self::add_template(&mut message, template)?;
         }
 
         let mut payload = PhpArray::new();
@@ -418,7 +479,7 @@ impl MailjetApiTransport {
     fn cast_custom_header(value: &str, cast: Cast) -> Result<Value> {
         Ok(match cast {
             Cast::Bool => filter(value, FILTER_VALIDATE_BOOL)?,
-            Cast::Int => Value::from(php_value::ops::to_int(&Value::from(value))),
+            Cast::Int => Value::from(ops::to_int(&Value::from(value))),
             Cast::Json => json::decode_assoc(value.as_bytes(), 512, false).map_err(|e| {
                 Error::new(Class::Other(vec!["JsonException".to_owned()]), e.message())
             })?,
@@ -481,5 +542,9 @@ impl TransportInterface for MailjetApiTransport {
             envelope,
             |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
         )
+    }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
     }
 }

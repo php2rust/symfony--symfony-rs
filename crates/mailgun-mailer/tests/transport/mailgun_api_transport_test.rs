@@ -9,8 +9,10 @@ use php_value::{PhpArray, Value};
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
-use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailer::test::api::{at, callback_client, json_response, string_of};
+use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
+use symfony_mailer::test::api::{
+    at, callback_client, json_response, string_of, template_email, tracked_email,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
@@ -165,7 +167,6 @@ fn testCustomHeader() {
         ("t:text", "text-value"),
         ("o:deliverytime", &delivery_time),
         ("v:version", "version-value"),
-        ("template", "template-value"),
         ("recipient-variables", "recipient-variables-value"),
         ("amp-html", "amp-html-value"),
     ] {
@@ -182,7 +183,6 @@ fn testCustomHeader() {
             Some("text-value".to_owned()),
             Some(delivery_time),
             Some("version-value".to_owned()),
-            Some("template-value".to_owned()),
             Some("recipient-variables-value".to_owned()),
             Some("amp-html-value".to_owned()),
         ],
@@ -193,7 +193,6 @@ fn testCustomHeader() {
             "t:text",
             "o:deliverytime",
             "v:version",
-            "template",
             "recipient-variables",
             "amp-html",
         ]
@@ -463,4 +462,124 @@ fn testEnvelopeSenderHeaderIsCorrectlyEncoded() {
         ),
         string_field(&payload, "h:Sender")
     );
+}
+
+#[test]
+fn testRemoteTemplate() {
+    let payload = payload(&mut template_email(
+        "order-confirmation",
+        r#"{"firstName": "Fabien"}"#,
+    ));
+
+    assert_eq!(
+        Some("order-confirmation"),
+        string_field(&payload, "template").as_deref()
+    );
+    assert_eq!(
+        Some("{\"firstName\":\"Fabien\"}"),
+        string_field(&payload, "t:variables").as_deref()
+    );
+    for key in ["subject", "text", "html"] {
+        assert!(field(&payload, key).is_none());
+    }
+}
+
+#[test]
+fn testRemoteTemplateWithSubject() {
+    let mut email = template_email("order-confirmation", "[]");
+    email.subject("Hello!").expect("subject");
+
+    let payload = payload(&mut email);
+
+    assert_eq!(Some("Hello!"), string_field(&payload, "subject").as_deref());
+    assert_eq!(
+        Some("order-confirmation"),
+        string_field(&payload, "template").as_deref()
+    );
+    assert!(field(&payload, "t:variables").is_none());
+}
+
+#[test]
+fn testDeprecatedTemplateHeader() {
+    let mut email = Email::new(None, None);
+    email.subject("Hello!").expect("subject");
+    email
+        .get_headers_mut()
+        .add_text_header("template", "order-confirmation")
+        .expect("header");
+
+    let (payload, deprecations) = symfony_deprecation_contracts::collect(|| payload(&mut email));
+
+    assert_eq!(
+        vec![
+            "Since symfony/mailgun-mailer 8.2: Using the \"template\" email header to select a Mailgun template is deprecated, use a \"Symfony\\Component\\Mailer\\RemoteTemplateEmail\" instead.".to_owned()
+        ],
+        deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        Some("order-confirmation"),
+        string_field(&payload, "template").as_deref()
+    );
+}
+
+/// The texts of `o:tracking-opens` and `o:tracking-clicks`.
+fn tracking(email: &mut Email) -> [Option<String>; 2] {
+    let payload = payload(email);
+    ["o:tracking-opens", "o:tracking-clicks"].map(|key| string_field(&payload, key))
+}
+
+#[test]
+fn testTrackingHeader() {
+    for (flag, text) in [(true, "yes"), (false, "no")] {
+        assert_eq!(
+            [Some(text.to_owned()), Some(text.to_owned())],
+            tracking(&mut tracked_email(Some(flag), Some(flag)))
+        );
+    }
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    assert_eq!(
+        [Some("no".to_owned()), None],
+        tracking(&mut tracked_email(Some(false), None))
+    );
+}
+
+#[test]
+fn testExplicitMailgunTrackingHeaderOverridesTrackingHeaderRegardlessOfOrder() {
+    let mut tracking_header_first = tracked_email(Some(true), Some(true));
+    tracking_header_first
+        .get_headers_mut()
+        .add_text_header("o:tracking-clicks", "no")
+        .expect("header");
+    let mut native_header_first = Email::new(None, None);
+    native_header_first
+        .get_headers_mut()
+        .add_text_header("o:tracking-clicks", "no")
+        .expect("header")
+        .add(TrackingHeader::create(Some(true), Some(true)).expect("tracking"))
+        .expect("header");
+
+    for mut email in [tracking_header_first, native_header_first] {
+        assert_eq!(
+            [Some("yes".to_owned()), Some("no".to_owned())],
+            tracking(&mut email)
+        );
+    }
+}
+
+#[test]
+fn testPlainTextTrackingHeaderIsResolved() {
+    let mut email = Email::new(None, None);
+    email
+        .get_headers_mut()
+        .add_text_header("X-Track", "opens=false; clicks=default")
+        .expect("header");
+
+    assert_eq!([Some("no".to_owned()), None], tracking(&mut email));
+    assert!(field(&payload(&mut email), "h:X-Track").is_none());
 }

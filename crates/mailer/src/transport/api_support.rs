@@ -6,13 +6,19 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use std::sync::Arc;
+
+use php_value::stream::fopen;
+use php_value::{Key, PhpArray, PhpString, Value, json};
 use symfony_http_client::Response;
 use symfony_http_client::exception::Exception;
-use symfony_mime::part::DataPart;
+use symfony_mime::header::{HeaderBody, Headers};
+use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
 
-use crate::exception::Result;
+use crate::exception::{Class, Error, Result};
+use crate::header::TrackingHeader;
+use crate::transport::AbstractHttpTransport;
 
 const DECODING: &str = "Symfony\\Contracts\\HttpClient\\Exception\\DecodingExceptionInterface";
 
@@ -69,6 +75,29 @@ pub fn address_strings(addresses: &[Address]) -> Result<Value> {
         list.push(address_string(address)?);
     }
     Ok(Value::Array(PhpArray::list(list)))
+}
+
+/// `json_encode($array, \JSON_THROW_ON_ERROR)`.
+///
+/// # Errors
+///
+/// The `\JsonException`, or what a value's `jsonSerialize()` throws.
+pub fn json_or_throw(array: &PhpArray) -> Result<String> {
+    match json::encode(&Value::Array(array.clone()), json::JSON_THROW_ON_ERROR, 512) {
+        Ok(encoded) => Ok(encoded.json.unwrap_or_default()),
+        Err(json::EncodeFailure::Json { error, .. }) => Err(Error::new(
+            Class::Other(
+                ["JsonException", "Exception", "Throwable"]
+                    .map(str::to_owned)
+                    .to_vec(),
+            ),
+            error.message(),
+        )),
+        Err(json::EncodeFailure::Thrown(thrown)) => Err(Error::new(
+            Class::Other(vec![thrown.class.clone()]),
+            thrown.message.to_string_lossy(),
+        )),
+    }
 }
 
 /// `$email->getTextBody()` when it is a truthy string.
@@ -129,6 +158,112 @@ pub fn attachment_body(attachment: &DataPart) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+/// `base64_encode($attachment->getBody())`.
+///
+/// # Errors
+///
+/// When the body cannot be read.
+pub fn attachment_base64(attachment: &DataPart) -> Result<Value> {
+    Ok(string(php_value::base64::encode(&attachment.get_body()?)))
+}
+
+/// `'inline' === $attachment->getPreparedHeaders()
+/// ->getHeaderBody('Content-Disposition')`.
+///
+/// # Errors
+///
+/// When the headers cannot be prepared.
+pub fn is_inline(attachment: &DataPart) -> Result<bool> {
+    Ok(matches!(
+        attachment
+            .get_prepared_headers()?
+            .get_header_body("Content-Disposition"),
+        Some(HeaderBody::Text(disposition)) if disposition == b"inline"
+    ))
+}
+
+/// A body as `getTextBody()` and `getHtmlBody()` give it to a payload: a
+/// string, or a resource, which the JSON encoding of the request then
+/// refuses.
+#[must_use]
+pub fn body_value(body: &Body) -> Value {
+    match body {
+        Body::String(body) => string(body.clone()),
+        Body::Stream(_) | Body::File(_) => fopen(b"php://memory", b"r")
+            .ok()
+            .flatten()
+            .map_or(Value::Null, Value::Resource),
+    }
+}
+
+/// `$payload['headers'][$header->getName()] = $header->getBodyAsString()`
+/// for the headers whose lower-case name is not one of `skipped`.
+///
+/// # Errors
+///
+/// When a header cannot be rendered.
+pub fn add_custom_headers(
+    custom: &mut PhpArray,
+    headers: &Headers,
+    skipped: &[&str],
+) -> Result<()> {
+    for (name, header) in headers.all() {
+        if !skipped.contains(&name) {
+            custom.insert(header.get_name(), string(header.get_body_as_string()?));
+        }
+    }
+    Ok(())
+}
+
+/// `($this->host ?: $default).($this->port ? ':'.$this->port : '')`.
+#[must_use]
+pub fn endpoint(http: &AbstractHttpTransport, default: &str) -> String {
+    let host = http
+        .host()
+        .filter(|host| truthy(host.as_bytes()))
+        .unwrap_or_else(|| default.to_owned());
+    match http.port() {
+        Some(port) if port != 0 => format!("{host}:{port}"),
+        _ => host,
+    }
+}
+
+/// The status code and JSON body of the response of `$server`.
+///
+/// # Errors
+///
+/// The `HttpTransportException` "Unable to send an email: ..." for a body
+/// that is not JSON, and "Could not reach the remote ... server.".
+pub fn decode_response(response: Response, server: &str) -> Result<(Response, i64, PhpArray)> {
+    match status_and_array(&response) {
+        Ok((status_code, result)) => Ok((response, status_code, result)),
+        Err(ResponseError::Decoding {
+            status_code,
+            content,
+        }) => Err(Error::http_transport(
+            format!("Unable to send an email: {content} (code {status_code})."),
+            response,
+        )),
+        Err(ResponseError::Transport(e)) => Err(Error::http_transport(
+            format!("Could not reach the remote {server} server."),
+            response,
+        )
+        .with_previous(Arc::new(e))),
+    }
+}
+
+/// `$response->getContent(false)`, as text.
+///
+/// # Errors
+///
+/// When the body cannot be read.
+pub fn raw_content(response: &Response) -> Result<String> {
+    response
+        .get_content(false)
+        .map(|content| content.to_string_lossy().into_owned())
+        .map_err(|e| Error::from_throwable(Box::new(e)))
+}
+
 /// Why a response gave no status code and JSON body.
 #[derive(Debug)]
 pub enum ResponseError {
@@ -165,4 +300,17 @@ pub fn status_and_array(
         }),
         Err(e) => Err(ResponseError::Transport(e)),
     }
+}
+
+/// The `X-Track` header for a provider that has one combined toggle for
+/// opens and clicks: an explicit `false` on either flag gives `false`, an
+/// explicit `true` on either flag gives `true`.
+#[must_use]
+pub fn combined_tracking(headers: &Headers) -> Option<bool> {
+    let tracking = TrackingHeader::from_headers(headers)?;
+    let flags = [tracking.get_opens(), tracking.get_clicks()];
+
+    [false, true]
+        .into_iter()
+        .find(|value| flags.contains(&Some(*value)))
 }

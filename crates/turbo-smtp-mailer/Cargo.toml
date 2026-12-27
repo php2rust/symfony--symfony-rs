@@ -1,0 +1,37 @@
+[package]
+name = "symfony-turbo-smtp-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/turbo-smtp-mailer: the TurboSMTP transports and webhook of symfony/mailer"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# TurboSmtpPayloadConverter's dates.
+php-date = { workspace = true }
+# preg_replace() of the cid: references.
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+psr-log = { workspace = true }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+# TurboSmtpRequestParser's Request and request matchers.
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-mailer = { path = "../mailer", features = ["http-client"] }
+symfony-mime = { path = "../mime" }
+# TurboSmtpPayloadConverter's mailer events.
+symfony-remote-event = { path = "../remote-event" }
+# TurboSmtpRequestParser (an AbstractRequestParser).
+symfony-webhook = { path = "../webhook" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+symfony-webhook = { path = "../webhook", features = ["fixtures"] }
+
+[lints]
+workspace = true

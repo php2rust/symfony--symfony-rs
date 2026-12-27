@@ -6,12 +6,16 @@ use std::sync::Arc;
 
 use psr_log::NullLogger;
 use rstest::rstest;
-use symfony_google_mailer::transport::{GmailSmtpTransport, GmailTransportFactory};
+use symfony_google_mailer::transport::{
+    GmailApiTransport, GmailSmtpTransport, GmailTransportFactory,
+};
 use symfony_mailer::test::api::mock_client;
 use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER, dsn,
 };
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
+
+use crate::support::PRIVATE_KEY;
 
 struct GmailTransportFactoryTest;
 
@@ -33,6 +37,7 @@ impl AbstractTransportFactoryTestCase for GmailTransportFactoryTest {
 #[case::smtp(dsn("gmail+smtp", "default", None, None, None, &[]), true)]
 #[case::smtps(dsn("gmail+smtps", "default", None, None, None, &[]), true)]
 #[case::smtp_host(dsn("gmail+smtp", "example.com", None, None, None, &[]), true)]
+#[case::api(dsn("gmail+api", "default", None, None, None, &[]), true)]
 fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
     assert_eq!(supports, GmailTransportFactoryTest.supports(&dsn));
 }
@@ -50,10 +55,28 @@ fn testCreate(#[case] dsn: Dsn) {
     assert_eq!(expected, *transport);
 }
 
+#[test]
+fn testCreateGmailApiTransport() {
+    let private_key = php_value::base64::encode(PRIVATE_KEY.as_bytes());
+    let transport = GmailTransportFactoryTest
+        .create::<GmailApiTransport>(&dsn(
+            "gmail+api",
+            "default",
+            Some("service@example.iam.gserviceaccount.com"),
+            Some(&private_key),
+            None,
+            &[("user", "sender@example.com")],
+        ))
+        .expect("a transport")
+        .expect("a GmailApiTransport");
+
+    assert_eq!("gmail+api://sender@example.com", transport.to_string());
+}
+
 #[rstest]
 #[case::foo(
     dsn("gmail+foo", "default", Some(USER), Some(PASSWORD), None, &[]),
-    Some("The \"gmail+foo\" scheme is not supported; supported schemes for mailer \"gmail\" are: \"gmail\", \"gmail+smtp\", \"gmail+smtps\".")
+    Some("The \"gmail+foo\" scheme is not supported; supported schemes for mailer \"gmail\" are: \"gmail\", \"gmail+smtp\", \"gmail+smtps\", \"gmail+api\".")
 )]
 fn testUnsupportedSchemeException(#[case] dsn: Dsn, #[case] message: Option<&str>) {
     let error = GmailTransportFactoryTest
@@ -67,6 +90,7 @@ fn testUnsupportedSchemeException(#[case] dsn: Dsn, #[case] message: Option<&str
 #[rstest]
 #[case::no_password(dsn("gmail+smtp", "default", Some(USER), None, None, &[]))]
 #[case::no_user(dsn("gmail+smtp", "default", None, Some(PASSWORD), None, &[]))]
+#[case::api_no_user_option(dsn("gmail+api", "default", Some("service@example.com"), Some("key"), None, &[]))]
 fn testIncompleteDsnException(#[case] dsn: Dsn) {
     assert!(
         GmailTransportFactoryTest

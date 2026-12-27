@@ -117,16 +117,31 @@ impl Dsn {
     }
 
     /// `getBooleanOption($key, $default)`: `filter_var(...,
-    /// FILTER_VALIDATE_BOOLEAN)`.
+    /// FILTER_VALIDATE_BOOLEAN)`; a value that is not a boolean is `false`,
+    /// which is deprecated since Symfony 8.2.
     pub fn get_boolean_option(&self, key: &str, default: bool) -> bool {
         let value = self.get_option(key, Value::Bool(default));
-        // filter_var() of a scalar or array the filter takes: never refused
-        php_value::filter::filter_var(
+        let boolean = php_value::filter::filter_var(
             &value,
             php_value::filter::FILTER_VALIDATE_BOOLEAN,
-            &Value::Null,
-        )
-        .is_ok_and(|v| v.is_truthy())
+            &Value::Int(php_value::filter::FILTER_NULL_ON_FAILURE),
+        );
+        if let Ok(Value::Bool(boolean)) = boolean {
+            return boolean;
+        }
+        let mut message = b"Value \"".to_vec();
+        match &value {
+            Value::String(text) => message.extend_from_slice(text.as_bytes()),
+            other => message.extend_from_slice(other.debug_type().as_bytes()),
+        }
+        message.extend_from_slice(
+            format!(
+                "\" of the \"{key}\" DSN option is not a boolean; reading it as false is deprecated and will throw in 9.0."
+            )
+            .as_bytes(),
+        );
+        symfony_deprecation_contracts::trigger_deprecation(b"symfony/mailer", b"8.2", &message);
+        false
     }
 
     /// The options (`$options`).

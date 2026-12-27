@@ -6,7 +6,9 @@
 
 use std::sync::Arc;
 
+use php_date::DateTimeImmutable;
 use php_value::{PhpArray, Value};
+use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable};
 use symfony_messenger::handler::handler_descriptor::HandlerDescriptor;
 
 use crate::exception::{Class, Error};
@@ -42,10 +44,36 @@ impl MessageHandler {
     ///
     /// # Errors
     ///
-    /// What the transport throws.
-    pub fn invoke(&self, message: &SendEmailMessage) -> crate::Result<Option<crate::SentMessage>> {
+    /// What the transport throws; a `RecoverableMessageHandlingException`
+    /// with the delay of the next try for a transport whose rate limit is
+    /// exceeded.
+    pub fn invoke(
+        &self,
+        message: &SendEmailMessage,
+    ) -> std::result::Result<Option<crate::SentMessage>, Throwable> {
         self.transport
             .send(message.get_message(), message.get_envelope())
+            .map_err(|error| {
+                let retry_after = error
+                    .original::<symfony_rate_limiter::Error>()
+                    .and_then(symfony_rate_limiter::Error::get_retry_after)
+                    .map(DateTimeImmutable::get_timestamp);
+                let Some(retry_after) = retry_after else {
+                    return MailerThrowable::throwable(error);
+                };
+                let retry_delay = 0
+                    .max(retry_after.saturating_sub(php_value::clock::time()))
+                    .saturating_mul(1000);
+                MessengerException::new(
+                    ExceptionClass::RecoverableMessageHandling {
+                        retry_delay: Some(retry_delay),
+                        force_retry: false,
+                    },
+                    "Rate limit for mailer transport exceeded.",
+                )
+                .with_previous(MailerThrowable::throwable(error))
+                .into_throwable()
+            })
     }
 
     /// The handler as a bus calls it (`[new MessageHandler($transport)]` in
@@ -70,10 +98,7 @@ impl MessageHandler {
                             ),
                         ))
                     })?;
-                handler
-                    .invoke(message)
-                    .map(|_| Value::Null)
-                    .map_err(MailerThrowable::throwable)
+                handler.invoke(message).map(|_| Value::Null)
             }),
             PhpArray::new(),
         )

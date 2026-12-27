@@ -348,8 +348,8 @@ impl Default for EsmtpTransport {
 fn default_authenticators() -> Vec<SharedAuthenticator> {
     vec![
         Arc::new(CramMd5Authenticator),
-        Arc::new(LoginAuthenticator),
         Arc::new(PlainAuthenticator),
+        Arc::new(LoginAuthenticator),
         Arc::new(XOAuth2Authenticator),
     ]
 }
@@ -371,7 +371,7 @@ impl EsmtpTransport {
         stream: Option<Box<dyn Stream>>,
         authenticators: Option<Vec<SharedAuthenticator>>,
     ) -> Self {
-        let base = AbstractTransport::new(dispatcher, logger);
+        let base = AbstractTransport::new(dispatcher, logger).with_class(Self::CLASS);
         let stream = stream.unwrap_or_else(|| Box::new(SocketStream::new()));
         let mut state = SmtpState::new(stream, base.get_logger().clone());
         state.esmtp_mut().authenticators = authenticators.unwrap_or_else(default_authenticators);
@@ -390,6 +390,13 @@ impl EsmtpTransport {
         Self {
             smtp: SmtpTransport::with_state(base, state),
         }
+    }
+
+    /// A subclass of `EsmtpTransport`, of the class `class`.
+    #[must_use]
+    pub fn with_class(mut self, class: &'static str) -> Self {
+        self.smtp.set_class(class);
+        self
     }
 
     /// A subclass of `EsmtpTransport` that overrides `executeCommand()`.
@@ -483,6 +490,14 @@ impl TransportInterface for EsmtpTransport {
     ) -> Result<Option<SentMessage>> {
         self.smtp.send(message, envelope)
     }
+
+    fn abstract_transport(&self) -> Option<&AbstractTransport> {
+        Some(self.smtp.base())
+    }
+
+    fn stop_connection(&self) -> Result<()> {
+        self.smtp.stop()
+    }
 }
 
 impl fmt::Display for EsmtpTransport {
@@ -511,6 +526,20 @@ macro_rules! esmtp_subclass {
             ) -> $crate::exception::Result<::std::option::Option<$crate::SentMessage>> {
                 $crate::transport::TransportInterface::send(&self.esmtp, message, envelope)
             }
+
+            $crate::esmtp_subclass!(@inherited);
+        }
+    };
+    // the methods of TransportInterface that every subclass inherits
+    (@inherited) => {
+        fn abstract_transport(
+            &self,
+        ) -> ::std::option::Option<&$crate::transport::AbstractTransport> {
+            $crate::transport::TransportInterface::abstract_transport(&self.esmtp)
+        }
+
+        fn stop_connection(&self) -> $crate::exception::Result<()> {
+            $crate::transport::TransportInterface::stop_connection(&self.esmtp)
         }
     };
     // a subclass that overrides send(): it implements TransportInterface

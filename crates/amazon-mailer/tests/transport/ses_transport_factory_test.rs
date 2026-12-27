@@ -9,13 +9,16 @@ use rstest::rstest;
 use symfony_amazon_mailer::transport::{
     SesApiAsyncAwsTransport, SesHttpAsyncAwsTransport, SesSmtpTransport, SesTransportFactory,
 };
+use symfony_mailer::SharedMessage;
+use symfony_mailer::test::api::{at, callback_client, string_of};
 use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER, dsn,
 };
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
+use symfony_mime::Email;
 
-use crate::support::{configuration, options};
+use crate::support::{configuration, hello_email, message_id_response, options};
 
 /// The `MockHttpClient` of the factory and of the expected transports
 /// (`assertEquals()` compares the client).
@@ -41,10 +44,11 @@ fn logger() -> Arc<dyn LoggerInterface> {
 }
 
 /// `new SesClient(Configuration::create(['accessKeyId' => USER,
-/// 'accessKeySecret' => PASSWORD, ...]), null, $client, $logger)`.
+/// 'accessKeySecret' => PASSWORD, ...]), null, $client, $logger)`; a
+/// `tenant` in `extra` is the transport's ([`tenant`]).
 fn client(extra: &[(&str, &str)]) -> async_aws_ses::SesClient {
     let mut strings = vec![("accessKeyId", USER), ("accessKeySecret", PASSWORD)];
-    strings.extend_from_slice(extra);
+    strings.extend(extra.iter().filter(|(name, _)| *name != "tenant"));
     // without 'sharedConfigFile' => false
     let all = options(&strings);
     async_aws_ses::SesClient::new(
@@ -54,6 +58,13 @@ fn client(extra: &[(&str, &str)]) -> async_aws_ses::SesClient {
         Some(logger()),
     )
     .unwrap()
+}
+
+/// The argument of the expected transport's `setTenant()`.
+fn tenant(extra: &[(&'static str, &'static str)]) -> Option<&'static str> {
+    extra
+        .iter()
+        .find_map(|(name, value)| (*name == "tenant").then_some(*value))
 }
 
 /// The transport `createProvider()` expects.
@@ -103,6 +114,10 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
     dsn("ses+api", "example.com", Some(USER), Some(PASSWORD), Some(8080), &[("session_token", "se$sion")]),
     Expected::Api(&[("region", "eu-west-1"), ("endpoint", "https://example.com:8080"), ("sessionToken", "se$sion")])
 )]
+#[case::api_tenant(
+    dsn("ses+api", "default", Some(USER), Some(PASSWORD), None, &[("tenant", "my-tenant")]),
+    Expected::Api(&[("region", "eu-west-1"), ("tenant", "my-tenant")])
+)]
 #[case::https(
     dsn("ses+https", "default", Some(USER), Some(PASSWORD), None, &[]),
     Expected::Http(&[("region", "eu-west-1")])
@@ -135,6 +150,10 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
     dsn("ses+https", "default", Some(USER), Some(PASSWORD), None, &[("region", "eu-west-2"), ("session_token", "se$sion")]),
     Expected::Http(&[("region", "eu-west-2"), ("sessionToken", "se$sion")])
 )]
+#[case::https_tenant(
+    dsn("ses+https", "default", Some(USER), Some(PASSWORD), None, &[("tenant", "my-tenant")]),
+    Expected::Http(&[("region", "eu-west-1"), ("tenant", "my-tenant")])
+)]
 #[case::smtp(
     dsn("ses+smtp", "default", Some(USER), Some(PASSWORD), None, &[]),
     Expected::Smtp(|| smtp(None, "default", 465))
@@ -154,6 +173,10 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
         transport.set_ping_threshold(10);
         transport
     })
+)]
+#[case::smtps_tenant(
+    dsn("ses+smtps", "default", Some(USER), Some(PASSWORD), None, &[("region", "eu-west-1"), ("tenant", "my-tenant")]),
+    Expected::Smtp(|| smtp(Some("eu-west-1"), "default", 465).set_tenant(Some("my-tenant")))
 )]
 #[case::smtp_vpc(
     dsn("ses+smtp", "custom.vpc.endpoint", Some(USER), Some(PASSWORD), None, &[("region", "eu-west-1")]),
@@ -191,7 +214,8 @@ fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
                 .unwrap()
                 .expect("a SesApiAsyncAwsTransport");
             assert_eq!(
-                SesApiAsyncAwsTransport::new(client(extra), None, Some(logger())),
+                SesApiAsyncAwsTransport::new(client(extra), None, Some(logger()))
+                    .set_tenant(tenant(extra)),
                 *transport
             );
         }
@@ -201,7 +225,8 @@ fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
                 .unwrap()
                 .expect("a SesHttpAsyncAwsTransport");
             assert_eq!(
-                SesHttpAsyncAwsTransport::new(client(extra), None, Some(logger())),
+                SesHttpAsyncAwsTransport::new(client(extra), None, Some(logger()))
+                    .set_tenant(tenant(extra)),
                 *transport
             );
         }
@@ -212,6 +237,54 @@ fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
                 .expect("a SesSmtpTransport");
             assert_eq!(format!("{:?}", expected()), format!("{transport:?}"));
         }
+    }
+}
+
+#[test]
+fn testEmptyTenantOptionIsIgnored() {
+    for scheme in ["ses+smtp", "ses+smtps"] {
+        let transport = SesTransportFactoryTest
+            .create::<SesSmtpTransport>(&dsn(
+                scheme,
+                "default",
+                Some(USER),
+                Some(PASSWORD),
+                None,
+                &[("tenant", "")],
+            ))
+            .unwrap()
+            .expect("a SesSmtpTransport");
+        let mut email = Email::new(None, None);
+        transport.add_ses_headers(email.get_headers_mut()).unwrap();
+
+        assert!(!email.get_headers().has("X-SES-TENANT"), "{scheme}");
+    }
+
+    for scheme in ["ses", "ses+api", "ses+https"] {
+        let client = callback_client(move |_, _, options| {
+            assert!(
+                !string_of(at(options, "body")).contains("TenantName"),
+                "{scheme}"
+            );
+            message_id_response()
+        });
+
+        SesTransportFactory::new(AbstractTransportFactory::with_client(
+            None,
+            Some(client),
+            Some(logger()),
+        ))
+        .create(&dsn(
+            scheme,
+            "default",
+            Some(USER),
+            Some(PASSWORD),
+            None,
+            &[("tenant", "")],
+        ))
+        .unwrap()
+        .send(&SharedMessage::new(hello_email()), None)
+        .unwrap();
     }
 }
 

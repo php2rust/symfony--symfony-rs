@@ -1,5 +1,23 @@
-# symfony/google-mailer at eca006d2b52442a356884675b9d54bc6f41482b4: upstream test	method	status	rust test
+# symfony/google-mailer at 01f10ddb79ec220b357dfc40a9d47b5fb3dd8005: upstream test	method	status	rust test
+Tests/TokenManagerTest.php	TokenManagerTest::testIncompleteTokenResponseThrown	ported	crates/google-mailer/tests/token_manager_test.rs::testIncompleteTokenResponseThrown
+Tests/TokenManagerTest.php	TokenManagerTest::testInvalidPrivateKey	ported	crates/google-mailer/tests/token_manager_test.rs::testInvalidPrivateKey
+Tests/TokenManagerTest.php	TokenManagerTest::testNonSuccessCodeThrown	ported	crates/google-mailer/tests/token_manager_test.rs::testNonSuccessCodeThrown
+Tests/TokenManagerTest.php	TokenManagerTest::testTokenCached	ported	crates/google-mailer/tests/token_manager_test.rs::testTokenCached
+Tests/TokenManagerTest.php	TokenManagerTest::testTokenExpired	ported	crates/google-mailer/tests/token_manager_test.rs::testTokenExpired
+Tests/TokenManagerTest.php	TokenManagerTest::testTokenRefreshedOneMinuteBeforeExpiry	ported	crates/google-mailer/tests/token_manager_test.rs::testTokenRefreshedOneMinuteBeforeExpiry
+Tests/TokenManagerTest.php	TokenManagerTest::testTokenRetrieved	ported	crates/google-mailer/tests/token_manager_test.rs::testTokenRetrieved
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testCustomEnvelopeRecipientsAreDelivered	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testCustomEnvelopeRecipientsAreDelivered
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testEnvelopeRecipientsReplaceTheHeaderOnes	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testEnvelopeRecipientsReplaceTheHeaderOnes
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testNonSuccessCodeThrown	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testNonSuccessCodeThrown
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testSend	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testSend
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testSendHtmlEmail	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testSendHtmlEmail
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testSendWithAttachment	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testSendWithAttachment
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testSendWithBcc	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testSendWithBcc
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testSendWithCc	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testSendWithCc
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testTheSentMessageIdIsTheOneOfTheRawMessage	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testTheSentMessageIdIsTheOneOfTheRawMessage
+Tests/Transport/GmailApiTransportTest.php	GmailApiTransportTest::testToString	ported	crates/google-mailer/tests/transport/gmail_api_transport_test.rs::testToString
 Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testCreate	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testCreate
+Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testCreateGmailApiTransport	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testCreateGmailApiTransport
 Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testIncompleteDsnException	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testIncompleteDsnException
 Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testSupports	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testSupports
 Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testUnsupportedSchemeException	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testUnsupportedSchemeException

@@ -3,7 +3,7 @@
 //! Upstream: symfony/aha-send-mailer Tests/Transport/AhaSendSmtpTransportTest.php
 
 use symfony_aha_send_mailer::transport::AhaSendSmtpTransport;
-use symfony_mailer::header::TagHeader;
+use symfony_mailer::header::{TagHeader, TrackingHeader};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::stream::{AbstractStream, Stream};
 use symfony_mailer::{Result, SharedMessage};
@@ -137,5 +137,58 @@ fn testMultipleTags() {
             .expect("the header")
             .to_string()
             .expect("a header line")
+    );
+}
+
+/// The headers with `new TrackingHeader($opens, $clicks)` after
+/// `addAhaSendHeaders()`, one line each.
+fn tracked(explicit: Option<&str>, opens: Option<bool>, clicks: Option<bool>) -> Vec<String> {
+    let mut email = Email::new(None, None);
+    let headers = email.get_headers_mut();
+    if let Some(explicit) = explicit {
+        headers
+            .add_text_header("AhaSend-Track-Opens", explicit)
+            .expect("header");
+    }
+    headers
+        .add(TrackingHeader::create(opens, clicks).expect("tracking"))
+        .expect("add");
+
+    AhaSendSmtpTransport::add_aha_send_headers(headers).expect("headers");
+
+    email
+        .get_headers()
+        .all()
+        .map(|(_, header)| {
+            String::from_utf8_lossy(&header.to_string().expect("a header line")).into_owned()
+        })
+        .collect()
+}
+
+#[test]
+fn testTrackingHeader() {
+    assert_eq!(
+        vec!["AhaSend-Track-Opens: true", "AhaSend-Track-Clicks: true"],
+        tracked(None, Some(true), Some(true))
+    );
+    assert_eq!(
+        vec!["AhaSend-Track-Opens: false", "AhaSend-Track-Clicks: false"],
+        tracked(None, Some(false), Some(false))
+    );
+}
+
+#[test]
+fn testTrackingHeaderControlsOpensAndClicksIndependently() {
+    assert_eq!(
+        vec!["AhaSend-Track-Clicks: false"],
+        tracked(None, None, Some(false))
+    );
+}
+
+#[test]
+fn testExplicitAhaSendTrackingHeaderWinsOverTrackingHeader() {
+    assert_eq!(
+        vec!["AhaSend-Track-Opens: false", "AhaSend-Track-Clicks: true"],
+        tracked(Some("false"), Some(true), Some(true))
     );
 }

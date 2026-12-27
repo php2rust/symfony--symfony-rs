@@ -17,6 +17,7 @@ use php_value::PhpArray;
 use crate::email::Email;
 use crate::exception::{Class, Error, Result};
 use crate::header::Headers;
+use crate::part::Part;
 
 /// The state and the class of a PHP subclass of `Email`.
 pub trait EmailSubclass: Any + Send + Sync + fmt::Debug {
@@ -65,6 +66,22 @@ pub trait EmailSubclass: Any + Send + Sync + fmt::Debug {
     fn prepare_headers(&self, email: &Email, headers: &mut Headers) -> Result<()> {
         let _ = (email, headers);
         Ok(())
+    }
+
+    /// The subclass's `getBody()`, when it is not `Email`'s.
+    fn body(&self) -> Option<Part> {
+        None
+    }
+
+    /// The subclass's `ensureBodyValid()` of `email`, when it is not
+    /// `Email`'s.
+    ///
+    /// # Errors
+    ///
+    /// What the subclass throws.
+    fn ensure_body_valid(&self, email: &Email) -> Option<Result<()>> {
+        let _ = email;
+        None
     }
 
     /// The subclass's `__serialize()`, around `email_data`, the

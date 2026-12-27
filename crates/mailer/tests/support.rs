@@ -9,10 +9,15 @@ use std::sync::{Arc, Mutex, PoisonError};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
 use symfony_mailer::event::MessageEvent;
-use symfony_mailer::transport::{AbstractTransport, SharedTransport, TransportInterface};
+use symfony_mailer::transport::smtp::SmtpTransport;
+use symfony_mailer::transport::{
+    AbstractTransport, SendmailTransport, SharedTransport, TransportInterface,
+};
 use symfony_mailer::{Envelope, EnvelopeRef, Error, Result, SentMessage, SharedMessage};
 use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};
+
+use crate::smtp::dummy_stream::DummyStream;
 
 /// `new Address($email)`.
 pub fn address(email: &str) -> Address {
@@ -220,4 +225,121 @@ pub fn rejecting_dispatcher() -> Arc<EventDispatcher> {
         )
         .expect("listener");
     dispatcher
+}
+
+/// The `AbstractTransport` subclass `fake://` of testRateLimiting: counts
+/// what it sends.
+pub struct CountingTransport {
+    /// The `AbstractTransport` part.
+    pub base: AbstractTransport,
+    /// `$transport->sent`.
+    pub sent: std::sync::atomic::AtomicUsize,
+}
+
+impl CountingTransport {
+    /// The transport, with a dispatcher or without one.
+    pub fn new(dispatcher: Option<Arc<EventDispatcher>>) -> Self {
+        Self {
+            base: AbstractTransport::new(dispatcher.map(|dispatcher| dispatcher as _), None),
+            sent: std::sync::atomic::AtomicUsize::new(0),
+        }
+    }
+}
+
+impl fmt::Display for CountingTransport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("fake://")
+    }
+}
+
+impl TransportInterface for CountingTransport {
+    fn send(
+        &self,
+        message: &SharedMessage,
+        envelope: Option<&EnvelopeRef>,
+    ) -> Result<Option<SentMessage>> {
+        self.base.send(&self.to_string(), message, envelope, |_| {
+            self.sent.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Ok(())
+        })
+    }
+
+    fn abstract_transport(&self) -> Option<&AbstractTransport> {
+        Some(&self.base)
+    }
+}
+
+/// A limiter, and its factory, that never accepts.
+#[derive(Clone)]
+pub struct NeverLimiter(symfony_rate_limiter::RateLimit);
+
+impl NeverLimiter {
+    /// The limiter that gives `rate_limit`.
+    pub const fn new(rate_limit: symfony_rate_limiter::RateLimit) -> Self {
+        Self(rate_limit)
+    }
+}
+
+impl symfony_rate_limiter::LimiterInterface for NeverLimiter {
+    fn reserve(
+        &self,
+        _tokens: i64,
+        _max_time: Option<f64>,
+    ) -> std::result::Result<symfony_rate_limiter::Reservation, symfony_rate_limiter::Error> {
+        Err(symfony_rate_limiter::Error::ReserveNotSupported(
+            "NeverLimiter".to_owned(),
+        ))
+    }
+
+    fn consume(
+        &self,
+        _tokens: i64,
+    ) -> std::result::Result<symfony_rate_limiter::RateLimit, symfony_rate_limiter::Error> {
+        Ok(self.0.clone())
+    }
+
+    fn reset(&self) -> std::result::Result<(), symfony_rate_limiter::Error> {
+        Ok(())
+    }
+}
+
+impl symfony_rate_limiter::RateLimiterFactoryInterface for NeverLimiter {
+    fn create(
+        &self,
+        _key: Option<&str>,
+    ) -> std::result::Result<
+        Arc<dyn symfony_rate_limiter::LimiterInterface>,
+        symfony_rate_limiter::Error,
+    > {
+        Ok(Arc::new(self.clone()))
+    }
+}
+
+/// The anonymous transport of `MessageHandlerTest`: `send()` throws a
+/// `RateLimitExceededException`.
+pub struct RateLimitedTransport;
+
+impl RateLimitedTransport {
+    /// A transport that throws for `rate_limit` at each message.
+    pub fn always(rate_limit: symfony_rate_limiter::RateLimit) -> SharedTransport {
+        let transport = CountingTransport::new(None);
+        transport
+            .base
+            .set_rate_limiter_factory(Arc::new(NeverLimiter(rate_limit)));
+        Arc::new(transport)
+    }
+}
+
+/// `new SmtpTransport($stream)`.
+pub fn smtp(stream: &DummyStream) -> SharedTransport {
+    Arc::new(SmtpTransport::new(Some(stream.boxed()), None, None))
+}
+
+/// A `SendmailTransport` in the interactive mode, whose `$transport` is
+/// `new SmtpTransport($stream)`.
+pub fn interactive_sendmail(stream: &DummyStream) -> SendmailTransport {
+    let mut transport =
+        SendmailTransport::new(Some("sendmail -bs"), None, None).expect("a transport");
+    transport.set_transport(smtp(stream));
+    transport
 }

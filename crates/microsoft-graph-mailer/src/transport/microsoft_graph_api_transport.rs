@@ -309,4 +309,8 @@ impl TransportInterface for MicrosoftGraphApiTransport {
             |_sent_message, email, envelope| self.do_send_api(&email, &envelope),
         )
     }
+
+    fn abstract_transport(&self) -> Option<&symfony_mailer::transport::AbstractTransport> {
+        Some(&self.api.http.base)
+    }
 }
