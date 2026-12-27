@@ -263,7 +263,8 @@ fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
 /// The pool a container value is: a `PhpFilesAdapter`, an `ArrayAdapter`,
 /// a `FilesystemAdapter`, a `FilesystemTagAwareAdapter`, a `ChainAdapter`, a
 /// `TagAwareAdapter`,
-/// a `NullAdapter`, a `RedisAdapter` (feature `redis`) or a
+/// a `NullAdapter`, a `RedisAdapter` (feature `redis`), a `PdoAdapter`
+/// (feature `pdo`) or a
 /// `PhpArrayAdapter` made here, or an application's [`AdapterObject`].
 pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     #[cfg(feature = "data-collector")]
@@ -294,6 +295,10 @@ pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     }
     #[cfg(feature = "doctrine-dbal")]
     if let Some(pool) = super::doctrine_dbal_services::dbal_pool_of(object) {
+        return Some(pool);
+    }
+    #[cfg(feature = "pdo")]
+    if let Some(pool) = super::pdo_services::pdo_pool_of(object) {
         return Some(pool);
     }
     #[cfg(feature = "redis")]
@@ -386,7 +391,10 @@ const INTERFACES: &[&str] = &[
     "Symfony\\Contracts\\Cache\\CacheInterface",
     "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
     "Symfony\\Contracts\\Service\\ResetInterface",
+    "Symfony\\Contracts\\Cache\\TagAwareCacheInterface",
+    "Psr\\Log\\LoggerAwareInterface",
     "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
     "Symfony\\Component\\Cache\\PruneableInterface",
     "Symfony\\Component\\Cache\\ResettableInterface",
 ];
@@ -463,6 +471,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         &[super::PRUNEABLE_INTERFACE],
         new_chain_adapter,
     );
+    add_interfaces(registry, &[MARSHALLER_INTERFACE]);
     add_constructor(
         registry,
         DEFAULT_MARSHALLER,
@@ -491,10 +500,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     ));
 
     register_parents(registry);
+    register_connections(registry);
+    symfony_http_kernel::cache_clearer::register_classes(registry);
+    crate::cache_warmer::cache_pool_clearer_cache_warmer::register_classes(registry);
+    crate::command::register_classes(registry);
+}
+
+/// The pools over a connection, as far as they are built, and the
+/// factories of a pool from its DSN.
+fn register_connections(registry: &mut ClassRegistry) {
     #[cfg(feature = "doctrine-dbal")]
     super::doctrine_dbal_services::register_classes(registry, |_| None);
     #[cfg(feature = "redis")]
     super::redis_services::register_classes(registry);
+    #[cfg(feature = "pdo")]
+    super::pdo_services::register_classes(registry);
+    super::connection_services::register_classes(registry);
 }
 
 /// The parents and interfaces [`register_classes`] names, unless

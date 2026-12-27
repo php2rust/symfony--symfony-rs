@@ -3,7 +3,12 @@
 //!
 //! Upstream: none
 
-#![allow(non_snake_case, reason = "the test names are PHPUnit's")]
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
 
 mod class_def;
 mod command;
@@ -24,7 +29,9 @@ mod php;
 mod resources;
 mod test;
 mod util;
+mod validation_bundle_test;
 mod validation_test;
 mod validator;
 mod validator_builder_test;
+mod validator_cache_warmer_test;
 mod violation;

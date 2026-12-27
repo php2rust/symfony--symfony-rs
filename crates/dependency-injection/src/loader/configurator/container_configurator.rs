@@ -58,6 +58,12 @@ impl ContainerConfigurator {
         }
     }
 
+    /// The container that the services go to; a file reads its class
+    /// registry where PHP code uses `class_exists()` or reflection.
+    pub const fn container(&self) -> &SharedContainer {
+        &self.container
+    }
+
     /// `extension($namespace, $config, $prepend)`: `$config` is usually an
     /// array, but it can be any value the configuration tree accepts.
     pub fn extension(

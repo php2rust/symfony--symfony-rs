@@ -14,6 +14,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::value::Thrown;
 use php_value::{Key, Object, PhpArray, PhpObject, Value};
 use psr_cache::CacheItemInterface;
+use symfony_dependency_injection::bundle_support::service::add_interfaces;
+#[cfg(feature = "property-info")]
+use symfony_dependency_injection::class_metadata::ParameterMetadata;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
@@ -21,8 +24,11 @@ use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_translation_contracts::translator_object::TranslatorObject;
 
 use super::services::ConstraintValidatorObject;
+use crate::cache_warmer::{VALIDATOR_CACHE_WARMER, ValidatorCacheWarmer};
 use crate::constraint_validator_factory::ConstraintValidatorFactoryInterface;
 use crate::constraints::email::EmailValidator;
+use crate::constraints::no_suspicious_characters::NoSuspiciousCharactersValidator;
+use crate::constraints::not_compromised_password::NotCompromisedPasswordValidator;
 use crate::container_constraint_validator_factory::ContainerConstraintValidatorFactory;
 use crate::exception::Error;
 use crate::mapping::factory::MetadataFactoryInterface;
@@ -712,6 +718,92 @@ fn construct_email_validator(arguments: &PhpArray) -> Result<Value, DiError> {
     ))
 }
 
+/// `NotCompromisedPasswordValidator::class`.
+const NOT_COMPROMISED_PASSWORD_VALIDATOR: &str =
+    "Symfony\\Component\\Validator\\Constraints\\NotCompromisedPasswordValidator";
+/// `NoSuspiciousCharactersValidator::class`.
+const NO_SUSPICIOUS_CHARACTERS_VALIDATOR: &str =
+    "Symfony\\Component\\Validator\\Constraints\\NoSuspiciousCharactersValidator";
+const EXPRESSION_LANGUAGE: &str = "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage";
+
+/// The interfaces and base classes that `ValidationBundle` tags.
+const INTERFACES: [&str; 4] = [
+    "Symfony\\Component\\Validator\\ConstraintValidatorInterface",
+    "Symfony\\Component\\Validator\\GroupProviderInterface",
+    "Symfony\\Component\\Validator\\ObjectInitializerInterface",
+    "Symfony\\Component\\Validator\\Validator\\ValidatorInterface",
+];
+
+/// `new NotCompromisedPasswordValidator($httpClient, $charset, $enabled,
+/// $endpoint)`.
+fn construct_not_compromised_password_validator(arguments: &PhpArray) -> Result<Value, DiError> {
+    let charset = argument(arguments, 1, "charset")
+        .as_ref()
+        .and_then(string_of)
+        .unwrap_or_else(|| "UTF-8".to_owned());
+    let enabled = argument(arguments, 2, "enabled").is_none_or(|v| v.is_truthy());
+    let endpoint = argument(arguments, 3, "endpoint")
+        .as_ref()
+        .and_then(string_of);
+    let endpoint = endpoint.as_deref();
+    let validator = match argument(arguments, 0, "httpClient") {
+        None => NotCompromisedPasswordValidator::with_options(&charset, enabled, endpoint),
+        #[cfg(feature = "http-client")]
+        Some(client) => {
+            use symfony_http_client::dependency_injection::services::HttpClientObject;
+
+            let client = HttpClientObject::of(&client).ok_or_else(|| {
+                let error = not_ported("An HTTP client", &client);
+                DiError::logic(error.message.to_string_lossy().into_owned())
+            })?;
+            NotCompromisedPasswordValidator::new(Arc::new(client), &charset, enabled, endpoint)
+        }
+        // the validator says that it needs the feature when it is used
+        #[cfg(not(feature = "http-client"))]
+        Some(_) => NotCompromisedPasswordValidator::with_options(&charset, enabled, endpoint),
+    };
+    Ok(ConstraintValidatorObject::value(
+        NOT_COMPROMISED_PASSWORD_VALIDATOR,
+        Arc::new(validator),
+    ))
+}
+
+/// `new NoSuspiciousCharactersValidator($defaultLocales)`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the signature of a container's constructor"
+)]
+fn construct_no_suspicious_characters_validator(arguments: &PhpArray) -> Result<Value, DiError> {
+    let locales = argument(arguments, 0, "defaultLocales");
+    let locales = locales
+        .as_ref()
+        .and_then(Value::as_array)
+        .into_iter()
+        .flat_map(PhpArray::values)
+        .cloned();
+    Ok(ConstraintValidatorObject::value(
+        NO_SUSPICIOUS_CHARACTERS_VALIDATOR,
+        Arc::new(NoSuspiciousCharactersValidator::new(locales)),
+    ))
+}
+
+/// `new ValidatorCacheWarmer($validatorBuilder, $phpArrayFile,
+/// $classProviders)`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the signature of a container's constructor"
+)]
+fn construct_cache_warmer(arguments: &PhpArray) -> Result<Value, DiError> {
+    Ok(Value::new_object(ValidatorCacheWarmer::new(
+        argument(arguments, 0, "validatorBuilder").unwrap_or_default(),
+        argument(arguments, 1, "phpArrayFile")
+            .as_ref()
+            .and_then(string_of)
+            .unwrap_or_default(),
+        argument(arguments, 2, "classProviders").unwrap_or_default(),
+    )))
+}
+
 /// `new PropertyInfoLoader($listExtractor, $typeExtractor,
 /// $accessExtractor, $classValidatorRegexp)`.
 #[cfg(feature = "property-info")]
@@ -790,6 +882,36 @@ fn add_constructor(
     registry.add_class(metadata);
 }
 
+/// The parameters of `PropertyInfoLoader::__construct()`:
+/// `AddAutoMappingConfigurationPass` gives the last one by name.
+#[cfg(feature = "property-info")]
+fn add_property_info_loader_parameters(registry: &mut ClassRegistry) {
+    let class = crate::mapping::loader::property_info_loader::PropertyInfoLoader::CLASS;
+    let Some(metadata) = registry.class(class) else {
+        return;
+    };
+    if metadata.declared_method("__construct").is_some() {
+        return;
+    }
+    let extractor = |name: &str, ty: &str| {
+        ParameterMetadata::new(
+            name,
+            Some(&format!("Symfony\\Component\\PropertyInfo\\{ty}")),
+        )
+    };
+    let parameters = vec![
+        extractor("listExtractor", "PropertyListExtractorInterface"),
+        extractor("typeExtractor", "PropertyTypeExtractorInterface"),
+        extractor("accessExtractor", "PropertyAccessExtractorInterface"),
+        ParameterMetadata::new("classValidatorRegexp", Some("?string")).with_default(Value::Null),
+    ];
+    registry.add_class(
+        (*metadata)
+            .clone()
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameters)),
+    );
+}
+
 /// `Validation::createValidatorBuilder()`.
 #[expect(
     clippy::unnecessary_wraps,
@@ -831,6 +953,17 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         construct_validator_factory,
     );
     add_constructor(registry, EMAIL_VALIDATOR, construct_email_validator);
+    add_constructor(
+        registry,
+        NOT_COMPROMISED_PASSWORD_VALIDATOR,
+        construct_not_compromised_password_validator,
+    );
+    add_constructor(
+        registry,
+        NO_SUSPICIOUS_CHARACTERS_VALIDATOR,
+        construct_no_suspicious_characters_validator,
+    );
+    add_constructor(registry, VALIDATOR_CACHE_WARMER, construct_cache_warmer);
     super::comparison_services::register_classes(registry);
     add_constructor(registry, TRACEABLE_VALIDATOR, construct_traceable_validator);
     #[cfg(feature = "property-info")]
@@ -839,4 +972,15 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         crate::mapping::loader::property_info_loader::PropertyInfoLoader::CLASS,
         construct_property_info_loader,
     );
+    #[cfg(feature = "property-info")]
+    add_property_info_loader_parameters(registry);
+    add_interfaces(registry, &INTERFACES);
+    for class in [
+        "Symfony\\Component\\Validator\\Constraint",
+        EXPRESSION_LANGUAGE,
+    ] {
+        if registry.class(class).is_none() {
+            registry.add_class(ClassMetadata::class(class));
+        }
+    }
 }

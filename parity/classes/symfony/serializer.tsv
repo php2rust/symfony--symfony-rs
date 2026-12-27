@@ -8,7 +8,7 @@ Attribute/Ignore.php	Ignore	5	ported	crates/serializer/src/attribute.rs
 Attribute/MaxDepth.php	MaxDepth	13	ported	crates/serializer/src/attribute.rs
 Attribute/SerializedName.php	SerializedName	24	ported	crates/serializer/src/attribute.rs
 Attribute/SerializedPath.php	SerializedPath	27	ported	crates/serializer/src/attribute.rs
-CacheWarmer/SerializerCacheWarmer.php	SerializerCacheWarmer	73	pending	
+CacheWarmer/SerializerCacheWarmer.php	SerializerCacheWarmer	73	ported	crates/serializer/src/cache_warmer/serializer_cache_warmer.rs
 Command/DebugCommand.php	DebugCommand	82	ported	crates/serializer/src/command/debug_command.rs
 Context/ContextBuilderInterface.php	ContextBuilderInterface	6	ported	crates/serializer/src/context.rs
 Context/ContextBuilderTrait.php	ContextBuilderTrait	24	ported	crates/serializer/src/context.rs
@@ -125,10 +125,10 @@ Normalizer/PropertyNormalizer.php	PropertyNormalizer	169	ported	crates/serialize
 Normalizer/TranslatableNormalizer.php	TranslatableNormalizer	33	ported	crates/serializer/src/normalizer/translatable_normalizer.rs
 Normalizer/UidNormalizer.php	UidNormalizer	58	ported	crates/serializer/src/normalizer/uid_normalizer.rs
 Normalizer/UnwrappingDenormalizer.php	UnwrappingDenormalizer	39	ported	crates/serializer/src/normalizer/unwrapping_denormalizer.rs
-Resources/config/serializer.php	-	193	pending	
-Resources/config/serializer_debug.php	-	21	pending	
+Resources/config/serializer.php	-	193	ported	crates/serializer/src/bundle/serializer_config.rs
+Resources/config/serializer_debug.php	-	21	ported	crates/serializer/src/bundle/serializer_debug.rs
 Serializer.php	Serializer	321	ported	crates/serializer/src/serializer.rs
 SerializerAwareInterface.php	SerializerAwareInterface	5	ported	crates/serializer/src/lib.rs
 SerializerAwareTrait.php	SerializerAwareTrait	9	ported	crates/serializer/src/lib.rs
-SerializerBundle.php	SerializerBundle	248	pending	
+SerializerBundle.php	SerializerBundle	248	ported	crates/serializer/src/bundle/mod.rs
 SerializerInterface.php	SerializerInterface	9	ported	crates/serializer/src/lib.rs

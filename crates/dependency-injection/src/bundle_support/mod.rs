@@ -3,12 +3,14 @@
 //! PHP operations of a configuration tree's closures ([`tree`]) and
 //! those of an extension's `load()` ([`config`]), the objects of the
 //! services ([`service`]) and `LazyString::fromCallable()`
-//! ([`lazy_string`]).
+//! ([`lazy_string`]). [`mapping_files`] finds the mapping files of the
+//! serializer and the validator.
 //!
 //! Upstream: none
 
 pub mod config;
 pub mod lazy_string;
+pub mod mapping_files;
 pub mod php_functions;
 pub mod service;
 pub mod tree;

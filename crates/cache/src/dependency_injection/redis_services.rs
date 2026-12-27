@@ -1,7 +1,5 @@
 //! The class metadata a container creates Redis pools from (features
-//! `dependency-injection` and `redis`): `RedisAdapter::createConnection()`
-//! (the factory of the connection services that `CachePoolPass` defines
-//! for a `redis://` provider, through `AbstractAdapter::createConnection()`),
+//! `dependency-injection` and `redis`): `RedisAdapter::createConnection()`,
 //! giving a [`RedisConnectionObject`], and
 //! `new RedisAdapter(...)`, giving a [`RedisAdapterObject`].
 //!
@@ -11,7 +9,7 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_dependency_injection::exception::{Error, Result};
 
 use super::system_cache::{
     add_constructor, argument, error, int_argument, string_argument, with_static_method,
@@ -99,47 +97,6 @@ fn create_connection(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::new_object(RedisConnectionObject(connection)))
 }
 
-/// `AbstractAdapter::createConnection(string $dsn, array $options = [])`:
-/// the Redis DSNs; the memcached, couchbase, MongoDB and PDO connections are not
-/// container values here.
-fn abstract_create_connection(arguments: &PhpArray) -> Result<Value> {
-    let dsn = string_argument(arguments, 0, "dsn", b"");
-    if [b"redis:".as_slice(), b"rediss:", b"valkey:", b"valkeys:"]
-        .iter()
-        .any(|scheme| dsn.starts_with(scheme))
-    {
-        return create_connection(arguments);
-    }
-    let pdo = [
-        b"mysql:".as_slice(),
-        b"oci:",
-        b"pgsql:",
-        b"sqlsrv:",
-        b"sqlite:",
-    ]
-    .iter()
-    .any(|scheme| dsn.starts_with(scheme));
-    let other = [
-        b"memcached:".as_slice(),
-        b"couchbase:",
-        b"mongodb:",
-        b"mongodb+srv:",
-    ]
-    .iter()
-    .any(|scheme| dsn.starts_with(scheme));
-    if other || pdo {
-        return Err(Error::logic(
-            "AbstractAdapter::createConnection() of a memcached, couchbase, MongoDB or PDO DSN is not ported: only the Redis connections are container values.",
-        ));
-    }
-    Err(Error::new(
-        ErrorKind::Other(
-            "Symfony\\Component\\Cache\\Exception\\InvalidArgumentException".to_owned(),
-        ),
-        crate::connection::UNSUPPORTED_DSN,
-    ))
-}
-
 /// `new RedisAdapter($redis, string $namespace = '', int
 /// $defaultLifetime = 0, ?MarshallerInterface $marshaller = null)`: a
 /// connection made here.
@@ -179,8 +136,7 @@ pub(super) fn redis_pool_of(
         .map(|pool| pool.0.clone() as Arc<dyn crate::adapter::AdapterInterface>)
 }
 
-/// Registers `AbstractAdapter::createConnection()`,
-/// `RedisAdapter::createConnection()` and the constructor of
+/// Registers `RedisAdapter::createConnection()` and the constructor of
 /// `RedisAdapter`; the metadata the registry already has is kept.
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     add_constructor(
@@ -199,17 +155,6 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         "Redis|RedisArray|RedisCluster|Predis\\ClientInterface|Relay\\Relay|Relay\\Cluster",
         create_connection,
     ));
-    if let Some(abstract_adapter) = registry
-        .class(crate::abstract_adapter::CLASS)
-        .map(|c| (*c).clone())
-    {
-        registry.add_class(with_static_method(
-            abstract_adapter,
-            "createConnection",
-            "mixed",
-            abstract_create_connection,
-        ));
-    }
     // `class: Redis` of the connection services
     for class in ["Redis", "RedisArray", "RedisCluster"] {
         if registry.class(class).is_none() {

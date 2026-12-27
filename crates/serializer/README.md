@@ -60,6 +60,7 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | Generic template types (`T` in `Box<Circle>`), arrays of union types, and the collection class a property declares | `Normalizer/AbstractObjectNormalizer.php` | AbstractObjectNormalizerTest, DenormalizeArrayOfUnionTypesTest |
 | Names and paths per group; `DiscriminatorMapType`, `LoaderChainAwareInterface` and the types that several discriminator values share | `Attribute/*.php`, `Mapping/**/*.php` | the mapping tests, MetadataAwareNameConverterTest, SerializerTest |
 | `Serializer::shutdown()` and the shared cache keys of `Serializer` and `MetadataAwareNameConverter` | `Serializer.php`, `NameConverter/MetadataAwareNameConverter.php` | SerializerTest, MetadataAwareNameConverterTest |
+| `SerializerBundle` with its `Resources/config/*.php` (feature `dependency-injection`, module `bundle`): the normalizers and encoders, the mapping files, named serializers, the cache pool; `SerializerCacheWarmer`, which writes the class metadata to a PHP file | `SerializerBundle.php`, `CacheWarmer/SerializerCacheWarmer.php` | SerializerBundleTest, SerializerCacheWarmerTest (one test n/a: Rust has no autoloader) |
 
 How the Rust form differs from PHP's:
 

@@ -48,6 +48,20 @@ pub fn warm_up(
     php_array_file: &str,
     do_warm_up: impl FnOnce(&ArrayAdapter) -> Result<bool, Thrown>,
 ) -> Result<Vec<String>, Thrown> {
+    warm_up_then(php_array_file, do_warm_up, |_| Ok(()))
+}
+
+/// [`warm_up`] of a warmer that overrides `warmUpPhpArrayAdapter()`:
+/// `then` gets the values that the file has now.
+///
+/// # Errors
+///
+/// Those of [`warm_up`], and what `then` throws.
+pub fn warm_up_then(
+    php_array_file: &str,
+    do_warm_up: impl FnOnce(&ArrayAdapter) -> Result<bool, Thrown>,
+    then: impl FnOnce(&PhpArray) -> Result<(), Thrown>,
+) -> Result<Vec<String>, Thrown> {
     let array_adapter = ArrayAdapter::new();
 
     if !do_warm_up(&array_adapter)? {
@@ -72,9 +86,60 @@ pub fn warm_up(
         values.insert(Key::from_bytes(&key), value);
     }
 
-    PhpArrayAdapter::new(php_array_file.as_bytes().to_vec(), NullAdapter)
+    let preload = PhpArrayAdapter::new(php_array_file.as_bytes().to_vec(), NullAdapter)
         .warm_up(&values)
-        .map_err(|e| cache_thrown(&e))
+        .map_err(|e| cache_thrown(&e))?;
+    then(&values)?;
+    Ok(preload)
+}
+
+/// The class names of `$classProviders`: `label` begins the message about
+/// a provider that is not iterable.
+///
+/// # Errors
+///
+/// A `LogicException` for a provider that is not iterable, and what an
+/// iterator throws.
+pub fn provided_classes(
+    class_providers: impl IntoIterator<Item = Value>,
+    label: &str,
+) -> Result<Vec<String>, Thrown> {
+    let mut classes = Vec::new();
+    for provider in class_providers {
+        let Some(items) = items_of(&provider)? else {
+            return Err(Thrown::new(
+                "LogicException",
+                format!(
+                    "{label} warmup class providers must be iterable, \"{}\" given.",
+                    provider.debug_type()
+                ),
+                0,
+            ));
+        };
+        classes.extend(
+            items
+                .iter()
+                .filter_map(Value::to_php_string)
+                .map(|class| class.to_string_lossy().into_owned()),
+        );
+    }
+    Ok(classes)
+}
+
+/// The items of an iterable; `None` when `is_iterable($value)` is false.
+///
+/// # Errors
+///
+/// What an iterator throws.
+pub fn items_of(value: &Value) -> Result<Option<Vec<Value>>, Thrown> {
+    match value {
+        Value::Array(items) => Ok(Some(items.values().cloned().collect())),
+        Value::Object(object) if object.instance_of("Traversable") => {
+            let items = object.traverse().unwrap_or_else(|| Ok(Vec::new()))?;
+            Ok(Some(items.into_iter().map(|(_, item)| item).collect()))
+        }
+        _ => Ok(None),
+    }
 }
 
 /// `ignoreAutoloadException($class, $exception)`: the exception is thrown

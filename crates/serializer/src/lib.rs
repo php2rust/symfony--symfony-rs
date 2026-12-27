@@ -14,6 +14,10 @@
 //! Upstream: symfony/serializer SerializerInterface.php SerializerAwareInterface.php SerializerAwareTrait.php
 
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
+#[cfg(feature = "dependency-injection")]
+pub mod cache_warmer;
 #[cfg(feature = "console")]
 pub mod command;
 pub mod component_object;

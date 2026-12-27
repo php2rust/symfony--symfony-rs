@@ -6,6 +6,10 @@
 //! Upstream: none
 
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
+#[cfg(feature = "dependency-injection")]
+pub mod cache_warmer;
 #[cfg(feature = "console")]
 pub mod command;
 #[cfg(feature = "console")]

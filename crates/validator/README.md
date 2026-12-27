@@ -76,6 +76,7 @@ assert_eq!(test.context.get_violations().count(), 1);
 | The XLIFF translations of upstream's `Resources/translations`, shipped in `resources/translations` and given by `translations::CATALOGUES` (valid for symfony-translation's `XliffUtils::validateSchema()`, Norwegian alias, placeholders) | `Resources/translations/*.xlf` | TranslationFilesTest (6) |
 | `PropertyPath::append()` | `Util/PropertyPath.php` | PropertyPathTest (1) |
 | The exception classes and their `instanceof` tests | `Exception/*.php` | used by the tests above |
+| `ValidationBundle` with its `Resources/config/*.php` and `RemoveMissingDependenciesPass` (feature `dependency-injection`, module `bundle`): the validator builder, the mapping files, auto-mapping, the cache pool; `ValidatorCacheWarmer`, which writes the class metadata to a PHP file | `ValidationBundle.php`, `CacheWarmer/ValidatorCacheWarmer.php` | ValidationBundleTest, ValidatorCacheWarmerTest (one test n/a: Rust has no autoloader), RemoveMissingDependenciesPassTest |
 
 Known differences:
 

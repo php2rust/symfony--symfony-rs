@@ -4,6 +4,7 @@
 //! Upstream: none
 
 mod attribute_metadata_pass;
+mod constructor_parameters;
 mod lazy_component;
 mod named_serializer_nested_normalizers_pass;
 mod remove_missing_dependencies_pass;

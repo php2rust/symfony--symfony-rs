@@ -30,5 +30,7 @@ mod mime_component;
 mod name_converter;
 mod normalizer;
 mod php;
+mod serializer_bundle_test;
+mod serializer_cache_warmer_test;
 mod serializer_test;
 mod skip_invalid_attributes_test;

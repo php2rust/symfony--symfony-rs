@@ -8,10 +8,13 @@ mod cache_collector_pass;
 mod cache_pool_clearer_pass;
 mod cache_pool_pass;
 mod cache_pool_pruner_pass;
+pub mod connection_services;
 #[cfg(feature = "data-collector")]
 pub mod data_collector_services;
 #[cfg(feature = "doctrine-dbal")]
 pub mod doctrine_dbal_services;
+#[cfg(feature = "pdo")]
+pub mod pdo_services;
 #[cfg(feature = "redis")]
 pub mod redis_services;
 mod system_cache;

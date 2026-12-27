@@ -99,23 +99,11 @@ impl PropertyInfoCacheWarmer {
         let thrown =
             |e: symfony_dependency_injection::Error| Thrown::new(e.class(), e.message(), 0);
         let mut classes: BTreeSet<String> = self.classes.iter().cloned().collect();
-        for provider in values_of(&self.class_providers).map_err(thrown)? {
-            if !is_iterable(&provider) {
-                return Err(Thrown::new(
-                    "LogicException",
-                    format!(
-                        "Property info warmup class providers must be iterable, \"{}\" given.",
-                        provider.debug_type()
-                    ),
-                    0,
-                ));
-            }
-            for class in provided_classes(&provider)? {
-                if let Some(class) = class.to_php_string() {
-                    classes.insert(class.to_string_lossy().into_owned());
-                }
-            }
-        }
+        let providers = values_of(&self.class_providers).map_err(thrown)?;
+        classes.extend(abstract_php_file_cache_warmer::provided_classes(
+            providers,
+            "Property info",
+        )?);
 
         for class in &classes {
             if let Err(e) = warm_up_class(&extractor, class) {
@@ -159,27 +147,6 @@ fn warm_up_class(
         extractor.get_property_name(class, &method, &context)?;
     }
     Ok(())
-}
-
-/// `is_iterable($provider)`.
-fn is_iterable(provider: &Value) -> bool {
-    match provider {
-        Value::Array(_) => true,
-        Value::Object(object) => object.instance_of("Traversable"),
-        _ => false,
-    }
-}
-
-/// The class names a provider gives.
-fn provided_classes(provider: &Value) -> Result<Vec<Value>, Thrown> {
-    match provider {
-        Value::Array(classes) => Ok(classes.values().cloned().collect()),
-        Value::Object(object) => {
-            let items = object.traverse().unwrap_or_else(|| Ok(Vec::new()))?;
-            Ok(items.into_iter().map(|(_, class)| class).collect())
-        }
-        _ => Ok(Vec::new()),
-    }
 }
 
 impl PhpObject for PropertyInfoCacheWarmer {
