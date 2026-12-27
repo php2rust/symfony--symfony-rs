@@ -25,6 +25,7 @@ use symfony_property_info::dependency_injection::extractor_objects::{
 
 use super::component_of;
 use crate::Component;
+use crate::cache_warmer::{SERIALIZER_CACHE_WARMER, SerializerCacheWarmer};
 pub use crate::component_object::ComponentObject;
 use crate::encoder::JsonEncoder;
 use crate::mapping::factory::{
@@ -878,6 +879,34 @@ fn construct_metadata_aware_name_converter(arguments: &PhpArray) -> Result<Value
     Ok(Shared::value(METADATA_AWARE_TYPES, converter))
 }
 
+/// `new SerializerCacheWarmer($loaders, $phpArrayFile, $classProviders,
+/// $fallbackPool)`.
+fn construct_cache_warmer(arguments: &PhpArray) -> Result<Value> {
+    let class = SERIALIZER_CACHE_WARMER;
+    let loaders = array_argument(arguments, 0, "loaders")
+        .values()
+        .map(|value| {
+            Shared::<dyn LoaderInterface>::of(value)
+                .ok_or_else(|| not_ported(class, "loaders", value))
+        })
+        .collect::<Result<Vec<LoaderValue>>>()?;
+    let file = argument(arguments, 1, "phpArrayFile").map_or_default(super::string_of);
+    let class_providers = argument(arguments, 2, "classProviders")
+        .cloned()
+        .unwrap_or_default();
+    let fallback_pool = object_argument(
+        arguments,
+        (class, 3, "fallbackPool"),
+        symfony_cache::dependency_injection::pool_of,
+    )?;
+    Ok(Value::new_object(SerializerCacheWarmer::new(
+        loaders,
+        file,
+        class_providers,
+        fallback_pool,
+    )))
+}
+
 /// `Symfony\Component\Serializer\DataCollector\SerializerDataCollector`.
 #[cfg(feature = "data-collector")]
 pub const SERIALIZER_DATA_COLLECTOR: &str =
@@ -1055,6 +1084,7 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
         METADATA_AWARE_NAME_CONVERTER,
         construct_metadata_aware_name_converter,
     ),
+    (SERIALIZER_CACHE_WARMER, construct_cache_warmer),
     #[cfg(feature = "data-collector")]
     (
         SERIALIZER_DATA_COLLECTOR,
@@ -1068,6 +1098,16 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (TRACEABLE_SERIALIZER, construct_traceable_serializer),
 ];
 
+/// The classes of optional packages that `SerializerBundle` looks for.
+const INSTALLED_CLASSES: &[&str] = &[
+    #[cfg(feature = "yaml")]
+    "Symfony\\Component\\Yaml\\Yaml",
+    #[cfg(feature = "mime")]
+    "Symfony\\Component\\Mime\\Header\\Headers",
+    #[cfg(feature = "jsonlint")]
+    "Seld\\JsonLint\\JsonParser",
+];
+
 /// Gives `registry` the constructors of the serializer services. A class
 /// the registry already has keeps its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
@@ -1077,6 +1117,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
             .with_constructor(*construct);
         registry.add_class(metadata);
+    }
+    for class in INSTALLED_CLASSES {
+        if registry.class(class).is_none() {
+            registry.add_class(ClassMetadata::class(class));
+        }
     }
     // A stored profile's collector, read back.
     #[cfg(feature = "data-collector")]

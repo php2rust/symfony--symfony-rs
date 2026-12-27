@@ -26,15 +26,15 @@ Adapter/TagAwareAdapter.php	TagAwareAdapter	323	ported	crates/cache/src/tag_awar
 Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/cache/src/adapter.rs
 Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	ported	crates/cache/src/traceable_adapter.rs
 Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	ported	crates/cache/src/traceable_adapter.rs
-CacheBundle.php	CacheBundle	278	pending	
+CacheBundle.php	CacheBundle	278	ported	crates/cache/src/bundle/mod.rs crates/cache/src/bundle/pools.rs
 CacheItem.php	CacheItem	150	ported	crates/cache/src/cache_item.rs
 CacheWarmer/AbstractPhpFileCacheWarmer.php	AbstractPhpFileCacheWarmer	56	ported	crates/cache/src/cache_warmer/abstract_php_file_cache_warmer.rs
-CacheWarmer/CachePoolClearerCacheWarmer.php	CachePoolClearerCacheWarmer	27	pending	
-Command/CachePoolClearCommand.php	CachePoolClearCommand	110	pending	
-Command/CachePoolDeleteCommand.php	CachePoolDeleteCommand	60	pending	
-Command/CachePoolInvalidateTagsCommand.php	CachePoolInvalidateTagsCommand	80	pending	
-Command/CachePoolListCommand.php	CachePoolListCommand	33	pending	
-Command/CachePoolPruneCommand.php	CachePoolPruneCommand	46	pending	
+CacheWarmer/CachePoolClearerCacheWarmer.php	CachePoolClearerCacheWarmer	27	ported	crates/cache/src/cache_warmer/cache_pool_clearer_cache_warmer.rs
+Command/CachePoolClearCommand.php	CachePoolClearCommand	110	ported	crates/cache/src/command/cache_pool_clear_command.rs
+Command/CachePoolDeleteCommand.php	CachePoolDeleteCommand	60	ported	crates/cache/src/command/cache_pool_delete_command.rs
+Command/CachePoolInvalidateTagsCommand.php	CachePoolInvalidateTagsCommand	80	ported	crates/cache/src/command/cache_pool_invalidate_tags_command.rs
+Command/CachePoolListCommand.php	CachePoolListCommand	33	ported	crates/cache/src/command/cache_pool_list_command.rs
+Command/CachePoolPruneCommand.php	CachePoolPruneCommand	46	ported	crates/cache/src/command/cache_pool_prune_command.rs
 DataCollector/CacheDataCollector.php	CacheDataCollector	142	ported	crates/cache/src/data_collector/cache_data_collector.rs
 DependencyInjection/CacheCollectorPass.php	CacheCollectorPass	63	ported	crates/cache/src/dependency_injection/cache_collector_pass.rs
 DependencyInjection/CachePoolClearerPass.php	CachePoolClearerPass	21	ported	crates/cache/src/dependency_injection/cache_pool_clearer_pass.rs
@@ -59,8 +59,8 @@ Messenger/EarlyExpirationResult.php	EarlyExpirationResult	8	ported	crates/cache/
 PruneableInterface.php	PruneableInterface	5	ported	crates/cache/src/lib.rs
 Psr16Cache.php	Psr16Cache	217	ported	crates/cache/src/psr16_cache.rs
 ResettableInterface.php	ResettableInterface	5	ported	crates/cache/src/lib.rs
-Resources/config/cache.php	-	263	pending	
-Resources/config/console.php	-	36	pending	
+Resources/config/cache.php	-	263	ported	crates/cache/src/bundle/cache_config.rs
+Resources/config/console.php	-	36	ported	crates/cache/src/bundle/console_config.rs
 Traits/AbstractAdapterTrait.php	AbstractAdapterTrait	272	ported	crates/cache/src/abstract_adapter.rs
 Traits/CachedValueInterface.php	CachedValueInterface	5	ported	crates/cache/src/php_files_adapter.rs
 Traits/ContractsTrait.php	ContractsTrait	80	ported	crates/cache/src/abstract_adapter.rs crates/cache/src/contracts_trait.rs

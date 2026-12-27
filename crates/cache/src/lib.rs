@@ -19,10 +19,14 @@ pub mod abstract_tag_aware_adapter;
 pub mod adapter;
 pub mod apcu_adapter;
 pub mod array_adapter;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod cache_item;
 #[cfg(feature = "dependency-injection")]
 pub mod cache_warmer;
 pub mod chain_adapter;
+#[cfg(feature = "dependency-injection")]
+pub mod command;
 pub mod connection;
 mod contracts_trait;
 #[cfg(feature = "couchbase")]

@@ -1,7 +1,7 @@
 # symfony/validator at e0271cb307ba3914c1019ddc09352027ab47db5b: upstream file	classes	code lines	status	rust files
 Attribute/ExtendsValidationFor.php	ExtendsValidationFor	9	ported	crates/validator/src/attribute/extends_validation_for.rs
 Attribute/HasNamedArguments.php	HasNamedArguments	5	n/a: marks constructors that take PHP named arguments; Rust constructors take typed options	
-CacheWarmer/ValidatorCacheWarmer.php	ValidatorCacheWarmer	73	pending	
+CacheWarmer/ValidatorCacheWarmer.php	ValidatorCacheWarmer	73	ported	crates/validator/src/cache_warmer/validator_cache_warmer.rs
 Command/DebugCommand.php	DebugCommand	189	ported	crates/validator/src/command/debug_command.rs
 Constraint.php	Constraint	79	ported	crates/validator/src/constraint.rs
 ConstraintValidator.php	ConstraintValidator	102	ported	crates/validator/src/constraint_validator.rs
@@ -232,13 +232,13 @@ Mapping/PropertyMetadata.php	PropertyMetadata	38	ported	crates/validator/src/map
 Mapping/PropertyMetadataInterface.php	PropertyMetadataInterface	6	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/TraversalStrategy.php	TraversalStrategy	10	ported	crates/validator/src/mapping/mod.rs
 ObjectInitializerInterface.php	ObjectInitializerInterface	5	ported	crates/validator/src/object_initializer_interface.rs
-Resources/config/validator.php	-	155	pending	
-Resources/config/validator_debug.php	-	27	pending	
+Resources/config/validator.php	-	155	ported	crates/validator/src/bundle/validator_config.rs
+Resources/config/validator_debug.php	-	27	ported	crates/validator/src/bundle/validator_debug.rs
 Test/CompoundConstraintTestCase.php	CompoundConstraintTestCase	85	ported	crates/validator/src/test/compound_constraint_test_case.rs
 Test/ConstraintValidatorTestCase.php	ConstraintValidatorTestCase ConstraintViolationAssertion AssertingContextualValidator	437	ported	crates/validator/src/test/mod.rs
 Util/PropertyPath.php	PropertyPath	17	ported	crates/validator/src/util/property_path.rs
 Validation.php	Validation	40	ported	crates/validator/src/validation.rs
-ValidationBundle.php	ValidationBundle	278	pending	
+ValidationBundle.php	ValidationBundle	278	ported	crates/validator/src/bundle/mod.rs
 Validator/ContextualValidatorInterface.php	ContextualValidatorInterface	12	ported	crates/validator/src/validator/mod.rs
 Validator/LazyProperty.php	LazyProperty	12	ported	crates/validator/src/validator/mod.rs
 Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	541	ported	crates/validator/src/groups.rs crates/validator/src/validator/recursive_contextual_validator.rs

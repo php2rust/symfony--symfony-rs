@@ -2410,6 +2410,15 @@ makes from a service's method now has the parameters that the class registry
 declares, so a handler keeps its name and its stamp parameters. FrameworkBundle
 stays on 8.1 with its own copy of this configuration.
 
+December 27: the component bundles of 8.2, fourth group: Serializer,
+Validation and Cache, in the crates of their components. The three write their
+warmed-up metadata with the shared `AbstractPhpFileCacheWarmer`. The commands
+`cache:pool:*` are now in `symfony_cache::command`; the framework bundle keeps
+its 8.1 copies until it moves to 8.2. A container can now make a `PdoAdapter`
+and call `AbstractAdapter::createConnection()` and `createAdapter()` for each
+DSN whose adapter is built. The two tests of a class autoloader that throws are
+`n/a`: Rust has no autoloader.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

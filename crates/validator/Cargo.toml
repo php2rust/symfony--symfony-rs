@@ -26,7 +26,12 @@ dependency-injection = [
     "dep:symfony-dependency-injection",
     "dep:psr-container",
     "dep:symfony-cache",
+    "dep:symfony-config",
+    "dep:symfony-http-kernel",
+    "dep:symfony-var-exporter",
     "symfony-cache/dependency-injection",
+    "symfony-http-client?/data-collector",
+    "symfony-http-client?/dependency-injection",
     "symfony-property-info?/dependency-injection",
 ]
 # Mapping/Loader/PropertyInfoLoader.php (symfony/property-info is in
@@ -120,14 +125,20 @@ encoding_rs = "0.8.44"
 # The pool services `setMappingCache()` of `validator.builder` takes
 # (feature dependency-injection).
 symfony-cache = { path = "../cache", optional = true }
+# ValidatorCacheWarmer: the metadata objects in the PHP cache file.
+symfony-var-exporter = { path = "../var-exporter", optional = true }
 
 [dev-dependencies]
+# ValidationBundleTest builds containers with the bundle.
+symfony-bundle-test = { path = "../bundle-test" }
+symfony-config = { path = "../config" }
+symfony-dotenv = { path = "../dotenv" }
 # Parametrized tests (#[case]).
 rstest = "0.26.1"
 # testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
 # the JSON schema of resources/schema (opis/json-schema).
 opis-json-schema = { workspace = true }
-symfony-yaml = { path = "../yaml" }
+symfony-yaml = { path = "../yaml", features = ["json-schema"] }
 # The metadata cache tests keep metadata in an ArrayAdapter.
 symfony-cache = { path = "../cache" }
 # The tests cover the YAML and XML loaders too.

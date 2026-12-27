@@ -255,6 +255,29 @@ pub struct Options {
     pub time_col: String,
 }
 
+impl Options {
+    /// The `db_*` options of the constructor.
+    pub fn from_array(options: &PhpArray) -> Self {
+        let mut out = Self::default();
+        for (name, field) in [
+            ("db_table", &mut out.table),
+            ("db_id_col", &mut out.id_col),
+            ("db_data_col", &mut out.data_col),
+            ("db_lifetime_col", &mut out.lifetime_col),
+            ("db_time_col", &mut out.time_col),
+        ] {
+            if let Some(value) = options
+                .get(&Key::from(name))
+                .filter(|value| !value.is_null())
+                .and_then(Value::to_php_string)
+            {
+                *field = value.to_string_lossy().into_owned();
+            }
+        }
+        out
+    }
+}
+
 impl Default for Options {
     fn default() -> Self {
         Self {
@@ -327,6 +350,15 @@ impl AbstractAdapter<Pdo> {
     ) -> Result<Self, Throwable> {
         let backend = Pdo::init(CLASS, conn_or_dsn, namespace, options, marshaller)?;
         Self::new(backend, namespace, default_lifetime)
+    }
+
+    /// `getConnection()`: connects on first use.
+    ///
+    /// # Errors
+    ///
+    /// The `PDOException` of connecting.
+    pub fn get_connection(&self) -> Result<PdoConnection, Throwable> {
+        self.backend().get_connection()
     }
 
     /// `createTable()`.
