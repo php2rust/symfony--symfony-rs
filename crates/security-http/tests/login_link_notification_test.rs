@@ -14,6 +14,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::datetime::{DateTimeImmutable, TimeZone};
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
+use symfony_clock::Clock;
+use symfony_clock::test::{ClockSensitiveGuard, ClockSensitiveTrait};
 use symfony_mime::Email;
 use symfony_notifier::notification::SharedNotification;
 use symfony_notifier::recipient::Recipient;
@@ -31,11 +33,19 @@ fn data() -> Json {
 /// A login link to `url` that expires `seconds` from now.
 fn notification(url: &str, seconds: i64, subject: &str) -> SharedNotification {
     let expires_at = DateTimeImmutable::from_timestamp(
-        php_value::clock::time() + seconds,
+        Clock::get().now().get_timestamp() + seconds,
         0,
         TimeZone::Offset(0),
     );
     login_link_notification::new(LoginLinkDetails::new(url, expires_at), subject, &[])
+}
+
+/// `self::mockTime()`: at the present time, because the tests that run at
+/// the same time use the same global clock.
+fn freeze() -> ClockSensitiveGuard {
+    let guard = ClockSensitiveTrait::before_test();
+    ClockSensitiveTrait::mock_time(true).unwrap();
+    guard
 }
 
 fn recipient() -> Recipient {
@@ -59,6 +69,7 @@ fn recipient() -> Recipient {
 #[case::expired_30_s_ago(12)]
 #[case::expired_90_s_ago(13)]
 fn test_sms_message(data: Json, #[case] index: usize) {
+    let _clock = freeze();
     let url = data["url"].as_str().unwrap();
     let case = &data["sms"][index];
     let notification = notification(url, case["seconds"].as_i64().unwrap(), "Welcome!");
@@ -77,6 +88,7 @@ fn test_sms_message(data: Json, #[case] index: usize) {
 /// global.)
 #[rstest]
 fn test_email_message(data: Json) {
+    let _clock = freeze();
     let url = data["url"].as_str().unwrap();
     let without = notification(url, 600, "Sign in!");
     let error = without
@@ -143,7 +155,7 @@ fn test_email_message(data: Json) {
 #[case::seconds_3600(3600, "1 hour")]
 #[case::seconds_7200(7200, "2 hours")]
 fn testSmsMessageTellsWhenTheLinkExpires(#[case] lifetime: i64, #[case] expires_in: &str) {
-    let _clock = php_value::clock::mock(1_577_836_800);
+    let _clock = freeze();
     let notification = notification("https://example.com/login/verify", lifetime, "Sign in");
 
     let message = notification

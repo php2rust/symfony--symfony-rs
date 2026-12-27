@@ -214,7 +214,7 @@ impl AuthenticatorInterface for JsonLoginAuthenticator {
 
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         request.with_mut(|r| {
-            let request_format = r.get_request_format(None).map_err(boxed)?;
+            let request_format = r.get_request_format(Some("html")).map_err(boxed)?;
             let content_type_format = r.get_content_type_format();
             let is_json = |format: Option<&PhpString>| {
                 format.is_some_and(|f| f.as_bytes().windows(4).any(|w| w == b"json"))

@@ -30,6 +30,20 @@ const USER_PROVIDER_LISTENER: &str =
 pub type UserLoader =
     Arc<dyn Fn(&str, Option<&PhpArray>) -> Result<Option<UserRef>, Error> + Send + Sync>;
 
+/// `$userProvider->loadUserByIdentifier(...)`: the badge's attributes reach
+/// the provider that takes them (`AttributesBasedUserProviderInterface`).
+pub(crate) fn loader_of_provider(provider: Arc<dyn UserProviderInterface>) -> UserLoader {
+    Arc::new(move |identifier, attributes| {
+        match (attributes, provider.as_attributes_based()) {
+            (Some(attributes), Some(provider)) => {
+                provider.load_user_by_identifier_with_attributes(identifier, attributes)
+            }
+            _ => provider.load_user_by_identifier(identifier),
+        }
+        .map(Some)
+    })
+}
+
 /// An identifier normalizer.
 pub type IdentifierNormalizer = Arc<dyn Fn(&str) -> String + Send + Sync>;
 
@@ -213,11 +227,8 @@ impl UserBadge {
     /// `setUserLoader($userProvider->loadUserByIdentifier(...))`: the
     /// provider's `loadUserByIdentifier()` as the loader.
     pub fn set_user_loader_provider(&self, user_provider: Arc<dyn UserProviderInterface>) {
-        let provider = Arc::clone(&user_provider);
         let mut state = self.lock();
-        state.user_loader = Some(Arc::new(move |identifier, _| {
-            provider.load_user_by_identifier(identifier).map(Some)
-        }));
+        state.user_loader = Some(loader_of_provider(Arc::clone(&user_provider)));
         state.user_loader_provider = Some(user_provider);
         state.fallback_user_loader = false;
     }

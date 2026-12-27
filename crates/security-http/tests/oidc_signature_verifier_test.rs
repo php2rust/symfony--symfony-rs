@@ -269,7 +269,7 @@ fn testVerifyRejectsAnHmacAlgorithm() {
 
     assert!(e.is_a("LogicException"), "{e:?}");
     assert_eq!(
-        "Unsupported OIDC ID token signature algorithm \"HS256\".",
+        "Unsupported OIDC ID token signature algorithm \"HS256\". Supported algorithms are: \"RS256\", \"RS384\", \"RS512\", \"ES256\", \"ES384\", \"ES512\", \"PS256\", \"PS384\", \"PS512\".",
         e.message
     );
 }

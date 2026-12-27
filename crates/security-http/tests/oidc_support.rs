@@ -14,6 +14,7 @@ use symfony_http_client::contracts::HttpClientInterface;
 use symfony_http_client::mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory};
 use symfony_http_client::response::json_mock_response::JsonMockResponse;
 use symfony_http_client::response::mock_response::MockResponse;
+use symfony_security_core::Error;
 use symfony_security_http::access_token::oidc::jose::{
     AlgorithmManager, Es256, Jwk, JwsBuilder, SignatureAlgorithm, base64url_decode,
     base64url_encode,
@@ -100,6 +101,15 @@ pub fn sign(payload: &str, header: PhpArray, key: &Jwk, algorithms: AlgorithmMan
         .serialize()
 }
 
+/// `$e instanceof $class`, also for the exceptions of the Security
+/// component (the kernel knows them when `SecurityBundle` is there).
+pub fn instance_of(e: &(dyn std::error::Error + 'static), class: &str) -> bool {
+    e.downcast_ref::<Error>().map_or_else(
+        || symfony_http_kernel::exception::instance_of(e, class),
+        |error| error.is_a(&format!("\\{class}")),
+    )
+}
+
 /// `new JsonMockResponse($body)`.
 pub fn json_response(body: PhpArray) -> Arc<MockResponse> {
     json_response_with(body, PhpArray::new())
@@ -119,7 +129,7 @@ pub fn client(responses: Vec<Arc<MockResponse>>, base_uri: Option<&str>) -> Arc<
                 .map(FactoryItem::from)
                 .collect::<Vec<_>>(),
         ),
-        base_uri,
+        base_uri.or(Some("https://example.com")),
     ))
 }
 
@@ -192,7 +202,7 @@ impl Recorder {
                 recorder.0.lock().unwrap().push(request.clone());
                 Ok(respond(&request).into())
             }),
-            base_uri,
+            base_uri.or(Some("https://example.com")),
         ))
     }
 }

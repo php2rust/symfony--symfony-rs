@@ -299,8 +299,7 @@ impl FormLoginAuthenticator {
 pub(crate) fn loader_of(
     user_provider: &UserProviderRef,
 ) -> super::passport::badge::user_badge::UserLoader {
-    let provider = Arc::clone(user_provider);
-    Arc::new(move |identifier, _| provider.load_user_by_identifier(identifier).map(Some))
+    super::passport::badge::user_badge::loader_of_provider(Arc::clone(user_provider))
 }
 
 /// The provider as a `PasswordUpgraderInterface`, when it is one.

@@ -18,7 +18,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
+use symfony_http_kernel::exception::{Throwable, message_of};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::authentication_method;
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
@@ -53,8 +53,8 @@ use crate::common::{
     post_request,
 };
 use crate::oidc_support::{
-    array_at, at, client, ec_jwk, es256, fake_jws, json, jwks_response, merge, mock_clock,
-    provider_discovery, published_jwk, shared, sign, string_at, timestamp, without,
+    array_at, at, client, ec_jwk, es256, fake_jws, instance_of, json, jwks_response, merge,
+    mock_clock, provider_discovery, published_jwk, shared, sign, string_at, timestamp, without,
 };
 
 const ISSUER: &str = "https://provider.example.com";

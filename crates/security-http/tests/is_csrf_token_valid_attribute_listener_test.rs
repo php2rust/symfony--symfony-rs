@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use php_value::object::Closure;
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Value, php_array};
 use rstest::rstest;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_event_dispatcher::{Callable, EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_expression_language::expression::Expression;
 use symfony_http_foundation::request::{Content, Create, Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -567,18 +567,26 @@ fn testonKernelControllerAttributeIgnoresResponseEvent() {
     assert_checked(&csrf_token_manager, &[]);
 }
 
-/// PHPUnit runs it in a process of its own: no other test of this one makes
-/// a `ControllerAttributesListener`.
+/// PHPUnit runs it in a process of its own, without a
+/// `ControllerAttributesListener`. Here another test may have made one, so
+/// the subscription is written out.
 #[test]
 fn testKernelWithoutControllerAttributesListenerChecksToken() {
     let csrf_token_manager = MockCsrfTokenManager::returning(false);
 
     let dispatcher = Arc::new(EventDispatcher::new());
+    let listener: Arc<dyn Callable> = Arc::new(IsCsrfTokenValidAttributeListener::new(
+        csrf_token_manager.clone(),
+        None,
+    ));
     dispatcher
-        .add_subscriber(Arc::new(IsCsrfTokenValidAttributeListener::new(
-            csrf_token_manager.clone(),
-            None,
-        )))
+        .add_listener(
+            KernelEvents::CONTROLLER_ARGUMENTS,
+            Listener::closure(move |event, name, dispatcher| {
+                listener.call("onKernelControllerArguments", event, name, dispatcher)
+            }),
+            25,
+        )
         .unwrap();
     let kernel = HttpKernel::new(
         dispatcher,

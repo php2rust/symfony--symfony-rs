@@ -108,13 +108,13 @@ fn assert_success(outcome: Option<(Outcome, Outcome)>, expected: &str) {
     assert_eq!(message(expected), decoded(&response));
 }
 
-/// 401 with an empty body and the invalid token's `WWW-Authenticate`.
+/// 401 with the message and the invalid token's `WWW-Authenticate`.
 fn assert_invalid_token(outcome: Option<(Outcome, Outcome)>) {
     let Some((response, header)) = outcome else {
         return;
     };
     assert_eq!(401, response.status());
-    assert_eq!("", response.content());
+    assert_eq!("Invalid credentials.", response.content());
     assert_eq!(Outcome::Text(INVALID_TOKEN.to_owned()), header);
 }
 

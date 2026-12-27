@@ -14,7 +14,7 @@ use rstest::rstest;
 use sha2::{Digest, Sha256};
 use symfony_cache::ArrayAdapter;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::exception::{instance_of, message_of};
+use symfony_http_kernel::exception::message_of;
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
 use symfony_security_http::access_token::dpop::DpopSenderConstraint;
@@ -28,8 +28,8 @@ use symfony_security_http::access_token::{Challenge, SenderConstraintInterface};
 
 use crate::common::create_request;
 use crate::oidc_support::{
-    StubPool, ec_jwk, es256, filter_null, foreign_ec_jwk, json, merge, mock_clock, public_key,
-    sign, string_at, timestamp,
+    StubPool, ec_jwk, es256, filter_null, foreign_ec_jwk, instance_of, json, merge, mock_clock,
+    public_key, sign, string_at, timestamp,
 };
 
 const ACCESS_TOKEN: &str = "an.access.token";

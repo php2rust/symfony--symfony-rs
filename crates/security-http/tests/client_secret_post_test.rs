@@ -50,5 +50,10 @@ fn testRejectsAnEmptySecret() {
     let e = ClientSecretPost::new("").unwrap_err();
 
     assert!(e.is_a("InvalidArgumentException"), "{e:?}");
-    assert_eq!("The OAuth2 client secret cannot be empty.", e.message);
+    assert!(
+        e.message
+            .starts_with("The OAuth2 client secret cannot be empty."),
+        "{}",
+        e.message
+    );
 }

@@ -381,8 +381,8 @@ impl Error {
     /// (`\RuntimeException`), or a fully qualified name.
     pub fn is_a(&self, class: &str) -> bool {
         let short = class
+            .trim_start_matches('\\')
             .strip_prefix(NAMESPACE)
-            .or_else(|| class.strip_prefix(&NAMESPACE[1..]))
             .or_else(|| {
                 class
                     .trim_start_matches('\\')
