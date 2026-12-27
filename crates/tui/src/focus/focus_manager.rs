@@ -47,7 +47,7 @@ impl FocusManager {
             render_requestor,
             focused: RefCell::new(None),
             focusables: RefCell::new(Vec::new()),
-            keybindings: Keybindings::new(
+            keybindings: Keybindings::validated(
                 bindings,
                 keybindings.map(|keybindings| keybindings.get_parser().clone()),
             ),

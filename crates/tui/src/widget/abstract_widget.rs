@@ -32,7 +32,7 @@ use super::{
 };
 use crate::Result;
 use crate::event::EventClass;
-use crate::render::RenderContext;
+use crate::render::{LineBufferInterface, RenderContext, SharedLineBuffer};
 use crate::style::{DefaultStyleSheet, Style, StyleSheet};
 
 /// A widget as its holders see it: PHP's object reference.
@@ -41,8 +41,25 @@ pub type WidgetRef = Rc<dyn Widget>;
 /// The lines a widget renders, one per terminal row.
 pub type Lines = Vec<Vec<u8>>;
 
+/// A listener of the events `E`, shared so that it can be named again to
+/// remove it.
+pub type SharedListener<E> = Rc<dyn Fn(&mut E)>;
+
+/// A listener called with any event.
+type ErasedListener = Rc<dyn Fn(&mut dyn EventObject)>;
+
 /// A listener of a widget's own events.
-type Listener = Rc<dyn Fn(&mut dyn EventObject)>;
+#[derive(Clone)]
+struct Listener {
+    /// The address of the shared listener, which `call` keeps alive.
+    identity: usize,
+    call: ErasedListener,
+}
+
+/// The identity of a shared listener.
+fn listener_identity<E>(listener: &SharedListener<E>) -> usize {
+    Rc::as_ptr(listener).cast::<()>().addr()
+}
 
 /// A widget: an `AbstractWidget` subclass.
 ///
@@ -67,6 +84,29 @@ pub trait Widget: Any {
     ///
     /// What the widget throws.
     fn render(&self, context: &RenderContext) -> Result<Lines>;
+
+    /// Post-process the widget's finished lines, chrome included.
+    ///
+    /// The Renderer calls this with the fully rendered box: content,
+    /// padding, border and background are already applied. Override it to
+    /// rewrite the box as a whole, e.g. to paint a layer under it, dim it
+    /// or mask it, something `render()` cannot do because chrome is applied
+    /// after it. `None` keeps the lines as they are, without copying them.
+    ///
+    /// The result is cached with the render, so a widget that animates its
+    /// post-processing must call `invalidate()` to produce a new frame. The
+    /// width contract of `render()` applies to the returned lines too.
+    ///
+    /// # Errors
+    ///
+    /// What the widget throws.
+    fn post_render(
+        &self,
+        _lines: &dyn LineBufferInterface,
+        _context: &RenderContext,
+    ) -> Result<Option<Lines>> {
+        Ok(None)
+    }
 
     /// Lifecycle hook: sync state before rendering.
     ///
@@ -128,10 +168,11 @@ fn unbound() -> Weak<dyn Widget> {
     Weak::<Unbound>::new()
 }
 
-/// The render cache: the last output of `Renderer::renderWidget()`, keyed
+/// The render cache: the last output of
+/// `Renderer::renderWidgetLines()`, keyed
 /// on (render revision, columns, rows).
 struct RenderCache {
-    lines: Option<Lines>,
+    lines: Option<SharedLineBuffer>,
     revision: i64,
     columns: i64,
     rows: i64,
@@ -332,27 +373,58 @@ impl AbstractWidget {
     /// Register a listener for an event type on this widget.
     ///
     /// The listener is only called when this widget dispatches the event;
-    /// listeners are cleared on detach. PHP names the event class;
-    /// here the listener's argument type does.
+    /// listeners live as long as the widget: taking it out of the tree and
+    /// adding it back keeps them. PHP names the event class; here the
+    /// listener's argument type does.
     pub fn on<E: EventClass>(&self, listener: impl Fn(&mut E) + 'static) -> &Self {
-        let event_class = E::CLASS;
-        let listener: Listener = Rc::new(move |event: &mut dyn EventObject| {
-            if let Some(event) = event.downcast_mut::<E>() {
-                listener(event);
-            }
-        });
+        let listener: SharedListener<E> = Rc::new(listener);
+        self.on_shared(&listener)
+    }
+
+    /// `on()` with a listener that [`Self::off_listener()`] can remove.
+    pub fn on_shared<E: EventClass>(&self, listener: &SharedListener<E>) -> &Self {
+        let identity = listener_identity(listener);
+        let listener = Rc::clone(listener);
         self.listeners
             .borrow_mut()
-            .entry(event_class)
+            .entry(E::CLASS)
             .or_default()
-            .push(listener);
+            .push(Listener {
+                identity,
+                call: Rc::new(move |event: &mut dyn EventObject| {
+                    if let Some(event) = event.downcast_mut::<E>() {
+                        listener(event);
+                    }
+                }),
+            });
+        self
+    }
+
+    /// `off($eventClass)`: remove every listener of an event type.
+    pub fn off<E: EventClass>(&self) -> &Self {
+        self.listeners.borrow_mut().shift_remove(E::CLASS);
+        self
+    }
+
+    /// `off($eventClass, $listener)`: remove every registration of a
+    /// listener, compared by identity.
+    pub fn off_listener<E: EventClass>(&self, listener: &SharedListener<E>) -> &Self {
+        let identity = listener_identity(listener);
+        let mut listeners = self.listeners.borrow_mut();
+        if let Some(registered) = listeners.get_mut(E::CLASS) {
+            registered.retain(|registered| registered.identity != identity);
+            if registered.is_empty() {
+                listeners.shift_remove(E::CLASS);
+            }
+        }
+        drop(listeners);
         self
     }
 
     /// Return the cached render output if still valid: the widget has
     /// not been invalidated and the dimensions are the same.
     #[must_use]
-    pub fn get_render_cache(&self, columns: i64, rows: i64) -> Option<Lines> {
+    pub fn get_render_cache(&self, columns: i64, rows: i64) -> Option<SharedLineBuffer> {
         let cache = self.render_cache.borrow();
         if cache.revision == self.get_render_revision()
             && cache.columns == columns
@@ -365,7 +437,7 @@ impl AbstractWidget {
     }
 
     /// Store the render output for future cache lookups.
-    pub fn set_render_cache(&self, lines: Lines, columns: i64, rows: i64) {
+    pub fn set_render_cache(&self, lines: SharedLineBuffer, columns: i64, rows: i64) {
         let revision = self.get_render_revision();
         self.render_cache.replace(RenderCache {
             lines: Some(lines),
@@ -387,6 +459,29 @@ impl AbstractWidget {
         self.invalidate();
     }
 
+    /// `attachChild()`: make a widget a child of this one, so it takes part
+    /// in the render tree.
+    ///
+    /// Call it from a widget that owns other widgets, once the child is
+    /// stored. It is safe to call before this widget is attached itself:
+    /// the child joins the context along with its parent.
+    pub fn attach_child(&self, child: &WidgetRef) {
+        let this = self.this();
+        child.base().set_parent(this.as_ref());
+        if let (Some(context), Some(this)) = (self.get_context(), this) {
+            context.attach_child(&this, child);
+        }
+    }
+
+    /// `detachChild()`: release a widget previously passed to
+    /// [`Self::attach_child()`].
+    pub fn detach_child(&self, child: &WidgetRef) {
+        child.base().set_parent(None);
+        if let Some(context) = self.get_context() {
+            context.detach_child(child);
+        }
+    }
+
     /// `attach()` (internal upstream): the parent and context, without
     /// the hooks, which `attach()` runs.
     fn attach_state(&self, parent: Option<&WidgetRef>, context: &Rc<WidgetContext>) {
@@ -405,7 +500,7 @@ impl AbstractWidget {
             .cloned()
             .unwrap_or_default();
         for listener in listeners {
-            listener(event);
+            (listener.call)(event);
         }
 
         if let Some(context) = self.get_context() {
@@ -468,8 +563,9 @@ impl dyn Widget {
             context.get_focus_manager().remove(&this);
         }
 
-        base.listeners.borrow_mut().clear();
-
+        // The listeners stay: they live on this widget and are dispatched
+        // from it, so the callbacks registered on a widget its holder adds
+        // back still work. Releasing one is the holder's call, through off().
         self.on_detach();
         base.parent.replace(unbound());
         base.context.replace(None);

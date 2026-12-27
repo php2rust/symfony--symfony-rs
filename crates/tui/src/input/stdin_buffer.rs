@@ -4,7 +4,15 @@
 //!
 //! Upstream: symfony/tui Input/StdinBuffer.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the buffer shares the event dispatcher of its terminal"
+)]
+
 use std::fmt;
+use std::rc::Rc;
+
+use crate::event::{EventDispatcher, PasteCompletedEvent, PasteStartedEvent};
 
 const MAX_PASTE_BYTES: usize = 16 * 1024 * 1024;
 const MAX_PENDING_BYTES: usize = 1024 * 1024;
@@ -28,6 +36,7 @@ pub struct StdinBuffer {
     in_paste: bool,
     paste_overflowed: bool,
     paste_buffer: Vec<u8>,
+    event_dispatcher: Option<Rc<EventDispatcher>>,
 }
 
 impl fmt::Debug for StdinBuffer {
@@ -45,6 +54,15 @@ impl StdinBuffer {
     /// `new StdinBuffer()`.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// `new StdinBuffer($eventDispatcher)`.
+    #[must_use]
+    pub fn with_event_dispatcher(event_dispatcher: Rc<EventDispatcher>) -> Self {
+        Self {
+            event_dispatcher: Some(event_dispatcher),
+            ..Self::default()
+        }
     }
 
     /// Sets the callback for individual key sequences.
@@ -66,6 +84,16 @@ impl StdinBuffer {
     fn emit_paste(&mut self, content: &[u8]) {
         if let Some(on_paste) = &mut self.on_paste {
             on_paste(content);
+        }
+    }
+
+    /// `completePaste()`.
+    fn complete_paste(&mut self, content: Option<&[u8]>) {
+        if let Some(content) = content {
+            self.emit_paste(content);
+        }
+        if let Some(event_dispatcher) = &self.event_dispatcher {
+            event_dispatcher.dispatch(&mut PasteCompletedEvent);
         }
     }
 
@@ -101,6 +129,9 @@ impl StdinBuffer {
                 self.in_paste = true;
                 self.paste_buffer.clear();
                 self.buffer.drain(..PASTE_START.len());
+                if let Some(event_dispatcher) = &self.event_dispatcher {
+                    event_dispatcher.dispatch(&mut PasteStartedEvent);
+                }
                 continue;
             }
 
@@ -119,9 +150,7 @@ impl StdinBuffer {
                     self.paste_overflowed = false;
                     self.paste_buffer.clear();
 
-                    if let Some(content) = content {
-                        self.emit_paste(&content);
-                    }
+                    self.complete_paste(content.as_deref());
                 } else {
                     // Still waiting for the end marker. A read can split it, so
                     // hold back a trailing part of it instead of moving it into
@@ -184,10 +213,15 @@ impl StdinBuffer {
 
     /// Clears the buffer.
     pub fn clear(&mut self) {
+        let was_in_paste = self.in_paste;
         self.buffer.clear();
         self.paste_buffer.clear();
         self.in_paste = false;
         self.paste_overflowed = false;
+
+        if was_in_paste {
+            self.complete_paste(None);
+        }
     }
 
     /// Flushes any pending data in the buffer.

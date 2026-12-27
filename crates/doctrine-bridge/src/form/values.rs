@@ -171,7 +171,7 @@ impl PhpObject for QueryBuilderObject {
 }
 
 /// An ORM entity repository as a PHP object: `createQueryBuilder($alias)`
-/// answers.
+/// and the methods of `ObjectRepository` answer.
 #[derive(Clone)]
 pub struct EntityRepositoryObject {
     entity_manager: Arc<dyn EntityManagerInterface>,
@@ -221,7 +221,13 @@ impl PhpObject for EntityRepositoryObject {
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         if !name.eq_ignore_ascii_case("createQueryBuilder") {
-            return None;
+            let manager = self.entity_manager.as_object_manager();
+            return match manager.get_repository(&self.class) {
+                Ok(repository) => {
+                    ObjectRepositoryObject { repository }.call_method(name, arguments)
+                }
+                Err(thrown) => Some(Err(thrown)),
+            };
         }
         let alias = arguments
             .first()

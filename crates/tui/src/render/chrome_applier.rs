@@ -10,7 +10,7 @@
 
 use std::rc::{Rc, Weak};
 
-use super::{RenderContext, WidgetRendererInterface};
+use super::{ArrayLineBuffer, RenderContext, SharedLineBuffer, WidgetRendererInterface};
 use crate::ansi::AnsiUtils;
 use crate::style::{Style, TextAlign};
 use crate::widget::{Lines, WidgetRef};
@@ -42,11 +42,15 @@ impl ChromeApplier {
     #[must_use]
     pub fn apply(
         &self,
-        lines: Lines,
+        lines: SharedLineBuffer,
         width_columns: i64,
         style: &Style,
         widget: &WidgetRef,
-    ) -> Lines {
+    ) -> SharedLineBuffer {
+        if is_identity(style) {
+            return lines;
+        }
+
         let border = style.get_border();
         let padding = style.get_padding();
         let mut border_left = border.map_or(0, |b| b.left);
@@ -59,21 +63,8 @@ impl ChromeApplier {
         let padding_bottom = padding.map_or(0, |p| p.bottom);
 
         let has_vertical_padding = padding_top != 0 || padding_bottom != 0;
-        let has_horizontal_padding = padding_left != 0 || padding_right != 0;
-        let has_border =
-            border_top != 0 || border_bottom != 0 || border_left != 0 || border_right != 0;
-
-        if !has_border
-            && !has_horizontal_padding
-            && !has_vertical_padding
-            && style.is_plain()
-            && style.get_text_align().is_none()
-        {
-            return lines;
-        }
-
-        if lines.is_empty() && !has_vertical_padding && border_top == 0 && border_bottom == 0 {
-            return Vec::new();
+        if lines.count() == 0 && !has_vertical_padding && border_top == 0 && border_bottom == 0 {
+            return ArrayLineBuffer::shared(Vec::new());
         }
 
         let outer_style = self.resolve_outer_style(widget);
@@ -102,10 +93,20 @@ impl ChromeApplier {
 
         let content_width = (inner_width - padding_left - padding_right).max(1);
 
-        let processed_lines: Lines = lines
+        let (processed_lines, processed_widths): (Lines, Vec<i64>) = lines
             .iter()
-            .map(|line| AnsiUtils::truncate_to_width(line, content_width, b"...", false))
-            .collect();
+            .map(|line| {
+                let line_width = width(line);
+                if line_width <= content_width {
+                    return (line.to_vec(), line_width);
+                }
+
+                let line = AnsiUtils::truncate_to_width(line, content_width, b"...", false);
+                let line_width = width(&line);
+
+                (line, line_width)
+            })
+            .unzip();
 
         if processed_lines.is_empty()
             && padding_top == 0
@@ -113,7 +114,7 @@ impl ChromeApplier {
             && border_top == 0
             && border_bottom == 0
         {
-            return Vec::new();
+            return ArrayLineBuffer::shared(Vec::new());
         }
 
         let styled_empty_line = style.apply(&spaces(inner_width));
@@ -129,11 +130,7 @@ impl ChromeApplier {
         let align_pad_left = if text_align == TextAlign::Left {
             0
         } else {
-            let max_content_width = processed_lines
-                .iter()
-                .map(|line| width(line))
-                .max()
-                .unwrap_or(0);
+            let max_content_width = processed_widths.iter().copied().max().unwrap_or(0);
             let available_space = (content_width - max_content_width).max(0);
             match text_align {
                 TextAlign::Center => available_space / 2,
@@ -141,13 +138,16 @@ impl ChromeApplier {
             }
         };
 
-        let content_lines = processed_lines.iter().map(|line| {
-            let mut line_with_pad = spaces(padding_left + align_pad_left);
-            line_with_pad.extend_from_slice(line);
-            let right_pad = spaces((inner_width - width(&line_with_pad)).max(0));
-            line_with_pad.extend_from_slice(&right_pad);
-            style.apply(&line_with_pad)
-        });
+        let pad_left = padding_left + align_pad_left;
+        let left_pad = spaces(pad_left);
+        let content_lines =
+            processed_lines
+                .iter()
+                .zip(&processed_widths)
+                .map(|(line, &line_width)| {
+                    let right_pad = spaces(inner_width - pad_left - line_width);
+                    style.apply(&[left_pad.as_slice(), line, right_pad.as_slice()].concat())
+                });
 
         let inner_lines: Lines = top_padding
             .iter()
@@ -156,12 +156,12 @@ impl ChromeApplier {
             .chain(bottom_padding)
             .collect();
 
-        match &border {
+        ArrayLineBuffer::shared(match &border {
             Some(border) => {
                 border.wrap_lines(&inner_lines, inner_width, style, outer_style.as_deref())
             }
             None => inner_lines,
-        }
+        })
     }
 
     /// The columns and rows inside the chrome, at least 1 each.
@@ -234,4 +234,16 @@ impl ChromeApplier {
             resolved_styles.iter().map(|style| &**style),
         )))
     }
+}
+
+/// `isIdentity()`: whether the style leaves the lines as they are.
+fn is_identity(style: &Style) -> bool {
+    let has_border = style
+        .get_border()
+        .is_some_and(|b| b.top != 0 || b.right != 0 || b.bottom != 0 || b.left != 0);
+    let has_padding = style
+        .get_padding()
+        .is_some_and(|p| p.top != 0 || p.right != 0 || p.bottom != 0 || p.left != 0);
+
+    !has_border && !has_padding && style.get_text_align().is_none() && style.is_plain()
 }

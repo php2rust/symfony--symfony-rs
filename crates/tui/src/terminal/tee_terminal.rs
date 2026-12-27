@@ -12,7 +12,17 @@
 //!
 //! Upstream: symfony/tui Terminal/TeeTerminal.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the event dispatcher is shared, as a PHP object"
+)]
+
+use std::rc::Rc;
+
+use super::program_status::ProgramStatus;
 use super::terminal_interface::{Callback, InputCallback, TerminalInterface};
+use crate::Result;
+use crate::event::EventDispatcher;
 
 /// `TeeTerminal`. It owns both terminals, which `primary()` and
 /// `secondary()` lend out (PHP shares the objects).
@@ -59,9 +69,27 @@ impl<P: TerminalInterface, S: TerminalInterface> TerminalInterface for TeeTermin
             .start(Box::new(|_| {}), Box::new(|| {}), Box::new(|| {}));
     }
 
+    fn get_event_dispatcher(&self) -> Rc<EventDispatcher> {
+        self.primary.get_event_dispatcher()
+    }
+
     fn stop(&mut self) {
         self.primary.stop();
         self.secondary.stop();
+    }
+
+    fn stop_quietly(&mut self) -> Option<Box<dyn FnOnce()>> {
+        let primary = self.primary.stop_quietly();
+        let secondary = self.secondary.stop_quietly();
+        if primary.is_none() && secondary.is_none() {
+            return None;
+        }
+
+        Some(Box::new(move || {
+            for dispatch in [primary, secondary].into_iter().flatten() {
+                dispatch();
+            }
+        }))
     }
 
     fn write(&mut self, data: &[u8]) {
@@ -119,6 +147,16 @@ impl<P: TerminalInterface, S: TerminalInterface> TerminalInterface for TeeTermin
     fn bell(&mut self) {
         self.primary.bell();
         self.secondary.bell();
+    }
+
+    fn set_program_status(&mut self, status: &ProgramStatus) {
+        self.primary.set_program_status(status);
+        self.secondary.set_program_status(status);
+    }
+
+    fn clear_program_status(&mut self, id: Option<&str>) -> Result<()> {
+        self.primary.clear_program_status(id)?;
+        self.secondary.clear_program_status(id)
     }
 
     fn is_virtual(&self) -> bool {

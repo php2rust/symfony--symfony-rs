@@ -130,7 +130,10 @@ fn testFontFromStylesheet() {
     let widget = TextWidget::new("Ok");
     root.add(widget);
 
-    let lines = renderer.render(&(root as WidgetRef), 80, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Should render as FIGlet (multi-line), not normal text
     assert_eq!(6, lines.len());
@@ -146,7 +149,10 @@ fn testFontFromCssClassRule() {
     widget.base().add_style_class("title");
     root.add(widget);
 
-    let lines = renderer.render(&(root as WidgetRef), 80, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Should render as FIGlet
     assert_eq!(4, lines.len());
@@ -162,7 +168,10 @@ fn testFontFromTailwindUtilityClass() {
     widget.base().add_style_class("font-small");
     root.add(widget);
 
-    let lines = renderer.render(&(root as WidgetRef), 80, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Should render as FIGlet
     assert_eq!(4, lines.len());
@@ -180,7 +189,10 @@ fn testTailwindFontUtilityDoesNotSelectAFigletFont() {
     widget.base().add_style_class("font-bold");
     root.add(widget);
 
-    let lines = renderer.render(&(root as WidgetRef), 80, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     assert_contains("Hello", AnsiUtils::strip_ansi_codes(&lines[0]));
@@ -199,7 +211,10 @@ fn testInstanceStyleFontOverridesStylesheet() {
         .set_style(Some(Rc::new(Style::new().with_font(Some("small")))));
     root.add(widget);
 
-    let lines = renderer.render(&(root as WidgetRef), 80, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Render with small font directly for comparison
     let renderer2 = Renderer::with(
@@ -211,7 +226,10 @@ fn testInstanceStyleFontOverridesStylesheet() {
     );
     let root2 = ContainerWidget::new();
     root2.add(TextWidget::new("Hi"));
-    let lines_small = renderer2.render(&(root2 as WidgetRef), 80, 24).unwrap();
+    let lines_small = renderer2
+        .render_frame(&(root2 as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Both should use 'small' font, so same line count
     assert_eq!(lines_small.len(), lines.len());
@@ -228,7 +246,10 @@ fn testNoFontRendersNormalTextEvenWithStylesheet() {
     let widget = TextWidget::new("Hi");
     root.add(widget);
 
-    let lines = renderer.render(&(root as WidgetRef), 80, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Normal text: single line
     assert_eq!(1, lines.len());
@@ -249,7 +270,10 @@ fn testCustomRegisteredFont() {
     widget.base().add_style_class("banner");
     root.add(widget);
 
-    let lines = renderer.render(&(root as WidgetRef), 80, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Should render as FIGlet using the registered custom font
     assert_eq!(3, lines.len());
@@ -270,7 +294,10 @@ fn testCustomFontViaTailwindUtility() {
     widget.base().add_style_class("font-my-title");
     root.add(widget);
 
-    let lines = renderer.render(&(root as WidgetRef), 80, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 80, 24)
+        .unwrap()
+        .to_array();
 
     // Should render as FIGlet
     assert_eq!(5, lines.len());
@@ -281,8 +308,9 @@ fn render_widget(widget: &Rc<TextWidget>, columns: i64, rows: i64) -> Vec<Vec<u8
     let widget: WidgetRef = widget.clone();
 
     renderer
-        .render_widget(&widget, &RenderContext::new(columns, rows))
+        .render_widget_lines(&widget, &RenderContext::new(columns, rows))
         .unwrap()
+        .to_array()
 }
 
 fn render_widget_with_font(
@@ -298,6 +326,7 @@ fn render_widget_with_font(
     root.add(widget.clone());
 
     renderer
-        .render(&(root as WidgetRef), columns, rows)
+        .render_frame(&(root as WidgetRef), columns, rows)
         .unwrap()
+        .to_array()
 }

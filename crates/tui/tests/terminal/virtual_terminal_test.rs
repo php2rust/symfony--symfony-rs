@@ -8,6 +8,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use rstest::rstest;
+use symfony_tui::event::{EventDispatcher, PasteCompletedEvent, PasteStartedEvent};
+use symfony_tui::terminal::program_status::{ProgramState, ProgramStatus, ProgramStatusOptions};
 use symfony_tui::terminal::{TerminalInterface, VirtualTerminal};
 
 /// A started terminal, and what its input callback received.
@@ -99,4 +101,52 @@ fn testSimulateInputPasteWithMultilineContent() {
     );
 
     terminal.stop();
+}
+
+#[test]
+fn testProgramStatusIsWritten() {
+    let mut terminal = VirtualTerminal::default();
+
+    terminal.set_program_status(
+        &ProgramStatus::new(
+            ProgramState::Working,
+            ProgramStatusOptions {
+                app: Some("build".to_owned()),
+                ..ProgramStatusOptions::default()
+            },
+        )
+        .unwrap(),
+    );
+    terminal.clear_program_status(Some("test")).unwrap();
+    terminal.clear_program_status(None).unwrap();
+
+    assert_eq!(
+        b"\x1b]7501;state=working:app=build\x1b\\\x1b]7501;state=clear:id=test\x1b\\\x1b]7501;state=clear\x1b\\".as_slice(),
+        terminal.get_output()
+    );
+}
+
+#[test]
+fn testStopMidPasteDispatchesPasteCompleted() {
+    let dispatcher = Rc::new(EventDispatcher::default());
+    let mut terminal = VirtualTerminal::with_event_dispatcher(80, 24, false, dispatcher.clone());
+    let events = Rc::new(RefCell::new(Vec::new()));
+
+    let sink = Rc::clone(&events);
+    dispatcher.listen(
+        move |_: &mut PasteStartedEvent| sink.borrow_mut().push("started"),
+        0,
+    );
+    let sink = Rc::clone(&events);
+    dispatcher.listen(
+        move |_: &mut PasteCompletedEvent| sink.borrow_mut().push("completed"),
+        0,
+    );
+
+    terminal.start(Box::new(|_| {}), Box::new(|| {}), Box::new(|| {}));
+
+    terminal.simulate_input(b"\x1b[200~partial");
+    terminal.stop();
+
+    assert_eq!(["started", "completed"], **events.borrow());
 }

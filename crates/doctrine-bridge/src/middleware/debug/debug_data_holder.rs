@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::{Key, PhpArray, Value};
 
 use super::Query;
+use super::query::Outcome;
 
 /// A recorded query: its data, and its duration once it is stopped.
 #[derive(Debug)]
@@ -17,7 +18,7 @@ struct Entry {
     sql: String,
     params: PhpArray,
     types: PhpArray,
-    duration: Arc<Mutex<Option<f64>>>,
+    outcome: Arc<Mutex<Outcome>>,
 }
 
 /// `DebugDataHolder`.
@@ -40,7 +41,7 @@ impl DebugDataHolder {
             sql: query.get_sql().to_owned(),
             params: query.get_params().clone(),
             types: query.get_types().clone(),
-            duration: query.duration_cell(),
+            outcome: query.outcome_cell(),
         };
         let mut data = self.data.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some((_, entries)) = data.iter_mut().find(|(name, _)| name == connection_name) {
@@ -51,8 +52,9 @@ impl DebugDataHolder {
     }
 
     /// `getData()`: for each connection, its queries as arrays with the
-    /// keys `sql`, `params`, `types` and `executionMS` (the duration in
-    /// seconds, `null` for a query not stopped).
+    /// keys `sql`, `params`, `types`, `executionMS` (the duration in
+    /// seconds, `null` for a query not stopped) and `ranOnPrimary` (`null`
+    /// for a connection without replicas).
     #[must_use]
     pub fn get_data(&self) -> PhpArray {
         let data = self.data.lock().unwrap_or_else(PoisonError::into_inner);
@@ -63,11 +65,15 @@ impl DebugDataHolder {
                 query.insert("sql", Value::string(entry.sql.as_str()));
                 query.insert("params", Value::Array(entry.params.clone()));
                 query.insert("types", Value::Array(entry.types.clone()));
-                let duration = *entry
-                    .duration
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner);
-                query.insert("executionMS", duration.map_or(Value::Null, Value::Float));
+                let outcome = *entry.outcome.lock().unwrap_or_else(PoisonError::into_inner);
+                query.insert(
+                    "executionMS",
+                    outcome.duration.map_or(Value::Null, Value::Float),
+                );
+                query.insert(
+                    "ranOnPrimary",
+                    outcome.ran_on_primary.map_or(Value::Null, Value::Bool),
+                );
                 Value::Array(query)
             });
             result.insert(

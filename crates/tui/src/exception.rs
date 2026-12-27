@@ -3,7 +3,7 @@
 //! `ExceptionInterface` is the [`Exception`] type itself; each PHP class is
 //! one of its variants.
 //!
-//! Upstream: symfony/tui Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/LogicException.php Exception/RenderException.php Exception/RuntimeException.php
+//! Upstream: symfony/tui Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/LogicException.php Exception/OutOfBoundsException.php Exception/RenderException.php Exception/RuntimeException.php
 
 use std::fmt;
 
@@ -60,6 +60,8 @@ pub enum Exception {
     InvalidArgument(String),
     /// `Exception\LogicException`.
     Logic(String),
+    /// `Exception\OutOfBoundsException`.
+    OutOfBounds(String),
     /// `Exception\RuntimeException`.
     Runtime(String),
     /// `Exception\RenderException` (a `RuntimeException`).
@@ -70,9 +72,10 @@ impl Exception {
     /// `getMessage()`.
     pub fn message(&self) -> &str {
         match self {
-            Self::InvalidArgument(message) | Self::Logic(message) | Self::Runtime(message) => {
-                message
-            }
+            Self::InvalidArgument(message)
+            | Self::Logic(message)
+            | Self::OutOfBounds(message)
+            | Self::Runtime(message) => message,
             Self::Render(e) => e.message(),
         }
     }
@@ -84,6 +87,7 @@ impl Exception {
                 "Symfony\\Component\\Tui\\Exception\\InvalidArgumentException"
             }
             Self::Logic(_) => "Symfony\\Component\\Tui\\Exception\\LogicException",
+            Self::OutOfBounds(_) => "Symfony\\Component\\Tui\\Exception\\OutOfBoundsException",
             Self::Runtime(_) => "Symfony\\Component\\Tui\\Exception\\RuntimeException",
             Self::Render(_) => "Symfony\\Component\\Tui\\Exception\\RenderException",
         }

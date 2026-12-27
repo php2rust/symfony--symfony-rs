@@ -38,7 +38,10 @@ fn testAlignCenter() {
     child.base().add_style_class("child");
     root.add(child);
 
-    let lines = renderer.render(&root_ref(&root), 30, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 30, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     let visible = visible(&lines[0]);
@@ -62,7 +65,10 @@ fn testAlignRight() {
     child.base().add_style_class("child");
     root.add(child);
 
-    let lines = renderer.render(&root_ref(&root), 30, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 30, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     let visible = visible(&lines[0]);
@@ -89,7 +95,10 @@ fn testAlignCenterWithMultipleChildren() {
     root.add(child1);
     root.add(child2);
 
-    let lines = renderer.render(&root_ref(&root), 30, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 30, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(2, lines.len());
     let first_line = visible(&lines[0]);
@@ -115,7 +124,10 @@ fn testAlignCenterNoEffectWhenContentFillsWidth() {
     // Text fills the full 10-column width
     root.add(TextWidget::new("0123456789"));
 
-    let lines = renderer.render(&root_ref(&root), 10, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     let visible = visible(&lines[0]);
@@ -137,7 +149,10 @@ fn testAlignViaTailwind(#[case] class: &str, #[case] expected_visible: String) {
         .set_style(Some(Rc::new(Style::new().with_max_columns(Some(10)))));
     root.add(child);
 
-    let lines = renderer.render(&root_ref(&root), 30, 5).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 30, 5)
+        .unwrap()
+        .to_array();
 
     assert_eq!(1, lines.len());
     let visible = visible(&lines[0]);
@@ -160,7 +175,10 @@ fn testVerticalAlignCenter() {
     root.base().add_style_class("parent");
     root.add(TextWidget::new("Hello"));
 
-    let lines = renderer.render(&root_ref(&root), 10, 10).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 10)
+        .unwrap()
+        .to_array();
 
     // 1 content line + centering: floor((10-1)/2) = 4 empty lines top, 5 bottom
     assert_eq!(10, lines.len());
@@ -195,7 +213,10 @@ fn testVerticalAlignTop() {
     root.base().add_style_class("parent");
     root.add(TextWidget::new("Hello"));
 
-    let lines = renderer.render(&root_ref(&root), 10, 10).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 10)
+        .unwrap()
+        .to_array();
 
     // Content at top, all remaining rows are empty at bottom
     assert_eq!(10, lines.len());
@@ -217,7 +238,10 @@ fn testVerticalAlignCenterViaTailwind() {
     root.base().add_style_class("valign-center");
     root.add(TextWidget::new("Hi"));
 
-    let lines = renderer.render(&root_ref(&root), 10, 10).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 10)
+        .unwrap()
+        .to_array();
 
     // 1 content line centered in 10 rows: 4 empty top, content, 5 empty bottom
     assert_eq!(10, lines.len());
@@ -246,7 +270,10 @@ fn testVerticalAlignCenterWithMultipleChildren() {
     root.add(TextWidget::new("Line1"));
     root.add(TextWidget::new("Line2"));
 
-    let lines = renderer.render(&root_ref(&root), 10, 10).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 10)
+        .unwrap()
+        .to_array();
 
     // 2 content lines centered in 10 rows: floor((10-2)/2) = 4 empty top
     assert_eq!(10, lines.len());
@@ -282,7 +309,10 @@ fn testBothAlignAndVerticalAlignCenter() {
     child.base().add_style_class("child");
     root.add(child);
 
-    let lines = renderer.render(&root_ref(&root), 30, 10).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 30, 10)
+        .unwrap()
+        .to_array();
 
     // 1 content line centered both ways
     // Vertical: floor((10-1)/2) = 4 empty top
@@ -322,7 +352,10 @@ fn testVerticalAlignCenterDoesNotExpandNonExpandedNestedContainer() {
     root.add(inner);
     root.add(TextWidget::new("After"));
 
-    let lines = renderer.render(&root_ref(&root), 10, 10).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 10, 10)
+        .unwrap()
+        .to_array();
 
     // inner renders 2 lines (A + B), After renders 1 line — total 3 lines.
     // If inner incorrectly expands to 10 rows, After is pushed off and total is > 3.
@@ -364,7 +397,10 @@ fn testVerticalAlignCenterInHorizontalContainerCentersShortChildren() {
     row.add(short);
     root.add(row);
 
-    let lines = renderer.render(&root_ref(&root), 30, 10).unwrap();
+    let lines = renderer
+        .render_frame(&root_ref(&root), 30, 10)
+        .unwrap()
+        .to_array();
 
     // $row is a non-expanded nested container — it renders exactly 3 lines (tallest child height).
     // 'url' must appear on line 1 (center of 3), not line 0 (top).

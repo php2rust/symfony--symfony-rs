@@ -166,6 +166,8 @@ fn case() -> Case {
         "CompositeObjectNoToStringIdEntity",
         "SingleIntIdStringWrapperNameEntity",
         "UserUuidNameEntity",
+        "ToManyEntity",
+        "ToOneEntity",
     ]
     .iter()
     .map(|short| em.get_class_metadata(&class(short)).unwrap())
@@ -1277,4 +1279,52 @@ fn testUuidIdentifierWithSameValueDifferentInstanceDoesNotCauseViolation(mut cas
     case.validate(&dto, &constraint).unwrap();
 
     case.test.assert_no_violation();
+}
+
+/// `new SingleIntIdEntity(1, 'foo')` with `$phoneNumbers`.
+fn with_phone_numbers(phone_numbers: Value) -> Object {
+    fixture(
+        "SingleIntIdEntity",
+        &[
+            ("id", Value::Int(1)),
+            ("name", Value::from("foo")),
+            ("phoneNumbers", phone_numbers),
+        ],
+    )
+}
+
+#[rstest]
+fn testArrayValuedFieldIsRejectedByTheDefaultRepositoryMethod(mut case: Case) {
+    let entity = with_phone_numbers(Value::from(php_array![123, 456]));
+
+    assert_definition_error(
+        case.validate(&entity, &constraint(fields(&["phoneNumbers"]))),
+        "The field \"phoneNumbers\" holds an array, which the default \"findBy\" repository method turns into an \"IN\" clause instead of an equality check.",
+    );
+}
+
+#[rstest]
+fn testScalarValueInAnArrayCapableFieldIsAccepted(mut case: Case) {
+    let entity = with_phone_numbers(Value::from("dark-mode"));
+    case.persist(&[&entity]);
+
+    case.validate(&entity, &constraint(fields(&["phoneNumbers"])))
+        .unwrap();
+
+    case.test.assert_no_violation();
+}
+
+#[rstest]
+fn testToManyAssociationIsRejectedByTheDefaultRepositoryMethod(mut case: Case) {
+    let child = fixture("ToOneEntity", &[("id", Value::Int(1))]);
+    let children = ArrayCollectionObject::value(PhpArray::list([object(&child)]));
+    let entity = fixture(
+        "ToManyEntity",
+        &[("id", Value::Int(1)), ("children", children)],
+    );
+
+    assert_definition_error(
+        case.validate(&entity, &constraint(fields(&["children"]))),
+        "The field \"children\" is a to-many association, which the default \"findBy\" repository method cannot query.",
+    );
 }

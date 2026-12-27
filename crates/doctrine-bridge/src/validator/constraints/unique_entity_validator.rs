@@ -33,7 +33,7 @@ use symfony_validator::exception::{Class, Error};
 use super::UniqueEntity;
 
 /// The classes `getRepository()` throws for a class that is no entity.
-const MAPPING_EXCEPTIONS: [&str; 2] = [
+pub(super) const MAPPING_EXCEPTIONS: [&str; 2] = [
     "Doctrine\\ORM\\Mapping\\MappingException",
     "Doctrine\\Persistence\\Mapping\\MappingException",
 ];
@@ -59,35 +59,39 @@ impl UniqueEntityValidator {
     pub fn new(registry: Arc<dyn ManagerRegistry>) -> Self {
         Self { registry }
     }
+}
 
-    /// The object manager: the constraint's `em`, or the manager of the
-    /// entity class.
-    fn object_manager(
-        &self,
-        constraint: &UniqueEntity,
-        entity_class: &str,
-    ) -> Result<Arc<dyn ObjectManager>, Error> {
-        match constraint.em.as_deref().filter(|em| is_truthy(em)) {
-            Some(name) => self.registry.get_manager(Some(name)).map_err(|e| {
-                if php_reflection::thrown_is_a(&e, "InvalidArgumentException") {
-                    let mut error = definition(format!("Object manager \"{name}\" does not exist."));
-                    error.previous = Some(Box::new(Error::php(e)));
-                    error
-                } else {
-                    Error::php(e)
-                }
+/// The object manager of a constraint: its `em`, or the manager of the
+/// entity class.
+pub(super) fn object_manager(
+    registry: &dyn ManagerRegistry,
+    em: Option<&str>,
+    entity_class: &str,
+) -> Result<Arc<dyn ObjectManager>, Error> {
+    match em.filter(|em| is_truthy(em)) {
+        Some(name) => registry.get_manager(Some(name)).map_err(|e| {
+            if php_reflection::thrown_is_a(&e, "InvalidArgumentException") {
+                caused_by(format!("Object manager \"{name}\" does not exist."), e)
+            } else {
+                Error::php(e)
+            }
+        }),
+        None => registry
+            .get_manager_for_class(entity_class)
+            .map_err(Error::php)?
+            .ok_or_else(|| {
+                definition(format!(
+                    "Unable to find the object manager associated with an entity of class \"{entity_class}\"."
+                ))
             }),
-            None => self
-                .registry
-                .get_manager_for_class(entity_class)
-                .map_err(Error::php)?
-                .ok_or_else(|| {
-                    definition(format!(
-                        "Unable to find the object manager associated with an entity of class \"{entity_class}\"."
-                    ))
-                }),
-        }
     }
+}
+
+/// `new ConstraintDefinitionException($message, 0, $e)`.
+pub(super) fn caused_by(message: impl Into<String>, e: Thrown) -> Error {
+    let mut error = definition(message);
+    error.previous = Some(Box::new(Error::php(e)));
+    error
 }
 
 impl ConstraintValidatorInterface for UniqueEntityValidator {
@@ -127,7 +131,7 @@ impl ConstraintValidatorInterface for UniqueEntityValidator {
             .clone()
             .unwrap_or_else(|| value_class.clone());
 
-        let em = self.object_manager(constraint, &entity_class)?;
+        let em = object_manager(&*self.registry, constraint.em.as_deref(), &entity_class)?;
 
         let is_value_entity = match em.get_repository(&value_class) {
             Ok(_) => true,
@@ -161,6 +165,16 @@ impl ConstraintValidatorInterface for UniqueEntityValidator {
             if let Some(associated) = field_value.as_object()
                 && class.has_association(&field_name)
             {
+                if class.is_collection_valued_association(&field_name) {
+                    if constraint.repository_method == UniqueEntity::REPOSITORY_METHOD {
+                        return Err(definition(format!(
+                            "The field \"{field_name}\" is a to-many association, which the default \"findBy\" repository method cannot query. Use the \"repositoryMethod\" option to provide a method that can."
+                        )));
+                    }
+
+                    continue;
+                }
+
                 // Ensure the Proxy is initialized before using reflection to
                 // read its identifiers. This is necessary because the wrapped
                 // getter methods in the Proxy are being bypassed.
@@ -203,6 +217,16 @@ impl ConstraintValidatorInterface for UniqueEntityValidator {
         // - More than one entity returned, the current entity cannot be unique.
         // - One entity returned the uniqueness depends on the current entity.
         let result = if constraint.repository_method == UniqueEntity::REPOSITORY_METHOD {
+            if let Some((field_name, _)) = criteria
+                .iter()
+                .find(|(_, value)| matches!(value, Value::Array(_)))
+            {
+                return Err(definition(format!(
+                    "The field \"{}\" holds an array, which the default \"findBy\" repository method turns into an \"IN\" clause instead of an equality check. Use the \"repositoryMethod\" option to provide a method that can query it.",
+                    key_string(field_name)
+                )));
+            }
+
             let found = em
                 .get_repository(&repository_class)
                 .and_then(|repository| repository.find_by(&criteria, None, Some(2), None))
@@ -295,12 +319,12 @@ impl ConstraintValidatorInterface for UniqueEntityValidator {
 }
 
 /// `if ($constraint->em)`: a string other than `''` and `'0'`.
-fn is_truthy(text: &str) -> bool {
+pub(super) fn is_truthy(text: &str) -> bool {
     !text.is_empty() && text != "0"
 }
 
 /// `new ConstraintDefinitionException($message)`.
-fn definition(message: impl Into<String>) -> Error {
+pub(super) fn definition(message: impl Into<String>) -> Error {
     Error::new(Class::ConstraintDefinition, message)
 }
 

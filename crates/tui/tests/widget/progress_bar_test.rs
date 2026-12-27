@@ -507,7 +507,8 @@ fn testSubElementStylesFromStylesheet() {
             style_sheet: Some(stylesheet),
             ..TuiOptions::default()
         },
-    );
+    )
+    .unwrap();
     tui.add(bar.clone());
 
     let lines = render(&bar, 80, 24);

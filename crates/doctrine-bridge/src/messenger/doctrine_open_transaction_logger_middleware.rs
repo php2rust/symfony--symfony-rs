@@ -10,14 +10,17 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::Value;
 use psr_log::{LoggerInterface, context};
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
 use symfony_messenger::middleware::{MiddlewareInterface, StackInterface};
 
 use super::abstract_doctrine_middleware::AbstractDoctrineMiddleware;
+use super::doctrine_dbal_open_transaction_logger_middleware::DoctrineDbalOpenTransactionLoggerMiddleware;
 use super::managers::{EntityManagers, MessengerEntityManager};
 
-/// `DoctrineOpenTransactionLoggerMiddleware`.
+/// `DoctrineOpenTransactionLoggerMiddleware`, deprecated since Symfony 8.2 in favor of
+/// [`DoctrineDbalOpenTransactionLoggerMiddleware`]: its constructor reports it.
 pub struct DoctrineOpenTransactionLoggerMiddleware {
     manager_registry: Arc<dyn EntityManagers>,
     entity_manager_name: Option<String>,
@@ -38,6 +41,17 @@ impl DoctrineOpenTransactionLoggerMiddleware {
         entity_manager_name: Option<&str>,
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Self {
+        trigger_deprecation(
+            b"symfony/doctrine-bridge",
+            b"8.2",
+            format!(
+                "The \"{}\" class is deprecated, use \"{}\" instead.",
+                Self::CLASS,
+                DoctrineDbalOpenTransactionLoggerMiddleware::CLASS
+            )
+            .as_bytes(),
+        );
+
         Self {
             manager_registry,
             entity_manager_name: entity_manager_name.map(str::to_owned),

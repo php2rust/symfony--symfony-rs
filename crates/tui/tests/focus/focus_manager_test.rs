@@ -66,14 +66,16 @@ fn testCustomFocusKeybindings() {
         ]
         .into(),
         None,
-    );
+    )
+    .unwrap();
     let tui = Tui::with(
         virtual_terminal(),
         TuiOptions {
             keybindings: Some(keybindings),
             ..TuiOptions::default()
         },
-    );
+    )
+    .unwrap();
     let focus_manager = tui.get_focus_manager();
 
     let first: WidgetRef = InputWidget::new();

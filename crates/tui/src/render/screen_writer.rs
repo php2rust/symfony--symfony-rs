@@ -11,7 +11,17 @@
 //! - Managing cursor position for differential rendering
 //!
 //! Upstream: symfony/tui Render/ScreenWriter.php
+#![expect(
+    clippy::disallowed_types,
+    reason = "frames are shared with the render caches, as PHP objects"
+)]
 
+use std::rc::Rc;
+
+use super::line_buffer_interface::line_count as count;
+use super::{
+    ArrayLineBuffer, ChangedRange, LineBufferDiffer, LineBufferInterface, SharedLineBuffer,
+};
 use crate::ansi::ansi_utils::{self, CURSOR_MARKER_PREFIX, SEGMENT_RESET, TAB_WIDTH};
 use crate::exception::{Exception, RenderException, Result};
 use crate::php;
@@ -38,41 +48,9 @@ pub struct State {
     pub cursor_row: i64,
 }
 
-/// What `prepareLines()` returns.
-struct Prepared {
-    lines: Vec<Vec<u8>>,
-    cursor_pos: Option<CursorPos>,
-    first_changed: i64,
-    last_changed: i64,
-}
-
-/// `\count($array)`.
-fn count<T>(array: &[T]) -> i64 {
-    i64::try_from(array.len()).unwrap_or(i64::MAX)
-}
-
 /// The index of a list; PHP reads a negative one as a missing key.
 fn index(at: i64) -> Option<usize> {
     usize::try_from(at).ok()
-}
-
-/// `\array_slice($array, $offset, $length)`.
-fn array_slice<T: Clone>(array: &[T], offset: i64, length: Option<i64>) -> Vec<T> {
-    let len = count(array);
-    let start = if offset < 0 {
-        (len + offset).max(0)
-    } else {
-        offset.min(len)
-    };
-    let end = match length {
-        None => len,
-        Some(length) if length < 0 => (len + length).max(start),
-        Some(length) => start.saturating_add(length).min(len),
-    };
-    match (index(start), index(end)) {
-        (Some(start), Some(end)) if start < end => array[start..end].to_vec(),
-        _ => Vec::new(),
-    }
 }
 
 /// `array_pad($array, $size, '')`: a negative size pads at the front.
@@ -139,16 +117,14 @@ fn csi(n: i64, final_byte: char) -> Vec<u8> {
 
 /// `ScreenWriter`. It owns the terminal it writes to; [`Self::terminal()`]
 /// and [`Self::terminal_mut()`] reach it.
-#[derive(Debug)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "mirrors the flags of the PHP class"
 )]
 pub struct ScreenWriter<T: TerminalInterface> {
     terminal: T,
-    previous_lines: Vec<Vec<u8>>,
+    previous_lines: Option<SharedLineBuffer>,
     previous_width: i64,
-    cursor_row: i64,
     hardware_cursor_row: i64,
     max_lines_rendered: i64,
     /// Number of lines left on the screen when the rendering state was
@@ -165,8 +141,8 @@ pub struct ScreenWriter<T: TerminalInterface> {
     scrollback_matches_lines: bool,
     show_hardware_cursor: bool,
     scroll_offset: i64,
-    previous_raw_lines: Vec<Vec<u8>>,
     previous_cursor_pos: Option<CursorPos>,
+    line_buffer_differ: LineBufferDiffer,
 }
 
 impl<T: TerminalInterface> ScreenWriter<T> {
@@ -174,9 +150,8 @@ impl<T: TerminalInterface> ScreenWriter<T> {
     pub fn new(terminal: T) -> Self {
         Self {
             terminal,
-            previous_lines: Vec::new(),
+            previous_lines: None,
             previous_width: 0,
-            cursor_row: 0,
             hardware_cursor_row: 0,
             max_lines_rendered: 0,
             reset_line_count: 0,
@@ -185,8 +160,8 @@ impl<T: TerminalInterface> ScreenWriter<T> {
             scrollback_matches_lines: false,
             show_hardware_cursor: true,
             scroll_offset: 0,
-            previous_raw_lines: Vec::new(),
             previous_cursor_pos: None,
+            line_buffer_differ: LineBufferDiffer,
         }
     }
 
@@ -231,46 +206,74 @@ impl<T: TerminalInterface> ScreenWriter<T> {
         self.scroll_offset
     }
 
-    /// Write ANSI lines to the terminal using differential rendering.
+    /// The number of lines of the previous frame, 0 without one.
+    fn previous_line_count(&self) -> i64 {
+        self.previous_lines.as_deref().map_or(0, count)
+    }
+
+    /// Write a frame to the terminal using differential rendering.
     ///
     /// # Errors
     ///
     /// A `RenderException` when a changed line is wider than the terminal.
-    pub fn write_lines<L: AsRef<[u8]>>(&mut self, lines: &[L]) -> Result<()> {
-        let mut lines: Vec<Vec<u8>> = lines.iter().map(|line| line.as_ref().to_vec()).collect();
+    pub fn write_frame(&mut self, lines: &SharedLineBuffer) -> Result<()> {
+        let mut lines = Rc::clone(lines);
 
         // Apply scroll offset: when content exceeds the viewport, slice to
         // show a window shifted up from the bottom by scrollOffset lines.
         if self.scroll_offset > 0 {
-            let total_lines = count(&lines);
+            let total_lines = count(&*lines);
             let rows = self.terminal.get_rows();
             if total_lines > rows {
                 let max_offset = total_lines - rows;
                 let effective_offset = self.scroll_offset.min(max_offset);
                 let start_line = total_lines - rows - effective_offset;
-                lines = array_slice(&lines, start_line, Some(rows));
+                lines = ArrayLineBuffer::shared(lines.slice(start_line, rows)?);
             }
         }
 
-        if !self.previous_lines.is_empty()
-            && self.previous_width == self.terminal.get_columns()
-            && lines == self.previous_raw_lines
-        {
-            self.position_hardware_cursor(self.previous_cursor_pos, count(&self.previous_lines));
+        let last_line = count(&*lines) - 1;
+        let (cursor_pos, changed_range) = match &self.previous_lines {
+            None => (self.find_cursor_position(&*lines, 0, last_line)?, None),
+            Some(previous_lines) => {
+                match self
+                    .line_buffer_differ
+                    .find_changed_range(&lines, previous_lines)
+                {
+                    None if self.previous_width == self.terminal.get_columns() => {
+                        let cursor_pos = self.previous_cursor_pos;
+                        self.position_hardware_cursor(cursor_pos, count(&*lines));
+                        self.previous_lines = Some(lines);
 
-            return Ok(());
-        }
-
-        let prepared = self.prepare_lines(lines.clone());
-        let cursor_pos = prepared.cursor_pos;
+                        return Ok(());
+                    }
+                    None => (self.previous_cursor_pos, None),
+                    Some(range)
+                        if self.previous_cursor_pos.is_none()
+                            && lines.count() == previous_lines.count() =>
+                    {
+                        (
+                            self.find_cursor_position(&*lines, range.first, range.last)?,
+                            Some(range),
+                        )
+                    }
+                    Some(range) => (
+                        self.find_cursor_position(&*lines, 0, last_line)?,
+                        Some(range),
+                    ),
+                }
+            }
+        };
 
         self.write_internal(
-            prepared.lines,
+            &*lines,
             cursor_pos,
-            prepared.first_changed,
-            prepared.last_changed,
+            changed_range.unwrap_or(ChangedRange {
+                first: 0,
+                last: last_line,
+            }),
         )?;
-        self.previous_raw_lines = lines;
+        self.previous_lines = Some(lines);
         self.previous_cursor_pos = cursor_pos;
 
         Ok(())
@@ -281,12 +284,10 @@ impl<T: TerminalInterface> ScreenWriter<T> {
     /// The scroll offset is preserved so that a forced re-render does not
     /// jump back to the bottom of the content.
     pub fn reset(&mut self) {
-        self.reset_line_count = self.reset_line_count.max(count(&self.previous_lines));
-        self.previous_lines = Vec::new();
-        self.previous_raw_lines = Vec::new();
+        self.reset_line_count = self.reset_line_count.max(self.previous_line_count());
+        self.previous_lines = None;
         self.previous_cursor_pos = None;
         self.previous_width = -1; // -1 triggers widthChanged
-        self.cursor_row = 0;
         self.max_lines_rendered = 0;
     }
 
@@ -319,8 +320,13 @@ impl<T: TerminalInterface> ScreenWriter<T> {
             top = 0;
         }
 
-        if self.previous_lines.is_empty()
-            || top < 0
+        let Some(previous_lines) = self.previous_lines.clone() else {
+            self.reset();
+
+            return;
+        };
+
+        if top < 0
             || !self.scrollback_matches_lines
             || self.hardware_cursor_row < top
             || (!self.screen_cleared && rows - previous_rows > top)
@@ -336,9 +342,7 @@ impl<T: TerminalInterface> ScreenWriter<T> {
         let mut non_blank_below = false;
         let mut row = previous_rows - 1;
         while row > self.hardware_cursor_row - top {
-            let line = index(top + row)
-                .and_then(|at| self.previous_lines.get(at))
-                .map_or(&[][..], Vec::as_slice);
+            let line = previous_lines.get_line(top + row).unwrap_or_default();
             if ansi_utils::strip_ansi_codes(line)
                 .iter()
                 .any(|&b| b != b' ')
@@ -358,8 +362,11 @@ impl<T: TerminalInterface> ScreenWriter<T> {
         if rows < previous_rows {
             let shift = (previous_rows - rows - blank_rows).max(0);
             top += shift;
-            // A cursor moved above the screen is put back on its first row
-            self.hardware_cursor_row = self.hardware_cursor_row.max(top);
+            // A cursor moved above the screen is put back on its first row, away from the cursor position kept for an unchanged frame
+            if self.hardware_cursor_row < top {
+                self.hardware_cursor_row = top;
+                self.previous_cursor_pos = None;
+            }
         } else {
             top -= (rows - previous_rows).min(top);
         }
@@ -368,21 +375,20 @@ impl<T: TerminalInterface> ScreenWriter<T> {
         self.scrollback_line_count = top;
 
         // Lines dropped below the screen have to be written again
-        if count(&self.previous_lines) > self.max_lines_rendered {
-            self.previous_lines =
-                array_slice(&self.previous_lines, 0, Some(self.max_lines_rendered));
-            self.previous_raw_lines = Vec::new();
+        if count(&*previous_lines) > self.max_lines_rendered
+            && let Ok(kept) = previous_lines.slice(0, self.max_lines_rendered)
+        {
+            self.previous_lines = Some(ArrayLineBuffer::shared(kept));
         }
     }
 
     /// Get the final cursor position for cleanup when stopping.
     pub fn get_state(&self) -> State {
         State {
-            line_count: if self.previous_lines.is_empty() {
-                self.reset_line_count
-            } else {
-                count(&self.previous_lines)
-            },
+            line_count: self
+                .previous_lines
+                .as_deref()
+                .map_or(self.reset_line_count, count),
             cursor_row: self.hardware_cursor_row,
         }
     }
@@ -390,10 +396,12 @@ impl<T: TerminalInterface> ScreenWriter<T> {
     /// Internal write implementation.
     fn write_internal(
         &mut self,
-        lines: Vec<Vec<u8>>,
+        lines: &dyn LineBufferInterface,
         cursor_pos: Option<CursorPos>,
-        first_changed: i64,
-        last_changed: i64,
+        ChangedRange {
+            first: first_changed,
+            last: last_changed,
+        }: ChangedRange,
     ) -> Result<()> {
         let columns = self.terminal.get_columns();
         let rows = self.terminal.get_rows();
@@ -402,19 +410,14 @@ impl<T: TerminalInterface> ScreenWriter<T> {
         let width_changed = self.previous_width != 0 && self.previous_width != columns;
 
         // First render or width changed
-        if self.previous_lines.is_empty() || width_changed {
+        if self.previous_lines.is_none() || width_changed {
             self.full_render(lines, cursor_pos, width_changed);
 
             return Ok(());
         }
 
-        let line_count = count(&lines);
-
-        if first_changed == -1 {
-            self.position_hardware_cursor(cursor_pos, line_count);
-
-            return Ok(());
-        }
+        let line_count = count(lines);
+        let previous_line_count = self.previous_line_count();
 
         // Changed lines have to reach the scrollback again when they scroll out
         self.scrollback_line_count = self.scrollback_line_count.min(first_changed);
@@ -422,12 +425,10 @@ impl<T: TerminalInterface> ScreenWriter<T> {
         // Overflowing content that shrinks moves every visible line up, which
         // cannot be expressed by erasing the trailing ones.
         if !self.terminal.is_virtual()
-            && count(&self.previous_lines) > rows
-            && line_count < count(&self.previous_lines)
+            && previous_line_count > rows
+            && line_count < previous_line_count
         {
-            self.redraw_viewport(lines, cursor_pos, rows);
-
-            return Ok(());
+            return self.redraw_viewport(lines, cursor_pos, rows);
         }
 
         if first_changed >= line_count {
@@ -454,9 +455,7 @@ impl<T: TerminalInterface> ScreenWriter<T> {
             && viewport_top < self.scrollback_line_count
             && line_count > viewport_top + rows
         {
-            self.redraw_viewport(lines, cursor_pos, rows);
-
-            return Ok(());
+            return self.redraw_viewport(lines, cursor_pos, rows);
         }
 
         // Differential render
@@ -487,20 +486,29 @@ impl<T: TerminalInterface> ScreenWriter<T> {
     ///  - When too many trailing lines were deleted: if the number of lines
     ///    to erase exceeds the terminal height, clearing is more efficient
     ///    than erasing them one by one.
-    fn full_render(&mut self, new_lines: Vec<Vec<u8>>, cursor_pos: Option<CursorPos>, clear: bool) {
+    fn full_render(
+        &mut self,
+        new_lines: &dyn LineBufferInterface,
+        cursor_pos: Option<CursorPos>,
+        clear: bool,
+    ) {
         let mut buffer = b"\x1b[?2026h\x1b[?25l".to_vec(); // Begin synchronized output with the cursor hidden
 
         if clear {
             buffer.extend_from_slice(b"\x1b[2J\x1b[3J\x1b[H"); // Clear screen, clear scrollback, and home
         }
 
-        buffer.extend(new_lines.join(&b"\r\n"[..]));
+        for (i, line) in new_lines.iter().enumerate() {
+            if i > 0 {
+                buffer.extend_from_slice(b"\r\n");
+            }
+            buffer.extend(prepare_line(line));
+        }
 
         self.terminal.write(&buffer);
-        let line_count = count(&new_lines);
+        let line_count = count(new_lines);
         self.reset_line_count = 0;
-        self.cursor_row = (line_count - 1).max(0);
-        self.hardware_cursor_row = self.cursor_row;
+        self.hardware_cursor_row = (line_count - 1).max(0);
         self.scrollback_matches_lines = true;
         self.screen_cleared = clear;
 
@@ -513,7 +521,6 @@ impl<T: TerminalInterface> ScreenWriter<T> {
 
         self.position_hardware_cursor(cursor_pos, line_count);
         self.terminal.write(b"\x1b[?2026l"); // Publish the content and the restored cursor together
-        self.previous_lines = new_lines;
         self.previous_width = self.terminal.get_columns();
     }
 
@@ -527,17 +534,18 @@ impl<T: TerminalInterface> ScreenWriter<T> {
     /// twice.
     fn redraw_viewport(
         &mut self,
-        new_lines: Vec<Vec<u8>>,
+        new_lines: &dyn LineBufferInterface,
         cursor_pos: Option<CursorPos>,
         rows: i64,
-    ) {
-        let line_count = count(&new_lines);
-        let lines = array_slice(
-            &new_lines,
-            (line_count - rows).max(0).min(self.scrollback_line_count),
-            None,
-        );
-        let shown = count(&lines);
+    ) -> Result<()> {
+        let line_count = count(new_lines);
+        let first = (line_count - rows).max(0).min(self.scrollback_line_count);
+        let lines: Vec<Vec<u8>> = new_lines
+            .slice(first, line_count - first)?
+            .iter()
+            .map(|line| prepare_line(line))
+            .collect();
+        let shown = line_count - first;
 
         let mut buffer = b"\x1b[?2026h\x1b[?25l\x1b[H\x1b[2K".to_vec(); // Begin synchronized output with the cursor hidden, home and erase the first row
         buffer.extend(array_pad(lines, rows).join(&b"\r\n\x1b[2K"[..]));
@@ -550,32 +558,24 @@ impl<T: TerminalInterface> ScreenWriter<T> {
 
         self.terminal.write(&buffer);
         self.scrollback_matches_lines = false;
-        self.cursor_row = (line_count - 1).max(0);
-        self.hardware_cursor_row = self.cursor_row;
+        self.hardware_cursor_row = (line_count - 1).max(0);
         self.max_lines_rendered = line_count;
         self.scrollback_line_count = self.scrollback_line_count.max(line_count - rows);
 
         self.position_hardware_cursor(cursor_pos, line_count);
         self.terminal.write(b"\x1b[?2026l");
-        self.previous_lines = new_lines;
         self.previous_width = self.terminal.get_columns();
+
+        Ok(())
     }
 
     fn handle_deleted_lines(
         &mut self,
-        new_lines: Vec<Vec<u8>>,
+        new_lines: &dyn LineBufferInterface,
         cursor_pos: Option<CursorPos>,
         height: i64,
     ) {
-        let new_line_count = count(&new_lines);
-        if count(&self.previous_lines) <= new_line_count {
-            self.position_hardware_cursor(cursor_pos, new_line_count);
-            self.previous_lines = new_lines;
-            self.previous_width = self.terminal.get_columns();
-
-            return;
-        }
-
+        let new_line_count = count(new_lines);
         let mut buffer = b"\x1b[?2026h\x1b[?25l".to_vec();
 
         let target_row = (new_line_count - 1).max(0);
@@ -589,7 +589,7 @@ impl<T: TerminalInterface> ScreenWriter<T> {
 
         buffer.push(b'\r');
 
-        let extra_lines = count(&self.previous_lines) - new_line_count;
+        let extra_lines = self.previous_line_count() - new_line_count;
 
         if extra_lines > height {
             self.full_render(new_lines, cursor_pos, true);
@@ -597,7 +597,7 @@ impl<T: TerminalInterface> ScreenWriter<T> {
             return;
         }
 
-        if extra_lines > 0 && new_line_count > 0 {
+        if new_line_count > 0 {
             buffer.extend_from_slice(b"\x1b[1B");
         }
 
@@ -614,18 +614,16 @@ impl<T: TerminalInterface> ScreenWriter<T> {
         }
 
         self.terminal.write(&buffer);
-        self.cursor_row = target_row;
         self.hardware_cursor_row = target_row;
 
         self.position_hardware_cursor(cursor_pos, new_line_count);
         self.terminal.write(b"\x1b[?2026l");
-        self.previous_lines = new_lines;
         self.previous_width = self.terminal.get_columns();
     }
 
     fn differential_render(
         &mut self,
-        new_lines: Vec<Vec<u8>>,
+        new_lines: &dyn LineBufferInterface,
         cursor_pos: Option<CursorPos>,
         first_changed: i64,
         last_changed: i64,
@@ -646,7 +644,8 @@ impl<T: TerminalInterface> ScreenWriter<T> {
         buffer.push(b'\r');
 
         // Render changed lines
-        let new_line_count = count(&new_lines);
+        let previous_line_count = self.previous_line_count();
+        let new_line_count = count(new_lines);
         let render_end = last_changed.min(new_line_count - 1);
 
         for i in first_changed..=render_end {
@@ -655,16 +654,12 @@ impl<T: TerminalInterface> ScreenWriter<T> {
             }
             buffer.extend_from_slice(b"\x1b[2K");
 
-            let Some(line) = index(i).and_then(|at| new_lines.get(at)) else {
-                continue;
-            };
+            let line = prepare_line(new_lines.get_line(i)?);
 
-            let line_width = if line.iter().all(|b| (0x20..=0x7e).contains(b)) {
-                Some(count(line))
-            } else if ansi_utils::contains_image(line) {
+            let line_width = if ansi_utils::contains_image(&line) {
                 None
             } else {
-                Some(i64::try_from(ansi_utils::visible_width(line)).unwrap_or(i64::MAX))
+                Some(i64::try_from(ansi_utils::visible_width(&line)).unwrap_or(i64::MAX))
             };
 
             if let Some(line_width) = line_width
@@ -679,14 +674,14 @@ impl<T: TerminalInterface> ScreenWriter<T> {
                 self.terminal.write(&buffer);
 
                 self.hardware_cursor_row = i;
-                self.reset_line_count = count(&self.previous_lines).max(i + 1);
+                self.reset_line_count = previous_line_count.max(i + 1);
                 // Force a full re-render with screen clear on next call
                 // since the screen is now in a partially updated state
-                self.previous_lines = Vec::new();
+                self.previous_lines = None;
                 self.previous_width = -1;
 
                 // Strip ANSI codes for readable debug output
-                let plain_line = strip_for_preview(line);
+                let plain_line = strip_for_preview(&line);
                 let units = php::units(&plain_line);
                 let preview: Vec<u8> = units
                     .iter()
@@ -710,43 +705,22 @@ impl<T: TerminalInterface> ScreenWriter<T> {
                 )));
             }
 
-            buffer.extend_from_slice(line);
+            buffer.extend(line);
         }
 
-        let mut final_cursor_row = render_end;
-        let previous_line_count = count(&self.previous_lines);
-
-        // Handle content size changes
+        // Content shrunk - clear extra lines
         if previous_line_count > new_line_count {
-            // Content shrunk - clear extra lines
-            if render_end < new_line_count - 1 {
-                let move_down = new_line_count - 1 - render_end;
-                buffer.extend(csi(move_down, 'B'));
-                final_cursor_row = new_line_count - 1;
-            }
-
             let extra_lines = previous_line_count - new_line_count;
             for _ in 0..extra_lines {
                 buffer.extend_from_slice(b"\r\n\x1b[2K");
             }
 
             buffer.extend(csi(extra_lines, 'A'));
-        } else if new_line_count > previous_line_count && render_end < new_line_count - 1 {
-            // Content grew - output any additional lines not already rendered
-            // Only needed if renderEnd < newLines.length - 1 (i.e., we didn't render to the end)
-            for i in render_end + 1..new_line_count {
-                buffer.extend_from_slice(b"\r\n\x1b[2K");
-                if let Some(line) = index(i).and_then(|at| new_lines.get(at)) {
-                    buffer.extend_from_slice(line);
-                }
-                final_cursor_row = i;
-            }
         }
 
         self.terminal.write(&buffer);
 
-        self.cursor_row = (new_line_count - 1).max(0);
-        self.hardware_cursor_row = final_cursor_row;
+        self.hardware_cursor_row = render_end;
         self.max_lines_rendered = self.max_lines_rendered.max(new_line_count);
         self.scrollback_line_count = self
             .scrollback_line_count
@@ -754,100 +728,45 @@ impl<T: TerminalInterface> ScreenWriter<T> {
 
         self.position_hardware_cursor(cursor_pos, new_line_count);
         self.terminal.write(b"\x1b[?2026l"); // Publish the content and the restored cursor together
-        self.previous_lines = new_lines;
         self.previous_width = self.terminal.get_columns();
 
         Ok(())
     }
 
-    /// Strip cursor markers, apply line resets, and detect changed rows in
-    /// one pass.
-    fn prepare_lines(&self, mut lines: Vec<Vec<u8>>) -> Prepared {
-        let mut cursor_pos = None;
-        let mut first_changed = -1;
-        let mut last_changed = -1;
-        let line_count = count(&lines);
-        let previous_line_count = count(&self.previous_lines);
+    /// The last cursor marker of the visible lines between two rows.
+    fn find_cursor_position(
+        &self,
+        lines: &dyn LineBufferInterface,
+        first_row: i64,
+        last_row: i64,
+    ) -> Result<Option<CursorPos>> {
+        let line_count = count(lines);
+        let first_visible_row = (line_count - self.terminal.get_rows()).max(0);
 
-        for (row, slot) in lines.iter_mut().enumerate() {
-            let row_number = i64::try_from(row).unwrap_or(i64::MAX);
-            let old_line = self.previous_lines.get(row).map_or(&[][..], Vec::as_slice);
-            if slot.as_slice() == old_line {
+        for row in (first_visible_row.max(first_row)..=last_row.min(line_count - 1)).rev() {
+            let line = lines.get_line(row)?;
+            let Some(marker_index) = find(line, CURSOR_MARKER_PREFIX, 0) else {
                 continue;
-            }
+            };
+            let Some(end_index) = find(line, b"\x07", marker_index) else {
+                continue;
+            };
 
-            let mut line = std::mem::take(slot);
+            let col = ansi_utils::visible_width(&line[..marker_index]);
 
-            if line.contains(&b'\t') {
-                line = expand_tabs(&line);
-            }
-
-            if line.contains(&0x1b) {
-                if old_line
-                    .strip_prefix(line.as_slice())
-                    .is_some_and(|reset| reset == b"\x1b[0m" || reset == SEGMENT_RESET)
-                {
-                    *slot = old_line.to_vec();
-                    continue;
-                }
-
-                if cursor_pos.is_none()
-                    && let Some(marker_index) = find(&line, CURSOR_MARKER_PREFIX, 0)
-                    && let Some(end_index) = find(&line, b"\x07", marker_index)
-                {
-                    let shape =
-                        php::php_int(&line[marker_index + CURSOR_MARKER_PREFIX.len()..end_index]);
-                    let col = ansi_utils::visible_width(&line[..marker_index]);
-                    cursor_pos = Some(CursorPos {
-                        row: row_number,
-                        col: i64::try_from(col).unwrap_or(i64::MAX),
-                        shape,
-                    });
-                    line.drain(marker_index..=end_index);
-                }
-
-                if line.contains(&0x1b) && !ansi_utils::contains_image(&line) {
-                    let reset = if find(&line, b"\x1b]8;", 0).is_some() {
-                        SEGMENT_RESET
-                    } else {
-                        b"\x1b[0m"
-                    };
-                    line.extend_from_slice(reset);
-                }
-            }
-
-            if old_line != line.as_slice() {
-                if first_changed == -1 {
-                    first_changed = row_number;
-                }
-                last_changed = row_number;
-            }
-
-            *slot = line;
+            return Ok(Some(CursorPos {
+                row,
+                col: i64::try_from(col).unwrap_or(i64::MAX),
+                shape: php::php_int(&line[marker_index + CURSOR_MARKER_PREFIX.len()..end_index]),
+            }));
         }
 
-        if previous_line_count > line_count {
-            if first_changed == -1 {
-                first_changed = line_count;
-            }
-            last_changed = previous_line_count - 1;
-        }
-
-        Prepared {
-            lines,
-            cursor_pos,
-            first_changed,
-            last_changed,
-        }
+        Ok(None)
     }
 
     /// Position the hardware cursor, set its shape, and manage visibility.
     fn position_hardware_cursor(&mut self, cursor_pos: Option<CursorPos>, total_lines: i64) {
-        // A cursor-up sequence stops at the first row of the screen, so a marker in the lines above it cannot be reached
-        let rows = self.terminal.get_rows();
-        let Some(cursor_pos) =
-            cursor_pos.filter(|cursor_pos| total_lines > 0 && cursor_pos.row >= total_lines - rows)
-        else {
+        let Some(cursor_pos) = cursor_pos.filter(|_| total_lines > 0) else {
             self.terminal.hide_cursor();
 
             return;
@@ -881,6 +800,39 @@ impl<T: TerminalInterface> ScreenWriter<T> {
             self.terminal.hide_cursor();
         }
     }
+}
+
+/// `prepareLine()`: a line as it is written, with its tabs expanded, its
+/// cursor marker taken out and its style reset at the end.
+fn prepare_line(line: &[u8]) -> Vec<u8> {
+    let mut line = if line.contains(&b'\t') {
+        expand_tabs(line)
+    } else {
+        line.to_vec()
+    };
+
+    if !line.contains(&0x1b) {
+        return line;
+    }
+
+    if let Some(marker_index) = find(&line, CURSOR_MARKER_PREFIX, 0)
+        && let Some(end_index) = find(&line, b"\x07", marker_index)
+    {
+        line.drain(marker_index..=end_index);
+    }
+
+    if !line.contains(&0x1b) || ansi_utils::contains_image(&line) {
+        return line;
+    }
+
+    let reset = if find(&line, b"\x1b]8;", 0).is_some() {
+        SEGMENT_RESET
+    } else {
+        b"\x1b[0m"
+    };
+    line.extend_from_slice(reset);
+
+    line
 }
 
 /// Replace tabs outside escape sequences with the spaces the layout counted

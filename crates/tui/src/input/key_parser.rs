@@ -16,13 +16,64 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use crate::php;
+use crate::{Exception, Result, php};
 
 const MOD_SHIFT: i64 = 1;
 const MOD_ALT: i64 = 2;
 const MOD_CTRL: i64 = 4;
+const MOD_SUPER: i64 = 8;
+const MOD_HYPER: i64 = 16;
+const MOD_META: i64 = 32;
+/// Super, hyper and meta only exist in the CSI encodings, never in a legacy byte.
+const MOD_CSI_ONLY: i64 = MOD_SUPER | MOD_HYPER | MOD_META;
 /// Caps Lock + Num Lock.
 const LOCK_MASK: i64 = 192;
+
+/// `MODIFIER_NAMES`, in the order key ids are written, for example
+/// `shift+ctrl+alt+super+a`.
+const MODIFIER_NAMES: [(&str, i64); 6] = [
+    ("shift", MOD_SHIFT),
+    ("ctrl", MOD_CTRL),
+    ("alt", MOD_ALT),
+    ("super", MOD_SUPER),
+    ("hyper", MOD_HYPER),
+    ("meta", MOD_META),
+];
+
+/// `KEY_NAMES`: the named keys `matchesKey()` handles, besides the single
+/// characters.
+const KEY_NAMES: [&str; 30] = [
+    "escape",
+    "esc",
+    "enter",
+    "return",
+    "tab",
+    "space",
+    "backspace",
+    "insert",
+    "delete",
+    "clear",
+    "home",
+    "end",
+    "page_up",
+    "page_down",
+    "up",
+    "down",
+    "left",
+    "right",
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f8",
+    "f9",
+    "f10",
+    "f11",
+    "f12",
+];
 
 const CP_ESCAPE: i64 = 27;
 const CP_TAB: i64 = 9;
@@ -329,20 +380,16 @@ fn key_name_from_codepoint(codepoint: i64) -> Option<Vec<u8>> {
 /// `modsFromFlags()`: `None` when a modifier is set that has no key id.
 fn mods_from_flags(modifier: i64) -> Option<Vec<&'static str>> {
     let effective = modifier & !LOCK_MASK;
-    if effective & !(MOD_SHIFT | MOD_ALT | MOD_CTRL) != 0 {
+    if effective & !(MOD_SHIFT | MOD_ALT | MOD_CTRL | MOD_CSI_ONLY) != 0 {
         return None;
     }
-    let mut mods = Vec::new();
-    if effective & MOD_SHIFT != 0 {
-        mods.push("shift");
-    }
-    if effective & MOD_CTRL != 0 {
-        mods.push("ctrl");
-    }
-    if effective & MOD_ALT != 0 {
-        mods.push("alt");
-    }
-    Some(mods)
+    Some(
+        MODIFIER_NAMES
+            .iter()
+            .filter(|(_, bit)| effective & bit != 0)
+            .map(|(name, _)| *name)
+            .collect(),
+    )
 }
 
 /// `LEGACY_SEQUENCE_KEY_IDS`.
@@ -491,18 +538,22 @@ fn raw_ctrl_char(key: &[u8]) -> Option<u8> {
 }
 
 /// What `parseKeyId()` returns.
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "mirrors the array of the PHP method"
-)]
 struct KeyId {
     key: Vec<u8>,
-    ctrl: bool,
-    shift: bool,
-    alt: bool,
+    modifier: i64,
 }
 
-/// `parseKeyId()`.
+/// `isKeyName()`.
+fn is_key_name(key: &[u8]) -> bool {
+    if let [byte] = *key {
+        return byte.is_ascii_lowercase() || byte.is_ascii_digit() || SYMBOL_KEYS.contains(&byte);
+    }
+
+    KEY_NAMES.iter().any(|name| name.as_bytes() == key)
+}
+
+/// `parseKeyId()`: `None` when the key id has no key, or names an unknown
+/// modifier.
 fn parse_key_id(key_id: &[u8]) -> Option<KeyId> {
     let lower = key_id.to_ascii_lowercase();
     let (key, parts): (Vec<u8>, Vec<&[u8]>) = if key_id == b"+" {
@@ -511,20 +562,21 @@ fn parse_key_id(key_id: &[u8]) -> Option<KeyId> {
     } else if let Some(mods) = lower.strip_suffix(b"++") {
         (b"+".to_vec(), mods.split(|b| *b == b'+').collect())
     } else {
-        let parts: Vec<&[u8]> = lower.split(|b| *b == b'+').collect();
-        let key = parts.last().copied().unwrap_or_default();
+        let mut parts: Vec<&[u8]> = lower.split(|b| *b == b'+').collect();
+        let key = parts.pop().unwrap_or_default();
         if key.is_empty() {
             return None;
         }
         (key.to_vec(), parts)
     };
-    let has = |part: &[u8]| parts.contains(&part);
-    Some(KeyId {
-        ctrl: has(b"ctrl"),
-        shift: has(b"shift"),
-        alt: has(b"alt"),
-        key,
-    })
+    let mut modifier = 0;
+    for part in parts {
+        // An unknown modifier must not match the bare key
+        modifier |= MODIFIER_NAMES
+            .iter()
+            .find_map(|(name, bit)| (name.as_bytes() == part).then_some(*bit))?;
+    }
+    Some(KeyId { key, modifier })
 }
 
 impl KeyParser {
@@ -570,6 +622,32 @@ impl KeyParser {
     #[must_use]
     pub fn matches(&self, data: &[u8], key_id: &str) -> bool {
         !self.is_key_release(data) && self.matches_key(data, key_id.as_bytes())
+    }
+
+    /// `validateKeyId()` (internal upstream).
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` when the key id has no key, names an
+    /// unknown modifier or an unknown key.
+    #[expect(clippy::unused_self, reason = "a method upstream")]
+    pub fn validate_key_id(&self, key_id: &str) -> Result<()> {
+        let Some(parsed) = parse_key_id(key_id.as_bytes()) else {
+            return Err(Exception::InvalidArgument(format!(
+                "Invalid key id \"{key_id}\": expected a key, optionally preceded by modifiers among \"{}\".",
+                MODIFIER_NAMES.map(|(name, _)| name).join("\", \"")
+            )));
+        };
+
+        if !is_key_name(&parsed.key) {
+            return Err(Exception::InvalidArgument(format!(
+                "Invalid key id \"{key_id}\": \"{}\" is not a key name, expected one of \"{}\", a letter, a digit or a symbol.",
+                String::from_utf8_lossy(&parsed.key),
+                KEY_NAMES.join("\", \"")
+            )));
+        }
+
+        Ok(())
     }
 
     /// Return the text typed by a key event in the Kitty protocol or in
@@ -900,33 +978,61 @@ impl KeyParser {
             || self.matches_kitty_sequence(data, codepoint, modifier)
     }
 
+    /// `matchesCsiOnlyKey()`: a key behind super, hyper or meta, which no
+    /// legacy encoding can carry.
+    fn matches_csi_only_key(&self, data: &[u8], key: &[u8], modifier: i64) -> bool {
+        let codepoint = match key {
+            b"escape" | b"esc" => CP_ESCAPE,
+            b"tab" => CP_TAB,
+            b"enter" | b"return" => CP_ENTER,
+            b"space" => CP_SPACE,
+            b"backspace" => CP_BACKSPACE,
+            b"delete" => CP_DELETE,
+            b"insert" => CP_INSERT,
+            b"page_up" => CP_PAGE_UP,
+            b"page_down" => CP_PAGE_DOWN,
+            b"home" => CP_HOME,
+            b"end" => CP_END,
+            b"up" => CP_UP,
+            b"down" => CP_DOWN,
+            b"left" => CP_LEFT,
+            b"right" => CP_RIGHT,
+            _ => {
+                // Only a key that parse() can name, so that "super+kp_enter" matches nothing, as "kp_enter" does
+                if let Some(index) = FUNCTION_KEYS.iter().position(|name| name.as_bytes() == key) {
+                    function_key_codepoint(index)
+                } else if let [byte] = *key
+                    && key_name_from_char(i64::from(byte)).is_some()
+                {
+                    i64::from(byte)
+                } else {
+                    return false;
+                }
+            }
+        };
+
+        self.matches_kitty_sequence(data, codepoint, modifier)
+            || (codepoint == CP_ENTER && self.matches_kitty_sequence(data, CP_KP_ENTER, modifier))
+    }
+
     /// `matchesKey()`.
     #[expect(
         clippy::too_many_lines,
         reason = "mirrors the switch of the PHP method"
     )]
     fn matches_key(&self, data: &[u8], key_id: &[u8]) -> bool {
-        let Some(KeyId {
-            key,
-            ctrl,
-            shift,
-            alt,
-        }) = parse_key_id(key_id)
-        else {
+        let Some(KeyId { key, modifier }) = parse_key_id(key_id) else {
             return false;
         };
         let kitty_active = self.is_kitty_protocol_active();
+        let ctrl = modifier & MOD_CTRL != 0;
+        let shift = modifier & MOD_SHIFT != 0;
+        let alt = modifier & MOD_ALT != 0;
 
-        let mut modifier = 0;
-        if shift {
-            modifier |= MOD_SHIFT;
+        if modifier & MOD_CSI_ONLY != 0 {
+            return self.matches_csi_only_key(data, &key, modifier);
         }
-        if alt {
-            modifier |= MOD_ALT;
-        }
-        if ctrl {
-            modifier |= MOD_CTRL;
-        }
+
         let only_alt = alt && !ctrl && !shift;
         let only_ctrl = ctrl && !alt && !shift;
         let only_shift = shift && !ctrl && !alt;
@@ -1068,7 +1174,7 @@ impl KeyParser {
         let [byte] = *key.as_slice() else {
             return false;
         };
-        if !(byte.is_ascii_lowercase() || byte.is_ascii_digit() || SYMBOL_KEYS.contains(&byte)) {
+        if !is_key_name(&key) {
             return false;
         }
         let codepoint = i64::from(byte);

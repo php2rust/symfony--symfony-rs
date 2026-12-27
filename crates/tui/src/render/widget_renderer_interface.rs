@@ -9,19 +9,24 @@
 
 use std::rc::Rc;
 
-use super::RenderContext;
+use super::{RenderContext, SharedLineBuffer};
 use crate::Result;
 use crate::style::Style;
-use crate::widget::{Lines, WidgetRef};
+use crate::widget::WidgetRef;
 
 /// `WidgetRendererInterface`.
 pub trait WidgetRendererInterface {
-    /// Render a widget: its content, laid out and with its chrome.
+    /// Render a widget: its content, laid out and with its chrome,
+    /// without flattening the cached buffers of its children.
     ///
     /// # Errors
     ///
     /// What the render throws, as a `RenderException` for a line too wide.
-    fn render_widget(&self, widget: &WidgetRef, context: &RenderContext) -> Result<Lines>;
+    fn render_widget_lines(
+        &self,
+        widget: &WidgetRef,
+        context: &RenderContext,
+    ) -> Result<SharedLineBuffer>;
 
     /// The widget's resolved style.
     fn resolve_style(&self, widget: &WidgetRef) -> Rc<Style>;

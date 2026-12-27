@@ -1,6 +1,8 @@
 //! The `configureSchema()` of the ported classes that the listeners take:
 //! symfony-cache's `DoctrineDbalAdapter` (feature `cache`),
 //! symfony-lock's `DoctrineDbalStore` (feature `lock`),
+//! symfony-doctrine-messenger's `DoctrineTransport` and `DoctrineInbox`
+//! (feature `doctrine-messenger`),
 //! symfony-http-foundation's `PdoSessionHandler` (feature `session`), and
 //! the bridge's
 //! `DoctrineTokenProvider` with security-http's
@@ -84,6 +86,39 @@ impl SchemaConfigurable for symfony_lock::store::DoctrineDbalStore {
         Some(self)
     }
 }
+
+#[cfg(feature = "doctrine-messenger")]
+macro_rules! messenger_configurator {
+    ($class:ty) => {
+        impl SchemaConfigurator for $class {
+            fn configure_schema(
+                &self,
+                schema: Schema,
+                connection: &Arc<Connection>,
+                is_same_database: &IsSameDatabaseChecker,
+            ) -> Result<Schema, Thrown> {
+                with_checker(is_same_database, |check| {
+                    Self::configure_schema(self, schema, connection.as_ref(), &mut |exec| {
+                        check(exec)
+                    })
+                })?
+                .map_err(|e| symfony_messenger::exception::to_thrown(&e))
+            }
+        }
+
+        impl SchemaConfigurable for $class {
+            fn schema_configurator(&self) -> Option<&dyn SchemaConfigurator> {
+                Some(self)
+            }
+        }
+    };
+}
+
+#[cfg(feature = "doctrine-messenger")]
+messenger_configurator!(symfony_doctrine_messenger::transport::DoctrineTransport);
+
+#[cfg(feature = "doctrine-messenger")]
+messenger_configurator!(symfony_doctrine_messenger::inbox::DoctrineInbox);
 
 #[cfg(feature = "security")]
 impl SchemaConfigurator for crate::security::remember_me::DoctrineTokenProvider {

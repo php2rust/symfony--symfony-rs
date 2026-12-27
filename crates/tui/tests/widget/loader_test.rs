@@ -84,7 +84,8 @@ fn testSubElementStylesFromStylesheet() {
             style_sheet: Some(stylesheet),
             ..TuiOptions::default()
         },
-    );
+    )
+    .unwrap();
     tui.add(loader.clone());
 
     let lines = render(&loader, 80, 24);

@@ -7,12 +7,13 @@
 
 use std::sync::Arc;
 
+use php_value::reflection::engine;
 use php_value::{Handle, Key, Object, PhpArray, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_doctrine_bridge::argument_resolver::entity_value_resolver::{
     EntityValueResolver, ExpressionEvaluator,
 };
-use symfony_doctrine_bridge::attribute::map_entity::MapEntity;
+use symfony_doctrine_bridge::attribute::map_entity::{MapEntity, MapEntityExpr};
 use symfony_doctrine_bridge::form::values::ObjectRepositoryObject;
 use symfony_expression_language::syntax_error::Error as ExpressionError;
 use symfony_http_foundation::request::Request;
@@ -695,4 +696,190 @@ fn testResolveWithCompositeIdArrayValue() {
 
     assert_eq!(NOT_FOUND, class);
     assert_eq!(Vec::<String>::new(), manager.get_repository_calls());
+}
+
+/// `$repository->$method(...$arguments)` in a `#[MapEntity]` closure.
+fn call(object: &Value, method: &str, arguments: &[Value]) -> Result<Value, Thrown> {
+    engine::call(object.as_object().expect("an object"), method, arguments)
+}
+
+/// `['id' => $request->attributes->get('id')]`.
+fn id_criteria(request: &Value) -> Value {
+    let request = RequestObject::handle(request).expect("the request");
+    let id = request.with(|r| r.attributes().get("id", Value::Null));
+    Value::from(php_array!["id" => id])
+}
+
+/// `new MapEntity(expr: $closure)`.
+fn map_closure(
+    closure: impl Fn(&Value, &Value) -> Result<Value, Thrown> + Send + Sync + 'static,
+) -> MapEntity {
+    MapEntity {
+        expr: Some(MapEntityExpr::closure(closure)),
+        ..MapEntity::default()
+    }
+}
+
+#[rstest]
+fn testClosureMapsToArgument() {
+    let object = std_class();
+    let found = Object::clone(&object);
+    let (manager, repository) = MockManager::with_repository(MockRepository {
+        find_one_by: Some(Box::new(move |_| Ok(Some(Object::clone(&found))))),
+        ..MockRepository::default()
+    });
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let entity =
+        map_closure(|request, repository| call(repository, "findOneBy", &[id_criteria(request)]));
+    let argument = create_argument(Some("stdClass"), Some(entity), "arg1", false);
+
+    let result = resolver
+        .resolve(&request(&[("id", Value::Int(5))]), &argument)
+        .unwrap();
+
+    assert!(same(&[Value::Object(object)], &result));
+    assert_eq!(
+        (
+            Vec::new(),
+            vec![php_array!["id" => 5]],
+            vec!["stdClass".to_owned()]
+        ),
+        (
+            repository.find_calls(),
+            repository.find_one_by_calls(),
+            manager.get_repository_calls()
+        )
+    );
+}
+
+#[rstest]
+fn testClosureReturnsNullThrows404() {
+    let (manager, _) = MockManager::with_repository(MockRepository::default());
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let entity = map_closure(|_, _| Ok(Value::Null));
+    let argument = create_argument(Some("stdClass"), Some(entity), "arg1", false);
+
+    let (class, _) = error(resolver.resolve(&request(&[]), &argument));
+
+    assert_eq!(
+        (NOT_FOUND, vec!["stdClass".to_owned()]),
+        (class.as_str(), manager.get_repository_calls())
+    );
+}
+
+#[rstest]
+fn testClosureFailureReturns404() {
+    let (manager, repository) = MockManager::with_repository(MockRepository {
+        find_one_by: Some(Box::new(|_| Ok(None))),
+        ..MockRepository::default()
+    });
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let entity = map_closure(|request, repository| {
+        call(repository, "findOneBy", &[id_criteria(request)])?;
+        Err(Thrown::new(
+            "Doctrine\\DBAL\\Types\\ConversionException",
+            "",
+            0,
+        ))
+    });
+    let argument = create_argument(Some("stdClass"), Some(entity), "arg1", false);
+
+    let (class, _) = error(resolver.resolve(&request(&[]), &argument));
+
+    assert_eq!(
+        (
+            NOT_FOUND,
+            vec![php_array!["id" => Value::Null]],
+            vec!["stdClass".to_owned()]
+        ),
+        (
+            class.as_str(),
+            repository.find_one_by_calls(),
+            manager.get_repository_calls()
+        )
+    );
+}
+
+/// `new MapEntity(class: \stdClass::class, ...)` on an `array` argument.
+fn array_argument(name: &str, arguments: &[(&str, Value)]) -> ArgumentMetadata {
+    let mut named = vec![("class", Value::from("stdClass"))];
+    named.extend_from_slice(arguments);
+    create_argument(Some("array"), Some(map_entity(&named)), name, false)
+}
+
+/// `[[$object, ...]]`.
+fn assert_list(expected: &[Object], actual: &[Value]) {
+    let expected = PhpArray::list(expected.iter().cloned().map(Value::Object));
+    assert!(same(&[Value::Array(expected)], actual), "{actual:?}");
+}
+
+#[rstest]
+fn testResolveWithFindBy() {
+    let objects = vec![std_class()];
+    let (manager, repository) = MockManager::with_repository(MockRepository {
+        find_by: Some(objects.clone()),
+        ..MockRepository::default()
+    });
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let argument = array_argument(
+        "arg1",
+        &[("mapping", Value::from(php_array!["arg1" => "arg1"]))],
+    );
+
+    let result = resolver
+        .resolve(&request(&[("arg1", Value::Int(1))]), &argument)
+        .unwrap();
+
+    assert_list(&objects, &result);
+    assert_eq!(
+        (
+            vec![(php_array!["arg1" => 1], None, None, None)],
+            vec!["stdClass".to_owned()]
+        ),
+        (repository.find_by_calls(), manager.get_repository_calls())
+    );
+}
+
+#[rstest]
+fn testResolveArrayWithRouteMapping() {
+    let objects = vec![std_class(), std_class()];
+    let (manager, repository) = MockManager::with_repository(MockRepository {
+        find_by: Some(objects.clone()),
+        ..MockRepository::default()
+    });
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let request = request(&[
+        ("posts", Value::from("john")),
+        ("_route_mapping", array(&[("author", Value::from("posts"))])),
+    ]);
+
+    let result = resolver
+        .resolve(&request, &array_argument("posts", &[]))
+        .unwrap();
+
+    assert_list(&objects, &result);
+    assert_eq!(
+        (
+            vec![(php_array!["author" => "john"], None, None, None)],
+            vec!["stdClass".to_owned()]
+        ),
+        (repository.find_by_calls(), manager.get_repository_calls())
+    );
+}
+
+#[rstest]
+fn testArrayArgumentSkipsTheIdentifierLookup() {
+    let (manager, repository) = MockManager::with_repository(MockRepository::default());
+    let resolver = resolver(Some(manager));
+
+    // without a mapping, a bare "id" route attribute wins the identifier lookup and
+    // would resolve a single entity into the array-typed argument
+    let request = request(&[("id", Value::Int(7))]);
+
+    let (class, _) = error(resolver.resolve(&request, &array_argument("posts", &[])));
+
+    assert_eq!(
+        (NEAR_MISS, Vec::new()),
+        (class.as_str(), repository.find_calls())
+    );
 }

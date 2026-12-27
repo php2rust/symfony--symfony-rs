@@ -842,8 +842,21 @@ impl PhpDocExtractor {
     }
 
     /// `createFromReflector($reflector)`, cached per namespace and file.
+    /// When the class's PHP file is not there, its declared use statements
+    /// are read in its place.
     fn create_from_reflector(&self, reflector: &ClassEntry) -> Result<DocContext, Exception> {
         let reflection_class = reflection_class(reflector);
+        if !reflector.source.uses.is_empty()
+            && !reflection_class
+                .file_name
+                .as_ref()
+                .is_some_and(|file| file.is_file())
+        {
+            return Ok(DocContext::new(
+                &reflection_class.namespace_name,
+                reflector.source.uses.clone(),
+            ));
+        }
         let cache_key = format!(
             "{}:{}",
             reflection_class.namespace_name,

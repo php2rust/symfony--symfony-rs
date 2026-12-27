@@ -27,6 +27,8 @@ const CUSTOM_UUID_ID: &str = "Symfony\\Bridge\\Doctrine\\Tests\\Fixtures\\Custom
 
 #[path = "doctrine_test_helper.rs"]
 mod doctrine_test_helper;
+#[path = "validator/constraints/entity_exists_validator_test.rs"]
+mod entity_exists_validator_test;
 #[path = "form/types/entity_type_uid_test.rs"]
 mod entity_type_uid_test;
 #[path = "mocks.rs"]

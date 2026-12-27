@@ -45,7 +45,7 @@ fn keybindings(bindings: &[(&str, Vec<&str>)]) -> Rc<Keybindings> {
             )
         })
         .collect();
-    Rc::new(Keybindings::new(bindings, None))
+    Rc::new(Keybindings::new(bindings, None).unwrap())
 }
 
 #[test]
@@ -119,13 +119,15 @@ fn testChangingTheKeysRendersTheHintAgain() {
     let widget_ref: WidgetRef = widget.clone();
     let renderer = Renderer::new();
     renderer
-        .render_widget(&widget_ref, &RenderContext::new(80, 24))
-        .unwrap();
+        .render_widget_lines(&widget_ref, &RenderContext::new(80, 24))
+        .unwrap()
+        .to_array();
 
     widget.set_keybindings(Some(keybindings(&[("select_cancel", vec!["f10"])])));
     let lines = renderer
-        .render_widget(&widget_ref, &RenderContext::new(80, 24))
-        .unwrap();
+        .render_widget_lines(&widget_ref, &RenderContext::new(80, 24))
+        .unwrap()
+        .to_array();
 
     assert_eq!(
         "  ↑↓ Navigate  Enter/Space Activate  F10 Cancel".as_bytes(),
@@ -224,6 +226,7 @@ fn testSubmenuRenderedThroughRenderer() {
                         SelectItem::new("claude", "Claude"),
                     ],
                     5,
+                    false,
                     None,
                 );
 
@@ -259,8 +262,9 @@ fn testSubmenuRenderedThroughRenderer() {
     let renderer = Renderer::new();
     let widget_ref: WidgetRef = widget;
     let lines = renderer
-        .render_widget(&widget_ref, &RenderContext::new(60, 20))
-        .unwrap();
+        .render_widget_lines(&widget_ref, &RenderContext::new(60, 20))
+        .unwrap()
+        .to_array();
 
     // The submenu's padding should have been applied by the Renderer.
     // Without the fix, render() would call submenu->render() directly,
@@ -289,7 +293,7 @@ fn testSubmenuCloseSetsChildrenEmpty() {
 
                 // Events are wired by SettingsListWidget via the dispatcher
 
-                SelectListWidget::with(vec![SelectItem::new("gpt-4", "GPT-4")], 5, None)
+                SelectListWidget::with(vec![SelectItem::new("gpt-4", "GPT-4")], 5, false, None)
             },
         )]
     };
@@ -319,6 +323,7 @@ fn testDetachClearsActiveSubmenu() {
                     SelectItem::new("claude", "Claude"),
                 ],
                 5,
+                false,
                 None,
             )
         },
@@ -349,6 +354,7 @@ fn testSubmenuListenersCleanedUpOnDetach() {
                     SelectItem::new("claude", "Claude"),
                 ],
                 5,
+                false,
                 None,
             )
         },

@@ -18,10 +18,14 @@ pub mod manager_registry_object;
 #[cfg(feature = "messenger")]
 pub mod messenger;
 pub mod middleware;
+#[cfg(feature = "object-mapper")]
+pub mod object_mapper;
 pub mod property_info;
 pub mod schema_listener;
 #[cfg(feature = "security")]
 pub mod security;
+#[cfg(feature = "serializer")]
+pub mod serializer;
 pub mod test;
 pub mod types;
 pub mod validator;

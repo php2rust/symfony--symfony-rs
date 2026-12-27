@@ -5,7 +5,10 @@ use std::rc::{Rc, Weak};
 use rstest::rstest;
 use symfony_tui::Result;
 use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::{ChromeApplier, RenderContext, WidgetRendererInterface};
+use symfony_tui::render::{
+    ArrayLineBuffer, ChromeApplier, RenderContext, SharedLineBuffer, WidgetRendererInterface,
+    same_buffer,
+};
 use symfony_tui::style::{Border, Padding, Style, TextAlign};
 use symfony_tui::widget::{Lines, TextWidget, WidgetRef};
 
@@ -16,8 +19,12 @@ use crate::support::assert_contains;
 struct StubRenderer;
 
 impl WidgetRendererInterface for StubRenderer {
-    fn render_widget(&self, _widget: &WidgetRef, _context: &RenderContext) -> Result<Lines> {
-        Ok(Vec::new())
+    fn render_widget_lines(
+        &self,
+        _widget: &WidgetRef,
+        _context: &RenderContext,
+    ) -> Result<SharedLineBuffer> {
+        Ok(lines(&[]))
     }
 
     fn resolve_style(&self, _widget: &WidgetRef) -> Rc<Style> {
@@ -62,8 +69,9 @@ fn widget() -> WidgetRef {
     TextWidget::new("test")
 }
 
-fn lines(lines: &[&str]) -> Lines {
-    lines.iter().map(|line| line.as_bytes().to_vec()).collect()
+/// `new ArrayLineBuffer($lines)`.
+fn lines(lines: &[&str]) -> SharedLineBuffer {
+    ArrayLineBuffer::shared(lines.iter().map(|line| line.as_bytes().to_vec()).collect())
 }
 
 /// `Border::all($value, $pattern)`.
@@ -168,9 +176,9 @@ fn testApplyPassesThroughPlainStyleWithNoChromeOrAlign() {
     let widget = widget();
     let lines = lines(&["Hello", "World"]);
 
-    let result = applier.apply(lines.clone(), 20, &Style::new(), &widget);
+    let result = applier.apply(Rc::clone(&lines), 20, &Style::new(), &widget);
 
-    assert_eq!(lines, result);
+    assert!(same_buffer(&lines, &result));
 }
 
 #[test]
@@ -178,7 +186,9 @@ fn testApplyEmptyLinesWithNoChromeReturnsEmpty() {
     let applier = create_applier();
     let widget = widget();
 
-    let result = applier.apply(Vec::new(), 20, &Style::new(), &widget);
+    let result = applier
+        .apply(lines(&[]), 20, &Style::new(), &widget)
+        .to_array();
 
     assert_eq!(Lines::new(), result);
 }
@@ -193,7 +203,9 @@ fn testApplyWithVerticalPadding() {
     let widget = widget();
     let style = Style::new().with_padding(Padding::new(1, 0, 1, 0));
 
-    let result = applier.apply(lines(&["Content"]), 20, &style, &widget);
+    let result = applier
+        .apply(lines(&["Content"]), 20, &style, &widget)
+        .to_array();
 
     // 1 top padding + 1 content + 1 bottom padding = 3 lines
     assert_eq!(3, result.len());
@@ -210,7 +222,9 @@ fn testApplyWithHorizontalPadding() {
     let widget = widget();
     let style = Style::new().with_padding(Padding::new(0, 3, 0, 5));
 
-    let result = applier.apply(lines(&["Hi"]), 20, &style, &widget);
+    let result = applier
+        .apply(lines(&["Hi"]), 20, &style, &widget)
+        .to_array();
 
     assert_eq!(1, result.len());
     // The content line should be padded to full width
@@ -226,7 +240,7 @@ fn testApplyEmptyLinesWithVerticalPaddingProducesOutput() {
     let widget = widget();
     let style = Style::new().with_padding(Padding::new(2, 0, 1, 0));
 
-    let result = applier.apply(Vec::new(), 20, &style, &widget);
+    let result = applier.apply(lines(&[]), 20, &style, &widget).to_array();
 
     // 2 top padding + 1 bottom padding = 3 lines (even with no content)
     assert_eq!(3, result.len());
@@ -242,7 +256,9 @@ fn testApplyWithBorder() {
     let widget = widget();
     let style = Style::new().with_border(border_all(1, "none"));
 
-    let result = applier.apply(lines(&["Hello"]), 20, &style, &widget);
+    let result = applier
+        .apply(lines(&["Hello"]), 20, &style, &widget)
+        .to_array();
 
     // 1 border-top + 1 content + 1 border-bottom = 3 lines
     assert_eq!(3, result.len());
@@ -258,7 +274,7 @@ fn testApplyEmptyLinesWithBorderProducesBorderBox() {
     let widget = widget();
     let style = Style::new().with_border(border_all(1, "none"));
 
-    let result = applier.apply(Vec::new(), 20, &style, &widget);
+    let result = applier.apply(lines(&[]), 20, &style, &widget).to_array();
 
     // 1 border-top + 1 border-bottom = 2 lines
     assert_eq!(2, result.len());
@@ -273,7 +289,9 @@ fn testApplyClampsBorderToTheAvailableWidth(#[case] width: i64, #[case] style: S
     let applier = create_applier();
     let widget = widget();
 
-    let result = applier.apply(lines(&["Hello"]), width, &style, &widget);
+    let result = applier
+        .apply(lines(&["Hello"]), width, &style, &widget)
+        .to_array();
 
     for line in &result {
         assert_eq!(
@@ -293,7 +311,9 @@ fn testApplyWithBackground() {
     let widget = widget();
     let style = Style::new().with_background("red").unwrap();
 
-    let result = applier.apply(lines(&["Hi"]), 20, &style, &widget);
+    let result = applier
+        .apply(lines(&["Hi"]), 20, &style, &widget)
+        .to_array();
 
     assert_eq!(1, result.len());
     // Red background ANSI code should be present
@@ -311,7 +331,9 @@ fn testApplyWithCenterAlignment() {
     let widget = widget();
     let style = Style::new().with_text_align(TextAlign::Center);
 
-    let result = applier.apply(lines(&["Hi"]), 20, &style, &widget);
+    let result = applier
+        .apply(lines(&["Hi"]), 20, &style, &widget)
+        .to_array();
 
     // "Hi" is 2 chars wide, centered in 20 = 9 spaces + "Hi" + 9 spaces
     let plain = AnsiUtils::strip_ansi_codes(&result[0]);
@@ -325,7 +347,9 @@ fn testApplyWithRightAlignment() {
     let widget = widget();
     let style = Style::new().with_text_align(TextAlign::Right);
 
-    let result = applier.apply(lines(&["Hi"]), 20, &style, &widget);
+    let result = applier
+        .apply(lines(&["Hi"]), 20, &style, &widget)
+        .to_array();
 
     // "Hi" is 2 chars wide, right-aligned in 20 = 18 spaces + "Hi"
     let plain = AnsiUtils::strip_ansi_codes(&result[0]);
@@ -341,7 +365,9 @@ fn testAlignmentIsUniformAcrossMultipleLines() {
 
     // Two lines of different length: both should shift by the same offset
     // (based on the widest line, not per-line)
-    let result = applier.apply(lines(&["Long line", "Hi"]), 30, &style, &widget);
+    let result = applier
+        .apply(lines(&["Long line", "Hi"]), 30, &style, &widget)
+        .to_array();
 
     let plain0 = AnsiUtils::strip_ansi_codes(&result[0]);
     let plain1 = AnsiUtils::strip_ansi_codes(&result[1]);
@@ -361,26 +387,12 @@ fn testApplyTruncatesContentToInnerWidth() {
     let style = Style::new().with_padding(Padding::new(0, 5, 0, 5));
     let long_line = "X".repeat(30);
 
-    let result = applier.apply(lines(&[&long_line]), 20, &style, &widget);
+    let result = applier
+        .apply(lines(&[&long_line]), 20, &style, &widget)
+        .to_array();
 
     assert_eq!(1, result.len());
     assert_eq!(20, AnsiUtils::visible_width(&result[0]));
-}
-
-// ---------------------------------------------------------------
-// apply: caching
-// ---------------------------------------------------------------
-
-#[test]
-fn testApplyReturnsCachedResult() {
-    let applier = create_applier();
-    let widget = widget();
-    let style = Style::new().with_padding(Padding::all(1));
-
-    let result1 = applier.apply(lines(&["Hello"]), 20, &style, &widget);
-    let result2 = applier.apply(lines(&["Hello"]), 20, &style, &widget);
-
-    assert_eq!(result1, result2);
 }
 
 // ---------------------------------------------------------------
@@ -395,7 +407,9 @@ fn testApplyBorderAndPaddingCombined() {
         .with_padding(Padding::all(1))
         .with_border(border_all(1, "none"));
 
-    let result = applier.apply(lines(&["Text"]), 20, &style, &widget);
+    let result = applier
+        .apply(lines(&["Text"]), 20, &style, &widget)
+        .to_array();
 
     // 1 border-top + 1 padding-top + 1 content + 1 padding-bottom + 1 border-bottom = 5
     assert_eq!(5, result.len());

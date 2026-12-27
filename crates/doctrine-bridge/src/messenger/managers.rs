@@ -7,11 +7,11 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown};
+use php_value::{Object, PhpArray, PhpString, Thrown};
 use php2rust_doctrine_dbal::{Connection, Exception as DbalException, ParameterTypes};
 use php2rust_doctrine_orm::entity_manager_interface::{EntityManagerInterface, entity_manager_of};
 use php2rust_doctrine_orm::run_now::run_now;
-use php2rust_doctrine_persistence::ManagerRegistry;
+use php2rust_doctrine_persistence::{ConnectionRegistry, ManagerRegistry};
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_messenger::exception::{Throwable, ThrowableInterface};
 
@@ -96,6 +96,75 @@ pub trait EntityManagers: Send + Sync {
     ///
     /// What the registry throws.
     fn reset_manager(&self, name: Option<&str>) -> Result<(), Thrown>;
+}
+
+/// What `ConnectionRegistry::getConnection()` returns.
+#[derive(Clone)]
+pub enum RegisteredConnection {
+    /// A `Doctrine\DBAL\Connection`.
+    Dbal(Arc<dyn MessengerConnection>),
+    /// Another object, with its class.
+    Other(String),
+}
+
+impl fmt::Debug for RegisteredConnection {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Dbal(_) => f.debug_tuple("Dbal").finish_non_exhaustive(),
+            Self::Other(class) => f.debug_tuple("Other").field(class).finish(),
+        }
+    }
+}
+
+/// `Doctrine\Persistence\ConnectionRegistry`, as the DBAL middlewares call
+/// it.
+pub trait DbalConnections: Send + Sync {
+    /// `getDefaultConnectionName()`.
+    fn get_default_connection_name(&self) -> String;
+
+    /// `getConnection($name)`.
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `InvalidArgumentException` for an unknown connection.
+    fn get_connection(&self, name: Option<&str>) -> Result<RegisteredConnection, Thrown>;
+
+    /// `getConnectionNames()`: names to service ids.
+    fn get_connection_names(&self) -> Vec<(String, String)>;
+}
+
+/// The connections of a persistence `ConnectionRegistry`.
+///
+/// The class of a connection that is not a DBAL one is known when the
+/// registry gives it as a PHP object; else its messages say `object`.
+pub struct RegistryConnections(pub Arc<dyn ConnectionRegistry>);
+
+impl fmt::Debug for RegistryConnections {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("RegistryConnections").finish_non_exhaustive()
+    }
+}
+
+impl DbalConnections for RegistryConnections {
+    fn get_default_connection_name(&self) -> String {
+        self.0.get_default_connection_name()
+    }
+
+    fn get_connection(&self, name: Option<&str>) -> Result<RegisteredConnection, Thrown> {
+        let connection = self.0.get_connection(name)?;
+        Ok(match connection.downcast::<Connection>() {
+            Ok(connection) => RegisteredConnection::Dbal(connection),
+            Err(other) => RegisteredConnection::Other(
+                other
+                    .downcast_ref::<Object>()
+                    .map_or_else(|| "object".to_owned(), |object| object.class().to_owned()),
+            ),
+        })
+    }
+
+    fn get_connection_names(&self) -> Vec<(String, String)> {
+        self.0.get_connection_names()
+    }
 }
 
 /// A DBAL exception thrown through messenger: `instanceof` sees its DBAL

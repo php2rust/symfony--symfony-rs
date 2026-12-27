@@ -377,6 +377,51 @@ fn testRemoveLazyEventListenerByObject(set_up: Fixture) {
     assert!(evm.try_get_listeners("foo").unwrap().is_empty());
 }
 
+#[test]
+fn testRemoveLazyEventListenerByObjectKeepsListenersLazy() {
+    let called = Arc::new(AtomicI64::new(0));
+    let listener = MyListener::new();
+    let locator: ListenerLocator = {
+        let (called, listener) = (Arc::clone(&called), Arc::clone(&listener));
+        Arc::new(
+            move |id: &str| -> Result<Arc<dyn EventListener>, ListenerError> {
+                called.fetch_add(1, Ordering::SeqCst);
+                Ok(if id == "lazy1" {
+                    listener.clone()
+                } else {
+                    MyListener::new()
+                })
+            },
+        )
+    };
+    let evm = ContainerAwareEventManager::new(locator, Vec::new());
+    evm.try_add_event_listener(&["foo"], &service("lazy1"))
+        .unwrap();
+    evm.try_add_event_listener(&["foo"], &service("lazy2"))
+        .unwrap();
+
+    evm.try_remove_event_listener(&["foo"], &object(&listener))
+        .unwrap();
+    assert_eq!(0, called.load(Ordering::SeqCst));
+
+    assert_eq!(1, evm.try_get_listeners("foo").unwrap().len());
+}
+
+#[rstest]
+fn testDispatchEventAfterRemovingLazyEventListenerByObject(set_up: Fixture) {
+    let Fixture { container, evm } = set_up;
+    let listener = MyListener::new();
+    container.set("lazy", listener.clone());
+    evm.try_add_event_listener(&["foo"], &service("lazy"))
+        .unwrap();
+
+    evm.try_remove_event_listener(&["foo"], &object(&listener))
+        .unwrap();
+    evm.try_dispatch_event("foo", None).unwrap();
+
+    assert_eq!(0, listener.event_name_count());
+}
+
 #[rstest]
 fn testRemoveLazyEventSubscriberByObject(set_up: Fixture) {
     let Fixture { container, evm } = set_up;

@@ -5,8 +5,13 @@ use std::rc::Rc;
 
 use rstest::rstest;
 use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::{RenderContext, Renderer};
-use symfony_tui::style::{Align, Border, Direction, Padding, Style, StyleSheet, VerticalAlign};
+use symfony_tui::render::{
+    LineBufferInterface, RenderContext, Renderer, SharedLineBuffer, WidgetRendererInterface,
+    same_buffer,
+};
+use symfony_tui::style::{
+    Align, Border, Direction, Padding, Style, StyleSheet, TextAlign, VerticalAlign,
+};
 use symfony_tui::widget::{
     AbstractWidget, ContainerWidget, Lines, ParentInterface, TextWidget, Widget, WidgetRef,
 };
@@ -28,7 +33,10 @@ fn border_all(value: i64, pattern: &str) -> Border {
 }
 
 fn render(renderer: &Renderer, root: &Rc<ContainerWidget>, columns: i64, rows: i64) -> Lines {
-    renderer.render(&widget_ref(root), columns, rows).unwrap()
+    renderer
+        .render_frame(&widget_ref(root), columns, rows)
+        .unwrap()
+        .to_array()
 }
 
 fn rect_of<W: Widget>(renderer: &Renderer, widget: &Rc<W>) -> symfony_tui::render::WidgetRect {
@@ -762,6 +770,42 @@ fn testWidgetPositionTrackingReturnsNullForUnrenderedWidget() {
 }
 
 #[test]
+fn testWidgetPositionTrackingForgetsChildrenOfAnEmptiedHorizontalLayout() {
+    let renderer = Renderer::new();
+    let root = ContainerWidget::new();
+    set_style(&root, Style::new().with_direction(Direction::Horizontal));
+    let left = TextWidget::new("Left");
+    let right = TextWidget::new("Right");
+    root.add(left.clone());
+    root.add(right.clone());
+
+    render(&renderer, &root, 40, 10);
+    left.set_text("");
+    right.set_text("");
+    render(&renderer, &root, 40, 10);
+
+    assert!(renderer.get_widget_rect(&widget_ref(&left)).is_none());
+    assert!(renderer.get_widget_rect(&widget_ref(&right)).is_none());
+}
+
+#[test]
+fn testWidgetPositionTrackingForgetsHorizontalChildrenThatNoLongerFit() {
+    let renderer = Renderer::new();
+    let root = ContainerWidget::new();
+    set_style(&root, Style::new().with_direction(Direction::Horizontal));
+    root.add(TextWidget::new("A"));
+    root.add(TextWidget::new("B"));
+    let last = TextWidget::new("C");
+    root.add(last.clone());
+
+    render(&renderer, &root, 3, 10);
+    assert_eq!(2, rect_of(&renderer, &last).col);
+
+    render(&renderer, &root, 2, 10);
+    assert!(renderer.get_widget_rect(&widget_ref(&last)).is_none());
+}
+
+#[test]
 fn testWidgetPositionTrackingForNonFillChildAfterFillChild() {
     let renderer = Renderer::new();
     let root = ContainerWidget::new();
@@ -1101,6 +1145,29 @@ fn testRenderCacheSkipsSiblingWhenOnlyOneChildChanges() {
 }
 
 #[test]
+fn testVerticalLayoutPreservesUnchangedChildBuffer() {
+    let renderer = Renderer::new();
+    let root = ContainerWidget::new();
+    let transcript = ContainerWidget::new();
+    transcript.add(TextWidget::new("First\nSecond"));
+    let footer = TextWidget::new("Footer 1");
+    root.add(transcript.clone());
+    root.add(footer.clone());
+
+    let first_frame = renderer.render_frame(&widget_ref(&root), 40, 10).unwrap();
+    let transcript_lines = renderer
+        .render_widget_lines(&widget_ref(&transcript), &RenderContext::new(40, 10))
+        .unwrap();
+
+    assert!(contains_buffer(&first_frame, &transcript_lines));
+
+    footer.set_text("Footer 2");
+    let next_frame = renderer.render_frame(&widget_ref(&root), 40, 10).unwrap();
+
+    assert!(contains_buffer(&next_frame, &transcript_lines));
+}
+
+#[test]
 fn testRenderCachePreservesCorrectOutput() {
     let renderer = Renderer::new();
     let root = ContainerWidget::new();
@@ -1293,6 +1360,32 @@ fn testAlignedPositionsFollowCachedChildrenThatStartUnshifted() {
     assert_eq!(18, rect_of(&renderer, &leaf).col);
 }
 
+#[test]
+fn testAlignmentAccountsForTextAroundImageSequences() {
+    let renderer = Renderer::new();
+    let root = ContainerWidget::new();
+    set_style(&root, Style::new().with_align(Align::Right));
+    root.add(FixedWidget::new(&["a\x1b_Gdata\x1b\\b"]));
+
+    let lines = render(&renderer, &root, 10, 5);
+
+    assert_eq!(10, AnsiUtils::visible_width(&lines[0]));
+}
+
+/// PHP's widget returns an array with a hole in its keys, `[0 => 'a', 2 =>
+/// 'c']`. The lines of a Rust widget are always a list.
+#[test]
+fn testWidgetLinesDoNotNeedToBeAList() {
+    let renderer = Renderer::new();
+    let root = ContainerWidget::new();
+    root.add(FixedWidget::new(&["a", "c"]));
+
+    let lines = renderer.render_frame(&widget_ref(&root), 10, 5).unwrap();
+
+    assert_eq!(vec![b"a".to_vec(), b"c".to_vec()], lines.to_array());
+    assert_eq!(b"c", lines.get_line(1).unwrap());
+}
+
 // ---------------------------------------------------------------
 // Width contract validation
 // ---------------------------------------------------------------
@@ -1303,7 +1396,7 @@ fn testOverwideWidgetThrowsRenderExceptionWithWidgetContext() {
     let root = ContainerWidget::new();
     root.add(OverwideWidget::new(50));
 
-    match renderer.render(&widget_ref(&root), 20, 10) {
+    match renderer.render_frame(&widget_ref(&root), 20, 10) {
         Ok(_) => panic!("Expected RenderException"),
         Err(Exception::Render(e)) => {
             assert_contains("OverwideWidget", e.message());
@@ -1367,6 +1460,214 @@ fn testBorderedChildrenNarrowerThanTheirBorderStayWithinTheirColumns() {
 
     for line in &result {
         assert!(AnsiUtils::visible_width(line) <= 40);
+    }
+}
+
+fn contains_buffer(buffer: &SharedLineBuffer, expected: &SharedLineBuffer) -> bool {
+    same_buffer(buffer, expected)
+        || buffer.as_concatenated().is_some_and(|buffer| {
+            buffer
+                .get_buffers()
+                .iter()
+                .any(|child| contains_buffer(child, expected))
+        })
+}
+
+#[test]
+fn testStyleChangedDuringBeforeRenderIsApplied() {
+    let mut style_sheet = StyleSheet::default();
+    style_sheet.add_rule(
+        ".highlighted",
+        Style::new().with_text_align(TextAlign::Right),
+    );
+
+    let root = ContainerWidget::new();
+    let widget = RestylingWidget::new();
+    root.add(widget.clone());
+
+    let lines = render(&Renderer::with(Some(&style_sheet), None), &root, 10, 3);
+
+    assert_eq!(b"        hi", &lines[0][..]);
+    assert!(widget.before_render_ran.get());
+}
+
+// ---------------------------------------------------------------
+// postRender hook
+// ---------------------------------------------------------------
+
+#[test]
+fn testPostRenderReceivesTheFinishedBoxAndItsResultIsRendered() {
+    let renderer = Renderer::new();
+    let widget = PostRenderWidget::new();
+    set_style(&widget, Style::new().with_border(border_all(1, "none")));
+    let root = ContainerWidget::new();
+    root.add(widget.clone());
+
+    let frame = render(&renderer, &root, 10, 5).join(&b'\n');
+
+    // The hook saw the box with its border already drawn, not the raw content
+    let seen_lines = widget.seen_lines.borrow();
+    assert_eq!(3, seen_lines.len());
+    assert_contains("ab", &seen_lines[1]);
+    assert_not_contains("ab", &seen_lines[0]);
+
+    // What the hook returned is what the frame carries
+    assert_contains("AB", &frame);
+    assert_not_contains("ab", &frame);
+}
+
+#[test]
+fn testPostRenderResultIsCachedUntilTheWidgetIsInvalidated() {
+    let renderer = Renderer::new();
+    let widget = PostRenderWidget::new();
+    let root = ContainerWidget::new();
+    root.add(widget.clone());
+
+    render(&renderer, &root, 10, 5);
+    render(&renderer, &root, 10, 5);
+    assert_eq!(1, widget.calls.get());
+
+    widget.base().invalidate();
+    render(&renderer, &root, 10, 5);
+    assert_eq!(2, widget.calls.get());
+}
+
+#[test]
+fn testPostRenderLinesKeepTheWidthContract() {
+    let renderer = Renderer::new();
+    let root = ContainerWidget::new();
+    root.add(OverwidePostRenderWidget::new());
+
+    assert!(matches!(
+        renderer.render_frame(&widget_ref(&root), 10, 5),
+        Err(Exception::Render(_))
+    ));
+}
+
+/// The anonymous widgets that return fixed lines.
+struct FixedWidget {
+    base: AbstractWidget,
+    lines: Lines,
+}
+
+impl FixedWidget {
+    fn new(lines: &[&str]) -> Rc<Self> {
+        AbstractWidget::share(Self {
+            base: AbstractWidget::new(&[]),
+            lines: lines.iter().map(|line| line.as_bytes().to_vec()).collect(),
+        })
+    }
+}
+
+impl Widget for FixedWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn render(&self, _context: &RenderContext) -> Result<Lines> {
+        Ok(self.lines.clone())
+    }
+}
+
+/// `newPostRenderWidget()`: its hook writes the finished lines in capitals.
+struct PostRenderWidget {
+    base: AbstractWidget,
+    seen_lines: RefCell<Lines>,
+    calls: Cell<i64>,
+}
+
+impl PostRenderWidget {
+    fn new() -> Rc<Self> {
+        AbstractWidget::share(Self {
+            base: AbstractWidget::new(&[]),
+            seen_lines: RefCell::default(),
+            calls: Cell::new(0),
+        })
+    }
+}
+
+impl Widget for PostRenderWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn render(&self, _context: &RenderContext) -> Result<Lines> {
+        Ok(vec![b"ab".to_vec()])
+    }
+
+    fn post_render(
+        &self,
+        lines: &dyn LineBufferInterface,
+        _context: &RenderContext,
+    ) -> Result<Option<Lines>> {
+        self.calls.set(self.calls.get() + 1);
+        self.seen_lines.replace(lines.to_array());
+
+        Ok(Some(lines.iter().map(<[u8]>::to_ascii_uppercase).collect()))
+    }
+}
+
+struct OverwidePostRenderWidget {
+    base: AbstractWidget,
+}
+
+impl OverwidePostRenderWidget {
+    fn new() -> Rc<Self> {
+        AbstractWidget::share(Self {
+            base: AbstractWidget::new(&[]),
+        })
+    }
+}
+
+impl Widget for OverwidePostRenderWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn render(&self, _context: &RenderContext) -> Result<Lines> {
+        Ok(vec![b"ab".to_vec()])
+    }
+
+    fn post_render(
+        &self,
+        _lines: &dyn LineBufferInterface,
+        _context: &RenderContext,
+    ) -> Result<Option<Lines>> {
+        Ok(Some(vec![vec![b'x'; 100]]))
+    }
+}
+
+/// Adds a style class from `beforeRender()`, which the renderer must observe
+/// even though the container already resolved this widget's style when
+/// filtering out hidden children.
+struct RestylingWidget {
+    base: AbstractWidget,
+    before_render_ran: Cell<bool>,
+}
+
+impl RestylingWidget {
+    const CLASS: &'static str = "Symfony\\Component\\Tui\\Tests\\Render\\RestylingWidget";
+
+    fn new() -> Rc<Self> {
+        AbstractWidget::share(Self {
+            base: AbstractWidget::new(&[Self::CLASS]),
+            before_render_ran: Cell::new(false),
+        })
+    }
+}
+
+impl Widget for RestylingWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn before_render(&self) {
+        self.before_render_ran.set(true);
+        self.base.add_style_class("highlighted");
+    }
+
+    fn render(&self, _context: &RenderContext) -> Result<Lines> {
+        Ok(vec![b"hi".to_vec()])
     }
 }
 

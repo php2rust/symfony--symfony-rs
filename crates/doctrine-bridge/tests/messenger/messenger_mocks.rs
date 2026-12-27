@@ -11,10 +11,11 @@ use std::sync::{Arc, Mutex};
 use php_value::{Object, PhpArray, PhpObject, Thrown};
 use php2rust_doctrine_dbal::Exception as DbalException;
 use symfony_doctrine_bridge::messenger::{
-    EntityManagers, MessengerConnection, MessengerEntityManager,
+    DbalConnections, EntityManagers, MessengerConnection, MessengerEntityManager,
+    RegisteredConnection,
 };
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, thrown};
+use symfony_messenger::exception::{Result, Throwable, thrown};
 use symfony_messenger::middleware::{
     Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
 };
@@ -87,19 +88,24 @@ impl StackInterface for NeverStack {
     }
 }
 
-/// The next middleware of `getThrowingStackMock()`.
+/// The next middleware of `getThrowingStackMock($throwable)`.
 #[derive(Debug)]
-struct ThrowingMiddleware;
+struct ThrowingMiddleware(Throwable);
 
 impl MiddlewareInterface for ThrowingMiddleware {
     fn handle(&self, _envelope: Envelope, _stack: &dyn StackInterface) -> Result<Envelope> {
-        Err(thrown("RuntimeException", "Thrown from next middleware."))
+        Err(Arc::clone(&self.0))
     }
 }
 
 /// `getThrowingStackMock()`.
 pub fn get_throwing_stack_mock() -> StackMiddleware {
-    StackMiddleware::of(Arc::new(ThrowingMiddleware) as Middleware)
+    get_throwing_stack_mock_of(thrown("RuntimeException", "Thrown from next middleware."))
+}
+
+/// `getThrowingStackMock($throwable)`.
+pub fn get_throwing_stack_mock_of(throwable: Throwable) -> StackMiddleware {
+    StackMiddleware::of(Arc::new(ThrowingMiddleware(throwable)) as Middleware)
 }
 
 /// `createMock(Connection::class)`: what each method returns, and the
@@ -346,5 +352,94 @@ impl EntityManagers for MockRegistry {
             .unwrap()
             .push(name.map(str::to_owned));
         Ok(())
+    }
+}
+
+/// A connection of a [`MockConnections`]; `None` is `new \stdClass()`.
+pub type MockedConnection = Option<Arc<MockConnection>>;
+
+/// `createMock(ConnectionRegistry::class)`.
+#[derive(Default)]
+pub struct MockConnections {
+    /// `willReturnMap()`: the connections by name.
+    pub connections: Vec<(String, MockedConnection)>,
+    /// `willReturn($connection)`: the connection for any name.
+    pub any: Option<MockedConnection>,
+    /// `getConnectionNames()` gives the names of `connections`.
+    pub with_names: bool,
+    /// `getConnection()` throws an `\InvalidArgumentException` with this
+    /// message.
+    pub throws: Option<&'static str>,
+    pub calls: Mutex<Vec<Option<String>>>,
+}
+
+impl MockConnections {
+    /// `getConnection()` gives `connection` for any name.
+    pub fn of(connection: &Arc<MockConnection>) -> Arc<Self> {
+        Arc::new(Self {
+            any: Some(Some(Arc::clone(connection))),
+            ..Self::default()
+        })
+    }
+
+    /// `getConnection()` gives the connection of the name.
+    pub fn map(connections: &[(&str, MockedConnection)], with_names: bool) -> Arc<Self> {
+        Arc::new(Self {
+            connections: connections
+                .iter()
+                .map(|(name, connection)| ((*name).to_owned(), connection.clone()))
+                .collect(),
+            with_names,
+            ..Self::default()
+        })
+    }
+
+    /// `getConnection()` throws `new \InvalidArgumentException($message)`.
+    pub fn throwing(message: &'static str) -> Arc<Self> {
+        Arc::new(Self {
+            throws: Some(message),
+            ..Self::default()
+        })
+    }
+
+    pub fn calls(&self) -> Vec<Option<String>> {
+        self.calls.lock().unwrap().clone()
+    }
+}
+
+impl DbalConnections for MockConnections {
+    fn get_default_connection_name(&self) -> String {
+        "default".to_owned()
+    }
+
+    fn get_connection(
+        &self,
+        name: Option<&str>,
+    ) -> std::result::Result<RegisteredConnection, Thrown> {
+        self.calls.lock().unwrap().push(name.map(str::to_owned));
+        if let Some(message) = self.throws {
+            return Err(Thrown::new("InvalidArgumentException", message, 0));
+        }
+        let connection = self.any.clone().unwrap_or_else(|| {
+            self.connections
+                .iter()
+                .find(|(known, _)| Some(known.as_str()) == name)
+                .map(|(_, connection)| connection.clone())
+                .expect("a mocked connection")
+        });
+        Ok(connection.map_or_else(
+            || RegisteredConnection::Other("stdClass".to_owned()),
+            |connection| RegisteredConnection::Dbal(connection),
+        ))
+    }
+
+    fn get_connection_names(&self) -> Vec<(String, String)> {
+        if !self.with_names {
+            return Vec::new();
+        }
+        self.connections
+            .iter()
+            .map(|(name, _)| (name.clone(), format!("doctrine.dbal.{name}_connection")))
+            .collect()
     }
 }

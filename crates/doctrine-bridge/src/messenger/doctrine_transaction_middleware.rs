@@ -18,7 +18,7 @@ use symfony_messenger::middleware::{MiddlewareInterface, StackInterface};
 use symfony_messenger::stamp::HandledStamp;
 
 use super::abstract_doctrine_middleware::AbstractDoctrineMiddleware;
-use super::managers::{EntityManagers, MessengerEntityManager};
+use super::managers::{EntityManagers, MessengerConnection, MessengerEntityManager};
 
 /// `DoctrineTransactionMiddleware`.
 pub struct DoctrineTransactionMiddleware {
@@ -79,28 +79,30 @@ impl AbstractDoctrineMiddleware for DoctrineTransactionMiddleware {
             Ok(envelope)
         })();
 
-        let exception = match result {
-            Ok(envelope) => return Ok(envelope),
-            Err(exception) => match downcast::<HandlerFailedException>(&exception) {
-                // Remove all HandledStamp from the envelope so the retry will execute all handlers again.
-                // When a handler fails, the queries of allegedly successful previous handlers just got rolled back.
-                Some(failed) => HandlerFailedException::new(
-                    failed.get_envelope().without_all(HandledStamp::CLASS),
-                    failed.exceptions().to_vec(),
-                )
-                .into_throwable(),
-                None => exception,
-            },
-        };
-
-        let connection = entity_manager.get_connection();
-        if connection.is_transaction_active()
-            && let Err(rollback) = connection.roll_back()
-        {
-            return Err(throwable(rollback.append_previous(to_thrown(&exception))));
-        }
-        Err(exception)
+        result.map_err(|exception| roll_back(entity_manager.get_connection().as_ref(), exception))
     }
+}
+
+/// The `catch` and `finally` blocks of a transaction that failed with
+/// `exception`: what is thrown once an active transaction is rolled back.
+pub(super) fn roll_back(connection: &dyn MessengerConnection, exception: Throwable) -> Throwable {
+    let exception = match downcast::<HandlerFailedException>(&exception) {
+        // Remove all HandledStamp from the envelope so the retry will execute all handlers again.
+        // When a handler fails, the queries of allegedly successful previous handlers just got rolled back.
+        Some(failed) => HandlerFailedException::new(
+            failed.get_envelope().without_all(HandledStamp::CLASS),
+            failed.exceptions().to_vec(),
+        )
+        .into_throwable(),
+        None => exception,
+    };
+
+    if connection.is_transaction_active()
+        && let Err(rollback) = connection.roll_back()
+    {
+        return throwable(rollback.append_previous(to_thrown(&exception)));
+    }
+    exception
 }
 
 impl MiddlewareInterface for DoctrineTransactionMiddleware {

@@ -187,6 +187,25 @@ struct Statics {
 
 thread_local! {
     static STATICS: RefCell<Statics> = RefCell::new(Statics::default());
+    /// The arguments of the `checkClass()` calls in progress.
+    static CHECKS: RefCell<Vec<(String, Option<String>)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// A `checkClass()` call in progress.
+struct Check;
+
+impl Check {
+    fn start(class: &str, file: Option<&str>) -> Self {
+        let check = (class.to_owned(), file.map(str::to_owned));
+        CHECKS.with_borrow_mut(|checks| checks.push(check));
+        Self
+    }
+}
+
+impl Drop for Check {
+    fn drop(&mut self) {
+        CHECKS.with_borrow_mut(Vec::pop);
+    }
 }
 
 fn st<R>(f: impl FnOnce(&mut Statics) -> R) -> R {
@@ -374,8 +393,16 @@ impl DebugClassLoader {
         }
     }
 
+    /// The arguments of the `checkClass()` calls in progress on this
+    /// thread, the innermost first: what an error handler finds with
+    /// `debug_backtrace()` in PHP.
+    pub fn checks_in_progress() -> Vec<(String, Option<String>)> {
+        CHECKS.with_borrow(|checks| checks.iter().rev().cloned().collect())
+    }
+
     /// `checkClass($class, $file)`.
     fn check_class(&self, class: &str, file: Option<&str>) -> Result<(), Thrown> {
+        let _check = Check::start(class, file);
         let exists = file.is_none() || engine::class(class).is_some();
         let class = match file {
             Some(_) => class.strip_prefix('\\').unwrap_or(class),

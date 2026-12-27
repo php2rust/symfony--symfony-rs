@@ -1,10 +1,12 @@
-# symfony/phpunit-bridge at 787a8c62569b9b119262c2ee04582a36f3b00d42: upstream file	classes	code lines	status	rust files
+# symfony/phpunit-bridge at f8bbe317938491822a03b3939b677b9a31d4ced7: upstream file	classes	code lines	status	rust files
 Attribute/DnsSensitive.php	DnsSensitive	9	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 Attribute/TimeSensitive.php	TimeSensitive	9	n/a: PHPUnit runner integration; Rust tests run with cargo test	
+Attribute/UseRecord.php	UseRecord	9	ported	crates/phpunit-bridge/src/attribute/use_record.rs
 ClassExistsMock.php	ClassExistsMock	63	ported	crates/phpunit-bridge/src/class_exists_mock.rs
-ClockMock.php	ClockMock	139	ported	crates/phpunit-bridge/src/clock_mock.rs
+ClockMock.php	ClockMock	166	ported	crates/phpunit-bridge/src/clock_mock.rs
 ConstraintTrait.php	ConstraintTrait ConstraintTrait	14	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 CoverageListener.php	CoverageListener	80	n/a: PHPUnit runner integration; Rust tests run with cargo test	
+DebugClassLoaderIssueTriggerResolver.php	DebugClassLoaderIssueTriggerResolver	75	ported	crates/phpunit-bridge/src/debug_class_loader_issue_trigger_resolver.rs
 DeprecationErrorHandler.php	DeprecationErrorHandler	317	ported	crates/phpunit-bridge/src/deprecation_error_handler/mod.rs
 DeprecationErrorHandler/Configuration.php	Configuration	273	ported	crates/phpunit-bridge/src/deprecation_error_handler/configuration.rs
 DeprecationErrorHandler/Deprecation.php	Deprecation	313	ported	crates/phpunit-bridge/src/deprecation_error_handler/deprecation.rs
@@ -14,8 +16,10 @@ DnsMock.php	DnsMock	185	ported	crates/phpunit-bridge/src/dns_mock.rs
 ExpectDeprecationTrait.php	ExpectDeprecationTrait ExpectDeprecationTrait	14	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 ExpectUserDeprecationMessageTrait.php	ExpectUserDeprecationMessageTrait ExpectUserDeprecationMessageTrait	16	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 Extension/EnableClockMockSubscriber.php	EnableClockMockSubscriber	31	n/a: PHPUnit runner integration; Rust tests run with cargo test	
+Extension/RecorderSubscriber.php	RecorderSubscriber	69	ported	crates/phpunit-bridge/src/extension/recorder_subscriber.rs
 Extension/RegisterClockMockSubscriber.php	RegisterClockMockSubscriber	31	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 Extension/RegisterDnsMockSubscriber.php	RegisterDnsMockSubscriber	31	n/a: PHPUnit runner integration; Rust tests run with cargo test	
+HttpRecorder.php	HttpRecorder	52	ported	crates/phpunit-bridge/src/http_recorder.rs
 Legacy/CommandForV8.php	CommandForV8	36	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 Legacy/CommandForV9.php	CommandForV9	41	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 Legacy/ConstraintLogicTrait.php	ConstraintLogicTrait	38	n/a: PHPUnit runner integration; Rust tests run with cargo test	
@@ -27,7 +31,7 @@ Legacy/PolyfillAssertTrait.php	PolyfillAssertTrait	56	n/a: PHPUnit runner integr
 Legacy/SymfonyTestsListenerForV7.php	SymfonyTestsListenerForV7	34	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 Legacy/SymfonyTestsListenerTrait.php	SymfonyTestsListenerTrait	302	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 Metadata/AttributeReader.php	AttributeReader	33	n/a: PHPUnit runner integration; Rust tests run with cargo test	
-SymfonyExtension.php	SymfonyExtension	129	n/a: PHPUnit runner integration; Rust tests run with cargo test	
+SymfonyExtension.php	SymfonyExtension	149	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 SymfonyTestsListener.php	SymfonyTestsListener	7	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 TextUI/Command.php	Command	11	n/a: PHPUnit runner integration; Rust tests run with cargo test	
 bin/simple-phpunit.php	SymfonyExcludeListSimplePhpunit	382	n/a: PHPUnit runner integration; Rust tests run with cargo test	

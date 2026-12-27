@@ -26,7 +26,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_value::Thrown;
 use php2rust_doctrine_event_manager::{
@@ -97,6 +97,9 @@ struct State {
     initialized: HashSet<String>,
     initialized_subscribers: bool,
     initialized_hash_mapping: HashMap<String, HashMap<ListenerHash, ListenerHash>>,
+    /// `$removedListeners`: by event, the objects to leave out when the
+    /// listener services are built.
+    removed_listeners: HashMap<String, Vec<Weak<dyn EventListener>>>,
     /// The error a trait method could not return, for the next dispatch.
     pending: Option<ListenerError>,
 }
@@ -125,6 +128,17 @@ impl State {
             self.listeners.len() - 1
         };
         &mut self.listeners[index].1
+    }
+
+    /// `isset($removedListeners[$listener])`.
+    fn is_removed(&self, event: &str, listener: &Arc<dyn EventListener>) -> bool {
+        let id = ListenerId::of(listener);
+        self.removed_listeners.get(event).is_some_and(|removed| {
+            removed
+                .iter()
+                .filter_map(Weak::upgrade)
+                .any(|removed| ListenerId::of(&removed) == id)
+        })
     }
 }
 
@@ -316,30 +330,30 @@ impl ContainerAwareEventManager {
         self.initialize_subscribers()?;
 
         let hash = ListenerHash::of(listener);
+        let mut state = self.lock();
         for &event in events {
             let mut event_hash = hash.clone();
 
-            // The listener might be registered as a service that is not initialized yet,
-            // in which case it is stored under the hash of its service id
-            let initialize = {
-                let state = self.lock();
-                matches!(listener, ListenerRef::Object(_))
-                    && state
-                        .event(event)
-                        .is_some_and(|l| !l.iter().any(|(h, _)| *h == event_hash))
-                    && !state.initialized.contains(event)
-            };
-            if initialize {
-                self.initialize_listeners(event)?;
-            }
-
-            let mut state = self.lock();
             if let Some(initialized_hash) = state
                 .initialized_hash_mapping
                 .get_mut(event)
                 .and_then(|mapping| mapping.remove(&event_hash))
             {
                 event_hash = initialized_hash;
+            } else if let ListenerRef::Object(object) = listener
+                && state
+                    .event(event)
+                    .is_some_and(|l| !l.iter().any(|(h, _)| *h == event_hash))
+                && !state.initialized.contains(event)
+            {
+                // The listener might be one of the services that are not initialized yet,
+                // which are stored under the hash of their service id. Defer the removal
+                // to the moment they are instantiated anyway.
+                state
+                    .removed_listeners
+                    .entry(event.to_owned())
+                    .or_default()
+                    .push(Arc::downgrade(object));
             }
 
             if let Some(listeners) = state.event_mut(event) {
@@ -439,11 +453,16 @@ impl ContainerAwareEventManager {
                         };
                         let new_hash = ListenerHash::Object(ListenerId::of(&listener));
 
-                        self.lock()
+                        let mut state = self.lock();
+                        if state.is_removed(event_name, &listener) {
+                            continue;
+                        }
+                        state
                             .initialized_hash_mapping
                             .entry(event_name.to_owned())
                             .or_default()
                             .insert(hash, new_hash.clone());
+                        drop(state);
 
                         match listeners.iter_mut().find(|(h, _)| *h == new_hash) {
                             Some(entry) => entry.1 = ListenerRef::Object(listener),
@@ -470,6 +489,7 @@ impl ContainerAwareEventManager {
             }
             *state.event_entry(event_name) = listeners;
             if state.initialized.contains(event_name) {
+                state.removed_listeners.remove(event_name);
                 return Ok(());
             }
         }

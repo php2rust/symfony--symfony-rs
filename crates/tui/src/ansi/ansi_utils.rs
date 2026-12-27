@@ -522,6 +522,242 @@ pub fn slice_with_width(line: &[u8], start_col: i64, length: i64, strict: bool) 
     }
 }
 
+/// A token of [`walk_cells`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Cell<'a> {
+    /// `['text']`: the grapheme, or the escape sequence.
+    pub text: &'a [u8],
+    /// `['col']`: the column the token starts at.
+    pub col: i64,
+    /// `['width']`: the display width of the cell, 0 for escape sequences.
+    pub width: i64,
+    /// `['bg']`: whether an SGR background is active at this point.
+    pub bg: bool,
+}
+
+/// `preg_match('/^[\x20-\x7E]*+$/', $s)`, whose `$` also matches before a
+/// final line feed.
+fn is_printable_ascii_line(s: &[u8]) -> bool {
+    is_printable_ascii(s.strip_suffix(b"\n").unwrap_or(s))
+}
+
+/// The iterator of [`walk_cells`].
+#[derive(Clone, Debug)]
+pub struct WalkCells<'a> {
+    line: &'a [u8],
+    at: usize,
+    col: i64,
+    bg: bool,
+    /// The cells of the text segment being walked.
+    segment: std::collections::VecDeque<(&'a [u8], i64)>,
+}
+
+impl<'a> Iterator for WalkCells<'a> {
+    type Item = Cell<'a>;
+
+    fn next(&mut self) -> Option<Cell<'a>> {
+        if self.segment.is_empty() {
+            if *self.line.get(self.at)? == 0x1b {
+                // An ESC byte that opens no complete sequence passes through
+                let text = if let Some(ansi) = extract_ansi_code(self.line, self.at) {
+                    self.bg = sgr_sets_background(ansi.code, self.bg);
+                    self.at += ansi.length;
+                    ansi.code
+                } else {
+                    self.at += 1;
+                    &self.line[self.at - 1..self.at]
+                };
+                return Some(Cell {
+                    text,
+                    col: self.col,
+                    width: 0,
+                    bg: self.bg,
+                });
+            }
+
+            let text_end = find_esc(self.line, self.at).unwrap_or(self.line.len());
+            let segment = &self.line[self.at..text_end];
+            self.at = text_end;
+            if is_printable_ascii_line(segment) {
+                // ASCII fast path: every byte is one cell of one column
+                self.segment.extend(segment.chunks(1).map(|byte| (byte, 1)));
+            } else {
+                self.segment.extend(
+                    php::grapheme_str_split(segment)
+                        .into_iter()
+                        .map(|grapheme| {
+                            let width = if grapheme == b"\t" {
+                                TAB_WIDTH
+                            } else {
+                                grapheme_width(grapheme)
+                            };
+                            (grapheme, to_i64(width))
+                        }),
+                );
+            }
+        }
+
+        let (text, width) = self.segment.pop_front()?;
+        let col = self.col;
+        self.col += width;
+        Some(Cell {
+            text,
+            col,
+            width,
+            bg: self.bg,
+        })
+    }
+}
+
+/// `AnsiUtils::walkCells()`: split a rendered line into escape sequences
+/// and visible cells.
+///
+/// It walks the line in one pass and gives one token per escape sequence
+/// and per grapheme cluster. The `text` of every token, concatenated, gives
+/// back the line, so a caller can rebuild it while changing only some cells.
+///
+/// Escape sequences that are not SGR (cursor moves, erase, OSC hyperlinks,
+/// APC markers) never affect `bg` and pass through like any other
+/// zero-width token.
+#[must_use]
+pub const fn walk_cells(line: &[u8]) -> WalkCells<'_> {
+    WalkCells {
+        line,
+        at: 0,
+        col: 0,
+        bg: false,
+        segment: std::collections::VecDeque::new(),
+    }
+}
+
+/// `AnsiUtils::sliceToWidth()`: extract a range of columns from a line,
+/// exactly `length` columns wide.
+///
+/// Unlike [`slice_by_column`], the result always measures exactly `length`
+/// columns: a wide character cut by a boundary becomes spaces for the
+/// columns that fall inside the range, and a line shorter than the range is
+/// padded with spaces. Adjacent slices of the same line therefore cover
+/// every column exactly once.
+///
+/// Escape sequences before the range are carried into the slice, so the
+/// active style is preserved; sequences past the range are dropped.
+#[must_use]
+pub fn slice_to_width(line: &[u8], start_col: i64, length: i64) -> Vec<u8> {
+    if length <= 0 {
+        return Vec::new();
+    }
+
+    // Fast path: pure printable ASCII maps one byte to one column
+    if is_printable_ascii_line(line) {
+        let len = to_i64(line.len());
+        // `substr()` counts a negative offset from the end
+        let start = if start_col < 0 {
+            (len + start_col).max(0)
+        } else {
+            start_col.min(len)
+        };
+        let end = start.saturating_add(length).min(len);
+        let mut result: Vec<u8> = line
+            .iter()
+            .skip(usize::try_from(start).unwrap_or(usize::MAX))
+            .take(usize::try_from(end - start).unwrap_or(0))
+            .copied()
+            .collect();
+        result.extend(spaces(length - (end - start)));
+        return result;
+    }
+
+    let end_col = start_col.saturating_add(length);
+    let mut result = Vec::new();
+    let mut result_width = 0;
+    let mut pending_ansi = Vec::new();
+
+    for token in walk_cells(line) {
+        if token.col >= end_col {
+            break;
+        }
+
+        if token.width == 0 {
+            if token.col >= start_col {
+                result.append(&mut pending_ansi);
+                result.extend_from_slice(token.text);
+            } else {
+                pending_ansi.extend_from_slice(token.text);
+            }
+            continue;
+        }
+
+        let cell_end = token.col + token.width;
+        if cell_end <= start_col {
+            continue;
+        }
+
+        result.append(&mut pending_ansi);
+
+        if token.col >= start_col && cell_end <= end_col {
+            result.extend_from_slice(token.text);
+            result_width += token.width;
+        } else {
+            // The cell straddles a boundary of the range: it cannot be
+            // split, so its columns inside the range become spaces
+            let overlap = cell_end.min(end_col) - token.col.max(start_col);
+            result.extend(spaces(overlap));
+            result_width += overlap;
+        }
+    }
+
+    result.extend(spaces(length - result_width));
+    result
+}
+
+/// `AnsiUtils::sgrSetsBackground()`: the background state after a sequence:
+/// true when it sets a background color, false when it resets it, and
+/// `current` for anything that is not an SGR sequence or does not touch the
+/// background.
+fn sgr_sets_background(seq: &[u8], current: bool) -> bool {
+    // Only SGR sequences (CSI ... m) touch colors
+    let Some(params) = seq
+        .strip_prefix(b"\x1b[")
+        .and_then(|seq| seq.strip_suffix(b"m"))
+    else {
+        return current;
+    };
+
+    if params.is_empty() {
+        return false; // bare ESC [ m is SGR 0, a full reset
+    }
+
+    let mut state = current;
+    let parts: Vec<&[u8]> = params.split(|b| *b == b';').collect();
+    let mut at = 0;
+    while let Some(part) = parts.get(at) {
+        match php::php_int(part) {
+            // Extended color: N;5;I (256-color) or N;2;R;G;B (truecolor).
+            // Only 48 sets a background, but the payload of 38 (foreground)
+            // and 58 (underline) has to be skipped just the same: a zero
+            // channel would otherwise be read as SGR 0
+            n @ (38 | 48 | 58) => {
+                if n == 48 {
+                    state = true;
+                }
+                at += match parts.get(at + 1) {
+                    Some(&b"5") => 2, // skip N and 5; the step below advances past I
+                    Some(&b"2") => 4, // skip N, 2, R and G; the step below advances past B
+                    _ => 0,
+                };
+            }
+            // SGR 0 (full reset) or SGR 49 (default background)
+            0 | 49 => state = false,
+            // Standard (40-47) and bright (100-107) background colors
+            40..=47 | 100..=107 => state = true,
+            _ => {}
+        }
+        at += 1;
+    }
+
+    state
+}
+
 /// `AnsiUtils::graphemeWidth($grapheme)`: the columns one grapheme takes.
 pub fn grapheme_width(grapheme: &[u8]) -> usize {
     if php::mb_strlen(grapheme) == 1 {

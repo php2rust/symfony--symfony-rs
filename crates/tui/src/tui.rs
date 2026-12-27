@@ -23,9 +23,9 @@ use crate::event::{EventClass, EventDispatcher, InputEvent, TickEvent};
 use crate::focus::FocusManager;
 use crate::input::Keybindings;
 use crate::r#loop::{AdaptativeTicker, TickRuntimeInterface, TickScheduler};
-use crate::render::{RenderRequestorInterface, Renderer, ScreenWriter};
+use crate::render::{RenderRequestorInterface, Renderer, ScreenWriter, WidgetRect};
 use crate::style::StyleSheet;
-use crate::terminal::{InputCallback, SharedTerminal};
+use crate::terminal::{InputCallback, SharedTerminal, TerminalInterface};
 use crate::widget::figlet::FontRegistry;
 use crate::widget::{ContainerWidget, Widget, WidgetRef, WidgetTree};
 use crate::{Exception, Result};
@@ -47,7 +47,7 @@ pub struct TuiOptions {
     pub font_registry: Option<Rc<FontRegistry>>,
     /// `$renderer`.
     pub renderer: Option<Rc<Renderer>>,
-    /// `$eventDispatcher`.
+    /// `$eventDispatcher`: the terminal must use the same instance.
     pub event_dispatcher: Option<Rc<EventDispatcher>>,
 }
 
@@ -99,24 +99,48 @@ impl Tui {
     /// `new Tui(terminal: $terminal)`.
     #[must_use]
     pub fn new(terminal: SharedTerminal) -> Rc<Self> {
-        Self::with(terminal, TuiOptions::default())
+        let event_dispatcher = terminal.borrow().get_event_dispatcher();
+        Self::build(terminal, event_dispatcher, TuiOptions::default())
     }
 
     /// `new Tui()`: the TUI on the real terminal, upstream's default
     /// `$terminal`.
     #[cfg(unix)]
     #[must_use]
-    pub fn on_terminal(options: TuiOptions) -> Rc<Self> {
-        Self::with(
-            Rc::new(RefCell::new(crate::terminal::Terminal::new())),
-            options,
-        )
+    pub fn on_terminal(mut options: TuiOptions) -> Rc<Self> {
+        let event_dispatcher = options.event_dispatcher.take().unwrap_or_default();
+        let terminal =
+            crate::terminal::Terminal::with_event_dispatcher(Rc::clone(&event_dispatcher));
+        Self::build(Rc::new(RefCell::new(terminal)), event_dispatcher, options)
     }
 
     /// `new Tui($styleSheet, $terminal, $keybindings, $fontRegistry,
     /// $renderer, $eventDispatcher)`.
-    #[must_use]
-    pub fn with(terminal: SharedTerminal, options: TuiOptions) -> Rc<Self> {
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` when the terminal has another event
+    /// dispatcher than the given one.
+    pub fn with(terminal: SharedTerminal, mut options: TuiOptions) -> Result<Rc<Self>> {
+        let terminal_dispatcher = terminal.borrow().get_event_dispatcher();
+        let event_dispatcher = options
+            .event_dispatcher
+            .take()
+            .unwrap_or_else(|| Rc::clone(&terminal_dispatcher));
+        if !Rc::ptr_eq(&event_dispatcher, &terminal_dispatcher) {
+            return Err(Exception::InvalidArgument(
+                "The terminal must use the TUI event dispatcher.".to_owned(),
+            ));
+        }
+
+        Ok(Self::build(terminal, event_dispatcher, options))
+    }
+
+    fn build(
+        terminal: SharedTerminal,
+        event_dispatcher: Rc<EventDispatcher>,
+        options: TuiOptions,
+    ) -> Rc<Self> {
         let keybindings = Rc::new(options.keybindings.unwrap_or_default());
         let root = ContainerWidget::new();
         root.expand_vertically(true);
@@ -125,7 +149,6 @@ impl Tui {
             .renderer
             .unwrap_or_else(|| Renderer::with(options.style_sheet.as_ref(), options.font_registry));
         let screen_writer = ScreenWriter::new(Rc::clone(&terminal));
-        let event_dispatcher = options.event_dispatcher.unwrap_or_default();
 
         Rc::new_cyclic(|this: &Weak<Self>| {
             // The key parser is shared, so the Kitty protocol state is.
@@ -350,7 +373,11 @@ impl Tui {
         // The default cursor shape (DECSCUSR 0), and the cursor shows.
         terminal.write(b"\x1b[0 q");
         terminal.show_cursor();
-        terminal.stop();
+        drop(terminal);
+
+        // Through the shared handle, which is released before the terminal
+        // tells its listeners that an open paste is completed.
+        Rc::clone(&self.terminal).stop();
     }
 
     /// `isRunning()`.
@@ -395,6 +422,16 @@ impl Tui {
     pub fn set_focus(&self, widget: Option<&WidgetRef>) -> &Self {
         self.focus_manager.set_focus(widget);
         self
+    }
+
+    /// Where a widget was drawn during the last render, `None` if it was
+    /// not drawn.
+    ///
+    /// A widget's own `render()` gives the height of its content, not the
+    /// row the layout gave it, so it cannot place a pointer event.
+    #[must_use]
+    pub fn get_widget_rect(&self, widget: &WidgetRef) -> Option<WidgetRect> {
+        self.renderer.get_widget_rect(widget)
     }
 
     /// `getFocus()`.
@@ -481,11 +518,11 @@ impl Tui {
         self.render_requested.set(false);
         let columns = self.terminal.borrow().get_columns();
         let rows = self.terminal.borrow().get_rows();
-        let lines = self.renderer.render(&self.root_ref, columns, rows)?;
+        let frame = self.renderer.render_frame(&self.root_ref, columns, rows)?;
 
         // A widget can call stop() while it renders.
         if !self.stopped.get() {
-            self.screen_writer.borrow_mut().write_lines(&lines)?;
+            self.screen_writer.borrow_mut().write_frame(&frame)?;
         }
 
         Ok(())

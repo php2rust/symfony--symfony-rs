@@ -17,12 +17,16 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 
-use super::{PositionTracker, RenderContext, WidgetRect, WidgetRendererInterface};
+use super::line_buffer_interface::line_count as count;
+use super::{
+    ArrayLineBuffer, ConcatenatedLineBuffer, LineBufferInterface, PositionTracker, RenderContext,
+    SharedLineBuffer, WidgetRect, WidgetRendererInterface,
+};
 use crate::Result;
 use crate::ansi::AnsiUtils;
 use crate::style::{Align, Direction, VerticalAlign};
 use crate::widget::figlet::FontRegistry;
-use crate::widget::{Lines, VerticallyExpandableInterface, WidgetRef};
+use crate::widget::{VerticallyExpandableInterface, WidgetRef};
 
 /// The visible width of a line, as an int.
 fn width(line: &[u8]) -> i64 {
@@ -45,11 +49,6 @@ fn floor_div(a: i64, b: i64) -> i64 {
     } else {
         quotient
     }
-}
-
-/// The number of lines, as an int.
-fn count(lines: &[Vec<u8>]) -> i64 {
-    i64::try_from(lines.len()).unwrap_or(i64::MAX)
 }
 
 /// `LayoutEngine`.
@@ -91,7 +90,7 @@ impl LayoutEngine {
         direction: Direction,
         gap_line: Option<Vec<u8>>,
         vertical_align: Option<VerticalAlign>,
-    ) -> Result<Lines> {
+    ) -> Result<SharedLineBuffer> {
         if direction == Direction::Horizontal {
             return self.layout_horizontal(children, columns, rows, gap, vertical_align);
         }
@@ -101,13 +100,13 @@ impl LayoutEngine {
 
     /// The offset that aligns the lines horizontally in `columns`.
     #[must_use]
-    pub fn compute_align_offset(&self, lines: &[Vec<u8>], columns: i64, align: Align) -> i64 {
-        if lines.is_empty() {
-            return 0;
-        }
-
-        let max_width = lines.iter().map(|line| width(line)).max().unwrap_or(0);
-        let available_space = (columns - max_width).max(0);
+    pub fn compute_align_offset(
+        &self,
+        lines: &dyn LineBufferInterface,
+        columns: i64,
+        align: Align,
+    ) -> i64 {
+        let available_space = (columns - lines.get_max_visible_width()).max(0);
 
         match align {
             Align::Center => available_space >> 1,
@@ -135,12 +134,14 @@ impl LayoutEngine {
 
     /// The lines shifted right by `offset` columns.
     #[must_use]
-    pub fn shift_lines(&self, lines: &[Vec<u8>], offset: i64) -> Lines {
+    pub fn shift_lines(&self, lines: &dyn LineBufferInterface, offset: i64) -> SharedLineBuffer {
         let prefix = spaces(offset);
-        lines
-            .iter()
-            .map(|line| [prefix.as_slice(), line].concat())
-            .collect()
+        ArrayLineBuffer::shared(
+            lines
+                .iter()
+                .map(|line| [prefix.as_slice(), line].concat())
+                .collect(),
+        )
     }
 
     fn renderer(&self) -> Option<Rc<dyn WidgetRendererInterface>> {
@@ -165,17 +166,18 @@ impl LayoutEngine {
         rows: i64,
         gap: i64,
         gap_line: Option<Vec<u8>>,
-    ) -> Result<Lines> {
+    ) -> Result<SharedLineBuffer> {
         let Some(renderer) = self.renderer() else {
-            return Ok(Vec::new());
+            return Ok(ArrayLineBuffer::shared(Vec::new()));
         };
         if children.is_empty() {
-            return Ok(Vec::new());
+            return Ok(ArrayLineBuffer::shared(Vec::new()));
         }
 
-        let mut lines: Lines = Vec::new();
+        let mut segments: Vec<SharedLineBuffer> = Vec::new();
+        let mut line_count = 0;
         let gap_line = gap_line.unwrap_or_else(|| spaces(columns.max(1)));
-        let gap_lines = vec![gap_line; usize::try_from(gap).unwrap_or(0)];
+        let gap_lines = ArrayLineBuffer::filled(gap, &gap_line);
         let mut first = true;
 
         let child_count = i64::try_from(children.len()).unwrap_or(i64::MAX);
@@ -186,7 +188,7 @@ impl LayoutEngine {
         // position tracking suppressed, since each child's final row is
         // not known yet.
         let mut fill_children: HashSet<usize> = HashSet::new();
-        let mut non_fill_renders: HashMap<usize, Lines> = HashMap::new();
+        let mut non_fill_renders: HashMap<usize, SharedLineBuffer> = HashMap::new();
         let mut non_fill_cache_hits: HashMap<usize, bool> = HashMap::new();
         let saved_stack = self.position_tracker.borrow_mut().suppress_stack();
         for (index, child) in children.iter().enumerate() {
@@ -199,8 +201,8 @@ impl LayoutEngine {
                 let context = self.context(columns, rows);
                 let revision = child.base().get_render_revision();
                 let had_cached_render = child.base().get_render_cache(columns, rows).is_some();
-                let child_lines = renderer.render_widget(child, &context)?;
-                remaining_rows -= count(&child_lines);
+                let child_lines = renderer.render_widget_lines(child, &context)?;
+                remaining_rows -= count(&*child_lines);
                 non_fill_cache_hits.insert(
                     index,
                     had_cached_render && revision == child.base().get_render_revision(),
@@ -231,7 +233,7 @@ impl LayoutEngine {
         for (index, child) in children.iter().enumerate() {
             let is_fill = fill_children.contains(&index);
             let context;
-            let child_lines;
+            let mut child_lines;
             let cache_hit;
             if is_fill {
                 let child_fill_rows = base_fill_rows + i64::from(fill_index < extra_rows);
@@ -239,8 +241,9 @@ impl LayoutEngine {
 
                 // The gap before this child, so the line count is right
                 // for its position.
-                if !first && !gap_lines.is_empty() {
-                    lines.extend(gap_lines.iter().cloned());
+                if !first && gap_lines.count() > 0 {
+                    segments.push(Rc::clone(&gap_lines));
+                    line_count += count(&*gap_lines);
                 }
 
                 context = self.context(columns, child_fill_rows);
@@ -255,44 +258,53 @@ impl LayoutEngine {
                     let (parent_row, parent_col) = self.position_tracker.borrow().current_offset();
                     self.position_tracker
                         .borrow_mut()
-                        .push(parent_row + count(&lines), parent_col);
+                        .push(parent_row + line_count, parent_col);
                 }
 
-                let rendered = renderer.render_widget(child, &context);
+                let rendered = renderer.render_widget_lines(child, &context);
                 if has_position_stack {
                     self.position_tracker.borrow_mut().pop();
                 }
-                let mut rendered = rendered?;
+                let rendered = rendered?;
                 cache_hit = had_cached_render && revision == child.base().get_render_revision();
 
                 // A fill child fills its rows.
-                while count(&rendered) < child_fill_rows {
-                    rendered.push(Vec::new());
-                }
-                child_lines = rendered;
+                let missing_rows = child_fill_rows - count(&*rendered);
+                child_lines = if missing_rows > 0 {
+                    ConcatenatedLineBuffer::shared([
+                        rendered,
+                        ArrayLineBuffer::filled(missing_rows, b""),
+                    ])
+                } else {
+                    rendered
+                };
             } else {
                 context = self.context(columns, rows);
                 child_lines = match non_fill_renders.remove(&index) {
                     Some(child_lines) => child_lines,
-                    None => renderer.render_widget(child, &context)?,
+                    None => renderer.render_widget_lines(child, &context)?,
                 };
                 cache_hit = non_fill_cache_hits.get(&index).copied().unwrap_or(false);
 
                 // No gap for a child that renders nothing.
-                if child_lines.is_empty() {
+                if child_lines.count() == 0 {
+                    if has_position_stack {
+                        self.position_tracker.borrow_mut().remove_widget_rect(child);
+                    }
                     continue;
                 }
 
-                if !first && !gap_lines.is_empty() {
-                    lines.extend(gap_lines.iter().cloned());
+                if !first && gap_lines.count() > 0 {
+                    segments.push(Rc::clone(&gap_lines));
+                    line_count += count(&*gap_lines);
                 }
             }
 
             if has_position_stack {
                 let (parent_row, parent_col) = self.position_tracker.borrow().current_offset();
-                let child_row = parent_row + count(&lines);
+                let child_row = parent_row + line_count;
                 let child_col = parent_col;
-                let rect = WidgetRect::new(child_row, child_col, columns, count(&child_lines));
+                let rect = WidgetRect::new(child_row, child_col, columns, count(&*child_lines));
 
                 let mut positions_tracked = is_fill && !cache_hit;
                 let is_parent = child.as_parent().is_some();
@@ -311,17 +323,22 @@ impl LayoutEngine {
                     self.position_tracker
                         .borrow_mut()
                         .push(child_row, child_col);
-                    let rendered = renderer.render_widget(child, &context);
+                    let rendered = renderer.render_widget_lines(child, &context);
                     self.position_tracker.borrow_mut().pop();
-                    rendered?;
+                    child_lines = rendered?;
+                    let rect = WidgetRect::new(child_row, child_col, columns, count(&*child_lines));
+                    self.position_tracker
+                        .borrow_mut()
+                        .set_widget_rect(child, rect);
                 }
             }
 
-            lines.extend(child_lines);
+            line_count += count(&*child_lines);
+            segments.push(child_lines);
             first = false;
         }
 
-        Ok(lines)
+        Ok(ConcatenatedLineBuffer::shared(segments))
     }
 
     #[expect(
@@ -335,12 +352,12 @@ impl LayoutEngine {
         rows: i64,
         gap: i64,
         vertical_align: Option<VerticalAlign>,
-    ) -> Result<Lines> {
+    ) -> Result<SharedLineBuffer> {
         let Some(renderer) = self.renderer() else {
-            return Ok(Vec::new());
+            return Ok(ArrayLineBuffer::shared(Vec::new()));
         };
         if children.is_empty() {
-            return Ok(Vec::new());
+            return Ok(ArrayLineBuffer::shared(Vec::new()));
         }
 
         // With more children than columns (gaps included), only the first
@@ -348,7 +365,12 @@ impl LayoutEngine {
         // floor((columns + gap) / (1 + gap)).
         let max_children = floor_div(columns + gap, 1 + gap).max(1);
         let max_children = usize::try_from(max_children).unwrap_or(usize::MAX);
-        let children = &children[..children.len().min(max_children)];
+        let (children, dropped) = children.split_at(children.len().min(max_children));
+        if self.position_tracker.borrow().is_active() {
+            for child in dropped {
+                self.position_tracker.borrow_mut().remove_widget_rect(child);
+            }
+        }
         let child_count = i64::try_from(children.len()).unwrap_or(i64::MAX);
 
         let gap_columns = gap * (child_count - 1).max(0);
@@ -369,7 +391,7 @@ impl LayoutEngine {
             rows,
         )?;
 
-        let mut child_renders: Vec<Lines> = Vec::new();
+        let mut child_renders: Vec<SharedLineBuffer> = Vec::new();
         let mut child_contexts = Vec::new();
         let mut cache_hits = Vec::new();
         let mut max_rows = 0;
@@ -390,21 +412,27 @@ impl LayoutEngine {
             let context = self.context(child_columns, rows);
             let revision = child.base().get_render_revision();
             let had_cached_render = child.base().get_render_cache(child_columns, rows).is_some();
-            let rendered = renderer.render_widget(child, &context);
+            let rendered = renderer.render_widget_lines(child, &context);
             if has_position_stack {
                 self.position_tracker.borrow_mut().pop();
             }
             let child_lines = rendered?;
             cache_hits.push(had_cached_render && revision == child.base().get_render_revision());
             child_contexts.push(context);
-            max_rows = max_rows.max(count(&child_lines));
+            max_rows = max_rows.max(count(&*child_lines));
             child_renders.push(child_lines);
 
             col_offset += child_columns + gap;
         }
 
         if max_rows == 0 {
-            return Ok(Vec::new());
+            if has_position_stack {
+                for child in children {
+                    self.position_tracker.borrow_mut().remove_widget_rect(child);
+                }
+            }
+
+            return Ok(ArrayLineBuffer::shared(Vec::new()));
         }
 
         // Each child's vertical offset, for the cross-axis alignment
@@ -412,8 +440,8 @@ impl LayoutEngine {
         let child_offsets: Vec<i64> = child_renders
             .iter()
             .map(|lines| match vertical_align {
-                Some(VerticalAlign::Center) => (max_rows - count(lines)) >> 1,
-                Some(VerticalAlign::Bottom) => max_rows - count(lines),
+                Some(VerticalAlign::Center) => (max_rows - count(&**lines)) >> 1,
+                Some(VerticalAlign::Bottom) => max_rows - count(&**lines),
                 _ => 0,
             })
             .collect();
@@ -428,7 +456,7 @@ impl LayoutEngine {
                     child_row,
                     child_col,
                     child_column_counts[index],
-                    count(&child_renders[index]),
+                    count(&*child_renders[index]),
                 );
 
                 if child.as_parent().is_some() {
@@ -452,7 +480,7 @@ impl LayoutEngine {
                         self.position_tracker
                             .borrow_mut()
                             .push(child_row, child_col);
-                        let rendered = renderer.render_widget(child, &child_contexts[index]);
+                        let rendered = renderer.render_widget_lines(child, &child_contexts[index]);
                         self.position_tracker.borrow_mut().pop();
                         rendered?;
                     }
@@ -471,11 +499,11 @@ impl LayoutEngine {
             let mut line_parts = Vec::new();
             for (index, child_lines) in child_renders.iter().enumerate() {
                 let child_row = row - child_offsets[index];
-                let mut line = usize::try_from(child_row)
-                    .ok()
-                    .and_then(|child_row| child_lines.get(child_row))
-                    .cloned()
-                    .unwrap_or_default();
+                let mut line = if child_row >= 0 && child_row < count(&**child_lines) {
+                    child_lines.get_line(child_row)?.to_vec()
+                } else {
+                    Vec::new()
+                };
                 let visible_len = width(&line);
                 let cols = child_column_counts[index];
                 if visible_len > cols {
@@ -488,7 +516,7 @@ impl LayoutEngine {
             lines.push(line_parts.join(gap_spaces.as_slice()));
         }
 
-        Ok(lines)
+        Ok(ArrayLineBuffer::shared(lines))
     }
 
     /// The columns of each child: equal shares without flex values;

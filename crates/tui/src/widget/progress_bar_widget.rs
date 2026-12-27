@@ -23,7 +23,7 @@ use super::util::string_utils;
 use super::{AbstractWidget, Lines, ScheduledTickTrait, Widget, WidgetContext, downcast};
 use crate::Result;
 use crate::ansi::AnsiUtils;
-use crate::php::{int_floor, php_int};
+use crate::php::{int_floor, php_int, to_single_line};
 use crate::render::RenderContext;
 
 const TICK_INTERVAL_MS: i64 = 100;
@@ -826,22 +826,4 @@ fn format_memory(memory: i64) -> String {
     }
 
     format!("{memory} B")
-}
-
-/// `toSingleLine()`: `preg_replace('/[\r\n]+/', ' ', $text)`.
-fn to_single_line(text: &[u8]) -> Vec<u8> {
-    let mut result = Vec::with_capacity(text.len());
-    let mut in_break = false;
-    for &b in text {
-        if b == b'\r' || b == b'\n' {
-            if !in_break {
-                result.push(b' ');
-                in_break = true;
-            }
-        } else {
-            result.push(b);
-            in_break = false;
-        }
-    }
-    result
 }

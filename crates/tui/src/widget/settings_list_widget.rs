@@ -12,8 +12,9 @@ use std::rc::{Rc, Weak};
 
 use super::setting_item::SubmenuDone;
 use super::{
-    AbstractWidget, FocusableInterface, FocusableTrait, InputCallback, KeybindingsTrait, Lines,
-    ParentInterface, SettingItem, Widget, WidgetRef, downcast, same_widget,
+    AbstractWidget, FocusableInterface, FocusableTrait, InputCallback, KeybindingLabels,
+    KeybindingsTrait, Lines, ParentInterface, SettingItem, Widget, WidgetRef, downcast,
+    same_widget,
 };
 use crate::Result;
 use crate::ansi::AnsiUtils;
@@ -147,6 +148,18 @@ impl SettingsListWidget {
     /// `setKeybindings()`.
     pub fn set_keybindings(&self, keybindings: Option<Rc<Keybindings>>) -> &Self {
         self.keybindings.set_keybindings(&self.base, keybindings);
+        self
+    }
+
+    /// `getKeybindingLabels()`.
+    #[must_use]
+    pub fn get_keybinding_labels(&self) -> KeybindingLabels {
+        self.keybindings.get_keybinding_labels().unwrap_or_default()
+    }
+
+    /// `setKeybindingLabels()`.
+    pub fn set_keybinding_labels(&self, labels: Option<KeybindingLabels>) -> &Self {
+        self.keybindings.set_keybinding_labels(&self.base, labels);
         self
     }
 
@@ -612,6 +625,14 @@ impl FocusableInterface for SettingsListWidget {
 
     fn set_keybindings(&self, keybindings: Option<Rc<Keybindings>>) {
         Self::set_keybindings(self, keybindings);
+    }
+
+    fn get_keybinding_labels(&self) -> KeybindingLabels {
+        Self::get_keybinding_labels(self)
+    }
+
+    fn set_keybinding_labels(&self, labels: Option<KeybindingLabels>) {
+        Self::set_keybinding_labels(self, labels);
     }
 }
 

@@ -11,7 +11,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Object, PhpArray, Value, php_array};
+use php_value::reflection::engine;
+use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
@@ -22,14 +23,14 @@ use symfony_console::attribute::reflection::reflection_member::{
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
-use symfony_console::input::input_argument::InputArgument;
+use symfony_console::input::input_argument::{IS_ARRAY, InputArgument};
 use symfony_console::input::input_definition::{InputDefinition, Item};
-use symfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
+use symfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
 use symfony_doctrine_bridge::argument_resolver::console::entity_value_resolver::{
     EntityValueResolver, InputObject,
 };
 use symfony_doctrine_bridge::argument_resolver::entity_value_resolver::ExpressionEvaluator;
-use symfony_doctrine_bridge::attribute::map_entity::{MAP_ENTITY, MapEntity};
+use symfony_doctrine_bridge::attribute::map_entity::{MAP_ENTITY, MapEntity, MapEntityExpr};
 use symfony_doctrine_bridge::form::values::ObjectRepositoryObject;
 
 use crate::entity_resolver_mocks::{
@@ -689,4 +690,176 @@ fn testResolveByMappingPrefersInputsOfTheSameKind() {
             repository.find_one_by_calls()
         );
     }
+}
+
+#[rstest]
+#[case(php_array![12])]
+#[case(php_array!["foo"])]
+#[case(php_array![1, 2, 3, 4])]
+#[case(php_array!["foo", "bar", "baz"])]
+fn testResolveWithFindBy(#[case] command_arg: PhpArray) {
+    let command_arg = Value::Array(command_arg);
+    let count = command_arg.as_array().unwrap().len();
+    let expected = vec![std_class(); count];
+    let (manager, repository) = MockManager::with_repository(MockRepository {
+        find_by: Some(expected.clone()),
+        ..MockRepository::default()
+    });
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let input = input(
+        php_array!["entity" => command_arg.clone()],
+        vec![argument("entity")],
+    );
+    let member = create_member(
+        "entity",
+        "array",
+        &[
+            ("class", Value::from("stdClass")),
+            ("mapping", Value::from(php_array!["entity"])),
+        ],
+        Member::default(),
+    );
+
+    let values = resolve(&resolver, "entity", &input, &member).unwrap();
+
+    let expected = PhpArray::list(expected.into_iter().map(Value::Object));
+    assert!(same(&[Value::Array(expected)], &values));
+    assert_eq!(
+        (
+            vec![(php_array!["entity" => command_arg], None, None, None)],
+            vec!["stdClass".to_owned()]
+        ),
+        (repository.find_by_calls(), manager.get_repository_calls())
+    );
+}
+
+#[rstest]
+#[case(false)]
+#[case(true)]
+fn testArrayArgumentSkipsTheIdentifierLookup(#[case] as_option: bool) {
+    let manager = Arc::new(MockManager::default());
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let input = if as_option {
+        let posts = InputOption::simple("posts", None, Some(VALUE_REQUIRED | VALUE_IS_ARRAY), "");
+        input(
+            php_array!["--id" => 7],
+            vec![option("id"), posts.unwrap().into()],
+        )
+    } else {
+        let posts = InputArgument::simple("posts", Some(IS_ARRAY), "");
+        input(
+            php_array!["id" => 7],
+            vec![argument("id"), posts.unwrap().into()],
+        )
+    };
+    let member = create_member(
+        "posts",
+        "array",
+        &[
+            ("class", Value::from("stdClass")),
+            ("id", Value::from("id")),
+        ],
+        Member {
+            as_option,
+            ..Member::default()
+        },
+    );
+
+    let error = resolve(&resolver, "posts", &input, &member).unwrap_err();
+
+    assert_eq!(
+        (NEAR_MISS, Vec::new()),
+        (error.class(), manager.get_repository_calls())
+    );
+}
+
+/// `$repository->findOneBy(['id' => $input->getArgument('entity')])`.
+fn find_one_by_entity(input: &Value, repository: &Value) -> std::result::Result<Value, Thrown> {
+    let input = input.as_object().expect("the input");
+    let id = engine::call(input, "getArgument", &[Value::from("entity")])?;
+    engine::call(
+        repository.as_object().expect("the repository"),
+        "findOneBy",
+        &[Value::from(php_array!["id" => id])],
+    )
+}
+
+/// `new EntityValueResolver($registry, null, new MapEntity(expr: $closure))`.
+fn resolver_with_closure(
+    manager: Arc<MockManager>,
+    closure: impl Fn(&Value, &Value) -> std::result::Result<Value, Thrown> + Send + Sync + 'static,
+) -> EntityValueResolver {
+    EntityValueResolver::new(
+        create_registry(Some(manager)),
+        None,
+        MapEntity {
+            expr: Some(MapEntityExpr::closure(closure)),
+            ..MapEntity::default()
+        },
+        Vec::new(),
+    )
+}
+
+/// `createMember('entity', \stdClass::class)`.
+fn entity_member() -> Parameter {
+    Parameter::new("entity")
+        .typed("stdClass")
+        .with(Argument::default())
+}
+
+#[rstest]
+fn testResolveWithClosure() {
+    let object = std_class();
+    let (manager, repository) =
+        MockManager::with_repository(finding_one_by(Object::clone(&object)));
+    let resolver = resolver_with_closure(Arc::clone(&manager), find_one_by_entity);
+    let input = input(php_array!["entity" => 1], vec![argument("entity")]);
+
+    let values = resolve(&resolver, "entity", &input, &entity_member()).unwrap();
+
+    assert!(same(&[Value::Object(object)], &values));
+    assert_eq!(
+        (
+            Vec::new(),
+            vec![php_array!["id" => 1]],
+            vec!["stdClass".to_owned()]
+        ),
+        (
+            repository.find_calls(),
+            repository.find_one_by_calls(),
+            manager.get_repository_calls()
+        )
+    );
+}
+
+#[rstest]
+fn testResolveWithClosureFailureThrowsException() {
+    let (manager, repository) = MockManager::with_repository(MockRepository {
+        find_one_by: Some(Box::new(|_| Ok(None))),
+        ..MockRepository::default()
+    });
+    let resolver = resolver_with_closure(Arc::clone(&manager), |input, repository| {
+        find_one_by_entity(input, repository)?;
+        Err(Thrown::new(
+            "Doctrine\\DBAL\\Types\\ConversionException",
+            "",
+            0,
+        ))
+    });
+    let input = input(php_array!["entity" => 1], vec![argument("entity")]);
+
+    let error = resolve(&resolver, "entity", &input, &entity_member()).unwrap_err();
+
+    assert_eq!(
+        (
+            RUNTIME_EXCEPTION,
+            vec![php_array!["id" => 1]],
+            vec!["stdClass".to_owned()]
+        ),
+        (
+            error.class(),
+            repository.find_one_by_calls(),
+            manager.get_repository_calls()
+        )
+    );
 }

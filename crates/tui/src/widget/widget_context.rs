@@ -121,7 +121,10 @@ impl WidgetContext {
     ///
     /// What the render throws.
     pub fn render_widget(&self, widget: &WidgetRef, context: &RenderContext) -> Result<Lines> {
-        self.renderer.render_widget(widget, context)
+        Ok(self
+            .renderer
+            .render_widget_lines(widget, context)?
+            .to_array())
     }
 
     /// Schedule a callback every `interval_seconds`, on the TUI's ticks;
@@ -167,6 +170,7 @@ impl WidgetContext {
         if let Some(tree) = self.widget_tree.upgrade() {
             tree.detach(child);
         }
+        self.renderer.remove_widget_rect(child);
     }
 
     /// `getFocusManager()`.

@@ -17,7 +17,7 @@ use super::editor::editor_viewport::EditorViewport;
 use super::util::{KillRing, string_utils};
 use super::{
     AbstractWidget, BracketedPasteTrait, FocusableInterface, FocusableTrait, InputCallback,
-    KeybindingsTrait, Lines, VerticallyExpandableInterface, Widget,
+    KeybindingLabels, KeybindingsTrait, Lines, VerticallyExpandableInterface, Widget,
 };
 use crate::Result;
 use crate::event::{CancelEvent, ChangeEvent, SubmitEvent};
@@ -191,6 +191,18 @@ impl EditorWidget {
     /// `setKeybindings()`.
     pub fn set_keybindings(&self, keybindings: Option<Rc<Keybindings>>) -> &Self {
         self.keybindings.set_keybindings(&self.base, keybindings);
+        self
+    }
+
+    /// `getKeybindingLabels()`.
+    #[must_use]
+    pub fn get_keybinding_labels(&self) -> KeybindingLabels {
+        self.keybindings.get_keybinding_labels().unwrap_or_default()
+    }
+
+    /// `setKeybindingLabels()`.
+    pub fn set_keybinding_labels(&self, labels: Option<KeybindingLabels>) -> &Self {
+        self.keybindings.set_keybinding_labels(&self.base, labels);
         self
     }
 
@@ -619,6 +631,14 @@ impl FocusableInterface for EditorWidget {
 
     fn set_keybindings(&self, keybindings: Option<Rc<Keybindings>>) {
         Self::set_keybindings(self, keybindings);
+    }
+
+    fn get_keybinding_labels(&self) -> KeybindingLabels {
+        Self::get_keybinding_labels(self)
+    }
+
+    fn set_keybinding_labels(&self, labels: Option<KeybindingLabels>) {
+        Self::set_keybinding_labels(self, labels);
     }
 }
 

@@ -450,7 +450,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/dependency-injection | 1,800 | 1,720 | 80 | 0 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/discord-notifier | 36 | 36 | 0 | 0 |
-| symfony/doctrine-bridge | 420 | 412 | 0 | 8 |
+| symfony/doctrine-bridge | 528 | 520 | 0 | 8 |
 | symfony/doctrine-messenger | 177 | 172 | 5 | 0 |
 | symfony/dom-crawler | 295 | 291 | 4 | 0 |
 | symfony/dotenv | 64 | 62 | 2 | 0 |
@@ -613,7 +613,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **36,694** | **34,581** | **1,355** | **758** |
+| **Total** | **36,802** | **34,689** | **1,355** | **758** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use rstest::rstest;
 use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::event::{InputEvent, TickEvent};
+use symfony_tui::event::{EventDispatcher, InputEvent, TickEvent};
 use symfony_tui::input::{Keybindings, key};
 use symfony_tui::render::{RenderContext, Renderer};
 use symfony_tui::style::{Style, StyleSheet};
@@ -14,9 +14,10 @@ use symfony_tui::terminal::env::{getenv, putenv};
 use symfony_tui::terminal::terminal_interface::{Callback, InputCallback};
 use symfony_tui::terminal::{ScreenBuffer, TerminalInterface, VirtualTerminal};
 use symfony_tui::widget::{
-    AbstractWidget, ContainerWidget, InputWidget, Lines, TextWidget, Widget, WidgetRef, same_widget,
+    AbstractWidget, ContainerWidget, InputWidget, Lines, SelectItem, SelectListWidget, TextWidget,
+    Widget, WidgetRef, same_widget,
 };
-use symfony_tui::{Exception, Result, Tui};
+use symfony_tui::{Exception, Result, Tui, TuiOptions};
 
 use crate::support::{assert_contains, assert_not_contains, contains, show};
 
@@ -48,6 +49,22 @@ fn strings(lines: &[Vec<u8>]) -> Vec<String> {
 }
 
 #[test]
+fn testRejectsTerminalUsingDifferentEventDispatcher() {
+    let result = Tui::with(
+        Rc::new(RefCell::new(VirtualTerminal::default())),
+        TuiOptions {
+            event_dispatcher: Some(Rc::new(EventDispatcher::default())),
+            ..TuiOptions::default()
+        },
+    );
+
+    let Err(Exception::InvalidArgument(message)) = result else {
+        panic!("expected an InvalidArgumentException");
+    };
+    assert_eq!("The terminal must use the TUI event dispatcher.", message);
+}
+
+#[test]
 fn testBasicRender() {
     let terminal = terminal(40, 10);
     let tui = Tui::new(terminal.clone());
@@ -59,6 +76,74 @@ fn testBasicRender() {
 
     let output = output(&terminal);
     assert_contains("Hello World", &output);
+}
+
+#[test]
+fn testGetWidgetRectReturnsWhereAWidgetWasDrawn() {
+    let tui = Tui::new(terminal(40, 10));
+    let first: WidgetRef = TextWidget::new("First\nSecond");
+    let third: WidgetRef = TextWidget::new("Third");
+    tui.add(first.clone());
+    tui.add(third.clone());
+
+    tui.start();
+    tui.process_render().unwrap();
+
+    assert_eq!(0, tui.get_widget_rect(&first).unwrap().row);
+    assert_eq!(2, tui.get_widget_rect(&first).unwrap().rows);
+    assert_eq!(
+        2,
+        tui.get_widget_rect(&third).unwrap().row,
+        "A widget starts where the one above it ends."
+    );
+}
+
+#[test]
+fn testGetWidgetRectReturnsNullForAWidgetThatWasNotDrawn() {
+    let tui = Tui::new(terminal(40, 10));
+    tui.add(TextWidget::new("Drawn"));
+
+    tui.start();
+    tui.process_render().unwrap();
+
+    let never_added: WidgetRef = TextWidget::new("Never added");
+    assert!(tui.get_widget_rect(&never_added).is_none());
+}
+
+#[test]
+fn testGetWidgetRectReturnsNullForAWidgetThatIsNotDrawnAnymore() {
+    let tui = Tui::new(terminal(40, 10));
+    let emptied = TextWidget::new("Emptied");
+    tui.add(emptied.clone());
+    let hidden = ContainerWidget::new();
+    tui.add(hidden.clone());
+    let hidden_child: WidgetRef = TextWidget::new("Hidden");
+    hidden.add(hidden_child.clone());
+    let removed = ContainerWidget::new();
+    tui.add(removed.clone());
+    let removed_child: WidgetRef = TextWidget::new("Removed");
+    removed.add(removed_child.clone());
+    let last: WidgetRef = TextWidget::new("Last");
+    tui.add(last.clone());
+
+    tui.start();
+    tui.process_render().unwrap();
+
+    let removed: WidgetRef = removed;
+    emptied.set_text("");
+    hidden
+        .base()
+        .set_style(Some(Rc::new(Style::new().with_hidden(true))));
+    tui.remove(&removed);
+    tui.request_render(false);
+    tui.process_render().unwrap();
+
+    assert!(tui.get_widget_rect(&(emptied as WidgetRef)).is_none());
+    assert!(tui.get_widget_rect(&(hidden as WidgetRef)).is_none());
+    assert!(tui.get_widget_rect(&hidden_child).is_none());
+    assert!(tui.get_widget_rect(&removed).is_none());
+    assert!(tui.get_widget_rect(&removed_child).is_none());
+    assert_eq!(0, tui.get_widget_rect(&last).unwrap().row);
 }
 
 #[test]
@@ -268,7 +353,10 @@ fn testRenderAllLinesRespectWidth() {
     root.add(longer);
     root.add(TextWidget::new("End"));
 
-    let lines = renderer.render(&(root as WidgetRef), 40, 24).unwrap();
+    let lines = renderer
+        .render_frame(&(root as WidgetRef), 40, 24)
+        .unwrap()
+        .to_array();
 
     for (i, line) in lines.iter().enumerate() {
         let width = AnsiUtils::visible_width(line);
@@ -532,6 +620,7 @@ struct SizeStubTerminal {
     rows: Rc<Cell<i64>>,
     output: Rc<RefCell<Vec<u8>>>,
     on_resize: Rc<RefCell<Option<Callback>>>,
+    event_dispatcher: Rc<EventDispatcher>,
 }
 
 impl TerminalInterface for SizeStubTerminal {
@@ -583,6 +672,10 @@ impl TerminalInterface for SizeStubTerminal {
     fn is_virtual(&self) -> bool {
         false
     }
+
+    fn get_event_dispatcher(&self) -> Rc<EventDispatcher> {
+        Rc::clone(&self.event_dispatcher)
+    }
 }
 
 /// `implode("\n", range(1, 30))`.
@@ -603,6 +696,7 @@ fn testStartReadsTheSizeOnceTheTerminalIsStarted() {
     let output = Rc::new(RefCell::new(Vec::new()));
     let on_resize: Rc<RefCell<Option<Callback>>> = Rc::default();
     let terminal = Rc::new(RefCell::new(SizeStubTerminal {
+        event_dispatcher: Rc::default(),
         started,
         rows: rows.clone(),
         output: output.clone(),
@@ -724,7 +818,7 @@ fn testStopRightAfterARestartDoesNotMoveTheCursor(#[case] request_repaint: Repai
 
 /// `new Keybindings(['quit' => [Key::ctrl('c')]])`.
 fn quit_on_ctrl_c() -> Keybindings {
-    Keybindings::new([("quit".to_owned(), vec![key::ctrl("c")])].into(), None)
+    Keybindings::new([("quit".to_owned(), vec![key::ctrl("c")])].into(), None).unwrap()
 }
 
 #[test]
@@ -842,7 +936,8 @@ fn testStopFromInputEventListenerDoesNotCrash() {
     let terminal = terminal(40, 10);
     let tui = Tui::new(terminal.clone());
 
-    let keys = Keybindings::new([("quit".to_owned(), vec![key::UP.to_owned()])].into(), None);
+    let keys =
+        Keybindings::new([("quit".to_owned(), vec![key::UP.to_owned()])].into(), None).unwrap();
     {
         let tui_ref = Rc::downgrade(&tui);
         tui.add_listener(
@@ -1114,6 +1209,80 @@ fn testOnInfersEventClassWithPriority() {
 
     assert_eq!(vec!["high", "low"], *order.borrow());
     tui.stop();
+}
+
+/// The lines of a 40 by 8 screen with a heading, `list` and a footer.
+fn screen_around(list: WidgetRef) -> Vec<Vec<u8>> {
+    let terminal = terminal(40, 8);
+    let tui = Tui::new(terminal.clone());
+    tui.add(TextWidget::new("heading1"));
+    tui.add(list);
+    tui.add(TextWidget::new("footer1"));
+
+    tui.start();
+    tui.process_render().unwrap();
+
+    let mut screen = ScreenBuffer::new(40, 8);
+    screen.write(&output(&terminal));
+    let visible = screen_lines(&screen);
+    tui.stop();
+    visible
+}
+
+/// A list whose first item takes more rows than the screen has.
+fn overflowing_list() -> Rc<SelectListWidget> {
+    SelectListWidget::with(
+        vec![
+            SelectItem::new("a", "word ".repeat(50)),
+            SelectItem::new("b", "another option"),
+        ],
+        5,
+        false,
+        None,
+    )
+}
+
+#[test]
+fn testExpandedSelectListOverflowKeepsSelectedArrowVisible() {
+    let list = overflowing_list();
+    list.expand_vertically(true);
+
+    let visible = screen_around(list);
+
+    assert!(
+        visible.iter().any(|line| contains(line, "→")),
+        "The selected arrow must remain visible on the rendered screen."
+    );
+    assert!(
+        visible.iter().any(|line| contains(line, "heading1")),
+        "The heading must remain visible on the rendered screen."
+    );
+    assert!(
+        visible.iter().any(|line| contains(line, "footer1")),
+        "The footer must remain visible on the rendered screen."
+    );
+}
+
+#[test]
+fn testExpandedSelectListContainerKeepsSelectedArrowVisible() {
+    let wrap = ContainerWidget::new();
+    wrap.expand_vertically(true);
+    wrap.add(overflowing_list());
+
+    let visible = screen_around(wrap);
+
+    assert!(
+        visible.iter().any(|line| contains(line, "→")),
+        "An expanding container around the list keeps the selected arrow visible."
+    );
+    assert!(
+        visible.iter().any(|line| contains(line, "heading1")),
+        "An expanding container around the list keeps the heading visible."
+    );
+    assert!(
+        visible.iter().any(|line| contains(line, "footer1")),
+        "An expanding container around the list keeps the footer visible."
+    );
 }
 
 #[rstest]

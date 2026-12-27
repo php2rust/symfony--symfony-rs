@@ -75,6 +75,16 @@ impl PositionTracker {
             .insert(key(widget), (Rc::downgrade(widget), rect));
     }
 
+    /// Forget the position of a widget and of its descendants, as they
+    /// are not drawn anymore.
+    pub fn remove_widget_rect(&mut self, widget: &WidgetRef) {
+        self.widget_positions.remove(&key(widget));
+
+        for child in widget.as_parent().map_or_default(ParentInterface::all) {
+            self.remove_widget_rect(&child);
+        }
+    }
+
     /// Move a widget whose subtree was not walked (a cache hit) to a new
     /// rect, shifting its descendants by as much; false when its
     /// descendants' positions are not known.

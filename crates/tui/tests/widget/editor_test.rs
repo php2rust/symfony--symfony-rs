@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use rstest::rstest;
 use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::event::{ChangeEvent, SubmitEvent};
+use symfony_tui::event::{ChangeEvent, PasteCompletedEvent, PasteStartedEvent, SubmitEvent};
 use symfony_tui::render::{RenderContext, Renderer};
 use symfony_tui::style::{Style, StyleSheet, StyleSheetHooks};
 use symfony_tui::terminal::{SharedTerminal, VirtualTerminal};
@@ -101,6 +101,41 @@ fn testOnChangeCallback() {
     editor.handle_input(b"X");
 
     assert_eq!(Some(b"X".to_vec()), changed_text.take());
+}
+
+#[test]
+fn testPasteLifecycleEventsAreDispatchedWhilePasteIsReceived() {
+    let terminal = Rc::new(RefCell::new(VirtualTerminal::new(80, 24, false)));
+    let tui = Tui::new(terminal.clone());
+    let editor = EditorWidget::new();
+    let editor_ref: WidgetRef = editor.clone();
+    let events = Rc::new(RefCell::new(Vec::new()));
+
+    tui.add(editor_ref.clone());
+    tui.set_focus(Some(&editor_ref));
+    let sink = Rc::clone(&events);
+    tui.add_listener(
+        move |_: &mut PasteStartedEvent| sink.borrow_mut().push("started"),
+        0,
+    );
+    let sink = Rc::clone(&events);
+    tui.add_listener(
+        move |_: &mut PasteCompletedEvent| sink.borrow_mut().push("completed"),
+        0,
+    );
+    tui.start();
+
+    VirtualTerminal::simulate_input_shared(&terminal, b"\x1b[200~Hello");
+
+    assert_eq!(["started"], **events.borrow());
+    assert_eq!(b"", &editor.get_text()[..]);
+
+    VirtualTerminal::simulate_input_shared(&terminal, b" World\x1b[201~");
+
+    assert_eq!(["started", "completed"], **events.borrow());
+    assert_eq!(b"Hello World", &editor.get_text()[..]);
+
+    tui.stop();
 }
 
 #[test]
@@ -1312,7 +1347,8 @@ fn testRenderResolvesElementStylesOncePerPass() {
             style_sheet: Some(stylesheet),
             ..TuiOptions::default()
         },
-    );
+    )
+    .unwrap();
     let editor = EditorWidget::new();
     let editor_ref: WidgetRef = editor.clone();
     tui.add(editor_ref);
@@ -1493,7 +1529,8 @@ fn testScrollWithWrappingLinesKeepsCursorVisible() {
             renderer: Some(Rc::clone(&renderer)),
             ..TuiOptions::default()
         },
-    );
+    )
+    .unwrap();
 
     let editor = EditorWidget::new();
     editor.expand_vertically(true);
@@ -1530,7 +1567,10 @@ fn testScrollWithWrappingLinesKeepsCursorVisible() {
     let root = ContainerWidget::new();
     root.add(editor_ref);
     editor.base().invalidate();
-    let result = renderer.render(&(root as WidgetRef), 50, 15).unwrap();
+    let result = renderer
+        .render_frame(&(root as WidgetRef), 50, 15)
+        .unwrap()
+        .to_array();
     let all_content = result.join(&b"\n"[..]);
     assert_not_contains("Line 0:", &all_content);
 

@@ -261,6 +261,366 @@ fn testSubscribersAreSkippedIfListenerDefinedForSameDefinition(mut container: Co
     );
 }
 
+/// `[[[$event], $id], ...]`.
+fn listeners(listeners: &[(&str, &str)]) -> Value {
+    Value::from(PhpArray::list(
+        listeners.iter().map(|(event, id)| listener(event, id)),
+    ))
+}
+
+/// The second argument of the event manager of `connection`.
+fn event_manager_listeners(container: &ContainerBuilder, connection: &str) -> Value {
+    container
+        .get_definition(&format!(
+            "doctrine.dbal.{connection}_connection.event_manager"
+        ))
+        .unwrap()
+        .argument(1)
+        .unwrap()
+}
+
+#[rstest]
+fn testListenerWithoutPriorityIsPlacedByItsConstraints(mut container: ContainerBuilder) {
+    let a = container.register("a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo", "priority" => 10]);
+    let x = container.register("x", Some("stdClass")).unwrap();
+    tag(&x, php_array!["event" => "bar", "priority" => 5]);
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(&b, php_array!["event" => "foo"]);
+    let c = container.register("c", Some("stdClass")).unwrap();
+    tag(&c, php_array!["event" => "foo", "before" => "a"]);
+    let e = container.register("e", Some("stdClass")).unwrap();
+    tag(
+        &e,
+        php_array!["event" => "foo", "priority" => Value::Null, "after" => php_array!["f"]],
+    );
+    let f = container.register("f", Some("stdClass")).unwrap();
+    tag(&f, php_array!["event" => "foo", "priority" => -5]);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        listeners(&[
+            ("foo", "c"),
+            ("bar", "x"),
+            ("foo", "a"),
+            ("foo", "b"),
+            ("foo", "f"),
+            ("foo", "e")
+        ]),
+        event_manager_listeners(&container, "default")
+    );
+}
+
+#[rstest]
+fn testConstraintsReorderListenersSharingAPriority(mut container: ContainerBuilder) {
+    let a = container.register("a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo", "priority" => 5]);
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(
+        &b,
+        php_array!["event" => "foo", "priority" => 5, "before" => "a"],
+    );
+    let c = container.register("c", Some("stdClass")).unwrap();
+    tag(&c, php_array!["event" => "foo"]);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        listeners(&[("foo", "b"), ("foo", "a"), ("foo", "c")]),
+        event_manager_listeners(&container, "default")
+    );
+}
+
+#[rstest]
+fn testConstraintCrossingAPriorityThrows(mut container: ContainerBuilder) {
+    let a = container.register("a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo", "priority" => 10]);
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(
+        &b,
+        php_array!["event" => "foo", "priority" => 0, "before" => "a"],
+    );
+
+    let error = process(&mut container).unwrap_err();
+    assert!(
+        matches!(error.kind(), ErrorKind::InvalidArgument),
+        "{error}"
+    );
+    assert_eq!(
+        "Cannot order the listeners of event \"foo\" on connection \"default\": the priority of \"b\" (0) contradicts its \"before\" constraint on \"a\" (10): raise it to 10 or more, remove it, or drop the constraint.",
+        error.message()
+    );
+}
+
+#[rstest]
+fn testConstraintTargetingAClass(mut container: ContainerBuilder) {
+    let a = container.register("a", Some("ArrayObject")).unwrap();
+    tag(&a, php_array!["event" => "foo"]);
+    container
+        .register("b.parent", Some("ArrayIterator"))
+        .unwrap()
+        .set_abstract(true);
+    let b = Definition::child("b.parent");
+    tag(&b, php_array!["event" => "foo"]);
+    container.set_definition("b", b).unwrap();
+    let c = container.register("c", Some("stdClass")).unwrap();
+    tag(
+        &c,
+        php_array!["event" => "foo", "before" => php_array!["ArrayObject", "ArrayIterator"]],
+    );
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        listeners(&[("foo", "c"), ("foo", "a"), ("foo", "b")]),
+        event_manager_listeners(&container, "default")
+    );
+}
+
+#[rstest]
+fn testConstraintTargetingAnAlias(mut container: ContainerBuilder) {
+    let a = container.register("debug.a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo", "priority" => 8]);
+    container.set_alias("a", "debug.a").unwrap();
+    container.set_alias("app.a", "a").unwrap();
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(&b, php_array!["event" => "foo", "before" => "a"]);
+    let c = container.register("c", Some("stdClass")).unwrap();
+    tag(&c, php_array!["event" => "foo", "before" => "app.a"]);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        listeners(&[("foo", "b"), ("foo", "c"), ("foo", "debug.a")]),
+        event_manager_listeners(&container, "default")
+    );
+}
+
+#[rstest]
+fn testConstraintTargetingADeprecatedAliasTriggersItsDeprecation(mut container: ContainerBuilder) {
+    let a = container.register("a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo", "priority" => 8]);
+    container
+        .set_alias("old", "a")
+        .unwrap()
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(&b, php_array!["event" => "foo", "before" => "old"]);
+
+    let ((), deprecations) =
+        symfony_deprecation_contracts::collect(|| process(&mut container).unwrap());
+    let messages: Vec<String> = deprecations
+        .iter()
+        .map(|deprecation| String::from_utf8_lossy(&deprecation.message).into_owned())
+        .collect();
+    assert_eq!(vec!["Since vendor/pkg 1.0: The \"old\" alias is deprecated. It is being referenced by the \"before\" constraint of the \"b\" service.".to_owned()], messages);
+
+    assert_eq!(
+        listeners(&[("foo", "b"), ("foo", "a")]),
+        event_manager_listeners(&container, "default")
+    );
+}
+
+#[rstest]
+fn testConstraintOfADeprecatedListenerTargetingADeprecatedAliasTriggersNoDeprecation(
+    mut container: ContainerBuilder,
+) {
+    let a = container.register("a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo"]);
+    container
+        .set_alias("old", "a")
+        .unwrap()
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(&b, php_array!["event" => "foo", "before" => "old"]);
+    b.set_deprecated(
+        "vendor/pkg",
+        "1.0",
+        "The \"%service_id%\" service is deprecated.",
+    )
+    .unwrap();
+
+    let ((), deprecations) =
+        symfony_deprecation_contracts::collect(|| process(&mut container).unwrap());
+    let messages: Vec<String> = deprecations
+        .iter()
+        .map(|deprecation| String::from_utf8_lossy(&deprecation.message).into_owned())
+        .collect();
+    assert_eq!(Vec::<String>::new(), messages);
+
+    assert_eq!(
+        listeners(&[("foo", "b"), ("foo", "a")]),
+        event_manager_listeners(&container, "default")
+    );
+}
+
+#[rstest]
+fn testConstraintOnAbsentTargetIsIgnored(mut container: ContainerBuilder) {
+    let a = container.register("a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo"]);
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(
+        &b,
+        php_array!["event" => "foo", "before" => "missing", "after" => "App\\Missing"],
+    );
+    let c = container.register("c", Some("stdClass")).unwrap();
+    tag(&c, php_array!["event" => "bar"]);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        listeners(&[("foo", "a"), ("foo", "b"), ("bar", "c")]),
+        event_manager_listeners(&container, "default")
+    );
+}
+
+#[test]
+fn testConstraintsAreScopedPerConnectionAndEvent() {
+    let mut container = create_builder(true);
+
+    let a = container.register("a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo"]);
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(&b, php_array!["event" => "foo", "connection" => "second"]);
+    tag(&b, php_array!["event" => "bar"]);
+    let c = container.register("c", Some("stdClass")).unwrap();
+    tag(&c, php_array!["event" => "foo", "before" => "b"]);
+    tag(&c, php_array!["event" => "bar"]);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        listeners(&[("foo", "a"), ("bar", "b"), ("foo", "c"), ("bar", "c")]),
+        event_manager_listeners(&container, "default")
+    );
+    assert_eq!(
+        listeners(&[
+            ("foo", "a"),
+            ("foo", "c"),
+            ("bar", "b"),
+            ("foo", "b"),
+            ("bar", "c")
+        ]),
+        event_manager_listeners(&container, "second")
+    );
+}
+
+#[rstest]
+fn testConstraintsReorderAddEventListenerCalls(mut container: ContainerBuilder) {
+    container
+        .register(
+            "doctrine.dbal.default_connection.event_manager",
+            Some("Doctrine\\Common\\EventManager"),
+        )
+        .unwrap();
+
+    let a = container.register("a", Some("stdClass")).unwrap();
+    tag(&a, php_array!["event" => "foo"]);
+    let x = container.register("x", Some("stdClass")).unwrap();
+    tag(&x, php_array!["event" => "bar"]);
+    let b = container.register("b", Some("stdClass")).unwrap();
+    tag(&b, php_array!["event" => "foo", "before" => "a"]);
+
+    process(&mut container).unwrap();
+
+    let calls: Vec<(Value, String)> = container
+        .get_definition("doctrine.dbal.default_connection.event_manager")
+        .unwrap()
+        .method_calls()
+        .values()
+        .map(|call| {
+            let call: Vec<&Value> = call.as_array().unwrap().values().collect();
+            let arguments: Vec<&Value> = call[1].as_array().unwrap().values().collect();
+            assert_eq!(&Value::from("addEventListener"), call[0]);
+            (
+                arguments[0].clone(),
+                Reference::from_value(arguments[1]).unwrap().id().to_owned(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        vec![
+            (Value::from(php_array!["foo"]), "b".to_owned()),
+            (Value::from(php_array!["bar"]), "x".to_owned()),
+            (Value::from(php_array!["foo"]), "a".to_owned()),
+        ],
+        calls
+    );
+}
+
+#[test]
+fn testListenersWithoutConstraintsKeepTheirOrder() {
+    let mut without_constraints = create_builder(true);
+    let mut with_noop_constraints = create_builder(true);
+
+    for (noop, container) in [
+        (false, &mut without_constraints),
+        (true, &mut with_noop_constraints),
+    ] {
+        let a = container.register("a", Some("stdClass")).unwrap();
+        tag(&a, php_array!["event" => "foo", "priority" => Value::Null]);
+        tag(
+            &a,
+            php_array!["event" => "bar", "priority" => -5, "connection" => "second"],
+        );
+        let b = container.register("b", Some("stdClass")).unwrap();
+        tag(&b, php_array!["event" => "foo", "priority" => 5]);
+        let mut c_tag = php_array!["event" => "foo", "connection" => "default"];
+        let mut d_tag = php_array!["event" => "bar", "priority" => 3];
+        if noop {
+            c_tag.insert("before", Value::Array(PhpArray::new()));
+            c_tag.insert("after", Value::from("missing"));
+            d_tag.insert("before", Value::from("a"));
+        }
+        tag(&container.register("c", Some("stdClass")).unwrap(), c_tag);
+        tag(&container.register("d", Some("stdClass")).unwrap(), d_tag);
+
+        process(container).unwrap();
+    }
+
+    assert_eq!(
+        listeners(&[("foo", "b"), ("bar", "d"), ("foo", "a"), ("foo", "c")]),
+        event_manager_listeners(&without_constraints, "default")
+    );
+    assert_eq!(
+        listeners(&[("foo", "b"), ("bar", "d"), ("foo", "a"), ("bar", "a")]),
+        event_manager_listeners(&without_constraints, "second")
+    );
+
+    let locator_id = |container: &ContainerBuilder, connection: &str| {
+        let definition = container
+            .get_definition(&format!(
+                "doctrine.dbal.{connection}_connection.event_manager"
+            ))
+            .unwrap();
+        let locator = definition.argument(0).unwrap();
+        Reference::from_value(&locator).unwrap().id().to_owned()
+    };
+    for connection in ["default", "second"] {
+        assert_eq!(
+            (
+                event_manager_listeners(&without_constraints, connection),
+                locator_id(&without_constraints, connection)
+            ),
+            (
+                event_manager_listeners(&with_noop_constraints, connection),
+                locator_id(&with_noop_constraints, connection)
+            )
+        );
+    }
+}
+
 #[test]
 fn testProcessNoTaggedServices() {
     let mut container = create_builder(true);

@@ -30,6 +30,7 @@ use rustix::io::Errno;
 
 use super::env;
 use super::terminal_interface::{Callback, InputCallback, TerminalInterface};
+use crate::event::EventDispatcher;
 use crate::input::StdinBuffer;
 use crate::php::trim;
 
@@ -53,6 +54,7 @@ pub struct Terminal {
 /// The terminal's state, shared with its event loop callbacks.
 #[derive(Default)]
 struct Inner {
+    event_dispatcher: Rc<EventDispatcher>,
     stdin_buffer: RefCell<Option<StdinBuffer>>,
     initial_stty_state: RefCell<Vec<u8>>,
     kitty_protocol_active: Cell<bool>,
@@ -96,8 +98,17 @@ impl Terminal {
     /// `new Terminal()`.
     #[must_use]
     pub fn new() -> Self {
+        Self::with_event_dispatcher(Rc::default())
+    }
+
+    /// `new Terminal($eventDispatcher)`.
+    #[must_use]
+    pub fn with_event_dispatcher(event_dispatcher: Rc<EventDispatcher>) -> Self {
         Self {
-            inner: Rc::new(Inner::default()),
+            inner: Rc::new(Inner {
+                event_dispatcher,
+                ..Inner::default()
+            }),
         }
     }
 
@@ -239,10 +250,20 @@ impl TerminalInterface for Terminal {
         *inner.stdin_callback_id.borrow_mut() = Some(stdin_callback_id);
     }
 
+    fn get_event_dispatcher(&self) -> Rc<EventDispatcher> {
+        Rc::clone(&self.inner.event_dispatcher)
+    }
+
     fn stop(&mut self) {
+        if let Some(dispatch) = self.stop_quietly() {
+            dispatch();
+        }
+    }
+
+    fn stop_quietly(&mut self) -> Option<Box<dyn FnOnce()>> {
         let inner = &self.inner;
         if !inner.started.get() {
-            return;
+            return None;
         }
         inner.started.set(false);
         inner.generation.set(inner.generation.get().wrapping_add(1));
@@ -273,10 +294,8 @@ impl TerminalInterface for Terminal {
             discard_pending_input();
         }
 
-        // Clear stdin buffer
-        if let Some(mut stdin_buffer) = inner.stdin_buffer.take() {
-            stdin_buffer.clear();
-        }
+        // Clear stdin buffer; an open paste is completed, which its listeners are told once the terminal is released
+        let stdin_buffer = inner.stdin_buffer.take();
 
         // Restore terminal state
         let initial_stty_state = inner.initial_stty_state.borrow().clone();
@@ -291,6 +310,9 @@ impl TerminalInterface for Terminal {
             inner.on_kitty_protocol_activated.take(),
         );
         drop(callbacks);
+
+        stdin_buffer
+            .map(|mut stdin_buffer| -> Box<dyn FnOnce()> { Box::new(move || stdin_buffer.clear()) })
     }
 
     fn write(&mut self, data: &[u8]) {
@@ -321,55 +343,6 @@ impl TerminalInterface for Terminal {
 
     fn is_kitty_protocol_active(&self) -> bool {
         self.inner.kitty_protocol_active.get()
-    }
-
-    fn move_by(&mut self, lines: i64) {
-        if lines > 0 {
-            write(format!("\x1b[{lines}B").as_bytes());
-        } else if lines < 0 {
-            write(format!("\x1b[{}A", -lines).as_bytes());
-        }
-    }
-
-    fn hide_cursor(&mut self) {
-        write(b"\x1b[?25l");
-    }
-
-    fn show_cursor(&mut self) {
-        write(b"\x1b[?25h");
-    }
-
-    fn clear_line(&mut self) {
-        write(b"\x1b[2K");
-    }
-
-    fn clear_from_cursor(&mut self) {
-        write(b"\x1b[0J");
-    }
-
-    fn clear_screen(&mut self) {
-        write(b"\x1b[2J\x1b[H");
-    }
-
-    fn set_title(&mut self, title: &[u8]) {
-        // preg_replace("/[\x00-\x1f\x7f]|\xc2[\x80-\x9f]/", '', $title)
-        let mut safe = Vec::with_capacity(title.len());
-        let mut i = 0;
-        while i < title.len() {
-            match title[i] {
-                0x00..=0x1f | 0x7f => i += 1,
-                0xc2 if matches!(title.get(i + 1), Some(0x80..=0x9f)) => i += 2,
-                byte => {
-                    safe.push(byte);
-                    i += 1;
-                }
-            }
-        }
-
-        let mut sequence = b"\x1b]0;".to_vec();
-        sequence.extend_from_slice(&safe);
-        sequence.push(0x07);
-        write(&sequence);
     }
 
     fn bell(&mut self) {
@@ -421,6 +394,9 @@ impl Inner {
 
         if self.generation.get() == generation {
             *self.stdin_buffer.borrow_mut() = Some(stdin_buffer);
+        } else {
+            // What stop() does to the buffer it cannot see here
+            stdin_buffer.clear();
         }
     }
 
@@ -458,7 +434,8 @@ impl Inner {
 
     /// Set up `StdinBuffer` to split batched input into individual sequences.
     fn setup_stdin_buffer(self: &Rc<Self>) {
-        let mut stdin_buffer = StdinBuffer::new();
+        let mut stdin_buffer =
+            StdinBuffer::with_event_dispatcher(Rc::clone(&self.event_dispatcher));
         let generation = self.generation.get();
 
         // Forward individual sequences to the input handler
