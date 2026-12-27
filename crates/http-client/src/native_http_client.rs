@@ -375,6 +375,10 @@ impl HttpClientInterface for NativeHttpClient {
         CLASS
     }
 
+    fn default_options(&self) -> Option<&PhpArray> {
+        Some(&self.default_options)
+    }
+
     fn reset(&self) {
         Self::reset(self);
     }

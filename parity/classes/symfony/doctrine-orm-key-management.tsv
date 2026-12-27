@@ -1,0 +1,9 @@
+# symfony/doctrine-orm-key-management at 4503fa6c754efb926fdcc602bb9b3fc5a72be99c: upstream file	classes	code lines	status	rust files
+Attribute/BlindIndexed.php	BlindIndexed	10	ported	crates/doctrine-orm-key-management/src/attribute.rs
+Attribute/Encrypted.php	Encrypted	9	ported	crates/doctrine-orm-key-management/src/attribute.rs
+DependencyInjection/ConfigureEncryptedColumns.php	ConfigureEncryptedColumns	19	ported	crates/doctrine-orm-key-management/src/dependency_injection/configure_encrypted_columns.rs
+DependencyInjection/RegisterBlindIndexesPass.php	RegisterBlindIndexesPass	67	ported	crates/doctrine-orm-key-management/src/dependency_injection/register_blind_indexes_pass.rs
+DependencyInjection/RegisterEncryptedColumnsPass.php	RegisterEncryptedColumnsPass	118	ported	crates/doctrine-orm-key-management/src/dependency_injection/register_encrypted_columns_pass.rs
+EventListener/BlindIndexListener.php	BlindIndexListener	80	ported	crates/doctrine-orm-key-management/src/event_listener/blind_index_listener.rs
+EventListener/EncryptedColumnListener.php	EncryptedColumnListener	137	ported	crates/doctrine-orm-key-management/src/event_listener/encrypted_column_listener.rs
+SchemaListener/DataKeyStoreSchemaListener.php	DataKeyStoreSchemaListener	29	ported	crates/doctrine-orm-key-management/src/data_key_store_schema_listener.rs

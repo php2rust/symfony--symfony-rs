@@ -1,0 +1,5 @@
+# symfony/azure-keyvault-key-management at 6c98993ee3525f022331eb216c4d49b05a3fde44: upstream file	classes	code lines	status	rust files
+AzureKeyVault.php	AzureKeyVault	262	ported	crates/azure-keyvault-key-management/src/azure_key_vault.rs
+AzureKeyVaultFactory.php	AzureKeyVaultFactory	108	ported	crates/azure-keyvault-key-management/src/azure_key_vault_factory.rs
+ClientCredentialsTokenProvider.php	ClientCredentialsTokenProvider	72	ported	crates/azure-keyvault-key-management/src/client_credentials_token_provider.rs
+TokenProviderInterface.php	TokenProviderInterface	7	ported	crates/azure-keyvault-key-management/src/token_provider.rs

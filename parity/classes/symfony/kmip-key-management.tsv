@@ -1,0 +1,11 @@
+# symfony/kmip-key-management at c3adf3e7463e85cfe880415ceae57da398ed5ba6: upstream file	classes	code lines	status	rust files
+Kmip/Aead.php	Aead	114	ported	crates/kmip-key-management/src/kmip/aead.rs
+Kmip/FrameTooLarge.php	FrameTooLarge	5	ported	crates/kmip-key-management/src/kmip/failure.rs
+Kmip/OperationFailed.php	OperationFailed	9	ported	crates/kmip-key-management/src/kmip/failure.rs
+Kmip/ProtocolClient.php	ProtocolClient	281	ported	crates/kmip-key-management/src/kmip/protocol_client.rs
+Kmip/ProtocolVersion.php	ProtocolVersion	7	ported	crates/kmip-key-management/src/kmip/protocol_version.rs
+Kmip/RequestClientInterface.php	RequestClientInterface	17	ported	crates/kmip-key-management/src/kmip/request_client_interface.rs
+Kmip/StreamTransport.php	StreamTransport	140	ported	crates/kmip-key-management/src/kmip/stream_transport.rs
+Kmip/Ttlv.php	Ttlv	149	ported	crates/kmip-key-management/src/kmip/ttlv.rs
+KmipKms.php	KmipKms	98	ported	crates/kmip-key-management/src/kmip_kms.rs
+KmipKmsFactory.php	KmipKmsFactory	99	ported	crates/kmip-key-management/src/kmip_kms_factory.rs

@@ -1,0 +1,32 @@
+[package]
+name = "symfony-doctrine-dbal-key-management"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/doctrine-dbal-key-management: a data key store and an encrypted column type for Doctrine DBAL"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+php2rust-doctrine-dbal = { workspace = true }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-key-management = { path = "../key-management" }
+symfony-uid = { path = "../uid" }
+
+[dev-dependencies]
+# `sodium_crypto_box_keypair()`, as symfony/key-management uses it.
+crypto_box = { version = "0.9.1", default-features = false, features = ["alloc", "getrandom", "salsa20", "seal"] }
+php2rust-doctrine-dbal = { workspace = true, features = ["pdo_sqlite"] }
+psr-log = { workspace = true }
+rstest = "0.26.1"
+symfony-key-management = { path = "../key-management", features = ["test"] }
+
+[lints]
+workspace = true

@@ -16,7 +16,8 @@
 // (without .php) to describe instead of all of them.
 //
 // Run with scripts/record.sh doctrine-bridge-fixtures (Tests/Fixtures) or
-// doctrine-bridge-property-info-fixtures (Tests/PropertyInfo/Fixtures).
+// doctrine-bridge-property-info-fixtures (Tests/PropertyInfo/Fixtures),
+// or doctrine-orm-key-management-fixtures (that package's Tests/Fixtures).
 
 namespace {
     ini_set('display_errors', 'stderr');
@@ -25,7 +26,7 @@ namespace {
     require __DIR__.'/lib/typed.php';
     require __DIR__.'/lib/attributes.php';
 
-    upstream_install('symfony/doctrine-bridge');
+    upstream_install(getenv('FIXTURES_PACKAGE') ?: 'symfony/doctrine-bridge');
 }
 
 namespace {
@@ -37,7 +38,7 @@ namespace {
         $out = [];
         foreach ($reflectionAttributes as $attribute) {
             $name = $attribute->getName();
-            if (! is_subclass_of($name, MappingAttribute::class)) {
+            if (! is_subclass_of($name, MappingAttribute::class) && ! str_starts_with($name, 'Symfony\\Component\\KeyManagement\\Bridge\\DoctrineOrm\\')) {
                 continue;
             }
 
@@ -47,7 +48,8 @@ namespace {
                 continue;
             }
 
-            // A mapping attribute the application declares.
+            // A mapping attribute the application declares, or one of
+            // doctrine-orm-key-management's.
             $flags = (new ReflectionClass($name))->getAttributes(Attribute::class)[0]->newInstance()->flags;
             $out[] = ['custom', $name, ($flags & Attribute::IS_REPEATABLE) > 0, typed_value($instance)];
         }
@@ -159,8 +161,11 @@ namespace {
     // FIXTURES_DIR: the fixture directory under Tests/ (Fixtures, or
     // PropertyInfo/Fixtures for DoctrineExtractorTest).
     $sub = getenv('FIXTURES_DIR') ?: 'Fixtures';
-    $prefix = 'Symfony\\Bridge\\Doctrine\\Tests\\'.str_replace('/', '\\', $sub).'\\';
-    $dir = '/work/upstream/symfony/doctrine-bridge/Tests/'.$sub;
+    // FIXTURES_PACKAGE and FIXTURES_NAMESPACE: another package that has
+    // entity fixtures, and the namespace of its tests.
+    $namespace = getenv('FIXTURES_NAMESPACE') ?: 'Symfony\\Bridge\\Doctrine\\Tests';
+    $prefix = $namespace.'\\'.str_replace('/', '\\', $sub).'\\';
+    $dir = '/work/upstream/'.(getenv('FIXTURES_PACKAGE') ?: 'symfony/doctrine-bridge').'/Tests/'.$sub;
     $names = array_slice($argv, 1);
     if (!$names) {
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
@@ -210,8 +215,9 @@ namespace {
     }
 
     // The other attributes (validator constraints, auto-mapping), in the
-    // format of lib/attributes.php: "validator_attributes".
-    foreach (array_keys($described) as $class) {
+    // format of lib/attributes.php: "validator_attributes" (the fixtures
+    // of another package have none).
+    foreach (getenv('FIXTURES_PACKAGE') === 'symfony/doctrine-bridge' ? array_keys($described) : [] as $class) {
         $reflection = new ReflectionClass($class);
         $recorded = record_file_attributes(file_get_contents($reflection->getFileName()));
         $all = class_attributes($reflection, $recorded);

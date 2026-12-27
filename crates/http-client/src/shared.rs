@@ -41,6 +41,10 @@ impl HttpClientInterface for DynClient {
         ))
     }
 
+    fn default_options(&self) -> Option<&PhpArray> {
+        self.0.default_options()
+    }
+
     fn reset(&self) {
         self.0.reset();
     }

@@ -1,0 +1,4 @@
+# symfony/doctrine-dbal-key-management at ee9140bcd48b1a32c7c34e349fd62d022da7600e: upstream file	classes	code lines	status	rust files
+BinaryColumn.php	BinaryColumn	8	ported	crates/doctrine-dbal-key-management/src/binary_column.rs
+DataKeyStore.php	DataKeyStore	296	ported	crates/doctrine-dbal-key-management/src/data_key_store.rs
+EncryptedType.php	EncryptedType	66	ported	crates/doctrine-dbal-key-management/src/encrypted_type.rs

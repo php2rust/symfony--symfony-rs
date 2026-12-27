@@ -1,0 +1,4 @@
+# symfony/flysystem-key-management at af0a08ccb012825736a9b53436ef2dced54efdf2: upstream file	classes	code lines	status	rust files
+DependencyInjection/RegisterFlysystemStoragesPass.php	RegisterFlysystemStoragesPass	18	ported	crates/flysystem-key-management/src/dependency_injection.rs
+FlysystemKeyLoader.php	FlysystemKeyLoader	51	ported	crates/flysystem-key-management/src/flysystem_key_loader.rs
+FlysystemKmsFactory.php	FlysystemKmsFactory	77	ported	crates/flysystem-key-management/src/flysystem_kms_factory.rs

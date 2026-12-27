@@ -1,0 +1,30 @@
+[package]
+name = "symfony-kmip-key-management"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/kmip-key-management: a KMS client for servers that speak KMIP"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+# TLS with PHP's `ssl` options (the module `http_stream`), as in mailer.
+php2rs-compatibility-tools = { workspace = true, features = ["http-stream"] }
+symfony-key-management = { path = "../key-management" }
+zeroize = "1.9"
+
+[dev-dependencies]
+rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
+rstest = "0.26.1"
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,21 @@
+# symfony-doctrine-orm-key-management
+
+Port of `symfony/doctrine-orm-key-management` v8.2.1 (`4503fa6c`): encrypted columns and
+blind indexes of entities, on the port of doctrine/orm.
+
+MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
+code is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
+
+- `Encrypted` marks a column that is encrypted at rest, and `BlindIndexed` a column
+  that has the search tag of another one. Both convert to a mapping attribute of the
+  ORM port.
+- `event_listener::EncryptedColumnListener` gives the columns their types, and
+  `event_listener::BlindIndexListener` writes the tags on flush.
+- `DataKeyStoreSchemaListener` adds the table of the data key store to the schema.
+- `dependency_injection` has the compiler passes and `ConfigureEncryptedColumns`.
+
+The entities of the tests are recorded from PHP
+(`scripts/record.sh doctrine-orm-key-management-fixtures`).
+
+Tests: `cargo test -p symfony-doctrine-orm-key-management` (SQLite). Two tests are
+`pending`: one needs doctrine/orm 3.9, the other one `KeyManagementBundle`.

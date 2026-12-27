@@ -80,7 +80,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -277,7 +276,7 @@ dependencies = [
 [[package]]
 name = "async-aws-core"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-core",
 ]
@@ -285,7 +284,7 @@ dependencies = [
 [[package]]
 name = "async-aws-dynamo-db"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-dynamo-db",
 ]
@@ -293,7 +292,7 @@ dependencies = [
 [[package]]
 name = "async-aws-ses"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-ses",
 ]
@@ -301,7 +300,7 @@ dependencies = [
 [[package]]
 name = "async-aws-sns"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-sns",
 ]
@@ -309,7 +308,7 @@ dependencies = [
 [[package]]
 name = "async-aws-sqs"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-sqs",
 ]
@@ -862,8 +861,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"
 dependencies = [
  "cfg-if",
+ "cipher 0.5.2",
  "cpufeatures 0.3.1",
  "rand_core 0.10.1",
+]
+
+[[package]]
+name = "chacha20poly1305"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9b89e1c441e926b9c82a8d023f6e1b7ae0adcfaa7d621814e4d60789bac751cb"
+dependencies = [
+ "aead 0.6.1",
+ "chacha20",
+ "cipher 0.5.2",
+ "poly1305 0.9.1",
 ]
 
 [[package]]
@@ -1246,7 +1258,7 @@ dependencies = [
  "aead 0.5.2",
  "cipher 0.4.4",
  "generic-array",
- "poly1305",
+ "poly1305 0.8.0",
  "salsa20 0.10.2",
  "subtle",
  "zeroize",
@@ -1580,6 +1592,7 @@ dependencies = [
  "group",
  "hkdf",
  "hybrid-array",
+ "pem-rfc7468 1.0.0",
  "pkcs8",
  "rand_core 0.10.1",
  "sec1",
@@ -4062,7 +4075,7 @@ dependencies = [
 [[package]]
 name = "php2rs-async-aws-core"
 version = "0.1.0+1.30.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "hmac 0.13.0",
  "php2rs-compatibility-tools",
@@ -4076,7 +4089,7 @@ dependencies = [
 [[package]]
 name = "php2rs-async-aws-dynamo-db"
 version = "0.1.0+3.12.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-core",
  "php2rs-compatibility-tools",
@@ -4084,9 +4097,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-async-aws-kms"
+version = "0.1.0+1.12.1"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
+dependencies = [
+ "php2rs-async-aws-core",
+ "php2rs-compatibility-tools",
+]
+
+[[package]]
 name = "php2rs-async-aws-ses"
 version = "0.1.0+1.17.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-core",
  "php2rs-compatibility-tools",
@@ -4095,7 +4117,7 @@ dependencies = [
 [[package]]
 name = "php2rs-async-aws-sns"
 version = "0.1.0+1.12.1"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-core",
  "php2rs-compatibility-tools",
@@ -4104,7 +4126,7 @@ dependencies = [
 [[package]]
 name = "php2rs-async-aws-sqs"
 version = "0.1.0+2.9.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#8132d95a1c8d08325ac29d91568c5dab9650be8e"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#0ad3e99894df32c5ccc52ac470e2aa2ad5fa5795"
 dependencies = [
  "php2rs-async-aws-core",
  "php2rs-compatibility-tools",
@@ -5023,6 +5045,16 @@ dependencies = [
  "cpufeatures 0.2.17",
  "opaque-debug",
  "universal-hash 0.5.1",
+]
+
+[[package]]
+name = "poly1305"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6e2d0073b297041425c7c3df6eb4792d598a15323fe63346852b092eca02904c"
+dependencies = [
+ "cpufeatures 0.3.1",
+ "universal-hash 0.6.1",
 ]
 
 [[package]]
@@ -6450,6 +6482,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-aws-key-management"
+version = "0.1.0"
+dependencies = [
+ "php2rs-async-aws-core",
+ "php2rs-async-aws-kms",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-key-management",
+]
+
+[[package]]
+name = "symfony-azure-keyvault-key-management"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-key-management",
+]
+
+[[package]]
 name = "symfony-azure-mailer"
 version = "0.1.0"
 dependencies = [
@@ -6847,6 +6901,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-doctrine-dbal-key-management"
+version = "0.1.0"
+dependencies = [
+ "crypto_box",
+ "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
+ "php2rust-doctrine-dbal",
+ "php2rust-value",
+ "rstest",
+ "symfony-key-management",
+ "symfony-uid",
+]
+
+[[package]]
 name = "symfony-doctrine-messenger"
 version = "0.1.0"
 dependencies = [
@@ -6860,6 +6928,25 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-messenger",
  "symfony-serializer",
+]
+
+[[package]]
+name = "symfony-doctrine-orm-key-management"
+version = "0.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rust-doctrine-dbal",
+ "php2rust-doctrine-event-manager",
+ "php2rust-doctrine-orm",
+ "php2rust-doctrine-persistence",
+ "php2rust-value",
+ "psr-cache",
+ "rstest",
+ "symfony-cache",
+ "symfony-dependency-injection",
+ "symfony-doctrine-bridge",
+ "symfony-doctrine-dbal-key-management",
+ "symfony-key-management",
 ]
 
 [[package]]
@@ -7050,6 +7137,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-flysystem-key-management"
+version = "0.1.0"
+dependencies = [
+ "crypto_box",
+ "php2rs-rustfony-service-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-dependency-injection",
+ "symfony-key-management",
+ "zeroize",
+]
+
+[[package]]
 name = "symfony-form"
 version = "0.1.0"
 dependencies = [
@@ -7216,6 +7316,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-google-cloud-key-management"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "p256",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-var-dumper",
+ "php2rust-value",
+ "rsa",
+ "rstest",
+ "sha2 0.11.3",
+ "symfony-http-client",
+ "symfony-key-management",
+]
+
+[[package]]
 name = "symfony-google-mailer"
 version = "0.1.0"
 dependencies = [
@@ -7230,6 +7346,20 @@ dependencies = [
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
+]
+
+[[package]]
+name = "symfony-hashicorp-vault-key-management"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "php2rs-rustfony-clock",
+ "php2rust-value",
+ "rsa",
+ "rstest",
+ "sha2 0.11.3",
+ "symfony-http-client",
+ "symfony-key-management",
 ]
 
 [[package]]
@@ -7515,6 +7645,49 @@ dependencies = [
  "rstest",
  "symfony-http-client",
  "symfony-notifier",
+]
+
+[[package]]
+name = "symfony-key-management"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "blake2 0.11.0",
+ "chacha20poly1305",
+ "crypto_box",
+ "getrandom 0.4.4",
+ "hmac 0.13.0",
+ "php2rs-php-fig-log",
+ "php2rs-rustfony-clock",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-filesystem",
+ "php2rs-rustfony-string",
+ "php2rs-rustfony-var-dumper",
+ "php2rust-intl",
+ "php2rust-value",
+ "rstest",
+ "sha2 0.11.3",
+ "symfony-dependency-injection",
+ "symfony-http-client",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
+ "symfony-serializer",
+ "symfony-uid",
+ "zeroize",
+]
+
+[[package]]
+name = "symfony-kmip-key-management"
+version = "0.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rust-regex",
+ "php2rust-value",
+ "rcgen",
+ "rstest",
+ "rustls",
+ "symfony-key-management",
+ "zeroize",
 ]
 
 [[package]]
@@ -8542,6 +8715,16 @@ dependencies = [
  "symfony-http-kernel",
  "tokio",
  "tower",
+]
+
+[[package]]
+name = "symfony-scaleway-key-management"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-key-management",
 ]
 
 [[package]]
@@ -9738,7 +9921,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

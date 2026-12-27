@@ -59,6 +59,10 @@ impl OutputInterface for CombinedOutput<'_> {
         self.each(|output| output.write_messages(messages, newline, options))
     }
 
+    fn write_raw(&mut self, bytes: &[u8]) -> Result<()> {
+        self.each(|output| output.write_raw(bytes))
+    }
+
     /// `buffer($messages, $options)` too: one-shot iterables are read once
     /// for all the outputs, and not at all when no output would write them.
     fn write_iterable(

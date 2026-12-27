@@ -1,0 +1,35 @@
+[package]
+name = "symfony-google-cloud-key-management"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/google-cloud-key-management: a KMS client for Google Cloud KMS"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The random numbers that blind the RSA operation.
+getrandom = { version = "0.4.3", features = ["sys_rng"] }
+php-value = { workspace = true }
+# `hash('crc32c')`.
+php2rs-compatibility-tools = { workspace = true, features = ["hash"] }
+# The signed JWT of a token request.
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+sha2 = { version = "0.11.2", default-features = false }
+symfony-http-client = { path = "../http-client" }
+symfony-key-management = { path = "../key-management", features = ["http-client"] }
+
+[dev-dependencies]
+# An EC key, which is refused.
+p256 = { version = "0.14.0", default-features = false, features = ["ecdsa", "pem", "pkcs8", "std"] }
+rstest = "0.26.1"
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+
+[lints]
+workspace = true

@@ -1,0 +1,29 @@
+[package]
+name = "symfony-hashicorp-vault-key-management"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/hashicorp-vault-key-management: a KMS client for the Transit engine of HashiCorp Vault"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-http-client = { path = "../http-client" }
+symfony-key-management = { path = "../key-management", features = ["http-client"] }
+
+[dev-dependencies]
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"] }
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+rstest = "0.26.1"
+sha2 = { version = "0.11.2", default-features = false }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+
+[lints]
+workspace = true
