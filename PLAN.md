@@ -2364,6 +2364,11 @@ the thread, and the test gives its `UseRecord` values), and
 `DebugClassLoader` has in progress (feature `error-handler`). The PHPUnit
 extension itself stays n/a.
 
+December 27: JsonSchema is new in 8.2 (`symfony-json-schema`). The classes,
+their doc comments and their imports come from the class table; the
+serializer and the validator are build features. Not done: JsonSchemaBundle
+(8 tests), which comes with the other component bundles.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

@@ -13,7 +13,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::reflection::ClassInfo;
+use php_value::reflection::{ClassInfo, MethodInfo};
 
 use crate::TypeIdentifier;
 
@@ -439,6 +439,21 @@ pub fn exists(name: &str) -> bool {
 /// `get_parent_class($class)`.
 pub fn get_parent_class(class: &str) -> Option<String> {
     get(class).and_then(|e| e.info.parent().map(str::to_owned))
+}
+
+/// `new \ReflectionMethod($class, $name)`: the method that the class
+/// declares or inherits. A private method of a parent is found too, which
+/// [`ClassInfo::get_method`] of the child does not have.
+pub fn method(class: &str, name: &str) -> Option<MethodInfo> {
+    let mut entry = get(class)?;
+    // More steps than any real class has parents: a cycle ends.
+    for _ in 0..256 {
+        if let Some(method) = entry.info.get_method(name) {
+            return Some(method.clone());
+        }
+        entry = get(entry.info.parent()?)?;
+    }
+    None
 }
 
 /// `class_implements($class)`: all the interfaces of the class or the
