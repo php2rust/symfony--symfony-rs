@@ -7321,7 +7321,6 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
  "p256",
- "php2rs-compatibility-tools",
  "php2rs-rustfony-var-dumper",
  "php2rust-value",
  "rsa",
@@ -7353,7 +7352,6 @@ name = "symfony-hashicorp-vault-key-management"
 version = "0.1.0"
 dependencies = [
  "aes-gcm",
- "php2rs-rustfony-clock",
  "php2rust-value",
  "rsa",
  "rstest",

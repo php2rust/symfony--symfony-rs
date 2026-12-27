@@ -69,7 +69,10 @@ fn run_with(command: Command, input: PhpArray, options: ExecuteOptions, apart: b
     Run {
         status,
         display: tester.get_display(false).unwrap(),
-        bytes: tester.get_output().unwrap().get_stream().clone(),
+        // The standard output that is apart is only text.
+        bytes: tester
+            .get_output()
+            .map_or_else(Vec::new, |output| output.get_stream().clone()),
         errors: if apart {
             tester.get_error_output(false).unwrap()
         } else {

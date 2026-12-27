@@ -22,7 +22,6 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value, base64};
-use php2rs_compatibility_tools::hash::{Output, hash};
 use symfony_http_client::{HttpClientInterface, Response};
 use symfony_key_management::crypto::{hash_equals, random_bytes};
 use symfony_key_management::exception::{
@@ -100,23 +99,24 @@ fn assert_resource_name(key_id: &[u8]) -> Result<()> {
 }
 
 /// `crc32c($bytes)`: as a decimal number.
-fn crc32c(bytes: &[u8]) -> Result<String> {
-    let digits = hash(b"crc32c", bytes, Output::Hex)?;
-    let number = digits
-        .as_bytes()
-        .iter()
-        .filter_map(|digit| char::from(*digit).to_digit(16))
-        .fold(0_u32, |number, digit| (number << 4) | digit);
-    Ok(number.to_string())
+fn crc32c(bytes: &[u8]) -> String {
+    // Castagnoli's polynomial, with its bits in the reverse order.
+    const POLYNOMIAL: u32 = 0x82f6_3b78;
+    let checksum = bytes.iter().fold(u32::MAX, |checksum, byte| {
+        (0..8).fold(checksum ^ u32::from(*byte), |checksum, _| {
+            (checksum >> 1) ^ (POLYNOMIAL * (checksum & 1))
+        })
+    });
+    (!checksum).to_string()
 }
 
 /// `matchesChecksum($bytes, $checksum)`.
-fn matches_checksum(bytes: &[u8], checksum: Option<&Value>) -> Result<bool> {
+fn matches_checksum(bytes: &[u8], checksum: Option<&Value>) -> bool {
     let Some(checksum @ (Value::String(_) | Value::Int(_))) = checksum else {
-        return Ok(false);
+        return false;
     };
     let checksum = checksum.to_php_string().unwrap_or_default();
-    Ok(hash_equals(crc32c(bytes)?.as_bytes(), checksum.as_bytes()))
+    hash_equals(crc32c(bytes).as_bytes(), checksum.as_bytes())
 }
 
 /// `isChecksumError($response)`: the server found that a checksum of the
@@ -155,31 +155,27 @@ fn is_checksum_error(response: &Response, status: i64) -> bool {
 }
 
 /// Adds a field in base64, and the checksum of its bytes.
-fn add_field(body: &mut PhpArray, name: &str, bytes: &[u8]) -> Result<()> {
+fn add_field(body: &mut PhpArray, name: &str, bytes: &[u8]) {
     body.insert(name, Value::from(base64::encode(bytes)));
-    body.insert(
-        format!("{name}Crc32c").as_str(),
-        Value::from(crc32c(bytes)?),
-    );
-    Ok(())
+    body.insert(format!("{name}Crc32c").as_str(), Value::from(crc32c(bytes)));
 }
 
 /// If the checksums of a request are the ones of its fields.
-fn has_valid_checksums(body: &PhpArray) -> Result<bool> {
+fn has_valid_checksums(body: &PhpArray) -> bool {
     for name in ["plaintext", "ciphertext", "additionalAuthenticatedData"] {
         let Some(field) = string_at(body, name) else {
             continue;
         };
         let checksum = body.get(&Key::from(format!("{name}Crc32c").as_str()));
         let is_valid = match base64::decode_strict(field.as_bytes()) {
-            Some(bytes) => matches_checksum(&bytes, checksum)?,
+            Some(bytes) => matches_checksum(&bytes, checksum),
             None => false,
         };
         if !is_valid {
-            return Ok(false);
+            return false;
         }
     }
-    Ok(true)
+    true
 }
 
 /// If `name` is a version of the key, and the requested one when the
@@ -239,7 +235,7 @@ impl GoogleCloudKms {
             send_with_token(&*self.tokens, UNREACHABLE, send, |_, status| status == 401)?;
 
         if status == 400 && is_checksum_error(&response, status) {
-            return if has_valid_checksums(body)? {
+            return if has_valid_checksums(body) {
                 Ok(None)
             } else {
                 Err(runtime(
@@ -279,9 +275,9 @@ impl EncrypterInterface for GoogleCloudKms {
     fn encrypt(&self, key_id: &[u8], plaintext: &[u8], aad: &[u8]) -> Result<Ciphertext> {
         assert_resource_name(key_id)?;
         let mut body = PhpArray::new();
-        add_field(&mut body, "plaintext", plaintext)?;
+        add_field(&mut body, "plaintext", plaintext);
         if !aad.is_empty() {
-            add_field(&mut body, "additionalAuthenticatedData", aad)?;
+            add_field(&mut body, "additionalAuthenticatedData", aad);
         }
 
         let path = [key_id, b":encrypt"].concat();
@@ -302,7 +298,7 @@ impl EncrypterInterface for GoogleCloudKms {
             let is_verified = |name: &str| matches!(at(&data, &[name]), Some(Value::Bool(true)));
             if is_verified("verifiedPlaintextCrc32c")
                 && (aad.is_empty() || is_verified("verifiedAdditionalAuthenticatedDataCrc32c"))
-                && matches_checksum(&encrypted, at(&data, &["ciphertextCrc32c"]))?
+                && matches_checksum(&encrypted, at(&data, &["ciphertextCrc32c"]))
             {
                 return Ok(Ciphertext::new(ciphertext.clone(), key_id));
             }
@@ -323,9 +319,9 @@ impl DecrypterInterface for GoogleCloudKms {
             .ok_or_else(|| decryption_failed(None))?;
         let mut body = PhpArray::new();
         body.insert("ciphertext", Value::String(ciphertext.blob.clone()));
-        body.insert("ciphertextCrc32c", Value::from(crc32c(&encrypted)?));
+        body.insert("ciphertextCrc32c", Value::from(crc32c(&encrypted)));
         if !aad.is_empty() {
-            add_field(&mut body, "additionalAuthenticatedData", aad)?;
+            add_field(&mut body, "additionalAuthenticatedData", aad);
         }
 
         let path = [strip_version(key_id), b":decrypt"].concat();
@@ -346,7 +342,7 @@ impl DecrypterInterface for GoogleCloudKms {
             };
             let plaintext = base64::decode_strict(encoded)
                 .ok_or_else(|| runtime("Google Cloud KMS returned a non-base64 plaintext."))?;
-            if matches_checksum(&plaintext, at(&data, &["plaintextCrc32c"]))? {
+            if matches_checksum(&plaintext, at(&data, &["plaintextCrc32c"])) {
                 return Ok(plaintext);
             }
         }

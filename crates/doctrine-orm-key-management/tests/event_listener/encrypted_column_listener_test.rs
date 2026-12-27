@@ -19,7 +19,6 @@ use php2rust_doctrine_orm::tools::schema_tool::SchemaTool;
 use symfony_doctrine_dbal_key_management::EncryptedType;
 use symfony_doctrine_orm_key_management::Encrypted;
 use symfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
-use symfony_key_management::exception::LOGIC;
 use symfony_key_management::test::InMemoryKms;
 use symfony_key_management::{Envelope, EnvelopeCrypter, EnvelopeEncrypter};
 
@@ -217,7 +216,11 @@ fn testThePropertyMustBeAColumn() {
         Encrypted::CLASS
     );
     let manager = Setup::new().entity_manager();
-    assert_throws(LOGIC, &message, manager.get_class_metadata(&class));
+    assert_throws(
+        "LogicException",
+        &message,
+        manager.get_class_metadata(&class),
+    );
 }
 
 #[test]
@@ -228,5 +231,9 @@ fn testAColumnNeedsAnEncryptedTypeForItsKeyAndItsType() {
     );
     let types: Vec<_> = TYPES.into_iter().filter(|ty| ty.1 != "text").collect();
     let manager = Setup::new().entity_manager_with(&types);
-    assert_throws(LOGIC, &message, manager.get_class_metadata(&class));
+    assert_throws(
+        "LogicException",
+        &message,
+        manager.get_class_metadata(&class),
+    );
 }

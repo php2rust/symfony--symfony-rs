@@ -18,7 +18,6 @@ use symfony_key_management::blind_index::{
     BlindIndex, BlindIndexInterface, CoveringProjectionInterface, Email, EmailDomain, Projection,
     Verbatim,
 };
-use symfony_key_management::exception::LOGIC;
 use symfony_key_management::test::InMemoryKms;
 use symfony_key_management::{Ciphertext, DataKeyGeneratorInterface as _};
 
@@ -100,7 +99,7 @@ impl Setup {
     #[track_caller]
     fn assert_refused(&self, entity: &php_value::Object, message: &str) {
         self.manager.persist(entity).unwrap();
-        assert_throws(LOGIC, message, run_now(self.manager.flush()));
+        assert_throws("LogicException", message, run_now(self.manager.flush()));
     }
 
     fn row(&self) -> PhpArray {
@@ -310,7 +309,7 @@ fn testAnIndexCoveringSeveralFormsIsRefused() {
         .unwrap();
 
     assert_throws(
-        LOGIC,
+        "LogicException",
         "covers several forms of a value, which \"Symfony\\Component\\KeyManagement\\BlindIndex::of()\" cannot answer with one tag: read them with \"allOf()\"",
         on_flush(&listener, &setup),
     );
@@ -332,5 +331,5 @@ fn testAnIndexThatIsNotRegisteredIsRefused() {
         "No blind index named \"email\" is registered, as \"{class}::$emailIndex\" requires.",
         "BlindIndexedEntity",
     );
-    assert_throws(LOGIC, &message, on_flush(&listener, &setup));
+    assert_throws("LogicException", &message, on_flush(&listener, &setup));
 }

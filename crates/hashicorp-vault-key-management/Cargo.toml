@@ -23,7 +23,6 @@ aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "al
 rsa = { version = "0.10.0", features = ["pkcs1v15"] }
 rstest = "0.26.1"
 sha2 = { version = "0.11.2", default-features = false }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 
 [lints]
 workspace = true

@@ -17,8 +17,6 @@ path = "tests/main.rs"
 # The random numbers that blind the RSA operation.
 getrandom = { version = "0.4.3", features = ["sys_rng"] }
 php-value = { workspace = true }
-# `hash('crc32c')`.
-php2rs-compatibility-tools = { workspace = true, features = ["hash"] }
 # The signed JWT of a token request.
 rsa = { version = "0.10.0", features = ["pkcs1v15"] }
 sha2 = { version = "0.11.2", default-features = false }

@@ -8,7 +8,6 @@ use std::sync::Arc;
 use php_value::url::bin2hex;
 use php_value::{PhpArray, Value, clock};
 use rstest::rstest;
-use symfony_clock::test::ClockSensitiveTrait;
 use symfony_hashicorp_vault_key_management::{
     KubernetesAuthTokenProvider, TokenProviderInterface as _,
 };
@@ -83,7 +82,8 @@ fn testLogsInWithTheRoleAndTheServiceAccountToken() {
 #[test]
 fn testTokenIsCachedAcrossCalls() {
     let (client, requests) = mock(VAULT, |_, _| login("cached", 3600));
-    let provider = provider(client, &jwt());
+    let jwt = jwt();
+    let provider = provider(client, &jwt);
     token(&provider);
     token(&provider);
     assert_eq!(1, requests.count());
@@ -118,10 +118,10 @@ fn testTokenIsRefreshedBeforeItsLeaseEnds(
     #[case] still_cached_after: i64,
     #[case] refreshed_after: i64,
 ) {
-    let _clock = ClockSensitiveTrait::before_test();
-    ClockSensitiveTrait::mock_time(true).unwrap();
+    let _clock = clock::mock(clock::time());
     let (client, requests) = mock(VAULT, move |_, _| login("T", lease_duration));
-    let provider = provider(client, &jwt());
+    let jwt = jwt();
+    let provider = provider(client, &jwt);
     token(&provider);
     clock::sleep(still_cached_after);
     token(&provider);
@@ -134,10 +134,10 @@ fn testTokenIsRefreshedBeforeItsLeaseEnds(
 
 #[test]
 fn testTokenWithoutLeaseIsCachedUntilInvalidated() {
-    let _clock = ClockSensitiveTrait::before_test();
-    ClockSensitiveTrait::mock_time(true).unwrap();
+    let _clock = clock::mock(clock::time());
     let (client, requests) = mock(VAULT, |_, _| login("T", 0));
-    let provider = provider(client, &jwt());
+    let jwt = jwt();
+    let provider = provider(client, &jwt);
     token(&provider);
     clock::sleep(10 * 365 * 86400);
     token(&provider);
@@ -188,7 +188,8 @@ fn testBrokenLoginResponsesSurfaceAsRuntimeException(
     #[case] response: Arc<MockResponse>,
     #[case] message: &str,
 ) {
-    let provider = provider(single(VAULT, response), &jwt());
+    let jwt = jwt();
+    let provider = provider(single(VAULT, response), &jwt);
     assert_throws_message(RUNTIME, message, provider.get_token());
 }
 
@@ -207,14 +208,16 @@ fn testMissingServiceAccountTokenIsReportedWithoutLoggingIn() {
 
 #[test]
 fn testEmptyServiceAccountTokenIsReportedWithoutLoggingIn() {
-    let provider = provider(never(VAULT), &JwtFile::new("\n"));
+    let empty = JwtFile::new("\n");
+    let provider = provider(never(VAULT), &empty);
     assert_throws_message(RUNTIME, "is empty", provider.get_token());
 }
 
 #[test]
 fn testCustomMountPointAndNamespace() {
     let (client, requests) = mock(VAULT, |_, _| login("T", 60));
-    let provider = provider(client, &jwt())
+    let jwt = jwt();
+    let provider = provider(client, &jwt)
         .with_mount_point("k8s/prod cluster")
         .with_namespace("tenant-acme");
     token(&provider);

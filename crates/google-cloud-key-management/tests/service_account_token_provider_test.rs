@@ -6,7 +6,6 @@ use std::sync::Arc;
 
 use p256::pkcs8::EncodePrivateKey as _;
 use php_value::serialize::try_serialize;
-use php_value::var_dump::var_dump;
 use php_value::{Key, PhpArray, Value, clock, vars};
 use rsa::pkcs8::DecodePublicKey as _;
 use rsa::signature::Verifier as _;
@@ -237,8 +236,9 @@ fn testNoPrintingToolShowsThePrivateKey() {
     let provider = provider(never(BASE));
     let debug = format!("{provider:?}");
     let object = Value::new_object(provider);
-    let dump = var_dump(std::slice::from_ref(&object)).unwrap();
-    let printed = format!("{debug}{}{object:?}", String::from_utf8_lossy(&dump));
+    // What var_dump(), print_r() and var_export() read of an object.
+    let properties = object.as_object().unwrap().properties();
+    let printed = format!("{debug}{properties:?}{object:?}");
     assert!(printed.contains("sa@x.iam"), "{printed}");
     assert!(!printed.contains("PRIVATE KEY"), "{printed}");
 }

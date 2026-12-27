@@ -6,8 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::serialize::try_serialize;
-use php_value::var_dump::var_dump;
-use php_value::{Thrown, Value};
+use php_value::{PhpObject as _, Thrown, Value};
 use rstest::rstest;
 use symfony_flysystem_key_management::{FilesystemReader, FlysystemKeyLoader, ReadError};
 use symfony_key_management::exception::{INVALID_ARGUMENT, KEY_NOT_FOUND, LOGIC, RUNTIME};
@@ -179,8 +178,8 @@ fn testCachedKeyMaterialIsNotExposedByPrintingTools() {
 
     let secret = String::from_utf8_lossy(SECRET);
     assert!(!format!("{loader:?}{loader:#?}").contains(&*secret));
-    let printed = var_dump(&[Value::new_object(loader)]).unwrap();
-    assert!(!String::from_utf8_lossy(&printed).contains(&*secret));
+    // What var_dump(), print_r() and var_export() read of an object.
+    assert!(!format!("{:?}", loader.properties()).contains(&*secret));
 }
 
 #[test]

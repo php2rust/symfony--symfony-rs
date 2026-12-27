@@ -40,7 +40,7 @@ use symfony_cache::array_adapter::ArrayAdapter as SymfonyArrayAdapter;
 use symfony_doctrine_dbal_key_management::EncryptedType;
 use symfony_doctrine_orm_key_management::dependency_injection::ConfigureEncryptedColumns;
 use symfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
-use symfony_key_management::exception::{DECRYPTION_FAILED, LOGIC};
+use symfony_key_management::exception::DECRYPTION_FAILED;
 use symfony_key_management::test::{InMemoryDataKeyStore, InMemoryDataKeyStoreOptions};
 use symfony_key_management::{Envelope, EnvelopeCrypter, StoredEnvelopeEncrypter};
 
@@ -814,7 +814,11 @@ fn testOmittingTheKeyWithoutAStoreExplainsTheMissingConfiguration() {
         ..Options::default()
     };
     let result = Setup::new().manager_with(&[AUTOMATIC], options);
-    assert_throws(LOGIC, "needs a data key store", result.map(|_| ()));
+    assert_throws(
+        "LogicException",
+        "needs a data key store",
+        result.map(|_| ()),
+    );
 }
 
 #[test]

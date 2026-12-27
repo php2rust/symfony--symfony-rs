@@ -5,7 +5,6 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::{Key, PhpArray, PhpString, Value, base64};
-use php2rs_compatibility_tools::hash::{Output, hash};
 use rstest::rstest;
 use symfony_google_cloud_key_management::{
     GoogleCloudKms, ServiceAccountTokenProvider, TokenProviderInterface,
@@ -34,9 +33,12 @@ fn kms(client: Arc<MockHttpClient>) -> GoogleCloudKms {
 
 /// `base_convert(hash('crc32c', $bytes), 16, 10)`.
 fn crc32c(bytes: &[u8]) -> String {
-    let digits = hash(b"crc32c", bytes, Output::Hex).unwrap();
-    let number = u32::from_str_radix(&digits.to_string_lossy(), 16).unwrap();
-    number.to_string()
+    let checksum = bytes.iter().fold(u32::MAX, |checksum, byte| {
+        (0..8).fold(checksum ^ u32::from(*byte), |checksum, _| {
+            (checksum >> 1) ^ (0x82f6_3b78 * (checksum & 1))
+        })
+    });
+    (!checksum).to_string()
 }
 
 /// `encryptedResponse($ciphertext, $version)`.

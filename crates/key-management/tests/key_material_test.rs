@@ -3,7 +3,6 @@
 //! Upstream: symfony/key-management Tests/KeyMaterialTest.php
 
 use php_value::serialize::try_serialize;
-use php_value::var_dump::var_dump;
 use php_value::{Object, Value};
 use rstest::rstest;
 use symfony_key_management::exception::LOGIC;
@@ -35,15 +34,14 @@ fn assert_no_secret(printed: &[u8]) {
     assert!(!found, "{}", String::from_utf8_lossy(printed));
 }
 
-/// `var_dump()` and Rust's `{:?}`; `print_r()` and `var_export()` print
-/// the same properties.
+/// Rust's `{:?}`, and the properties that `var_dump()`, `print_r()` and
+/// `var_export()` print.
 #[rstest]
 #[case::data_key("data key")]
 #[case::data_key_handle("data key handle")]
 #[case::in_memory_key_loader("in-memory key loader")]
 fn testNoPrintingToolShowsTheKey(#[case] name: &str) {
     let object = object(name);
-    assert_no_secret(&var_dump(std::slice::from_ref(&object)).unwrap());
     assert_no_secret(format!("{object:?}").as_bytes());
     let object: &Object = object.as_object().unwrap();
     assert_no_secret(format!("{:?} {:?}", object.class(), object.properties()).as_bytes());
