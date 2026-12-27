@@ -7,16 +7,17 @@ use std::sync::{Arc, Once};
 
 use php_value::value::Object;
 use php_value::{Key, PhpArray, Value};
-use symfony_type_info::{Type, TypeValue};
+use symfony_type_info::{Type, TypeIdentifier, TypeValue};
 use symfony_var_exporter::Error;
 use symfony_var_exporter::deep_clone::{
-    Build, Describe, Property, Restored, State, register_resolver,
+    Build, Describe, Property, Restored, State, register_enum, register_resolver,
 };
 
 /// Lets the exporter write [`TypeValue`]s, and build them back.
 pub fn register_exported_types() {
     static REGISTERED: Once = Once::new();
     REGISTERED.call_once(|| {
+        register_enum(TypeIdentifier::CLASS, Arc::new(TypeIdentifier::php_case));
         register_resolver(Arc::new(|class: &str| {
             let class = Type::PHP_CLASSES
                 .iter()

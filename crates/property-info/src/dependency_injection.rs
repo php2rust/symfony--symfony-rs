@@ -19,13 +19,45 @@ use symfony_dependency_injection::Result;
 use symfony_dependency_injection::bundle_support::service::{
     add_class, argument, string_argument, type_error,
 };
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
 use symfony_dependency_injection::compiler::Pass;
 
 use crate::cache_warmer::{PROPERTY_INFO_CACHE_WARMER, PropertyInfoCacheWarmer};
 
 const COMPILER_PASS_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
+
+/// The parameters of `PhpStanExtractor::__construct()`: the bundle gives
+/// the last two by name.
+fn add_php_stan_constructor(registry: &mut ClassRegistry) {
+    let class = doc_block_extractor_object::PHP_STAN_EXTRACTOR;
+    let parameters = [
+        ("mutatorPrefixes", "?array", Value::Null),
+        ("accessorPrefixes", "?array", Value::Null),
+        ("arrayMutatorPrefixes", "?array", Value::Null),
+        ("allowPrivateAccess", "bool", Value::Bool(true)),
+        (
+            "stringTypeResolver",
+            "?Symfony\\Component\\TypeInfo\\TypeResolver\\StringTypeResolver",
+            Value::Null,
+        ),
+        (
+            "typeContextFactory",
+            "?Symfony\\Component\\TypeInfo\\TypeContext\\TypeContextFactory",
+            Value::Null,
+        ),
+    ]
+    .map(|(name, ty, default)| ParameterMetadata::new(name, Some(ty)).with_default(default));
+    if let Some(metadata) = registry.class(class) {
+        registry.add_class(
+            (*metadata).clone().with_method(
+                MethodMetadata::public("__construct").with_parameters(parameters.into()),
+            ),
+        );
+    }
+}
 
 /// Gives `registry` the constructors of [`PropertyInfoPass`],
 /// [`PropertyInfoConstructorPass`] and [`RemovePropertyInfoCachePass`], which `FrameworkBundle::build()`
@@ -35,6 +67,8 @@ const COMPILER_PASS_INTERFACE: &str =
 /// `PropertyInfoCacheExtractor` and `PropertyInfoCacheWarmer` services. A class the registry already has keeps
 /// its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    // the cached extractor reads the types of the warmed file
+    symfony_cache::cache_warmer::register_exported_types();
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
         registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
     }
@@ -92,6 +126,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_constructor(move |arguments| Ok(construct(arguments)));
         registry.add_class(metadata);
     }
+    add_php_stan_constructor(registry);
     registry.add_implementation(
         ClassMetadata::class(extractor_objects::PROPERTY_INFO_CACHE_EXTRACTOR).with_constructor(
             |arguments| {

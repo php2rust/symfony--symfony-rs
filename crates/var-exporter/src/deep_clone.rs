@@ -203,6 +203,31 @@ pub fn register_resolver(resolve: Resolve) {
         .push(resolve);
 }
 
+/// Gives the cases of an enum: `None` for a name that is no case.
+pub type EnumCases = Arc<dyn Fn(&str) -> Option<Value> + Send + Sync>;
+
+static ENUMS: LazyLock<RwLock<HashMap<String, EnumCases>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+/// Declares the cases of the enum `class`, so that a file of exported code
+/// can name them (`\App\Suit::Hearts`).
+pub fn register_enum(class: &str, cases: EnumCases) {
+    ENUMS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class.to_ascii_lowercase(), cases);
+}
+
+/// `$class::$name`, for a declared enum.
+pub(crate) fn enum_case(class: &str, name: &str) -> Option<Value> {
+    let cases = ENUMS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&class.to_ascii_lowercase())
+        .cloned()?;
+    cases(name)
+}
+
 fn hooks(class: &[u8]) -> Option<Hooks> {
     let class = String::from_utf8_lossy(class);
     if class.eq_ignore_ascii_case(StdClass::CLASS) {
@@ -301,6 +326,9 @@ struct Entry {
 struct Writer {
     pool: Vec<Option<Entry>>,
     seen: HashMap<*const (), usize>,
+    /// The objects of `seen`: one that a class's description made for its
+    /// properties must live as long as its address is in use there.
+    kept: Vec<Object>,
     objects_count: i64,
     /// The classes that may be written, lowercased; `None` for all.
     allowed: Option<HashSet<String>>,
@@ -459,6 +487,7 @@ impl Writer {
             self.objects_count += 1;
             return Ok(to_int(id));
         }
+        self.kept.push(object.clone());
         if let Some(allowed) = &self.allowed
             && !allowed.contains(&object.class().to_ascii_lowercase())
         {

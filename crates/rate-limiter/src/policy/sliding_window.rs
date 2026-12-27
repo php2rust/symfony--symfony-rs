@@ -4,7 +4,10 @@
 //!
 //! Upstream: symfony/rate-limiter Policy/SlidingWindow.php
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use std::sync::Arc;
+
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
+use php_value::{Key, Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Error;
 use crate::limiter_interface::{LIMITER_STATE_INTERFACE, LimiterStateInterface};
@@ -224,6 +227,10 @@ impl LimiterStateInterface for SlidingWindow {
 
 /// `__serialize()`: the properties `serialize()` writes.
 impl PhpObject for SlidingWindow {
+    fn deep_clone(&self, _cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(Arc::new(self.clone()))
+    }
+
     fn class(&self) -> &str {
         Self::CLASS
     }

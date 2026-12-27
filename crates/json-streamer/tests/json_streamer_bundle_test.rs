@@ -9,7 +9,7 @@ use rstest::rstest;
 use symfony_bundle_test::{TestKernel, get, load, public_aliases, registry};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{
-    AttributeMetadata, ClassMetadata, ClassRegistry,
+    AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
 use symfony_dependency_injection::kernel::{AbstractKernel, KernelInterface as _};
 use symfony_json_streamer::attribute::json_streamable;
@@ -19,6 +19,7 @@ use symfony_json_streamer::dependency_injection::services::{
     self, JSON_STREAM_READER, JSON_STREAM_WRITER, JsonStreamerObject,
 };
 use symfony_json_streamer::json_stream_reader::Input;
+use symfony_json_streamer::transformer::ValueObjectTransformerInterface;
 use symfony_type_info::Type;
 use symfony_type_info::bundle::TypeInfoBundle;
 
@@ -41,6 +42,15 @@ fn classes(registry: &mut ClassRegistry) {
     registry.add_class(
         ClassMetadata::class(&transformer)
             .with_interfaces(&[VALUE_OBJECT_TRANSFORMER_INTERFACE])
+            .with_method(
+                MethodMetadata::public("getValueObjectClassName")
+                    .with_static(true)
+                    .with_returns(Value::from(
+                        ValueObjectTransformerInterface::value_object_class_name(
+                            &HeightValueObjectTransformer,
+                        ),
+                    )),
+            )
             .with_constructor(move |_| {
                 Ok(JsonStreamerObject::transformer(
                     transformer.clone(),
@@ -118,6 +128,10 @@ fn files(kernel: &Kernel, dir: &str) -> Vec<String> {
         |entries| {
             entries
                 .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+                .filter(|file: &String| {
+                    let extension = std::path::Path::new(file).extension();
+                    extension.is_some_and(|extension| extension == "php")
+                })
                 .collect()
         },
     )
@@ -247,7 +261,11 @@ fn testTheCacheVariantDefaultOptionAcceptsAnEnvVarWithoutDefault() {
     let name = "JSON_STREAMER_CACHE_VARIANT";
     kernel.globals().server.insert(name, Value::from("api"));
     kernel.boot().unwrap();
-    write(&kernel, Value::Object(new(&model("StreamableDummy"), &[])));
+    // Upstream does not read the stream: its height is not initialized
+    let writer = JsonStreamerObject::writer_of(&get(&kernel, "test.stream_writer")).unwrap();
+    let ty = Type::object_of(&model("StreamableDummy"));
+    let dummy = Value::Object(new(&model("StreamableDummy"), &[]));
+    writer.write(dummy, &ty, &PhpArray::new()).unwrap_err();
 
     let writers = files(&kernel, "stream_writer");
     assert_eq!(1, writers.len());

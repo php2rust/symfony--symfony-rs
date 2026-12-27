@@ -16,6 +16,7 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
 use psr_log::LoggerInterface;
+use symfony_dependency_injection::bundle_support::service::add_interfaces;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 
@@ -379,12 +380,24 @@ pub(super) fn with_static_method(
     metadata
 }
 
+/// The interfaces of the pools: from this package and those it requires.
+const INTERFACES: &[&str] = &[
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Symfony\\Component\\Cache\\PruneableInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+];
+
 /// Registers `AbstractAdapter::createSystemCache()`,
 /// `PhpArrayAdapter::create()` and the constructors of `PhpFilesAdapter`,
 /// `ArrayAdapter`, `FilesystemAdapter`, `FilesystemTagAwareAdapter`,
 /// `NullAdapter`, `ChainAdapter`, `TagAwareAdapter` and `DefaultMarshaller`; the metadata the registry already has (recorded from PHP)
 /// is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    add_interfaces(registry, INTERFACES);
     #[cfg(feature = "data-collector")]
     super::data_collector_services::register_classes(registry);
     let abstract_adapter = registry.class(abstract_adapter::CLASS).map_or_else(

@@ -36,7 +36,7 @@ pub fn cache_thrown(error: &psr_cache::Throwable) -> Thrown {
 
 /// `warmUp($cacheDir, $buildDir)`: `do_warm_up` is `doWarmUp()` over the
 /// `ArrayAdapter` (false when there is nothing to warm up); the values
-/// that are not `null` are written. Returns the
+/// that were looked up but not saved are left out. Returns the
 /// classes to preload (none: `PhpArrayAdapter::warmUp()` does not find
 /// them).
 ///
@@ -59,7 +59,7 @@ pub fn warm_up(
     let mut values = PhpArray::new();
     for (key, value) in array_adapter.get_values(true) {
         let value = match value {
-            StoredValue::Miss => continue,
+            StoredValue::Miss | StoredValue::Plain(Value::Null) => continue,
             StoredValue::Plain(value) => value,
             StoredValue::Cloner(value) => deep_clone(&value).map_err(|e| {
                 Thrown::new(
@@ -69,9 +69,6 @@ pub fn warm_up(
                 )
             })?,
         };
-        if value.is_null() {
-            continue;
-        }
         values.insert(Key::from_bytes(&key), value);
     }
 

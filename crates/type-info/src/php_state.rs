@@ -63,6 +63,19 @@ fn collection(ty: &CollectionType) -> [Property; 2] {
     ]
 }
 
+impl TypeIdentifier {
+    /// The enum's class.
+    pub const CLASS: &'static str = TYPE_IDENTIFIER;
+
+    /// The case `$name` as a PHP value.
+    #[must_use]
+    pub fn php_case(name: &str) -> Option<Value> {
+        let identifier = Self::try_from_value(&name.to_ascii_lowercase())?;
+        let value = case(identifier);
+        (name == name.to_ascii_uppercase()).then_some(value)
+    }
+}
+
 impl Type {
     /// The names of the type classes.
     pub const PHP_CLASSES: [&'static str; 12] = [

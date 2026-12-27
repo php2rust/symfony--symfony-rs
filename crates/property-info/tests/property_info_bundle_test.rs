@@ -12,7 +12,7 @@ use symfony_cache::ArrayAdapter;
 use symfony_cache::array_adapter::ArrayAdapterObject;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::bundle_support::service::add_class;
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::kernel::{AbstractKernel, KernelInterface as _};
 use symfony_property_info::bundle::PropertyInfoBundle;
 use symfony_property_info::dependency_injection::extractor_objects::{
@@ -62,6 +62,12 @@ fn classes(registry: &mut ClassRegistry) {
     symfony_cache::dependency_injection::register_classes(registry);
     symfony_type_info::services::register_classes(registry);
     register_classes(registry);
+    for class in [
+        "PHPStan\\PhpDocParser\\Parser\\PhpDocParser",
+        "phpDocumentor\\Reflection\\Types\\ContextFactory",
+    ] {
+        registry.add_class(ClassMetadata::class(class));
+    }
     add_class(
         registry,
         LIST_EXTRACTOR,

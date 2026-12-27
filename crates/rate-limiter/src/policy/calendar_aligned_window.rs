@@ -4,9 +4,12 @@
 //!
 //! Upstream: symfony/rate-limiter Policy/CalendarAlignedWindow.php
 
+use std::sync::Arc;
+
 use php_date::DateTimeImmutable;
 use php_value::date_interval::DateInterval;
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
+use php_value::{Key, Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Error;
 use crate::limiter_interface::{LIMITER_STATE_INTERFACE, LimiterStateInterface};
@@ -197,6 +200,10 @@ impl LimiterStateInterface for CalendarAlignedWindow {
 
 /// `__serialize()`: the properties `serialize()` writes.
 impl PhpObject for CalendarAlignedWindow {
+    fn deep_clone(&self, _cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(Arc::new(self.clone()))
+    }
+
     fn class(&self) -> &str {
         Self::CLASS
     }
