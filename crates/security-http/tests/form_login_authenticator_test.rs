@@ -2,15 +2,22 @@
 //!
 //! Upstream: symfony/security-http Tests/Authenticator/FormLoginAuthenticatorTest.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use php_value::object::StdClass;
 use php_value::{Handle, PhpArray, PhpObject, PhpString, Value, php_array};
 use rstest::{fixture, rstest};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use symfony_security_core::user::InMemoryUser;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_http::authentication::AuthenticatorInterface;
 use symfony_security_http::authenticator::FormLoginAuthenticator;
@@ -22,9 +29,14 @@ use symfony_security_http::authenticator::passport::badge::{
 use symfony_security_http::authenticator::passport::credentials::{
     PasswordCredentials, password_credentials,
 };
+use symfony_security_http::entry_point::ReAuthenticationEntryPointInterface;
 use symfony_security_http::http_utils::HttpUtils;
+use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
-use crate::common::{StubFailureHandler, StubSuccessHandler, post_request, security_error};
+use crate::common::{
+    StubFailureHandler, StubSuccessHandler, authentication_methods, collect_unsupported_reasons,
+    create_request, mock_session, post_request, security_error,
+};
 use crate::fixtures::PasswordUpgraderProvider;
 
 const BAD_REQUEST: &str = "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException";
@@ -256,6 +268,7 @@ fn testHandleNonStringPasswordWithToString(
         .badge::<PasswordCredentials>(password_credentials::CLASS)
         .unwrap();
     assert_eq!("s$cr$t", credentials.get_password().unwrap());
+    assert_eq!(vec!["pwd"], authentication_methods(&passport));
 }
 
 fn assert_bad_csrf_token(user_provider: UserProviderRef, post: bool, token: Value, kind: &str) {
@@ -354,5 +367,216 @@ fn testSupportsFormOnly(
     assert_eq!(
         Some(should_support),
         authenticator.supports(&request).unwrap()
+    );
+}
+
+/// `provideUnsupportedReasons()`.
+#[rstest]
+#[case::not_a_post(
+    PhpArray::new(),
+    create_request("/login_check", "GET", PhpArray::new()),
+    &["the request method is \"GET\", and the \"post_only\" option requires POST"]
+)]
+#[case::other_path(
+    PhpArray::new(),
+    create_request("/other", "POST", PhpArray::new()),
+    &["the request path \"/other\" does not match the \"check_path\" option \"/login_check\""]
+)]
+#[case::not_a_form(
+    php_array!["form_only" => true],
+    create_request("/login_check", "POST", php_array!["CONTENT_TYPE" => "application/json"]),
+    &["the \"Content-Type\" header is \"application/json\", and the \"form_only\" option requires a form one"]
+)]
+#[case::no_content_type(
+    php_array!["form_only" => true],
+    {
+        let request = create_request("/login_check", "POST", PhpArray::new());
+        request.with_mut(|r| r.headers_mut().remove("Content-Type"));
+        request
+    },
+    &["the \"Content-Type\" header is missing, and the \"form_only\" option requires a form one"]
+)]
+#[case::post_only_disabled(
+    php_array!["post_only" => false],
+    create_request("/login_check", "GET", PhpArray::new()),
+    &[]
+)]
+#[case::supported(
+    php_array!["form_only" => true],
+    create_request("/login_check", "POST", PhpArray::new()),
+    &[]
+)]
+fn testUnsupportedReasons(
+    user_provider: UserProviderRef,
+    #[case] options: PhpArray,
+    #[case] request: RequestHandle,
+    #[case] expected_reasons: &[&str],
+) {
+    let reasons = collect_unsupported_reasons(&request);
+
+    assert_eq!(
+        Some(expected_reasons.is_empty()),
+        authenticator(user_provider, &options)
+            .supports(&request)
+            .unwrap()
+    );
+    assert_eq!(expected_reasons, reasons.all());
+}
+
+/// `createToken()`.
+fn token() -> TokenRef {
+    let user = InMemoryUser::new(Some("test"), Some("s$cr$t"), Vec::new(), true).unwrap();
+    Arc::new(UsernamePasswordToken::new(Arc::new(user), "main", Vec::new()).unwrap())
+}
+
+/// `Request::create('/admin')` for a re-authentication, with a session.
+fn re_authentication_request(attribute: &str) -> (RequestHandle, Arc<dyn SessionInterface>) {
+    let request = create_request("/admin", "GET", PhpArray::new());
+    let session = mock_session();
+    request.with_mut(|r| {
+        r.set_session(session.clone());
+        r.attributes_mut().set(
+            SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
+            Value::from(attribute),
+        );
+    });
+    (request, session)
+}
+
+fn session_value(session: &Arc<dyn SessionInterface>, name: &str) -> Value {
+    session.get(name, Value::Null).unwrap()
+}
+
+/// `['login_path' => '/login', 'use_forward' => $useForward]`.
+fn login_path(use_forward: bool) -> PhpArray {
+    php_array!["login_path" => "/login", "use_forward" => use_forward]
+}
+
+#[rstest]
+fn testStartReAuthenticationRedirectsToTheLoginPathWithTheUserFilledIn(
+    user_provider: UserProviderRef,
+) {
+    let (request, session) = re_authentication_request("IS_AUTHENTICATED_RECENTLY");
+
+    let response = authenticator(user_provider, &login_path(false))
+        .start_re_authentication(&request, &token())
+        .unwrap();
+
+    assert_eq!(
+        "http://localhost/login",
+        response.redirect_target_url().unwrap().to_string_lossy()
+    );
+    assert_eq!(
+        Value::from("test"),
+        session_value(&session, SecurityRequestAttributes::LAST_USERNAME)
+    );
+    assert_eq!(
+        Value::from("IS_AUTHENTICATED_RECENTLY"),
+        session_value(
+            &session,
+            SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE
+        )
+    );
+}
+
+/// `$this->createMock(HttpKernelInterface::class)`: keeps the paths and the
+/// types of the requests it handles.
+#[derive(Default)]
+struct LoginFormKernel {
+    handled: Mutex<Vec<(String, i64)>>,
+}
+
+impl HttpKernelInterface for LoginFormKernel {
+    fn handle(
+        &self,
+        request: &RequestHandle,
+        request_type: i64,
+        _: bool,
+    ) -> Result<ResponseHandle, Throwable> {
+        let path = request.with_mut(Request::get_path_info).unwrap();
+        self.handled
+            .lock()
+            .unwrap()
+            .push((path.to_string_lossy().into_owned(), request_type));
+        Ok(Handle::new(
+            Response::new(
+                Some("the login form"),
+                200,
+                ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).unwrap(),
+            )
+            .unwrap(),
+        ))
+    }
+}
+
+#[rstest]
+fn testStartReAuthenticationForwardsToTheLoginPath(user_provider: UserProviderRef) {
+    let (request, session) = re_authentication_request("IS_AUTHENTICATED_VERY_RECENTLY");
+
+    let http_kernel = Arc::new(LoginFormKernel::default());
+
+    let authenticator = authenticator(user_provider, &login_path(true));
+    authenticator.set_http_kernel(http_kernel.clone());
+    let response = authenticator
+        .start_re_authentication(&request, &token())
+        .unwrap();
+
+    assert_eq!(
+        vec![("/login".to_owned(), <dyn HttpKernelInterface>::SUB_REQUEST)],
+        *http_kernel.handled.lock().unwrap()
+    );
+    assert_eq!(401, response.get_status_code());
+    assert_eq!(
+        Value::from("test"),
+        session_value(&session, SecurityRequestAttributes::LAST_USERNAME)
+    );
+    assert_eq!(
+        Value::from("IS_AUTHENTICATED_VERY_RECENTLY"),
+        session_value(
+            &session,
+            SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE
+        )
+    );
+}
+
+#[rstest]
+fn testStartReAuthenticationWithoutSession(user_provider: UserProviderRef) {
+    let request = create_request("/admin", "GET", PhpArray::new());
+    request.with_mut(|r| {
+        r.attributes_mut().set(
+            SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
+            Value::from("IS_AUTHENTICATED_RECENTLY"),
+        );
+    });
+
+    let response = authenticator(user_provider, &login_path(false))
+        .start_re_authentication(&request, &token())
+        .unwrap();
+
+    assert_eq!(
+        "http://localhost/login",
+        response.redirect_target_url().unwrap().to_string_lossy()
+    );
+}
+
+#[rstest]
+fn testAuthenticationSuccessClearsTheReAuthenticationAttribute(user_provider: UserProviderRef) {
+    let request = post_request("/login_check", PhpArray::new());
+    let session = request.with_mut(Request::get_session).unwrap();
+    session
+        .set(
+            SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
+            Value::from("IS_AUTHENTICATED_RECENTLY"),
+        )
+        .unwrap();
+
+    authenticator(user_provider, &PhpArray::new())
+        .on_authentication_success(&request, &token(), "main")
+        .unwrap();
+
+    assert!(
+        !session
+            .has(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE)
+            .unwrap()
     );
 }

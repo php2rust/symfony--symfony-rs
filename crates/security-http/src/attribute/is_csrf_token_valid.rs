@@ -4,7 +4,9 @@
 //! The attribute is a PHP object ([`IsCsrfTokenValid`] as a
 //! [`PhpObject`]), as the kernel's controllers carry attributes as
 //! objects. Its id is a string, an `Expression` object or a `\Closure`
-//! object.
+//! object. A controller recovers from its
+//! [`InvalidCsrfTokenException`](crate::exception::invalid_csrf_token)
+//! (`#[RecoverableAttribute]`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!

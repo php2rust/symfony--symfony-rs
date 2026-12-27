@@ -151,6 +151,10 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
 }
 
 /// The success and failure handlers.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of the services and their constructor arguments"
+)]
 fn register_handlers(registry: &mut ClassRegistry) {
     add(
         registry,
@@ -168,7 +172,7 @@ fn register_handlers(registry: &mut ClassRegistry) {
             let handler: Arc<dyn AuthenticationSuccessHandlerInterface> =
                 Arc::new(CustomAuthenticationSuccessHandler::new(
                     handler,
-                    &argument(arguments, 1, "options")
+                    argument(arguments, 1, "options")
                         .as_array()
                         .cloned()
                         .unwrap_or_default(),
@@ -197,7 +201,7 @@ fn register_handlers(registry: &mut ClassRegistry) {
             let handler: Arc<dyn AuthenticationFailureHandlerInterface> =
                 Arc::new(CustomAuthenticationFailureHandler::new(
                     handler,
-                    &argument(arguments, 1, "options")
+                    argument(arguments, 1, "options")
                         .as_array()
                         .cloned()
                         .unwrap_or_default(),
@@ -244,6 +248,7 @@ fn register_handlers(registry: &mut ClassRegistry) {
                 .cloned()
                 .unwrap_or_default(),
             logger(&argument(arguments, 3, "logger")),
+            string(arguments, 4, "firewallName"),
         );
         Ok(ServiceObject::with_methods(
             FAILURE_HANDLER,

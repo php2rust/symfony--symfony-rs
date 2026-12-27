@@ -16,6 +16,8 @@ use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 
 use super::abstract_authenticator;
+use super::debug::UnsupportedReasons;
+use super::form_login_authenticator::path_mismatch;
 use super::passport::Passport;
 use super::passport::badge::{RememberMeBadge, UserBadge};
 use crate::authentication::authenticator_manager::AuthenticatorInterface;
@@ -85,13 +87,25 @@ impl AuthenticatorInterface for LoginLinkAuthenticator {
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         request.with_mut(|r: &mut Request| {
             if self.check_post_only && !r.is_method("POST").map_err(boxed)? {
+                let method = r.get_method().map_err(boxed)?;
+                UnsupportedReasons::add_to(r, || {
+                    format!(
+                        "the request method is \"{}\", and the \"check_post_only\" option requires POST",
+                        method.to_string_lossy()
+                    )
+                });
                 return Ok(Some(false));
             }
             let check_route = self.check_route.as_deref().unwrap_or_default();
-            Ok(Some(
-                self.http_utils
-                    .check_request_path(r, check_route.as_bytes())?,
-            ))
+            if !self
+                .http_utils
+                .check_request_path(r, check_route.as_bytes())?
+            {
+                let path = r.get_path_info().map_err(boxed)?;
+                UnsupportedReasons::add_to(r, || path_mismatch(&path, "check_route", check_route));
+                return Ok(Some(false));
+            }
+            Ok(Some(true))
         })
     }
 

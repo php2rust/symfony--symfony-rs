@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use php_value::object::Closure;
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Value, php_array};
 use rstest::rstest;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_event_dispatcher::{Callable, EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_expression_language::expression::Expression;
 use symfony_http_foundation::request::{Content, Create, Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -22,16 +22,19 @@ use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, a
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
+use symfony_http_kernel::controller_attributes_listener::{
+    BeforeControllerEvent, ControllerAttributesListener,
+};
 use symfony_http_kernel::controller_resolver::{ClassRegistry, ClosureObject, ControllerResolver};
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator, ResponseEvent};
-use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
-use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface, Options};
-use symfony_security_core::exception::Class;
+use symfony_http_kernel::exception::{HttpException, Throwable, instance_of, message_of};
+use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface, KernelEvents, Options};
 use symfony_security_csrf::csrf_token::CsrfToken;
 use symfony_security_http::attribute::IsCsrfTokenValid;
 use symfony_security_http::event_listener::IsCsrfTokenValidAttributeListener;
+use symfony_security_http::exception::INVALID_CSRF_TOKEN_EXCEPTION;
 
-use crate::common::{MockCsrfTokenManager, kernel, security_error};
+use crate::common::{MockCsrfTokenManager, kernel};
 
 const ATTRIBUTE_CONTROLLER: &str =
     "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\IsCsrfTokenValidAttributeController";
@@ -186,10 +189,7 @@ fn assert_invalid_csrf_token(result: Result<(), Throwable>) {
     let Err(e) = result else {
         panic!("an InvalidCsrfTokenException");
     };
-    assert!(
-        security_error(&e).is_a("InvalidCsrfTokenException"),
-        "{e:?}"
-    );
+    assert!(instance_of(&*e, INVALID_CSRF_TOKEN_EXCEPTION), "{e:?}");
 }
 
 /// Runs `onKernelControllerArguments()` with a manager that answers
@@ -567,18 +567,26 @@ fn testonKernelControllerAttributeIgnoresResponseEvent() {
     assert_checked(&csrf_token_manager, &[]);
 }
 
-/// PHPUnit runs it in a process of its own: no other test of this one makes
-/// a `ControllerAttributesListener`.
+/// PHPUnit runs it in a process of its own, without a
+/// `ControllerAttributesListener`. Here another test may have made one, so
+/// the subscription is written out.
 #[test]
 fn testKernelWithoutControllerAttributesListenerChecksToken() {
     let csrf_token_manager = MockCsrfTokenManager::returning(false);
 
     let dispatcher = Arc::new(EventDispatcher::new());
+    let listener: Arc<dyn Callable> = Arc::new(IsCsrfTokenValidAttributeListener::new(
+        csrf_token_manager.clone(),
+        None,
+    ));
     dispatcher
-        .add_subscriber(Arc::new(IsCsrfTokenValidAttributeListener::new(
-            csrf_token_manager.clone(),
-            None,
-        )))
+        .add_listener(
+            KernelEvents::CONTROLLER_ARGUMENTS,
+            Listener::closure(move |event, name, dispatcher| {
+                listener.call("onKernelControllerArguments", event, name, dispatcher)
+            }),
+            25,
+        )
         .unwrap();
     let kernel = HttpKernel::new(
         dispatcher,
@@ -618,12 +626,65 @@ fn testKernelWithoutControllerAttributesListenerChecksToken() {
         panic!("InvalidCsrfTokenException expected");
     };
 
-    assert!(
-        matches!(security_error(&e).class, Class::InvalidCsrfToken),
-        "{e}"
-    );
+    assert!(instance_of(&*e, INVALID_CSRF_TOKEN_EXCEPTION), "{e}");
     assert_eq!(
         vec![CsrfToken::new("foo", Some("bar"))],
         *csrf_token_manager.checked.lock().unwrap()
+    );
+}
+
+#[test]
+fn testTheThrownExceptionCarriesA403StatusAndIsNotAnAuthenticationFailure() {
+    let (_, result) = run(
+        methods_controller("withInvalidTokenKey"),
+        token_request(None),
+    );
+
+    let e = result.unwrap_err();
+    assert!(instance_of(&*e, INVALID_CSRF_TOKEN_EXCEPTION));
+    assert_eq!(
+        403,
+        e.downcast_ref::<HttpException>().unwrap().get_status_code()
+    );
+    // an AuthenticationException would be turned into a login redirect by the firewall
+    assert!(!instance_of(
+        &*e,
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException"
+    ));
+}
+
+#[test]
+fn testInvalidTokenIsPassedToTheControllerParameterTypedToReceiveIt() {
+    let attributes_listener = ControllerAttributesListener::new(vec![(
+        KernelEvents::CONTROLLER_ARGUMENTS.to_owned(),
+        vec![symfony_security_http::attribute::is_csrf_token_valid::IS_CSRF_TOKEN_VALID.to_owned()],
+    )]);
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_subscriber(Arc::new(IsCsrfTokenValidAttributeListener::new(
+            MockCsrfTokenManager::returning(false),
+            None,
+        )))
+        .unwrap();
+    let controller = Controller::new(|_| Ok(ControllerResult::Value(Value::Null)))
+        .with_parameters([Parameter::new("exception")
+            .typed(INVALID_CSRF_TOKEN_EXCEPTION)
+            .nullable()
+            .with_default(Value::Null)])
+        .with_attributes([IsCsrfTokenValid::new("foo").object()]);
+    let event = event(controller, vec![Value::Null], token_request(None));
+
+    attributes_listener
+        .before_controller(
+            &BeforeControllerEvent::ControllerArguments(event.clone()),
+            KernelEvents::CONTROLLER_ARGUMENTS,
+            &dispatcher,
+        )
+        .unwrap();
+
+    let arguments = event.get_arguments();
+    assert_eq!(
+        INVALID_CSRF_TOKEN_EXCEPTION,
+        arguments[0].as_object().unwrap().class()
     );
 }

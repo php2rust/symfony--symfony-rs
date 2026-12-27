@@ -27,6 +27,10 @@ impl ChainAccessTokenExtractor {
 }
 
 impl AccessTokenExtractorInterface for ChainAccessTokenExtractor {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Http\\AccessToken\\ChainAccessTokenExtractor"
+    }
+
     fn extract_access_token(&self, request: &mut Request) -> Result<Option<String>, Throwable> {
         for extractor in &self.access_token_extractors {
             // PHP's truthiness: neither null, '' nor '0'.

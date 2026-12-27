@@ -42,6 +42,10 @@ impl HeaderAccessTokenExtractor {
 }
 
 impl AccessTokenExtractorInterface for HeaderAccessTokenExtractor {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Http\\AccessToken\\HeaderAccessTokenExtractor"
+    }
+
     fn extract_access_token(&self, request: &mut Request) -> Result<Option<String>, Throwable> {
         if !request.headers().has(&self.header_parameter) {
             return Ok(None);

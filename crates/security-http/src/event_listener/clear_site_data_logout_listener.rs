@@ -11,7 +11,11 @@ use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
     UndefinedMethod,
 };
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable as KernelThrowable};
+use symfony_http_foundation::request::Request;
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::event::ResponseEvent;
+use symfony_http_kernel::exception::Throwable as KernelThrowable;
+use symfony_http_kernel::weak_map::WeakMap;
 
 use super::listener_call::event_as;
 use crate::event::LogoutEvent;
@@ -25,6 +29,8 @@ const HEADER_NAME: &str = "Clear-Site-Data";
 /// `class ClearSiteDataLogoutListener implements EventSubscriberInterface`.
 pub struct ClearSiteDataLogoutListener {
     cookie_value: Vec<String>,
+    /// The requests whose logout set no response yet.
+    pending_requests: WeakMap<Request, ()>,
 }
 
 impl ClearSiteDataLogoutListener {
@@ -33,23 +39,40 @@ impl ClearSiteDataLogoutListener {
     /// `clientHints`, `executionContexts`, `prefetchCache` and
     /// `prerenderCache`.
     pub fn new(cookie_value: Vec<String>) -> Self {
-        Self { cookie_value }
+        Self {
+            cookie_value,
+            pending_requests: WeakMap::default(),
+        }
     }
 
-    /// `onLogout($event)`.
+    /// `onLogout($event)`: without a response, the controller of the logout
+    /// route builds it, see [`Self::on_kernel_response`].
     ///
     /// # Errors
     ///
-    /// What the response's header bag throws, or the `Error` PHP throws
-    /// without a response.
+    /// What the response's header bag throws.
     pub fn on_logout(&self, event: &LogoutEvent) -> Result<(), KernelThrowable> {
         let Some(response) = event.get_response() else {
-            return Err(Arc::new(PhpException::new(
-                PhpClass::Error,
-                "Call to a member function set() on null",
-            )));
+            self.pending_requests.set(event.get_request(), ());
+            return Ok(());
         };
 
+        self.set_header(response)
+    }
+
+    /// `onKernelResponse($event)`.
+    ///
+    /// # Errors
+    ///
+    /// What the response's header bag throws.
+    pub fn on_kernel_response(&self, event: &ResponseEvent) -> Result<(), KernelThrowable> {
+        match self.pending_requests.take(event.get_request()) {
+            Some(()) => self.set_header(event.get_response()),
+            None => Ok(()),
+        }
+    }
+
+    fn set_header(&self, response: &ResponseHandle) -> Result<(), KernelThrowable> {
         response.with_mut(|response| {
             if response.headers().has(HEADER_NAME) {
                 return Ok(());
@@ -88,6 +111,9 @@ impl Callable for ClearSiteDataLogoutListener {
         match method {
             "onLogout" => self
                 .on_logout(event_as(event, CLASS, method, LogoutEvent::CLASS)?)
+                .map_err(|e| Box::new(e) as Throwable),
+            "onKernelResponse" => self
+                .on_kernel_response(event_as(event, CLASS, method, ResponseEvent::CLASS)?)
                 .map_err(|e| Box::new(e) as Throwable),
             other => Err(UndefinedMethod::error(CLASS, other)),
         }

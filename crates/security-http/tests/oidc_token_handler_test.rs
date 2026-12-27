@@ -11,6 +11,7 @@ use psr_cache::CacheItemPoolInterface;
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
+use symfony_clock::{Clock, MockClock};
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_http_client::mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory};
 use symfony_http_client::response::json_mock_response::JsonMockResponse;
@@ -18,14 +19,23 @@ use symfony_http_client::response::mock_response::MockResponse;
 use symfony_security_core::Error;
 use symfony_security_core::user::OidcUser;
 use symfony_security_http::access_token::AccessTokenHandlerInterface;
-use symfony_security_http::access_token::oidc::OidcTokenHandler;
+use symfony_security_http::access_token::oidc::exception::INVALID_SIGNATURE_EXCEPTION;
 use symfony_security_http::access_token::oidc::jose::{
-    AlgorithmManager, Es256, Jwk, JwkSet, JwsBuilder,
+    Algorithm, AlgorithmManager, Es256, Jwk, JwkSet, JwsBuilder,
 };
-use symfony_security_http::access_token::oidc::oidc_token_handler::ExpiringItem;
+use symfony_security_http::access_token::oidc::jwe::{A128CbcHs256, Dir, JweBuilder};
+use symfony_security_http::access_token::oidc::oidc_token_handler::{DiscoveryCache, ExpiringItem};
+use symfony_security_http::access_token::oidc::{OidcTokenHandler, OidcTokenHandlerOptions};
 use symfony_security_http::authenticator::passport::badge::UserBadge;
 
+use crate::common::collect_deprecations;
+use crate::oidc_support::{Recorder, discovery_cache, shared};
+
 const AUDIENCE: &str = "Symfony OIDC";
+const USER: &str = "e21bf182-1538-406e-8ccb-e25a17aba39f";
+
+/// A discovery client and the issuer that it must announce.
+type DiscoveryClient = (Option<String>, Arc<dyn HttpClientInterface>);
 
 /// `$this->createMock(LoggerInterface::class)`: counts `error()` calls.
 #[derive(Default)]
@@ -56,6 +66,12 @@ struct MockItem {
 impl ExpiringItem for MockItem {
     fn expires_after(&mut self, seconds: i64) {
         self.expires_after.push(seconds);
+    }
+
+    fn expires_at(&mut self, _: f64) {}
+
+    fn expiry(&self) -> Option<f64> {
+        None
     }
 }
 
@@ -131,7 +147,7 @@ fn get_jwk_set() -> JwkSet {
 fn build_jws_with_key(payload: &str, jwk: &Jwk) -> String {
     JwsBuilder::new(algorithms())
         .with_payload(payload)
-        .sign(jwk, array(&[("alg", s("ES256"))]))
+        .sign(jwk, array(&[("alg", s("ES256")), ("typ", s("at+jwt"))]))
         .unwrap()
         .serialize()
 }
@@ -139,6 +155,31 @@ fn build_jws_with_key(payload: &str, jwk: &Jwk) -> String {
 /// `buildJWS($payload)`.
 fn build_jws(payload: &str) -> String {
     build_jws_with_key(payload, &get_jwk())
+}
+
+/// `buildJWS($payload, $header)`.
+fn build_jws_with_header(payload: &str, header: &PhpArray) -> String {
+    let mut header = header.clone();
+    header.insert("alg", s("ES256"));
+    JwsBuilder::new(algorithms())
+        .with_payload(payload)
+        .sign(&get_jwk(), header)
+        .unwrap()
+        .serialize()
+}
+
+/// `getValidClaims()`.
+fn valid_claims() -> PhpArray {
+    claims(USER, "https://www.example.com")
+}
+
+/// `[$name => $value] + self::getValidClaims()`.
+fn claims_with(changes: &[(&str, Value)]) -> PhpArray {
+    let mut claims = valid_claims();
+    for (name, value) in changes {
+        claims.insert(*name, value.clone());
+    }
+    claims
 }
 
 /// `array_merge($jwk->all(), $extra)`.
@@ -190,23 +231,90 @@ fn discovery_client(config: Value, jwks: Value, jwks_info: PhpArray) -> Arc<Mock
     )))
 }
 
+fn strings(strings: &[&str]) -> Vec<String> {
+    strings.iter().map(|&s| s.to_owned()).collect()
+}
+
+/// `'sub', null, new Clock(), 0, true`: the optional arguments that most
+/// tests give.
+fn options() -> OidcTokenHandlerOptions {
+    OidcTokenHandlerOptions {
+        clock: Some(Arc::new(Clock::new(None, None))),
+        enforce_at_jwt_type: Some(true),
+        ..OidcTokenHandlerOptions::default()
+    }
+}
+
 fn handler(keyset: Option<JwkSet>, issuers: &[&str]) -> OidcTokenHandler {
     OidcTokenHandler::new(
         algorithms(),
         keyset,
-        AUDIENCE,
-        issuers.iter().map(|i| (*i).to_owned()).collect(),
-        "sub",
-        None,
-        None,
+        strings(&[AUDIENCE]),
+        strings(issuers),
+        options(),
     )
+    .unwrap()
 }
 
-fn clients(clients: &[&Arc<MockHttpClient>]) -> Vec<Arc<dyn HttpClientInterface>> {
+/// A handler for the keys of [`get_jwk_set`] and `audiences`, with these
+/// optional arguments; it never logs an error.
+fn check_badge(
+    token: &str,
+    audiences: &[&str],
+    options: OidcTokenHandlerOptions,
+) -> Result<UserBadge, Error> {
+    let logger_mock = Arc::new(ErrorCountingLogger::default());
+
+    let result = OidcTokenHandler::new(
+        algorithms(),
+        Some(get_jwk_set()),
+        strings(audiences),
+        strings(&["https://www.example.com"]),
+        OidcTokenHandlerOptions {
+            logger: Some(Arc::clone(&logger_mock) as Arc<dyn LoggerInterface>),
+            ..options
+        },
+    )
+    .unwrap()
+    .get_user_badge_from(token);
+
+    assert_eq!(0, logger_mock.errors());
+    result
+}
+
+/// The badge of an accepted token names the user of the claims.
+fn assert_accepted(result: Result<UserBadge, Error>) {
+    assert_eq!(USER, identifier(&result.unwrap()));
+}
+
+fn assert_invalid_credentials(result: Result<UserBadge, Error>) {
+    let e = assert_bad_credentials(result);
+    assert!(e.message.contains("Invalid credentials."));
+}
+
+/// The message of the exception that made the credentials bad.
+fn assert_previous_message(result: Result<UserBadge, Error>, message: &str) {
+    assert_eq!(
+        message,
+        assert_bad_credentials(result).previous.unwrap().message
+    );
+}
+
+/// The clients without an expected issuer.
+fn clients(clients: &[&Arc<MockHttpClient>]) -> Vec<DiscoveryClient> {
     clients
         .iter()
-        .map(|c| Arc::clone(*c) as Arc<dyn HttpClientInterface>)
+        .map(|client| (None, shared(client)))
         .collect()
+}
+
+/// `[$issuer => $client]`.
+fn pinned(issuer: &str, client: &Arc<MockHttpClient>) -> DiscoveryClient {
+    (Some(issuer.to_owned()), shared(client))
+}
+
+fn new_cache() -> Arc<dyn DiscoveryCache> {
+    Arc::new(ArrayAdapter::new())
 }
 
 fn claims(sub: &str, iss: &str) -> PhpArray {
@@ -253,24 +361,19 @@ fn testGetsUserIdentifierFromSignedToken(#[case] claim: &str, #[case] expected: 
     );
     let expected_user = OidcUser::new(&expected_arguments).unwrap();
 
-    let logger_mock = Arc::new(ErrorCountingLogger::default());
-
-    let user_badge = OidcTokenHandler::new(
-        algorithms(),
-        Some(get_jwk_set()),
-        AUDIENCE,
-        vec!["https://www.example.com".to_owned()],
-        claim,
-        Some(Arc::clone(&logger_mock) as Arc<dyn LoggerInterface>),
-        None,
+    let user_badge = check_badge(
+        &token,
+        &[AUDIENCE],
+        OidcTokenHandlerOptions {
+            claim: claim.to_owned(),
+            ..options()
+        },
     )
-    .get_user_badge_from(&token)
     .unwrap();
     let actual_user = (user_badge.get_user_loader().unwrap())(&identifier(&user_badge), None)
         .unwrap()
         .unwrap();
 
-    assert_eq!(0, logger_mock.errors());
     assert_eq!(expected, identifier(&user_badge));
     assert!(
         Value::Array(claims.clone())
@@ -339,48 +442,26 @@ fn invalid_token(name: &str) -> String {
 #[case::missing_iat_claim("Missing \"iat\" claim")]
 fn testThrowsAnErrorIfTokenIsInvalid(#[case] name: &str) {
     let token = invalid_token(name);
-    let logger_mock = Arc::new(ErrorCountingLogger::default());
 
-    let e = assert_bad_credentials(
-        OidcTokenHandler::new(
-            algorithms(),
-            Some(get_jwk_set()),
-            AUDIENCE,
-            vec!["https://www.example.com".to_owned()],
-            "sub",
-            Some(Arc::clone(&logger_mock) as Arc<dyn LoggerInterface>),
-            None,
-        )
-        .get_user_badge_from(&token),
-    );
-    assert!(e.message.contains("Invalid credentials."));
-    assert_eq!(1, logger_mock.errors());
+    assert_invalid_credentials(check_badge(&token, &[AUDIENCE], options()));
 }
 
 #[rstest]
 fn testThrowsAnErrorIfUserPropertyIsMissing() {
-    let logger_mock = Arc::new(ErrorCountingLogger::default());
-
     let claims = claims(
         "e21bf182-1538-406e-8ccb-e25a17aba39f",
         "https://www.example.com",
     );
     let token = build_jws(&json(&claims));
 
-    let e = assert_bad_credentials(
-        OidcTokenHandler::new(
-            algorithms(),
-            Some(get_jwk_set()),
-            AUDIENCE,
-            vec!["https://www.example.com".to_owned()],
-            "email",
-            Some(Arc::clone(&logger_mock) as Arc<dyn LoggerInterface>),
-            None,
-        )
-        .get_user_badge_from(&token),
-    );
-    assert!(e.message.contains("Invalid credentials."));
-    assert_eq!(1, logger_mock.errors());
+    assert_invalid_credentials(check_badge(
+        &token,
+        &[AUDIENCE],
+        OidcTokenHandlerOptions {
+            claim: "email".to_owned(),
+            ..options()
+        },
+    ));
 }
 
 #[rstest]
@@ -397,7 +478,17 @@ fn testChecksTheDatesAgainstTheSystemTimeWithoutAClock() {
         ("aud", s(AUDIENCE)),
         ("sub", s("e21bf182-1538-406e-8ccb-e25a17aba39f")),
     ]);
-    let handler = handler(Some(get_jwk_set()), &["https://www.example.com"]);
+    let handler = OidcTokenHandler::new(
+        algorithms(),
+        Some(get_jwk_set()),
+        strings(&[AUDIENCE]),
+        strings(&["https://www.example.com"]),
+        OidcTokenHandlerOptions {
+            clock: None,
+            ..options()
+        },
+    )
+    .unwrap();
 
     assert_eq!(
         "e21bf182-1538-406e-8ccb-e25a17aba39f",
@@ -439,7 +530,7 @@ fn testGetsUserIdentifierWithSingleDiscoveryEndpoint() {
     let cache = Arc::new(ArrayAdapter::new());
     let mut handler = handler(None, &["https://www.example.com"]);
     handler.enable_discovery(
-        Arc::clone(&cache) as _,
+        &discovery_cache(&cache),
         clients(&[&http_client]),
         "oidc_config",
         true,
@@ -479,12 +570,7 @@ fn testSingleDiscoveryEndpointDoesNotBindKeysToTheAnnouncedIssuer() {
             "https://login.example.com/tenant2/v2.0",
         ],
     );
-    handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
-        clients(&[&http_client]),
-        "oidc_config",
-        true,
-    );
+    handler.enable_discovery(&new_cache(), clients(&[&http_client]), "oidc_config", true);
 
     let user_badge = handler
         .get_user_badge_from(&build_jws_with_key(
@@ -560,7 +646,7 @@ fn testGetsUserIdentifierWithMultipleDiscoveryEndpoints() {
 
     let mut handler = handler(None, &PROVIDERS);
     handler.enable_discovery(
-        Arc::clone(&cache) as _,
+        &discovery_cache(&cache),
         clients(&[&http_client1, &http_client2]),
         "oidc_config",
         true,
@@ -590,7 +676,7 @@ fn testDiscoveryKeysAreBoundToIssuers() {
 
     let mut handler = handler(None, &PROVIDERS);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client1, &http_client2]),
         "oidc_config",
         true,
@@ -616,7 +702,7 @@ fn testDiscoveryRejectsAnIssuerAnnouncedByTwoProviders() {
 
     let mut handler = handler(None, &PROVIDERS);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client1, &http_client2]),
         "oidc_config",
         true,
@@ -646,7 +732,7 @@ fn testDiscoveryRejectsAnIssuerThatIsNotAllowed() {
 
     let mut handler = handler(None, &PROVIDERS);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client1, &http_client2]),
         "oidc_config",
         true,
@@ -693,12 +779,7 @@ fn assert_jwks_cached(sub: &str, jwks_headers: PhpArray, cache_key: &str) {
     )));
 
     let mut handler = handler(None, &["https://www.example.com"]);
-    handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
-        clients(&[&http_client]),
-        cache_key,
-        true,
-    );
+    handler.enable_discovery(&new_cache(), clients(&[&http_client]), cache_key, true);
     assert_eq!(
         sub,
         identifier(&handler.get_user_badge_from(&token).unwrap())
@@ -775,12 +856,7 @@ fn testDiscoveryBoundsTheLifetimeOfTheCachedJwks(
     ]);
 
     let mut handler = handler(None, &["https://www.example.com"]);
-    handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
-        clients(&[&http_client]),
-        "oidc_config",
-        true,
-    );
+    handler.enable_discovery(&new_cache(), clients(&[&http_client]), "oidc_config", true);
 
     let mut item = MockItem::default();
 
@@ -820,7 +896,7 @@ fn testDiscoveryCachesTheJwksOfSeveralProvidersForTheLowestLifetime(
 
     let mut handler = handler(None, &PROVIDERS);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client1, &http_client2]),
         "oidc_config",
         true,
@@ -837,10 +913,9 @@ fn testDiscoveryCachesTheJwksOfSeveralProvidersForTheLowestLifetime(
 
 #[rstest]
 fn testComputeDiscoveryKeysReturnsEmptyWhenNoClients() {
-    let cache = Arc::new(ArrayAdapter::new());
     let mut handler = handler(None, &["https://www.example.com"]);
 
-    handler.enable_discovery(cache, Vec::new(), "oidc_empty_clients", true);
+    handler.enable_discovery(&new_cache(), Vec::new(), "oidc_empty_clients", true);
 
     let mut item = MockItem::default();
 
@@ -877,7 +952,7 @@ fn testDiscoveryDoesNotFollowRedirects() {
 
     let mut handler = handler(None, &["https://www.example.com"]);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client]),
         "oidc_redirected_discovery",
         true,
@@ -919,7 +994,7 @@ fn testJwksDoesNotFollowRedirects() {
 
     let mut handler = handler(None, &["https://www.example.com"]);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client]),
         "oidc_redirected_jwks",
         true,
@@ -958,7 +1033,7 @@ fn testDiscoveryRejectsJwksUriDowngradedToHttp() {
 
     let mut handler = handler(None, &["https://www.example.com"]);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client]),
         "oidc_insecure_jwks_uri",
         true,
@@ -993,7 +1068,7 @@ fn testDiscoveryFollowsJwksUriOfAnIssuerServedOverHttp() {
 
     let mut handler = handler(None, &["http://www.example.com"]);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client]),
         "oidc_http_issuer",
         true,
@@ -1021,7 +1096,7 @@ fn testDiscoveryThrowsWhenJwksUriIsMissing() {
 
     let mut handler = handler(None, &["https://www.example.com"]);
     handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
+        &new_cache(),
         clients(&[&http_client]),
         "oidc_missing_jwks_uri",
         true,
@@ -1044,12 +1119,7 @@ fn key_usage_handler(jwks: Vec<Value>, cache_key: &str, enforce: bool) -> OidcTo
     ]);
 
     let mut handler = handler(None, &["https://www.example.com"]);
-    handler.enable_discovery(
-        Arc::new(ArrayAdapter::new()),
-        clients(&[&http_client]),
-        cache_key,
-        enforce,
-    );
+    handler.enable_discovery(&new_cache(), clients(&[&http_client]), cache_key, enforce);
     handler
 }
 
@@ -1159,4 +1229,742 @@ fn testDiscoveryEnforcedUsageAcceptsKeyOpsSign() {
         .unwrap();
     assert_eq!(1, count(&keys));
     assert!(first_key(&keys, "key_ops").identical(&list(&["sign"])));
+}
+
+/// `json_encode($claims)` signed with the header `['typ' => $type]`.
+fn typed_token(header: &[(&str, Value)]) -> String {
+    build_jws_with_header(&json(&valid_claims()), &array(header))
+}
+
+#[rstest]
+#[case::short_form("at+jwt")]
+#[case::media_type_form("application/at+jwt")]
+#[case::media_types_are_case_insensitive("AT+JWT")]
+fn testAcceptsTheTokenTypesOfTheAccessTokenProfile(#[case] token_type: &str) {
+    assert_accepted(check_badge(
+        &typed_token(&[("typ", s(token_type))]),
+        &[AUDIENCE],
+        options(),
+    ));
+}
+
+/// An ID token carries the client identifier in its `aud` claim, so an
+/// application whose configured audience is that same client identifier
+/// accepts it as an access token unless the token type is enforced, which is
+/// what RFC 9068 §4 asks the resource server to do.
+#[rstest]
+#[case::an_id_token(&[("typ", s("JWT"))])]
+#[case::no_type_at_all(&[])]
+#[case::another_profile(&[("typ", s("logout+jwt"))])]
+#[case::a_non_string_type(&[("typ", Value::Int(42))])]
+fn testRejectsTheTokensThatDoNotCarryTheAccessTokenType(#[case] header: &[(&str, Value)]) {
+    assert_invalid_credentials(check_badge(&typed_token(header), &[AUDIENCE], options()));
+}
+
+#[rstest]
+#[case::an_id_token(&[("typ", s("JWT"))])]
+#[case::no_type_at_all(&[])]
+#[case::another_profile(&[("typ", s("logout+jwt"))])]
+#[case::a_non_string_type(&[("typ", Value::Int(42))])]
+fn testAcceptsAnyTokenTypeWhenTheCheckIsDisabled(#[case] header: &[(&str, Value)]) {
+    assert_accepted(check_badge(
+        &typed_token(header),
+        &[AUDIENCE],
+        OidcTokenHandlerOptions {
+            enforce_at_jwt_type: Some(false),
+            ..options()
+        },
+    ));
+}
+
+/// The check is off unless it is asked for, so that upgrading to 8.2 does
+/// not reject the tokens an application already accepts. It is enforced by
+/// default as of 9.0.
+#[rstest]
+#[case::an_id_token(&[("typ", s("JWT"))])]
+#[case::no_type_at_all(&[])]
+#[case::another_profile(&[("typ", s("logout+jwt"))])]
+#[case::a_non_string_type(&[("typ", Value::Int(42))])]
+fn testAcceptsAnyTokenTypeWhenTheArgumentIsOmitted(#[case] header: &[(&str, Value)]) {
+    let (result, deprecations) = collect_deprecations(|| {
+        check_badge(
+            &typed_token(header),
+            &[AUDIENCE],
+            OidcTokenHandlerOptions::default(),
+        )
+    });
+
+    assert_accepted(result);
+    assert_eq!(
+        vec![
+            "Since symfony/security-http 8.2: Not passing a value for the \"$enforceAtJwtType\" argument of \"Symfony\\Component\\Security\\Http\\AccessToken\\Oidc\\OidcTokenHandler::__construct()\" is deprecated, pass it explicitly; it will default to true in 9.0."
+        ],
+        deprecations
+    );
+}
+
+/// `new JWKSet([new JWK(['kty' => 'oct', 'k' => ...])])`.
+fn encryption_keyset() -> JwkSet {
+    JwkSet::new(vec![
+        Jwk::new(array(&[
+            ("kty", s("oct")),
+            ("k", s("V0hBVCBBIExPVkVMWSBLRVkgT0YgMzIgQllURVMhISE")),
+        ]))
+        .unwrap(),
+    ])
+}
+
+/// `new AlgorithmManager([new Dir(), new A128CBCHS256()])`.
+fn encryption_algorithms() -> AlgorithmManager {
+    AlgorithmManager::from_algorithms(vec![
+        Algorithm::KeyEncryption(Arc::new(Dir)),
+        Algorithm::ContentEncryption(Arc::new(A128CbcHs256)),
+    ])
+}
+
+/// The type sits in the signed token, so the check must run after
+/// decryption. Reading it from the outer JWE header rejects every encrypted
+/// token instead.
+#[rstest]
+#[case::an_access_token("at+jwt", true)]
+#[case::an_id_token("JWT", false)]
+fn testEnforcesTheAccessTokenTypeInsideAnEncryptedToken(
+    #[case] token_type: &str,
+    #[case] accepted: bool,
+) {
+    let jwe = JweBuilder::new(encryption_algorithms())
+        .with_payload(typed_token(&[("typ", s(token_type))]))
+        .with_shared_protected_header(array(&[
+            ("alg", s("dir")),
+            ("enc", s("A128CBC-HS256")),
+            ("cty", s("JWT")),
+        ]))
+        .build(&encryption_keyset().all()[0])
+        .unwrap();
+
+    let mut handler = handler(Some(get_jwk_set()), &["https://www.example.com"]);
+    handler.enable_jwe_support(encryption_keyset(), encryption_algorithms(), true);
+
+    let result = handler.get_user_badge_from(&jwe.serialize());
+    if accepted {
+        assert_accepted(result);
+    } else {
+        assert_bad_credentials(result);
+    }
+}
+
+#[rstest]
+fn testRejectsAPlainTokenWhenEncryptionIsRequired() {
+    let logger_mock = Arc::new(ErrorCountingLogger::default());
+    let mut handler = OidcTokenHandler::new(
+        algorithms(),
+        Some(get_jwk_set()),
+        strings(&[AUDIENCE]),
+        strings(&["https://www.example.com"]),
+        OidcTokenHandlerOptions {
+            logger: Some(Arc::clone(&logger_mock) as Arc<dyn LoggerInterface>),
+            ..options()
+        },
+    )
+    .unwrap();
+    handler.enable_jwe_support(encryption_keyset(), encryption_algorithms(), true);
+
+    assert_invalid_credentials(handler.get_user_badge_from(&build_jws(&json(&valid_claims()))));
+    assert_eq!(0, logger_mock.errors());
+}
+
+/// The discovery document without an issuer.
+fn plain_document() -> Arc<MockResponse> {
+    json_response(
+        &Value::Array(array(&[(
+            "jwks_uri",
+            s("https://www.example.com/.well-known/jwks.json"),
+        )])),
+        PhpArray::new(),
+    )
+}
+
+/// The handler rejects a token when the JWKS response is `response`.
+fn assert_jwks_rejected(response: Arc<MockResponse>) {
+    let token = build_jws(&json(&array(&[("sub", s(USER))])));
+    let http_client = client(vec![plain_document(), response]);
+    let mut handler = handler(None, &["https://www.example.com"]);
+    handler.enable_discovery(&new_cache(), clients(&[&http_client]), "oidc_config", true);
+
+    assert_invalid_credentials(handler.get_user_badge_from(&token));
+    assert_eq!(2, http_client.get_requests_count());
+}
+
+#[rstest]
+fn testDiscoveryRejectsAnOversizedJwks() {
+    let oversized = keys(vec![Value::Array(array(&[
+        ("kty", s("oct")),
+        ("use", s("sig")),
+        ("k", s(&"A".repeat(1024 * 1024))),
+    ]))]);
+
+    assert_jwks_rejected(json_response(&oversized, PhpArray::new()));
+}
+
+#[rstest]
+fn testDiscoveryRejectsAJwksWithoutKeys() {
+    assert_jwks_rejected(json_response(
+        &Value::Array(array(&[("error", s("temporarily_unavailable"))])),
+        PhpArray::new(),
+    ));
+}
+
+/// `[array_merge($jwk->all(), ['use' => 'sig'])]`, as a JWKS.
+fn signature_keys(jwk: &Jwk) -> Value {
+    keys(vec![key_with(jwk, &[("use", s("sig"))])])
+}
+
+/// A client that serves `configuration` and the keys of `jwk`, once each.
+fn provider(configuration: &[(&str, Value)], jwk: &Jwk) -> Arc<MockHttpClient> {
+    let mut configuration = array(configuration);
+    if !configuration.contains_key(&Key::from("jwks_uri")) {
+        configuration.insert("jwks_uri", s("https://www.example.com/jwks.json"));
+    }
+    client(vec![
+        json_response(&Value::Array(configuration), PhpArray::new()),
+        json_response(&signature_keys(jwk), PhpArray::new()),
+    ])
+}
+
+/// The claims of a user of an issuer, signed.
+fn token_of(sub: &str, issuer: &str, jwk: &Jwk) -> String {
+    build_jws_with_key(&json(&claims(sub, issuer)), jwk)
+}
+
+/// The previous exception is an `InvalidSignatureException`.
+fn assert_invalid_signature(result: Result<UserBadge, Error>) {
+    let previous = assert_bad_credentials(result).previous.unwrap();
+    assert!(previous.is_a(INVALID_SIGNATURE_EXCEPTION), "{previous:?}");
+}
+
+#[rstest]
+fn testDiscoveryAcceptsTheIssuerItAnnouncesWhenNoIssuerIsGiven() {
+    let http_client = provider(&[("issuer", s("https://www.example.com"))], &get_jwk());
+
+    let mut handler = handler(None, &[]);
+    handler.enable_discovery(&new_cache(), clients(&[&http_client]), "oidc_config", true);
+
+    assert_accepted(handler.get_user_badge_from(&build_jws(&json(&valid_claims()))));
+
+    assert_invalid_signature(handler.get_user_badge_from(&token_of(
+        USER,
+        "https://other.example.com",
+        &get_jwk(),
+    )));
+}
+
+/// Each provider's user, signed by the key of that provider.
+fn assert_both_providers_accepted(handler: &OidcTokenHandler) {
+    for (number, jwk) in [(1, get_jwk()), (2, get_second_jwk())] {
+        let user = format!("user-from-provider{number}");
+        let token = token_of(&user, PROVIDERS[number - 1], &jwk);
+
+        assert_eq!(
+            user,
+            identifier(&handler.get_user_badge_from(&token).unwrap())
+        );
+    }
+}
+
+#[rstest]
+fn testDiscoveryAcceptsTheIssuersAnnouncedBySeveralProvidersWhenNoIssuerIsGiven() {
+    let (http_client1, http_client2) =
+        two_providers(PROVIDERS[0], PROVIDERS[1], PhpArray::new(), PhpArray::new());
+
+    let mut handler = handler(None, &[]);
+    handler.enable_discovery(
+        &new_cache(),
+        vec![
+            (None, shared(&http_client1)),
+            pinned("https://provider2.example.com/", &http_client2),
+        ],
+        "oidc_config",
+        true,
+    );
+
+    assert_both_providers_accepted(&handler);
+
+    assert_bad_credentials(handler.get_user_badge_from(&token_of(
+        USER,
+        "https://provider2.example.com",
+        &get_jwk(),
+    )));
+}
+
+#[rstest]
+#[case::no_issuer(&[], "null")]
+#[case::an_empty_issuer(&[("issuer", s(""))], "")]
+#[case::a_non_string_issuer(&[("issuer", list(&["https://www.example.com"]))], "array")]
+fn testDiscoveryRejectsADocumentAnnouncingNoIssuerWhenNoIssuerIsGiven(
+    #[case] configuration: &[(&str, Value)],
+    #[case] announced: &str,
+) {
+    let mut handler = handler(None, &[]);
+    handler.enable_discovery(
+        &new_cache(),
+        clients(&[&provider(configuration, &get_jwk())]),
+        "oidc_config",
+        true,
+    );
+
+    assert_previous_message(
+        handler.get_user_badge_from(&token_of(USER, "", &get_jwk())),
+        &format!("The OIDC provider announced the issuer \"{announced}\", which is not allowed."),
+    );
+}
+
+#[rstest]
+fn testDiscoveryDocumentsOfEveryClientAreRequestedBeforeTheirJwks() {
+    // the responses are lazy, so requesting every ".well-known" document
+    // before consuming any of them is what lets those round trips happen
+    // concurrently
+    let recorder = Recorder::default();
+    let http_client = |number: usize, jwk: Jwk| {
+        recorder.client(
+            Some(&format!("https://provider{number}.example.com/")),
+            move |request| {
+                if request.url.contains("openid-configuration") {
+                    return json_response(
+                        &Value::Array(array(&[
+                            ("issuer", s(PROVIDERS[number - 1])),
+                            (
+                                "jwks_uri",
+                                s(&format!("{}/jwks.json", PROVIDERS[number - 1])),
+                            ),
+                        ])),
+                        PhpArray::new(),
+                    );
+                }
+                json_response(&signature_keys(&jwk), PhpArray::new())
+            },
+        )
+    };
+
+    let mut handler = handler(None, &PROVIDERS);
+    handler.enable_discovery(
+        &new_cache(),
+        clients(&[
+            &http_client(1, get_jwk()),
+            &http_client(2, get_second_jwk()),
+        ]),
+        "oidc_config",
+        true,
+    );
+
+    handler
+        .get_user_badge_from(&token_of("user-from-provider1", PROVIDERS[0], &get_jwk()))
+        .unwrap();
+
+    assert_eq!(
+        vec![
+            "https://provider1.example.com/.well-known/openid-configuration",
+            "https://provider2.example.com/.well-known/openid-configuration",
+            "https://provider1.example.com/jwks.json",
+            "https://provider2.example.com/jwks.json",
+        ],
+        recorder.urls()
+    );
+}
+
+/// A handler of one discovery endpoint that must announce `issuer`.
+fn pinned_handler(
+    issuers: &[&str],
+    issuer: &str,
+    http_client: &Arc<MockHttpClient>,
+    cache: &Arc<dyn DiscoveryCache>,
+) -> OidcTokenHandler {
+    let mut handler = handler(None, issuers);
+    handler.enable_discovery(
+        cache,
+        vec![pinned(issuer, http_client)],
+        "oidc_config",
+        true,
+    );
+    handler
+}
+
+#[rstest]
+fn testPinnedDiscoveryEndpointAcceptsTheIssuerItExpects() {
+    let handler = pinned_handler(
+        &["https://www.example.com"],
+        "https://www.example.com",
+        &provider(&[("issuer", s("https://www.example.com"))], &get_jwk()),
+        &new_cache(),
+    );
+
+    assert_accepted(handler.get_user_badge_from(&build_jws(&json(&valid_claims()))));
+}
+
+#[rstest]
+#[case::on_both_sides("https://samples.auth0.com/", "https://samples.auth0.com/")]
+#[case::on_the_expected_issuer("https://samples.auth0.com/", "https://samples.auth0.com")]
+#[case::on_the_announced_issuer("https://samples.auth0.com", "https://samples.auth0.com/")]
+fn testPinnedDiscoveryEndpointIgnoresATrailingSlash(
+    #[case] expected: &str,
+    #[case] announced: &str,
+) {
+    let handler = pinned_handler(
+        &[announced],
+        expected,
+        &provider(
+            &[
+                ("issuer", s(announced)),
+                (
+                    "jwks_uri",
+                    s("https://samples.auth0.com/.well-known/jwks.json"),
+                ),
+            ],
+            &get_jwk(),
+        ),
+        &new_cache(),
+    );
+
+    assert_accepted(handler.get_user_badge_from(&token_of(USER, announced, &get_jwk())));
+}
+
+#[rstest]
+#[case::another_host(&[("issuer", s("https://other.example.com"))], "https://other.example.com")]
+#[case::a_longer_path(
+    &[("issuer", s("https://www.example.com/tenant"))],
+    "https://www.example.com/tenant"
+)]
+#[case::no_issuer(&[], "null")]
+#[case::a_non_string_issuer(&[("issuer", list(&["https://www.example.com"]))], "array")]
+fn testPinnedDiscoveryEndpointRejectsAnotherIssuer(
+    #[case] configuration: &[(&str, Value)],
+    #[case] announced: &str,
+) {
+    let handler = pinned_handler(
+        &[
+            "https://www.example.com",
+            "https://other.example.com",
+            "https://www.example.com/tenant",
+        ],
+        "https://www.example.com",
+        &provider(configuration, &get_jwk()),
+        &new_cache(),
+    );
+
+    assert_previous_message(
+        handler.get_user_badge_from(&build_jws(&json(&valid_claims()))),
+        &format!(
+            "The OIDC provider announced the issuer \"{announced}\", which does not match the expected issuer \"https://www.example.com\"."
+        ),
+    );
+}
+
+#[rstest]
+fn testPinnedDiscoveryEndpointBindsItsKeysToTheExpectedIssuer() {
+    let handler = pinned_handler(
+        &["https://www.example.com", "https://other.example.com"],
+        "https://www.example.com",
+        &provider(&[("issuer", s("https://www.example.com"))], &get_jwk()),
+        &new_cache(),
+    );
+
+    assert_accepted(handler.get_user_badge_from(&build_jws(&json(&valid_claims()))));
+
+    assert_invalid_signature(handler.get_user_badge_from(&token_of(
+        USER,
+        "https://other.example.com",
+        &get_jwk(),
+    )));
+}
+
+#[rstest]
+fn testPinnedDiscoveryEndpointAcceptsAnIssuerOnAnotherHost() {
+    let recorder = Recorder::default();
+    let http_client = recorder.client(
+        Some("https://login.microsoftonline.com/tenant-id/"),
+        |request| {
+            if request.url.contains("openid-configuration") {
+                return json_response(
+                    &Value::Array(array(&[
+                        ("issuer", s("https://sts.windows.net/tenant-id/")),
+                        (
+                            "jwks_uri",
+                            s("https://login.microsoftonline.com/common/discovery/keys"),
+                        ),
+                    ])),
+                    PhpArray::new(),
+                );
+            }
+            json_response(&signature_keys(&get_jwk()), PhpArray::new())
+        },
+    );
+
+    let handler = pinned_handler(
+        &["https://sts.windows.net/tenant-id/"],
+        "https://sts.windows.net/tenant-id/",
+        &http_client,
+        &new_cache(),
+    );
+
+    assert_accepted(handler.get_user_badge_from(&token_of(
+        USER,
+        "https://sts.windows.net/tenant-id/",
+        &get_jwk(),
+    )));
+    assert_eq!(
+        vec![
+            "https://login.microsoftonline.com/tenant-id/.well-known/openid-configuration",
+            "https://login.microsoftonline.com/common/discovery/keys",
+        ],
+        recorder.urls()
+    );
+}
+
+#[rstest]
+fn testPinnedAndUnpinnedDiscoveryEndpointsCanBeMixed() {
+    let (http_client1, http_client2) =
+        two_providers(PROVIDERS[0], PROVIDERS[1], PhpArray::new(), PhpArray::new());
+
+    let mut handler = handler(None, &PROVIDERS);
+    handler.enable_discovery(
+        &new_cache(),
+        vec![
+            (None, shared(&http_client1)),
+            pinned("https://provider2.example.com", &http_client2),
+        ],
+        "oidc_config",
+        true,
+    );
+
+    assert_both_providers_accepted(&handler);
+}
+
+/// A client that serves the document of `issuer` and the keys of `jwk` each
+/// time.
+fn lasting_provider(issuer: &str, jwk: &Jwk) -> Arc<MockHttpClient> {
+    discovery_client(
+        Value::Array(array(&[
+            ("issuer", s(issuer)),
+            ("jwks_uri", s(&format!("{issuer}/jwks.json"))),
+        ])),
+        signature_keys(jwk),
+        PhpArray::new(),
+    )
+}
+
+const OTHER_ISSUER_REJECTED: &str = "The OIDC provider announced the issuer \"https://other.example.com\", which does not match the expected issuer \"https://www.example.com\".";
+
+#[rstest]
+fn testPinningDiscoveryEndpointsDoesNotReuseTheKeysCachedWithoutPins() {
+    let http_client1 = lasting_provider("https://other.example.com", &get_jwk());
+    let http_client2 = lasting_provider("https://provider2.example.com", &get_second_jwk());
+    let cache = new_cache();
+    let issuers = [
+        "https://www.example.com",
+        "https://other.example.com",
+        "https://provider2.example.com",
+    ];
+    let token = token_of(USER, "https://other.example.com", &get_jwk());
+
+    let mut unpinned_handler = handler(None, &issuers);
+    unpinned_handler.enable_discovery(
+        &cache,
+        clients(&[&http_client1, &http_client2]),
+        "oidc_config",
+        true,
+    );
+    unpinned_handler.get_user_badge_from(&token).unwrap();
+
+    let mut handler = handler(None, &issuers);
+    handler.enable_discovery(
+        &cache,
+        vec![
+            pinned("https://www.example.com", &http_client1),
+            (None, shared(&http_client2)),
+        ],
+        "oidc_config",
+        true,
+    );
+
+    assert_previous_message(handler.get_user_badge_from(&token), OTHER_ISSUER_REJECTED);
+}
+
+#[rstest]
+fn testChangingThePinOfADiscoveryEndpointDoesNotReuseTheKeysCachedWithTheFormerOne() {
+    let http_client = lasting_provider("https://other.example.com", &get_jwk());
+    let cache = new_cache();
+    let issuers = ["https://www.example.com", "https://other.example.com"];
+    let token = token_of(USER, "https://other.example.com", &get_jwk());
+
+    pinned_handler(&issuers, "https://other.example.com", &http_client, &cache)
+        .get_user_badge_from(&token)
+        .unwrap();
+
+    let handler = pinned_handler(&issuers, "https://www.example.com", &http_client, &cache);
+
+    assert_previous_message(handler.get_user_badge_from(&token), OTHER_ISSUER_REJECTED);
+}
+
+#[rstest]
+fn testResetForcesANewDiscoveryOnTheNextAuthentication() {
+    let recorder = Recorder::default();
+    let http_client = recorder.client(None, |request| {
+        if request.url.contains("openid-configuration") {
+            return plain_document();
+        }
+        json_response(&signature_keys(&get_jwk()), PhpArray::new())
+    });
+    let token = token_of("user-reset", "https://www.example.com", &get_jwk());
+
+    let cache = Arc::new(ArrayAdapter::new());
+    let mut handler = handler(None, &["https://www.example.com"]);
+    handler.enable_discovery(
+        &discovery_cache(&cache),
+        clients(&[&http_client]),
+        "oidc_config",
+        true,
+    );
+
+    handler.get_user_badge_from(&token).unwrap();
+    assert_eq!(1, recorder.count("openid-configuration"));
+
+    // expired JWKS and document entries alone recompute the keys from the
+    // memoized document
+    let expire = || {
+        cache
+            .delete_items(&[b"oidc_config", b"oidc_config.document.0"])
+            .unwrap();
+    };
+    expire();
+    handler.get_user_badge_from(&token).unwrap();
+    assert_eq!(1, recorder.count("openid-configuration"));
+
+    // after reset(), recomputing the keys fetches the discovery document
+    // again
+    handler.reset();
+    expire();
+    handler.get_user_badge_from(&token).unwrap();
+    assert_eq!(2, recorder.count("openid-configuration"));
+}
+
+#[rstest]
+fn testDiscoveryCachesJwksUntilTheirExpiresOnTheClock() {
+    let http_client = client(vec![
+        plain_document(),
+        json_response(
+            &signature_keys(&get_jwk()),
+            headers(&[("Expires", s("Sat, 01 Jan 2000 00:10:00 GMT"))]),
+        ),
+    ]);
+
+    let mut handler = OidcTokenHandler::new(
+        algorithms(),
+        None,
+        strings(&[AUDIENCE]),
+        strings(&["https://www.example.com"]),
+        OidcTokenHandlerOptions {
+            clock: Some(Arc::new(
+                MockClock::new("2000-01-01 00:00:00 UTC", None).unwrap(),
+            )),
+            ..options()
+        },
+    )
+    .unwrap();
+    handler.enable_discovery(
+        &new_cache(),
+        clients(&[&http_client]),
+        "oidc_ttl_clock",
+        true,
+    );
+
+    let mut item = MockItem::default();
+    handler.compute_discovery_keys(&mut item).unwrap();
+
+    assert_eq!(vec![600], item.expires_after);
+}
+
+/// A token issued `seconds` in the future, checked with this drift.
+fn check_future_token(seconds: i64, allowed_time_drift: i64) -> Result<UserBadge, Error> {
+    let claims = claims_with(&[("iat", Value::Int(time() + seconds))]);
+
+    check_badge(
+        &build_jws(&json(&claims)),
+        &[AUDIENCE],
+        OidcTokenHandlerOptions {
+            allowed_time_drift,
+            ..options()
+        },
+    )
+}
+
+#[rstest]
+fn testTokenWithFutureIatIsRejectedWithoutAllowedTimeDrift() {
+    assert_invalid_credentials(check_future_token(3, 0));
+}
+
+#[rstest]
+fn testTokenWithFutureIatIsAcceptedWithAllowedTimeDrift() {
+    assert_accepted(check_future_token(3, 5));
+}
+
+#[rstest]
+fn testTokenWithFutureIatBeyondAllowedTimeDriftIsRejected() {
+    assert_invalid_credentials(check_future_token(10, 5));
+}
+
+/// A resource server answering for several identifiers, as one deployed
+/// behind more than one API base URL is, declares them all, and RFC 7519
+/// §4.1.3 lets the provider name the ones a token is minted for as a string
+/// or as a list.
+#[rstest]
+#[case::a_string_naming_the_first_one(s("https://api.example.com"))]
+#[case::a_string_naming_the_last_one(s(AUDIENCE))]
+#[case::a_list_naming_one_of_them(list(&["https://elsewhere.example.com", AUDIENCE]))]
+#[case::a_list_naming_them_all(list(&["https://api.example.com", AUDIENCE]))]
+fn testAcceptsATokenIssuedForAnyOfTheDeclaredAudiences(#[case] token_audience: Value) {
+    let token = build_jws(&json(&claims_with(&[("aud", token_audience)])));
+
+    assert_accepted(check_badge(
+        &token,
+        &["https://api.example.com", AUDIENCE],
+        options(),
+    ));
+}
+
+#[rstest]
+#[case::a_string_naming_another_audience(s("https://elsewhere.example.com"))]
+#[case::a_list_naming_another_audience(list(&["https://elsewhere.example.com"]))]
+#[case::an_empty_list(list(&[]))]
+#[case::a_non_string(Value::Int(42))]
+#[case::a_list_of_non_strings(Value::Array(PhpArray::list([Value::Int(42)])))]
+fn testRejectsATokenIssuedForNoneOfTheDeclaredAudiences(#[case] token_audience: Value) {
+    let token = build_jws(&json(&claims_with(&[("aud", token_audience)])));
+
+    assert_invalid_credentials(check_badge(
+        &token,
+        &["https://api.example.com", AUDIENCE],
+        options(),
+    ));
+}
+
+/// (The case `'a non-string'` cannot be written: an audience is a string.)
+#[rstest]
+#[case::an_empty_list(&[], "cannot be an empty list")]
+#[case::an_empty_string(&[""], "must be a non-empty string or a list of non-empty strings")]
+#[case::an_empty_string_among_others(
+    &["https://api.example.com", ""],
+    "must be a non-empty string or a list of non-empty strings"
+)]
+fn testRejectsAnAudienceNamingNothing(#[case] audience: &[&str], #[case] expected_message: &str) {
+    let e = OidcTokenHandler::new(
+        algorithms(),
+        Some(get_jwk_set()),
+        strings(audience),
+        strings(&["https://www.example.com"]),
+        options(),
+    )
+    .err()
+    .unwrap();
+
+    assert!(e.is_a("InvalidArgumentException"));
+    assert!(e.message.contains(expected_message), "{}", e.message);
 }

@@ -12,12 +12,13 @@ use symfony_clock::PsrClockInterface;
 use symfony_security_core::Error;
 
 use super::jose::{AlgorithmManager, JwkSet, JwsBuilder, SignatureAlgorithm};
+use super::oidc_token_handler::check_audiences;
 
 /// `class OidcTokenGenerator`.
 pub struct OidcTokenGenerator {
     algorithm_manager: AlgorithmManager,
     jwkset: JwkSet,
-    audience: String,
+    audiences: Vec<String>,
     issuers: Vec<String>,
     claim: String,
     clock: Option<Arc<dyn PsrClockInterface>>,
@@ -29,23 +30,34 @@ fn invalid_argument(message: String) -> Error {
 
 impl OidcTokenGenerator {
     /// `new OidcTokenGenerator($algorithmManager, $jwkset, $audience,
-    /// $issuers, $claim, $clock)`; PHP's `$claim` default is `'sub'`.
+    /// $issuers, $claim, $clock)`; PHP's `$claim` default is `'sub'`. The
+    /// token names every audience, as a single string when there is one.
+    ///
+    /// # Errors
+    ///
+    /// `\InvalidArgumentException` without an audience, or for an empty one.
     pub fn new(
         algorithm_manager: AlgorithmManager,
         jwkset: JwkSet,
-        audience: &str,
+        audiences: Vec<String>,
         issuers: Vec<String>,
         claim: &str,
         clock: Option<Arc<dyn PsrClockInterface>>,
-    ) -> Self {
-        Self {
+    ) -> Result<Self, Error> {
+        check_audiences(
+            &audiences,
+            "Symfony\\Component\\Security\\Http\\AccessToken\\Oidc\\OidcTokenGenerator::__construct",
+            "",
+        )?;
+
+        Ok(Self {
             algorithm_manager,
             jwkset,
-            audience: audience.to_owned(),
+            audiences,
             issuers,
             claim: claim.to_owned(),
             clock,
-        }
+        })
     }
 
     /// `generate($userIdentifier, $algorithmAlias, $issuer, $ttl,
@@ -81,7 +93,17 @@ impl OidcTokenGenerator {
         // https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.6
         payload.insert("iat", Value::Int(now));
         // https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3
-        payload.insert("aud", Value::from(self.audience.as_str()));
+        payload.insert(
+            "aud",
+            match self.audiences.as_slice() {
+                [audience] => Value::from(audience.as_str()),
+                audiences => Value::Array(PhpArray::list(
+                    audiences
+                        .iter()
+                        .map(|audience| Value::from(audience.as_str())),
+                )),
+            },
+        );
         // https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.1
         payload.insert("iss", Value::from(self.get_issuer(issuer)?));
 
@@ -111,6 +133,8 @@ impl OidcTokenGenerator {
             })?;
         let mut header = PhpArray::new();
         header.insert("alg", Value::from(algorithm.name()));
+        // https://datatracker.ietf.org/doc/html/rfc9068#section-2.1
+        header.insert("typ", Value::from("at+jwt"));
         Ok(jws_builder
             .with_payload(payload)
             .sign(jwk, header)?

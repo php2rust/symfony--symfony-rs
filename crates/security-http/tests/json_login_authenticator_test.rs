@@ -22,7 +22,9 @@ use symfony_security_http::authenticator::passport::credentials::{
 use symfony_security_http::http_utils::HttpUtils;
 use symfony_translation::{ArrayLoader, Translator};
 
-use crate::common::security_error;
+use crate::common::{
+    authentication_methods, collect_unsupported_reasons, create_request, security_error,
+};
 
 const BAD_REQUEST: &str = "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException";
 const BAD_CREDENTIALS: &str = "BadCredentialsException";
@@ -123,8 +125,15 @@ fn password_of(authenticator: &JsonLoginAuthenticator, request: Request) -> Stri
 fn testAuthenticate(user_provider: Arc<InMemoryUserProvider>) {
     let authenticator = set_up_authenticator(user_provider, &PhpArray::new());
 
-    let request = json_request(Some(r#"{"username": "dunglas", "password": "foo"}"#));
-    assert_eq!("foo", password_of(&authenticator, request));
+    let content = r#"{"username": "dunglas", "password": "foo"}"#;
+    assert_eq!(
+        "foo",
+        password_of(&authenticator, json_request(Some(content)))
+    );
+    let passport = authenticator
+        .authenticate(&Handle::new(json_request(Some(content))))
+        .unwrap();
+    assert_eq!(vec!["pwd"], authentication_methods(&passport));
 }
 
 #[rstest]
@@ -273,4 +282,43 @@ fn testOnFailureReplacesMessageDataWithoutTranslator(user_provider: Arc<InMemory
         Value::Array(php_array!["error" => "Session locked after 3 failed attempts."])
             .identical(&error)
     );
+}
+
+/// `provideUnsupportedReasons()`.
+#[rstest]
+#[case::not_json(
+    PhpArray::new(),
+    create_request("/api/login", "POST", php_array!["CONTENT_TYPE" => "text/plain"]),
+    &["neither the request format \"html\" nor the \"Content-Type\" header \"text/plain\" is a JSON one"]
+)]
+#[case::no_content_type(
+    PhpArray::new(),
+    create_request("/api/login", "GET", PhpArray::new()),
+    &["the request format \"html\" is not a JSON one, and the request has no \"Content-Type\" header"]
+)]
+#[case::other_path(
+    php_array!["check_path" => "/api/login"],
+    create_request("/other", "POST", php_array!["CONTENT_TYPE" => "application/json"]),
+    &["the request path \"/other\" does not match the \"check_path\" option \"/api/login\""]
+)]
+#[case::supported(
+    php_array!["check_path" => "/api/login"],
+    create_request("/api/login", "POST", php_array!["CONTENT_TYPE" => "application/json"]),
+    &[]
+)]
+fn testUnsupportedReasons(
+    user_provider: Arc<InMemoryUserProvider>,
+    #[case] options: PhpArray,
+    #[case] request: RequestHandle,
+    #[case] expected_reasons: &[&str],
+) {
+    let reasons = collect_unsupported_reasons(&request);
+
+    assert_eq!(
+        Some(expected_reasons.is_empty()),
+        set_up_authenticator(user_provider, &options)
+            .supports(&request)
+            .unwrap()
+    );
+    assert_eq!(expected_reasons, reasons.all());
 }

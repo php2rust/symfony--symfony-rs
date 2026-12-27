@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
-use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
+use symfony_http_kernel::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_security_http::authenticator::debug::TraceableAuthenticatorManagerListener;
 use symfony_security_http::authenticator::debug::traceable_authenticator::TraceableAuthenticatorInfo;
@@ -85,14 +85,10 @@ impl TraceableFirewallListener {
     }
 
     /// `reset()`.
-    ///
-    /// # Errors
-    ///
-    /// What an exception listener throws.
-    pub fn reset(&self) -> Result<(), Throwable> {
+    pub fn reset(&self) {
         *self.state() = State::default();
 
-        self.parent.reset()
+        self.parent.reset();
     }
 
     /// `configureLogoutUrlGenerator($event)`: the parent's.
@@ -117,13 +113,18 @@ impl TraceableFirewallListener {
             })
     }
 
-    /// `onKernelFinishRequest($event)`: the parent's.
+    /// `onKernelException($event)`: the parent's.
     ///
     /// # Errors
     ///
-    /// What the exception listener throws.
-    pub fn on_kernel_finish_request(&self, event: &FinishRequestEvent) -> Result<(), Throwable> {
-        self.parent.on_kernel_finish_request(event)
+    /// What an exception listener throws.
+    pub fn on_kernel_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable> {
+        self.parent.on_kernel_exception(event)
+    }
+
+    /// `onKernelFinishRequest($event)`: the parent's.
+    pub fn on_kernel_finish_request(&self, event: &FinishRequestEvent) {
+        self.parent.on_kernel_finish_request(event);
     }
 
     /// `callListeners($event, $listeners)`.
@@ -242,8 +243,15 @@ impl Callable for TraceableFirewallListener {
                 Some(event) => self.on_kernel_request(event),
                 None => return Err(type_error(method, RequestEvent::CLASS)),
             },
+            "onKernelException" => match event.downcast_mut::<ExceptionEvent>() {
+                Some(event) => self.on_kernel_exception(event),
+                None => return Err(type_error(method, ExceptionEvent::CLASS)),
+            },
             "onKernelFinishRequest" => match event.downcast_ref::<FinishRequestEvent>() {
-                Some(event) => self.on_kernel_finish_request(event),
+                Some(event) => {
+                    self.on_kernel_finish_request(event);
+                    Ok(())
+                }
                 None => return Err(type_error(method, FinishRequestEvent::CLASS)),
             },
             other => return Err(UndefinedMethod::error(TRACEABLE_FIREWALL_LISTENER, other)),

@@ -8,12 +8,14 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
 use rstest::rstest;
-use symfony_clock::{MockClock, PsrClockInterface};
+use symfony_clock::{Clock, MockClock, PsrClockInterface};
 use symfony_security_http::access_token::AccessTokenHandlerInterface;
 use symfony_security_http::access_token::oidc::jose::{
-    AlgorithmManager, Es256, Es512, Jwk, JwkSet, Jws,
+    AlgorithmManager, Es256, Es512, Jwk, JwkSet, Jws, base64url_decode,
 };
-use symfony_security_http::access_token::oidc::{OidcTokenGenerator, OidcTokenHandler};
+use symfony_security_http::access_token::oidc::{
+    OidcTokenGenerator, OidcTokenHandler, OidcTokenHandlerOptions,
+};
 
 fn s(value: &str) -> Value {
     Value::from(value)
@@ -41,10 +43,19 @@ fn decode_payload(token: &str) -> PhpArray {
     claims
 }
 
+/// The handler checks the token type.
+fn options(clock: Option<Arc<dyn PsrClockInterface>>) -> OidcTokenHandlerOptions {
+    OidcTokenHandlerOptions {
+        clock,
+        enforce_at_jwt_type: Some(true),
+        ..OidcTokenHandlerOptions::default()
+    }
+}
+
 #[rstest]
 fn testGenerate() {
     let algorithm_manager = AlgorithmManager::new(vec![Arc::new(Es256)]);
-    let audience = "Symfony OIDC";
+    let audience = vec!["Symfony OIDC".to_owned()];
     let issuers = vec!["https://www.example.com".to_owned()];
     let clock: Arc<dyn PsrClockInterface> =
         Arc::new(MockClock::new("1998-07-12T22:45:00+02:00", None).unwrap());
@@ -52,20 +63,20 @@ fn testGenerate() {
     let generator = OidcTokenGenerator::new(
         algorithm_manager.clone(),
         get_jwk_set(),
-        audience,
+        audience.clone(),
         issuers.clone(),
         "sub",
         Some(Arc::clone(&clock)),
-    );
+    )
+    .unwrap();
     let handler = OidcTokenHandler::new(
         algorithm_manager,
         Some(get_jwk_set()),
         audience,
         issuers,
-        "sub",
-        None,
-        Some(clock),
-    );
+        options(Some(clock)),
+    )
+    .unwrap();
 
     let token = generator
         .generate("john_doe", None, None, Some(3600), None)
@@ -124,14 +135,15 @@ fn testGenerateWithInvalid(
     let generator = OidcTokenGenerator::new(
         AlgorithmManager::new(vec![Arc::new(Es256), Arc::new(Es512)]),
         get_jwk_set(),
-        "Symfony OIDC",
+        vec!["Symfony OIDC".to_owned()],
         vec![
             "https://www.example1.com".to_owned(),
             "https://www.example2.com".to_owned(),
         ],
         "sub",
         None,
-    );
+    )
+    .unwrap();
     let e = generator
         .generate("john_doe", algorithm, issuer, ttl, not_before)
         .unwrap_err();
@@ -146,11 +158,12 @@ fn testDatesTheTokenWithTheSystemTimeWithoutAClock() {
     let generator = OidcTokenGenerator::new(
         AlgorithmManager::new(vec![Arc::new(Es256)]),
         get_jwk_set(),
-        "Symfony OIDC",
+        vec!["Symfony OIDC".to_owned()],
         vec!["https://www.example.com".to_owned()],
         "sub",
         None,
-    );
+    )
+    .unwrap();
     let claims = decode_payload(
         &generator
             .generate("john_doe", None, None, Some(3600), None)
@@ -169,4 +182,107 @@ fn testDatesTheTokenWithTheSystemTimeWithoutAClock() {
             .unwrap()
             .identical(&Value::Int(900_276_300 + 3600))
     );
+}
+
+/// A token of a generator for `audience`, and its handler.
+fn generate_for(audience: &[&str]) -> (String, OidcTokenHandler) {
+    let algorithm_manager = AlgorithmManager::new(vec![Arc::new(Es256)]);
+    let audience: Vec<String> = audience.iter().map(|&a| a.to_owned()).collect();
+    let issuers = vec!["https://www.example.com".to_owned()];
+
+    let generator = OidcTokenGenerator::new(
+        algorithm_manager.clone(),
+        get_jwk_set(),
+        audience.clone(),
+        issuers.clone(),
+        "sub",
+        None,
+    )
+    .unwrap();
+    let handler = OidcTokenHandler::new(
+        algorithm_manager,
+        Some(get_jwk_set()),
+        audience,
+        issuers,
+        options(Some(Arc::new(Clock::new(None, None)))),
+    )
+    .unwrap();
+
+    let token = generator
+        .generate("john_doe", None, None, Some(3600), None)
+        .unwrap();
+    (token, handler)
+}
+
+#[rstest]
+fn testGeneratesTokensCarryingTheAccessTokenType() {
+    let (token, handler) = generate_for(&["Symfony OIDC"]);
+
+    let header = base64url_decode(token.split('.').next().unwrap().as_bytes()).unwrap();
+    assert_eq!(
+        "{\"alg\":\"ES256\",\"typ\":\"at+jwt\"}",
+        String::from_utf8(header).unwrap()
+    );
+    assert_eq!(
+        "john_doe",
+        handler
+            .get_user_badge_from(&token)
+            .unwrap()
+            .get_user_identifier()
+            .unwrap()
+    );
+}
+
+/// The `aud` claim keeps the single-string form of RFC 7519 §4.1.3 when the
+/// resource server answers for one identifier, and names them all when it
+/// answers for several. (`'a string'` and `'a list of one'` are the same
+/// audience list here.)
+#[rstest]
+#[case::a_string(&["Symfony OIDC"], s("Symfony OIDC"))]
+#[case::a_list_of_one(&["Symfony OIDC"], s("Symfony OIDC"))]
+#[case::a_list_of_several(
+    &["Symfony OIDC", "https://api.example.com"],
+    Value::Array(PhpArray::list([s("Symfony OIDC"), s("https://api.example.com")]))
+)]
+fn testGeneratesTokensNamingEveryDeclaredAudience(
+    #[case] audience: &[&str],
+    #[case] expected: Value,
+) {
+    let (token, handler) = generate_for(audience);
+
+    let badge = handler.get_user_badge_from(&token).unwrap();
+
+    assert!(
+        expected.identical(
+            badge
+                .get_attributes()
+                .unwrap()
+                .get(&Key::from("aud"))
+                .unwrap()
+        )
+    );
+}
+
+/// (The case `'a non-string'` cannot be written: an audience is a string.)
+#[rstest]
+#[case::an_empty_list(&[], "cannot be an empty list")]
+#[case::an_empty_string(&[""], "must be a non-empty string or a list of non-empty strings")]
+#[case::an_empty_string_among_others(
+    &["https://api.example.com", ""],
+    "must be a non-empty string or a list of non-empty strings"
+)]
+fn testRejectsAnAudienceNamingNothing(#[case] audience: &[&str], #[case] expected_message: &str) {
+    let e = OidcTokenGenerator::new(
+        AlgorithmManager::new(vec![Arc::new(Es256)]),
+        get_jwk_set(),
+        audience.iter().map(|&a| a.to_owned()).collect(),
+        vec!["https://www.example.com".to_owned()],
+        "sub",
+        None,
+    )
+    .err()
+    .unwrap();
+
+    assert!(e.is_a("InvalidArgumentException"));
+    assert!(e.message.contains(expected_message), "{}", e.message);
 }

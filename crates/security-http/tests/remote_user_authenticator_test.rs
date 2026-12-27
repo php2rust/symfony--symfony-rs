@@ -16,7 +16,7 @@ use symfony_security_core::user::user_interface::{EquatableInterface, UserRef};
 use symfony_security_http::authentication::AuthenticatorInterface;
 use symfony_security_http::authenticator::RemoteUserAuthenticator;
 
-use crate::common::mock_session;
+use crate::common::{collect_unsupported_reasons, mock_session};
 
 /// `new Request([], [], [], [], [], $server)`.
 fn create_request(server: PhpArray) -> RequestHandle {
@@ -219,4 +219,38 @@ fn testSupportNoUserWhenAnotherPreAuthenticatedUserIsFound() {
     });
 
     assert_eq!(Some(false), authenticator.supports(&request).unwrap());
+}
+
+#[test]
+fn testUnsupportedReasons() {
+    let token_storage = Arc::new(TokenStorage::new());
+    let authenticator = with_token_storage(&token_storage);
+
+    for (server, expected_reasons) in [
+        (
+            PhpArray::new(),
+            vec!["User key was not found: \"REMOTE_USER\"."],
+        ),
+        (
+            php_array!["REMOTE_USER" => ""],
+            vec!["User key is empty: \"REMOTE_USER\"."],
+        ),
+        (
+            php_array!["REMOTE_USER" => "username"],
+            vec!["the user \"username\" already has a pre-authenticated token for this firewall"],
+        ),
+        (php_array!["REMOTE_USER" => "another_username"], vec![]),
+    ] {
+        if server.get(&"REMOTE_USER".into()) == Some(&Value::from("username")) {
+            set_token(&token_storage);
+        }
+        let request = create_request(server);
+        let reasons = collect_unsupported_reasons(&request);
+
+        assert_eq!(
+            Some(expected_reasons.is_empty()),
+            authenticator.supports(&request).unwrap()
+        );
+        assert_eq!(expected_reasons, reasons.all());
+    }
 }

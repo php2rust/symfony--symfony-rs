@@ -18,19 +18,24 @@ use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_security_core::Error;
 
 use super::authentication_handlers::AuthenticationFailureHandlerInterface;
-use super::default_authentication_success_handler::{boxed, is_url, merge, option, string_option};
+use super::default_authentication_success_handler::{
+    boxed, current_url, is_url, merge, option, string_option,
+};
 use crate::exception_object::ExceptionObject;
 use crate::http_utils::HttpUtils;
 use crate::parameter_bag_utils;
 use crate::security_request_attributes::SecurityRequestAttributes;
 use crate::session::session_authentication_strategy::stateful_session;
+use crate::util::target_path_trait;
 
 /// `DefaultAuthenticationFailureHandler`.
 pub struct DefaultAuthenticationFailureHandler {
     http_kernel: Arc<dyn HttpKernelInterface>,
     http_utils: Arc<HttpUtils>,
+    default_options: PhpArray,
     options: Mutex<PhpArray>,
     logger: Option<Arc<dyn LoggerInterface>>,
+    firewall_name: Option<String>,
 }
 
 /// `$defaultOptions`.
@@ -40,24 +45,94 @@ fn default_options() -> PhpArray {
         "failure_forward" => false,
         "login_path" => "/login",
         "failure_path_parameter" => "_failure_path",
+        "use_referer" => false,
+        "always_use_default_target_path" => false,
     ]
 }
 
 impl DefaultAuthenticationFailureHandler {
     /// `new DefaultAuthenticationFailureHandler($httpKernel, $httpUtils,
-    /// $options, $logger)`.
+    /// $options, $logger, $firewallName)`.
     pub fn new(
         http_kernel: Arc<dyn HttpKernelInterface>,
         http_utils: Arc<HttpUtils>,
         options: &PhpArray,
         logger: Option<Arc<dyn LoggerInterface>>,
+        firewall_name: Option<String>,
     ) -> Self {
         Self {
             http_kernel,
             http_utils,
+            default_options: default_options(),
             options: Mutex::new(merge(default_options(), options)),
             logger,
+            firewall_name,
         }
+    }
+
+    /// `new` of a subclass that redefines the `$defaultOptions`: the option
+    /// names it leaves out count as absent.
+    #[must_use]
+    pub fn with_default_options(mut self, default_options: PhpArray, options: &PhpArray) -> Self {
+        self.options = Mutex::new(merge(default_options.clone(), options));
+        self.default_options = default_options;
+        self
+    }
+
+    /// Saves the page the login form was submitted from as the target
+    /// path, so that a later successful login goes back to it.
+    fn save_referer(&self, request: &RequestHandle, options: &PhpArray) -> Result<(), Throwable> {
+        let Some(firewall_name) = &self.firewall_name else {
+            return Ok(());
+        };
+        if !option(options, "use_referer").is_truthy()
+            || option(options, "always_use_default_target_path").is_truthy()
+            || !request.with(|r| r.has_session(false))
+        {
+            return Ok(());
+        }
+        let Some(session) = stateful_session(request)? else {
+            return Ok(());
+        };
+        if target_path_trait::get_target_path(&*session, firewall_name)
+            .map_err(boxed)?
+            .is_some_and(|target_path| target_path.is_truthy())
+        {
+            return Ok(());
+        }
+
+        let login_path = string_option(options, "login_path");
+        let referer = request.with_mut(|r| -> Result<_, Throwable> {
+            let referer = r.headers().get("Referer", None).unwrap_or_default();
+            let referer = referer
+                .as_bytes()
+                .split(|&b| b == b'?')
+                .next()
+                .unwrap_or_default()
+                .to_vec();
+            let login_url = self.http_utils.generate_uri(r, login_path.as_bytes())?;
+            let current_url = current_url(r)?;
+            // '#^https?://'.preg_quote($request->getHttpHost(), '#').'/#i'
+            let host = r.get_http_host().map_err(boxed)?;
+            let same_host = ["http://", "https://"].iter().any(|scheme| {
+                let mut prefix = scheme.as_bytes().to_vec();
+                prefix.extend_from_slice(host.as_bytes());
+                prefix.push(b'/');
+                referer
+                    .get(..prefix.len())
+                    .is_some_and(|start| start.eq_ignore_ascii_case(&prefix))
+            });
+            Ok(
+                (same_host && login_url.as_bytes() != referer.as_slice() && current_url != referer)
+                    .then_some(referer),
+            )
+        })?;
+        if let Some(referer) = referer {
+            target_path_trait::save_target_path(&*session, firewall_name, referer)
+                .map_err(boxed)?;
+        }
+
+        Ok(())
     }
 
     /// `getOptions()`.
@@ -71,7 +146,7 @@ impl DefaultAuthenticationFailureHandler {
     /// `setOptions($options)`.
     pub fn set_options(&self, options: &PhpArray) {
         *self.options.lock().unwrap_or_else(PoisonError::into_inner) =
-            merge(default_options(), options);
+            merge(self.default_options.clone(), options);
     }
 }
 
@@ -86,6 +161,7 @@ impl AuthenticationFailureHandlerInterface for DefaultAuthenticationFailureHandl
         exception: &Error,
     ) -> Result<ResponseHandle, Throwable> {
         let mut options = self.get_options();
+        self.save_referer(request, &options)?;
 
         if option(&options, "failure_forward").is_truthy() {
             if option(&options, "failure_path").is_null() {

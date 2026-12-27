@@ -19,8 +19,8 @@ use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::Throwable as MatcherThrowable;
-use symfony_http_kernel::event::{ExceptionEvent, RequestEvent};
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, same};
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::authentication_trust_resolver::AuthenticationTrustResolver;
@@ -32,25 +32,25 @@ use symfony_security_http::firewall::{
     ExceptionListener, ExceptionListenerOptions, FirewallListenerInterface,
 };
 use symfony_security_http::firewall_map::{
-    FirewallListeners, FirewallMap, FirewallMapInterface, RegisteredListener,
+    FirewallExceptionListener, FirewallListeners, FirewallMap, FirewallMapInterface,
 };
 use symfony_security_http::http_utils::HttpUtils;
 
-use crate::common::{kernel, request};
+use crate::common::{collect_deprecations, kernel, request};
 
-/// `createMock(ExceptionListener::class)`: counts `register()` calls.
+/// `createMock(ExceptionListener::class)`: keeps the exceptions of its
+/// `onKernelException()` calls. (It has no `register()` to call.)
 #[derive(Default)]
 struct MockExceptionListener {
-    registered: AtomicUsize,
+    exceptions: Mutex<Vec<Throwable>>,
 }
 
-impl RegisteredListener for MockExceptionListener {
-    fn register(&self, _: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
-        self.registered.fetch_add(1, Ordering::SeqCst);
-        Ok(())
-    }
-
-    fn unregister(&self, _: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
+impl FirewallExceptionListener for MockExceptionListener {
+    fn on_kernel_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable> {
+        self.exceptions
+            .lock()
+            .unwrap()
+            .push(Arc::clone(event.get_throwable()));
         Ok(())
     }
 }
@@ -107,21 +107,118 @@ fn main_request_event() -> RequestEvent {
     )
 }
 
+/// `new \RuntimeException()`.
+fn runtime_exception() -> Throwable {
+    PhpException::new(PhpClass::RuntimeException, "").throwable()
+}
+
+fn exception_event(request: &RequestHandle, exception: Throwable) -> ExceptionEvent {
+    ExceptionEvent::new(
+        kernel(),
+        request.clone(),
+        <dyn HttpKernelInterface>::MAIN_REQUEST,
+        exception,
+        false,
+        None,
+    )
+}
+
+/// `new RequestEvent($kernel, $request,
+/// HttpKernelInterface::MAIN_REQUEST)`.
+fn request_event(request: &RequestHandle) -> RequestEvent {
+    RequestEvent::new(
+        kernel(),
+        request.clone(),
+        Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+    )
+}
+
 #[test]
-fn testOnKernelRequestRegistersExceptionListener() {
-    let listener = Arc::new(MockExceptionListener::default());
+fn testOnKernelExceptionCallsTheExceptionListenerWithoutRegisteringIt() {
+    let request = request();
+    let exception = runtime_exception();
+
+    let exception_listener = Arc::new(MockExceptionListener::default());
     let map = MockMap::new(FirewallListeners {
-        exception: Some(listener.clone()),
+        exception: Some(exception_listener.clone()),
         ..FirewallListeners::default()
     });
 
-    let firewall = Firewall::new(map.clone(), Arc::new(EventDispatcher::new()));
-    firewall
-        .on_kernel_request(&mut main_request_event())
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_subscriber(Arc::new(Firewall::new(map.clone())))
+        .unwrap();
+    let listeners = || {
+        [
+            KernelEvents::REQUEST,
+            KernelEvents::EXCEPTION,
+            KernelEvents::FINISH_REQUEST,
+        ]
+        .map(|name| dispatcher.get_listeners(name).len())
+    };
+    let before = listeners();
+
+    dispatcher
+        .dispatch(&mut request_event(&request), Some(KernelEvents::REQUEST))
         .unwrap();
 
-    assert_eq!(map.calls.load(Ordering::SeqCst), 1);
-    assert_eq!(listener.registered.load(Ordering::SeqCst), 1);
+    assert_eq!(before, listeners());
+
+    dispatcher
+        .dispatch(
+            &mut exception_event(&request, Arc::clone(&exception)),
+            Some(KernelEvents::EXCEPTION),
+        )
+        .unwrap();
+
+    assert_eq!(1, map.calls.load(Ordering::SeqCst));
+    let exceptions = exception_listener.exceptions.lock().unwrap();
+    assert_eq!(1, exceptions.len());
+    assert!(same(&exceptions[0], &exception));
+}
+
+#[test]
+fn testOnKernelExceptionIsANoopOnceTheRequestIsFinished() {
+    let request = request();
+
+    let exception_listener = Arc::new(MockExceptionListener::default());
+    let map = MockMap::new(FirewallListeners {
+        exception: Some(exception_listener.clone()),
+        ..FirewallListeners::default()
+    });
+
+    let firewall = Firewall::new(map);
+    firewall
+        .on_kernel_request(&mut request_event(&request))
+        .unwrap();
+    firewall.on_kernel_finish_request(&FinishRequestEvent::new(
+        kernel(),
+        request.clone(),
+        Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+        None,
+    ));
+    firewall
+        .on_kernel_exception(&mut exception_event(&request, runtime_exception()))
+        .unwrap();
+
+    assert_eq!(0, exception_listener.exceptions.lock().unwrap().len());
+}
+
+#[test]
+fn testPassingAnEventDispatcherIsDeprecated() {
+    let (_, deprecations) = collect_deprecations(|| {
+        Firewall::with_dispatcher(
+            MockMap::new(FirewallListeners::default()),
+            Arc::new(EventDispatcher::new()),
+        )
+    });
+
+    assert_eq!(
+        vec![
+            "Since symfony/security-http 8.2: Passing an event dispatcher to \"Symfony\\Component\\Security\\Http\\Firewall::__construct()\" is deprecated, the argument will be removed in 9.0."
+        ],
+        deprecations
+    );
 }
 
 #[test]
@@ -139,7 +236,7 @@ fn testOnKernelRequestStopsWhenThereIsAResponse() {
     let mut event = main_request_event();
     event.set_response(Handle::new(Response::default()));
 
-    let firewall = Firewall::new(map.clone(), Arc::new(EventDispatcher::new()));
+    let firewall = Firewall::new(map.clone());
     firewall.on_kernel_request(&mut event).unwrap();
 
     assert_eq!(map.calls.load(Ordering::SeqCst), 1);
@@ -155,7 +252,7 @@ fn testOnKernelRequestWithSubRequest() {
         Some(<dyn HttpKernelInterface>::SUB_REQUEST),
     );
 
-    let firewall = Firewall::new(map.clone(), Arc::new(EventDispatcher::new()));
+    let firewall = Firewall::new(map.clone());
     firewall.on_kernel_request(&mut event).unwrap();
 
     assert_eq!(map.calls.load(Ordering::SeqCst), 0);
@@ -179,7 +276,7 @@ fn testFirewallListenersAreCalled() {
         ..FirewallListeners::default()
     });
 
-    let firewall = Firewall::new(map, Arc::new(EventDispatcher::new()));
+    let firewall = Firewall::new(map);
     firewall
         .on_kernel_request(&mut main_request_event())
         .unwrap();
@@ -218,7 +315,7 @@ impl RequestMatcherInterface for MockMatcher {
 }
 
 /// `[static function () {}]`: one listener.
-fn listeners(exception: Option<Arc<dyn RegisteredListener>>) -> FirewallListeners {
+fn listeners(exception: Option<Arc<dyn FirewallExceptionListener>>) -> FirewallListeners {
     let listener: Arc<dyn FirewallListenerInterface> = Arc::new(NamedListener {
         name: "listener",
         called: Arc::default(),
@@ -251,7 +348,8 @@ fn testGetListeners() {
     map.add(Some(not_matching.clone()), listeners(None));
 
     let matching = MockMatcher::new(true);
-    let the_exception: Arc<dyn RegisteredListener> = Arc::new(MockExceptionListener::default());
+    let the_exception: Arc<dyn FirewallExceptionListener> =
+        Arc::new(MockExceptionListener::default());
     let expected = listeners(Some(the_exception));
     map.add(Some(matching.clone()), expected.clone());
 
@@ -272,7 +370,8 @@ fn testGetListenersWithAnEntryHavingNoRequestMatcher() {
     let not_matching = MockMatcher::new(false);
     map.add(Some(not_matching.clone()), listeners(None));
 
-    let the_exception: Arc<dyn RegisteredListener> = Arc::new(MockExceptionListener::default());
+    let the_exception: Arc<dyn FirewallExceptionListener> =
+        Arc::new(MockExceptionListener::default());
     let expected = listeners(Some(the_exception));
     map.add(None, expected.clone());
 
@@ -329,14 +428,13 @@ fn testExceptionListenerOfAnUnfinishedRequestIsRemovedOnReset() {
     });
 
     let dispatcher = Arc::new(EventDispatcher::new());
-    let firewall = Arc::new(Firewall::new(map, dispatcher.clone()));
+    let firewall = Arc::new(Firewall::new(map));
     dispatcher.add_subscriber(firewall.clone()).unwrap();
 
     dispatcher
         .dispatch(&mut main_request_event(), Some(KernelEvents::REQUEST))
         .unwrap();
-    assert!(dispatcher.has_listeners(Some(KernelEvents::EXCEPTION)));
-    firewall.reset().unwrap();
+    firewall.reset();
 
     let mut event = ExceptionEvent::new(
         kernel(),

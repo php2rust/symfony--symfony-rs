@@ -19,6 +19,8 @@ use super::AuthenticationSuccessHandlerInterface;
 /// given the firewall's options and name when it takes them.
 pub struct CustomAuthenticationSuccessHandler {
     handler: Arc<dyn AuthenticationSuccessHandlerInterface>,
+    options: PhpArray,
+    firewall_name: String,
 }
 
 impl CustomAuthenticationSuccessHandler {
@@ -28,15 +30,18 @@ impl CustomAuthenticationSuccessHandler {
 
     /// `new CustomAuthenticationSuccessHandler($handler, $options,
     /// $firewallName)`: `setOptions()` and `setFirewallName()` are called
-    /// on a handler that has them.
+    /// on a handler that has them, each time that an authentication
+    /// succeeds (the handler can be shared by firewalls).
     pub fn new(
         handler: Arc<dyn AuthenticationSuccessHandlerInterface>,
-        options: &PhpArray,
+        options: PhpArray,
         firewall_name: &str,
     ) -> Self {
-        handler.set_options(options);
-        handler.set_firewall_name(firewall_name);
-        Self { handler }
+        Self {
+            handler,
+            options,
+            firewall_name: firewall_name.to_owned(),
+        }
     }
 }
 
@@ -46,6 +51,8 @@ impl AuthenticationSuccessHandlerInterface for CustomAuthenticationSuccessHandle
         request: &RequestHandle,
         token: &TokenRef,
     ) -> Result<Option<ResponseHandle>, Throwable> {
+        self.handler.set_options(&self.options);
+        self.handler.set_firewall_name(&self.firewall_name);
         self.handler.on_authentication_success(request, token)
     }
 }

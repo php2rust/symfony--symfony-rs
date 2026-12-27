@@ -24,7 +24,8 @@ pub const INVALID_LOGIN_LINK_EXCEPTION: &str =
 /// `InvalidLoginLinkAuthenticationException::class`.
 pub const INVALID_LOGIN_LINK_AUTHENTICATION_EXCEPTION: &str = "Symfony\\Component\\Security\\Http\\LoginLink\\Exception\\InvalidLoginLinkAuthenticationException";
 
-fn subclass(
+/// An error of a class that extends another one.
+pub(crate) fn subclass(
     name: &'static str,
     parent: Class,
     interfaces: &'static [&'static str],

@@ -126,6 +126,10 @@ fn exception_listener_saves_the_target_path(get: Reported) {
 
 #[rstest]
 fn authentication_utils_read_the_session(get: Reported) {
+    // a session without a cookie and without an id is new and is not read
+    get.request
+        .with_mut(|r| r.cookies_mut().set("MOCKSESSID", Value::from("1")))
+        .unwrap();
     let request_stack = RequestStack::default();
     request_stack.push(get.request.clone());
     let utils = AuthenticationUtils::new(request_stack);
@@ -143,6 +147,7 @@ fn failure_handler_saves_the_error(login: Reported) {
         kernel(),
         Arc::new(HttpUtils::default()),
         &PhpArray::new(),
+        None,
         None,
     )
     .on_authentication_failure(&login.request, &authentication_error())

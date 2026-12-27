@@ -39,6 +39,25 @@ pub(crate) struct StubGenerator {
     calls: AtomicUsize,
 }
 
+impl StubGenerator {
+    /// `generate()` must get this name, these parameters and this type.
+    pub(crate) fn expecting(
+        url: &'static str,
+        expected: (&'static str, PhpArray, ReferenceType),
+    ) -> Self {
+        Self {
+            url,
+            expected: Some(expected),
+            calls: AtomicUsize::new(0),
+        }
+    }
+
+    /// How many times `generate()` was called.
+    pub(crate) fn calls(&self) -> usize {
+        self.calls.load(Ordering::SeqCst)
+    }
+}
+
 impl UrlGenerator for StubGenerator {
     fn generate(
         &self,

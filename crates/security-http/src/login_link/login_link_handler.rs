@@ -9,7 +9,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
+use symfony_clock::PsrClockInterface;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::{Throwable, to_thrown};
@@ -28,9 +29,11 @@ use crate::parameter_bag_utils;
 /// `LoginLinkHandlerInterface`: a handler for login links, which allow
 /// a user to log in by clicking a link (instead of using a password).
 pub trait LoginLinkHandlerInterface: Send + Sync {
-    /// `createLoginLink($user, $request, $lifetime)`: a login link
-    /// valid `$lifetime` seconds (or the handler's default lifetime) for
-    /// `$user`, generated in the context of `$request` when given.
+    /// `createLoginLink($user, $request, $lifetime, $parameters)`: a login
+    /// link valid `$lifetime` seconds (or the handler's default lifetime)
+    /// for `$user`, generated in the context of `$request` when given.
+    /// `$parameters` are extra query parameters (stringable objects or
+    /// scalars) to add to the link and cover with its signature.
     ///
     /// # Errors
     ///
@@ -40,6 +43,7 @@ pub trait LoginLinkHandlerInterface: Send + Sync {
         user: &UserRef,
         request: Option<&RequestHandle>,
         lifetime: Option<i64>,
+        parameters: &PhpArray,
     ) -> Result<LoginLinkDetails, Error>;
 
     /// `consumeLoginLink($request)`: validates a login link and returns
@@ -123,7 +127,11 @@ pub struct LoginLinkHandler {
     user_provider: Arc<dyn UserProviderInterface>,
     signature_hasher: Arc<SignatureHasher>,
     options: LoginLinkOptions,
+    clock: Option<Arc<dyn PsrClockInterface>>,
 }
+
+/// `RESERVED_PARAMETERS`.
+const RESERVED_PARAMETERS: [&str; 4] = ["user", "expires", "hash", "hash_parameters"];
 
 /// What PHP code threw, as a security-core error.
 fn error_of(e: &Throwable) -> Error {
@@ -169,7 +177,15 @@ impl LoginLinkHandler {
             user_provider,
             signature_hasher,
             options,
+            clock: None,
         }
+    }
+
+    /// `$clock`: the clock of the expiration times.
+    #[must_use]
+    pub fn with_clock(mut self, clock: Arc<dyn PsrClockInterface>) -> Self {
+        self.clock = Some(clock);
+        self
     }
 
     /// The request context of `$request`, with its locale.
@@ -186,11 +202,6 @@ impl LoginLinkHandler {
 
     /// `consumeLoginLink()` on the request itself.
     fn consume(&self, request: &mut Request) -> Result<UserRef, Error> {
-        let parameter = |request: &mut Request, name: &str| {
-            parameter_bag_utils::get_request_parameter_value(request, name, &PhpArray::new())
-                .map_err(|e| error_of(&e))
-        };
-
         let user_identifier = parameter(request, "user")?;
         if user_identifier.is_null() || user_identifier.identical(&Value::from("")) {
             return Err(invalid_login_link("Missing \"user\" parameter.", None));
@@ -221,19 +232,21 @@ impl LoginLinkHandler {
             return Err(invalid_login_link("Invalid \"expires\" parameter.", None));
         };
 
+        let mut parameters = signed_parameters(request)?;
+
         let user_identifier = user_identifier.to_string_lossy().into_owned();
         let hash = hash.to_string_lossy().into_owned();
         let checked = self
             .signature_hasher
-            .accept_signature_hash(&user_identifier, expires, &hash)
+            .accept_signature_hash_with(&user_identifier, expires, &hash, &parameters)
             .and_then(|()| self.user_provider.load_user_by_identifier(&user_identifier))
             .and_then(|user| {
                 self.signature_hasher
-                    .verify_signature_hash(&user, expires, &hash)
+                    .verify_signature_hash_with(&user, expires, &hash, &parameters)
                     .map(|()| user)
             });
 
-        checked.map_err(|e| {
+        let user = checked.map_err(|e| {
             if e.is_a("UserNotFoundException") {
                 invalid_login_link("User not found.", Some(e))
             } else if e.is_a("Symfony\\Component\\Security\\Core\\Signature\\Exception\\ExpiredSignatureException") {
@@ -243,8 +256,79 @@ impl LoginLinkHandler {
             } else {
                 e
             }
-        })
+        })?;
+
+        parameters.remove(&Key::from("hash_parameters"));
+        request
+            .attributes_mut()
+            .set("_login_link_parameters", Value::Array(parameters));
+
+        Ok(user)
     }
+}
+
+/// `preg_match('/^[A-Za-z0-9_.-]++$/', $name)`; the `$` also matches before
+/// a last newline.
+fn is_parameter_name(name: &[u8]) -> bool {
+    let name = name.strip_suffix(b"\n").unwrap_or(name);
+    !name.is_empty()
+        && name
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+}
+
+/// The value of a request parameter.
+fn parameter(request: &mut Request, name: &str) -> Result<Value, Error> {
+    parameter_bag_utils::get_request_parameter_value(request, name, &PhpArray::new())
+        .map_err(|e| error_of(&e))
+}
+
+/// The extra parameters that `hash_parameters` names, with
+/// `hash_parameters` itself.
+fn signed_parameters(request: &mut Request) -> Result<PhpArray, Error> {
+    let mut parameters = PhpArray::new();
+    let names = parameter(request, "hash_parameters")?;
+    if names.is_null() {
+        return Ok(parameters);
+    }
+    let Value::String(names) = names else {
+        return Err(invalid_login_link(
+            "Invalid \"hash_parameters\" parameter.",
+            None,
+        ));
+    };
+
+    for name in names.as_bytes().split(|&b| b == b',') {
+        let text = String::from_utf8_lossy(name);
+        if !is_parameter_name(name) {
+            return Err(invalid_login_link(
+                &format!("Invalid \"{text}\" parameter."),
+                None,
+            ));
+        }
+
+        match parameter(request, &text)? {
+            Value::Null => {
+                return Err(invalid_login_link(
+                    &format!("Missing \"{text}\" parameter."),
+                    None,
+                ));
+            }
+            value @ Value::String(_) => {
+                parameters.insert(Key::from_bytes(name), value);
+            }
+            _ => {
+                return Err(invalid_login_link(
+                    &format!("Invalid \"{text}\" parameter."),
+                    None,
+                ));
+            }
+        }
+    }
+
+    parameters.insert("hash_parameters", Value::String(names));
+
+    Ok(parameters)
 }
 
 impl LoginLinkHandlerInterface for LoginLinkHandler {
@@ -253,19 +337,63 @@ impl LoginLinkHandlerInterface for LoginLinkHandler {
         user: &UserRef,
         request: Option<&RequestHandle>,
         lifetime: Option<i64>,
+        parameters: &PhpArray,
     ) -> Result<LoginLinkDetails, Error> {
+        for (name, _) in parameters {
+            let text = name.bytes();
+            if !matches!(name, Key::Str(_)) || !is_parameter_name(&text) {
+                return Err(Error::php(
+                    "InvalidArgumentException",
+                    format!(
+                        "Login link parameter names must match \"[A-Za-z0-9_.-]+\", \"{}\" given.",
+                        String::from_utf8_lossy(&text)
+                    ),
+                ));
+            }
+
+            if RESERVED_PARAMETERS
+                .iter()
+                .any(|reserved| reserved.as_bytes() == &*text)
+            {
+                return Err(Error::php(
+                    "InvalidArgumentException",
+                    format!(
+                        "Login link parameter name \"{}\" is reserved.",
+                        String::from_utf8_lossy(&text)
+                    ),
+                ));
+            }
+        }
+
         let lifetime = lifetime.filter(|&lifetime| lifetime != 0);
-        let expires = php_value::clock::time() + lifetime.unwrap_or(self.options.lifetime);
+        let now = self
+            .clock
+            .as_ref()
+            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
+        let expires = now + lifetime.unwrap_or(self.options.lifetime);
         let expires_at = DateTimeImmutable::from_timestamp(expires, 0, TimeZone::Offset(0));
+
+        let mut extra = parameters.clone();
+        if !extra.is_empty() {
+            extra.ksort();
+            let names: Vec<_> = extra
+                .iter()
+                .map(|(name, _)| name.bytes().into_owned())
+                .collect();
+            extra.insert("hash_parameters", Value::string(names.join(&b',')));
+        }
 
         let mut parameters = PhpArray::new();
         parameters.insert("user", Value::from(user.get_user_identifier().as_str()));
         parameters.insert("expires", Value::Int(expires));
+        for (name, value) in &extra {
+            parameters.insert(name.clone(), value.clone());
+        }
         parameters.insert(
             "hash",
             Value::from(
                 self.signature_hasher
-                    .compute_signature_hash(user, expires)?
+                    .compute_signature_hash_with(user, expires, &extra)?
                     .as_str(),
             ),
         );

@@ -19711,6 +19711,37 @@
                             [
                                 [
                                     "string",
+                                    "a2VybmVsLmV4Y2VwdGlvbg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "b25LZXJuZWxFeGNlcHRpb24="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                1
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
                                     "a2VybmVsLmZpbmlzaF9yZXF1ZXN0"
                                 ],
                                 [
@@ -149101,7 +149132,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
+            "doc": "/**\n * Logs a user in programmatically, through a given authenticator.\n *\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -149618,6 +149649,18 @@
                     ]
                 },
                 {
+                    "name": "unsupportedReasons",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
                     "name": "passport",
                     "visibility": "private",
                     "static": false,
@@ -149815,6 +149858,68 @@
                     "type": "Symfony\\Component\\Security\\Http\\Firewall\\AuthenticatorManagerListener",
                     "attributes": [],
                     "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Security\\Http\\Authenticator\\Debug\\UnsupportedReasons",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/Authenticator/Debug/UnsupportedReasons.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Collects the reasons why an authenticator did not support a request.\n *\n * When the profiler is enabled, an instance is stored in the\n * SecurityRequestAttributes::UNSUPPORTED_REASONS request attribute for the\n * duration of an authenticator's supports() call, so that the method can\n * explain a negative answer:\n *\n *     $request->attributes->get(SecurityRequestAttributes::UNSUPPORTED_REASONS)?->add('the request is not a POST');\n *\n * The attribute is absent otherwise, so this costs nothing in production.\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "add",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "reason",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "all",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return string[]\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "reasons",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
                 }
             ],
             "constants": []
@@ -150198,6 +150303,67 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationFailureHandlerInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\AuthenticationMethodBadge",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/Authenticator/Passport/Badge/AuthenticationMethodBadge.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\BadgeInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * States which authentication methods the authenticator verified for this attempt.\n *\n * {@see AuthenticationProofsListener} records them on the token, as AuthenticationMethod\n * values mapped to the moment the attempt succeeded, which is what IS_AUTHENTICATED_RECENTLY\n * and any stricter level of assurance policy are decided on. Without this badge, the proof of\n * an interactive login is recorded under AuthenticationMethod::UNSPECIFIED.\n *\n * @final\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "methods",
+                            "type": "string",
+                            "default": null,
+                            "optional": true,
+                            "variadic": true,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string ...$methods AuthenticationMethod values, at least one\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isResolved",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "methods",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
                     "attributes": [],
                     "default": null
                 }
@@ -151833,10 +151999,21 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "mapRequestPayload",
+                            "type": "?Closure",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param (\\Closure(ControllerArgumentsEvent): void)|null $mapRequestPayload Maps the arguments of the event that #[MapRequestPayload], #[MapQueryString] or #[MapUploadedFile] did not map yet\n     */",
                     "attributes": []
                 },
                 {
@@ -151965,6 +152142,57 @@
                     "return": "mixed",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "readsUnmappedArguments",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "subjectRef",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|Closure|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the subject reads an argument that #[MapRequestPayload], #[MapQueryString] or #[MapUploadedFile] did not map yet.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isUnmapped",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "argument",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -151983,6 +152211,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "mapRequestPayload",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Closure",
                     "attributes": [],
                     "default": null
                 }
@@ -152115,10 +152352,33 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "hasherFactory",
+                            "type": "?Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "hashLdapPasswords",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param PasswordHasherFactoryInterface|null $hasherFactory     Hashes the presented password when the user checker rejects the user,\n     *                                                               so that such users take as long to reject as the others\n     * @param bool                                $hashLdapPasswords Whether to also hash the password of LDAP logins, as needed when some users are not checked by the LDAP server\n     */",
                     "attributes": []
                 },
                 {
@@ -152152,6 +152412,36 @@
                         {
                             "name": "event",
                             "type": "Symfony\\Component\\Security\\Core\\Event\\AuthenticationSuccessEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hashPassword",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "passport",
+                            "type": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "user",
+                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -152248,6 +152538,24 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Core\\User\\UserCheckerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "hasherFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "hashLdapPasswords",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
                     "attributes": [],
                     "default": null
                 }
@@ -152909,16 +153217,18 @@
                         },
                         {
                             "name": "dispatcher",
-                            "type": "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
-                            "default": null,
-                            "optional": false,
+                            "type": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param EventDispatcherInterface|null $dispatcher Passing a dispatcher is deprecated since Symfony 8.2\n     */",
                     "attributes": []
                 },
                 {
@@ -152931,6 +153241,27 @@
                         {
                             "name": "event",
                             "type": "Symfony\\Component\\HttpKernel\\Event\\RequestEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "onKernelException",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ExceptionEvent",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -153013,6 +153344,37 @@
                             [
                                 [
                                     "string",
+                                    "a2VybmVsLmV4Y2VwdGlvbg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "b25LZXJuZWxFeGNlcHRpb24="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                1
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
                                     "a2VybmVsLmZpbmlzaF9yZXF1ZXN0"
                                 ],
                                 [
@@ -153079,15 +153441,6 @@
                     "type": "Symfony\\Component\\Security\\Http\\FirewallMapInterface",
                     "attributes": [],
                     "default": null
-                },
-                {
-                    "name": "dispatcher",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
-                    "attributes": [],
-                    "default": null
                 }
             ],
             "constants": []
@@ -153102,7 +153455,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This interface must be implemented by firewall maps.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * Returns the listeners of the firewall that matches a request.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -153691,6 +154044,17 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "reAuthenticationEntryPoint",
+                            "type": "?Symfony\\Component\\Security\\Http\\EntryPoint\\ReAuthenticationEntryPointInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -153715,7 +154079,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Registers a onKernelException listener to take care of security exceptions.\n     */",
+                    "doc": "/**\n     * Registers a onKernelException listener to take care of security exceptions.\n     *\n     * @deprecated since Symfony 8.2, register \"onKernelException()\" on the \"kernel.exception\" event instead\n     */",
                     "attributes": []
                 },
                 {
@@ -153736,7 +154100,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Unregisters the dispatcher.\n     */",
+                    "doc": "/**\n     * Unregisters the dispatcher.\n     *\n     * @deprecated since Symfony 8.2, register \"onKernelException()\" on the \"kernel.exception\" event instead\n     */",
                     "attributes": []
                 },
                 {
@@ -153899,6 +154263,27 @@
                     ],
                     "return": "void",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getReAuthenticationAttribute",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "exception",
+                            "type": "Symfony\\Component\\Security\\Core\\Exception\\AccessDeniedException",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the attribute a voter that denied the single denied attribute requested a re-authentication for.\n     *\n     * Several attributes are left alone, as deciding them at once is deprecated since Symfony 8.2.\n     * The votes of the checks a voter makes on other attributes land in the same decision, so the request has to name the denied attribute for the denial to be told apart from them.\n     * An expression or a closure decides its checks apart, so the request of its voter names the check a re-authentication could grant.\n     */",
                     "attributes": []
                 },
                 {
@@ -154101,6 +154486,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "bool",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "reAuthenticationEntryPoint",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Http\\EntryPoint\\ReAuthenticationEntryPointInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -154683,6 +155077,29 @@
                     "attributes": []
                 },
                 {
+                    "name": "getLogoutForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the action and the hidden fields of a form triggering the logout.\n     *\n     * Unlike the URLs, this keeps the CSRF token out of the address bar and suits a\n     * logout endpoint restricted to POST requests. The fields hold the CSRF token when\n     * the firewall enables CSRF protection, under its \"csrf_parameter\" name, unless the\n     * route of the logout path takes it as a placeholder. Render each field as a hidden\n     * input of a form posted to the action, e.g. with Twig:\n     *\n     *     {% set form = logout_form() %}\n     *     <form method=\"post\" action=\"{{ form.action }}\">\n     *         {% for name, value in form.fields %}\n     *             <input type=\"hidden\" name=\"{{ name }}\" value=\"{{ value }}\">\n     *         {% endfor %}\n     *         <button>Log out</button>\n     *     </form>\n     *\n     * The \"csrf_field\" key gives the name of the field that contains the CSRF token, or null. A template can use it to mark this field for client-side scripts.\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null}\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "setCurrentFirewall",
                     "returns": null,
                     "visibility": "public",
@@ -154742,6 +155159,57 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Generates the logout URL for the firewall.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "buildParts",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "referenceType",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return array{0: string, 1: array<string, string>, 2: string|null}\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "splitQuery",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return array{0: string, 1: array<string, string>}\n     */",
                     "attributes": []
                 },
                 {
@@ -154902,6 +155370,58 @@
             ]
         },
         {
+            "name": "Symfony\\Component\\Security\\Http\\SecurityRequestAttributes",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/SecurityRequestAttributes.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * List of request attributes used along the security flow.\n *\n * @author Robin Chalas <robin.chalas@gmail.com>\n */",
+            "attributes": [],
+            "methods": [],
+            "properties": [],
+            "constants": [
+                [
+                    "ACCESS_DENIED_ERROR",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5LjQwM19lcnJvcg=="
+                    ]
+                ],
+                [
+                    "AUTHENTICATION_ERROR",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5Lmxhc3RfZXJyb3I="
+                    ]
+                ],
+                [
+                    "LAST_USERNAME",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5Lmxhc3RfdXNlcm5hbWU="
+                    ]
+                ],
+                [
+                    "UNSUPPORTED_REASONS",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5LnVuc3VwcG9ydGVkX3JlYXNvbnM="
+                    ]
+                ],
+                [
+                    "RE_AUTHENTICATION_ATTRIBUTE",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5LnJlX2F1dGhlbnRpY2F0aW9uX2F0dHJpYnV0ZQ=="
+                    ]
+                ]
+            ]
+        },
+        {
             "name": "Symfony\\Component\\Security\\Http\\Session\\SessionAuthenticationStrategy",
             "kind": "class",
             "internal": false,
@@ -155056,7 +155576,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * SessionAuthenticationStrategyInterface.\n *\n * Implementation are responsible for updating the session after an interactive\n * authentication attempt was successful.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * Updates the session after a successful interactive authentication, e.g. to prevent session fixation.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {

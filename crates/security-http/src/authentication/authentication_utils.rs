@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use php_value::Value;
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_security_core::Error;
@@ -36,17 +37,43 @@ enum Source {
 /// is released, because the first use makes the session listener read the
 /// request.
 fn attribute_or_session(request: &RequestHandle, key: &str) -> Result<Source, Error> {
-    request.with_mut(|r| {
-        if r.attributes().has(key) {
-            Ok(Source::Attribute(r.attributes().get(key, Value::Null)))
-        } else if r.has_session(false) {
-            r.get_session()
-                .map(Source::Session)
-                .map_err(|e| session_error(&e))
-        } else {
-            Ok(Source::None)
-        }
-    })
+    let attribute = request.with(|r| {
+        r.attributes()
+            .has(key)
+            .then(|| r.attributes().get(key, Value::Null))
+    });
+    if let Some(value) = attribute {
+        return Ok(Source::Attribute(value));
+    }
+    Ok(get_session(request)?.map_or(Source::None, Source::Session))
+}
+
+/// `getSession($request)`: a session with no cookie and no id is new, so
+/// there is nothing to read from it and no need to start it.
+fn get_session(request: &RequestHandle) -> Result<Option<Arc<dyn SessionInterface>>, Error> {
+    let found = request
+        .with_mut(|r| -> symfony_http_foundation::exception::Result<_> {
+            if !r.has_session(false) {
+                return Ok(None);
+            }
+            let initialized = r.has_session(true);
+            if !initialized && !r.has_previous_session()? {
+                return Ok(None);
+            }
+            Ok(Some(r.get_session()?))
+        })
+        .map_err(|e| session_error(&e))?;
+    let Some(session) = found else {
+        return Ok(None);
+    };
+    if session.get_id().is_empty()
+        && !request
+            .with_mut(Request::has_previous_session)
+            .map_err(|e| session_error(&e))?
+    {
+        return Ok(None);
+    }
+    Ok(Some(session))
 }
 
 impl AuthenticationUtils {
@@ -114,6 +141,37 @@ impl AuthenticationUtils {
             Value::from("")
         } else {
             value
+        })
+    }
+
+    /// `getReAuthenticationAttribute()`: the security attribute the current
+    /// request asks a re-authentication for, if it does.
+    ///
+    /// Reading it does not end the re-authentication, a successful login
+    /// does, so that the page still knows what it is asking for when the
+    /// user mistypes their password.
+    ///
+    /// # Errors
+    ///
+    /// `LogicException` without a current request, and what the session
+    /// throws.
+    pub fn get_re_authentication_attribute(&self) -> Result<Option<String>, Error> {
+        let request = self.get_request()?;
+        let key = SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE;
+
+        let value = match attribute_or_session(&request, key)? {
+            Source::Attribute(value) => value,
+            Source::Session(session) => session
+                .get(key, Value::Null)
+                .map_err(|e| session_error(&e))?,
+            Source::None => Value::Null,
+        };
+
+        Ok(match value {
+            Value::Null => None,
+            value => value
+                .to_php_string()
+                .map(|attribute| attribute.to_string_lossy().into_owned()),
         })
     }
 

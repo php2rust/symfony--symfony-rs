@@ -18,7 +18,7 @@ use symfony_security_http::authenticator::RememberMeAuthenticator;
 use symfony_security_http::remember_me::RememberMeDetails;
 use symfony_security_http::remember_me::response_listener::COOKIE_ATTR_NAME;
 
-use crate::common::{MockRememberMeHandler, security_error};
+use crate::common::{MockRememberMeHandler, collect_unsupported_reasons, security_error};
 
 /// `setUp()`.
 struct Setup {
@@ -47,12 +47,16 @@ fn create(uri: &str) -> RequestHandle {
 
 /// `Request::create('/', 'GET', [], ['_remember_me_cookie' => $value])`.
 fn with_cookie(value: &str) -> RequestHandle {
+    with_cookie_value(Value::from(value))
+}
+
+fn with_cookie_value(value: Value) -> RequestHandle {
     Handle::new(
         Request::create_with(
             "/",
             Create {
                 method: Some("GET".into()),
-                cookies: PhpArray::from_iter([("_remember_me_cookie", Value::from(value))]),
+                cookies: PhpArray::from_iter([("_remember_me_cookie", value)]),
                 ..Create::default()
             },
         )
@@ -168,4 +172,63 @@ fn testAuthenticateWithTokenWithoutDelimiter(setup: Setup) {
     };
 
     assert!(security_error(&e).is_a("AuthenticationException"));
+}
+
+/// `provideUnsupportedReasons()`.
+#[rstest]
+#[case::no_cookie(
+    create("/"),
+    Some(false),
+    &["the request has no \"_remember_me_cookie\" cookie"]
+)]
+#[case::empty_cookie(
+    with_cookie(""),
+    Some(false),
+    &["the \"_remember_me_cookie\" cookie is empty or not a scalar"]
+)]
+#[case::array_cookie(
+    with_cookie_value(Value::Array(PhpArray::from_iter([("a", Value::from("b"))]))),
+    Some(false),
+    &["the \"_remember_me_cookie\" cookie is empty or not a scalar"]
+)]
+#[case::cookie_being_cleared(
+    {
+        let request = with_cookie("rememberme");
+        let cookie = Cookie::new("_remember_me_cookie", Options::default()).unwrap();
+        request.with_mut(|r| r.attributes_mut().set(COOKIE_ATTR_NAME, CookieObject::value(cookie)));
+        request
+    },
+    Some(false),
+    &["the \"_remember_me_cookie\" cookie is being cleared by this request"]
+)]
+#[case::supported(with_cookie("rememberme"), None, &[])]
+fn testUnsupportedReasons(
+    setup: Setup,
+    #[case] request: RequestHandle,
+    #[case] supports: Option<bool>,
+    #[case] expected_reasons: &[&str],
+) {
+    let reasons = collect_unsupported_reasons(&request);
+
+    assert_eq!(supports, setup.authenticator.supports(&request).unwrap());
+    assert_eq!(expected_reasons, reasons.all());
+}
+
+#[rstest]
+fn testUnsupportedReasonWhenATokenIsStored(setup: Setup) {
+    let user = InMemoryUser::new(Some("username"), Some("credentials"), Vec::new(), true).unwrap();
+    setup
+        .token_storage
+        .set_token(Some(Arc::new(
+            UsernamePasswordToken::new(Arc::new(user), "main", Vec::new()).unwrap(),
+        )))
+        .unwrap();
+    let request = with_cookie("rememberme");
+    let reasons = collect_unsupported_reasons(&request);
+
+    assert_eq!(Some(false), setup.authenticator.supports(&request).unwrap());
+    assert_eq!(
+        vec!["a token is already stored, so the request is already authenticated"],
+        reasons.all()
+    );
 }

@@ -18,8 +18,8 @@ path = "tests/main.rs"
 http-client = ["dep:symfony-http-client", "dep:php-dom"]
 # AccessToken/Oidc: the OIDC token handlers and generator, with the JOSE
 # subset of web-token/jwt-library they use (JWK, compact JWS, ES256 to
-# ES512, compact JWE with ECDH-ES and AES).
-oidc = ["http-client", "dep:p256", "dep:p384", "dep:p521", "dep:aes", "dep:aes-gcm", "dep:cbc", "dep:psr-cache", "dep:symfony-cache-contracts", "dep:symfony-clock"]
+# ES512, RS256 to PS512 and HS256 to HS512, compact JWE with ECDH-ES and AES).
+oidc = ["http-client", "symfony-security-core/string", "dep:p256", "dep:p384", "dep:p521", "dep:rsa", "dep:aes", "dep:aes-gcm", "dep:cbc", "dep:psr-cache", "dep:symfony-cache-contracts"]
 # Command/OidcTokenGenerateCommand (symfony/console is a dev requirement
 # upstream).
 console = ["oidc", "dep:symfony-console"]
@@ -40,6 +40,8 @@ symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 p256 = { version = "0.14.0", optional = true, default-features = false, features = ["ecdsa", "ecdh", "std"] }
 p384 = { version = "0.14.0", optional = true, default-features = false, features = ["ecdsa", "ecdh", "std"] }
 p521 = { version = "0.14.1", optional = true, default-features = false, features = ["ecdsa", "ecdh", "std"] }
+# OIDC's RSA signatures, RS256 to PS512 (PLAN.md row "OIDC's JOSE").
+rsa = { version = "0.10.0", optional = true, features = ["pkcs1v15"] }
 # OIDC's encrypted tokens (JWE): AES-GCM, and AES-CBC with HMAC-SHA2
 # (PLAN.md row "OIDC's JWE").
 aes = { version = "0.9.4", optional = true }
@@ -48,16 +50,20 @@ cbc = { version = "0.2.1", optional = true, features = ["alloc"] }
 # OIDC discovery: the cache of the discovered keys and configuration.
 psr-cache = { workspace = true, optional = true }
 symfony-cache-contracts = { path = "../cache-contracts", optional = true }
-# OIDC: the clock the token dates are checked against.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+# The clock of the authentication proofs, the remember-me and login link
+# lifetimes, and the dates of OIDC tokens.
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 # The `security:oidc:generate-token` command.
 symfony-console = { workspace = true, optional = true }
 # LoginLinkNotification: the notification, its e-mail and SMS messages.
 symfony-notifier = { path = "../notifier", features = ["mailer"], optional = true }
 symfony-mailer = { path = "../mailer", optional = true }
 symfony-mime = { path = "../mime", optional = true }
-# Remember-me series and token values (random_bytes()).
-getrandom = "0.4.3"
+# Remember-me series and token values (random_bytes()), the RSA signatures'
+# randomness.
+getrandom = { version = "0.4.3", features = ["sys_rng"] }
+# The expiry dates of the cached OIDC keys.
+php-date = { workspace = true }
 # HttpUtils' domain patterns.
 php-pcre = { workspace = true }
 # PHP values: attributes, subjects, serialized tokens.
@@ -76,6 +82,8 @@ symfony-http-foundation = { path = "../http-foundation", features = ["rate-limit
 symfony-rate-limiter = { path = "../rate-limiter" }
 # Kernel events, value resolvers and HttpException.
 symfony-http-kernel = { path = "../http-kernel" }
+# IsGrantedAttributeListener: whether an expression reads an argument.
+symfony-expression-language = { path = "../expression-language" }
 # HttpUtils: URL generation and matching.
 symfony-routing = { path = "../routing" }
 # ParameterBagUtils (`_target_path[value]` paths).
@@ -109,10 +117,6 @@ symfony-cache = { path = "../cache" }
 psr-cache = { workspace = true }
 rstest = "0.26.1"
 serde_json = "1.0.154"
-# The retry dates of LoginThrottlingListenerTest's mock limiter.
-php-date = { workspace = true }
-# The `Expression` ids of IsCsrfTokenValidAttributeListenerTest.
-symfony-expression-language = { path = "../expression-language" }
 # The ExpressionVoter of IsGrantedAttributeListenerTest::testAccessDeniedMessages.
 symfony-security-core = { path = "../security-core", features = ["expression-language"] }
 # The translator of JsonLoginAuthenticatorTest.

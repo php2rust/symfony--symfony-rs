@@ -8,7 +8,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use php_value::{Handle, WeakHandle};
 
 /// `\WeakMap<T, V>`.
-pub(crate) struct WeakMap<T, V>(Mutex<Vec<(WeakHandle<T>, V)>>);
+/// `\WeakMap` with the handles of an object as its keys.
+pub struct WeakMap<T, V>(Mutex<Vec<(WeakHandle<T>, V)>>);
 
 impl<T, V> Default for WeakMap<T, V> {
     fn default() -> Self {

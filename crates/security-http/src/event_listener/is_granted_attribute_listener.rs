@@ -15,6 +15,7 @@ use php_value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
+use symfony_expression_language::Expression;
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
@@ -23,6 +24,7 @@ use symfony_http_kernel::controller_attributes_listener;
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator};
 use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::KernelEvents;
+use symfony_http_kernel::map_payload_attribute::MapPayloadAttribute;
 use symfony_security_core::Error;
 use symfony_security_core::authorization::{AccessDecision, AuthorizationCheckerInterface};
 use symfony_security_core::exception::Class;
@@ -38,10 +40,17 @@ pub const IS_GRANTED_ATTRIBUTE_LISTENER: &str =
 pub const CONTROLLER_ARGUMENTS_IS_GRANTED: &str =
     "kernel.controller_arguments.Symfony\\Component\\Security\\Http\\Attribute\\IsGranted";
 
+/// `$mapRequestPayload`: maps the arguments of the event that
+/// `#[MapRequestPayload]`, `#[MapQueryString]` or `#[MapUploadedFile]` did
+/// not map yet.
+pub type MapRequestPayload =
+    Arc<dyn Fn(&ControllerArgumentsEvent) -> Result<(), Throwable> + Send + Sync>;
+
 /// `IsGrantedAttributeListener`.
 pub struct IsGrantedAttributeListener {
     auth_checker: Arc<dyn AuthorizationCheckerInterface>,
     expression_language: Option<Arc<dyn ExpressionEvaluator>>,
+    map_request_payload: Option<MapRequestPayload>,
 }
 
 impl IsGrantedAttributeListener {
@@ -50,6 +59,7 @@ impl IsGrantedAttributeListener {
         Self {
             auth_checker,
             expression_language: None,
+            map_request_payload: None,
         }
     }
 
@@ -60,6 +70,14 @@ impl IsGrantedAttributeListener {
         expression_language: Arc<dyn ExpressionEvaluator>,
     ) -> Self {
         self.expression_language = Some(expression_language);
+        self
+    }
+
+    /// `new IsGrantedAttributeListener($authChecker, $expressionLanguage,
+    /// $mapRequestPayload)`.
+    #[must_use]
+    pub fn with_map_request_payload(mut self, map_request_payload: MapRequestPayload) -> Self {
+        self.map_request_payload = Some(map_request_payload);
         self
     }
 
@@ -136,6 +154,20 @@ impl IsGrantedAttributeListener {
             }
         }
 
+        if let Some(map_request_payload) = &self.map_request_payload
+            && match &attribute.subject {
+                Value::Array(references) => references
+                    .values()
+                    .any(|reference| self.reads_unmapped_arguments(reference, event)),
+                reference if reference.is_truthy() => {
+                    self.reads_unmapped_arguments(reference, event)
+                }
+                _ => false,
+            }
+        {
+            map_request_payload(event)?;
+        }
+
         let subject = match &attribute.subject {
             Value::Null => Value::Null,
             Value::Array(references) if !references.is_empty() => {
@@ -172,7 +204,7 @@ impl IsGrantedAttributeListener {
                 code: attribute.exception_code.unwrap_or(0),
                 ..HttpArgs::message(message)
             };
-            return Err(HttpException::new(status_code, args).throwable());
+            return Err(HttpException::from_status_code(status_code, args).throwable());
         }
 
         let mut e =
@@ -203,6 +235,40 @@ impl IsGrantedAttributeListener {
         )]
     }
 
+    /// Whether the subject reads an argument that `#[MapRequestPayload]`,
+    /// `#[MapQueryString]` or `#[MapUploadedFile]` did not map yet.
+    fn reads_unmapped_arguments(
+        &self,
+        reference: &Value,
+        event: &ControllerArgumentsEvent,
+    ) -> bool {
+        if !is_closure_or_expression(reference) {
+            let Some(name) = reference.to_php_string() else {
+                return false;
+            };
+            return match event
+                .get_named_arguments()
+                .get(&Key::from_bytes(name.as_bytes()))
+            {
+                Some(Value::Array(argument)) => argument.values().any(is_unmapped),
+                Some(argument) => is_unmapped(argument),
+                None => false,
+            };
+        }
+
+        if !event.get_arguments().iter().any(is_unmapped) {
+            return false;
+        }
+
+        let Some(expression) = Expression::of(reference) else {
+            return true;
+        };
+
+        self.expression_language
+            .as_ref()
+            .is_some_and(|language| !language.reads_only(expression, &["request", "this"]))
+    }
+
     fn get_is_granted_subject(
         &self,
         reference: &Value,
@@ -224,6 +290,11 @@ impl IsGrantedAttributeListener {
             )) as Throwable
         })
     }
+}
+
+/// `isUnmapped($argument)`.
+fn is_unmapped(argument: &Value) -> bool {
+    MapPayloadAttribute::of(argument).is_some()
 }
 
 /// `$subjectRef instanceof \Closure || $subjectRef instanceof

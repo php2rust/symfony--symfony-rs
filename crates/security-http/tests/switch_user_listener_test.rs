@@ -7,7 +7,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{PhpArray, PhpString, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -34,7 +34,9 @@ use symfony_security_http::firewall::{FirewallListenerInterface, SwitchUserListe
 use symfony_security_http::http_utils::UrlGenerator;
 use symfony_security_http::security_events::SWITCH_USER;
 
-use crate::common::{kernel, request};
+use crate::common::{
+    MockCsrfTokenManager, create_request, http_utils, kernel, post_request, request,
+};
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 
@@ -49,20 +51,24 @@ struct Case {
 /// `setUp()`.
 #[fixture]
 fn case() -> Case {
-    let mut users = PhpArray::new();
-    users.insert("kuba", Value::Array(PhpArray::new()));
-    let request = request();
-
-    Case {
-        token_storage: Arc::new(TokenStorage::new()),
-        user_provider: Arc::new(InMemoryUserProvider::new(&users).unwrap()),
-        access_decision_manager: Arc::new(MockAccessDecisionManager::returning(false)),
-        event: RequestEvent::new(kernel(), request.clone(), Some(MAIN_REQUEST)),
-        request,
-    }
+    Case::handling(request())
 }
 
 impl Case {
+    /// `setUp()`, for this request.
+    fn handling(request: RequestHandle) -> Self {
+        let mut users = PhpArray::new();
+        users.insert("kuba", Value::Array(PhpArray::new()));
+
+        Self {
+            token_storage: Arc::new(TokenStorage::new()),
+            user_provider: Arc::new(InMemoryUserProvider::new(&users).unwrap()),
+            access_decision_manager: Arc::new(MockAccessDecisionManager::returning(false)),
+            event: RequestEvent::new(kernel(), request.clone(), Some(MAIN_REQUEST)),
+            request,
+        }
+    }
+
     /// `new SwitchUserListener($this->tokenStorage, $userProvider,
     /// $userChecker, 'provider123', $accessDecisionManager)`.
     fn listener(
@@ -793,4 +799,294 @@ fn testSwitchUserRefreshesOriginalToken(mut case: Case) {
         token_users.lock().unwrap()[0].as_ref().unwrap(),
         &refreshed_original_user
     ));
+}
+
+/// The path of the dedicated endpoint. Upstream has a mock of `HttpUtils`
+/// say if a request is on it; here the request is, or is not.
+const PATH: &str = "/impersonate";
+
+/// A case whose request posts these parameters to the dedicated endpoint.
+fn posting(parameters: PhpArray) -> Case {
+    Case::handling(post_request(PATH, parameters))
+}
+
+impl Case {
+    fn log_in(&self, roles: &[&str]) -> TokenRef {
+        let token = username_password_token(user("username", Some(""), roles), "key", roles);
+        self.token_storage.set_token(Some(token.clone())).unwrap();
+        token
+    }
+
+    /// Stores a token that impersonates, and gives the original one.
+    fn impersonate(&self) -> TokenRef {
+        let original_token = username_password_token(user("username", Some(""), &[]), "key", &[]);
+        self.token_storage
+            .set_token(Some(switch_user_token(&original_token)))
+            .unwrap();
+        original_token
+    }
+
+    /// The listener, scoped to [`PATH`].
+    fn path_listener(&self, granted: bool) -> SwitchUserListener {
+        self.listener(
+            None,
+            None,
+            Some(Arc::new(MockAccessDecisionManager::returning(granted))),
+        )
+        .with_path(Some(http_utils()), Some(PATH))
+        .unwrap()
+    }
+
+    fn assert_impersonating(&self) {
+        let token = self.token_storage.get_token().unwrap().unwrap();
+        assert!(
+            (&*token as &dyn php_value::PhpObject)
+                .downcast_ref::<SwitchUserToken>()
+                .is_some()
+        );
+    }
+
+    fn assert_logged_in_as(&self, token: &TokenRef) {
+        let stored = self.token_storage.get_token().unwrap().unwrap();
+        assert!(Arc::ptr_eq(&stored, token));
+    }
+}
+
+#[rstest]
+fn testHttpUtilsIsRequiredWhenPathIsSet(case: Case) {
+    let result = case.listener(None, None, None).with_path(None, Some(PATH));
+
+    let Err(e) = result else {
+        panic!("InvalidArgumentException expected");
+    };
+    assert!(instance_of(&*e, "InvalidArgumentException"));
+    assert_eq!(
+        "A \"Symfony\\Component\\Security\\Http\\HttpUtils\" instance must be provided when the \"path\" option is set.",
+        message_of(&*e).to_string_lossy()
+    );
+}
+
+#[rstest]
+fn testSupportsReturnsFalseWhenPathDoesNotMatch() {
+    let case = Case::handling(post_request("/", php_array!["_switch_user" => "kuba"]));
+
+    let supports = case.path_listener(false).supports(&case.request).unwrap();
+
+    assert_eq!(Some(false), supports);
+}
+
+/// When scoped to a path, the listener only fires on a path match and reads
+/// the target identity from the request body (as posted by a form).
+#[rstest]
+fn testSupportsReadsParameterFromRequestBodyWhenScopedToAPath() {
+    let case = posting(php_array!["_switch_user" => "kuba"]);
+
+    let supports = case.path_listener(false).supports(&case.request).unwrap();
+
+    assert_eq!(Some(true), supports);
+    let username = case
+        .request
+        .with(|r| r.attributes().get("_switch_user_username", Value::Null));
+    assert_eq!(Value::from("kuba"), username);
+}
+
+#[rstest]
+fn testSwitchUserViaPathRedirectsToTargetPath() {
+    let mut case = posting(php_array!["_switch_user" => "kuba", "_target_path" => "/dashboard"]);
+    let token = case.log_in(&["ROLE_FOO"]);
+    let access_decision_manager = Arc::new(MockAccessDecisionManager::returning(true));
+    let listener = case
+        .listener(None, None, Some(access_decision_manager.clone()))
+        .with_path(Some(http_utils()), Some(PATH))
+        .unwrap();
+
+    case.authenticate(&listener).unwrap();
+
+    let (decided, attributes, _) = access_decision_manager.once();
+    assert!(Arc::ptr_eq(&decided, &token));
+    assert_eq!(vec![Value::from("ROLE_ALLOWED_TO_SWITCH")], attributes);
+    case.assert_impersonating();
+    assert_eq!(
+        PhpString::from("http://localhost/dashboard"),
+        case.target_url().0
+    );
+}
+
+#[rstest]
+fn testSwitchUserViaPathFallsBackToRootWhenNoTarget() {
+    let mut case = posting(php_array!["_switch_user" => "kuba"]);
+    case.log_in(&["ROLE_FOO"]);
+    let listener = case.path_listener(true);
+
+    case.authenticate(&listener).unwrap();
+
+    assert_eq!(PhpString::from("http://localhost/"), case.target_url().0);
+}
+
+/// `HttpUtils` routes the target through `getUriForPath()`, keeping the
+/// current host.
+#[rstest]
+fn testSwitchUserViaPathNeutralizesOpenRedirectTargetPath() {
+    let mut case =
+        posting(php_array!["_switch_user" => "kuba", "_target_path" => "//attacker.com"]);
+    case.log_in(&["ROLE_FOO"]);
+    let listener = case.path_listener(true);
+
+    case.authenticate(&listener).unwrap();
+
+    assert_eq!(
+        PhpString::from("http://localhost//attacker.com"),
+        case.target_url().0
+    );
+}
+
+impl Case {
+    /// The switch is refused for its CSRF token.
+    fn assert_csrf_token_refused(&mut self, manager: Arc<MockCsrfTokenManager>) {
+        let listener =
+            self.listener(None, None, None)
+                .with_csrf(Some(manager), "_csrf_token", "switch_user");
+
+        let e = self.authenticate(&listener).unwrap_err();
+
+        let e = e.downcast_ref::<Error>().expect("a security-core error");
+        assert!(e.is_a("Symfony\\Component\\Security\\Core\\Exception\\AccessDeniedException"));
+        assert_eq!("Invalid CSRF token.", e.message);
+    }
+
+    fn set_query(&self, name: &str, value: &str) {
+        self.request
+            .with_mut(|r| r.query_mut().set(name, Value::from(value)).unwrap());
+    }
+}
+
+/// The ids and values that the manager checked.
+fn checked(manager: &MockCsrfTokenManager) -> Vec<(String, String)> {
+    let tokens = manager.checked.lock().unwrap();
+    tokens
+        .iter()
+        .map(|token| (token.get_id().to_owned(), token.get_value().to_owned()))
+        .collect()
+}
+
+#[rstest]
+fn testSwitchUserFailsWithMissingCsrfToken(mut case: Case) {
+    case.log_in(&["ROLE_ALLOWED_TO_SWITCH"]);
+    case.set_switch_user("kuba");
+    let manager = MockCsrfTokenManager::returning(true);
+
+    case.assert_csrf_token_refused(manager.clone());
+
+    assert_eq!(0, checked(&manager).len());
+}
+
+#[rstest]
+fn testSwitchUserFailsWithInvalidCsrfToken(mut case: Case) {
+    case.log_in(&["ROLE_ALLOWED_TO_SWITCH"]);
+    case.set_switch_user("kuba");
+    case.set_query("_csrf_token", "invalid");
+    let manager = MockCsrfTokenManager::returning(false);
+
+    case.assert_csrf_token_refused(manager.clone());
+
+    assert_eq!(
+        vec![("switch_user".to_owned(), "invalid".to_owned())],
+        checked(&manager)
+    );
+}
+
+#[rstest]
+fn testSwitchUserSucceedsWithValidCsrfToken(mut case: Case) {
+    let token = case.log_in(&["ROLE_FOO"]);
+    case.set_switch_user("kuba");
+    case.set_query("_csrf_token", "valid");
+    let manager = MockCsrfTokenManager::returning(true);
+    let access_decision_manager = Arc::new(MockAccessDecisionManager::returning(true));
+    let listener = case
+        .listener(None, None, Some(access_decision_manager.clone()))
+        .with_csrf(Some(manager.clone()), "_csrf_token", "switch_user");
+
+    case.authenticate(&listener).unwrap();
+
+    assert_eq!(
+        vec![("switch_user".to_owned(), "valid".to_owned())],
+        checked(&manager)
+    );
+    let (decided, attributes, _) = access_decision_manager.once();
+    assert!(Arc::ptr_eq(&decided, &token));
+    assert_eq!(vec![Value::from("ROLE_ALLOWED_TO_SWITCH")], attributes);
+    case.assert_impersonating();
+}
+
+#[rstest]
+fn testExitUserFailsWithInvalidCsrfToken(mut case: Case) {
+    case.impersonate();
+    case.set_switch_user(SwitchUserListener::EXIT_VALUE);
+    let manager = MockCsrfTokenManager::returning(true);
+
+    case.assert_csrf_token_refused(manager.clone());
+
+    assert_eq!(0, checked(&manager).len());
+}
+
+#[rstest]
+fn testCsrfTokenIsRemovedFromTheRedirectUrl() {
+    let mut case = Case::handling(create_request(
+        "/page?_switch_user=kuba&_csrf_token=T0K3N&keep=1",
+        "GET",
+        PhpArray::new(),
+    ));
+    case.log_in(&["ROLE_FOO"]);
+    let listener = case
+        .listener(
+            None,
+            None,
+            Some(Arc::new(MockAccessDecisionManager::returning(true))),
+        )
+        .with_csrf(
+            Some(MockCsrfTokenManager::returning(true)),
+            "_csrf_token",
+            "switch_user",
+        );
+
+    case.authenticate(&listener).unwrap();
+
+    let query = case.request.with(|r| r.query().all().clone());
+    assert_eq!(php_array!["keep" => "1"], query);
+    assert_eq!(
+        PhpString::from("http://localhost/page?keep=1"),
+        case.target_url().0
+    );
+}
+
+#[rstest]
+fn testExitUserViaPathDoesNotRedirectToTargetRoute() {
+    let mut case = posting(php_array!["_switch_user" => SwitchUserListener::EXIT_VALUE]);
+    let original_token = case.impersonate();
+    let listener = case
+        .path_listener(false)
+        .with_target_route(Some(Arc::new(StubGenerator)), Some("whatever"));
+
+    case.authenticate(&listener).unwrap();
+
+    assert_eq!(PhpString::from("http://localhost/"), case.target_url().0);
+    case.assert_logged_in_as(&original_token);
+}
+
+#[rstest]
+fn testExitUserViaPathRedirectsToTargetPath() {
+    let mut case = posting(php_array![
+        "_switch_user" => SwitchUserListener::EXIT_VALUE,
+        "_target_path" => "/dashboard",
+    ]);
+    let original_token = case.impersonate();
+    let listener = case.path_listener(false);
+
+    case.authenticate(&listener).unwrap();
+
+    assert_eq!(
+        PhpString::from("http://localhost/dashboard"),
+        case.target_url().0
+    );
+    case.assert_logged_in_as(&original_token);
 }

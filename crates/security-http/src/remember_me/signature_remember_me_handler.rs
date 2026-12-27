@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use psr_log::LoggerInterface;
+use symfony_clock::PsrClockInterface;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
@@ -23,6 +24,7 @@ use super::{
 pub struct SignatureRememberMeHandler {
     parent: AbstractRememberMeHandler,
     signature_hasher: Arc<SignatureHasher>,
+    clock: Option<Arc<dyn PsrClockInterface>>,
 }
 
 /// `InvalidSignatureException` and `ExpiredSignatureException` as an
@@ -49,7 +51,15 @@ impl SignatureRememberMeHandler {
         Self {
             parent: AbstractRememberMeHandler::new(user_provider, request_stack, options, logger),
             signature_hasher,
+            clock: None,
         }
+    }
+
+    /// `$clock`: the clock of the expiration times.
+    #[must_use]
+    pub fn with_clock(mut self, clock: Arc<dyn PsrClockInterface>) -> Self {
+        self.clock = Some(clock);
+        self
     }
 
     /// `processRememberMe($rememberMeDetails, $user)`: checks the hash and
@@ -77,7 +87,11 @@ impl SignatureRememberMeHandler {
 
 impl RememberMeHandlerInterface for SignatureRememberMeHandler {
     fn create_remember_me_cookie(&self, user: &UserRef) -> Result<(), Error> {
-        let expires = php_value::clock::time() + self.parent.options().lifetime;
+        let now = self
+            .clock
+            .as_ref()
+            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
+        let expires = now + self.parent.options().lifetime;
         let value = self
             .signature_hasher
             .compute_signature_hash(user, expires)?;

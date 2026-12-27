@@ -27,7 +27,8 @@ use symfony_security_bundle::dependency_injection::security::access_token::{
 use symfony_security_bundle::dependency_injection::security::factory::{
     AccessTokenFactory, AuthenticatorFactoryInterface,
 };
-use symfony_security_http::access_token::oidc::OidcTokenHandler;
+use symfony_security_http::access_token::oidc::oidc_token_handler::DiscoveryCache;
+use symfony_security_http::access_token::oidc::{OidcTokenHandler, OidcTokenHandlerOptions};
 use symfony_security_http::access_token::oidc::jose::AlgorithmManager;
 
 const JWKSET: &str = r#"{"keys":[{"kty":"EC","crv":"P-256","x":"FtgMtrsKDboRO-Zo0XC7tDJTATHVmwuf9GK409kkars","y":"rWDE0ERU2SfwGYCo1DWWdgFEbZ0MiAXLRBBOzBgs_jY","d":"4G7bRIiKih0qrFxc0dtvkHUll19tTyctoCR3eIbOrO0"},{"kty":"EC","crv":"P-256","x":"0QEAsI1wGI-dmYatdUZoWSRWggLEpyzopuhwk-YUnA4","y":"KYl-qyZ26HobuYwlQh-r0iHX61thfP82qqEku7i0woo","d":"iA_TV2zvftni_9aFAQwFO_9aypfJFCSpcCyevDvz220"}]}"#;
@@ -575,21 +576,23 @@ fn testOidcTokenHandlerEnableDiscoveryArgsMatchMethodSignature(
     let mut handler = OidcTokenHandler::new(
         AlgorithmManager::new(Vec::new()),
         None,
-        "audience",
+        vec!["audience".to_owned()],
         vec!["https://www.example.com".to_owned()],
-        "sub",
-        None,
-        None,
-    );
-    let cache = Arc::new(ArrayAdapter::new());
+        OidcTokenHandlerOptions {
+            enforce_at_jwt_type: Some(false),
+            ..OidcTokenHandlerOptions::default()
+        },
+    )
+    .unwrap();
+    let cache: Arc<dyn DiscoveryCache> = Arc::new(ArrayAdapter::new());
     let http_client: Arc<dyn HttpClientInterface> = Arc::new(MockHttpClient::new(
         ResponseFactory::sequence(Vec::new()),
         None,
     ));
     let arg = |i: i64| call_args.get(&Key::Int(i)).unwrap().clone();
     handler.enable_discovery(
-        cache,
-        vec![http_client],
+        &cache,
+        vec![(None, http_client)],
         &arg(2).to_php_string().unwrap().to_string_lossy(),
         arg(3).is_truthy(),
     );

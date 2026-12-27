@@ -4,8 +4,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Handle;
 use php_value::datetime::{DateTimeImmutable, TimeZone};
+use php_value::{Handle, PhpArray};
 use rstest::rstest;
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_http_foundation::request::Request;
@@ -36,6 +36,7 @@ impl LoginLinkHandlerInterface for MockLoginLinkHandler {
         user: &UserRef,
         request: Option<&RequestHandle>,
         _lifetime: Option<i64>,
+        _parameters: &PhpArray,
     ) -> Result<LoginLinkDetails, Error> {
         self.created
             .lock()
@@ -107,7 +108,7 @@ fn testSuccessfulDecoration() {
 
     let linker = FirewallAwareLoginLinkHandler::new(firewall_map, locator, request_stack);
     let actual_link_details = linker
-        .create_login_link(&user, Some(&request), None)
+        .create_login_link(&user, Some(&request), None, &PhpArray::new())
         .unwrap();
     assert_eq!(link_details.get_url(), actual_link_details.get_url());
     assert_eq!(

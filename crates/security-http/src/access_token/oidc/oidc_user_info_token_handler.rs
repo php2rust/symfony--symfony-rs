@@ -14,22 +14,20 @@ use symfony_http_client::contracts::HttpClientInterface;
 use symfony_security_core::Error;
 
 use super::exception::missing_claim;
-use super::oidc_token_handler::{
-    DiscoveryCache, from_cache_error, invalid_credentials, to_cache_error,
-};
+use super::oidc_token_handler::{DiscoveryCache, invalid_credentials};
 use super::oidc_trait::{check_discovered_endpoint, create_user};
 use crate::access_token::AccessTokenHandlerInterface;
 use crate::access_token::cas::cas2_handler::client_error;
 use crate::authenticator::fallback_user_loader::FallbackUserLoader;
 use crate::authenticator::passport::badge::UserBadge;
+use crate::oidc::{OidcDiscovery, OidcDiscoveryOptions};
 
 /// `final class OidcUserInfoTokenHandler`.
 pub struct OidcUserInfoTokenHandler {
     client: Arc<dyn HttpClientInterface>,
     logger: Option<Arc<dyn LoggerInterface>>,
     claim: String,
-    discovery_cache: Option<Arc<dyn DiscoveryCache>>,
-    oidc_configuration_cache_key: String,
+    discovery: Option<OidcDiscovery>,
 }
 
 impl OidcUserInfoTokenHandler {
@@ -44,8 +42,7 @@ impl OidcUserInfoTokenHandler {
             client,
             logger,
             claim: claim.to_owned(),
-            discovery_cache: None,
-            oidc_configuration_cache_key: String::new(),
+            discovery: None,
         }
     }
 
@@ -55,63 +52,38 @@ impl OidcUserInfoTokenHandler {
         cache: Arc<dyn DiscoveryCache>,
         oidc_configuration_cache_key: &str,
     ) {
-        self.discovery_cache = Some(cache);
-        oidc_configuration_cache_key.clone_into(&mut self.oidc_configuration_cache_key);
+        // no TTL: the cache pool decides, as it did before this delegated to
+        // OidcDiscovery; ".document" keeps the key clear of the entries that
+        // previous releases wrote under the bare one
+        self.discovery = Some(OidcDiscovery::new(
+            Arc::clone(&self.client),
+            cache,
+            OidcDiscoveryOptions {
+                cache_ttl: None,
+                cache_key: Some(format!("{oidc_configuration_cache_key}.document")),
+                checked_endpoints: vec!["userinfo_endpoint".to_owned()],
+                ..OidcDiscoveryOptions::default()
+            },
+        ));
     }
 
-    /// The discovery callback: the configuration, saved only when the
-    /// discovery URL is known (a cached configuration does not tell which
-    /// URL served it).
-    fn discover(&self, save: &mut bool) -> Result<Value, Error> {
-        let mut options = PhpArray::new();
-        options.insert("max_redirects", Value::Int(0));
-        let response = self
-            .client
-            .request("GET", b".well-known/openid-configuration", options)
-            .map_err(|e| client_error(&e))?;
-        let config = response.to_array(true).map_err(|e| client_error(&e))?;
-        let discovery_url = match response.get_info(Some("url")) {
-            Value::String(url) => Some(url.to_string_lossy().into_owned()),
-            _ => None,
-        };
-        check_discovered_endpoint(
-            config.get(&Key::from("userinfo_endpoint")),
-            "userinfo_endpoint",
-            discovery_url.as_deref(),
-        )?;
-        // A cached configuration does not tell which URL served it, so
-        // store only what has been checked against that URL
-        *save = discovery_url.is_some_and(|url| !url.is_empty());
-
-        Ok(Value::Array(config))
-    }
-
-    /// The discovered userinfo endpoint.
-    fn user_info_endpoint(&self, cache: &dyn DiscoveryCache) -> Result<String, Error> {
-        let key = self.oidc_configuration_cache_key.as_bytes();
-        let mut discover = |_: &mut dyn super::oidc_token_handler::ExpiringItem,
-                            save: &mut bool| {
-            self.discover(save).map_err(to_cache_error)
-        };
-        let mut oidc_configuration = cache
-            .get(key, &mut discover)
-            .map_err(|e| from_cache_error(&e))?;
-        if !matches!(oidc_configuration, Value::Array(_)) {
-            // Raw JSON was cached before the discovered endpoints were
-            // checked, refresh it to get it checked
-            cache.delete(key).map_err(|e| from_cache_error(&e))?;
-            oidc_configuration = cache
-                .get(key, &mut discover)
-                .map_err(|e| from_cache_error(&e))?;
+    /// `reset()`.
+    pub fn reset(&self) {
+        if let Some(discovery) = &self.discovery {
+            discovery.reset();
         }
+    }
 
-        // The endpoint was checked against the discovery URL before the
-        // configuration was stored
-        let endpoint = match &oidc_configuration {
-            Value::Array(config) => config.get(&Key::from("userinfo_endpoint")),
-            _ => None,
-        };
-        check_discovered_endpoint(endpoint, "userinfo_endpoint", None)
+    /// The discovered userinfo endpoint. Its scheme was checked against the
+    /// URL that served the document before the configuration was cached.
+    fn user_info_endpoint(discovery: &OidcDiscovery) -> Result<String, Error> {
+        check_discovered_endpoint(
+            discovery
+                .get_configuration()?
+                .get(&Key::from("userinfo_endpoint")),
+            "userinfo_endpoint",
+            None,
+        )
     }
 
     /// The second `try` block of `getUserBadgeFrom()`.
@@ -163,8 +135,8 @@ impl OidcUserInfoTokenHandler {
 
 impl AccessTokenHandlerInterface for OidcUserInfoTokenHandler {
     fn get_user_badge_from(&self, access_token: &str) -> Result<UserBadge, Error> {
-        let user_info_endpoint = if let Some(cache) = &self.discovery_cache {
-            self.user_info_endpoint(cache.as_ref()).map_err(|e| {
+        let user_info_endpoint = if let Some(discovery) = &self.discovery {
+            Self::user_info_endpoint(discovery).map_err(|e| {
                 if let Some(logger) = &self.logger {
                     logger.error(
                         "An error occurred while requesting OIDC configuration.",

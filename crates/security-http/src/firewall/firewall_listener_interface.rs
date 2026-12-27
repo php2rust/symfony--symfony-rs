@@ -13,6 +13,8 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::Throwable;
 
+use crate::attribute::FirewallListenerOrder;
+
 /// `interface FirewallListenerInterface`; `getPriority()` defaults to
 /// `AbstractListener`'s `0`.
 pub trait FirewallListenerInterface: Any + Send + Sync {
@@ -26,6 +28,11 @@ pub trait FirewallListenerInterface: Any + Send + Sync {
     /// `authenticate($event)`: does whatever is required to authenticate
     /// the request, typically calling `$event->setResponse()` internally.
     fn authenticate(&self, event: &mut RequestEvent) -> Result<(), Throwable>;
+
+    /// The `#[FirewallListenerOrder]` attribute of the class.
+    fn order(&self) -> FirewallListenerOrder {
+        FirewallListenerOrder::default()
+    }
 
     /// `static getPriority()`: the higher, the earlier the listener runs.
     fn get_priority(&self) -> i64 {

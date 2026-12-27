@@ -47,14 +47,17 @@ fn generate_claims(
     });
     command.add_generator(
         "main",
-        Arc::new(OidcTokenGenerator::new(
-            AlgorithmManager::new(vec![Arc::new(Es256)]),
-            get_jwk_set(),
-            "Symfony OIDC",
-            issuers,
-            "sub",
-            Some(generator_clock),
-        )),
+        Arc::new(
+            OidcTokenGenerator::new(
+                AlgorithmManager::new(vec![Arc::new(Es256)]),
+                get_jwk_set(),
+                vec!["Symfony OIDC".to_owned()],
+                issuers,
+                "sub",
+                Some(generator_clock),
+            )
+            .unwrap(),
+        ),
         &["ES256"],
         &["https://www.example.com"],
     );

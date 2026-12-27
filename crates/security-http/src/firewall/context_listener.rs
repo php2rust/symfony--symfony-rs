@@ -14,21 +14,19 @@
 //!
 //! Upstream: symfony/security-http Firewall/ContextListener.php
 
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::sync::{Arc, Weak};
 
 use php_value::serialize::{Classes, serialize};
 use php_value::{Key, PhpObject, Value};
 use psr_log::{ContextValue, LoggerInterface, context};
-use symfony_event_dispatcher::{
-    Callable, EventDispatcherInterface, EventObject, Listener, UndefinedMethod,
-};
+use symfony_event_dispatcher::{Callable, EventDispatcherInterface, EventObject, UndefinedMethod};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_kernel::event::{RequestEvent, ResponseEvent};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
-use symfony_http_kernel::http_kernel::KernelEvents;
+use symfony_security_core::Error;
 use symfony_security_core::authentication::authentication_trust_resolver::{
     AuthenticationTrustResolver, AuthenticationTrustResolverInterface,
 };
@@ -40,7 +38,8 @@ use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_interface::LegacyPasswordAuthenticatedUserInterface;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
-use crate::event::token_deauthenticated_event::TokenDeauthenticatedEvent;
+use super::refresh_user_result::RefreshUserResult;
+use crate::event::{CheckRefreshedUserEvent, TokenDeauthenticatedEvent};
 use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
 
 /// `ContextListener::class`.
@@ -90,11 +89,9 @@ pub struct ContextListener {
     session_key: String,
     logger: Option<Arc<dyn LoggerInterface>>,
     dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
-    registered: std::sync::atomic::AtomicBool,
     trust_resolver: Arc<dyn AuthenticationTrustResolverInterface>,
     session_tracker_enabler: Option<SessionTrackerEnabler>,
     classes: Classes,
-    this: Weak<Self>,
 }
 
 impl ContextListener {
@@ -121,18 +118,16 @@ impl ContextListener {
             .throwable());
         }
 
-        Ok(Arc::new_cyclic(|this| Self {
+        Ok(Arc::new(Self {
             token_storage,
             user_providers: user_providers.into(),
             session_key: format!("_security_{context_key}"),
             logger,
             dispatcher,
-            registered: std::sync::atomic::AtomicBool::new(false),
             trust_resolver: trust_resolver
                 .unwrap_or_else(|| Arc::new(AuthenticationTrustResolver::default())),
             session_tracker_enabler,
             classes: Classes::default(),
-            this: this.clone(),
         }))
     }
 
@@ -144,14 +139,12 @@ impl ContextListener {
             unreachable!("with_classes() is called on a listener nothing else holds");
         };
         add(&mut listener.classes);
-        Arc::new_cyclic(|this| Self {
-            this: this.clone(),
-            ..listener
-        })
+        Arc::new(listener)
     }
 
     /// `onKernelResponse($event)`: writes the security token into the
-    /// session.
+    /// session. The application registers it on the `kernel.response`
+    /// event (`SecurityBundle` does).
     ///
     /// # Errors
     ///
@@ -169,12 +162,6 @@ impl ContextListener {
             return Ok(());
         }
 
-        if let (Some(dispatcher), Some(this)) = (&self.dispatcher, self.listener()) {
-            dispatcher
-                .remove_listener(KernelEvents::RESPONSE, &this)
-                .map_err(|e| Arc::new(e) as Throwable)?;
-        }
-        self.registered.store(false, Ordering::SeqCst);
         let session = session_of(request)?;
         let session_id = session.get_id();
         let usage = UsageIndex::suspend(&*session);
@@ -206,28 +193,26 @@ impl ContextListener {
         stored.map_err(|e: symfony_http_foundation::exception::Error| Arc::new(e) as Throwable)
     }
 
-    /// `[$this, 'onKernelResponse']` as the dispatcher holds it.
-    fn listener(&self) -> Option<Listener> {
-        let this = self.this.upgrade()?;
-        let object: symfony_event_dispatcher::Object = this;
-        Some(Listener::method(&object, "onKernelResponse"))
-    }
-
     /// Refreshes the user by reloading it from the user provider.
-    fn refresh_user(&self, token: &TokenRef) -> Result<Option<TokenRef>, Throwable> {
+    #[expect(clippy::too_many_lines, reason = "one function per PHP method")]
+    fn refresh_user(&self, token: &TokenRef) -> Result<RefreshUserResult, Throwable> {
         if let Some(switch) = (&**token as &dyn PhpObject).downcast_ref::<SwitchUserToken>() {
             let original = switch.get_original_token();
-            if original.get_user().is_some() && self.refresh_user(original)?.is_none() {
-                return Ok(None);
+            if original.get_user().is_some() {
+                let original_result = self.refresh_user(original)?;
+                if original_result.token.is_none() {
+                    return Ok(original_result);
+                }
             }
         }
 
         let Some(user) = token.get_user() else {
-            return Ok(Some(Arc::clone(token)));
+            return Ok(RefreshUserResult::refreshed(Arc::clone(token)));
         };
 
-        let mut user_not_found_by_provider = false;
-        let mut user_deauthenticated = false;
+        let mut user_changed_by = Vec::new();
+        let mut user_not_found_by = Vec::new();
+        let mut user_changed_because: Option<Error> = None;
         let user_class = user.class().to_owned();
 
         for provider in &self.user_providers.all()? {
@@ -238,10 +223,27 @@ impl ContextListener {
             match provider.refresh_user(&user) {
                 Ok(refreshed_user) => {
                     // tokens can be deauthenticated if the user has been changed.
-                    if is_instance_of(&**token, ABSTRACT_TOKEN)
-                        && has_user_changed(token, &user, &refreshed_user)
-                    {
-                        user_deauthenticated = true;
+                    let mut user_changed = is_instance_of(&**token, ABSTRACT_TOKEN)
+                        && has_user_changed(token, &user, &refreshed_user);
+
+                    if let Some(dispatcher) = &self.dispatcher {
+                        let mut event = CheckRefreshedUserEvent::new(
+                            Arc::clone(token),
+                            Arc::clone(&user),
+                            Arc::clone(&refreshed_user),
+                            user_changed,
+                        );
+                        dispatcher
+                            .dispatch(&mut event, None)
+                            .map_err(symfony_http_kernel::exception::from_box)?;
+                        user_changed = event.is_user_changed();
+                        if user_changed_because.is_none() {
+                            user_changed_because = event.get_exception().cloned();
+                        }
+                    }
+
+                    if user_changed {
+                        user_changed_by.push(provider_class(provider));
 
                         if let Some(logger) = &self.logger {
                             logger.debug(
@@ -278,7 +280,7 @@ impl ContextListener {
                         logger.debug("User was reloaded from a user provider.", log_context);
                     }
 
-                    return Ok(Some(Arc::clone(token)));
+                    return Ok(RefreshUserResult::refreshed(Arc::clone(token)));
                 }
                 // let's try the next user provider
                 Err(e) if e.is_a("UnsupportedUserException") => {}
@@ -293,14 +295,32 @@ impl ContextListener {
                         );
                     }
 
-                    user_not_found_by_provider = true;
+                    user_not_found_by.push(provider_class(provider));
                 }
                 Err(e) => return Err(Arc::new(e)),
             }
         }
 
-        if user_deauthenticated || user_not_found_by_provider {
-            return Ok(None);
+        if !user_changed_by.is_empty() {
+            let reason = match &user_changed_because {
+                None => "the user has changed".to_owned(),
+                Some(e) if e.message.is_empty() || e.message == "0" => e.message_key(),
+                Some(e) => e.message.clone(),
+            };
+
+            return Ok(RefreshUserResult::deauthenticated(
+                reason,
+                user_changed_by,
+                user_changed_because,
+            ));
+        }
+
+        if !user_not_found_by.is_empty() {
+            return Ok(RefreshUserResult::deauthenticated(
+                "the user could not be found by any user provider".to_owned(),
+                user_not_found_by,
+                None,
+            ));
         }
 
         Err(PhpException::new(
@@ -358,7 +378,7 @@ impl ContextListener {
 
             let refreshed = self.refresh_user(&token)?;
 
-            if refreshed.is_none() {
+            if refreshed.token.is_none() {
                 if let Some(logger) = &self.logger {
                     logger.debug(
                         "Token was deauthenticated after trying to refresh it.",
@@ -368,13 +388,17 @@ impl ContextListener {
 
                 if let Some(dispatcher) = &self.dispatcher {
                     let mut deauthenticated =
-                        TokenDeauthenticatedEvent::new(token, request.clone());
+                        TokenDeauthenticatedEvent::new(token, request.clone()).with_reason(
+                            refreshed.deauthentication_reason,
+                            refreshed.provider_classes,
+                            refreshed.exception,
+                        );
                     dispatcher
                         .dispatch(&mut deauthenticated, None)
                         .map_err(symfony_http_kernel::exception::from_box)?;
                 }
             }
-            refreshed
+            refreshed.token
         } else {
             if !matches!(token, Value::Null)
                 && let Some(logger) = &self.logger
@@ -432,16 +456,6 @@ impl FirewallListenerInterface for ContextListener {
 
     /// Reads the Security Token from the session.
     fn authenticate(&self, event: &mut RequestEvent) -> Result<(), Throwable> {
-        if !self.registered.load(Ordering::SeqCst)
-            && event.is_main_request()
-            && let (Some(dispatcher), Some(listener)) = (&self.dispatcher, self.listener())
-        {
-            dispatcher
-                .add_listener(KernelEvents::RESPONSE, listener, 0)
-                .map_err(|e| Arc::new(e) as Throwable)?;
-            self.registered.store(true, Ordering::SeqCst);
-        }
-
         let request = event.get_request().clone();
         let session = if request
             .with_mut(Request::has_previous_session)

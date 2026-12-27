@@ -87,7 +87,7 @@ pub mod uploaded_file_reference;
 pub mod user_exception;
 pub mod validate_request_listener;
 pub mod value_resolver;
-mod weak_map;
+pub mod weak_map;
 
 use std::cmp::Reverse;
 use std::future::Future;

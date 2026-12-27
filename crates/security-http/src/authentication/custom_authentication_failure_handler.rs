@@ -19,6 +19,7 @@ use super::AuthenticationFailureHandlerInterface;
 /// given the firewall's options when it takes them.
 pub struct CustomAuthenticationFailureHandler {
     handler: Arc<dyn AuthenticationFailureHandlerInterface>,
+    options: PhpArray,
 }
 
 impl CustomAuthenticationFailureHandler {
@@ -27,13 +28,10 @@ impl CustomAuthenticationFailureHandler {
         "Symfony\\Component\\Security\\Http\\Authentication\\CustomAuthenticationFailureHandler";
 
     /// `new CustomAuthenticationFailureHandler($handler, $options)`:
-    /// `setOptions()` is called on a handler that has it.
-    pub fn new(
-        handler: Arc<dyn AuthenticationFailureHandlerInterface>,
-        options: &PhpArray,
-    ) -> Self {
-        handler.set_options(options);
-        Self { handler }
+    /// `setOptions()` is called on a handler that has it, each time that
+    /// an authentication fails (the handler can be shared by firewalls).
+    pub fn new(handler: Arc<dyn AuthenticationFailureHandlerInterface>, options: PhpArray) -> Self {
+        Self { handler, options }
     }
 }
 
@@ -43,6 +41,7 @@ impl AuthenticationFailureHandlerInterface for CustomAuthenticationFailureHandle
         request: &RequestHandle,
         exception: &Error,
     ) -> Result<ResponseHandle, Throwable> {
+        self.handler.set_options(&self.options);
         self.handler.on_authentication_failure(request, exception)
     }
 }

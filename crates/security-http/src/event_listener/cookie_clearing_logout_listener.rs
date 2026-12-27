@@ -13,7 +13,11 @@ use symfony_event_dispatcher::{
     UndefinedMethod,
 };
 use symfony_http_foundation::header_bag::ClearCookie;
+use symfony_http_foundation::request::Request;
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::exception::Throwable as KernelThrowable;
+use symfony_http_kernel::weak_map::WeakMap;
 
 use super::listener_call::event_as;
 use crate::event::LogoutEvent;
@@ -41,24 +45,47 @@ pub struct CookieData {
 /// `class CookieClearingLogoutListener implements EventSubscriberInterface`.
 pub struct CookieClearingLogoutListener {
     cookies: Vec<(String, CookieData)>,
+    /// The requests whose logout set no response yet.
+    pending_requests: WeakMap<Request, ()>,
 }
 
 impl CookieClearingLogoutListener {
     /// `new CookieClearingLogoutListener($cookies)`: the cookies by name.
     pub fn new(cookies: Vec<(String, CookieData)>) -> Self {
-        Self { cookies }
+        Self {
+            cookies,
+            pending_requests: WeakMap::default(),
+        }
     }
 
-    /// `onLogout($event)`.
+    /// `onLogout($event)`: without a response, the controller of the logout
+    /// route builds it, see [`Self::on_kernel_response`].
     ///
     /// # Errors
     ///
     /// What the response's header bag throws.
     pub fn on_logout(&self, event: &LogoutEvent) -> Result<(), KernelThrowable> {
         let Some(response) = event.get_response() else {
+            self.pending_requests.set(event.get_request(), ());
             return Ok(());
         };
 
+        self.clear_cookies(response)
+    }
+
+    /// `onKernelResponse($event)`.
+    ///
+    /// # Errors
+    ///
+    /// What the response's header bag throws.
+    pub fn on_kernel_response(&self, event: &ResponseEvent) -> Result<(), KernelThrowable> {
+        match self.pending_requests.take(event.get_request()) {
+            Some(()) => self.clear_cookies(event.get_response()),
+            None => Ok(()),
+        }
+    }
+
+    fn clear_cookies(&self, response: &ResponseHandle) -> Result<(), KernelThrowable> {
         response.with_mut(|response| {
             for (cookie_name, cookie_data) in &self.cookies {
                 response
@@ -104,6 +131,9 @@ impl Callable for CookieClearingLogoutListener {
         match method {
             "onLogout" => self
                 .on_logout(event_as(event, CLASS, method, LogoutEvent::CLASS)?)
+                .map_err(|e| Box::new(e) as Throwable),
+            "onKernelResponse" => self
+                .on_kernel_response(event_as(event, CLASS, method, ResponseEvent::CLASS)?)
                 .map_err(|e| Box::new(e) as Throwable),
             other => Err(UndefinedMethod::error(CLASS, other)),
         }

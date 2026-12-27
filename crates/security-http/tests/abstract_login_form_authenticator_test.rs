@@ -2,10 +2,12 @@
 //!
 //! Upstream: symfony/security-http Tests/Authenticator/AbstractLoginFormAuthenticatorTest.php
 
-use php_value::php_array;
+use php_value::{PhpArray, php_array};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_security_http::authenticator::abstract_login_form_authenticator;
+
+use crate::common::{collect_unsupported_reasons, create_request};
 
 /// `Request::create($uri, 'POST', [], [], [], $server)` with the server
 /// variables of a front controller at `script_name`.
@@ -66,4 +68,32 @@ fn testSupports(
         expected,
         abstract_login_form_authenticator::supports(&mut request, login_url.as_bytes()).unwrap()
     );
+}
+
+#[test]
+fn testUnsupportedReasons() {
+    for (uri, method, expected_reasons) in [
+        (
+            "/login",
+            "GET",
+            vec!["the request method is \"GET\", and only POST is supported"],
+        ),
+        (
+            "/somepath",
+            "POST",
+            vec!["the request path \"/somepath\" does not match the login URL \"/login\""],
+        ),
+        ("/login", "POST", vec![]),
+    ] {
+        let request = create_request(uri, method, PhpArray::new());
+        let reasons = collect_unsupported_reasons(&request);
+
+        assert_eq!(
+            expected_reasons.is_empty(),
+            request
+                .with_mut(|r| abstract_login_form_authenticator::supports(r, b"/login"))
+                .unwrap()
+        );
+        assert_eq!(expected_reasons, reasons.all());
+    }
 }

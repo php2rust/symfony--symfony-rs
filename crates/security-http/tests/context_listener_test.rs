@@ -1,9 +1,7 @@
 //! Port of `Tests/Firewall/ContextListenerTest.php`.
 //!
 //! The user providers PHPUnit mocks or the test file declares are
-//! closures over [`TestProvider`]. Upstream checks the listener added to
-//! the dispatcher by reflection on the closure; here the dispatcher's own
-//! listeners are checked.
+//! closures over [`TestProvider`].
 //!
 //! Upstream: symfony/security-http Tests/Firewall/ContextListenerTest.php
 
@@ -14,7 +12,9 @@ use php_value::serialize::{Classes, TryConstructor, serialize};
 use php_value::{Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
-use symfony_event_dispatcher::{EventDispatcher, ListenerIntrospectionInterface};
+use symfony_event_dispatcher::{
+    EventDispatcher, EventDispatcherInterface, Listener, ListenerIntrospectionInterface,
+};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
@@ -23,7 +23,7 @@ use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
 use symfony_http_kernel::event::{RequestEvent, ResponseEvent};
 use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::storage::{
     TokenStorage, TokenStorageInterface, UsageTrackingTokenStorage,
@@ -39,6 +39,7 @@ use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_interface::{user_of, user_value};
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
+use symfony_security_http::event::{CheckRefreshedUserEvent, TokenDeauthenticatedEvent};
 use symfony_security_http::firewall::{ContextListener, FirewallListenerInterface};
 
 use crate::common::kernel;
@@ -47,6 +48,11 @@ use crate::fixtures::{
 };
 
 const IN_MEMORY_USER: &str = "Symfony\\Component\\Security\\Core\\User\\InMemoryUser";
+const SUPPORTING_USER_PROVIDER: &str =
+    "Symfony\\Component\\Security\\Http\\Tests\\Firewall\\SupportingUserProvider";
+const NOT_SUPPORTING_USER_PROVIDER: &str =
+    "Symfony\\Component\\Security\\Http\\Tests\\Firewall\\NotSupportingUserProvider";
+const STUB_USER_PROVIDER: &str = "UserProviderInterface@anonymous";
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 
 fn user(name: &str, password: &str) -> UserRef {
@@ -110,6 +116,7 @@ type Refresh = Box<dyn Fn(&UserRef) -> Result<UserRef, Error> + Send + Sync>;
 
 /// A user provider made of closures.
 struct TestProvider {
+    class: &'static str,
     supports: Box<dyn Fn(&str) -> bool + Send + Sync>,
     refresh: Refresh,
 }
@@ -123,6 +130,10 @@ impl UserProviderInterface for TestProvider {
         (self.supports)(class)
     }
 
+    fn class(&self) -> &'static str {
+        self.class
+    }
+
     fn load_user_by_identifier(&self, _: &str) -> Result<UserRef, Error> {
         Err(Error::new(Class::UserNotFound(None), ""))
     }
@@ -131,6 +142,7 @@ impl UserProviderInterface for TestProvider {
 /// `new NotSupportingUserProvider($throwsUnsupportedException)`.
 fn not_supporting(throws_unsupported: bool) -> Arc<dyn UserProviderInterface> {
     Arc::new(TestProvider {
+        class: NOT_SUPPORTING_USER_PROVIDER,
         supports: Box::new(|_| false),
         refresh: Box::new(move |user| {
             if throws_unsupported {
@@ -145,6 +157,7 @@ fn not_supporting(throws_unsupported: bool) -> Arc<dyn UserProviderInterface> {
 /// `new SupportingUserProvider($refreshedUser)`.
 fn supporting(refreshed_user: Option<UserRef>) -> Arc<dyn UserProviderInterface> {
     Arc::new(TestProvider {
+        class: SUPPORTING_USER_PROVIDER,
         supports: Box::new(|class| class == IN_MEMORY_USER),
         refresh: Box::new(move |user| {
             if user.class() != IN_MEMORY_USER && !user.instance_of(IN_MEMORY_USER) {
@@ -524,61 +537,6 @@ fn testInvalidTokenInSessionIsNotCopiedIntoTheLogs(#[case] session_value: &str) 
 }
 
 #[test]
-fn testHandleAddsKernelResponseListener() {
-    let dispatcher = Arc::new(EventDispatcher::new());
-    let listener = ContextListener::new(
-        Arc::new(TokenStorage::new()),
-        Vec::new(),
-        "key123",
-        None,
-        Some(dispatcher.clone()),
-        None,
-        None,
-    )
-    .unwrap();
-    let request = Handle::new(Request::new(Parameters::default()).unwrap());
-
-    listener.authenticate(&mut request_event(&request)).unwrap();
-
-    let listeners = dispatcher.get_listeners(KernelEvents::RESPONSE);
-    assert_eq!(listeners.len(), 1);
-    assert_eq!(listeners[0].method_name(), Some("onKernelResponse"));
-}
-
-#[test]
-fn testOnKernelResponseListenerRemovesItself() {
-    let session = session_named("SESSIONNAME");
-    let dispatcher = Arc::new(EventDispatcher::new());
-    let listener = ContextListener::new(
-        Arc::new(TokenStorage::new()),
-        Vec::new(),
-        "key123",
-        None,
-        Some(dispatcher.clone()),
-        None,
-        None,
-    )
-    .unwrap();
-    let request = request_with(&session, false);
-    request.with_mut(|r| {
-        r.attributes_mut()
-            .set("_security_firewall_run", Value::from("_security_key123"));
-    });
-    listener
-        .authenticate(&mut request_event(&Handle::new(
-            Request::new(Parameters::default()).unwrap(),
-        )))
-        .unwrap();
-    assert_eq!(dispatcher.get_listeners(KernelEvents::RESPONSE).len(), 1);
-
-    listener
-        .on_kernel_response(&response_event(&request))
-        .unwrap();
-
-    assert_eq!(dispatcher.get_listeners(KernelEvents::RESPONSE).len(), 0);
-}
-
-#[test]
 fn testHandleRemovesTokenIfNoPreviousSessionWasFound() {
     let token_storage = Arc::new(RecordingTokenStorage::default());
     let request = Handle::new(Request::new(Parameters::default()).unwrap());
@@ -726,6 +684,7 @@ fn testSwitchUserTokenIsNotDeauthenticated() {
 
     let (a, b) = (impersonated.clone(), impersonator.clone());
     let provider: Arc<dyn UserProviderInterface> = Arc::new(TestProvider {
+        class: STUB_USER_PROVIDER,
         supports: Box::new(|class| class == CUSTOM_USER),
         refresh: Box::new(move |user| {
             Ok(if b.get_user_identifier() == user.get_user_identifier() {
@@ -971,26 +930,14 @@ fn testSessionIsNotReported() {
 }
 
 #[test]
-fn testOnKernelResponseRemoveListener() {
+fn testTheKernelResponseListenerIsNotRegisteredOnTheDispatcher() {
     let token_storage = Arc::new(TokenStorage::new());
-    token_storage
-        .set_token(Some(password_token(
-            user("test1", "pass1"),
-            "phpunit",
-            &["ROLE_USER"],
-        )))
-        .unwrap();
     let session = session();
     let request = request_with(&session, false);
-    request.with_mut(|r| {
-        r.attributes_mut()
-            .set("_security_firewall_run", Value::from("_security_session"));
-    });
     let dispatcher = Arc::new(EventDispatcher::new());
     let reader = token_storage.clone();
-
     let listener = ContextListener::new(
-        token_storage,
+        token_storage.clone(),
         Vec::new(),
         "session",
         None,
@@ -1001,15 +948,26 @@ fn testOnKernelResponseRemoveListener() {
         })),
     )
     .unwrap();
-    assert!(!dispatcher.has_listeners(None));
 
     listener.authenticate(&mut request_event(&request)).unwrap();
-    assert!(dispatcher.has_listeners(None));
+    assert!(!dispatcher.has_listeners(None));
+
+    token_storage
+        .set_token(Some(password_token(
+            user("test1", "pass1"),
+            "phpunit",
+            &["ROLE_USER"],
+        )))
+        .unwrap();
 
     listener
         .on_kernel_response(&response_event(&request))
         .unwrap();
     assert!(!dispatcher.has_listeners(None));
+    assert_ne!(
+        Value::Null,
+        session.get("_security_session", Value::Null).unwrap()
+    );
 }
 
 #[rstest]
@@ -1025,6 +983,7 @@ fn testNullOrHashedPasswordInSessionDoesntInvalidateTheToken(
     let calls = Arc::new(Mutex::new((0, 0)));
     let (supports_calls, refresh_calls, refreshed) = (calls.clone(), calls.clone(), user.clone());
     let user_provider: Arc<dyn UserProviderInterface> = Arc::new(TestProvider {
+        class: STUB_USER_PROVIDER,
         supports: Box::new(move |class| {
             assert_eq!(class, CUSTOM_USER);
             supports_calls.lock().unwrap().0 += 1;
@@ -1057,6 +1016,7 @@ fn testHashedPasswordInSessionInvalidatesTheTokenWhenThePasswordChanged(
     let user = CustomUser::new_ref("user", &["ROLE_USER"], Some("pass"), Some(true));
     let refreshed = CustomUser::new_ref("user", &["ROLE_USER"], refreshed_password, Some(true));
     let user_provider: Arc<dyn UserProviderInterface> = Arc::new(TestProvider {
+        class: STUB_USER_PROVIDER,
         supports: Box::new(|_| true),
         refresh: Box::new(move |_| Ok(refreshed.clone())),
     });
@@ -1194,4 +1154,304 @@ fn allow_custom_token(classes: &mut Classes) {
         }) as Object)
     });
     classes.allow_with_try(CUSTOM_TOKEN, constructor);
+}
+
+/// What a listener of `TokenDeauthenticatedEvent` reads.
+struct Deauthenticated {
+    reason: Option<String>,
+    provider_classes: Vec<String>,
+    exception: Option<Error>,
+}
+
+impl Deauthenticated {
+    fn assert(&self, reason: &str, provider_classes: &[&str]) {
+        assert_eq!(Some(reason), self.reason.as_deref());
+        assert_eq!(provider_classes, self.provider_classes);
+    }
+
+    /// `assertSame($exception, $event->getException())` for a
+    /// `DisabledException`.
+    fn assert_disabled(&self, message: &str) {
+        let exception = self.exception.as_ref().expect("an exception");
+        assert!(matches!(exception.class, Class::Disabled));
+        assert_eq!(message, exception.message);
+    }
+}
+
+type CheckListener = Box<dyn Fn(&mut CheckRefreshedUserEvent) + Send + Sync>;
+
+/// Refreshes `$token` from the session, with these listeners.
+fn refresh_token(
+    token: &TokenRef,
+    providers: Vec<Arc<dyn UserProviderInterface>>,
+    listeners: Vec<CheckListener>,
+) -> (Arc<TokenStorage>, Option<Deauthenticated>) {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    for listener in listeners {
+        dispatcher
+            .add_listener(
+                CheckRefreshedUserEvent::CLASS,
+                Listener::closure(move |event, _, _| {
+                    listener(event.downcast_mut::<CheckRefreshedUserEvent>().unwrap());
+                    Ok(())
+                }),
+                0,
+            )
+            .unwrap();
+    }
+    let deauthenticated = Arc::new(Mutex::new(None));
+    let seen = deauthenticated.clone();
+    dispatcher
+        .add_listener(
+            TokenDeauthenticatedEvent::CLASS,
+            Listener::closure(move |event, _, _| {
+                let event = event.downcast_mut::<TokenDeauthenticatedEvent>().unwrap();
+                *seen.lock().unwrap() = Some(Deauthenticated {
+                    reason: event.get_reason().map(str::to_owned),
+                    provider_classes: event.get_provider_classes().to_vec(),
+                    exception: event.get_exception().cloned(),
+                });
+                Ok(())
+            }),
+            0,
+        )
+        .unwrap();
+
+    let token_storage = Arc::new(TokenStorage::new());
+    let listener = ContextListener::new(
+        token_storage.clone(),
+        providers,
+        "context_key",
+        None,
+        Some(dispatcher),
+        None,
+        None,
+    )
+    .unwrap();
+    listener
+        .authenticate(&mut request_event(&previous_session_request(token)))
+        .unwrap();
+
+    let deauthenticated = deauthenticated.lock().unwrap().take();
+    (token_storage, deauthenticated)
+}
+
+fn foo_token() -> TokenRef {
+    password_token(user("foo", "bar"), "context_key", &["ROLE_USER"])
+}
+
+fn dispatch_token_deauthenticated_event(
+    providers: Vec<Arc<dyn UserProviderInterface>>,
+) -> Deauthenticated {
+    refresh_token(&foo_token(), providers, Vec::new())
+        .1
+        .expect("a TokenDeauthenticatedEvent")
+}
+
+/// `refreshUserWithListener()`: `$refreshedUser` is the user of the session
+/// when absent.
+fn refresh_user_with_listeners(
+    listeners: Vec<CheckListener>,
+    refreshed_user: Option<UserRef>,
+    token: &TokenRef,
+) -> (Arc<TokenStorage>, Option<Deauthenticated>) {
+    let provider = Arc::new(TestProvider {
+        class: STUB_USER_PROVIDER,
+        supports: Box::new(|_| true),
+        refresh: Box::new(move |user| {
+            Ok(refreshed_user.clone().unwrap_or_else(|| Arc::clone(user)))
+        }),
+    });
+    refresh_token(token, vec![provider], listeners)
+}
+
+fn refresh_user_with_listener(
+    listener: impl Fn(&mut CheckRefreshedUserEvent) + Send + Sync + 'static,
+    refreshed_user: Option<UserRef>,
+) -> (Arc<TokenStorage>, Option<Deauthenticated>) {
+    refresh_user_with_listeners(vec![Box::new(listener)], refreshed_user, &foo_token())
+}
+
+const USER_CHANGED: &str = "the user has changed";
+
+#[test]
+fn testDeauthenticatedEventCarriesTheReasonAndProviderWhenTheUserChanged() {
+    dispatch_token_deauthenticated_event(vec![
+        not_supporting(true),
+        supporting(Some(user("foobar", "baz"))),
+    ])
+    .assert(USER_CHANGED, &[SUPPORTING_USER_PROVIDER]);
+}
+
+#[test]
+fn testDeauthenticatedEventAggregatesEveryProviderThatSawAChange() {
+    dispatch_token_deauthenticated_event(vec![
+        supporting(Some(user("foobar", "baz"))),
+        supporting(Some(user("foobar", "qux"))),
+    ])
+    .assert(
+        USER_CHANGED,
+        &[SUPPORTING_USER_PROVIDER, SUPPORTING_USER_PROVIDER],
+    );
+}
+
+#[test]
+fn testDeauthenticatedEventCarriesTheReasonAndProvidersWhenTheUserWasNotFound() {
+    dispatch_token_deauthenticated_event(vec![supporting(None), supporting(None)]).assert(
+        "the user could not be found by any user provider",
+        &[SUPPORTING_USER_PROVIDER, SUPPORTING_USER_PROVIDER],
+    );
+}
+
+/// Only the provider that detected the change is reported, not the one that
+/// did not find the user.
+#[test]
+fn testUserChangedTakesPrecedenceOverUserNotFoundInTheDeauthenticatedEvent() {
+    dispatch_token_deauthenticated_event(vec![
+        supporting(None),
+        supporting(Some(user("foobar", "baz"))),
+    ])
+    .assert(USER_CHANGED, &[SUPPORTING_USER_PROVIDER]);
+}
+
+#[test]
+fn testTokenIsDeauthenticatedWhenAListenerReportsTheUserAsChanged() {
+    let (token_storage, _) =
+        refresh_user_with_listener(|event| event.set_user_changed(true, None), None);
+
+    assert!(token_storage.get_token().unwrap().is_none());
+}
+
+const DISABLED_MESSAGE: &str = "User account is disabled.";
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the event takes an optional exception"
+)]
+fn disabled(message: &str) -> Option<Error> {
+    Some(Error::new(Class::Disabled, message))
+}
+
+#[test]
+fn testTheDeauthenticatedEventCarriesTheExceptionAListenerGave() {
+    let (_, deauthenticated) = refresh_user_with_listener(
+        |event| event.set_user_changed(true, disabled(DISABLED_MESSAGE)),
+        None,
+    );
+
+    let deauthenticated = deauthenticated.unwrap();
+    deauthenticated.assert_disabled(DISABLED_MESSAGE);
+    assert_eq!(Some(DISABLED_MESSAGE), deauthenticated.reason.as_deref());
+}
+
+#[test]
+fn testTheDeauthenticationReasonFallsBackToTheMessageKeyOfTheException() {
+    let (_, deauthenticated) =
+        refresh_user_with_listener(|event| event.set_user_changed(true, disabled("")), None);
+
+    assert_eq!(
+        Some("Account is disabled."),
+        deauthenticated.unwrap().reason.as_deref()
+    );
+}
+
+#[test]
+fn testAListenerCanKeepATokenTheBuiltInChecksReportedAsChanged() {
+    let (token_storage, _) = refresh_user_with_listener(
+        |event| event.set_user_changed(false, None),
+        Some(user("foo", "baz")),
+    );
+
+    let token = token_storage.get_token().unwrap().unwrap();
+    assert_eq!("foo", token.get_user_identifier());
+}
+
+#[test]
+fn testALaterListenerConfirmingTheChangeKeepsTheExceptionAnEarlierOneGave() {
+    let (_, deauthenticated) = refresh_user_with_listeners(
+        vec![
+            Box::new(|event| event.set_user_changed(true, disabled(DISABLED_MESSAGE))),
+            Box::new(|event| event.set_user_changed(true, None)),
+        ],
+        None,
+        &foo_token(),
+    );
+
+    deauthenticated.unwrap().assert_disabled(DISABLED_MESSAGE);
+}
+
+/// `refreshUser()` recurses into the original token, so the impersonator is
+/// seen first.
+#[test]
+fn testTheEventIsDispatchedForBothUsersOfASwitchUserToken() {
+    let impersonator_roles = ["ROLE_ADMIN", "ROLE_ALLOWED_TO_SWITCH"];
+    let original_token = password_token(
+        in_memory("admin", "pass", &impersonator_roles),
+        "context_key",
+        &impersonator_roles,
+    );
+    let token = switch_user_token(
+        in_memory("user", "pass", &["ROLE_USER"]),
+        &["ROLE_USER"],
+        original_token,
+    );
+    let refreshed_users = Arc::new(Mutex::new(Vec::new()));
+    let seen = refreshed_users.clone();
+
+    let (token_storage, _) = refresh_user_with_listeners(
+        vec![Box::new(move |event| {
+            let user = event.get_refreshed_user().get_user_identifier();
+            seen.lock().unwrap().push(user);
+        })],
+        None,
+        &token,
+    );
+
+    assert_eq!(vec!["admin", "user"], *refreshed_users.lock().unwrap());
+    assert!(is_instance_of(
+        &*token_storage.get_token().unwrap().unwrap(),
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\SwitchUserToken"
+    ));
+}
+
+#[test]
+fn testTheEventIsSeededWithTheVerdictOfTheBuiltInChecks() {
+    let verdicts = Arc::new(Mutex::new(Vec::new()));
+    let collect = || {
+        let seen = verdicts.clone();
+        move |event: &mut CheckRefreshedUserEvent| {
+            seen.lock().unwrap().push(event.is_user_changed());
+        }
+    };
+
+    refresh_user_with_listener(collect(), None);
+    refresh_user_with_listener(collect(), Some(user("foo", "baz")));
+
+    assert_eq!(vec![false, true], *verdicts.lock().unwrap());
+}
+
+#[test]
+fn testTheEventCarriesTheTokenAndBothUsers() {
+    let refreshed_user = user("foo", "bar");
+    let checked = Arc::new(Mutex::new(None));
+    let seen = checked.clone();
+
+    refresh_user_with_listener(
+        move |event| {
+            *seen.lock().unwrap() = Some((
+                event.get_token().clone(),
+                event.get_original_user().clone(),
+                event.get_refreshed_user().clone(),
+            ));
+        },
+        Some(refreshed_user.clone()),
+    );
+
+    let (token, original, refreshed) = checked.lock().unwrap().take().unwrap();
+    assert!(is_instance_of(
+        &*token,
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken"
+    ));
+    assert_eq!("foo", original.get_user_identifier());
+    assert!(Arc::ptr_eq(&refreshed_user, &refreshed));
 }

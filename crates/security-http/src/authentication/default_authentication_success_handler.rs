@@ -78,7 +78,7 @@ pub(crate) fn is_url(url: &[u8]) -> bool {
 }
 
 /// `$request->getSchemeAndHttpHost().$request->getBaseUrl().$request->getPathInfo()`.
-fn current_url(request: &mut Request) -> Result<Vec<u8>, Throwable> {
+pub(crate) fn current_url(request: &mut Request) -> Result<Vec<u8>, Throwable> {
     let mut url = request
         .get_scheme_and_http_host()
         .map_err(boxed)?

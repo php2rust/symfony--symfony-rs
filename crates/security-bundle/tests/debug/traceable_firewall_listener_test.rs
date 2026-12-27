@@ -357,7 +357,7 @@ fn assert_listeners_of_a_lazy_context_are_wrapped_once(supports: Option<bool>) {
     let mut lazy = Lazy::new(Arc::clone(&listener));
 
     for i in 1..=2 {
-        lazy.firewall.reset().unwrap();
+        lazy.firewall.reset();
         lazy.firewall.on_kernel_request(&mut lazy.event).unwrap();
         lazy.token_storage.get_token().unwrap();
 

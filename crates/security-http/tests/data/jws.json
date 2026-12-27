@@ -1,0 +1,2266 @@
+{
+    "version": "4.3.1",
+    "keys": {
+        "rsa": {
+            "jwk": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "thumbprint": "l1XSINP_CbN5WdxARwaNvymwWkyA6ykMY3u1_3wjj6o"
+        },
+        "rsa3072": {
+            "jwk": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF",
+                "p": "3tDg039MjZAm3EXB6e1JYLlmp8ecZVosSHiSLnZQ-sqgbHvYc7kC1RKj2vgRdBROXYudmjUysy4smuIndRTmHQgQ4vIJL56kge6ywNtrUV-uGykKusvOsYtZZ1J7QXndrTyz7ByzqGF-VEtZfqf8Gk0XwC46HnOUBHgU7vRU_XQlO-J_8W8O6D3ZfqJFmkd8jmqMaWiu255wIGrQZJiNns-aMdgsiSiJIjSzESmhGvvmWwm1B3Y5eujNyqFwIHbH",
+                "q": "3KJ7TQX4DmvqwD2y2U-iTdqJowc8gV0A1Xztdq6q186wmqTBPK6J4fGByfCz4y7p9nOu0_3DHwtK_USUXb-3C4BeHYR71hRX8uv-PHq8PgwAjb1RV0Fh6_NAob9XGzoflW2RxR7uJRS_qIM8vKE-uZHnYMrYTOMKi7DF_ZW0wl8-sciK5XnwBEZr8eVCmATbn2wb5udFIXhyBfupxa6VtvCy_eaHwdopQc9I7yMaeBryJQdWsDj4JheUN9DUdYA_",
+                "dp": "wKfm3bhiHr0XfLosMvHi0mk8Y7Hqfo_7XiYyb04KMu7kyyhCPb0ov8dAOmLn5HByWdwQR3fcAKXaF4mYCForpcqFn1UbsDsBjv8vPCX8ov2R8xYHmwACFe2hPf9JZ5HRpKqp_2vJw7uYmZYVKbhh-PPTp23Q_ud8gmi54OsOWaAFWcQ8UCtwvkpMNnxkpkNNZW6nPbUwC-Dwnnb8_R4SxdBHSPXbfDS6bgMXGa3fCQ_pW6oHBw6oIKgO2DfCVa-d",
+                "dq": "LluNYK-iYRVXq7DLBVHwHj-Or8xzcBLke_bVxhwJFXL-NF_tohxiKDEgPhfvFArlab0AvNYSy1EKHpDsQ45mnWoJXFZb1q1LlWT0dCytpLPM4fsnPhgkxPjFWbbkTHo37KOq_ynyi6QCaRu6BUAz97WqUfIM5IrHynYIA7IS2sw8Vgp29KRcQ-mwAJFVHq_WnXaPnkJ1igTOoGcyUrDOEDQex65KU_bMuGEfR--uPhIbUqBqHHi72vUVVWzxVwbt",
+                "qi": "faugpOCzsfvoivcqK81rzJ-3b-2ECoVFz9NmOvM7nBWwQNQwceHB-JL0sI7CTYwOH8uTUVa9zyfDrjM8WCyTB2nOPyPqhKN_fOdwNUOrBJpzCPqtiWcUC1ghS3VSuosJdcukjTPpmCvVsA_YZilJ2rwbBDoI5KeWV53Y2qloZnG1GQDDC7GmAfGd8Vz2NTdIkEIg_JO4ULTAOGmkcy3RdStFIJl6EfrkoArvAfxg3OIHAErfSEn5ELjw5HMviHdt"
+            },
+            "thumbprint": "XYlo7j6-E5Yr0cAatUN6y9DGHo-f3_s2st_Z6mo09sA"
+        },
+        "oct": {
+            "jwk": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "thumbprint": "6QxmGmbe7LaZrRdF58bKTdfHb4KK2ExA-dgz1aZYsx4"
+        },
+        "P-256": {
+            "jwk": {
+                "kty": "EC",
+                "crv": "P-256",
+                "d": "I8FkZWYGowYdFZZtx1PqXUlwL25h0hgyNVEMwjoY2tE",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "thumbprint": "kgILJ8GFvGiPl7oDatnY42Yj1uP-Le1BTsP-7vfg1kM"
+        },
+        "P-384": {
+            "jwk": {
+                "kty": "EC",
+                "crv": "P-384",
+                "d": "J4pf1pEdJ9inhDwQjIMn4M4HDE6rcnyJfpWW-n2S8BPpJ-oIOnGeoh3PxolpjIQ5",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "thumbprint": "7FezK7vlzSRWrxjURFRczhGs5YqCPUVojo5TNU0ute8"
+        },
+        "P-521": {
+            "jwk": {
+                "kty": "EC",
+                "crv": "P-521",
+                "d": "AUppNCcRI0TzVXi7s5qKsGQta-UQHXA8xQIsiPK7_wonce394ilCY-BGO9eqPfiGh5SsTpuF6O5wYvRnxxt0feN_",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "thumbprint": "pfN1-8Keqq0FniAjn_th9FhMiQ0qyVzYBl9ATQc87mw"
+        }
+    },
+    "signatures": [
+        {
+            "alg": "RS256",
+            "key": "rsa",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "bO3SmYPYeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqXsw",
+            "repeats": true
+        },
+        {
+            "alg": "RS384",
+            "key": "rsa",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "ChvHLV9HliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQkA",
+            "repeats": true
+        },
+        {
+            "alg": "RS512",
+            "key": "rsa3072",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "QMJ39Pn91-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QK5",
+            "repeats": true
+        },
+        {
+            "alg": "PS256",
+            "key": "rsa",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "PkqK4SpW73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_OxfA",
+            "repeats": false
+        },
+        {
+            "alg": "PS384",
+            "key": "rsa3072",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "DouvNW2dh0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdagV",
+            "repeats": false
+        },
+        {
+            "alg": "PS512",
+            "key": "rsa",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "eiNxn0unuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQfg",
+            "repeats": false
+        },
+        {
+            "alg": "HS256",
+            "key": "oct",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUw",
+            "repeats": true
+        },
+        {
+            "alg": "HS384",
+            "key": "oct",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFu",
+            "repeats": true
+        },
+        {
+            "alg": "HS512",
+            "key": "oct",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQ",
+            "repeats": true
+        },
+        {
+            "alg": "ES256",
+            "key": "P-256",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wA",
+            "repeats": false
+        },
+        {
+            "alg": "ES384",
+            "key": "P-384",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAu",
+            "repeats": false
+        },
+        {
+            "alg": "ES512",
+            "key": "P-521",
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxu",
+            "repeats": false
+        }
+    ],
+    "verify": [
+        {
+            "alg": "RS256",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "bO3SmYPYeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqXsw",
+            "result": true
+        },
+        {
+            "alg": "RS256",
+            "case": "other input",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "bO3SmYPYeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqXsw",
+            "result": false
+        },
+        {
+            "alg": "RS256",
+            "case": "changed signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "bO3SmYPZeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqXsw",
+            "result": false
+        },
+        {
+            "alg": "RS256",
+            "case": "short signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "bO3SmYPYeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqX",
+            "result": false
+        },
+        {
+            "alg": "RS256",
+            "case": "long signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "bO3SmYPYeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqXswA",
+            "result": false
+        },
+        {
+            "alg": "RS256",
+            "case": "empty signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "RS256",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "bO3SmYPYeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqXsw",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "RS256",
+            "case": "without n",
+            "key": {
+                "kty": "RSA",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "bO3SmYPYeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqXsw",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"n\" is missing."
+            }
+        },
+        {
+            "alg": "RS256",
+            "case": "without e",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "bO3SmYPYeLfETPbVND8fn_Sld5nCrTgEoPpGgjUvdUgBknNTFFML5ijHlBY47sHY0NBluuPPAIJkGcCOF90uwJmaKgQ1_AtdHVCIdDudvTY1dq2uu67Yv7r4Z4jwvMKd0wKnYK6mKYPZqnXQCkwmC-qblQOS9U_ctusEiAqi8kZ-ftJy3Is9ovVg09Cy34585q0_vKYZZ2UuHKbOqC9wI6I3WvMmhTbOf9Nim5DGM1UInqAdaNufN21qQfbbRP_lMT4Ug5TTQ50L2XUHHuJFs-wtmC797j4OnfQW-_5Xry2fmobOBevoD2zZA-WxxkrK9DsQaIe-Uy-hMPN1OoqXsw",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"e\" is missing."
+            }
+        },
+        {
+            "alg": "RS384",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "ChvHLV9HliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQkA",
+            "result": true
+        },
+        {
+            "alg": "RS384",
+            "case": "other input",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "ChvHLV9HliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQkA",
+            "result": false
+        },
+        {
+            "alg": "RS384",
+            "case": "changed signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "ChvHLV9GliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQkA",
+            "result": false
+        },
+        {
+            "alg": "RS384",
+            "case": "short signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "ChvHLV9HliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQ",
+            "result": false
+        },
+        {
+            "alg": "RS384",
+            "case": "long signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "ChvHLV9HliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQkAA",
+            "result": false
+        },
+        {
+            "alg": "RS384",
+            "case": "empty signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "RS384",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "ChvHLV9HliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQkA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "RS384",
+            "case": "without n",
+            "key": {
+                "kty": "RSA",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "ChvHLV9HliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQkA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"n\" is missing."
+            }
+        },
+        {
+            "alg": "RS384",
+            "case": "without e",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "ChvHLV9HliDCGijQSpV9RW-Cr5aeO_be2KiPTuKgfAMnDSkZRHBjE_akuGtzHh6MIUbNQDUcqq0lbuqtOl2vtgG29rEiVjz9iTtAm5yi29AK9lPB-w85cY-GOrbw2gXpxnHDael8jBczcmCSkN9CfQy7BfmysiDEXVUjf9WAEmnxnC4qUoJwwtvG0oAbBTcQlw3GS5k4k9GSG4fuOoz9gsV8HbKdnTu-BvK2Pu-tLMQywWVTeZtjldZt6yPg5IxMq5NdkMR5ctkF30zlWEOyA9NW3D15JHMU3xN_QFevf7sX7P3UMBQQKZC8u1XNouQINU7JJ04G5APT4-dltxPQkA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"e\" is missing."
+            }
+        },
+        {
+            "alg": "RS512",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "QMJ39Pn91-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QK5",
+            "result": true
+        },
+        {
+            "alg": "RS512",
+            "case": "other input",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "QMJ39Pn91-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QK5",
+            "result": false
+        },
+        {
+            "alg": "RS512",
+            "case": "changed signature",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "QMJ39Pn81-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QK5",
+            "result": false
+        },
+        {
+            "alg": "RS512",
+            "case": "short signature",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "QMJ39Pn91-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QI",
+            "result": false
+        },
+        {
+            "alg": "RS512",
+            "case": "long signature",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "QMJ39Pn91-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QK5AA",
+            "result": false
+        },
+        {
+            "alg": "RS512",
+            "case": "empty signature",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "RS512",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "QMJ39Pn91-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QK5",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "RS512",
+            "case": "without n",
+            "key": {
+                "kty": "RSA",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "QMJ39Pn91-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QK5",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"n\" is missing."
+            }
+        },
+        {
+            "alg": "RS512",
+            "case": "without e",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "QMJ39Pn91-ldJ9fgjaJWva9UJA0vcyxFJo7Sd81b3gRaxixb8KJFAeGo1kXNzXZHRoBmMWwq9zjDxeIELxRwqO5-pP6OPkBhgeFCCsjpJ42Skw8pCUAcYHmq8uhDN6dZyI4o8wQNRMYibFuoMJFL7qmLJabeRfme3-fK_kop02EQ3X9keMFL4uJWIPWHrJk-SuXK97dX5nIg2h-mcC8VmINxxdaK1sFSgae_vHlCxIUXzyqkT56pmyttmEvj9UugeuKodJ3YM4b1cDFCshZ2XpqXyKxDpJYnzcTG5Jt72WcVCV-Zy3A_6dI0k5II14vjAgJCQgjH2wAEnFC_MnQy_sximQmGfpIzJyuJkMshdzdxki77He6qd54_Fe1RYLOkWbVP3gIiGKP4wZlyJQ59r_8FZZ6AA7AGZAYv5F_Y6SjrltIQG5ANFmGaal6VeTnP2NZSqyFlQ5FmjYm9BYJWQEkj-53DC1zHIex2Sbgekpu3QYnkxcgTDnOSDbLC8QK5",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"e\" is missing."
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "PkqK4SpW73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_OxfA",
+            "result": true
+        },
+        {
+            "alg": "PS256",
+            "case": "other input",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "PkqK4SpW73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_OxfA",
+            "result": false
+        },
+        {
+            "alg": "PS256",
+            "case": "changed signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "PkqK4SpX73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_OxfA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidArgumentException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "short signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "PkqK4SpW73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_Ox",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "long signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "PkqK4SpW73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_OxfAA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "empty signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "PkqK4SpW73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_OxfA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "without n",
+            "key": {
+                "kty": "RSA",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "PkqK4SpW73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_OxfA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"n\" is missing."
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "without e",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "PkqK4SpW73NtuW5_mUakc4nZZhUq-b5gtNIhyZyQ2KPJWWcjRdfcE0_qPoUIinIqe3mvEkqR7lJZkfi2JfnGDcNqebLN4kLxDfReARIHJCy8c5sFxDQIEclGEaVXk0AMDbX7-coTxSsJPWkT0Zs4ZAr8xeOEK_IFw1OtVHYhYK2L_0yqcNh-3tEKSMlTMxMJe59X5NxCBTQEoorN6KYa-lclrrjn0EOSn1cgz_RIJbLq6Es4AcaemRaWiFfRthdrSnwjbU7I6Fk7xK7BwyDqWSssOvXPCMb8-FryRzp3xwPcQOrHaTnZyQbFH5c_f4aquNVu8xzxPNIlQ01Bi_OxfA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"e\" is missing."
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "DouvNW2dh0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdagV",
+            "result": true
+        },
+        {
+            "alg": "PS384",
+            "case": "other input",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "DouvNW2dh0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdagV",
+            "result": false
+        },
+        {
+            "alg": "PS384",
+            "case": "changed signature",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "DouvNW2ch0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdagV",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidArgumentException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "short signature",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "DouvNW2dh0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdag",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "long signature",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "DouvNW2dh0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdagVAA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "empty signature",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "DouvNW2dh0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdagV",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "without n",
+            "key": {
+                "kty": "RSA",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "DouvNW2dh0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdagV",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"n\" is missing."
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "without e",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "DouvNW2dh0wyFVKeaYlaWd0X7ukVTqrAKbttupwEZnSxE1_mcbFkZ0_dZJH7YuqyoDyajZzwlqc_W6-p-yFN3uhOPy569p6NnSxPPFoMLJvtgVC-fvqGBk5aM5fF6yB9ErzxPfsHprY5kQlHZjZb_udt06SpklhVspmNFO1468-drOhXNHY6B1bkgCpsyWxrnvYXxm4shaCxvSa0xucwFUGVh5cMKpF-wsz_K4-SMeWY807syL75Tixqbx9Cy81BpTh3BURgW3Ie9ykcKJgg21ro8yuvEoB4sJZV1QgUOn5Bds3WqjLhzZDHhy9Tkt2qTv3Vvf1hwkkjD2_sGtg4_lXGaNBiNe3cAGUqjev6s-hFcSxBphQpgEyn0_fa0LBVZNKII2-Ah-3ALxuA0FRHe6DRgBAkJstov5t0fTWWdzNbbMA0Z5f9eH53QhhULJtQdykobQmeRFYPh5wDssWUNO237ko3MQKIsWjUbP8NTlNCtPXh_SLPDqRajFQMdagV",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"e\" is missing."
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "eiNxn0unuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQfg",
+            "result": true
+        },
+        {
+            "alg": "PS512",
+            "case": "other input",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "eiNxn0unuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQfg",
+            "result": false
+        },
+        {
+            "alg": "PS512",
+            "case": "changed signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "eiNxn0umuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQfg",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidArgumentException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "short signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "eiNxn0unuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQ",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "long signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "eiNxn0unuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQfgA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "empty signature",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": ""
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "eiNxn0unuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQfg",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "without n",
+            "key": {
+                "kty": "RSA",
+                "e": "AQAB"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "eiNxn0unuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQfg",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"n\" is missing."
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "without e",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "eiNxn0unuF8AdaWIFMPE4JmVNc5ejDaRCZYJbcG1lZouJcSJh7d8geTOtolRAuk3zNsmmfOamDt03faAVCGoqqrZFBMheeS6URW2IG2evbpBUd8ozaE_GG59Ivhr8ySmZI9iQqnEyNnecrt3dPEjwLiPvBPV_Q7QoPvWOSSXaeqML_oXdE2rpHAlN2jlLX5XWVzrgAlXdGEV6nA__AiuXFtricudneY_5Ql4mVO4z3UpTO26xqyT4pM6m3w6C_mnKQUAtaCQyHd9U2gAfm7xKQbJhCxKkBCIv6b-PH4tXyBmHVfwejxnvjVc3hTNCwBd-iLe9LCg4FHJZRX-wnTQfg",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"e\" is missing."
+            }
+        },
+        {
+            "alg": "HS256",
+            "case": "public key",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUw",
+            "result": true
+        },
+        {
+            "alg": "HS256",
+            "case": "other input",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUw",
+            "result": false
+        },
+        {
+            "alg": "HS256",
+            "case": "changed signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigK2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUw",
+            "result": false
+        },
+        {
+            "alg": "HS256",
+            "case": "short signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yQ",
+            "result": false
+        },
+        {
+            "alg": "HS256",
+            "case": "long signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUwA",
+            "result": false
+        },
+        {
+            "alg": "HS256",
+            "case": "empty signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "HS256",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUw",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "HS256",
+            "case": "without k",
+            "key": {
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUw",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"k\" is missing."
+            }
+        },
+        {
+            "alg": "HS256",
+            "case": "short key",
+            "key": {
+                "k": "c2hvcnQ",
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUw",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Invalid key length."
+            }
+        },
+        {
+            "alg": "HS256",
+            "case": "key one byte short",
+            "key": {
+                "k": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQ",
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "LtV0rigL2GsBfZZxSQKU550hzdM15IRgn62IIvh9yUw",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Invalid key length."
+            }
+        },
+        {
+            "alg": "HS384",
+            "case": "public key",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFu",
+            "result": true
+        },
+        {
+            "alg": "HS384",
+            "case": "other input",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFu",
+            "result": false
+        },
+        {
+            "alg": "HS384",
+            "case": "changed signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRseEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFu",
+            "result": false
+        },
+        {
+            "alg": "HS384",
+            "case": "short signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyE",
+            "result": false
+        },
+        {
+            "alg": "HS384",
+            "case": "long signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFuAA",
+            "result": false
+        },
+        {
+            "alg": "HS384",
+            "case": "empty signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "HS384",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "HS384",
+            "case": "without k",
+            "key": {
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"k\" is missing."
+            }
+        },
+        {
+            "alg": "HS384",
+            "case": "short key",
+            "key": {
+                "k": "c2hvcnQ",
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Invalid key length."
+            }
+        },
+        {
+            "alg": "HS384",
+            "case": "key one byte short",
+            "key": {
+                "k": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE",
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "nORmwRsfEracahvgxeH5MNloyGKGGteAEzLwMbESTC4EBqZn7bD9NvvS6CW_tyFu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Invalid key length."
+            }
+        },
+        {
+            "alg": "HS512",
+            "case": "public key",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQ",
+            "result": true
+        },
+        {
+            "alg": "HS512",
+            "case": "other input",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQ",
+            "result": false
+        },
+        {
+            "alg": "HS512",
+            "case": "changed signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgufdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQ",
+            "result": false
+        },
+        {
+            "alg": "HS512",
+            "case": "short signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51",
+            "result": false
+        },
+        {
+            "alg": "HS512",
+            "case": "long signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQA",
+            "result": false
+        },
+        {
+            "alg": "HS512",
+            "case": "empty signature",
+            "key": {
+                "kty": "oct",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "HS512",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQ",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "HS512",
+            "case": "without k",
+            "key": {
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQ",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"k\" is missing."
+            }
+        },
+        {
+            "alg": "HS512",
+            "case": "short key",
+            "key": {
+                "k": "c2hvcnQ",
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQ",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Invalid key length."
+            }
+        },
+        {
+            "alg": "HS512",
+            "case": "key one byte short",
+            "key": {
+                "k": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh",
+                "kty": "oct"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "NLOlvNgvfdUv6pNXieVt8uUw7wZJ061FhVjGAjvf-lKLv0DlyQp3xhAvnH9kyivrbB1xF9kvF9U_W1qFOg51XQ",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Invalid key length."
+            }
+        },
+        {
+            "alg": "ES256",
+            "case": "public key",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wA",
+            "result": true
+        },
+        {
+            "alg": "ES256",
+            "case": "other input",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wA",
+            "result": false
+        },
+        {
+            "alg": "ES256",
+            "case": "changed signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v4mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wA",
+            "result": false
+        },
+        {
+            "alg": "ES256",
+            "case": "short signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4",
+            "result": false
+        },
+        {
+            "alg": "ES256",
+            "case": "long signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wAA",
+            "result": false
+        },
+        {
+            "alg": "ES256",
+            "case": "empty signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "ES256",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "ES256",
+            "case": "without x",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"x\" is missing."
+            }
+        },
+        {
+            "alg": "ES256",
+            "case": "without y",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"y\" is missing."
+            }
+        },
+        {
+            "alg": "ES256",
+            "case": "without crv",
+            "key": {
+                "kty": "EC",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "yi8qm_v5mPdWE9_wawkMMb0ROHkjvHNv5haOhKPpbPZm-FBcOGC_DSw04txO3XujPFlj1AKjc_22FWFPTGh4wA",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"crv\" is missing."
+            }
+        },
+        {
+            "alg": "ES384",
+            "case": "public key",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAu",
+            "result": true
+        },
+        {
+            "alg": "ES384",
+            "case": "other input",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAu",
+            "result": false
+        },
+        {
+            "alg": "ES384",
+            "case": "changed signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt98c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAu",
+            "result": false
+        },
+        {
+            "alg": "ES384",
+            "case": "short signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunA",
+            "result": false
+        },
+        {
+            "alg": "ES384",
+            "case": "long signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAuAA",
+            "result": false
+        },
+        {
+            "alg": "ES384",
+            "case": "empty signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "ES384",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "ES384",
+            "case": "without x",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"x\" is missing."
+            }
+        },
+        {
+            "alg": "ES384",
+            "case": "without y",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"y\" is missing."
+            }
+        },
+        {
+            "alg": "ES384",
+            "case": "without crv",
+            "key": {
+                "kty": "EC",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "M2cZLOt88c6S_UEyKvXeIDvSzqM2LM6p7JaQ3IzoIGQLGFyv7KoMD0xU2Vn3lJgkECm7ITXbSEjKJY_SzxFpOOcCU42FfLhuZZ-2WjN09q8w6fhtNGtE2vlssEKzunAu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"crv\" is missing."
+            }
+        },
+        {
+            "alg": "ES512",
+            "case": "public key",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxu",
+            "result": true
+        },
+        {
+            "alg": "ES512",
+            "case": "other input",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZAx",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxu",
+            "result": false
+        },
+        {
+            "alg": "ES512",
+            "case": "changed signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfXp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxu",
+            "result": false
+        },
+        {
+            "alg": "ES512",
+            "case": "short signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkw",
+            "result": false
+        },
+        {
+            "alg": "ES512",
+            "case": "long signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxuAA",
+            "result": false
+        },
+        {
+            "alg": "ES512",
+            "case": "empty signature",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "",
+            "result": false
+        },
+        {
+            "alg": "ES512",
+            "case": "other key type",
+            "key": {
+                "kty": "other",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "ES512",
+            "case": "without x",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"x\" is missing."
+            }
+        },
+        {
+            "alg": "ES512",
+            "case": "without y",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"y\" is missing."
+            }
+        },
+        {
+            "alg": "ES512",
+            "case": "without crv",
+            "key": {
+                "kty": "EC",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "input": "eyJhbGciOiJ4In0.cGF5bG9hZA",
+            "signature": "AMYtYDfWp1MwOiNdd5Yv3VbrjiofS20B-QBYlQhuvOIAMRPEYqQkJcLB1FV7ebrbhzejn2fWRex7heAVQecTbG0oAevbTN8cgdaZVHWZJ1Hb5--qeDu8v4XYWfNiAAOOK5Id_YI5BBmSwH7uZtD5wwwGIMKQQReU7eczmjfqpAenvkxu",
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"crv\" is missing."
+            }
+        }
+    ],
+    "sign": [
+        {
+            "alg": "RS256",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key is not a private key."
+            }
+        },
+        {
+            "alg": "RS256",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "RS256",
+            "case": "without primes",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": "Unable to sign"
+            }
+        },
+        {
+            "alg": "RS256",
+            "case": "without CRT values",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU"
+            },
+            "result": true
+        },
+        {
+            "alg": "RS256",
+            "case": "without q",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": "Unable to sign"
+            }
+        },
+        {
+            "alg": "RS384",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key is not a private key."
+            }
+        },
+        {
+            "alg": "RS384",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "RS384",
+            "case": "without primes",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": "Unable to sign"
+            }
+        },
+        {
+            "alg": "RS384",
+            "case": "without CRT values",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU"
+            },
+            "result": true
+        },
+        {
+            "alg": "RS384",
+            "case": "without q",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": "Unable to sign"
+            }
+        },
+        {
+            "alg": "RS512",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key is not a private key."
+            }
+        },
+        {
+            "alg": "RS512",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF",
+                "p": "3tDg039MjZAm3EXB6e1JYLlmp8ecZVosSHiSLnZQ-sqgbHvYc7kC1RKj2vgRdBROXYudmjUysy4smuIndRTmHQgQ4vIJL56kge6ywNtrUV-uGykKusvOsYtZZ1J7QXndrTyz7ByzqGF-VEtZfqf8Gk0XwC46HnOUBHgU7vRU_XQlO-J_8W8O6D3ZfqJFmkd8jmqMaWiu255wIGrQZJiNns-aMdgsiSiJIjSzESmhGvvmWwm1B3Y5eujNyqFwIHbH",
+                "q": "3KJ7TQX4DmvqwD2y2U-iTdqJowc8gV0A1Xztdq6q186wmqTBPK6J4fGByfCz4y7p9nOu0_3DHwtK_USUXb-3C4BeHYR71hRX8uv-PHq8PgwAjb1RV0Fh6_NAob9XGzoflW2RxR7uJRS_qIM8vKE-uZHnYMrYTOMKi7DF_ZW0wl8-sciK5XnwBEZr8eVCmATbn2wb5udFIXhyBfupxa6VtvCy_eaHwdopQc9I7yMaeBryJQdWsDj4JheUN9DUdYA_",
+                "dp": "wKfm3bhiHr0XfLosMvHi0mk8Y7Hqfo_7XiYyb04KMu7kyyhCPb0ov8dAOmLn5HByWdwQR3fcAKXaF4mYCForpcqFn1UbsDsBjv8vPCX8ov2R8xYHmwACFe2hPf9JZ5HRpKqp_2vJw7uYmZYVKbhh-PPTp23Q_ud8gmi54OsOWaAFWcQ8UCtwvkpMNnxkpkNNZW6nPbUwC-Dwnnb8_R4SxdBHSPXbfDS6bgMXGa3fCQ_pW6oHBw6oIKgO2DfCVa-d",
+                "dq": "LluNYK-iYRVXq7DLBVHwHj-Or8xzcBLke_bVxhwJFXL-NF_tohxiKDEgPhfvFArlab0AvNYSy1EKHpDsQ45mnWoJXFZb1q1LlWT0dCytpLPM4fsnPhgkxPjFWbbkTHo37KOq_ynyi6QCaRu6BUAz97WqUfIM5IrHynYIA7IS2sw8Vgp29KRcQ-mwAJFVHq_WnXaPnkJ1igTOoGcyUrDOEDQex65KU_bMuGEfR--uPhIbUqBqHHi72vUVVWzxVwbt",
+                "qi": "faugpOCzsfvoivcqK81rzJ-3b-2ECoVFz9NmOvM7nBWwQNQwceHB-JL0sI7CTYwOH8uTUVa9zyfDrjM8WCyTB2nOPyPqhKN_fOdwNUOrBJpzCPqtiWcUC1ghS3VSuosJdcukjTPpmCvVsA_YZilJ2rwbBDoI5KeWV53Y2qloZnG1GQDDC7GmAfGd8Vz2NTdIkEIg_JO4ULTAOGmkcy3RdStFIJl6EfrkoArvAfxg3OIHAErfSEn5ELjw5HMviHdt"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "RS512",
+            "case": "without primes",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": "Unable to sign"
+            }
+        },
+        {
+            "alg": "RS512",
+            "case": "without CRT values",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF",
+                "p": "3tDg039MjZAm3EXB6e1JYLlmp8ecZVosSHiSLnZQ-sqgbHvYc7kC1RKj2vgRdBROXYudmjUysy4smuIndRTmHQgQ4vIJL56kge6ywNtrUV-uGykKusvOsYtZZ1J7QXndrTyz7ByzqGF-VEtZfqf8Gk0XwC46HnOUBHgU7vRU_XQlO-J_8W8O6D3ZfqJFmkd8jmqMaWiu255wIGrQZJiNns-aMdgsiSiJIjSzESmhGvvmWwm1B3Y5eujNyqFwIHbH",
+                "q": "3KJ7TQX4DmvqwD2y2U-iTdqJowc8gV0A1Xztdq6q186wmqTBPK6J4fGByfCz4y7p9nOu0_3DHwtK_USUXb-3C4BeHYR71hRX8uv-PHq8PgwAjb1RV0Fh6_NAob9XGzoflW2RxR7uJRS_qIM8vKE-uZHnYMrYTOMKi7DF_ZW0wl8-sciK5XnwBEZr8eVCmATbn2wb5udFIXhyBfupxa6VtvCy_eaHwdopQc9I7yMaeBryJQdWsDj4JheUN9DUdYA_"
+            },
+            "result": true
+        },
+        {
+            "alg": "RS512",
+            "case": "without q",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF",
+                "p": "3tDg039MjZAm3EXB6e1JYLlmp8ecZVosSHiSLnZQ-sqgbHvYc7kC1RKj2vgRdBROXYudmjUysy4smuIndRTmHQgQ4vIJL56kge6ywNtrUV-uGykKusvOsYtZZ1J7QXndrTyz7ByzqGF-VEtZfqf8Gk0XwC46HnOUBHgU7vRU_XQlO-J_8W8O6D3ZfqJFmkd8jmqMaWiu255wIGrQZJiNns-aMdgsiSiJIjSzESmhGvvmWwm1B3Y5eujNyqFwIHbH",
+                "dp": "wKfm3bhiHr0XfLosMvHi0mk8Y7Hqfo_7XiYyb04KMu7kyyhCPb0ov8dAOmLn5HByWdwQR3fcAKXaF4mYCForpcqFn1UbsDsBjv8vPCX8ov2R8xYHmwACFe2hPf9JZ5HRpKqp_2vJw7uYmZYVKbhh-PPTp23Q_ud8gmi54OsOWaAFWcQ8UCtwvkpMNnxkpkNNZW6nPbUwC-Dwnnb8_R4SxdBHSPXbfDS6bgMXGa3fCQ_pW6oHBw6oIKgO2DfCVa-d",
+                "dq": "LluNYK-iYRVXq7DLBVHwHj-Or8xzcBLke_bVxhwJFXL-NF_tohxiKDEgPhfvFArlab0AvNYSy1EKHpDsQ45mnWoJXFZb1q1LlWT0dCytpLPM4fsnPhgkxPjFWbbkTHo37KOq_ynyi6QCaRu6BUAz97WqUfIM5IrHynYIA7IS2sw8Vgp29KRcQ-mwAJFVHq_WnXaPnkJ1igTOoGcyUrDOEDQex65KU_bMuGEfR--uPhIbUqBqHHi72vUVVWzxVwbt",
+                "qi": "faugpOCzsfvoivcqK81rzJ-3b-2ECoVFz9NmOvM7nBWwQNQwceHB-JL0sI7CTYwOH8uTUVa9zyfDrjM8WCyTB2nOPyPqhKN_fOdwNUOrBJpzCPqtiWcUC1ghS3VSuosJdcukjTPpmCvVsA_YZilJ2rwbBDoI5KeWV53Y2qloZnG1GQDDC7GmAfGd8Vz2NTdIkEIg_JO4ULTAOGmkcy3RdStFIJl6EfrkoArvAfxg3OIHAErfSEn5ELjw5HMviHdt"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\RuntimeException",
+                "message": "Unable to sign"
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key is not a private key."
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "PS256",
+            "case": "without primes",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ"
+            },
+            "result": true
+        },
+        {
+            "alg": "PS256",
+            "case": "without CRT values",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU"
+            },
+            "result": true
+        },
+        {
+            "alg": "PS256",
+            "case": "without q",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "result": true
+        },
+        {
+            "alg": "PS384",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key is not a private key."
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF",
+                "p": "3tDg039MjZAm3EXB6e1JYLlmp8ecZVosSHiSLnZQ-sqgbHvYc7kC1RKj2vgRdBROXYudmjUysy4smuIndRTmHQgQ4vIJL56kge6ywNtrUV-uGykKusvOsYtZZ1J7QXndrTyz7ByzqGF-VEtZfqf8Gk0XwC46HnOUBHgU7vRU_XQlO-J_8W8O6D3ZfqJFmkd8jmqMaWiu255wIGrQZJiNns-aMdgsiSiJIjSzESmhGvvmWwm1B3Y5eujNyqFwIHbH",
+                "q": "3KJ7TQX4DmvqwD2y2U-iTdqJowc8gV0A1Xztdq6q186wmqTBPK6J4fGByfCz4y7p9nOu0_3DHwtK_USUXb-3C4BeHYR71hRX8uv-PHq8PgwAjb1RV0Fh6_NAob9XGzoflW2RxR7uJRS_qIM8vKE-uZHnYMrYTOMKi7DF_ZW0wl8-sciK5XnwBEZr8eVCmATbn2wb5udFIXhyBfupxa6VtvCy_eaHwdopQc9I7yMaeBryJQdWsDj4JheUN9DUdYA_",
+                "dp": "wKfm3bhiHr0XfLosMvHi0mk8Y7Hqfo_7XiYyb04KMu7kyyhCPb0ov8dAOmLn5HByWdwQR3fcAKXaF4mYCForpcqFn1UbsDsBjv8vPCX8ov2R8xYHmwACFe2hPf9JZ5HRpKqp_2vJw7uYmZYVKbhh-PPTp23Q_ud8gmi54OsOWaAFWcQ8UCtwvkpMNnxkpkNNZW6nPbUwC-Dwnnb8_R4SxdBHSPXbfDS6bgMXGa3fCQ_pW6oHBw6oIKgO2DfCVa-d",
+                "dq": "LluNYK-iYRVXq7DLBVHwHj-Or8xzcBLke_bVxhwJFXL-NF_tohxiKDEgPhfvFArlab0AvNYSy1EKHpDsQ45mnWoJXFZb1q1LlWT0dCytpLPM4fsnPhgkxPjFWbbkTHo37KOq_ynyi6QCaRu6BUAz97WqUfIM5IrHynYIA7IS2sw8Vgp29KRcQ-mwAJFVHq_WnXaPnkJ1igTOoGcyUrDOEDQex65KU_bMuGEfR--uPhIbUqBqHHi72vUVVWzxVwbt",
+                "qi": "faugpOCzsfvoivcqK81rzJ-3b-2ECoVFz9NmOvM7nBWwQNQwceHB-JL0sI7CTYwOH8uTUVa9zyfDrjM8WCyTB2nOPyPqhKN_fOdwNUOrBJpzCPqtiWcUC1ghS3VSuosJdcukjTPpmCvVsA_YZilJ2rwbBDoI5KeWV53Y2qloZnG1GQDDC7GmAfGd8Vz2NTdIkEIg_JO4ULTAOGmkcy3RdStFIJl6EfrkoArvAfxg3OIHAErfSEn5ELjw5HMviHdt"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "PS384",
+            "case": "without primes",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF"
+            },
+            "result": true
+        },
+        {
+            "alg": "PS384",
+            "case": "without CRT values",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF",
+                "p": "3tDg039MjZAm3EXB6e1JYLlmp8ecZVosSHiSLnZQ-sqgbHvYc7kC1RKj2vgRdBROXYudmjUysy4smuIndRTmHQgQ4vIJL56kge6ywNtrUV-uGykKusvOsYtZZ1J7QXndrTyz7ByzqGF-VEtZfqf8Gk0XwC46HnOUBHgU7vRU_XQlO-J_8W8O6D3ZfqJFmkd8jmqMaWiu255wIGrQZJiNns-aMdgsiSiJIjSzESmhGvvmWwm1B3Y5eujNyqFwIHbH",
+                "q": "3KJ7TQX4DmvqwD2y2U-iTdqJowc8gV0A1Xztdq6q186wmqTBPK6J4fGByfCz4y7p9nOu0_3DHwtK_USUXb-3C4BeHYR71hRX8uv-PHq8PgwAjb1RV0Fh6_NAob9XGzoflW2RxR7uJRS_qIM8vKE-uZHnYMrYTOMKi7DF_ZW0wl8-sciK5XnwBEZr8eVCmATbn2wb5udFIXhyBfupxa6VtvCy_eaHwdopQc9I7yMaeBryJQdWsDj4JheUN9DUdYA_"
+            },
+            "result": true
+        },
+        {
+            "alg": "PS384",
+            "case": "without q",
+            "key": {
+                "kty": "RSA",
+                "n": "wAjstW1HkSvQ9FSFCZajkN6Lq9js6D8EN__aclxqwkWcGmtas7ZhvqdV9OgNX9_6nyLLnwVN3TyrHI9hpAkkzTjDduWoiKN5oIBbbOQEZo5vf-bB04aet1BpG_lc6CTY5E-D4-AXQi7NjxW2Ba72gcv2-xnXKJe6idZ-27ke7cIQZn45b2I575gxSoFP_RA_JgJkF7MujQldXMCYp2BEeGi_r6inrJ7pOvVrlCxbad9nZc4CJ1FzluQL-dOKVfcT5GMYCAy3IVAV2871WpDkX-3ZbqO6mJMBz5JM226uwou3XPVEpUnpigBiaVnYyjp8-VBH6_w2VnymlUW7C79pOInGDPc5B4SKUkqHh7LsHQQJeJiEgLcWjjNqlKx1xJMtvVtr69Vq7-P_aeZWCF64FjBG9YRaQ8LfY0irVY2odYG1932wITdBBDCFR6RWztV4so7dMiCoptxmHhJnqcg3OwRACAiEU80A1NkBYabEtZldtxEr6FvkvhyJ-a3oU7r5",
+                "e": "AQAB",
+                "d": "BgyUNNpHrrTcNOYdQQI2Ms_o-iNCL8Ydi3oLVx6Z3JtaKsbiFvttojsdw-kPZjkJ1wSaStzK6ULA-tV5_Xyt9s9D8P5v3jhLgBj0I76wKxW4rtwFk-JYtv79l3xstKYzWbXJOoNl4U5CHx50GvoDPZO_qKmMbxlXUxSCgaPzWVJCW_8FCrfj0weX2VOwCuzZFz_aCCtfyLwhf3kv8USqDKKqXNblFLA_p7Q5-pfqidSF4W_N_mtcRupjzsHV2wOq-utsn3Dli1VaDFPNQC3xH7Pso3FQRZXedFSzbio2ulbRIQEGaiuEZnYqMijNIi6vi5mYK55VdKdq1xRfUFs_X8bWdUg5LIc0o4haNL1JWy40uGXj3rv4Nip1GQCxmVMKqAvlX6yfDTgouc5NkbNDc0ahnQyFkCNHsTEi7xdY0KiTzmxDi870IuJ64Okcri6B65V_CGH7FcaNvPDQg7JqfnQzESTVhcqBpJ_4EiH9gIgTuMMY91iyef4g65c87MWF",
+                "p": "3tDg039MjZAm3EXB6e1JYLlmp8ecZVosSHiSLnZQ-sqgbHvYc7kC1RKj2vgRdBROXYudmjUysy4smuIndRTmHQgQ4vIJL56kge6ywNtrUV-uGykKusvOsYtZZ1J7QXndrTyz7ByzqGF-VEtZfqf8Gk0XwC46HnOUBHgU7vRU_XQlO-J_8W8O6D3ZfqJFmkd8jmqMaWiu255wIGrQZJiNns-aMdgsiSiJIjSzESmhGvvmWwm1B3Y5eujNyqFwIHbH",
+                "dp": "wKfm3bhiHr0XfLosMvHi0mk8Y7Hqfo_7XiYyb04KMu7kyyhCPb0ov8dAOmLn5HByWdwQR3fcAKXaF4mYCForpcqFn1UbsDsBjv8vPCX8ov2R8xYHmwACFe2hPf9JZ5HRpKqp_2vJw7uYmZYVKbhh-PPTp23Q_ud8gmi54OsOWaAFWcQ8UCtwvkpMNnxkpkNNZW6nPbUwC-Dwnnb8_R4SxdBHSPXbfDS6bgMXGa3fCQ_pW6oHBw6oIKgO2DfCVa-d",
+                "dq": "LluNYK-iYRVXq7DLBVHwHj-Or8xzcBLke_bVxhwJFXL-NF_tohxiKDEgPhfvFArlab0AvNYSy1EKHpDsQ45mnWoJXFZb1q1LlWT0dCytpLPM4fsnPhgkxPjFWbbkTHo37KOq_ynyi6QCaRu6BUAz97WqUfIM5IrHynYIA7IS2sw8Vgp29KRcQ-mwAJFVHq_WnXaPnkJ1igTOoGcyUrDOEDQex65KU_bMuGEfR--uPhIbUqBqHHi72vUVVWzxVwbt",
+                "qi": "faugpOCzsfvoivcqK81rzJ-3b-2ECoVFz9NmOvM7nBWwQNQwceHB-JL0sI7CTYwOH8uTUVa9zyfDrjM8WCyTB2nOPyPqhKN_fOdwNUOrBJpzCPqtiWcUC1ghS3VSuosJdcukjTPpmCvVsA_YZilJ2rwbBDoI5KeWV53Y2qloZnG1GQDDC7GmAfGd8Vz2NTdIkEIg_JO4ULTAOGmkcy3RdStFIJl6EfrkoArvAfxg3OIHAErfSEn5ELjw5HMviHdt"
+            },
+            "result": true
+        },
+        {
+            "alg": "PS512",
+            "case": "public key",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key is not a private key."
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "PS512",
+            "case": "without primes",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ"
+            },
+            "result": true
+        },
+        {
+            "alg": "PS512",
+            "case": "without CRT values",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "q": "vd_xlitYBSKJ8xgkj9nBOUCASjOJLizqC0sP5MV6TqCV_UwLf9Q2s1K1caqrru4Tjfr-6S3LfP5XuYT-IM778JfumhDufhRK2KqnuJMPxyWqsKP4jim88svd480HvQomJWm_hIgVp1hnx0rXIDIo11CiJRP7wQ1ZdUevq-W4KHU"
+            },
+            "result": true
+        },
+        {
+            "alg": "PS512",
+            "case": "without q",
+            "key": {
+                "kty": "RSA",
+                "n": "qR5WoIWZTAODS5zMNZRjVQfsh1-3hcpF2nzrMkMmPiZAHHz7HLSoxPHKm9Zi1_mIscPdAfEMfDWdiWaUOWH1sSE9sxQbUcEuuqUTYkIH3MQE0l4OKXH_CY4olEwWmBFdwc_wbdFWffyBJadSCFu9mI9-nyuEpAMa4BaFnrW1XkOQHYHMUSfpfBqQoYmzPqRTHDhc-4lz3PubXX01578iEwf8q9exZOVB9tpvZNXP4bmOwQ6NA_b3fDi3FnUdKThJCekOMUZy_2K4MPj-P3RQhqmPLosUYTa_hMlEj-FbqIe4cs1x4f4FVk2TA3tH1vOzjPkAnMlCgdBSRHhUduYYiQ",
+                "e": "AQAB",
+                "d": "HDbvSWcYmPWyEyyU5jB8NPy2Mayeo9_H8Shrnc5VpENB6W7RfyvFx1u2i3LEOVeMfmnYpqEGTfes8XYvbvZgpN1Qm56UYzqZVvLA7eDpymNakZU3BCOcYsX4j6s1DshA7duI921YIns8uaE1XqcdlcUE4T3DqpBJDM89GiojGNdjjPP7xN7nZ8tlP3xIFMNk4NXkBC83VLV5YUwpGH4IwmJXAITPoMXtiitcyc7mGzlAgEouYBMH9rwQfJSr5KoJxWmKDyBcvM9pf3aa5fDOjQA2N1NQ0oI_HCu8Sh5Po5CmDM8g2Z8_yUXBdVJyfvzOWC9RBScN12pcI6P_3g13LQ",
+                "p": "5APk_MsV7ABi-aMvQv1pITFvsXjT8Zxb2j2H4GAkeVdXcXSC7zbpinEm0wE9Cw0aPbr57PyijFUmZrXIGm_oILXA_Dn-w-dKdojWf-V-eTFaq2SisCGkDwgwtnz1K-rrd4Z0SE7HKarcHVn4UF-ahUz6EehdPKeE5IPTP0S4TUU",
+                "dp": "3Rk9qTdQaYkycDkhcgcCMzKZyPCOLAHfO29g21y-4X6lBxnggQ-xRBJWgFL6G0Y4RNWS1Y9gG03SL9RjVedfoqA7oxilhtc3aFtmC5zAl8oYzouGCd6FFCJwAfSHVG-2pi8VgKwLCcdpK3j7hQw_bLTo5AZ6qn8SKPf_FqGPSTU",
+                "dq": "AiQbUkks1en8yjv0dZbMAfxDNhL8sgOZpAT1qeu8JFTVPCT2YDuhXkZJe32kL_XJTKmO5Ew65i7sCFCCmRYcaysbaqtUNSG_clACUid-Xw2Crjk7HUdFNSutVdtDAhOyOGvH2BO8wsVRbkLeyCMoqLzlBywBg7zFzHfBeFu_xt0",
+                "qi": "g7aRMmklm8sr5zgAeLiHhUKB-uyGTuDi9btDIEzmMt06FF6HR93ldnZTq_KpTm0B3vii-LkIeN2Pi9vtyRX2qEsgGc0O_MdwpC1q2LdIPQLuHA6HLdZz3QcFSqQuVoY6EW-d5cGd4jG2DfAfpZ887AOYGXqpZkmKlLTV4Mvm6Ig"
+            },
+            "result": true
+        },
+        {
+            "alg": "HS256",
+            "case": "without k",
+            "key": {
+                "kty": "oct"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"k\" is missing."
+            }
+        },
+        {
+            "alg": "HS256",
+            "case": "other key type",
+            "key": {
+                "kty": "RSA",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "HS384",
+            "case": "without k",
+            "key": {
+                "kty": "oct"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"k\" is missing."
+            }
+        },
+        {
+            "alg": "HS384",
+            "case": "other key type",
+            "key": {
+                "kty": "RSA",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "HS512",
+            "case": "without k",
+            "key": {
+                "kty": "oct"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The key parameter \"k\" is missing."
+            }
+        },
+        {
+            "alg": "HS512",
+            "case": "other key type",
+            "key": {
+                "kty": "RSA",
+                "k": "SdhaDNCa9p42OaTagS1ZkG4OA3-6jLjxP_gFlCwD9Zw_URklTqostILDOcmRFm44JnmJ_1WWQWw0O4V3uUvvmg"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "ES256",
+            "case": "public key",
+            "key": {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The EC key is not private"
+            }
+        },
+        {
+            "alg": "ES256",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "crv": "P-256",
+                "d": "I8FkZWYGowYdFZZtx1PqXUlwL25h0hgyNVEMwjoY2tE",
+                "x": "6VmtEf9ik93CKkC-zVZjUv-X1W_2PccblMN2ywhyJQA",
+                "y": "_QufhCkx2uSDQBCJgTu2ZUCbaxakXV9SRfnGu6WSXA0"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "ES384",
+            "case": "public key",
+            "key": {
+                "kty": "EC",
+                "crv": "P-384",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The EC key is not private"
+            }
+        },
+        {
+            "alg": "ES384",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "crv": "P-384",
+                "d": "J4pf1pEdJ9inhDwQjIMn4M4HDE6rcnyJfpWW-n2S8BPpJ-oIOnGeoh3PxolpjIQ5",
+                "x": "bvsoDdw3DT1vlKXAcN3Y9tNO0PEceer-bEfwAu_EBzkqqpPKuCyZ26tODWwJTPeb",
+                "y": "Ku1rbCGO011UoM2XaG8bt6mJDs1vKTk1nUX0tZZlCM8ZI2LQjJu-A0hd3uTSPkeV"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        },
+        {
+            "alg": "ES512",
+            "case": "public key",
+            "key": {
+                "kty": "EC",
+                "crv": "P-521",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "The EC key is not private"
+            }
+        },
+        {
+            "alg": "ES512",
+            "case": "other key type",
+            "key": {
+                "kty": "oct",
+                "crv": "P-521",
+                "d": "AUppNCcRI0TzVXi7s5qKsGQta-UQHXA8xQIsiPK7_wonce394ilCY-BGO9eqPfiGh5SsTpuF6O5wYvRnxxt0feN_",
+                "x": "AE9yItFigL8frF2CaF1oFIaWEyaftceP751Si-sDmgWv_NVRyQGT5hP9L60_Oqz0CFdDUl8GCAsCttKIMBEzT_Xz",
+                "y": "AL_0-P6XM2Pd7fXCkkyz--qFjCxizuWGzTb3f2ISpf6m4m3UN667JQ-LMs7Mpj-HoN6JXWokblK5xxpd-Q6OcWXv"
+            },
+            "result": {
+                "class": "Jose\\Component\\Core\\Exception\\InvalidKeyException",
+                "message": "Wrong key type."
+            }
+        }
+    ]
+}

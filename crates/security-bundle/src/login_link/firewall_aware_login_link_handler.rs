@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php_value::{PhpArray, Value};
 use psr_container::ContainerInterface;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::Throwable;
@@ -77,8 +77,10 @@ impl LoginLinkHandlerInterface for FirewallAwareLoginLinkHandler {
         user: &UserRef,
         request: Option<&RequestHandle>,
         lifetime: Option<i64>,
+        parameters: &PhpArray,
     ) -> Result<LoginLinkDetails, Error> {
-        self.handler()?.create_login_link(user, request, lifetime)
+        self.handler()?
+            .create_login_link(user, request, lifetime, parameters)
     }
 
     fn consume_login_link(&self, request: &RequestHandle) -> Result<UserRef, Error> {

@@ -18142,6 +18142,37 @@
                             [
                                 [
                                     "string",
+                                    "a2VybmVsLmV4Y2VwdGlvbg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "b25LZXJuZWxFeGNlcHRpb24="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                1
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
                                     "a2VybmVsLmZpbmlzaF9yZXF1ZXN0"
                                 ],
                                 [
@@ -153856,6 +153887,15 @@
                     "type": "Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationFailureHandlerInterface",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "options",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
                 }
             ],
             "constants": []
@@ -153952,6 +153992,24 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationSuccessHandlerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "options",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "firewallName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
                     "attributes": [],
                     "default": null
                 }
@@ -154097,7 +154155,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
+            "doc": "/**\n * Logs a user in programmatically, through a given authenticator.\n *\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -154176,7 +154234,9 @@
             "final": false,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\Security\\Http\\Authenticator\\AuthenticatorInterface"
+                "Symfony\\Component\\Security\\Http\\Authenticator\\AuthenticatorInterface",
+                "Symfony\\Component\\Security\\Http\\EntryPoint\\FallbackAuthenticationEntryPointInterface",
+                "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface"
             ],
             "traits": [],
             "doc": "/**\n * Provides an implementation of the RFC6750 of an authentication via\n * an access token.\n *\n * @author Florent Morselli <florent.morselli@spomky-labs.com>\n */",
@@ -154250,10 +154310,32 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "resourceMetadataUri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "senderConstraint",
+                            "type": "?Symfony\\Component\\Security\\Http\\AccessToken\\SenderConstraintInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param string|null                    $resourceMetadataUri The URL of the RFC 9728 protected resource metadata document to advertise\n     *                                                            in the \"WWW-Authenticate\" header; a path is resolved against the request\n     * @param SenderConstraintInterface|null $senderConstraint    What the request has to prove possession of, beyond holding the access\n     *                                                            token, for the token to be accepted (RFC 9449 for DPoP). Null accepts a\n     *                                                            token from whoever presents it, which is what a bearer token is\n     *                                                            (RFC 6750, Section 1), except a DPoP-bound one (RFC 9449, Section 7.2)\n     */",
                     "attributes": []
                 },
                 {
@@ -154398,6 +154480,38 @@
                     "attributes": []
                 },
                 {
+                    "name": "start",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "authException",
+                            "type": "?Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "setTranslator",
                     "returns": null,
                     "visibility": "public",
@@ -154419,12 +154533,53 @@
                     "attributes": []
                 },
                 {
+                    "name": "extractScopes",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "claims",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return string[]\n     *\n     * @see https://datatracker.ietf.org/doc/html/rfc6749#section-3.3\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getAuthenticateHeader",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
                     "abstract": false,
                     "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "error",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
                         {
                             "name": "errorDescription",
                             "type": "?string",
@@ -154435,10 +154590,42 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "exception",
+                            "type": "?Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * @see https://datatracker.ietf.org/doc/html/rfc6750#section-3\n     */",
+                    "doc": "/**\n     * @see https://datatracker.ietf.org/doc/html/rfc6750#section-3\n     * @see https://datatracker.ietf.org/doc/html/rfc9728#section-5.1\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getErrorMessage",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "exception",
+                            "type": "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
                     "attributes": []
                 }
             ],
@@ -154507,9 +154694,63 @@
                     "type": "?string",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "resourceMetadataUri",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "senderConstraint",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Symfony\\Component\\Security\\Http\\AccessToken\\SenderConstraintInterface",
+                    "attributes": [],
+                    "default": null
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "SCOPE_ATTRIBUTE",
+                    [
+                        "string",
+                        "b2F1dGgyX3Njb3Bl"
+                    ]
+                ],
+                [
+                    "SCOPE_CLAIMS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "c2NvcGU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "c2Nw"
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\Security\\Http\\Authenticator\\AuthenticatorInterface",
@@ -155518,6 +155759,73 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/EntryPoint/AuthenticationEntryPointInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Implement this interface for any classes that will be called to \"start\"\n * the authentication process (see method for more details).\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "start",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "authException",
+                            "type": "?Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": "/**\n     * Returns a response that directs the user to authenticate.\n     *\n     * This is called when an anonymous request accesses a resource that\n     * requires authentication. The job of this method is to return some\n     * response that \"helps\" the user start into the authentication process.\n     *\n     * Examples:\n     *\n     * - For a form login, you might redirect to the login page\n     *\n     *     return new RedirectResponse('/login');\n     *\n     * - For an API token authentication system, you return a 401 response\n     *\n     *     return new Response('Auth header required', 401);\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Security\\Http\\EntryPoint\\FallbackAuthenticationEntryPointInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/EntryPoint/FallbackAuthenticationEntryPointInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * An entry point that only stands in for a firewall declaring no other one.\n *\n * An authenticator implements it when it can answer an unauthenticated request with a\n * meaningful challenge, but has no authentication to start and must therefore never win\n * over an entry point that does, e.g. a login form. A firewall that holds one of each\n * keeps picking the other, so that an authenticator gaining a fallback entry point never\n * makes an existing firewall ambiguous. Having no authentication to start, it also gets\n * no target path saved for it, so that answering an unauthenticated request never starts\n * a session.\n *\n * @author Florent Morselli <florent.morselli@spomky-labs.com>\n */",
+            "attributes": [],
+            "methods": [],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Security\\Http\\EventListener\\CheckCredentialsListener",
             "kind": "class",
             "internal": false,
@@ -156073,10 +156381,21 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "mapRequestPayload",
+                            "type": "?Closure",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param (\\Closure(ControllerArgumentsEvent): void)|null $mapRequestPayload Maps the arguments of the event that #[MapRequestPayload], #[MapQueryString] or #[MapUploadedFile] did not map yet\n     */",
                     "attributes": []
                 },
                 {
@@ -156205,6 +156524,57 @@
                     "return": "mixed",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "readsUnmappedArguments",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "subjectRef",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|Closure|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the subject reads an argument that #[MapRequestPayload], #[MapQueryString] or #[MapUploadedFile] did not map yet.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isUnmapped",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "argument",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -156223,6 +156593,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "mapRequestPayload",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Closure",
                     "attributes": [],
                     "default": null
                 }
@@ -156451,10 +156830,33 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "hasherFactory",
+                            "type": "?Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "hashLdapPasswords",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param PasswordHasherFactoryInterface|null $hasherFactory     Hashes the presented password when the user checker rejects the user,\n     *                                                               so that such users take as long to reject as the others\n     * @param bool                                $hashLdapPasswords Whether to also hash the password of LDAP logins, as needed when some users are not checked by the LDAP server\n     */",
                     "attributes": []
                 },
                 {
@@ -156488,6 +156890,36 @@
                         {
                             "name": "event",
                             "type": "Symfony\\Component\\Security\\Core\\Event\\AuthenticationSuccessEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hashPassword",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "passport",
+                            "type": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "user",
+                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -156584,6 +157016,24 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Core\\User\\UserCheckerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "hasherFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "hashLdapPasswords",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
                     "attributes": [],
                     "default": null
                 }
@@ -157497,16 +157947,18 @@
                         },
                         {
                             "name": "dispatcher",
-                            "type": "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
-                            "default": null,
-                            "optional": false,
+                            "type": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param EventDispatcherInterface|null $dispatcher Passing a dispatcher is deprecated since Symfony 8.2\n     */",
                     "attributes": []
                 },
                 {
@@ -157519,6 +157971,27 @@
                         {
                             "name": "event",
                             "type": "Symfony\\Component\\HttpKernel\\Event\\RequestEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "onKernelException",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ExceptionEvent",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -157601,6 +158074,37 @@
                             [
                                 [
                                     "string",
+                                    "a2VybmVsLmV4Y2VwdGlvbg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "b25LZXJuZWxFeGNlcHRpb24="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                1
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
                                     "a2VybmVsLmZpbmlzaF9yZXF1ZXN0"
                                 ],
                                 [
@@ -157667,15 +158171,6 @@
                     "type": "Symfony\\Component\\Security\\Http\\FirewallMapInterface",
                     "attributes": [],
                     "default": null
-                },
-                {
-                    "name": "dispatcher",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
-                    "attributes": [],
-                    "default": null
                 }
             ],
             "constants": []
@@ -157690,7 +158185,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This interface must be implemented by firewall maps.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * Returns the listeners of the firewall that matches a request.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -158226,7 +158721,7 @@
                         },
                         {
                             "name": "dispatcher",
-                            "type": "?Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                            "type": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
                             "default": [
                                 "null"
                             ],
@@ -158342,7 +158837,7 @@
                             "attributes": []
                         }
                     ],
-                    "return": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "return": "Symfony\\Component\\Security\\Http\\Firewall\\RefreshUserResult",
                     "doc": "/**\n     * Refreshes the user by reloading it from the user provider.\n     *\n     * @throws \\RuntimeException\n     */",
                     "attributes": []
                 },
@@ -158439,18 +158934,6 @@
                     "default": null
                 },
                 {
-                    "name": "registered",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "bool",
-                    "attributes": [],
-                    "default": [
-                        "bool",
-                        false
-                    ]
-                },
-                {
                     "name": "trustResolver",
                     "visibility": "private",
                     "static": false,
@@ -158500,7 +158983,7 @@
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "?Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                    "type": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -158620,6 +159103,17 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "reAuthenticationEntryPoint",
+                            "type": "?Symfony\\Component\\Security\\Http\\EntryPoint\\ReAuthenticationEntryPointInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -158644,7 +159138,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Registers a onKernelException listener to take care of security exceptions.\n     */",
+                    "doc": "/**\n     * Registers a onKernelException listener to take care of security exceptions.\n     *\n     * @deprecated since Symfony 8.2, register \"onKernelException()\" on the \"kernel.exception\" event instead\n     */",
                     "attributes": []
                 },
                 {
@@ -158665,7 +159159,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Unregisters the dispatcher.\n     */",
+                    "doc": "/**\n     * Unregisters the dispatcher.\n     *\n     * @deprecated since Symfony 8.2, register \"onKernelException()\" on the \"kernel.exception\" event instead\n     */",
                     "attributes": []
                 },
                 {
@@ -158828,6 +159322,27 @@
                     ],
                     "return": "void",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getReAuthenticationAttribute",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "exception",
+                            "type": "Symfony\\Component\\Security\\Core\\Exception\\AccessDeniedException",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the attribute a voter that denied the single denied attribute requested a re-authentication for.\n     *\n     * Several attributes are left alone, as deciding them at once is deprecated since Symfony 8.2.\n     * The votes of the checks a voter makes on other attributes land in the same decision, so the request has to name the denied attribute for the denial to be told apart from them.\n     * An expression or a closure decides its checks apart, so the request of its voter names the check a re-authentication could grant.\n     */",
                     "attributes": []
                 },
                 {
@@ -159030,6 +159545,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "bool",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "reAuthenticationEntryPoint",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Http\\EntryPoint\\ReAuthenticationEntryPointInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -159612,6 +160136,29 @@
                     "attributes": []
                 },
                 {
+                    "name": "getLogoutForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the action and the hidden fields of a form triggering the logout.\n     *\n     * Unlike the URLs, this keeps the CSRF token out of the address bar and suits a\n     * logout endpoint restricted to POST requests. The fields hold the CSRF token when\n     * the firewall enables CSRF protection, under its \"csrf_parameter\" name, unless the\n     * route of the logout path takes it as a placeholder. Render each field as a hidden\n     * input of a form posted to the action, e.g. with Twig:\n     *\n     *     {% set form = logout_form() %}\n     *     <form method=\"post\" action=\"{{ form.action }}\">\n     *         {% for name, value in form.fields %}\n     *             <input type=\"hidden\" name=\"{{ name }}\" value=\"{{ value }}\">\n     *         {% endfor %}\n     *         <button>Log out</button>\n     *     </form>\n     *\n     * The \"csrf_field\" key gives the name of the field that contains the CSRF token, or null. A template can use it to mark this field for client-side scripts.\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null}\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "setCurrentFirewall",
                     "returns": null,
                     "visibility": "public",
@@ -159671,6 +160218,57 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Generates the logout URL for the firewall.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "buildParts",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "referenceType",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return array{0: string, 1: array<string, string>, 2: string|null}\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "splitQuery",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return array{0: string, 1: array<string, string>}\n     */",
                     "attributes": []
                 },
                 {
@@ -159831,6 +160429,58 @@
             ]
         },
         {
+            "name": "Symfony\\Component\\Security\\Http\\SecurityRequestAttributes",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/SecurityRequestAttributes.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * List of request attributes used along the security flow.\n *\n * @author Robin Chalas <robin.chalas@gmail.com>\n */",
+            "attributes": [],
+            "methods": [],
+            "properties": [],
+            "constants": [
+                [
+                    "ACCESS_DENIED_ERROR",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5LjQwM19lcnJvcg=="
+                    ]
+                ],
+                [
+                    "AUTHENTICATION_ERROR",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5Lmxhc3RfZXJyb3I="
+                    ]
+                ],
+                [
+                    "LAST_USERNAME",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5Lmxhc3RfdXNlcm5hbWU="
+                    ]
+                ],
+                [
+                    "UNSUPPORTED_REASONS",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5LnVuc3VwcG9ydGVkX3JlYXNvbnM="
+                    ]
+                ],
+                [
+                    "RE_AUTHENTICATION_ATTRIBUTE",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5LnJlX2F1dGhlbnRpY2F0aW9uX2F0dHJpYnV0ZQ=="
+                    ]
+                ]
+            ]
+        },
+        {
             "name": "Symfony\\Component\\Security\\Http\\Session\\SessionAuthenticationStrategy",
             "kind": "class",
             "internal": false,
@@ -159985,7 +160635,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * SessionAuthenticationStrategyInterface.\n *\n * Implementation are responsible for updating the session after an interactive\n * authentication attempt was successful.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * Updates the session after a successful interactive authentication, e.g. to prevent session fixation.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -214793,7 +215443,7 @@
         "testDefaultFormEncodedBodyFailure #0": [
             [
                 401,
-                "",
+                "Invalid credentials.",
                 null,
                 []
             ],
@@ -214802,11 +215452,11 @@
         "testDefaultMissingFormEncodedBodyFail": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer realm=\"My API\""
         ],
         "testCustomFormEncodedBodySuccess": [
             [
@@ -214839,11 +215489,11 @@
         "testCustomMissingFormEncodedBodyShouldFail": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer"
         ],
         "testDefaultHeaderAccessTokenSuccess": [
             [
@@ -214886,7 +215536,7 @@
         "testDefaultHeaderAccessTokenFailure #0": [
             [
                 401,
-                "",
+                "Invalid credentials.",
                 null,
                 []
             ],
@@ -214895,29 +215545,29 @@
         "testDefaultMissingHeaderAccessTokenFail #0": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer realm=\"My API\""
         ],
         "testDefaultMissingHeaderAccessTokenFail #1": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer realm=\"My API\""
         ],
         "testDefaultMissingHeaderAccessTokenFail #2": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer realm=\"My API\""
         ],
         "testCustomHeaderAccessTokenSuccess": [
             [
@@ -214950,20 +215600,20 @@
         "testCustomMissingHeaderAccessTokenShouldFail #0": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer"
         ],
         "testCustomMissingHeaderAccessTokenShouldFail #1": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer"
         ],
         "testDefaultQueryAccessTokenSuccess": [
             [
@@ -214987,7 +215637,7 @@
         "testDefaultQueryAccessTokenFailure #0": [
             [
                 401,
-                "",
+                "Invalid credentials.",
                 null,
                 []
             ],
@@ -214996,11 +215646,11 @@
         "testDefaultMissingQueryAccessTokenFail": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer realm=\"My API\""
         ],
         "testCustomQueryAccessTokenSuccess": [
             [
@@ -215033,11 +215683,11 @@
         "testCustomMissingQueryAccessTokenShouldFail": [
             [
                 401,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Unauthorized</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"401 Unauthorized\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "Not privileged to request the resource.",
                 null,
                 []
             ],
-            null
+            "Bearer"
         ],
         "testSelfContainedTokens": [
             null,

@@ -374,7 +374,7 @@ fn create_login_link(
     let user: UserRef =
         Arc::new(InMemoryUser::new(Some(user), Some(password), Vec::new(), true).expect("a user"));
     let url = handler
-        .create_login_link(&user, None, None)
+        .create_login_link(&user, None, None, &PhpArray::new())
         .expect("createLoginLink()")
         .get_url()
         .to_owned();
