@@ -184,12 +184,15 @@ fn testSendFansOutOverEveryToRecipient() {
 
 #[test]
 fn testKeepsCopyRecipientsWhenTheFirstToRecipientIsAlsoACopyRecipient() {
-    let mut email = hello(mail(
-        "foo@example.com",
-        &["boss@example.com", "team@example.com"],
-    ));
+    // the same object is in To and in Bcc
+    let boss = Address::new("boss@example.com", "").expect("an address");
+    let address = |address: &str| Address::new(address, "").expect("an address");
+    let mut email = hello(mail("foo@example.com", &[]));
     email
-        .bcc(["boss@example.com", "audit@example.com"])
+        .to([boss.clone(), address("team@example.com")])
+        .expect("to");
+    email
+        .bcc([boss, address("audit@example.com")])
         .expect("bcc");
 
     let sent = send(email);

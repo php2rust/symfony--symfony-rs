@@ -2,7 +2,7 @@
 # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.
 # set	path	PHP finfo	port
 # samples: 107 of 124 files match
-# upstream: 17808 of 18199 files match
+# upstream: 18036 of 18441 files match
 samples	HWP2016.hwp.testfile	application/x-hwp	application/hwp+zip
 samples	HWP2016.hwpx.zip.testfile	application/x-hwp+zip	application/octet-stream
 samples	a.rar	application/x-rar	application/vnd.rar
@@ -51,6 +51,7 @@ upstream	upstream/symfony/click-send-notifier/composer.json	application/json	tex
 upstream	upstream/symfony/clickatell-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/clock/README.md	text/plain	text/x-c++
 upstream	upstream/symfony/clock/composer.json	application/json	text/plain
+upstream	upstream/symfony/cloudflare-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/config/composer.json	application/json	text/plain
 upstream	upstream/symfony/console/Tests/phpt/single_application/arg.phpt	application/javascript	text/plain
 upstream	upstream/symfony/console/Tests/phpt/single_application/default.phpt	application/javascript	text/plain
@@ -217,6 +218,7 @@ upstream	upstream/symfony/free-mobile-notifier/composer.json	application/json	te
 upstream	upstream/symfony/gateway-api-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/go-ip-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/google-chat-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/google-mailer/Tests/Fixtures/private_key.pem	text/plain	text/x-ssh-private-key
 upstream	upstream/symfony/google-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/html-sanitizer/Tests/TextSanitizer/UrlSanitizerTest.php	application/octet-stream	text/x-php
 upstream	upstream/symfony/html-sanitizer/composer.json	application/json	text/plain
@@ -249,6 +251,7 @@ upstream	upstream/symfony/lock/composer.json	application/json	text/plain
 upstream	upstream/symfony/loco-translation-provider/composer.json	application/json	text/plain
 upstream	upstream/symfony/lokalise-translation-provider/composer.json	application/json	text/plain
 upstream	upstream/symfony/lox24-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/mail-kite-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/mail-pace-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/mailchimp-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/mailer-send-mailer/composer.json	application/json	text/plain
@@ -318,6 +321,7 @@ upstream	upstream/symfony/property-access/composer.json	application/json	text/pl
 upstream	upstream/symfony/property-info/Tests/Fixtures/Extractor/DummyNamespace.php	text/x-c++	text/x-php
 upstream	upstream/symfony/property-info/composer.json	application/json	text/plain
 upstream	upstream/symfony/psr-http-message-bridge/composer.json	application/json	text/plain
+upstream	upstream/symfony/puffer-post-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/pushover-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/pushy-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/rate-limiter/composer.json	application/json	text/plain
@@ -329,6 +333,14 @@ upstream	upstream/symfony/ring-central-notifier/composer.json	application/json	t
 upstream	upstream/symfony/rocket-chat-notifier/README.md	text/plain	text/x-c++
 upstream	upstream/symfony/rocket-chat-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/routing/composer.json	application/json	text/plain
+upstream	upstream/symfony/scaleway-mailer/Resources/sns-trust-chain.pem	text/plain	application/x-pem-file
+upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/rogue.crt	text/plain	application/x-pem-file
+upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/rogue.key	text/plain	text/x-ssh-private-key
+upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/signing.crt	text/plain	application/x-pem-file
+upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/signing.key	text/plain	text/x-ssh-private-key
+upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/signing2.crt	text/plain	application/x-pem-file
+upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/signing2.key	text/plain	text/x-ssh-private-key
+upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/trust-chain.pem	text/plain	application/x-pem-file
 upstream	upstream/symfony/scaleway-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/scheduler/composer.json	application/json	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/AccessToken/config_cas.yml	text/x-c++	text/plain
@@ -375,6 +387,7 @@ upstream	upstream/symfony/translation-contracts/composer.json	application/json	t
 upstream	upstream/symfony/translation/composer.json	application/json	text/plain
 upstream	upstream/symfony/tui/composer.json	application/json	text/plain
 upstream	upstream/symfony/turbo-sms-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/turbo-smtp-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/twig-bridge/composer.json	application/json	text/plain
 upstream	upstream/symfony/twig-bundle/composer.json	application/json	text/plain
 upstream	upstream/symfony/twilio-notifier/composer.json	application/json	text/plain
@@ -410,4 +423,5 @@ upstream	upstream/symfony/yaml/vendor/yaml/yaml-test-suite/UT92/in.json	text/pla
 upstream	upstream/symfony/yaml/vendor/yaml/yaml-test-suite/XW4D/in.yaml	text/plain	text/x-fortran
 upstream	upstream/symfony/yunpian-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/zendesk-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/zoho-cpaas-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/zulip-notifier/composer.json	application/json	text/plain

@@ -128,16 +128,20 @@ impl AbstractApiTransport {
     #[must_use]
     pub fn get_recipients(email: &Email, envelope: &EnvelopeRef) -> Vec<Address> {
         let to = email.get_to();
+        let copies: Vec<Address> = email.get_cc().into_iter().chain(email.get_bcc()).collect();
         let envelope = envelope.lock();
         if envelope.recipients_from_message() {
-            // the objects of To, Cc and Bcc: only those of To stay
-            return to;
+            // the objects of To, Cc and Bcc: those of To stay, except an
+            // object that is also in Cc or Bcc
+            return to
+                .into_iter()
+                .filter(|address| !copies.iter().any(|copy| copy.is_same(address)))
+                .collect();
         }
         let is_in = |list: &[Address], address: &Address| {
             list.iter()
                 .any(|other| other.get_address() == address.get_address())
         };
-        let copies: Vec<Address> = email.get_cc().into_iter().chain(email.get_bcc()).collect();
         envelope
             .get_recipients()
             .into_iter()

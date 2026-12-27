@@ -9,7 +9,9 @@
 //! Upstream: symfony/mime Address.php
 
 use std::fmt;
+use std::hash::{Hash, Hasher};
 use std::sync::LazyLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use email_validator::EmailValidator;
 use email_validator::validation::{MessageIdValidation, RfcValidation};
@@ -65,10 +67,37 @@ fn is_simple_addr_spec(address: &[u8]) -> bool {
 /// `Address`: an addr-spec as defined by RFC 5322 (3.4.1), updated by RFC
 /// 6532 for the non-ASCII characters. The transport restrictions of RFC
 /// 5321 (the length and the form of the local part) are not enforced.
-#[derive(Clone, PartialEq, Eq, Hash)]
+///
+/// A clone is the same PHP object ([`Address::is_same`]); `==` compares the
+/// properties, as PHP's `==`.
+#[derive(Clone)]
+#[expect(clippy::struct_field_names, reason = "upstream's property names")]
 pub struct Address {
     address: Vec<u8>,
     name: Vec<u8>,
+    /// The object's identity.
+    id: u64,
+}
+
+impl PartialEq for Address {
+    fn eq(&self, other: &Self) -> bool {
+        self.address == other.address && self.name == other.name
+    }
+}
+
+impl Eq for Address {}
+
+impl Hash for Address {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.address.hash(state);
+        self.name.hash(state);
+    }
+}
+
+/// The identity of a new object.
+fn next_id() -> u64 {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
 impl fmt::Debug for Address {
@@ -76,7 +105,7 @@ impl fmt::Debug for Address {
         f.debug_struct("Address")
             .field("address", &String::from_utf8_lossy(&self.address))
             .field("name", &String::from_utf8_lossy(&self.name))
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -102,7 +131,18 @@ impl Address {
     /// An address made from stored properties, as `unserialize()` restores
     /// it (no check).
     pub(crate) fn from_raw(address: Vec<u8>, name: Vec<u8>) -> Self {
-        Self { address, name }
+        Self {
+            address,
+            name,
+            id: next_id(),
+        }
+    }
+
+    /// `$this === $other`: whether both are the same PHP object, so one is
+    /// a clone of the other here.
+    #[must_use]
+    pub const fn is_same(&self, other: &Self) -> bool {
+        self.id == other.id
     }
 
     /// `new Address($address, $name)`.
@@ -134,7 +174,7 @@ impl Address {
             ));
         }
 
-        Ok(Self { address, name })
+        Ok(Self::from_raw(address, name))
     }
 
     /// `getAddress()`.
