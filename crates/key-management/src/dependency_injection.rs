@@ -5,7 +5,9 @@
 //!
 //! Upstream: symfony/key-management DependencyInjection/CheckDataKeyStoreSecretPass.php DependencyInjection/KeyManagementPass.php DependencyInjection/RegisterDoctrineDbalTypesPass.php
 
+pub mod bridge;
 mod register_doctrine_dbal_types_pass;
+pub mod services;
 
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
@@ -15,6 +17,7 @@ use symfony_dependency_injection::{
 };
 
 pub use self::register_doctrine_dbal_types_pass::RegisterDoctrineDbalTypesPass;
+pub use self::services::register_classes;
 
 const TRACEABLE_KMS: &str = "Symfony\\Component\\KeyManagement\\Debug\\TraceableKms";
 const TRACEABLE_ENVELOPE_ENCRYPTER: &str =

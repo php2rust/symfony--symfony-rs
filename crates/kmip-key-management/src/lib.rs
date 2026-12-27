@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod kmip;
 mod kmip_kms;
 mod kmip_kms_factory;

@@ -13,9 +13,17 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# The constructor of the factory's service for KeyManagementBundle.
+dependency-injection = [
+    "dep:symfony-dependency-injection",
+    "symfony-key-management/dependency-injection",
+]
+
 [dependencies]
 php-value = { workspace = true }
 symfony-http-client = { path = "../http-client" }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 symfony-key-management = { path = "../key-management", features = ["http-client"] }
 
 [dev-dependencies]

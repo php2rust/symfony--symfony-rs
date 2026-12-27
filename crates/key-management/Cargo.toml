@@ -12,7 +12,7 @@ autotests = false
 [[test]]
 name = "integration"
 path = "tests/main.rs"
-required-features = ["console", "data-collector", "serializer", "test"]
+required-features = ["console", "data-collector", "dependency-injection", "serializer", "test"]
 
 # The console application that the pipe tests run (`tests/command`).
 [[bin]]
@@ -27,8 +27,15 @@ doc = false
 console = ["dep:symfony-console"]
 # The profiler's collector and the decorators that it reads.
 data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel"]
-# The compiler passes.
-dependency-injection = ["dep:symfony-dependency-injection"]
+# KeyManagementBundle, the compiler passes and the constructors of the
+# services.
+dependency-injection = [
+    "dep:symfony-config",
+    "dep:symfony-dependency-injection",
+    "dep:symfony-service-contracts",
+    "symfony-http-client?/data-collector",
+    "symfony-http-client?/dependency-injection",
+]
 # What the clients of the services share.
 http-client = ["dep:symfony-http-client"]
 # EnvelopeNormalizer.
@@ -55,6 +62,7 @@ php-value = { workspace = true }
 psr-log = { workspace = true }
 sha2 = { version = "0.11.2", default-features = false }
 symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-config = { path = "../config", optional = true }
 symfony-console = { package = "php2rs-rustfony-console", path = "../console", optional = true }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesystem" }
@@ -62,6 +70,7 @@ symfony-http-client = { path = "../http-client", optional = true }
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-serializer = { path = "../serializer", optional = true }
+symfony-service-contracts = { package = "php2rs-rustfony-service-contracts", path = "../service-contracts", optional = true }
 symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 symfony-uid = { path = "../uid", optional = true }
 # Data keys leave no copy in the memory (`sodium_memzero()`).
@@ -69,7 +78,19 @@ zeroize = "1.9.0"
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
+php2rust-doctrine-dbal = { workspace = true, features = ["pdo_sqlite"] }
 rstest = "0.26.1"
+symfony-aws-key-management = { path = "../aws-key-management", features = ["dependency-injection"] }
+symfony-azure-keyvault-key-management = { path = "../azure-keyvault-key-management", features = ["dependency-injection"] }
+symfony-bundle-test = { path = "../bundle-test" }
+symfony-doctrine-bridge = { path = "../doctrine-bridge" }
+symfony-doctrine-dbal-key-management = { path = "../doctrine-dbal-key-management", features = ["dependency-injection"] }
+symfony-doctrine-orm-key-management = { path = "../doctrine-orm-key-management" }
+symfony-flysystem-key-management = { path = "../flysystem-key-management" }
+symfony-google-cloud-key-management = { path = "../google-cloud-key-management", features = ["dependency-injection"] }
+symfony-hashicorp-vault-key-management = { path = "../hashicorp-vault-key-management", features = ["dependency-injection"] }
+symfony-kmip-key-management = { path = "../kmip-key-management", features = ["dependency-injection"] }
+symfony-scaleway-key-management = { path = "../scaleway-key-management", features = ["dependency-injection"] }
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
 
 [lints]

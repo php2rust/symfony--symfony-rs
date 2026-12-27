@@ -33,6 +33,8 @@ use symfony_http_kernel::data_collector::{
     DataCollector, DataCollectorInterface, LateDataCollectorInterface,
 };
 use symfony_http_kernel::exception::Throwable as KernelThrowable;
+use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_http_kernel::template_getters;
 
 /// The layer of the component that a call went to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -773,5 +775,48 @@ impl LateDataCollectorInterface for KeyManagementDataCollector {
             ])
         };
         self.base.data = data;
+    }
+}
+
+impl ProfiledCollector for KeyManagementDataCollector {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    template_getters! { self, _arguments;
+        "getCallers" => Value::Array(self.get_callers()),
+        "getKeys" => Value::Array(self.get_keys()),
+        "getServices" => Value::Array(self.get_services()),
+        "getClients" => Value::Array(self.get_clients()),
+        "getOperationCount" => Value::Int(self.get_operation_count()),
+        "getKmsCallCount" => Value::Int(self.get_call_count(Layer::Kms)),
+        "getEnvelopeCallCount" => Value::Int(self.get_call_count(Layer::Envelope)),
+        "getStoreCallCount" => Value::Int(self.get_call_count(Layer::Store)),
+        "getErrorCount" => Value::Int(self.get_error_count()),
+        "getBytesIn" => Value::Int(self.get_bytes_in()),
+        "getBytesOut" => Value::Int(self.get_bytes_out()),
+        "getTotalTime" => Value::Float(self.get_total_time()),
+        "getKmsTime" => Value::Float(self.get_kms_time()),
+    }
+
+    fn serialize(&self) -> PhpArray {
+        self.base.serialize()
+    }
+
+    fn clone_collector(&self) -> Box<dyn ProfiledCollector> {
+        Box::new(self.clone())
+    }
+
+    fn late_collect(&mut self) -> bool {
+        LateDataCollectorInterface::late_collect(self);
+        true
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
     }
 }

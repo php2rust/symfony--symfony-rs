@@ -2428,6 +2428,17 @@ of the asset mapper services moved from the framework bundle to
 the build feature `cache`. `testGettingAssetDoesNotBuildTheProfiler` of the
 asset mapper stays `pending`: it needs the framework bundle of 8.2.
 
+December 27: the component bundles of 8.2, sixth group: KeyManagement, in the
+crate of its component. PHP's bundle finds the compiler passes of the bridges
+with `class_exists()`. Here each bridge declares its passes and the
+constructors of its services on the class registry of the application
+(`dependency_injection::register_classes()`), so the component does not depend
+on its bridges. The bundle tests give the parameters and the metadata drivers
+that `DoctrineBundle` defines, because the port of that bundle is not in this
+workspace. For the same reason
+`testTheEncryptedTypesAreDeclaredOnTheConnectionOfTheirEntityManager` stays
+`pending`.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

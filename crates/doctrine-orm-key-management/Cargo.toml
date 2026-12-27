@@ -21,11 +21,11 @@ php2rust-doctrine-event-manager = { workspace = true }
 php2rust-doctrine-orm = { workspace = true }
 php2rust-doctrine-persistence = { workspace = true }
 psr-cache = { workspace = true }
-symfony-cache = { path = "../cache" }
+symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-doctrine-bridge = { path = "../doctrine-bridge" }
 symfony-doctrine-dbal-key-management = { path = "../doctrine-dbal-key-management" }
-symfony-key-management = { path = "../key-management" }
+symfony-key-management = { path = "../key-management", features = ["dependency-injection"] }
 
 [dev-dependencies]
 php2rust-doctrine-dbal = { workspace = true, features = ["pdo_sqlite"] }

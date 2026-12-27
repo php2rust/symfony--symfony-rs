@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 mod scaleway_kms;
 mod scaleway_kms_factory;
 

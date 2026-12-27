@@ -8,6 +8,8 @@
 
 mod binary_column;
 mod data_key_store;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 mod encrypted_type;
 
 pub use data_key_store::{DataKeyStore, DataKeyStoreOptions, ExecuteStatement};
