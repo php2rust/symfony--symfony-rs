@@ -36,6 +36,7 @@ semaphore.release().unwrap();
 | `StoreFactory::createStore()`: a `LockFactory`, a Redis connection object or a Redis DSN (through symfony/cache's `createConnection()`, lazy); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest |
 | `SemaphoreKeyNormalizer` (feature `serializer`): the field checks and `NotNormalizableValueException` | `Serializer/SemaphoreKeyNormalizer.php` | SemaphoreKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |
+| `SemaphoreBundle` and its `Resources/config/semaphore.php` (feature `dependency-injection`), with `SemaphoreFactory` (`setLogger()`) and `StoreFactory::createStore()` for a DSN or a `LockFactory` service; `shutdown()` closes the stores' connections | `SemaphoreBundle.php` | SemaphoreBundleTest, SemaphoreBundleExtensionTest, ConfigurationTest; the tests boot a kernel (`symfony-bundle-test`) |
 
 Not ported: Relay (`RelayStoreTest`, `RelayClusterStoreTest`; as in
 symfony/cache and symfony/lock).

@@ -14,5 +14,5 @@ Messenger/ConsumeRemoteEventHandler.php	ConsumeRemoteEventHandler	22	ported	crat
 Messenger/ConsumeRemoteEventMessage.php	ConsumeRemoteEventMessage	18	ported	crates/remote-event/src/messenger.rs
 PayloadConverterInterface.php	PayloadConverterInterface	6	ported	crates/remote-event/src/payload_converter_interface.rs
 RemoteEvent.php	RemoteEvent	22	ported	crates/remote-event/src/remote_event.rs
-RemoteEventBundle.php	RemoteEventBundle	33	pending	
-Resources/config/remote_event.php	-	11	pending	
+RemoteEventBundle.php	RemoteEventBundle	33	ported	crates/remote-event/src/bundle/mod.rs
+Resources/config/remote_event.php	-	11	ported	crates/remote-event/src/bundle/remote_event_config.rs

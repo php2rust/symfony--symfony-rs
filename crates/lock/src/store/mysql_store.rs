@@ -225,7 +225,17 @@ impl Drop for MysqlStore {
     }
 }
 
+impl crate::CloseableStore for MysqlStore {
+    fn close(&self) -> Result<()> {
+        Self::close(self)
+    }
+}
+
 impl PersistingStoreInterface for MysqlStore {
+    fn as_closeable(&self) -> Option<&dyn crate::CloseableStore> {
+        Some(self)
+    }
+
     fn save(&self, key: &Key) -> Result<()> {
         self.save_with_timeout(key, 0)
     }

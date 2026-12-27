@@ -1,4 +1,4 @@
-//! The PHP operations `FrameworkExtension` uses on its processed
+//! The PHP operations that bundles use on their processed
 //! configuration and on the classes the application has: `$config['key']`,
 //! `isset()`, `class_exists()`, `interface_exists()`, a class's file,
 //! and the exceptions PHP's own classes stand for.
@@ -8,8 +8,9 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
-use symfony_dependency_injection::class_metadata::{AttributeMetadata, ClassKind, ClassRegistry};
-use symfony_dependency_injection::{Error, ErrorKind};
+
+use crate::class_metadata::{AttributeMetadata, ClassKind, ClassRegistry};
+use crate::{Error, ErrorKind};
 
 /// `null`, for a missing key.
 static NULL: Value = Value::Null;
@@ -123,11 +124,9 @@ impl Classes {
     /// `ContainerBuilder::willBeAvailable($package, $class, $parents)`:
     /// whether the registry has the class and Composer's data makes its
     /// package available (see
-    /// [`symfony_dependency_injection::container_builder::will_be_available`]).
+    /// [`crate::container_builder::will_be_available`]).
     pub fn will_be_available(&self, package: &str, class: &str, parents: &[&str]) -> bool {
-        symfony_dependency_injection::container_builder::will_be_available(
-            &self.0, package, class, parents,
-        )
+        crate::container_builder::will_be_available(&self.0, package, class, parents)
     }
 
     /// `method_exists($class, $method)`.

@@ -25,10 +25,28 @@ pub trait PersistingStoreInterface: Send + Sync + fmt::Debug {
     /// `ttl` seconds (`SemaphoreExpiredException` once it is lost).
     fn put_off_expiration(&self, key: &Key, ttl_in_second: f64) -> Result<()>;
 
+    /// The store, when its class has a `close()` method.
+    fn as_closeable(&self) -> Option<&dyn CloseableStore> {
+        None
+    }
+
+    /// The store as `Any`, for `$store instanceof <a store class>` (a
+    /// store that gives `None` is of no other class).
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        None
+    }
+
     /// `get_debug_type($store)`.
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Semaphore\\PersistingStoreInterface".to_owned()
     }
+}
+
+/// A store that has a `close()` method (upstream has no interface for
+/// it: the kernel calls the method at shutdown when it exists).
+pub trait CloseableStore {
+    /// `close()`: closes the connection that the store created itself.
+    fn close(&self);
 }
 
 /// A shared store.

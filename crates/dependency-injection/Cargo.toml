@@ -15,6 +15,8 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+# hash('xxh64') of the flock store's path (src/bundle_support/php_functions.rs).
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash64"] }
 symfony-deprecation-contracts = { workspace = true }
 # sprintf() for the parameter deprecation messages; the loaders, resources
 # and configuration processing of later slices use the rest.

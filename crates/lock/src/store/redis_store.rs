@@ -399,7 +399,18 @@ fn truthy(value: &Value) -> bool {
     value.is_truthy()
 }
 
+impl crate::CloseableStore for RedisStore {
+    fn close(&self) -> Result<()> {
+        Self::close(self);
+        Ok(())
+    }
+}
+
 impl PersistingStoreInterface for RedisStore {
+    fn as_closeable(&self) -> Option<&dyn crate::CloseableStore> {
+        Some(self)
+    }
+
     fn save(&self, key: &Key) -> Result<()> {
         key.reduce_lifetime(self.initial_ttl);
         let args = Self::timed_args(key, Some(milliseconds(self.initial_ttl)));

@@ -6617,6 +6617,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-bundle-test"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-finder",
+ "php2rust-value",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-event-dispatcher",
+]
+
+[[package]]
 name = "symfony-cache"
 version = "0.1.0"
 dependencies = [
@@ -6825,6 +6836,7 @@ dependencies = [
  "symfony-dotenv",
  "symfony-expression-language",
  "symfony-yaml",
+ "twox-hash",
 ]
 
 [[package]]
@@ -7268,7 +7280,6 @@ dependencies = [
  "symfony-web-link",
  "symfony-workflow",
  "symfony-yaml",
- "twox-hash",
 ]
 
 [[package]]
@@ -7592,6 +7603,10 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-bundle-test",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-json-path",
  "symfony-json-streamer",
 ]
 
@@ -7770,7 +7785,9 @@ dependencies = [
  "same-file",
  "sha1 0.11.0",
  "sha2 0.11.3",
+ "symfony-bundle-test",
  "symfony-cache",
+ "symfony-config",
  "symfony-dependency-injection",
  "symfony-http-kernel",
  "symfony-lock",
@@ -8145,6 +8162,8 @@ dependencies = [
  "rstest",
  "serde_json",
  "sha2 0.11.3",
+ "symfony-bundle-test",
+ "symfony-config",
  "symfony-dependency-injection",
  "symfony-mime",
 ]
@@ -8503,6 +8522,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-process-dependency-injection"
+version = "0.1.0"
+dependencies = [
+ "php2rs-rustfony-process",
+ "php2rust-value",
+ "symfony-bundle-test",
+ "symfony-config",
+ "symfony-dependency-injection",
+]
+
+[[package]]
 name = "symfony-property-access"
 version = "0.1.0"
 dependencies = [
@@ -8633,8 +8663,12 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "rstest",
+ "symfony-bundle-test",
+ "symfony-config",
+ "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-messenger",
+ "symfony-remote-event",
 ]
 
 [[package]]
@@ -8929,7 +8963,10 @@ dependencies = [
  "psr-cache",
  "rstest",
  "sha1 0.11.0",
+ "symfony-bundle-test",
  "symfony-cache",
+ "symfony-config",
+ "symfony-dependency-injection",
  "symfony-lock",
  "symfony-semaphore",
  "symfony-serializer",
@@ -9482,7 +9519,10 @@ dependencies = [
  "phpstan-phpdoc-parser",
  "rstest",
  "serde_json",
+ "symfony-bundle-test",
+ "symfony-config",
  "symfony-dependency-injection",
+ "symfony-type-info",
 ]
 
 [[package]]
@@ -9499,6 +9539,9 @@ dependencies = [
  "sha1 0.11.0",
  "sha2 0.11.3",
  "siphasher",
+ "symfony-bundle-test",
+ "symfony-config",
+ "symfony-dependency-injection",
  "symfony-uid",
 ]
 
@@ -9604,9 +9647,13 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "rstest",
+ "symfony-bundle-test",
+ "symfony-config",
+ "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-web-link",
 ]
 
 [[package]]

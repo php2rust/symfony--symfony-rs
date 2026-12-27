@@ -16,6 +16,7 @@ Port of [symfony/json-path](https://github.com/symfony/json-path) v8.2.2
 | `Attribute\AsJsonPathFunction` | `attribute::AsJsonPathFunction` |
 | `Test\JsonPathAssertionsTrait` and its constraints | `test` module: the `assert_json_path_*()` functions return `Err(AssertionFailedError)` with PHPUnit's message |
 | the exceptions | `Error` with its `Class` and PHP's messages |
+| `JsonPathBundle`, `JsonPathPass` and `Resources/config/json_path.php` (feature `dependency-injection`): the tagged functions and their arity and return type | JsonPathBundleTest, JsonPathPassTest; the tests boot a kernel (`symfony-bundle-test`) |
 
 - Nodes are PHP values (`php_value::Value`): the document is decoded as
   `json_decode($json, false)` does, and the nodes `find()` returns have

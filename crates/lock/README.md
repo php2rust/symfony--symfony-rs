@@ -38,12 +38,12 @@ lock.release().unwrap();
 | `LockKeyNormalizer` (feature `serializer`), with the XML encoder's empty strings and numeric strings | `Serializer/LockKeyNormalizer.php` | LockKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |
 | Feature `dependency-injection`: the container constructors of `LockFactory` (`setLogger()`), `FlockStore` and `InMemoryStore`, and the factory `StoreFactory::createStore()` for a DSN (`with_create_store()` lets the crate that has a connection object give its store); `as_any()` tells a store's class | `Resources/config/lock.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest, `tests/dependency_injection_test.rs` |
+| `LockBundle` and its `Resources/config/lock.php` (feature `dependency-injection`); `CloseableStore` gives a store's `close()`, which the kernel calls at shutdown | `LockBundle.php` | LockBundleTest, LockBundleExtensionTest, ConfigurationTest; the tests boot a kernel (`symfony-bundle-test`) |
 | symfony/console's `LockableTrait` (feature `console`, as console cannot depend on lock): `lock($name, $blocking)` with the command's name by default, `release()`, one lock at a time (`LogicException`), a `FlockStore` factory unless the command sets its own (`LockFactoryInterface`); `SemaphoreStore` is not supported here | symfony/console `Command/LockableTrait.php` | symfony/console LockableTraitTest (13 of 13) |
 
-446 upstream tests are ported, 16 (LockBundle, new in
-8.2) are pending and 56 are n/a: 41 of them are the Relay
+462 upstream tests are ported and 56 are n/a: 41 of them are the Relay
 tests (Relay is not ported, as in symfony/cache). The MySQL daylight
-saving time saving time tests need a server at `MYSQL_HOST` with its time zone
+saving time tests need a server at `MYSQL_HOST` with its time zone
 tables loaded; the MySQL advisory lock tests need the server only. The Redis tests need a
 server at `REDIS_HOST` (and `REDIS_CLUSTER_HOSTS` for the cluster), the
 Memcached tests one at `MEMCACHED_HOST` (port 11211), the ZooKeeper

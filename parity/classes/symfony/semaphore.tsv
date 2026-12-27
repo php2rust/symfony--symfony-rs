@@ -9,9 +9,9 @@ Exception/SemaphoreStorageException.php	SemaphoreStorageException	4	ported	crate
 Exception/UnserializableKeyException.php	UnserializableKeyException	4	ported	crates/semaphore/src/exception.rs
 Key.php	Key	104	ported	crates/semaphore/src/key.rs
 PersistingStoreInterface.php	PersistingStoreInterface	11	ported	crates/semaphore/src/persisting_store_interface.rs
-Resources/config/semaphore.php	-	13	pending	
+Resources/config/semaphore.php	-	13	ported	crates/semaphore/src/bundle/semaphore_config.rs
 Semaphore.php	Semaphore	96	ported	crates/semaphore/src/semaphore.rs
-SemaphoreBundle.php	SemaphoreBundle	85	pending	
+SemaphoreBundle.php	SemaphoreBundle	85	ported	crates/semaphore/src/bundle/mod.rs
 SemaphoreFactory.php	SemaphoreFactory	23	ported	crates/semaphore/src/semaphore_factory.rs
 SemaphoreInterface.php	SemaphoreInterface	13	ported	crates/semaphore/src/semaphore_interface.rs
 Serializer/SemaphoreKeyNormalizer.php	SemaphoreKeyNormalizer	54	ported	crates/semaphore/src/serializer.rs

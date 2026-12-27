@@ -10,5 +10,5 @@ JsonLinksetSerializer.php	JsonLinksetSerializer	76	ported	crates/web-link/src/js
 Link.php	Link	200	ported	crates/web-link/src/link.rs
 LinkTemplateHeaderParser.php	LinkTemplateHeaderParser	204	ported	crates/web-link/src/link_template_header_parser.rs
 LinkTemplateHeaderSerializer.php	LinkTemplateHeaderSerializer	44	ported	crates/web-link/src/link_template_header_serializer.rs
-Resources/config/web_link.php	-	30	pending	
-WebLinkBundle.php	WebLinkBundle	29	pending	
+Resources/config/web_link.php	-	30	ported	crates/web-link/src/bundle/web_link.rs
+WebLinkBundle.php	WebLinkBundle	29	ported	crates/web-link/src/bundle/mod.rs

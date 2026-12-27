@@ -382,9 +382,9 @@ Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNamedFrom	ported	cr
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNoFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersWithNoFrom
 Tests/MessageTest.php	MessageTest::testSymfonySerialize	ported	crates/serializer/tests/mime_component/message_test.rs::testSymfonySerialize
 Tests/MessageTest.php	MessageTest::testToString	ported	crates/mime/tests/message_test.rs::testToString
-Tests/MimeBundleTest.php	MimeBundleTest::testBootRegistersTheContainerInstanceAsDefault	pending	
-Tests/MimeBundleTest.php	MimeBundleTest::testCustomGuessersAreRegistered	pending	
-Tests/MimeBundleTest.php	MimeBundleTest::testMimeTypesServiceIsRegistered	pending	
+Tests/MimeBundleTest.php	MimeBundleTest::testBootRegistersTheContainerInstanceAsDefault	ported	crates/mime/tests/mime_bundle_test.rs::testBootRegistersTheContainerInstanceAsDefault
+Tests/MimeBundleTest.php	MimeBundleTest::testCustomGuessersAreRegistered	ported	crates/mime/tests/mime_bundle_test.rs::testCustomGuessersAreRegistered
+Tests/MimeBundleTest.php	MimeBundleTest::testMimeTypesServiceIsRegistered	ported	crates/mime/tests/mime_bundle_test.rs::testMimeTypesServiceIsRegistered
 Tests/MimeTypesTest.php	MimeTypesTest::testCsvExtension	ported	crates/mime/tests/mime_types_test.rs::testCsvExtension
 Tests/MimeTypesTest.php	MimeTypesTest::testCustomMimeTypes	ported	crates/mime/tests/mime_types_test.rs::testCustomMimeTypes
 Tests/MimeTypesTest.php	MimeTypesTest::testGetExtensions	ported	crates/mime/tests/mime_types_test.rs::testGetExtensions

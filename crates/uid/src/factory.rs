@@ -13,11 +13,13 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_date::DateTimeImmutable;
+use php_value::{Thrown, Value};
 
 use crate::abstract_uid::AbstractUid as _;
 use crate::exception::{Error, Result};
 use crate::ulid::Ulid;
 use crate::uuid::{self, Uuid, UuidClass};
+use crate::value::{Uid, UidValue};
 
 /// A `Uuid|string` argument.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -432,11 +434,97 @@ pub const UUID_FACTORY: &str = "Symfony\\Component\\Uid\\Factory\\UuidFactory";
 /// `UlidFactory::class`.
 pub const ULID_FACTORY: &str = "Symfony\\Component\\Uid\\Factory\\UlidFactory";
 
+/// `NameBasedUuidFactory::class`.
+pub const NAME_BASED_UUID_FACTORY: &str = "Symfony\\Component\\Uid\\Factory\\NameBasedUuidFactory";
+
+/// `RandomBasedUuidFactory::class`.
+pub const RANDOM_BASED_UUID_FACTORY: &str =
+    "Symfony\\Component\\Uid\\Factory\\RandomBasedUuidFactory";
+
+/// `TimeBasedUuidFactory::class`.
+pub const TIME_BASED_UUID_FACTORY: &str = "Symfony\\Component\\Uid\\Factory\\TimeBasedUuidFactory";
+
+/// The `Uuid|string|null` argument at `position` of a factory method.
+fn uuid_argument(arguments: &[Value], position: usize) -> Option<UuidArg> {
+    let value = arguments.get(position).filter(|value| !value.is_null())?;
+    match UidValue::of(value) {
+        Some(Uid::Uuid(uuid)) => Some(UuidArg::Uuid(uuid)),
+        _ => value
+            .to_php_string()
+            .map(|text| UuidArg::String(text.to_string_lossy().into_owned())),
+    }
+}
+
+/// The exception `e` as PHP code catches it.
+fn thrown(e: &Error) -> Thrown {
+    Thrown::new(e.class().name(), e.message(), 0)
+}
+
 /// A `UuidFactory` object as a PHP value (the `uuid.factory` service):
 /// `Value::new_object(factory)`, read back with `downcast_ref`.
 impl php_value::PhpObject for UuidFactory {
     fn class(&self) -> &str {
         UUID_FACTORY
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["create", "nameBased", "randomBased", "timeBased"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    /// The factory methods, which the container calls for the other
+    /// factories.
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        let result = match name.to_ascii_lowercase().as_str() {
+            "create" => self.create().map(|uuid| UidValue::value(Uid::Uuid(uuid))),
+            "namebased" => self
+                .name_based(uuid_argument(arguments, 0))
+                .map(Value::new_object),
+            "randombased" => Ok(Value::new_object(self.random_based())),
+            "timebased" => self
+                .time_based(uuid_argument(arguments, 0))
+                .map(Value::new_object),
+            _ => return None,
+        };
+        Some(result.map_err(|e| thrown(&e)))
+    }
+}
+
+/// A `NameBasedUuidFactory` object as a PHP value.
+impl php_value::PhpObject for NameBasedUuidFactory {
+    fn class(&self) -> &str {
+        NAME_BASED_UUID_FACTORY
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+}
+
+/// A `RandomBasedUuidFactory` object as a PHP value.
+impl php_value::PhpObject for RandomBasedUuidFactory {
+    fn class(&self) -> &str {
+        RANDOM_BASED_UUID_FACTORY
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+}
+
+/// A `TimeBasedUuidFactory` object as a PHP value.
+impl php_value::PhpObject for TimeBasedUuidFactory {
+    fn class(&self) -> &str {
+        TIME_BASED_UUID_FACTORY
     }
 
     fn properties(&self) -> php_value::PhpArray {

@@ -63,13 +63,13 @@ Tests/Factory/UuidFactoryTest.php	UuidFactoryTest::testCreateRandom	ported	crate
 Tests/Factory/UuidFactoryTest.php	UuidFactoryTest::testCreateTimed	ported	crates/uid/tests/factory/uuid_factory_test.rs::testCreateTimed
 Tests/Factory/UuidFactoryTest.php	UuidFactoryTest::testCreateTimedDefaultVersion	ported	crates/uid/tests/factory/uuid_factory_test.rs::testCreateTimedDefaultVersion
 Tests/Factory/UuidFactoryTest.php	UuidFactoryTest::testInvalidCreateTimed	ported	crates/uid/tests/factory/uuid_factory_test.rs::testInvalidCreateTimed
-Tests/UidBundleTest.php	UidBundleTest::testNoServiceIsRegisteredWhenDisabled	pending	
-Tests/UidBundleTest.php	UidBundleTest::testTheControllerArgumentResolverIsRegistered	pending	
-Tests/UidBundleTest.php	UidBundleTest::testTheFactoriesAreRegistered	pending	
-Tests/UidBundleTest.php	UidBundleTest::testTheKernelBootsWithoutAKernelSecret	pending	
-Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerFallsBackToTheKernelSecret	pending	
-Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerIsRemovedWithoutAnySecret	pending	
-Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerUsesTheConfiguredSecret	pending	
+Tests/UidBundleTest.php	UidBundleTest::testNoServiceIsRegisteredWhenDisabled	ported	crates/uid/tests/uid_bundle_test.rs::testNoServiceIsRegisteredWhenDisabled
+Tests/UidBundleTest.php	UidBundleTest::testTheControllerArgumentResolverIsRegistered	ported	crates/uid/tests/uid_bundle_test.rs::testTheControllerArgumentResolverIsRegistered
+Tests/UidBundleTest.php	UidBundleTest::testTheFactoriesAreRegistered	ported	crates/uid/tests/uid_bundle_test.rs::testTheFactoriesAreRegistered
+Tests/UidBundleTest.php	UidBundleTest::testTheKernelBootsWithoutAKernelSecret	ported	crates/uid/tests/uid_bundle_test.rs::testTheKernelBootsWithoutAKernelSecret
+Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerFallsBackToTheKernelSecret	ported	crates/uid/tests/uid_bundle_test.rs::testTheUuid47TransformerFallsBackToTheKernelSecret
+Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerIsRemovedWithoutAnySecret	ported	crates/uid/tests/uid_bundle_test.rs::testTheUuid47TransformerIsRemovedWithoutAnySecret
+Tests/UidBundleTest.php	UidBundleTest::testTheUuid47TransformerUsesTheConfiguredSecret	ported	crates/uid/tests/uid_bundle_test.rs::testTheUuid47TransformerUsesTheConfiguredSecret
 Tests/UlidTest.php	UlidTest::testBase58	ported	crates/uid/tests/ulid_test.rs::testBase58
 Tests/UlidTest.php	UlidTest::testBinary	ported	crates/uid/tests/ulid_test.rs::testBinary
 Tests/UlidTest.php	UlidTest::testCompare	ported	crates/uid/tests/ulid_test.rs::testCompare

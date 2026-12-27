@@ -13,6 +13,7 @@
 mod abstract_redis_store_test_case;
 mod abstract_store_test_case;
 mod blocking_store_test_trait;
+mod bundle;
 mod combined_store_test;
 mod consensus_strategy_test;
 mod database_support;

@@ -35,7 +35,7 @@ pub mod http_services;
 pub mod kernel;
 pub mod kernel_browser;
 pub mod payload_services;
-pub mod php_functions;
+pub use symfony_dependency_injection::bundle_support::php_functions;
 pub mod rate_limiter_services;
 pub mod request_services;
 pub mod resources;

@@ -133,6 +133,16 @@ pub fn downcast<T: PhpObject>(value: &Value) -> Option<&T> {
     }
 }
 
+/// The object of an immutable class `T` that `value` is, as the `Arc`
+/// that shares it.
+pub fn arc_of<T: PhpObject>(value: &Value) -> Option<Arc<T>> {
+    let Value::Object(object) = value else {
+        return None;
+    };
+    let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
+    any.downcast::<T>().ok()
+}
+
 /// An immutable object as a PHP value.
 pub fn object_value<T: PhpObject>(object: T) -> Value {
     Value::Object(Arc::new(object))

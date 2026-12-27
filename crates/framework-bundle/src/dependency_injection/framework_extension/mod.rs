@@ -26,7 +26,7 @@ mod lock;
 mod mailer;
 mod messenger;
 mod notifier;
-mod php;
+use symfony_dependency_injection::bundle_support::config as php;
 mod profiler;
 mod router;
 mod security;

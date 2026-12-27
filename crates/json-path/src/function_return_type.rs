@@ -15,6 +15,13 @@ pub enum FunctionReturnType {
 }
 
 impl FunctionReturnType {
+    /// `FunctionReturnType::tryFrom($value)`.
+    pub fn from_value(value: &str) -> Option<Self> {
+        [Self::Value, Self::Logical, Self::Nodes]
+            .into_iter()
+            .find(|case| case.value() == value)
+    }
+
     /// The case's value.
     pub const fn value(self) -> &'static str {
         match self {

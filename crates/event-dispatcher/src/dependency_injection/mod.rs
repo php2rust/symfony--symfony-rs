@@ -25,7 +25,7 @@ use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};
 pub use register_listeners_pass::RegisterListenersPass;
 use symfony_dependency_injection::class_metadata::{
-    AttributeMetadata, ClassMetadata, ClassRegistry,
+    AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
@@ -169,6 +169,39 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         arguments: PhpArray::list([Value::Int(AS_EVENT_LISTENER_TARGETS)]),
     }];
     registry.add_class(attribute);
+}
+
+/// Declares to `registry` that `class` is an event subscriber of `events`
+/// (its `getSubscribedEvents()`), for `RegisterListenersPass`.
+pub fn declare_subscriber(
+    registry: &mut ClassRegistry,
+    class: &str,
+    events: impl IntoIterator<Item = (&'static str, Subscription)>,
+) {
+    let mut metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone());
+    if !metadata
+        .interfaces
+        .iter()
+        .any(|interface| interface == EVENT_SUBSCRIBER_INTERFACE)
+    {
+        metadata
+            .interfaces
+            .push(EVENT_SUBSCRIBER_INTERFACE.to_owned());
+    }
+    let events = events
+        .into_iter()
+        .map(|(event, subscription)| (Key::from(event), subscription_value(&subscription)))
+        .collect::<PhpArray>();
+    registry.add_class(
+        metadata.with_method(
+            MethodMetadata::public("getSubscribedEvents")
+                .with_static(true)
+                .with_return_type("array")
+                .with_returns(Value::Array(events)),
+        ),
+    );
 }
 
 /// A subscription as PHP's `getSubscribedEvents()` gives it, for the class

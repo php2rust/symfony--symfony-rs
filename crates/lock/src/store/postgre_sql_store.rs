@@ -219,7 +219,17 @@ impl Drop for PostgreSqlStore {
     }
 }
 
+impl crate::CloseableStore for PostgreSqlStore {
+    fn close(&self) -> Result<()> {
+        Self::close(self)
+    }
+}
+
 impl PersistingStoreInterface for PostgreSqlStore {
+    fn as_closeable(&self) -> Option<&dyn crate::CloseableStore> {
+        Some(self)
+    }
+
     fn save(&self, key: &Key) -> Result<()> {
         // prevent concurrency within the same connection
         let store = self.internal_store()?;

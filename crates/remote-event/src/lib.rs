@@ -12,6 +12,8 @@
 struct ReadmeExample;
 
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod consumer;
 pub mod event;
 pub mod exception;

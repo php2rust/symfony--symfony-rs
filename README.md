@@ -190,6 +190,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-psr-http-message-bridge`](crates/psr-http-message-bridge/README.md) | `symfony/psr-http-message-bridge` | `PsrHttpFactory` (HttpFoundation requests and responses to PSR-7 ones, over nyholm/psr7 or other PSR-17 factories), `HttpFoundationFactory` (PSR-7 to HttpFoundation, with the bridge's `UploadedFile`), `PsrServerRequestResolver` and `PsrResponseListener` (feature `http-kernel`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
+| [`symfony-process-dependency-injection`](crates/process-dependency-injection/README.md) | `symfony/process` (`ProcessBundle`) | ProcessBundle with its configuration, and the container constructor of RunProcessMessageHandler |
 | [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass, RemoveEmptyCommandArgumentLocatorsPass, ConsoleBundle |
 | [`symfony-framework-bundle`](crates/framework-bundle/README.md) | `symfony/framework-bundle` | The bundle's own compiler passes (`DependencyInjection\Compiler\*` but JsonPathPass, PhpConfigReferenceDumpPass and ContainerBuilderDebugDumpPass; VirtualRequestStackPass), `Console\Application`, SuggestMissingPackageSubscriber, the `cache:pool:*` commands, `debug:router`, `debug:container`, `debug:autowiring`, `lint:container`, `debug:config`, `config:dump-reference`, the route and container descriptors |
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
@@ -505,7 +506,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/intl | 228 | 194 | 34 | 0 |
 | symfony/iqsms-notifier | 12 | 12 | 0 | 0 |
 | symfony/isendpro-notifier | 14 | 14 | 0 | 0 |
-| symfony/json-path | 264 | 251 | 3 | 10 |
+| symfony/json-path | 264 | 261 | 3 | 0 |
 | symfony/json-schema | 225 | 215 | 2 | 8 |
 | symfony/json-streamer | 331 | 316 | 5 | 10 |
 | symfony/kaz-info-teh-notifier | 15 | 15 | 0 | 0 |
@@ -516,7 +517,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/line-bot-notifier | 20 | 20 | 0 | 0 |
 | symfony/line-notify-notifier | 13 | 13 | 0 | 0 |
 | symfony/linked-in-notifier | 23 | 23 | 0 | 0 |
-| symfony/lock | 518 | 446 | 56 | 16 |
+| symfony/lock | 518 | 462 | 56 | 0 |
 | symfony/loco-translation-provider | 65 | 65 | 0 | 0 |
 | symfony/lokalise-translation-provider | 26 | 26 | 0 | 0 |
 | symfony/lox24-notifier | 58 | 58 | 0 | 0 |
@@ -538,7 +539,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/messenger | 1,580 | 1,399 | 73 | 108 |
 | symfony/microsoft-graph-mailer | 22 | 22 | 0 | 0 |
 | symfony/microsoft-teams-notifier | 110 | 110 | 0 | 0 |
-| symfony/mime | 508 | 488 | 17 | 3 |
+| symfony/mime | 508 | 491 | 17 | 0 |
 | symfony/mobyt-notifier | 16 | 16 | 0 | 0 |
 | symfony/monolog-bridge | 85 | 85 | 0 | 0 |
 | symfony/notifier | 103 | 84 | 1 | 18 |
@@ -559,7 +560,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/postmark-mailer | 33 | 33 | 0 | 0 |
 | symfony/prelude-notifier | 14 | 14 | 0 | 0 |
 | symfony/primotexto-notifier | 5 | 5 | 0 | 0 |
-| symfony/process | 188 | 172 | 14 | 2 |
+| symfony/process | 188 | 174 | 14 | 0 |
 | symfony/property-access | 290 | 272 | 10 | 8 |
 | symfony/property-info | 220 | 202 | 2 | 16 |
 | symfony/psr-http-message-bridge | 38 | 37 | 1 | 0 |
@@ -569,7 +570,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/rate-limiter | 179 | 162 | 0 | 17 |
 | symfony/redis-messenger | 202 | 169 | 33 | 0 |
 | symfony/redlink-notifier | 12 | 12 | 0 | 0 |
-| symfony/remote-event | 3 | 1 | 0 | 2 |
+| symfony/remote-event | 3 | 3 | 0 | 0 |
 | symfony/resend-mailer | 25 | 25 | 0 | 0 |
 | symfony/ring-central-notifier | 15 | 15 | 0 | 0 |
 | symfony/rocket-chat-notifier | 18 | 18 | 0 | 0 |
@@ -582,7 +583,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/security-core | 264 | 261 | 1 | 2 |
 | symfony/security-csrf | 111 | 111 | 0 | 0 |
 | symfony/security-http | 1,292 | 1,287 | 5 | 0 |
-| symfony/semaphore | 142 | 107 | 23 | 12 |
+| symfony/semaphore | 142 | 119 | 23 | 0 |
 | symfony/sendberry-notifier | 12 | 12 | 0 | 0 |
 | symfony/sendgrid-mailer | 42 | 42 | 0 | 0 |
 | symfony/serializer | 1,419 | 1,360 | 10 | 49 |
@@ -618,14 +619,14 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/twig-bundle | 44 | 43 | 1 | 0 |
 | symfony/twilio-notifier | 22 | 22 | 0 | 0 |
 | symfony/twitter-notifier | 14 | 14 | 0 | 0 |
-| symfony/type-info | 225 | 216 | 3 | 6 |
-| symfony/uid | 176 | 167 | 2 | 7 |
+| symfony/type-info | 225 | 222 | 3 | 0 |
+| symfony/uid | 176 | 174 | 2 | 0 |
 | symfony/unifonic-notifier | 14 | 14 | 0 | 0 |
 | symfony/validator | 1,678 | 1,603 | 34 | 41 |
 | symfony/var-dumper | 256 | 196 | 60 | 0 |
 | symfony/var-exporter | 119 | 69 | 50 | 0 |
 | symfony/vonage-notifier | 20 | 20 | 0 | 0 |
-| symfony/web-link | 93 | 89 | 1 | 3 |
+| symfony/web-link | 93 | 92 | 1 | 0 |
 | symfony/web-profiler-bundle | 110 | 108 | 2 | 0 |
 | symfony/webhook | 80 | 55 | 0 | 25 |
 | symfony/whats-app-notifier | 25 | 25 | 0 | 0 |
@@ -635,7 +636,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **38,284** | **36,038** | **1,370** | **876** |
+| **Total** | **38,284** | **36,099** | **1,370** | **815** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

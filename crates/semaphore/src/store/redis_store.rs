@@ -310,7 +310,21 @@ fn check_ttl(ttl_in_second: f64) -> Result<()> {
     Ok(())
 }
 
+impl crate::CloseableStore for RedisStore {
+    fn close(&self) {
+        Self::close(self);
+    }
+}
+
 impl PersistingStoreInterface for RedisStore {
+    fn as_closeable(&self) -> Option<&dyn crate::CloseableStore> {
+        Some(self)
+    }
+
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn save(&self, key: &Key, ttl_in_second: f64) -> Result<()> {
         check_ttl(ttl_in_second)?;
         let args = [

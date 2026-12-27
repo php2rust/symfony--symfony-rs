@@ -6,6 +6,8 @@
 
 pub mod abstract_uid;
 pub mod binary_util;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 #[cfg(feature = "console")]
 pub mod command;
 pub mod exception;

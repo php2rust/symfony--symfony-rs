@@ -13,6 +13,7 @@ pub mod mime_types_object;
 pub use add_mime_type_guesser_pass::AddMimeTypeGuesserPass;
 use mailer_objects::HeadersObject;
 use php_value::Value;
+use symfony_dependency_injection::bundle_support::service::add_interfaces;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::Pass;
 
@@ -23,6 +24,8 @@ use crate::html_to_text_converter::LeagueHtmlToMarkdownConverter;
 
 const COMPILER_PASS_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
+const MIME_TYPES_INTERFACE: &str = "Symfony\\Component\\Mime\\MimeTypesInterface";
+const MIME_TYPE_GUESSER_INTERFACE: &str = "Symfony\\Component\\Mime\\MimeTypeGuesserInterface";
 
 /// Gives `registry` the constructor of [`AddMimeTypeGuesserPass`], which
 /// `FrameworkBundle::build()` creates by class name (`new $class()`), and
@@ -30,8 +33,19 @@ const COMPILER_PASS_INTERFACE: &str =
 /// the signers and the HTML to text converters. A class the registry
 /// already has keeps its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    if registry.class(COMPILER_PASS_INTERFACE).is_none() {
-        registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
+    add_interfaces(
+        registry,
+        &[
+            COMPILER_PASS_INTERFACE,
+            MIME_TYPE_GUESSER_INTERFACE,
+            mailer_objects::HTML_TO_TEXT_CONVERTER_INTERFACE,
+        ],
+    );
+    if registry.class(MIME_TYPES_INTERFACE).is_none() {
+        registry.add_class(
+            ClassMetadata::interface(MIME_TYPES_INTERFACE)
+                .with_interfaces(&[MIME_TYPE_GUESSER_INTERFACE]),
+        );
     }
     registry.add_implementation(
         ClassMetadata::class(AddMimeTypeGuesserPass::CLASS)
@@ -41,10 +55,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     );
     registry.add_implementation(
         ClassMetadata::class(mime_types_object::MIME_TYPES)
-            .with_interfaces(&[
-                "Symfony\\Component\\Mime\\MimeTypesInterface",
-                "Symfony\\Component\\Mime\\MimeTypeGuesserInterface",
-            ])
+            .with_interfaces(&[MIME_TYPES_INTERFACE, MIME_TYPE_GUESSER_INTERFACE])
             .with_constructor(mime_types_object::construct),
     );
     registry.add_implementation(

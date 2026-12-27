@@ -11,6 +11,8 @@
 struct ReadmeExample;
 
 #[cfg(feature = "dependency-injection")]
+pub mod bundle;
+#[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
 pub mod key;
@@ -47,6 +49,6 @@ pub use lock_factory::LockFactory;
 pub use lock_interface::{LockInterface, SharedLockInterface};
 pub use no_lock::NoLock;
 pub use persisting_store_interface::{
-    BlockingSharedLockStoreInterface, BlockingStoreInterface, PersistingStoreInterface,
-    SharedLockStoreInterface,
+    BlockingSharedLockStoreInterface, BlockingStoreInterface, CloseableStore,
+    PersistingStoreInterface, SharedLockStoreInterface,
 };

@@ -1,23 +1,15 @@
-//! The PHP functions that `FrameworkBundle`'s service definitions call as
-//! factories, for a container's class registry: `implode()`,
-//! `sys_get_temp_dir()` and `hash()` (the `xxh64` algorithm), which
-//! make the path of the `flock` lock store (`lock.php`).
+//! The PHP functions that service definitions call as factories, for a
+//! container's class registry: `implode()`, `sys_get_temp_dir()` and
+//! `hash()` (the `xxh64` algorithm), which make the path of the `flock`
+//! lock store (`lock.php`).
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_dependency_injection::class_metadata::{
-    ClassRegistry, FunctionMetadata, Implementation,
-};
-use symfony_dependency_injection::{Error, ErrorKind, Result};
+use php_value::{PhpArray, PhpString, Value};
 
-fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
-    arguments
-        .get(&Key::Int(position))
-        .or_else(|| arguments.get(&Key::from(name)))
-        .cloned()
-        .unwrap_or_default()
-}
+use super::service::argument;
+use crate::class_metadata::{ClassRegistry, FunctionMetadata, Implementation};
+use crate::exception::{Error, ErrorKind, Result};
 
 fn text(value: &Value) -> PhpString {
     value.to_php_string().unwrap_or_default()
@@ -59,6 +51,17 @@ fn hash(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::from(format!("{digest:016x}")))
 }
 
+/// `sys_get_temp_dir()`: `$TMPDIR` (without a trailing slash) or `/tmp`;
+/// on Windows `GetTempPath()` without its trailing `\\`.
+fn sys_get_temp_dir() -> String {
+    let dir = std::env::temp_dir().to_string_lossy().into_owned();
+    let separators: &[char] = if cfg!(windows) { &['/', '\\'] } else { &['/'] };
+    match dir.trim_end_matches(separators) {
+        "" => "/".to_owned(),
+        trimmed => trimmed.to_owned(),
+    }
+}
+
 fn function(name: &str, implementation: fn(&PhpArray) -> Result<Value>) -> FunctionMetadata {
     FunctionMetadata {
         name: name.to_owned(),
@@ -72,6 +75,6 @@ pub fn register_functions(registry: &mut ClassRegistry) {
     registry.add_function(function("implode", implode));
     registry.add_function(function("hash", hash));
     registry.add_function(function("sys_get_temp_dir", |_| {
-        Ok(Value::from(symfony_lock::php::sys_get_temp_dir()))
+        Ok(Value::from(sys_get_temp_dir()))
     }));
 }

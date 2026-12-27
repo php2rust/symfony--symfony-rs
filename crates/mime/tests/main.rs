@@ -28,6 +28,7 @@ mod header;
 mod html_to_text_converter;
 mod message_converter_test;
 mod message_test;
+mod mime_bundle_test;
 mod mime_types_object_test;
 mod mime_types_test;
 mod part;

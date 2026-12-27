@@ -5,7 +5,7 @@ Command/GenerateUlidCommand.php	GenerateUlidCommand	91	ported	crates/uid/src/com
 Command/GenerateUuidCommand.php	GenerateUuidCommand	165	ported	crates/uid/src/command/generate_uuid_command.rs
 Command/InspectUlidCommand.php	InspectUlidCommand	49	ported	crates/uid/src/command/inspect_ulid_command.rs
 Command/InspectUuidCommand.php	InspectUuidCommand	63	ported	crates/uid/src/command/inspect_uuid_command.rs
-DependencyInjection/RemoveUuid47TransformerPass.php	RemoveUuid47TransformerPass	18	pending	
+DependencyInjection/RemoveUuid47TransformerPass.php	RemoveUuid47TransformerPass	18	ported	crates/uid/src/bundle/remove_uuid47_transformer_pass.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	10	ported	crates/uid/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/uid/src/exception.rs
 Factory/MockUuidFactory.php	MockUuidFactory	105	ported	crates/uid/src/factory.rs
@@ -19,10 +19,10 @@ MaxUlid.php	MaxUlid	8	ported	crates/uid/src/ulid.rs
 MaxUuid.php	MaxUuid	9	ported	crates/uid/src/uuid.rs
 NilUlid.php	NilUlid	8	ported	crates/uid/src/ulid.rs
 NilUuid.php	NilUuid	9	ported	crates/uid/src/uuid.rs
-Resources/config/uid.php	-	31	pending	
+Resources/config/uid.php	-	31	ported	crates/uid/src/bundle/uid_config.rs
 TimeBasedUidInterface.php	TimeBasedUidInterface	5	ported	crates/uid/src/abstract_uid.rs
 TimeOrderedUidInterface.php	TimeOrderedUidInterface	5	ported	crates/uid/src/abstract_uid.rs
-UidBundle.php	UidBundle	79	pending	
+UidBundle.php	UidBundle	79	ported	crates/uid/src/bundle/mod.rs
 Ulid.php	Ulid	236	ported	crates/uid/src/generator.rs crates/uid/src/ulid.rs
 Uuid.php	Uuid	150	ported	crates/uid/src/uuid.rs
 Uuid47Transformer.php	Uuid47Transformer	44	ported	crates/uid/src/uuid47_transformer.rs

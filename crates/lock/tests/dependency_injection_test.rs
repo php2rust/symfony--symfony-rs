@@ -61,7 +61,7 @@ fn an_unknown_dsn_and_object_give_upstream_s_messages() {
 fn a_crate_with_a_connection_object_gives_its_store() {
     let mut registry = registry();
     with_create_store(&mut registry, |arguments| {
-        create_store(arguments, |connection| {
+        create_store(arguments, |connection, _| {
             connection
                 .as_object()
                 .map(|_| Ok(Arc::new(InMemoryStore::new()) as _))

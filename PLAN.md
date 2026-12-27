@@ -2382,6 +2382,18 @@ writes bytes that are not text. Not done: KeyManagementBundle (108 tests, and
 one of the ORM bridge), which comes with the other component bundles, and
 one test that needs doctrine/orm 3.9.
 
+December 27: the component bundles of 8.2, first group: Process, Mime,
+WebLink, RemoteEvent, Uid, TypeInfo, JsonPath, Lock and Semaphore. A bundle
+is in its component's crate, in the module `bundle`, behind the feature
+`dependency-injection`. The bundle of a component that `symfony-config`
+depends on needs its own crate, or the crates depend on each other in a
+circle: `symfony-console-dependency-injection` and, new,
+`symfony-process-dependency-injection`. What the bundles share is in
+`symfony_dependency_injection::bundle_support`; it was in the framework
+bundle before. `symfony-bundle-test` (tests only) has the test kernel.
+FrameworkBundle stays on 8.1 with its own copy of this configuration until
+all component bundles are there.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the
