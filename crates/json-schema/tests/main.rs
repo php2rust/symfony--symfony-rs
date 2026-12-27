@@ -19,6 +19,8 @@ mod dialect_test;
 mod extensions;
 mod fixtures;
 mod generic_schema_generator_test;
+#[cfg(feature = "dependency-injection")]
+mod json_schema_bundle_test;
 mod schema_document_test;
 mod schema_generator_test;
 mod schema_test;

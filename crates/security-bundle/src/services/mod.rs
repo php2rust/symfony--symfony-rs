@@ -871,6 +871,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     symfony_security_core::authorization::authorization_checker::register_authorization_checker_of(
         authorization_checker_of,
     );
+    symfony_security_core::role::role_hierarchy::register_role_hierarchy_of(
+        expression::role_hierarchy_of,
+    );
 }
 
 /// The `$tokenStorage` argument at `position`.

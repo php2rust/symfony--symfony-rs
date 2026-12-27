@@ -36,6 +36,7 @@ and the validator from the registries of those crates.
 | `#[JsonSchemaConstraint]` and its enricher | `Attribute/JsonSchemaConstraint.php`, `PropertySchemaEnricher/AttributePropertySchemaEnricher.php` | SchemaGeneratorTest |
 | Names, paths, groups and discriminator maps of the serializer (feature `serializer`) | `SchemaGenerator.php` | SchemaGeneratorTest |
 | The keywords of the validator's constraints, with validation groups and sequences (feature `validator`) | `PropertySchemaEnricher/ValidatorPropertySchemaEnricher.php` | SchemaGeneratorTest |
+| `JsonSchemaBundle` with its `Resources/config/json_schema.php` (feature `dependency-injection`, module `bundle`): the generator and its tagged extensions; `SerializerDefaultContextPass` | `JsonSchemaBundle.php`, `DependencyInjection/SerializerDefaultContextPass.php` | JsonSchemaBundleTest |
 
 ## Differences from PHP
 
@@ -49,6 +50,3 @@ and the validator from the registries of those crates.
 The test fixture classes are recorded from PHP
 (`scripts/record.sh json-schema-fixtures`); the expected schemas in
 `tests/schemas` are upstream's.
-
-Not ported yet: `JsonSchemaBundle`, `SerializerDefaultContextPass` and
-`Resources/config`.

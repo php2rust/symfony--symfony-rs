@@ -1,4 +1,4 @@
-//! The run-time services of `FrameworkBundle`'s `http_client.php` and
+//! The run-time services of `HttpClientBundle`'s `http_client.php` and
 //! `http_client_debug.php` for a container's class registry (features
 //! `dependency-injection` and `data-collector`): the clients as PHP values,
 //! and the constructors of the transport (`HttpClient::create()`), the
@@ -20,9 +20,11 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use psr_log::LoggerInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_dependency_injection::logger_object::logger_of;
 use symfony_http_kernel::debug::services::StopwatchObject;
 use symfony_http_kernel::profiler::collector::collector;
 use symfony_http_kernel::profiler::services::{
@@ -113,6 +115,11 @@ pub trait DynHttpClient: Any + Send + Sync {
     fn default_options(&self) -> Option<&PhpArray> {
         None
     }
+
+    /// `setLogger($logger)`; the clients other than `CachingHttpClient` do
+    /// not log (module documentation) or take their logger in the
+    /// constructor.
+    fn set_logger(&self, _logger: Arc<dyn LoggerInterface>) {}
 
     /// The client, for a downcast to its type.
     fn as_any(&self) -> &dyn Any;
@@ -305,8 +312,12 @@ impl PhpObject for HttpClientObject {
                 }
                 Ok(Value::Null)
             }
-            // The native transport does not log (module documentation).
-            "setlogger" => Ok(Value::Null),
+            "setlogger" => {
+                if let Some(logger) = arguments.first().and_then(logger_of) {
+                    self.0.0.set_logger(logger);
+                }
+                Ok(Value::Null)
+            }
             "withoptions" => {
                 let options = arguments
                     .first()
@@ -389,7 +400,7 @@ fn type_error(method: &str, position: i64, name: &str, type_name: &str, given: &
 }
 
 /// A client's error as a container error.
-fn client_error(e: &crate::exception::Exception) -> Error {
+pub(super) fn client_error(e: &crate::exception::Exception) -> Error {
     Error::new(ErrorKind::Other(e.class()), e.to_string())
 }
 
@@ -719,7 +730,7 @@ fn add(registry: &mut ClassRegistry, class: &str, constructor: fn(&PhpArray) -> 
 
 /// Adds the static method `name` of `class` to `registry`, run by
 /// `implementation`.
-fn add_static(
+pub(super) fn add_static(
     registry: &mut ClassRegistry,
     class: &str,
     name: &str,
@@ -767,6 +778,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         HTTP_CLIENT_DATA_COLLECTOR,
         new_http_client_data_collector,
     );
+    super::client_services::register_classes(registry);
+    #[cfg(feature = "cache")]
+    super::caching_services::register_classes(registry);
 }
 
 /// A response for tests and fixtures: `new MockResponse($body)` as a PHP

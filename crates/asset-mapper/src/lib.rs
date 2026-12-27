@@ -13,12 +13,16 @@ mod asset_mapper_compiler;
 pub mod asset_mapper_dev_server_subscriber;
 mod asset_mapper_interface;
 mod asset_mapper_repository;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 #[cfg(feature = "console")]
 pub mod command;
 mod compiled_asset_mapper_config_reader;
 pub mod compiler;
 pub mod compressor;
 mod console_invocation;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 #[cfg(feature = "console")]
 pub mod event;
 pub mod exception;

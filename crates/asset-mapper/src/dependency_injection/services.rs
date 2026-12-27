@@ -14,53 +14,21 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
 use symfony_asset::service_object::{PACKAGE_INTERFACE, PackageObject, PackagesObject};
-use symfony_asset_mapper::asset_mapper_dev_server_subscriber::{
-    AssetMapperDevServerSubscriber, CacheMapCache,
-};
-use symfony_asset_mapper::command::{
-    AssetMapperCompileCommand, CompressAssetsCommand, DebugAssetMapperCommand,
-    ImportMapAuditCommand, ImportMapInstallCommand, ImportMapOutdatedCommand,
-    ImportMapRemoveCommand, ImportMapRequireCommand, ImportMapUpdateCommand,
-};
-use symfony_asset_mapper::compiler::{
-    AssetCompilerInterface, CssAssetUrlCompiler, JavaScriptImportPathCompiler, MissingImportMode,
-    SourceMappingUrlsCompiler,
-};
-use symfony_asset_mapper::compressor::{
-    BrotliCompressor, ChainCompressor, CompressorInterface, GzipCompressor, ZstandardCompressor,
-};
-use symfony_asset_mapper::factory::{
-    CachedMappedAssetFactory, MappedAssetFactory, MappedAssetFactoryInterface,
-};
-use symfony_asset_mapper::import_map::resolver::{JsDelivrEsmResolver, PackageResolverInterface};
-use symfony_asset_mapper::import_map::{
-    ENTRIES_ALL, ImportMapAuditor, ImportMapConfig, ImportMapConfigReader, ImportMapGenerator,
-    ImportMapManager, ImportMapRenderer, ImportMapUpdateChecker, ImportMapVersionChecker,
-    PackageDownloader, RemotePackageDownloader, RemotePackageStorage, RemotePackageStore,
-    UpdateChecker, VersionChecker,
-};
-use symfony_asset_mapper::path::{
-    LocalPublicAssetsFilesystem, PublicAssetsFilesystemInterface, PublicAssetsPathResolver,
-    PublicAssetsPathResolverInterface,
-};
-use symfony_asset_mapper::service_object::{IMPORT_MAP_RENDERER, ServiceObject};
-use symfony_asset_mapper::{
-    AssetMapper, AssetMapperCompiler, AssetMapperInterface, AssetMapperRepository,
-    CompiledAssetMapperConfig, CompiledAssetMapperConfigReader, Error as AssetMapperError,
-    MapperAwareAssetPackage, RepositoryOptions,
-};
 use symfony_cache::dependency_injection::pool_of;
 use symfony_clock::object::clock_of;
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::Command;
 use symfony_console::exception::Result as ConsoleResult;
 use symfony_dependency_injection::argument::RewindableGenerator;
+use symfony_dependency_injection::bundle_support::service::add_interfaces;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
-use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
+use symfony_event_dispatcher::dependency_injection::{
+    CallableObject, declare_subscriber, dispatcher_of,
+};
 use symfony_http_client::HttpClientInterface;
 use symfony_http_client::dependency_injection::services::{
     HTTP_CLIENT_INTERFACE, HttpClientObject,
@@ -68,7 +36,37 @@ use symfony_http_client::dependency_injection::services::{
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::profiler::services::ProfilerObject;
 
-use crate::command::constructor_error;
+use crate::asset_mapper_dev_server_subscriber::{AssetMapperDevServerSubscriber, CacheMapCache};
+use crate::command::{
+    AssetMapperCompileCommand, CompressAssetsCommand, DebugAssetMapperCommand,
+    ImportMapAuditCommand, ImportMapInstallCommand, ImportMapOutdatedCommand,
+    ImportMapRemoveCommand, ImportMapRequireCommand, ImportMapUpdateCommand,
+};
+use crate::compiler::{
+    AssetCompilerInterface, CssAssetUrlCompiler, JavaScriptImportPathCompiler, MissingImportMode,
+    SourceMappingUrlsCompiler,
+};
+use crate::compressor::{
+    BrotliCompressor, ChainCompressor, CompressorInterface, GzipCompressor, ZstandardCompressor,
+};
+use crate::factory::{CachedMappedAssetFactory, MappedAssetFactory, MappedAssetFactoryInterface};
+use crate::import_map::resolver::{JsDelivrEsmResolver, PackageResolverInterface};
+use crate::import_map::{
+    ENTRIES_ALL, ImportMapAuditor, ImportMapConfig, ImportMapConfigReader, ImportMapGenerator,
+    ImportMapManager, ImportMapRenderer, ImportMapUpdateChecker, ImportMapVersionChecker,
+    PackageDownloader, RemotePackageDownloader, RemotePackageStorage, RemotePackageStore,
+    UpdateChecker, VersionChecker,
+};
+use crate::path::{
+    LocalPublicAssetsFilesystem, PublicAssetsFilesystemInterface, PublicAssetsPathResolver,
+    PublicAssetsPathResolverInterface,
+};
+use crate::service_object::{IMPORT_MAP_RENDERER, ServiceObject};
+use crate::{
+    AssetMapper, AssetMapperCompiler, AssetMapperInterface, AssetMapperRepository,
+    CompiledAssetMapperConfig, CompiledAssetMapperConfigReader, Error as AssetMapperError,
+    MapperAwareAssetPackage, RepositoryOptions,
+};
 
 /// A name of the `Symfony\Component\AssetMapper` namespace.
 macro_rules! asset_mapper {
@@ -80,7 +78,7 @@ macro_rules! asset_mapper {
 /// `AssetMapperInterface::class`.
 const ASSET_MAPPER_INTERFACE: &str = asset_mapper!("AssetMapperInterface");
 /// `AssetCompilerInterface::class`.
-const ASSET_COMPILER_INTERFACE: &str = asset_mapper!("Compiler\\AssetCompilerInterface");
+pub(crate) const ASSET_COMPILER_INTERFACE: &str = asset_mapper!("Compiler\\AssetCompilerInterface");
 /// `CompressorInterface::class`.
 const COMPRESSOR_INTERFACE: &str = asset_mapper!("Compressor\\CompressorInterface");
 /// `MappedAssetFactoryInterface::class`.
@@ -297,9 +295,8 @@ fn compiler(arguments: &Arguments<'_>) -> Result<Value> {
         Arc::new(AssetMapperCompiler::new(
             compilers,
             Box::new(move || {
-                let thrown = |message: String| {
-                    AssetMapperError::new(symfony_asset_mapper::Class::PhpRuntime, message)
-                };
+                let thrown =
+                    |message: String| AssetMapperError::new(crate::Class::PhpRuntime, message);
                 let service = factory.invoke(&[]).map_err(|e| thrown(e.message()))?;
                 ServiceObject::<dyn AssetMapperInterface>::of(&service).ok_or_else(|| {
                     thrown(format!(
@@ -502,6 +499,11 @@ fn register_http(registry: &mut ClassRegistry) {
             )?);
             Ok(CallableObject::subscriber(Arc::new(subscriber)).into_value())
         },
+    );
+    declare_subscriber(
+        registry,
+        asset_mapper!("AssetMapperDevServerSubscriber"),
+        AssetMapperDevServerSubscriber::get_subscribed_events(),
     );
 }
 
@@ -802,7 +804,9 @@ fn command(
     new: impl Fn(&Arguments<'_>) -> Result<ConsoleResult<Command>> + Send + Sync + 'static,
 ) {
     add(registry, class, move |arguments| {
-        let command = new(arguments)?.map_err(|error| constructor_error(&error))?;
+        let command = new(arguments)?.map_err(|error| {
+            Error::new(ErrorKind::Other(error.class().to_owned()), error.message())
+        })?;
         Ok(SharedCommand::new(command).to_value())
     });
 }
@@ -925,6 +929,19 @@ fn register_import_map_commands(registry: &mut ClassRegistry) {
 
 /// Declares to `registry` the constructors of the asset mapper services.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    add_interfaces(
+        registry,
+        &[
+            ASSET_MAPPER_INTERFACE,
+            ASSET_COMPILER_INTERFACE,
+            COMPRESSOR_INTERFACE,
+            MAPPED_ASSET_FACTORY_INTERFACE,
+            PUBLIC_ASSETS_PATH_RESOLVER_INTERFACE,
+            PUBLIC_ASSETS_FILESYSTEM_INTERFACE,
+            PACKAGE_RESOLVER_INTERFACE,
+            HTTP_CLIENT_INTERFACE,
+        ],
+    );
     register_mapper(registry);
     register_paths(registry);
     register_http(registry);

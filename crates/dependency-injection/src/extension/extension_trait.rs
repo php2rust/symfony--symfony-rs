@@ -18,6 +18,7 @@
 //!
 //! Upstream: symfony/dependency-injection Extension/ExtensionTrait.php
 
+use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::Value;
@@ -46,6 +47,10 @@ impl ContainerFileTracker for ContainerTracker {
         lock(&self.0)
             .file_exists(&String::from_utf8_lossy(path), &TrackContents::Yes)
             .map_err(cfg)
+    }
+
+    fn classes(&self) -> Option<Arc<dyn Any + Send + Sync>> {
+        Some(lock(&self.0).class_registry())
     }
 }
 

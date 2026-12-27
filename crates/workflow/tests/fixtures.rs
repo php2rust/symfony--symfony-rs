@@ -52,7 +52,7 @@ impl std::fmt::Debug for TestObject {
 }
 
 impl TestObject {
-    fn object(info: &'static ClassInfo, body: Body) -> Arc<Self> {
+    pub fn object(info: &'static ClassInfo, body: Body) -> Arc<Self> {
         Arc::new(Self {
             info,
             store: PropertyStore::new(info),
@@ -221,7 +221,7 @@ static SUBJECT1_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| ClassInfo::new(SUB
 static SUBJECT2_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| ClassInfo::new(SUBJECT2));
 static STD_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| ClassInfo::new("stdClass"));
 
-fn no_methods(_: &TestObject, _: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+pub fn no_methods(_: &TestObject, _: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
     None
 }
 

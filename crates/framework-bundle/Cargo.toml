@@ -51,7 +51,7 @@ symfony-http-foundation = { path = "../http-foundation" }
 # The asset services (assets.php) as PHP objects.
 symfony-asset = { path = "../asset", features = ["dependency-injection"] }
 # The asset mapper services (asset_mapper.php) as PHP objects.
-symfony-asset-mapper = { path = "../asset-mapper", features = ["console", "http-kernel", "web-link"] }
+symfony-asset-mapper = { path = "../asset-mapper", features = ["dependency-injection"] }
 # The run-time rate limiter services.
 symfony-rate-limiter = { path = "../rate-limiter" }
 symfony-rate-limiter-dependency-injection = { path = "../rate-limiter-dependency-injection" }

@@ -329,7 +329,6 @@ fn the_asset_mapper_services_map_the_assets() {
     use symfony_asset::service_object::PackagesObject;
     use symfony_asset_mapper::import_map::ImportMapRenderer;
     use symfony_asset_mapper::service_object::ServiceObject;
-    use symfony_framework_bundle::asset_mapper_services;
     use symfony_http_foundation::request::Request;
     use symfony_http_foundation::request_stack_object::RequestStackObject;
     use symfony_web_link::GenericLinkProvider;
@@ -340,7 +339,7 @@ fn the_asset_mapper_services_map_the_assets() {
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
     symfony_framework_bundle::asset_services::register_classes(&mut registry);
     symfony_framework_bundle::request_services::register_classes(&mut registry);
-    asset_mapper_services::register_classes(&mut registry);
+    symfony_asset_mapper::dependency_injection::register_classes(&mut registry);
     let mut methods = RecordedTestKernel::new();
     methods.classes = Arc::new(registry);
     methods.fixtures = format!(

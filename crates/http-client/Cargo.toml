@@ -14,10 +14,14 @@ name = "integration"
 path = "tests/main.rs"
 
 [features]
-# The DependencyInjection namespace (HttpClientPass), which edits container
-# definitions (symfony/dependency-injection is in upstream's require-dev
-# only).
-dependency-injection = ["dep:symfony-dependency-injection"]
+# HttpClientBundle and the DependencyInjection namespace (HttpClientPass),
+# which edit container definitions (symfony/dependency-injection is in
+# upstream's require-dev only). The run-time constructors of the services
+# need `data-collector` too.
+dependency-injection = ["dep:symfony-config", "dep:symfony-dependency-injection"]
+# The run-time constructor of CachingHttpClient over a container's cache pool
+# (symfony/cache is in upstream's require-dev only).
+cache = ["dependency-injection", "data-collector", "dep:symfony-cache"]
 # The DataCollector namespace (HttpClientDataCollector), a profiler
 # collector (symfony/http-kernel is in upstream's require-dev only).
 data-collector = ["dep:symfony-http-kernel", "var-dumper"]
@@ -82,6 +86,8 @@ symfony-rate-limiter = { path = "../rate-limiter" }
 symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
 # HarFile's names of its temporary files (xxh128).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+symfony-cache = { path = "../cache", features = ["dependency-injection"], optional = true }
+symfony-config = { path = "../config", optional = true }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
@@ -92,10 +98,13 @@ xxhash-rust = { version = "0.8", features = ["xxh3"] }
 md-5 = "0.11.0"
 sha1 = "0.11.0"
 php-value = { workspace = true, features = ["vectors"] }
+# HttpClientBundleTest.
+symfony-bundle-test = { path = "../bundle-test" }
 # CachingHttpClientTest's TagAwareAdapter over an ArrayAdapter.
 symfony-cache = { path = "../cache" }
-symfony-http-client = { path = ".", features = ["dependency-injection", "data-collector", "http-kernel"] }
+symfony-http-client = { path = ".", features = ["cache", "dependency-injection", "data-collector", "http-kernel"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-dotenv = { path = "../dotenv" }
 symfony-http-kernel = { path = "../http-kernel" }
 rstest = "0.26.1"
 # The TLS servers of the tests (test_socket_server, tls_trust_test) and

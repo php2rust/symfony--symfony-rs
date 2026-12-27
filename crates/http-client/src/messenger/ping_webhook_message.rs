@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use php_value::PhpArray;
+use php_value::{PhpArray, PhpObject, Value};
 
 /// A request to send to a webhook: `method`, `url` and `options` as for
 /// `HttpClientInterface::request()`; with `throw`, a 3xx/4xx/5xx answer is
@@ -20,6 +20,9 @@ pub struct PingWebhookMessage {
 }
 
 impl PingWebhookMessage {
+    /// `PingWebhookMessage::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\HttpClient\\Messenger\\PingWebhookMessage";
+
     /// `new PingWebhookMessage($method, $url)`: no options, `throw` true.
     pub fn new(method: impl Into<String>, url: impl Into<String>) -> Self {
         Self {
@@ -42,6 +45,21 @@ impl PingWebhookMessage {
     pub const fn with_throw(mut self, throw: bool) -> Self {
         self.throw = throw;
         self
+    }
+}
+
+impl PhpObject for PingWebhookMessage {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::from_iter([
+            ("method", Value::from(self.method.as_str())),
+            ("url", Value::from(self.url.as_str())),
+            ("options", Value::Array(self.options.clone())),
+            ("throw", Value::Bool(self.throw)),
+        ])
     }
 }
 

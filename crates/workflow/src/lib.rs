@@ -10,6 +10,8 @@
 
 pub mod arc;
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 #[cfg(feature = "console")]
 pub mod command;
 #[cfg(feature = "data-collector")]

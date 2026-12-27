@@ -77,16 +77,17 @@ impl CompilerPassInterface for WorkflowValidatorPass {
                                 "Call to a member function getFileName() on null",
                             )
                         })?;
-                    // `getFileName()` is false for a class without a file:
-                    // `new FileResource('')` then fails as in PHP.
-                    let file = reflection.file.clone().unwrap_or_default();
-                    let resource = FileResource::new(file.as_bytes()).map_err(|e| {
-                        Error::new(
-                            ErrorKind::Other(e.class().name().to_string()),
-                            String::from_utf8_lossy(e.get_message()).into_owned(),
-                        )
-                    })?;
-                    container.add_resource(Arc::new(resource));
+                    // A class that the program declares without a file has
+                    // nothing to track.
+                    if let Some(file) = &reflection.file {
+                        let resource = FileResource::new(file.as_bytes()).map_err(|e| {
+                            Error::new(
+                                ErrorKind::Other(e.class().name().to_string()),
+                                String::from_utf8_lossy(e.get_message()).into_owned(),
+                            )
+                        })?;
+                        container.add_resource(Arc::new(resource));
+                    }
 
                     let definition_id = attribute(attributes, "definition_id")
                         .ok_or_else(|| logic("The \"definition_id\" attribute is required."))?;

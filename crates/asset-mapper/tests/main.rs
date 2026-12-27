@@ -8,6 +8,7 @@
 
 mod common;
 
+mod asset_mapper_bundle_test;
 mod asset_mapper_compile_command_test;
 mod asset_mapper_compiler_test;
 mod asset_mapper_dev_server_subscriber_functional_test;
@@ -22,6 +23,7 @@ mod compiled_asset_mapper_config_reader_test;
 mod compress_assets_command_test;
 mod css_asset_url_compiler_test;
 mod debug_assets_mapper_command_test;
+mod dependency_injection;
 mod dev_server_subscriber_recorded;
 mod gzip_compressor_test;
 mod import_map_audit_command_test;

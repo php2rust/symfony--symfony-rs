@@ -41,8 +41,18 @@ foreach ($paths as $path) {
     $recorded += record_file_attributes(str_replace('self::class', basename($path, '.php').'::class', file_get_contents($path)));
 }
 
+// The classes that JsonSchemaBundleTest describes; the test class itself
+// needs only the name of its parent.
+eval('namespace PHPUnit\Framework; abstract class TestCase {}');
+$bundleTest = $root.'/json-schema/Tests/JsonSchemaBundleTest.php';
+require_once $bundleTest;
+$bundleTestClasses = array_map(static fn ($n) => 'Symfony\Component\JsonSchema\Tests\JsonSchemaBundleTest'.$n, ['Article', 'Coupon', 'Event']);
+$bundleTestSource = file_get_contents($bundleTest);
+$recorded += record_file_attributes(substr($bundleTestSource, 0, strpos($bundleTestSource, "\nclass JsonSchemaBundleTest ")).substr($bundleTestSource, strpos($bundleTestSource, "\nfinal class JsonSchemaBundleTestEvent")));
+
 $names = array_merge(get_declared_classes(), get_declared_interfaces(), get_declared_traits());
 $names = array_values(array_filter($names, static fn ($n) => str_starts_with((string) (new ReflectionClass($n))->getFileName(), $fixtures.'/')));
+$names = array_merge($names, $bundleTestClasses);
 sort($names);
 
 function visibility(ReflectionMethod|ReflectionProperty $r): string
@@ -98,7 +108,7 @@ foreach ($names as $name) {
         'name' => $c->name,
         'kind' => $c->isEnum() ? 'enum' : ($c->isInterface() ? 'interface' : ($c->isTrait() ? 'trait' : 'class')),
         'abstract' => $c->isAbstract() && !$c->isInterface(),
-        'file' => substr($file, strlen($fixtures) + 1),
+        'file' => $file === $bundleTest ? basename($file) : substr($file, strlen($fixtures) + 1),
         'parent' => $c->getParentClass() ? $c->getParentClass()->name : null,
         'interfaces' => $c->getInterfaceNames(),
         'traits' => $c->getTraitNames(),

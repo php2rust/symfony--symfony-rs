@@ -15,7 +15,6 @@
 
 #![forbid(unsafe_code)]
 
-pub mod asset_mapper_services;
 pub use symfony_asset::bundle::services as asset_services;
 pub mod cache_warmer;
 mod caching_http_client_services;
@@ -132,7 +131,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     http_services::register_classes(&mut registry);
     caching_http_client_services::register_classes(&mut registry);
     asset_services::register_classes(&mut registry);
-    asset_mapper_services::register_classes(&mut registry);
+    symfony_asset_mapper::dependency_injection::register_classes(&mut registry);
     rate_limiter_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     symfony_dependency_injection::kernel::file_locator::register_classes(&mut registry);

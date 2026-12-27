@@ -1,6 +1,6 @@
 //! The run-time constructors of the workflow classes a container builds
-//! (feature `dependency-injection`): what `FrameworkBundle`'s
-//! `registerWorkflowConfiguration()` registers for a workflow definition
+//! (feature `dependency-injection`): what
+//! `WorkflowServiceRegistrar` registers for a workflow definition
 //! (`Arc`, `Transition`, `Definition`, `InMemoryMetadataStore` over an
 //! `SplObjectStorage`), the definition validators and the compiler
 //! passes.
@@ -18,8 +18,8 @@ use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResult};
 
 use super::{
-    COMPILER_PASS_INTERFACE, WorkflowDebugPass, WorkflowGuardListenerPass, WorkflowValidatorPass,
-    attribute_reader,
+    COMPILER_PASS_INTERFACE, WorkflowAttributePass, WorkflowDebugPass, WorkflowGuardListenerPass,
+    WorkflowValidatorPass, attribute_reader,
 };
 use crate::arc::Arc as WorkflowArc;
 use crate::attribute::{self, AsWorkflow, Place};
@@ -42,6 +42,15 @@ pub const STATE_MACHINE_VALIDATOR: &str =
     "Symfony\\Component\\Workflow\\Validator\\StateMachineValidator";
 /// `\SplObjectStorage`.
 const SPL_OBJECT_STORAGE: &str = "SplObjectStorage";
+
+/// `AsEventListener::class`.
+pub(super) const AS_EVENT_LISTENER: &str =
+    symfony_event_dispatcher::attribute::AsEventListener::CLASS;
+/// `BuildEventNameTrait::class`.
+pub(super) const BUILD_EVENT_NAME_TRAIT: &str =
+    "Symfony\\Component\\Workflow\\Attribute\\BuildEventNameTrait";
+/// `WorkflowTrait::class`.
+pub(super) const WORKFLOW_TRAIT: &str = "Symfony\\Component\\Workflow\\WorkflowTrait";
 
 const METADATA_STORE_INTERFACES: &[&str] = &[METADATA_STORE_INTERFACE];
 const DEFINITION_VALIDATOR_INTERFACES: &[&str] = &[DEFINITION_VALIDATOR_INTERFACE];
@@ -450,6 +459,7 @@ fn new_metadata_store(arguments: &PhpArray) -> DiResult<Value> {
 pub fn register_classes(registry: &mut ClassRegistry) {
     #[cfg(feature = "data-collector")]
     crate::data_collector::services::register_classes(registry);
+    super::workflow_services::register_classes(registry);
     for interface in [
         COMPILER_PASS_INTERFACE,
         METADATA_STORE_INTERFACE,
@@ -460,6 +470,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }
     }
     let passes = &[COMPILER_PASS_INTERFACE];
+    add(registry, WorkflowAttributePass::CLASS, passes, |_| {
+        Ok(Pass::new(WorkflowAttributePass::new()).to_value())
+    });
     add(registry, WorkflowGuardListenerPass::CLASS, passes, |_| {
         Ok(Pass::new(WorkflowGuardListenerPass::new()).to_value())
     });

@@ -12155,5 +12155,296 @@
         "methods": [],
         "properties": [],
         "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonSchema\\Tests\\JsonSchemaBundleTestArticle",
+        "kind": "class",
+        "abstract": false,
+        "file": "JsonSchemaBundleTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "doc": null,
+        "uses": {
+            "RequiresMethod": "PHPUnit\\Framework\\Attributes\\RequiresMethod",
+            "TestCase": "PHPUnit\\Framework\\TestCase",
+            "TaggedIteratorArgument": "Symfony\\Component\\DependencyInjection\\Argument\\TaggedIteratorArgument",
+            "ContainerBuilder": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+            "AbstractKernel": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+            "BundleInterface": "Symfony\\Component\\DependencyInjection\\Kernel\\BundleInterface",
+            "Filesystem": "Symfony\\Component\\Filesystem\\Filesystem",
+            "JsonSchemaConstraint": "Symfony\\Component\\JsonSchema\\Attribute\\JsonSchemaConstraint",
+            "Configuration": "Symfony\\Component\\JsonSchema\\Configuration",
+            "JsonSchemaBundle": "Symfony\\Component\\JsonSchema\\JsonSchemaBundle",
+            "PropertySchema": "Symfony\\Component\\JsonSchema\\PropertySchemaEnricher\\PropertySchema",
+            "PropertySchemaEnricherInterface": "Symfony\\Component\\JsonSchema\\PropertySchemaEnricher\\PropertySchemaEnricherInterface",
+            "SchemaDocument": "Symfony\\Component\\JsonSchema\\SchemaDocument",
+            "SchemaGeneratorInterface": "Symfony\\Component\\JsonSchema\\SchemaGeneratorInterface",
+            "Author": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Author",
+            "BookWithAuthors": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\BookWithAuthors",
+            "Drawing": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Drawing",
+            "FixedPropertySchemaProvider": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\FixedPropertySchemaProvider",
+            "Inbox": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Generic\\Inbox",
+            "IdentifierDefinitionProcessor": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\IdentifierDefinitionProcessor",
+            "IriReferenceClassSchemaResolver": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\IriReferenceClassSchemaResolver",
+            "JsonSchemaBundleTestAppBundle": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\JsonSchemaBundleTestAppBundle",
+            "JsonSchemaBundleTestKernel": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\JsonSchemaBundleTestKernel",
+            "MarkingPropertySchemaEnricher": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\MarkingPropertySchemaEnricher",
+            "PhpStanExtractor": "Symfony\\Component\\PropertyInfo\\Extractor\\PhpStanExtractor",
+            "PropertyInfoBundle": "Symfony\\Component\\PropertyInfo\\PropertyInfoBundle",
+            "SerializedName": "Symfony\\Component\\Serializer\\Attribute\\SerializedName",
+            "SerializerBundle": "Symfony\\Component\\Serializer\\SerializerBundle",
+            "Type": "Symfony\\Component\\TypeInfo\\Type",
+            "Assert": "Symfony\\Component\\Validator\\Constraints",
+            "ValidationBundle": "Symfony\\Component\\Validator\\ValidationBundle"
+        },
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "publishedOn",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Serializer\\Attribute\\SerializedName",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "cHVibGlzaGVkX29u"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        },
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "publishedOn",
+                "class": "Symfony\\Component\\JsonSchema\\Tests\\JsonSchemaBundleTestArticle",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "DateTimeImmutable",
+                "default": null,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonSchema\\Tests\\JsonSchemaBundleTestCoupon",
+        "kind": "class",
+        "abstract": false,
+        "file": "JsonSchemaBundleTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "doc": null,
+        "uses": {
+            "RequiresMethod": "PHPUnit\\Framework\\Attributes\\RequiresMethod",
+            "TestCase": "PHPUnit\\Framework\\TestCase",
+            "TaggedIteratorArgument": "Symfony\\Component\\DependencyInjection\\Argument\\TaggedIteratorArgument",
+            "ContainerBuilder": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+            "AbstractKernel": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+            "BundleInterface": "Symfony\\Component\\DependencyInjection\\Kernel\\BundleInterface",
+            "Filesystem": "Symfony\\Component\\Filesystem\\Filesystem",
+            "JsonSchemaConstraint": "Symfony\\Component\\JsonSchema\\Attribute\\JsonSchemaConstraint",
+            "Configuration": "Symfony\\Component\\JsonSchema\\Configuration",
+            "JsonSchemaBundle": "Symfony\\Component\\JsonSchema\\JsonSchemaBundle",
+            "PropertySchema": "Symfony\\Component\\JsonSchema\\PropertySchemaEnricher\\PropertySchema",
+            "PropertySchemaEnricherInterface": "Symfony\\Component\\JsonSchema\\PropertySchemaEnricher\\PropertySchemaEnricherInterface",
+            "SchemaDocument": "Symfony\\Component\\JsonSchema\\SchemaDocument",
+            "SchemaGeneratorInterface": "Symfony\\Component\\JsonSchema\\SchemaGeneratorInterface",
+            "Author": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Author",
+            "BookWithAuthors": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\BookWithAuthors",
+            "Drawing": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Drawing",
+            "FixedPropertySchemaProvider": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\FixedPropertySchemaProvider",
+            "Inbox": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Generic\\Inbox",
+            "IdentifierDefinitionProcessor": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\IdentifierDefinitionProcessor",
+            "IriReferenceClassSchemaResolver": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\IriReferenceClassSchemaResolver",
+            "JsonSchemaBundleTestAppBundle": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\JsonSchemaBundleTestAppBundle",
+            "JsonSchemaBundleTestKernel": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\JsonSchemaBundleTestKernel",
+            "MarkingPropertySchemaEnricher": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\MarkingPropertySchemaEnricher",
+            "PhpStanExtractor": "Symfony\\Component\\PropertyInfo\\Extractor\\PhpStanExtractor",
+            "PropertyInfoBundle": "Symfony\\Component\\PropertyInfo\\PropertyInfoBundle",
+            "SerializedName": "Symfony\\Component\\Serializer\\Attribute\\SerializedName",
+            "SerializerBundle": "Symfony\\Component\\Serializer\\SerializerBundle",
+            "Type": "Symfony\\Component\\TypeInfo\\Type",
+            "Assert": "Symfony\\Component\\Validator\\Constraints",
+            "ValidationBundle": "Symfony\\Component\\Validator\\ValidationBundle"
+        },
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "code",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Length",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWF4"
+                                    ],
+                                    [
+                                        "int",
+                                        10
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        },
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "code",
+                "class": "Symfony\\Component\\JsonSchema\\Tests\\JsonSchemaBundleTestCoupon",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonSchema\\Tests\\JsonSchemaBundleTestEvent",
+        "kind": "class",
+        "abstract": false,
+        "file": "JsonSchemaBundleTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "doc": null,
+        "uses": {
+            "RequiresMethod": "PHPUnit\\Framework\\Attributes\\RequiresMethod",
+            "TestCase": "PHPUnit\\Framework\\TestCase",
+            "TaggedIteratorArgument": "Symfony\\Component\\DependencyInjection\\Argument\\TaggedIteratorArgument",
+            "ContainerBuilder": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+            "AbstractKernel": "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+            "BundleInterface": "Symfony\\Component\\DependencyInjection\\Kernel\\BundleInterface",
+            "Filesystem": "Symfony\\Component\\Filesystem\\Filesystem",
+            "JsonSchemaConstraint": "Symfony\\Component\\JsonSchema\\Attribute\\JsonSchemaConstraint",
+            "Configuration": "Symfony\\Component\\JsonSchema\\Configuration",
+            "JsonSchemaBundle": "Symfony\\Component\\JsonSchema\\JsonSchemaBundle",
+            "PropertySchema": "Symfony\\Component\\JsonSchema\\PropertySchemaEnricher\\PropertySchema",
+            "PropertySchemaEnricherInterface": "Symfony\\Component\\JsonSchema\\PropertySchemaEnricher\\PropertySchemaEnricherInterface",
+            "SchemaDocument": "Symfony\\Component\\JsonSchema\\SchemaDocument",
+            "SchemaGeneratorInterface": "Symfony\\Component\\JsonSchema\\SchemaGeneratorInterface",
+            "Author": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Author",
+            "BookWithAuthors": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\BookWithAuthors",
+            "Drawing": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Drawing",
+            "FixedPropertySchemaProvider": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\FixedPropertySchemaProvider",
+            "Inbox": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\Generic\\Inbox",
+            "IdentifierDefinitionProcessor": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\IdentifierDefinitionProcessor",
+            "IriReferenceClassSchemaResolver": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\IriReferenceClassSchemaResolver",
+            "JsonSchemaBundleTestAppBundle": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\JsonSchemaBundleTestAppBundle",
+            "JsonSchemaBundleTestKernel": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\JsonSchemaBundleTestKernel",
+            "MarkingPropertySchemaEnricher": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\MarkingPropertySchemaEnricher",
+            "PhpStanExtractor": "Symfony\\Component\\PropertyInfo\\Extractor\\PhpStanExtractor",
+            "PropertyInfoBundle": "Symfony\\Component\\PropertyInfo\\PropertyInfoBundle",
+            "SerializedName": "Symfony\\Component\\Serializer\\Attribute\\SerializedName",
+            "SerializerBundle": "Symfony\\Component\\Serializer\\SerializerBundle",
+            "Type": "Symfony\\Component\\TypeInfo\\Type",
+            "Assert": "Symfony\\Component\\Validator\\Constraints",
+            "ValidationBundle": "Symfony\\Component\\Validator\\ValidationBundle"
+        },
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "title",
+                    [
+                        {
+                            "name": "Symfony\\Component\\JsonSchema\\Attribute\\JsonSchemaConstraint",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "ZGVzY3JpcHRpb24="
+                                    ],
+                                    [
+                                        "string",
+                                        "RnJvbSB0aGUgYXR0cmlidXRlLg=="
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        },
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "startsAt",
+                "class": "Symfony\\Component\\JsonSchema\\Tests\\JsonSchemaBundleTestEvent",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "DateTimeImmutable",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "title",
+                "class": "Symfony\\Component\\JsonSchema\\Tests\\JsonSchemaBundleTestEvent",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null
+            }
+        ],
+        "constants": []
     }
 ]
