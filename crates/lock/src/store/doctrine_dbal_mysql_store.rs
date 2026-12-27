@@ -182,7 +182,18 @@ impl Drop for DoctrineDbalMysqlStore {
     }
 }
 
+impl crate::CloseableStore for DoctrineDbalMysqlStore {
+    fn close(&self) -> Result<()> {
+        Self::close(self);
+        Ok(())
+    }
+}
+
 impl PersistingStoreInterface for DoctrineDbalMysqlStore {
+    fn as_closeable(&self) -> Option<&dyn crate::CloseableStore> {
+        Some(self)
+    }
+
     fn save(&self, key: &Key) -> Result<()> {
         self.save_with_timeout(key, 0)
     }

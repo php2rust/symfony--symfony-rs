@@ -29,6 +29,7 @@ assert_eq!(Some("</style.css>; rel=\"preload\"; as=\"style\"".into()), header);
 | `JsonLinksetSerializer`, `JsonLinksetParser`: links as an `application/linkset+json` document (RFC 9264) and back, by context (`anchor`) and relation type | `JsonLinkset*.php` | JsonLinksetSerializerTest, JsonLinksetParserTest |
 | `LinkTemplateHeaderSerializer`, `LinkTemplateHeaderParser`: templated links as `Link-Template` header values (RFC 9652) and back; an invalid header gives no links | `LinkTemplateHeader*.php` | LinkTemplateHeaderSerializerTest, LinkTemplateHeaderParserTest |
 | `AddLinkHeaderListener`: the main request's links appended to the response's `Link` header, the templated ones to `Link-Template` | `EventListener/AddLinkHeaderListener.php` | AddLinkHeaderListenerTest |
+| `WebLinkBundle` and its `Resources/config/web_link.php` (feature `dependency-injection`), with the container constructors of its services | `WebLinkBundle.php` | WebLinkBundleTest, WebLinkBundleExtensionTest; the tests boot a kernel (`symfony-bundle-test`) |
 
 The PSR-13 interfaces (`psr/link`) are not separate Rust traits: `Link`
 and `GenericLinkProvider` are their only implementations here, and their

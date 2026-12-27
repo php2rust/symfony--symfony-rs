@@ -17,7 +17,8 @@ path = "tests/main.rs"
 # The DependencyInjection namespace (AddMimeTypeGuesserPass), which edits
 # container definitions (symfony/dependency-injection is in upstream's
 # require-dev only).
-dependency-injection = ["dep:symfony-dependency-injection"]
+# The component's bundle needs symfony/config too.
+dependency-injection = ["dep:symfony-config", "dep:symfony-dependency-injection"]
 # LeagueHtmlToMarkdownConverter (league/html-to-markdown is a suggested
 # package upstream).
 html-to-markdown = ["dep:php2rust-html-to-markdown"]
@@ -29,6 +30,8 @@ pgp = ["dep:php2rs-rustfony-process"]
 clock = ["dep:php2rs-rustfony-clock"]
 
 [dependencies]
+# The bundle.
+symfony-config = { path = "../config", optional = true }
 # PHP's view of the filesystem (is_file(), is_readable()).
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 # FileinfoMimeTypeGuesser: libmagic in safe Rust and its rule database,
@@ -68,6 +71,8 @@ cbc = { version = "0.2.1", features = ["alloc"] }
 
 [dev-dependencies]
 rstest = "0.26.1"
+# The bundle tests.
+symfony-bundle-test = { path = "../bundle-test" }
 encoding_rs = "0.8.44"
 # The S/MIME tests verify and decrypt as openssl_pkcs7_verify() and
 # openssl_pkcs7_decrypt() do; the DKIM tests hash bodies.

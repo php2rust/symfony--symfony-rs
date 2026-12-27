@@ -21,6 +21,6 @@ Pipes/PipesInterface.php	PipesInterface	11	ported	crates/process/src/pipes.rs
 Pipes/UnixPipes.php	UnixPipes	108	ported	crates/process/src/pipes.rs
 Pipes/WindowsPipes.php	WindowsPipes	141	ported	crates/process/src/windows_pipes.rs
 Process.php	Process	994	ported	crates/process/src/process.rs
-ProcessBundle.php	ProcessBundle	18	pending	
+ProcessBundle.php	ProcessBundle	18	ported	crates/process-dependency-injection/src/process_bundle.rs
 ProcessUtils.php	ProcessUtils	30	ported	crates/process/src/process_utils.rs
-Resources/config/process.php	-	9	pending	
+Resources/config/process.php	-	9	ported	crates/process-dependency-injection/src/process_config.rs

@@ -14,6 +14,8 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod event_listener;
 pub mod exception;
 pub mod generic_link_provider;

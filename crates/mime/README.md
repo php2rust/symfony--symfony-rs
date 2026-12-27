@@ -1,8 +1,7 @@
 # symfony-mime (subset)
 
 Private workspace crate of symfony-rs: a port of
-[symfony/mime](https://github.com/symfony/mime) (v8.2.2). Its
-bundle (`MimeBundle`) is not ported yet. It has the MIME type part that
+[symfony/mime](https://github.com/symfony/mime) (v8.2.2). It has the MIME type part that
 HttpFoundation's `File` and `UploadedFile` use, `CharacterStream`, the
 encoders, `Address`, the headers, the parts, `RawMessage`, `Message`,
 `Email`, `DraftEmail`, `MessageConverter`, the `Test\Constraint` classes,
@@ -31,6 +30,7 @@ the `Crypto` classes (DKIM, S/MIME, PGP/MIME).
 | `php` | PHP's `strip_tags()` without allowed tags (`DefaultHtmlToTextConverter`): NUL bytes dropped, `<` before whitespace kept, nested `<`, quotes, `<?...?>`, `<!...>` and `<!--...-->` as PHP reads them; PHP's `quoted_printable_encode()`, which `QpContentEncoder` calls: a CRLF pair kept, control characters, DEL, bytes above 0x7F, `=` and a space before CR as `=XX`, soft breaks within 75 characters (an encoded byte breaks earlier by the rest of the UTF-8 sequence it starts) | 4,925 `strip_tags()` answers (`scripts/record.sh mime-strip-tags`, tests/data/strip_tags.json) and 239 `quoted_printable_encode()` answers (`scripts/record.sh mime-quoted-printable`, tests/data/quoted_printable_encode.json) of PHP 8.4.27: every one matches | Written from PHP's answers, not its source |
 | `exception` | `LogicException`, `InvalidArgumentException`, `RuntimeException`, `RfcComplianceException`, `AddressEncoderException`, `ExceptionInterface` (and PHP's `TypeError`), with `instanceof` (`Error::is_a`) | The tests' `expectException` checks | One error type; messages are upstream's |
 | `dependency_injection` (feature `dependency-injection`) | Symfony `AddMimeTypeGuesserPass`: a `registerGuesser()` call on `mime_types` for each `mime.mime_type_guesser` service, and `mime_types` made public when one is tagged; `register_classes()` gives a container's class registry the pass's constructor, for `FrameworkBundle`'s `addCompilerPassIfExists()`, and `MimeTypes`' (`mime_types_object`: the `mime_types` service as a PHP object, `new MimeTypes($map)`, `setDefault()`, `getDefault()`, `registerGuesser()` of another `MimeTypes` or any `MimeTypeGuesserInterface` object, whose methods are called by name, the lookups; `MimeTypes`' guessers are behind a lock, so a shared default can take a guesser) | AddMimeTypeGuesserPassTest 3 of 3; tests/mime_types_object_test.rs (3); FrameworkBundle's MimeTypeGuesserBootTest | symfony/dependency-injection is in upstream's require-dev only, hence the feature |
+| `bundle` (feature `dependency-injection`) | Symfony `MimeBundle` and its `Resources/config/mime_type.php`: `mime_types`, and at boot the container's instance as the default | MimeBundleTest 3 of 3 | |
 
 The `FileBinaryMimeTypeGuesser` tests run where `file` is installed
 (Linux and macOS); elsewhere they are skipped, as upstream skips them

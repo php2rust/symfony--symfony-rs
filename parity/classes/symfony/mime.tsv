@@ -51,7 +51,7 @@ HtmlToTextConverter/HtmlToTextConverterInterface.php	HtmlToTextConverterInterfac
 HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	LeagueHtmlToMarkdownConverter	18	ported	crates/mime/src/html_to_text_converter/league_html_to_markdown_converter.rs
 Message.php	Message	112	ported	crates/mime/src/message.rs crates/mime/src/serialization.rs
 MessageConverter.php	MessageConverter	87	ported	crates/mime/src/message_converter.rs
-MimeBundle.php	MimeBundle	31	pending	
+MimeBundle.php	MimeBundle	31	ported	crates/mime/src/bundle/mod.rs
 MimeTypeGuesserInterface.php	MimeTypeGuesserInterface	6	ported	crates/mime/src/mime_types.rs
 MimeTypes.php	MimeTypes	3796	ported	crates/mime/src/map.rs crates/mime/src/mime_types.rs
 MimeTypesInterface.php	MimeTypesInterface	6	ported	crates/mime/src/mime_types.rs
@@ -75,7 +75,7 @@ Part/PgpSignaturePart.php	PgpSignaturePart	20	ported	crates/mime/src/part/pgp_pa
 Part/SMimePart.php	SMimePart	82	ported	crates/mime/src/part/smime_part.rs crates/mime/src/serialization.rs
 Part/TextPart.php	TextPart	201	ported	crates/mime/src/part/text_part.rs crates/mime/src/serialization.rs
 RawMessage.php	RawMessage	80	ported	crates/mime/src/raw_message.rs crates/mime/src/serialization.rs
-Resources/config/mime_type.php	-	12	pending	
+Resources/config/mime_type.php	-	12	ported	crates/mime/src/bundle/mime_type.rs
 Test/Constraint/EmailAddressContains.php	EmailAddressContains	39	ported	crates/mime/src/test/constraint/email_address_contains.rs
 Test/Constraint/EmailAttachmentCount.php	EmailAttachmentCount	26	ported	crates/mime/src/test/constraint/email_attachment_count.rs
 Test/Constraint/EmailHasHeader.php	EmailHasHeader	25	ported	crates/mime/src/test/constraint/email_has_header.rs

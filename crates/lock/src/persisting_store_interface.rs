@@ -46,6 +46,11 @@ pub trait PersistingStoreInterface: Send + Sync + fmt::Debug {
         None
     }
 
+    /// The store, when its class has a `close()` method.
+    fn as_closeable(&self) -> Option<&dyn CloseableStore> {
+        None
+    }
+
     /// `get_debug_type($store)`, for log contexts.
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Lock\\PersistingStoreInterface".to_owned()
@@ -56,6 +61,17 @@ pub trait PersistingStoreInterface: Send + Sync + fmt::Debug {
     fn as_any(&self) -> Option<&dyn Any> {
         None
     }
+}
+
+/// A store that has a `close()` method (upstream has no interface for
+/// it: the kernel calls the method at shutdown when it exists).
+pub trait CloseableStore {
+    /// `close()`: closes the connection that the store created itself.
+    ///
+    /// # Errors
+    ///
+    /// The store's exception.
+    fn close(&self) -> Result<()>;
 }
 
 /// `BlockingStoreInterface`.

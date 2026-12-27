@@ -12,7 +12,10 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
+use symfony_dependency_injection::bundle_support::service::{
+    Service, add_class, argument, type_error,
+};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
@@ -21,8 +24,10 @@ use crate::LockInterface;
 use crate::exception::Exception;
 use crate::lock::Store;
 use crate::lock_factory::LockFactory;
+use crate::store::combined_store::CombinedStore;
 use crate::store::store_factory::StoreFactory;
-use crate::store::{FlockStore, InMemoryStore};
+use crate::store::{FlockStore, InMemoryStore, SemaphoreStore};
+use crate::strategy::{ConsensusStrategy, StrategyInterface, UnanimousStrategy};
 
 /// `LockFactory::class`.
 pub const LOCK_FACTORY: &str = "Symfony\\Component\\Lock\\LockFactory";
@@ -40,6 +45,13 @@ const SHARED_LOCK_INTERFACE: &str = "Symfony\\Component\\Lock\\SharedLockInterfa
 
 /// `StoreFactory::class`.
 pub const STORE_FACTORY: &str = "Symfony\\Component\\Lock\\Store\\StoreFactory";
+
+/// `StrategyInterface::class`.
+const STRATEGY_INTERFACE: &str = "Symfony\\Component\\Lock\\Strategy\\StrategyInterface";
+/// `ConsensusStrategy::class`.
+const CONSENSUS_STRATEGY: &str = "Symfony\\Component\\Lock\\Strategy\\ConsensusStrategy";
+/// `UnanimousStrategy::class`.
+const UNANIMOUS_STRATEGY: &str = "Symfony\\Component\\Lock\\Strategy\\UnanimousStrategy";
 
 /// A lock store service.
 pub struct StoreObject {
@@ -74,6 +86,31 @@ impl PhpObject for StoreObject {
 
     fn instance_of(&self, class: &str) -> bool {
         PERSISTING_STORE_INTERFACE.eq_ignore_ascii_case(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.store
+            .as_closeable()
+            .map(|_| "close".to_owned())
+            .into_iter()
+            .collect()
+    }
+
+    /// `close()`, which the kernel calls at shutdown.
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        if !name.eq_ignore_ascii_case("close") {
+            return None;
+        }
+        let closed = self.store.as_closeable()?.close();
+        Some(
+            closed
+                .map(|()| Value::Null)
+                .map_err(|e| Thrown::new(e.class_name(), e.message(), 0)),
+        )
     }
 }
 
@@ -222,14 +259,6 @@ pub fn lock_factory_of(value: &Value) -> Option<LockFactory> {
     Some(object.factory().clone())
 }
 
-fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
-    arguments
-        .get(&Key::Int(position))
-        .or_else(|| arguments.get(&Key::from(name)))
-        .cloned()
-        .unwrap_or_default()
-}
-
 /// `new LockFactory($store)`.
 fn new_lock_factory(arguments: &PhpArray) -> Result<Value> {
     let store = argument(arguments, 0, "store");
@@ -250,8 +279,9 @@ fn error(e: &Exception) -> Error {
     Error::new(ErrorKind::Other(e.class_name().to_owned()), e.message())
 }
 
-/// `StoreFactory::createStore(object|string $connection)`: a DSN, or a
-/// connection object that `connection_of` makes a store for.
+/// `StoreFactory::createStore(object|string $connection, bool $advisory
+/// = false)`: a DSN, or a connection object that `connection_of` makes a
+/// store for (its second argument is `$advisory`).
 ///
 /// This crate knows no connection object of a container. A crate that has
 /// one (the Doctrine bundle) gives `connection_of` and declares its own
@@ -262,10 +292,11 @@ fn error(e: &Exception) -> Error {
 /// The exception of the store factory.
 pub fn create_store(
     arguments: &PhpArray,
-    connection_of: impl FnOnce(&Value) -> Option<crate::exception::Result<Store>>,
+    connection_of: impl FnOnce(&Value, bool) -> Option<crate::exception::Result<Store>>,
 ) -> Result<Value> {
     let connection = argument(arguments, 0, "connection");
-    let store = if let Some(store) = connection_of(&connection) {
+    let advisory = argument(arguments, 1, "advisory").is_truthy();
+    let store = if let Some(store) = connection_of(&connection, advisory) {
         store
     } else if connection.as_object().is_some() {
         Err(Exception::invalid_argument(format!(
@@ -302,7 +333,7 @@ pub fn with_create_store(
     );
 }
 
-/// `new FlockStore($lockPath)`.
+/// `new FlockStore($lockPath, $removeOnRelease)`.
 fn new_flock_store(arguments: &PhpArray) -> Result<Value> {
     let path = match argument(arguments, 0, "lockPath") {
         Value::Null => None,
@@ -310,10 +341,62 @@ fn new_flock_store(arguments: &PhpArray) -> Result<Value> {
             .to_php_string()
             .map(|path| path.to_string_lossy().into_owned()),
     };
-    let store = FlockStore::new(path.as_deref()).map_err(|e| error(&e))?;
+    let store = FlockStore::new(path.as_deref())
+        .map_err(|e| error(&e))?
+        .with_remove_on_release(argument(arguments, 1, "removeOnRelease").is_truthy());
     Ok(StoreObject::value(
         crate::store::flock_store::CLASS,
         Arc::new(store),
+    ))
+}
+
+/// `new SemaphoreStore($projectId)`.
+fn new_semaphore_store(arguments: &PhpArray) -> Result<Value> {
+    let project_id = argument(arguments, 0, "projectId")
+        .to_php_string()
+        .unwrap_or_default();
+    SemaphoreStore::new(&project_id.to_string_lossy()).map_err(|e| error(&e))?;
+    Err(Error::logic(format!(
+        "The \"{}\" lock store is not ported.",
+        crate::store::semaphore_store::CLASS
+    )))
+}
+
+/// `new CombinedStore($stores, $strategy)`.
+fn new_combined_store(arguments: &PhpArray) -> Result<Value> {
+    let class = crate::store::combined_store::CLASS;
+    let stores = argument(arguments, 0, "stores");
+    let stores = stores
+        .as_array()
+        .ok_or_else(|| type_error(class, 0, "stores", "array", &stores))?
+        .values()
+        .map(|store| {
+            store_of(store).ok_or_else(|| {
+                error(&Exception::invalid_argument(format!(
+                    "The store must implement \"{PERSISTING_STORE_INTERFACE}\". Got \"{}\".",
+                    store.debug_type()
+                )))
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let strategy = argument(arguments, 1, "strategy");
+    let strategy: Arc<dyn StrategyInterface> =
+        if Service::<ConsensusStrategy>::of(&strategy).is_some() {
+            Arc::new(ConsensusStrategy)
+        } else if Service::<UnanimousStrategy>::of(&strategy).is_some() {
+            Arc::new(UnanimousStrategy)
+        } else {
+            return Err(type_error(
+                class,
+                1,
+                "strategy",
+                STRATEGY_INTERFACE,
+                &strategy,
+            ));
+        };
+    Ok(StoreObject::value(
+        class,
+        Arc::new(CombinedStore::new(stores, strategy)),
     ))
 }
 
@@ -328,11 +411,40 @@ fn add(registry: &mut ClassRegistry, class: &str, constructor: fn(&PhpArray) -> 
 }
 
 /// Declares to `registry` the constructors of `LockFactory`,
-/// `FlockStore` and `InMemoryStore`, and `StoreFactory::createStore()`.
+/// the stores, the strategies and the key normalizer, and
+/// `StoreFactory::createStore()`.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    with_create_store(registry, |arguments| create_store(arguments, |_| None));
+    with_create_store(registry, |arguments| create_store(arguments, |_, _| None));
     add(registry, LOCK_FACTORY, new_lock_factory);
     add(registry, crate::store::flock_store::CLASS, new_flock_store);
+    add(
+        registry,
+        crate::store::semaphore_store::CLASS,
+        new_semaphore_store,
+    );
+    add(
+        registry,
+        crate::store::combined_store::CLASS,
+        new_combined_store,
+    );
+    add_class(registry, CONSENSUS_STRATEGY, &[STRATEGY_INTERFACE], |_| {
+        Ok(Service::new(CONSENSUS_STRATEGY, ConsensusStrategy)
+            .implementing(&[STRATEGY_INTERFACE])
+            .into_value())
+    });
+    add_class(registry, UNANIMOUS_STRATEGY, &[STRATEGY_INTERFACE], |_| {
+        Ok(Service::new(UNANIMOUS_STRATEGY, UnanimousStrategy)
+            .implementing(&[STRATEGY_INTERFACE])
+            .into_value())
+    });
+    #[cfg(feature = "serializer")]
+    add(registry, crate::serializer::CLASS, |_| {
+        Ok(
+            symfony_serializer::component_object::ComponentObject::value(Arc::new(
+                crate::serializer::LockKeyNormalizer,
+            )),
+        )
+    });
     add(registry, crate::store::in_memory_store::CLASS, |_| {
         Ok(StoreObject::value(
             crate::store::in_memory_store::CLASS,

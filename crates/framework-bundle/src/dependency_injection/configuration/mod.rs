@@ -23,7 +23,7 @@ mod http_client;
 mod lock;
 mod mailer;
 mod messenger;
-mod php;
+use symfony_dependency_injection::bundle_support::tree as php;
 mod serializer;
 mod translator;
 mod validation;

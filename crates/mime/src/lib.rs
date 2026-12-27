@@ -12,6 +12,8 @@
 
 pub mod address;
 pub mod body_renderer_interface;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod character_stream;
 pub mod crypto;
 #[cfg(feature = "dependency-injection")]

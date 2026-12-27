@@ -517,7 +517,18 @@ impl DoctrineDbalStore {
     }
 }
 
+impl crate::CloseableStore for DoctrineDbalStore {
+    fn close(&self) -> Result<()> {
+        Self::close(self);
+        Ok(())
+    }
+}
+
 impl PersistingStoreInterface for DoctrineDbalStore {
+    fn as_closeable(&self) -> Option<&dyn crate::CloseableStore> {
+        Some(self)
+    }
+
     fn as_any(&self) -> Option<&dyn std::any::Any> {
         Some(self)
     }

@@ -8,7 +8,7 @@
 
 use std::fmt;
 
-use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 
 use crate::exception::{Error, Result};
 use crate::process::Process;
@@ -86,7 +86,62 @@ pub struct RunProcessContext {
     pub error_output: Option<String>,
 }
 
+/// The message as a PHP object (what a bus gives to the handler).
+impl PhpObject for RunProcessMessage {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let text = |value: Option<&str>| value.map_or(Value::Null, Value::from);
+        let mut properties = PhpArray::new();
+        properties.insert(
+            "command",
+            Value::Array(PhpArray::list(
+                self.command.iter().map(|part| Value::from(part.as_str())),
+            )),
+        );
+        properties.insert("cwd", text(self.cwd.as_deref()));
+        properties.insert("env", self.env.clone().map_or(Value::Null, Value::Array));
+        properties.insert(
+            "input",
+            match &self.input {
+                Some(Input::Text(input)) => Value::string(input.clone()),
+                Some(Input::Stream(input)) => Value::Resource(input.clone()),
+                _ => Value::Null,
+            },
+        );
+        properties.insert("timeout", self.timeout.map_or(Value::Null, Value::Float));
+        properties.insert("commandLine", text(self.command_line.as_deref()));
+        properties
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(PhpString::from(self.to_string()))
+    }
+}
+
+/// The context as a PHP object (the handler's result).
+impl PhpObject for RunProcessContext {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let text = |value: Option<&str>| value.map_or(Value::Null, Value::from);
+        let mut properties = PhpArray::new();
+        properties.insert("exitCode", self.exit_code.map_or(Value::Null, Value::Int));
+        properties.insert("output", text(self.output.as_deref()));
+        properties.insert("errorOutput", text(self.error_output.as_deref()));
+        properties.insert("message", Value::new_object(self.message.clone()));
+        properties
+    }
+}
+
 impl RunProcessContext {
+    /// The PHP class name.
+    pub const CLASS: &'static str = "Symfony\\Component\\Process\\Messenger\\RunProcessContext";
+
     /// `new RunProcessContext($message, $process)`.
     pub fn new(message: RunProcessMessage, process: &Process) -> Result<Self> {
         let no_output = !process.is_started() || process.is_output_disabled();
@@ -112,6 +167,10 @@ impl RunProcessContext {
 pub struct RunProcessMessageHandler;
 
 impl RunProcessMessageHandler {
+    /// The PHP class name.
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Process\\Messenger\\RunProcessMessageHandler";
+
     /// `__invoke($message)`: runs the process (`mustRun()`). A
     /// `ProcessFailedException` becomes a `RunProcessFailedException`
     /// with the context.

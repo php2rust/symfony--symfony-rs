@@ -419,7 +419,22 @@ impl PdoStore {
     }
 }
 
+impl crate::CloseableStore for PdoStore {
+    fn close(&self) -> Result<()> {
+        Self::close(self);
+        Ok(())
+    }
+}
+
 impl PersistingStoreInterface for PdoStore {
+    fn as_closeable(&self) -> Option<&dyn crate::CloseableStore> {
+        Some(self)
+    }
+
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn save(&self, key: &Key) -> Result<()> {
         key.reduce_lifetime(self.initial_ttl_f64());
 

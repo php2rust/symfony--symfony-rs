@@ -23,6 +23,7 @@ assert_eq!("1BihbxwwQ4NZZpKRH9JDCz", uuid.to_base58());
 | The factories, `MockUuidFactory` and its three anonymous factories; `UuidFactory` and `UlidFactory` are PHP objects (`PhpObject`, of their class) | `Factory/*.php` | UuidFactoryTest, UlidFactoryTest, MockUuidFactoryTest |
 | `uuid:generate`, `uuid:inspect`, `ulid:generate`, `ulid:inspect` (feature `console`) | `Command/*.php` | the four command tests |
 | symfony/console's `UidValueResolver` (feature `console`; it lives here because this crate depends on console): an `#[Argument]` or `#[Option]` of one of the component's uid classes, from any format (`FORMAT_ALL`), also variadic; the uid as a PHP object (`value::UidValue`, which http-kernel's resolver gives too; with `getDateTime()` for var-dumper's `SymfonyCaster`) | symfony/console `ArgumentResolver/ValueResolver/UidValueResolver.php` | UidValueResolverTest (12 of 12) |
+| `UidBundle`, `RemoveUuid47TransformerPass` and `Resources/config/uid.php` (feature `dependency-injection`); the factories and the transformer are PHP objects | `UidBundle.php`, `DependencyInjection/RemoveUuid47TransformerPass.php` | UidBundleTest; the tests boot a kernel (`symfony-bundle-test`) |
 
 `BinaryUtil::hexToDateTime()` reads `U.u?`; the `?` takes the digit of
 hundreds of nanoseconds, so the port leaves that digit out and reads

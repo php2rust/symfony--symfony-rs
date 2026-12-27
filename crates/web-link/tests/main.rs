@@ -9,6 +9,7 @@
     reason = "a helper of the tests stops the test that calls it"
 )]
 
+mod dependency_injection;
 mod event_listener;
 mod generic_link_provider_test;
 mod http_header_parser_test;
@@ -18,6 +19,7 @@ mod json_linkset_serializer_test;
 mod link_template_header_parser_test;
 mod link_template_header_serializer_test;
 mod link_test;
+mod web_link_bundle_test;
 
 use std::time::{Duration, Instant};
 

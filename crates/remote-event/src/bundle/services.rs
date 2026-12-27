@@ -1,0 +1,40 @@
+//! The run-time constructors of the handler of `RemoteEventBundle`
+//! (feature `dependency-injection`).
+//!
+//! Upstream: none
+
+use std::sync::Arc;
+
+use symfony_dependency_injection::bundle_support::service::{add_class, argument, type_error};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::object::arc_of;
+use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_messenger::dependency_injection::services::HandlerObject;
+
+use crate::messenger::ConsumeRemoteEventHandler;
+
+/// Declares the constructor of `ConsumeRemoteEventHandler` to `registry`.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    add_class(
+        registry,
+        ConsumeRemoteEventHandler::CLASS,
+        &[],
+        |arguments| {
+            let given = argument(arguments, 0, "consumers");
+            let consumers = arc_of::<ServiceLocator>(&given).ok_or_else(|| {
+                type_error(
+                    ConsumeRemoteEventHandler::CLASS,
+                    0,
+                    "consumers",
+                    "Psr\\Container\\ContainerInterface",
+                    &given,
+                )
+            })?;
+            let handler = ConsumeRemoteEventHandler::new(consumers).descriptor();
+            Ok(HandlerObject::value(
+                ConsumeRemoteEventHandler::CLASS,
+                Arc::clone(handler.get_handler()),
+            ))
+        },
+    );
+}

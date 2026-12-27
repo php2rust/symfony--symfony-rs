@@ -22,3 +22,4 @@ assert_eq!("delivered", event.get_name());
 | `ConsumerInterface`, `PayloadConverterInterface`, `#[AsRemoteEventConsumer]` | `Consumer/ConsumerInterface.php`, `PayloadConverterInterface.php`, `Attribute/AsRemoteEventConsumer.php` | symfony/webhook WebhookControllerTest |
 | `ConsumeRemoteEventMessage` (a message-bus object) and `ConsumeRemoteEventHandler` (consumers from a PSR-11 locator, the `LogicException`s of a missing or wrong consumer) | `Messenger/*.php` | tests/messenger.rs |
 | Exceptions and their classes | `Exception/*.php` | the tests above |
+| `RemoteEventBundle` and its `Resources/config/remote_event.php` (feature `dependency-injection`), with the container constructor of `ConsumeRemoteEventHandler` | `RemoteEventBundle.php` | RemoteEventBundleTest; the tests boot a kernel (`symfony-bundle-test`) |

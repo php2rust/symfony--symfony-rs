@@ -12,12 +12,12 @@ Exception/LockStorageException.php	LockStorageException	4	ported	crates/lock/src
 Exception/UnserializableKeyException.php	UnserializableKeyException	4	ported	crates/lock/src/exception.rs
 Key.php	Key	75	ported	crates/lock/src/key.rs
 Lock.php	Lock	185	ported	crates/lock/src/lock.rs
-LockBundle.php	LockBundle	134	pending	
+LockBundle.php	LockBundle	134	ported	crates/lock/src/bundle/mod.rs
 LockFactory.php	LockFactory	23	ported	crates/lock/src/lock_factory.rs
 LockInterface.php	LockInterface	13	ported	crates/lock/src/lock_interface.rs
 NoLock.php	NoLock	30	ported	crates/lock/src/no_lock.rs
 PersistingStoreInterface.php	PersistingStoreInterface	11	ported	crates/lock/src/persisting_store_interface.rs
-Resources/config/lock.php	-	34	pending	
+Resources/config/lock.php	-	34	ported	crates/lock/src/bundle/lock_config.rs
 Serializer/LockKeyNormalizer.php	LockKeyNormalizer	35	ported	crates/lock/src/serializer.rs
 SharedLockInterface.php	SharedLockInterface	7	ported	crates/lock/src/lock_interface.rs
 SharedLockStoreInterface.php	SharedLockStoreInterface	6	ported	crates/lock/src/persisting_store_interface.rs

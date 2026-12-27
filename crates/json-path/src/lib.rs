@@ -4,6 +4,8 @@
 //! Upstream: none
 
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod exception;
 pub mod function_return_type;
 pub mod functions;

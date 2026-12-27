@@ -1,6 +1,6 @@
 # symfony/web-link at 5a8a847d3f86ef695a46d10d3591c9eb0ba35dde: upstream test	method	status	rust test
-Tests/DependencyInjection/WebLinkBundleExtensionTest.php	WebLinkBundleExtensionTest::testWebLink	pending	
-Tests/DependencyInjection/WebLinkBundleExtensionTest.php	WebLinkBundleExtensionTest::testWebLinkDisabled	pending	
+Tests/DependencyInjection/WebLinkBundleExtensionTest.php	WebLinkBundleExtensionTest::testWebLink	ported	crates/web-link/tests/dependency_injection/web_link_bundle_extension_test.rs::testWebLink
+Tests/DependencyInjection/WebLinkBundleExtensionTest.php	WebLinkBundleExtensionTest::testWebLinkDisabled	ported	crates/web-link/tests/dependency_injection/web_link_bundle_extension_test.rs::testWebLinkDisabled
 Tests/EventListener/AddLinkHeaderListenerTest.php	AddLinkHeaderListenerTest::testOnKernelResponse	ported	crates/web-link/tests/event_listener/add_link_header_listener_test.rs::testOnKernelResponse
 Tests/EventListener/AddLinkHeaderListenerTest.php	AddLinkHeaderListenerTest::testOnKernelResponseDoesNotSendAnEmptyLinkHeader	ported	crates/web-link/tests/event_listener/add_link_header_listener_test.rs::testOnKernelResponseDoesNotSendAnEmptyLinkHeader
 Tests/EventListener/AddLinkHeaderListenerTest.php	AddLinkHeaderListenerTest::testOnKernelResponseIgnoresSubRequests	ported	crates/web-link/tests/event_listener/add_link_header_listener_test.rs::testOnKernelResponseIgnoresSubRequests
@@ -91,4 +91,4 @@ Tests/LinkTest.php	LinkTest::testConstructor	ported	crates/web-link/tests/link_t
 Tests/LinkTest.php	LinkTest::testMultipleRels	ported	crates/web-link/tests/link_test.rs::testMultipleRels
 Tests/LinkTest.php	LinkTest::testNotTemplated	ported	crates/web-link/tests/link_test.rs::testNotTemplated
 Tests/LinkTest.php	LinkTest::testTemplated	ported	crates/web-link/tests/link_test.rs::testTemplated
-Tests/WebLinkBundleTest.php	WebLinkBundleTest::testLinkHeaderListenerIsRegistered	pending	
+Tests/WebLinkBundleTest.php	WebLinkBundleTest::testLinkHeaderListenerIsRegistered	ported	crates/web-link/tests/web_link_bundle_test.rs::testLinkHeaderListenerIsRegistered
