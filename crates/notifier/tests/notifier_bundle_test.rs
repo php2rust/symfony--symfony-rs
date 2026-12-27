@@ -12,7 +12,9 @@ use std::path::Path;
 
 use php_value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
-use symfony_bundle_test::{container, load as load_extension, reference_id, registry};
+use symfony_bundle_test::{
+    assert_equals, container, load as load_extension, reference_id, registry,
+};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
@@ -354,7 +356,7 @@ fn testASpecificMessageBusIsInjectedInTheChannels() {
         "notifier.channel.email",
         "notifier.channel.sms",
     ] {
-        assert_eq!(bus, argument(&container, id, 1), "{id}");
+        assert_equals(&bus, &argument(&container, id, 1), id);
     }
 }
 
@@ -457,7 +459,11 @@ fn testTheNotificationLoggerListenerIsRegisteredOnlyForItsConsumers(
     } else {
         PhpArray::new()
     };
-    assert_eq!(expected, container.get_definition(id).unwrap().arguments());
+    assert_equals(
+        &expected.into(),
+        &container.get_definition(id).unwrap().arguments().into(),
+        id,
+    );
 }
 
 #[test]
@@ -494,7 +500,7 @@ fn testTheWebhookRequestParsersAreGivenTheClock() {
 
     for provider in ["sweego", "vonage"] {
         let id = format!("notifier.webhook.request_parser.{provider}");
-        assert_eq!(clock, argument(&container, &id, 0), "{provider}");
+        assert_equals(&clock, &argument(&container, &id, 0), provider);
     }
 }
 

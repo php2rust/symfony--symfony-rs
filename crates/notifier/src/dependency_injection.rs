@@ -24,7 +24,10 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::service_locator::ServiceLocator;
-use symfony_event_dispatcher::dependency_injection::{CallableObject, callable_of, dispatcher_of};
+use symfony_event_dispatcher::Subscription;
+use symfony_event_dispatcher::dependency_injection::{
+    CallableObject, callable_of, declare_subscriber, dispatcher_of,
+};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::dependency_injection::services::HttpClientObject;
 use symfony_http_foundation::request_stack_object::{CLASS as REQUEST_STACK, RequestStackObject};
@@ -33,12 +36,14 @@ use symfony_mailer::messenger::SendEmailMessage;
 use symfony_mailer::shared::{EnvelopeRef, SharedMessage as MailerMessage};
 use symfony_messenger::MessageBusInterface;
 use symfony_messenger::dependency_injection::services::{HandlerObject, bus_of, declare_handler};
+use symfony_messenger::event::WorkerMessageFailedEvent;
 
 use crate::bus::{MessengerBus, SharedBus, message_of};
 use crate::channel::browser_channel::BrowserChannel;
 use crate::channel::email_channel::{EmailBus, EmailChannel};
 use crate::channel::{ChannelPolicy, ChannelPolicyInterface, Kind, MessageChannel, SharedChannel};
 use crate::chatter::Chatter;
+use crate::event::MessageEvent;
 use crate::event_listener::notification_logger_listener::Disabled;
 use crate::event_listener::{NotificationLoggerListener, SendFailedMessageToNotifierListener};
 use crate::exception::Error as NotifierError;
@@ -1043,6 +1048,29 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         &RECIPIENT_INTERFACES,
         new_recipient,
     );
+    register_listeners(registry);
+    #[cfg(feature = "data-collector")]
+    collector::register_classes(registry);
+}
+
+/// The listeners.
+fn register_listeners(registry: &mut ClassRegistry) {
+    declare_subscriber(
+        registry,
+        NotificationLoggerListener::CLASS,
+        [(
+            MessageEvent::CLASS,
+            Subscription::Prioritized("onNotification", -255),
+        )],
+    );
+    declare_subscriber(
+        registry,
+        SendFailedMessageToNotifierListener::CLASS,
+        [(
+            WorkerMessageFailedEvent::CLASS,
+            Subscription::Method("onMessageFailed"),
+        )],
+    );
     add(
         registry,
         NotificationLoggerListener::CLASS,
@@ -1055,8 +1083,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         &[EVENT_SUBSCRIBER_INTERFACE],
         new_send_failed_message_to_notifier_listener,
     );
-    #[cfg(feature = "data-collector")]
-    collector::register_classes(registry);
 }
 
 /// The `notifier.data_collector` service (feature `data-collector`).

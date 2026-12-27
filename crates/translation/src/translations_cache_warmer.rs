@@ -13,7 +13,7 @@ use std::sync::Mutex;
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::bundle_support::service::{add_class, argument};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::service_object::call_method;
 
@@ -156,4 +156,16 @@ pub(crate) fn register_classes(registry: &mut ClassRegistry) {
             ))))
         },
     );
+    if let Some(class) = registry.class(CLASS) {
+        registry.add_class(
+            (*class).clone().with_method(
+                MethodMetadata::public("getSubscribedServices")
+                    .with_static(true)
+                    .with_return_type("array")
+                    .with_returns(Value::Array(
+                        TranslationsCacheWarmer::get_subscribed_services(),
+                    )),
+            ),
+        );
+    }
 }

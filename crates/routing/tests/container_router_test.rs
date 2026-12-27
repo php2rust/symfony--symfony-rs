@@ -157,7 +157,7 @@ fn testConstructThrowsOnNonSymfonyNorPsr11Container() {
             None,
         ),
         "LogicException",
-        "You should either pass a \"Symfony\\Component\\DependencyInjection\\ContainerInterface\" instance or provide the $parameters argument of the \"Symfony\\Bundle\\FrameworkBundle\\Routing\\Router::__construct\" method.",
+        "You should either pass a \"Symfony\\Component\\DependencyInjection\\ContainerInterface\" instance or provide the $parameters argument of the \"Symfony\\Component\\Routing\\DependencyInjection\\Router::__construct\" method.",
     );
 }
 

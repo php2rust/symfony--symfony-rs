@@ -8,7 +8,7 @@
 //! Upstream: symfony/mailer Tests/DependencyInjection/RemoveMissingDependenciesPassTest.php
 
 use php_value::{PhpArray, php_array};
-use symfony_bundle_test::{container, load, registry};
+use symfony_bundle_test::{assert_equals, container, load, registry};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface as _,
     RemoveMissingDependenciesPass as ContainerRemoveMissingDependenciesPass,
@@ -75,12 +75,14 @@ fn testTheMessageLoggerIsGatedOnTheProfilerState() {
 
     process(&mut container);
 
-    assert_eq!(
-        php_array![Reference::with_behavior(
+    assert_equals(
+        &php_array![Reference::with_behavior(
             "profiler.is_disabled_state_checker",
             InvalidBehavior::Null
-        )],
-        listener_arguments(&container)
+        )]
+        .into(),
+        &listener_arguments(&container).into(),
+        "the arguments",
     );
 }
 

@@ -35,6 +35,9 @@ fn test_the_container_creates_the_provider_factories_of_the_bridges() {
     })
     .with_configuration(|container| {
         container.parameters().set("kernel.default_locale", "en")?;
+        container
+            .parameters()
+            .set("kernel.enabled_locales", php_value::PhpArray::new())?;
         let services = container.services()?;
         services.set(Some("logger"), Some(NULL_LOGGER))?;
         services.set(Some("http_client"), Some(MOCK_HTTP_CLIENT))?;

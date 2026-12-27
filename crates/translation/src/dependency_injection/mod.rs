@@ -25,6 +25,7 @@ pub use data_collector_translator_pass::DataCollectorTranslatorPass;
 pub use logging_translator_pass::LoggingTranslatorPass;
 pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 use symfony_dependency_injection::ClassRegistry;
+use symfony_dependency_injection::bundle_support::service::add_interfaces;
 use symfony_dependency_injection::class_metadata::ClassMetadata;
 use symfony_dependency_injection::compiler::Pass;
 pub use translation_dumper_pass::TranslationDumperPass;
@@ -48,6 +49,17 @@ type PassFactory = (&'static str, fn() -> Pass);
 /// Declares to `registry` the constructors of the compiler passes and of
 /// the services (`services::register_classes`).
 pub fn register_classes(registry: &mut ClassRegistry) {
+    add_interfaces(
+        registry,
+        &[
+            TRANSLATOR_INTERFACE,
+            TRANSLATOR_BAG_INTERFACE,
+            services::LOCALE_AWARE_INTERFACE,
+            "Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface",
+            "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface",
+            "Symfony\\Contracts\\Service\\ServiceSubscriberInterface",
+        ],
+    );
     services::register_classes(registry);
     extractor_services::register_classes(registry);
     writer_services::register_classes(registry);

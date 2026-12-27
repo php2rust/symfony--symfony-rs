@@ -316,6 +316,16 @@ pub fn assert_invalid_configuration(
     assert!(e.to_string().contains(message), "{e}");
 }
 
+/// PHPUnit's `assertEquals($expected, $actual)`: objects, such as
+/// references, are compared by their class and properties.
+#[track_caller]
+pub fn assert_equals(expected: &Value, actual: &Value, message: &str) {
+    assert!(
+        php_value::compare::loose_equals(expected, actual),
+        "{message}: {expected:?} is expected, {actual:?} given"
+    );
+}
+
 /// The id of the reference `value`.
 #[track_caller]
 pub fn reference_id(value: &Value) -> String {

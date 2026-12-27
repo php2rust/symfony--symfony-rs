@@ -35,7 +35,10 @@ use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::service_object::call_method;
-use symfony_event_dispatcher::dependency_injection::{CallableObject, callable_of, dispatcher_of};
+use symfony_event_dispatcher::Subscription;
+use symfony_event_dispatcher::dependency_injection::{
+    CallableObject, callable_of, declare_subscriber, dispatcher_of,
+};
 use symfony_http_client::dependency_injection::services::HttpClientObject;
 use symfony_messenger::dependency_injection::services::{HandlerObject, bus_of, declare_handler};
 use symfony_mime::address::AddressArg;
@@ -45,6 +48,7 @@ use symfony_mime::dependency_injection::mailer_objects::{
 };
 use symfony_rate_limiter::service_object::RateLimiterFactoryObject;
 
+use crate::event::MessageEvent;
 use crate::event_listener::dkim_signed_message_listener::DkimSignedMessageListener;
 use crate::event_listener::envelope_listener::EnvelopeListener;
 use crate::event_listener::in_memory_smime_certificate_repository::InMemorySmimeCertificateRepository;
@@ -920,6 +924,37 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 fn register_listeners(registry: &mut ClassRegistry) {
     let subscriber = &[EVENT_SUBSCRIBER_INTERFACE];
     add_interfaces(registry, subscriber);
+    let on_message = |priority: i64| {
+        [(
+            MessageEvent::CLASS,
+            Subscription::Prioritized("onMessage", priority),
+        )]
+    };
+    for class in [MessageListener::CLASS, MESSENGER_TRANSPORT_LISTENER] {
+        declare_subscriber(
+            registry,
+            class,
+            [(MessageEvent::CLASS, Subscription::Method("onMessage"))],
+        );
+    }
+    for (class, priority) in [
+        (ENVELOPE_LISTENER, -255),
+        (MessageLoggerListener::CLASS, -255),
+        (
+            DKIM_SIGNED_MESSAGE_LISTENER,
+            DkimSignedMessageListener::PRIORITY,
+        ),
+        (
+            SMIME_SIGNED_MESSAGE_LISTENER,
+            SmimeSignedMessageListener::PRIORITY,
+        ),
+        (
+            SMIME_ENCRYPTED_MESSAGE_LISTENER,
+            SmimeEncryptedMessageListener::PRIORITY,
+        ),
+    ] {
+        declare_subscriber(registry, class, on_message(priority));
+    }
     add(
         registry,
         ENVELOPE_LISTENER,

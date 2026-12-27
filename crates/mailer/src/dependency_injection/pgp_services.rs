@@ -16,7 +16,8 @@ use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_object::call_method;
-use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_event_dispatcher::Subscription;
+use symfony_event_dispatcher::dependency_injection::{CallableObject, declare_subscriber};
 use symfony_mime::dependency_injection::mailer_objects::{PgpEncrypterObject, PgpSignerObject};
 
 use super::{
@@ -24,6 +25,7 @@ use super::{
     PGP_PUBLIC_KEY_REPOSITORY_INTERFACE, add, argument, in_memory_repository, paths, text,
     type_error,
 };
+use crate::event::MessageEvent;
 use crate::event_listener::in_memory_pgp_public_key_repository::InMemoryPgpPublicKeyRepository;
 use crate::event_listener::pgp_mime_encrypted_message_listener::{
     OnMissingKey, PgpMimeEncryptedMessageListener,
@@ -136,6 +138,25 @@ fn new_repository(arguments: &PhpArray) -> Value {
 /// Declares to `registry` the constructors of the PGP/MIME services.
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     let subscriber = &[EVENT_SUBSCRIBER_INTERFACE];
+    for (class, priority) in [
+        (
+            PGP_MIME_SIGNED_MESSAGE_LISTENER,
+            PgpMimeSignedMessageListener::PRIORITY,
+        ),
+        (
+            PGP_MIME_ENCRYPTED_MESSAGE_LISTENER,
+            PgpMimeEncryptedMessageListener::PRIORITY,
+        ),
+    ] {
+        declare_subscriber(
+            registry,
+            class,
+            [(
+                MessageEvent::CLASS,
+                Subscription::Prioritized("onMessage", priority),
+            )],
+        );
+    }
     add(
         registry,
         PGP_MIME_SIGNED_MESSAGE_LISTENER,

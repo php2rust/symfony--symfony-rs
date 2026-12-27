@@ -9,8 +9,8 @@ use std::sync::{Arc, Mutex};
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
 use symfony_bundle_test::{
-    TestKernel, VarDir, container, get, load as load_extension, public_aliases, reference_id,
-    registry,
+    TestKernel, VarDir, assert_equals, container, get, load as load_extension, public_aliases,
+    reference_id, registry,
 };
 use symfony_config::definition::dumper::JsonSchemaDumper;
 use symfony_config::definition::{Configuration, ConfigurationInterface as _};
@@ -347,12 +347,13 @@ fn testTheEnvelopeListenerIsWiredWithTheConfiguredAddresses() {
 fn testTheDefaultMessageBusIsUsed() {
     let container = load(PhpArray::new());
 
-    assert_eq!(
-        Value::from(Reference::with_behavior(
+    assert_equals(
+        &Value::from(Reference::with_behavior(
             "messenger.default_bus",
-            InvalidBehavior::Null
+            InvalidBehavior::Null,
         )),
-        argument(&container, "mailer.mailer", 1)
+        &argument(&container, "mailer.mailer", 1),
+        "the bus",
     );
 }
 
@@ -360,9 +361,10 @@ fn testTheDefaultMessageBusIsUsed() {
 fn testTheConfiguredMessageBusIsUsed() {
     let container = load(php_array!["message_bus" => "app.another_bus"]);
 
-    assert_eq!(
-        Value::from(Reference::new("app.another_bus")),
-        argument(&container, "mailer.mailer", 1)
+    assert_equals(
+        &Value::from(Reference::new("app.another_bus")),
+        &argument(&container, "mailer.mailer", 1),
+        "the bus",
     );
 }
 
@@ -385,9 +387,10 @@ fn testTheRateLimiterOfATransportIsWired() {
     ]);
 
     let locators = argument(&container, "mailer.rate_limiter_locator", 0);
-    assert_eq!(
-        Some(&Value::from(Reference::new("limiter.foo_limiter"))),
-        tree::get(&locators, "main")
+    assert_equals(
+        &Value::from(Reference::new("limiter.foo_limiter")),
+        tree::get(&locators, "main").unwrap(),
+        "the limiter",
     );
 }
 
@@ -764,25 +767,26 @@ fn testTheWebhookRequestParsersAreGivenTheClock() {
         ("sendgrid", 1),
         ("sweego", 1),
     ] {
-        assert_eq!(
-            clock,
-            parser(provider).argument(index).unwrap(),
-            "{provider}"
-        );
+        assert_equals(&clock, &parser(provider).argument(index).unwrap(), provider);
     }
-    assert_eq!(clock, parser("scaleway").argument("$clock").unwrap());
+    assert_equals(
+        &clock,
+        &parser("scaleway").argument("$clock").unwrap(),
+        "scaleway",
+    );
 }
 
 #[test]
 fn testTheScalewayRequestParserCachesTheCertificatesInTheWebhookPool() {
     let container = load(PhpArray::new());
 
-    assert_eq!(
-        Value::from(Reference::with_behavior(
+    assert_equals(
+        &Value::from(Reference::with_behavior(
             "cache.mailer.webhook",
-            InvalidBehavior::Null
+            InvalidBehavior::Null,
         )),
-        argument(&container, "mailer.webhook.request_parser.scaleway", 2)
+        &argument(&container, "mailer.webhook.request_parser.scaleway", 2),
+        "the cache",
     );
 
     let pool = container.get_definition("cache.mailer.webhook").unwrap();
