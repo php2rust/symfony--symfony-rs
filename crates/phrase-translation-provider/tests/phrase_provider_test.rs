@@ -808,6 +808,153 @@ fn testReadFallbackLocale() {
     assert_eq!(loader.calls.load(Ordering::SeqCst), 1);
 }
 
+/// A mocked loader that gives the text of the content (`strip_tags()`) as
+/// the message `a`.
+struct ContentLoader;
+
+impl LoaderInterface for ContentLoader {
+    fn load(
+        &self,
+        resource: &[u8],
+        locale: &[u8],
+        domain: &[u8],
+    ) -> Result<MessageCatalogue, Error> {
+        let content = String::from_utf8_lossy(resource);
+        let (_, message) = content.split_once("?>").unwrap();
+        Ok(catalogue(
+            &String::from_utf8_lossy(locale),
+            &[(&String::from_utf8_lossy(domain), &[("a", message)])],
+        ))
+    }
+}
+
+/// `getTagsResponseMock()`.
+fn list_tags() -> FactoryItem {
+    callback(|method, url, _| {
+        assert_eq!(method, "GET");
+        assert_eq!(
+            url,
+            "https://api.phrase.com/api/v2/projects/1/tags?per_page=100&page=1&exclude_system_tags=1"
+        );
+
+        json_response(
+            r#"[
+                {"name": "messages", "keys_count": 2, "system_tag": false},
+                {"name": "validators", "keys_count": 1, "system_tag": false}
+            ]"#,
+            PhpArray::new(),
+        )
+    })
+}
+
+/// A download of `$domain`, whose message is `$message`.
+fn download_message(domain: &str, locale_id: &str, message: &str) -> FactoryItem {
+    let content = format!("<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>{message}");
+    download_locale(domain, locale_id, &content)
+}
+
+/// Reads with the responses, checks that each was used, and gives the bag.
+fn read_all(responses: Vec<FactoryItem>, domains: &[&str], locales: &[&str]) -> Arc<TranslatorBag> {
+    let count = responses.len();
+    let http_client = client(responses);
+    let case = TestCase {
+        loader: Arc::new(ContentLoader),
+        ..TestCase::default()
+    };
+    let provider = case.create_provider(
+        Some(Arc::clone(&http_client)),
+        Some("api.phrase.com/api/v2"),
+        None,
+        false,
+    );
+
+    let translator_bag = provider.read(&list(domains), &list(locales)).unwrap();
+
+    // no locale is created on the way
+    assert_eq!(
+        usize::try_from(http_client.get_requests_count()).unwrap(),
+        count
+    );
+    translator_bag
+}
+
+fn locales_of(bag: &TranslatorBag) -> Vec<String> {
+    bag.get_catalogues()
+        .iter()
+        .map(|catalogue| catalogue.get_locale().to_string_lossy().into_owned())
+        .collect()
+}
+
+/// `$this->assertSame(['a' => $message], $bag->getCatalogue($locale)
+/// ->all($domain))`.
+fn assert_message(bag: &TranslatorBag, locale: &str, domain: &str, message: &str) {
+    assert_eq!(
+        bag.get_catalogue(Some(locale))
+            .unwrap()
+            .all(Some(domain.as_bytes())),
+        pairs(&[("a", message)])
+    );
+}
+
+#[rstest]
+fn testReadWithoutLocales() {
+    let translator_bag = read_all(
+        vec![
+            init_locales(None),
+            download_message("messages", DE_ID, "trans_de_a"),
+            download_message("messages", EN_GB_ID, "trans_en_GB_a"),
+        ],
+        &["messages"],
+        &[],
+    );
+
+    assert_eq!(locales_of(&translator_bag), ["de", "en_GB"]);
+    assert_message(&translator_bag, "en_GB", "messages", "trans_en_GB_a");
+}
+
+#[rstest]
+fn testReadWithoutDomains() {
+    let translator_bag = read_all(
+        vec![
+            list_tags(),
+            init_locales(None),
+            download_message("messages", DE_ID, "trans_de_messages_a"),
+            download_message("validators", DE_ID, "trans_de_validators_a"),
+        ],
+        &[],
+        &["de"],
+    );
+
+    // the tags of the project are the domains, under their own names
+    assert_message(&translator_bag, "de", "messages", "trans_de_messages_a");
+    assert_message(&translator_bag, "de", "validators", "trans_de_validators_a");
+}
+
+#[rstest]
+fn testReadWithoutDomainsNorLocales() {
+    let translator_bag = read_all(
+        vec![
+            init_locales(None),
+            list_tags(),
+            download_message("messages", DE_ID, "trans_de_messages_a"),
+            download_message("validators", DE_ID, "trans_de_validators_a"),
+            download_message("messages", EN_GB_ID, "trans_en_GB_messages_a"),
+            download_message("validators", EN_GB_ID, "trans_en_GB_validators_a"),
+        ],
+        &[],
+        &[],
+    );
+
+    assert_eq!(locales_of(&translator_bag), ["de", "en_GB"]);
+    assert_message(&translator_bag, "de", "validators", "trans_de_validators_a");
+    assert_message(
+        &translator_bag,
+        "en_GB",
+        "messages",
+        "trans_en_GB_messages_a",
+    );
+}
+
 #[rstest]
 fn testReadDoesNotLoadLocalFiles() {
     let file = std::env::temp_dir().join(format!("sf_phrase_{}", std::process::id()));
@@ -827,7 +974,7 @@ fn testReadDoesNotLoadLocalFiles() {
     ];
 
     let case = TestCase {
-        loader: Arc::new(XliffFileLoader),
+        loader: Arc::new(XliffFileLoader::default()),
         ..TestCase::default()
     };
 

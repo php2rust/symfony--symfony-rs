@@ -10,10 +10,9 @@ loco://API_KEY@default
 loco://API_KEY@default?status=translated,provisional
 ```
 
-- `LocoProvider::write()` creates an asset (`<domain>__<key>`) for each
-  key of the default locale's catalogue, tags new assets with their
-  domain (creating missing tags), creates missing locales, then posts each
-  translation as `text/plain`. `read()` asks `export/locale/<locale>.xlf`
+- `LocoProvider::write()` creates the locales that Loco does not have,
+  then imports one XLIFF file for each locale and domain; an asset is
+  `<domain>__<key>`, tagged with its domain. `read()` asks `export/locale/<locale>.xlf`
   for each locale and domain (`*` for all domains), with the
   `If-Modified-Since` of the translator bag's catalogue when the provider
   has a bag: a 304 keeps the bag's messages, a 404 skips the locale, and
@@ -26,6 +25,9 @@ loco://API_KEY@default?status=translated,provisional
   option restricts what `read()` exports. Its HTTP client is the given
   one in a `RetryableHttpClient` (three retries) scoped to
   `https://<host>/api/`.
+- `LocoProvider::with_default_locale()` and
+  `LocoProviderFactory::with_default_locale()` are the deprecated
+  constructor forms with a default locale.
 
 Contract notes:
 

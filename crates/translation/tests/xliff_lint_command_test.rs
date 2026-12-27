@@ -21,6 +21,8 @@ use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_console::ConsoleError;
 use symfony_console::application::{Application, SharedCommand};
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
 use symfony_console::env::{getenv, putenv};
 use symfony_console::output::output::VERBOSITY_VERBOSE;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
@@ -351,11 +353,11 @@ fn testGetHelp() -> R {
     let command = XliffLintCommand::command(None, None, None, true)?;
     let expected = "Or of a whole directory:
 
-  <info>php %command.full_name% dirname</info>
+  <info>%command.invocation% dirname</info>
 
 The <info>--format</info> option specifies the format of the command output:
 
-  <info>php %command.full_name% dirname --format=json</info>
+  <info>%command.invocation% dirname --format=json</info>
 ";
 
     assert!(command.get_help().contains(expected));
@@ -714,6 +716,21 @@ fn testLintFileWithInvalidUtf8NameWithJsonFormat() -> R {
     assert_eq!(
         serde_json::json!([{"file": file, "valid": true, "messages": []}]),
         json
+    );
+    Ok(())
+}
+
+#[test]
+fn testCompleteFilenames() -> R {
+    let mut command = XliffLintCommand::command(None, None, None, true)?;
+    let mut input = CompletionInput::from_tokens(vec!["lint:xliff".to_owned()], 1);
+    input.bind(command.get_definition().clone())?;
+    let mut suggestions = CompletionSuggestions::default();
+    command.complete(&input, &mut suggestions)?;
+
+    assert_eq!(
+        Some(PathSuggestion::Paths),
+        suggestions.get_path_suggestion()
     );
     Ok(())
 }

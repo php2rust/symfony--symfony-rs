@@ -72,6 +72,9 @@ impl LoaderInterface for QtFileLoader {
             }
         };
 
+        let file = FileResource::new(resource)
+            .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
+
         let content = std::fs::read(&path).unwrap_or_default();
         if content.iter().all(|b| b" \t\n\r\0\x0B".contains(b)) {
             return Err(Error::new(
@@ -130,8 +133,6 @@ impl LoaderInterface for QtFileLoader {
                 }
             }
 
-            let file = FileResource::new(resource)
-                .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
             catalogue.add_resource(Arc::new(file));
         }
 

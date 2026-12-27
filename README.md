@@ -176,6 +176,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-crowdin-translation-provider`](crates/crowdin-translation-provider/README.md) | `symfony/crowdin-translation-provider` | the `Crowdin` translation provider |
 | [`symfony-lokalise-translation-provider`](crates/lokalise-translation-provider/README.md) | `symfony/lokalise-translation-provider` | the `Lokalise` translation provider |
 | [`symfony-phrase-translation-provider`](crates/phrase-translation-provider/README.md) | `symfony/phrase-translation-provider` | the `Phrase` translation provider |
+| [`symfony-po-editor-translation-provider`](crates/po-editor-translation-provider/README.md) | `symfony/po-editor-translation-provider` | the `POEditor` translation provider |
 | [`symfony-validator`](crates/validator/README.md), [`php2rs-rustfony-translation-contracts`](crates/translation-contracts/README.md), [`symfony-php-call-stack`](crates/php-call-stack/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes; strict mode with feature `email-strict`), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When, File, Image, Video, NotCompromisedPassword, PasswordStrength, Xml, Yaml, WordCount, Charset, DateTime, NoSuspiciousCharacters, Compound (and `CompoundConstraintTestCase`); class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`, `AttributeLoader` (attributes declared as data), the YAML and XML file loaders; `ValidatorBuilder` and `Validation`; the recursive validator; the compiler passes and `ContainerConstraintValidatorFactory` (feature `dependency-injection`); `PropertyInfoLoader` (feature `property-info`). `TranslatorTrait` (parameters and plural forms). Recursion as deep as the data, on stack from the heap (`with_room()`, also used by symfony-serializer) |
 | [`php2rs-rustfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors, AsciiSlugger |
 | [`icu-transliterator`](crates/icu-transliterator/README.md) | none (ext-intl) | `Transliterator::create()` and `transliterate()` on ICU4X with CLDR's transform rules |
@@ -430,7 +431,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/config | 459 | 449 | 10 | 0 |
 | symfony/console | 1,583 | 1,544 | 35 | 4 |
 | symfony/contact-everyone-notifier | 15 | 15 | 0 | 0 |
-| symfony/crowdin-translation-provider | 26 | 26 | 0 | 0 |
+| symfony/crowdin-translation-provider | 36 | 36 | 0 | 0 |
 | symfony/css-selector | 94 | 87 | 7 | 0 |
 | symfony/debug-bundle | 11 | 11 | 0 | 0 |
 | symfony/dependency-injection | 1,800 | 1,720 | 80 | 0 |
@@ -480,8 +481,8 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/line-notify-notifier | 12 | 12 | 0 | 0 |
 | symfony/linked-in-notifier | 21 | 21 | 0 | 0 |
 | symfony/lock | 518 | 446 | 56 | 16 |
-| symfony/loco-translation-provider | 42 | 42 | 0 | 0 |
-| symfony/lokalise-translation-provider | 25 | 25 | 0 | 0 |
+| symfony/loco-translation-provider | 65 | 65 | 0 | 0 |
+| symfony/lokalise-translation-provider | 26 | 26 | 0 | 0 |
 | symfony/lox24-notifier | 58 | 58 | 0 | 0 |
 | symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
 | symfony/mailchimp-mailer | 32 | 32 | 0 | 0 |
@@ -514,7 +515,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/ovh-cloud-notifier | 15 | 15 | 0 | 0 |
 | symfony/pager-duty-notifier | 14 | 14 | 0 | 0 |
 | symfony/password-hasher | 91 | 91 | 0 | 0 |
-| symfony/phrase-translation-provider | 28 | 28 | 0 | 0 |
+| symfony/phrase-translation-provider | 31 | 31 | 0 | 0 |
 | symfony/plivo-notifier | 15 | 15 | 0 | 0 |
 | symfony/postal-mailer | 7 | 7 | 0 | 0 |
 | symfony/postmark-mailer | 24 | 24 | 0 | 0 |
@@ -568,7 +569,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/telnyx-notifier | 12 | 12 | 0 | 0 |
 | symfony/termii-notifier | 15 | 15 | 0 | 0 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
-| symfony/translation | 368 | 365 | 3 | 0 |
+| symfony/translation | 501 | 425 | 4 | 72 |
 | symfony/turbo-sms-notifier | 19 | 19 | 0 | 0 |
 | symfony/twig-bridge | 2,034 | 2,019 | 15 | 0 |
 | symfony/twig-bundle | 44 | 43 | 1 | 0 |
@@ -589,7 +590,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **34,850** | **32,883** | **1,348** | **619** |
+| **Total** | **35,020** | **32,980** | **1,349** | **691** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

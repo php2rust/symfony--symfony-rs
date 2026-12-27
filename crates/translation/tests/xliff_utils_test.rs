@@ -1,10 +1,11 @@
-//! XliffUtilsTest.php at symfony/translation v8.1.15. Names and assertions
+//! XliffUtilsTest.php at symfony/translation v8.2.2. Names and assertions
 //! are PHPUnit's; provider rows are upstream's, written as literals.
 //! `getFileUrl()` is public here (upstream reaches it by reflection).
 //!
 //! Upstream: symfony/translation Tests/Util/XliffUtilsTest.php
 
 use php_dom::{LoadOptions, load_xml};
+use rstest::rstest;
 use symfony_translation::XliffUtils;
 
 /// `providePaths()`
@@ -60,4 +61,103 @@ fn testValidateSchemaDoesNotResolveExternalEntities() {
         matches!(result, Ok(Ok(ref errors)) if errors.is_empty()),
         "{result:?}"
     );
+}
+
+/// `createXliff($body, $header, $fileAttributes)`.
+fn create_xliff(body: &str, header: &str, file_attributes: &str) -> String {
+    let header = if header.is_empty() {
+        String::new()
+    } else {
+        format!("<header>{header}</header>")
+    };
+    format!(
+        r#"<?xml version="1.0"?><xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2"><file source-language="en" target-language="fr" original="file.ext" {file_attributes}>{header}<body>{body}</body></file></xliff>"#
+    )
+}
+
+/// The messages of `XliffUtils::validateSchema($dom)`.
+fn validate(xml: &str) -> Vec<String> {
+    let dom = load_xml(xml.as_bytes(), LoadOptions::default())
+        .expect("loads")
+        .document
+        .expect("a document");
+    XliffUtils::validate_schema(&dom)
+        .expect("validates")
+        .expect("validates")
+        .iter()
+        .map(|error| error.message.clone())
+        .collect()
+}
+
+#[rstest]
+#[case::common_elements(
+    r#"<trans-unit id="a" resname="foo"><source>foo</source><target state="translated">bar</target><note priority="1" from="dev">baz</note></trans-unit>"#,
+    r#"<tool tool-id="symfony" tool-name="Symfony"/><note>qux</note><prop-group><prop prop-type="key">value</prop></prop-group>"#
+)]
+#[case::groups_and_inline_elements(
+    r#"<group id="g"><trans-unit id="a" approved="yes"><source>foo <g id="1">bar</g></source><target state="x-reviewed">bar</target></trans-unit></group>"#,
+    ""
+)]
+#[case::xml_attributes(
+    r#"<trans-unit id="a" xml:space="preserve"><source xml:lang="en">foo</source><target xml:lang="fr">bar</target></trans-unit>"#,
+    ""
+)]
+#[case::alternative_translations(
+    r#"<trans-unit id="a"><source>foo</source><target>bar</target><alt-trans><target>baz</target></alt-trans></trans-unit>"#,
+    ""
+)]
+fn testValidateSchemaAcceptsValidDocuments(#[case] body: &str, #[case] header: &str) {
+    assert_eq!(
+        Vec::<String>::new(),
+        validate(&create_xliff(body, header, r#"datatype="plaintext""#))
+    );
+}
+
+const PLAINTEXT: &str = r#"datatype="plaintext""#;
+const UNIT: &str = r#"<trans-unit id="a"><source>foo</source><target>bar</target></trans-unit>"#;
+
+#[rstest]
+#[case::duplicate_unit_ids("K_unit_id", &[UNIT, UNIT].concat(), "", PLAINTEXT)]
+#[case::duplicate_tool_ids(
+    "K_tool-id",
+    UNIT,
+    r#"<tool tool-id="foo" tool-name="Foo"/><tool tool-id="foo" tool-name="Bar"/>"#,
+    PLAINTEXT
+)]
+#[case::unknown_tool("KR_file_tool-id", UNIT, "", r#"datatype="plaintext" tool-id="foo""#)]
+#[case::unknown_phase(
+    "KR_phase-name",
+    r#"<trans-unit id="a" phase-name="foo"><source>foo</source></trans-unit>"#,
+    "",
+    PLAINTEXT
+)]
+#[case::invalid_state(
+    "AttrType_state",
+    r#"<trans-unit id="a"><source>foo</source><target state="done">bar</target></trans-unit>"#,
+    "",
+    PLAINTEXT
+)]
+#[case::invalid_priority(
+    "AttrType_priority",
+    r#"<trans-unit id="a"><source>foo</source><note priority="11">bar</note></trans-unit>"#,
+    "",
+    PLAINTEXT
+)]
+#[case::invalid_datatype("AttrType_datatype", UNIT, "", r#"datatype="foo""#)]
+#[case::xsi_type(
+    "xsi:type",
+    r#"<trans-unit id="a"><source xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xsi:type="xsd:string">foo</source></trans-unit>"#,
+    "",
+    PLAINTEXT
+)]
+fn testValidateSchemaReportsInvalidDocuments(
+    #[case] expected_error: &str,
+    #[case] body: &str,
+    #[case] header: &str,
+    #[case] file_attributes: &str,
+) {
+    let errors = validate(&create_xliff(body, header, file_attributes));
+
+    assert_eq!(1, errors.len(), "{errors:?}");
+    assert!(errors[0].contains(expected_error), "{errors:?}");
 }

@@ -1,4 +1,4 @@
-# symfony/phrase-translation-provider at aebf7532e8b6890cbba429d2b3af27f89d11bb47: upstream test	method	status	rust test
+# symfony/phrase-translation-provider at 9f3bec3a544666d137343b059d23417b1ee59d85: upstream test	method	status	rust test
 Tests/PhraseProviderFactoryTest.php	PhraseProviderFactoryTest::testCreate	ported	crates/phrase-translation-provider/tests/phrase_provider_factory_test.rs::testCreate
 Tests/PhraseProviderFactoryTest.php	PhraseProviderFactoryTest::testHttpClientConfig	ported	crates/phrase-translation-provider/tests/phrase_provider_factory_test.rs::testHttpClientConfig
 Tests/PhraseProviderFactoryTest.php	PhraseProviderFactoryTest::testIncompleteDsnException	ported	crates/phrase-translation-provider/tests/phrase_provider_factory_test.rs::testIncompleteDsnException
@@ -22,6 +22,9 @@ Tests/PhraseProviderTest.php	PhraseProviderTest::testReadLocaleFoundByItsNameOnl
 Tests/PhraseProviderTest.php	PhraseProviderTest::testReadLocaleWhoseNameUsesAnUnderscore	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadLocaleWhoseNameUsesAnUnderscore
 Tests/PhraseProviderTest.php	PhraseProviderTest::testReadLocaleWithACustomName	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadLocaleWithACustomName
 Tests/PhraseProviderTest.php	PhraseProviderTest::testReadProviderExceptions	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadProviderExceptions
+Tests/PhraseProviderTest.php	PhraseProviderTest::testReadWithoutDomains	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadWithoutDomains
+Tests/PhraseProviderTest.php	PhraseProviderTest::testReadWithoutDomainsNorLocales	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadWithoutDomainsNorLocales
+Tests/PhraseProviderTest.php	PhraseProviderTest::testReadWithoutLocales	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadWithoutLocales
 Tests/PhraseProviderTest.php	PhraseProviderTest::testToString	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testToString
 Tests/PhraseProviderTest.php	PhraseProviderTest::testWrite	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testWrite
 Tests/PhraseProviderTest.php	PhraseProviderTest::testWriteCreatesUnknownLocale	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testWriteCreatesUnknownLocale

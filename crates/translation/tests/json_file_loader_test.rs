@@ -1,4 +1,4 @@
-//! JsonFileLoaderTest.php at symfony/translation v8.1.15. Names and
+//! JsonFileLoaderTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures.
 //!

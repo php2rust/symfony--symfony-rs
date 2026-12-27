@@ -2,7 +2,7 @@
 //! translation provider and its factory, the DSN, the null provider, the
 //! filtering decorator and the provider collection with its factory.
 //!
-//! The provider bridges (Crowdin, Loco, Lokalise, Phrase) are crates of
+//! The provider bridges (Crowdin, Loco, Lokalise, Phrase and `POEditor`) are crates of
 //! their own that depend on this one, so
 //! [`UnsupportedSchemeException`](unsupported_scheme_exception) cannot ask
 //! whether their factory class exists: a bridge counts as installed when
@@ -130,7 +130,7 @@ fn without_credentials(dsn: &Dsn) -> String {
 
 /// The bridge factory class and package of a provider scheme
 /// (`UnsupportedSchemeException::SCHEME_TO_PACKAGE_MAP`).
-const SCHEME_TO_PACKAGE_MAP: [(&str, &str, &str); 4] = [
+const SCHEME_TO_PACKAGE_MAP: [(&str, &str, &str); 5] = [
     (
         "crowdin",
         "Symfony\\Component\\Translation\\Bridge\\Crowdin\\CrowdinProviderFactory",
@@ -150,6 +150,11 @@ const SCHEME_TO_PACKAGE_MAP: [(&str, &str, &str); 4] = [
         "phrase",
         "Symfony\\Component\\Translation\\Bridge\\Phrase\\PhraseProviderFactory",
         "symfony/phrase-translation-provider",
+    ),
+    (
+        "poeditor",
+        "Symfony\\Component\\Translation\\Bridge\\PoEditor\\PoEditorProviderFactory",
+        "symfony/po-editor-translation-provider",
     ),
 ];
 

@@ -5,7 +5,7 @@
 
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_translation::dumper::XliffFileDumper;
-use symfony_translation::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
+use symfony_translation::{INTL_DOMAIN_SUFFIX, LoaderInterface, MessageCatalogue, XliffFileLoader};
 
 use super::{assert_equals_fixture, catalogue_with, format};
 use crate::common::messages;
@@ -260,5 +260,143 @@ fn testFormatCatalogueXliff2WithSegmentAttributes() {
     assert_equals_fixture(
         "resources-2.0-segment-attributes.xlf",
         &format(&dumper, &catalogue, "messages", &fr_fr_xliff2()),
+    );
+}
+
+fn en(xliff2: bool) -> PhpArray {
+    if xliff2 {
+        php_array!["default_locale" => "en", "xliff_version" => "2.0"]
+    } else {
+        php_array!["default_locale" => "en"]
+    }
+}
+
+/// `$dumper->formatCatalogue($catalogue, 'messages', $options)`.
+fn dump(catalogue: &MessageCatalogue, xliff2: bool) -> String {
+    String::from_utf8(format(
+        &XliffFileDumper::default(),
+        catalogue,
+        "messages",
+        &en(xliff2),
+    ))
+    .unwrap()
+}
+
+fn assert_contains(output: &str, parts: &[&str]) {
+    for part in parts {
+        assert!(output.contains(part), "{part} in {output}");
+    }
+}
+
+fn catalogue_with_sources() -> MessageCatalogue {
+    let catalogue = catalogue_with(
+        "fr",
+        &[("navbar.home", "Accueil"), ("navbar.about", "À propos")],
+    );
+    for (key, source) in [("navbar.home", "Home"), ("navbar.about", "About")] {
+        catalogue.set_metadata(
+            key.as_bytes(),
+            metadata("source", Value::from(source)),
+            b"messages",
+        );
+    }
+    catalogue
+}
+
+const SOURCES_AND_TARGETS: [&str; 4] = [
+    "<source>Home</source>",
+    "<source>About</source>",
+    "<target>Accueil</target>",
+    "<target>À propos</target>",
+];
+
+#[test]
+fn testFormatCatalogueWithSourceMetadata() {
+    let output = dump(&catalogue_with_sources(), false);
+
+    assert_contains(&output, &SOURCES_AND_TARGETS);
+    assert_contains(
+        &output,
+        &["resname=\"navbar.home\"", "resname=\"navbar.about\""],
+    );
+}
+
+#[test]
+fn testFormatCatalogueXliff2WithSourceMetadata() {
+    let output = dump(&catalogue_with_sources(), true);
+
+    assert_contains(&output, &SOURCES_AND_TARGETS);
+    assert_contains(&output, &["name=\"navbar.home\"", "name=\"navbar.about\""]);
+}
+
+#[test]
+fn testFormatCatalogueWithoutSourceMetadataFallsBackToKey() {
+    let output = dump(&catalogue_with("fr", &[("navbar.home", "Accueil")]), false);
+
+    assert_contains(
+        &output,
+        &["<source>navbar.home</source>", "resname=\"navbar.home\""],
+    );
+}
+
+#[test]
+fn testFormatCatalogueXliff2KeepsTheKeyWhenItIsTooLongForTheNameAttribute() {
+    let key = "a".repeat(101);
+    let catalogue = catalogue_with("fr", &[(&key, "Accueil")]);
+    catalogue.set_metadata(
+        key.as_bytes(),
+        metadata("source", Value::from("Home")),
+        b"messages",
+    );
+
+    let output = dump(&catalogue, true);
+
+    assert!(!output.contains("name="), "{output}");
+    assert_contains(&output, &[&std::format!("<source>{key}</source>")]);
+
+    let reloaded = XliffFileLoader::default()
+        .load(output.as_bytes(), b"fr", b"messages")
+        .unwrap();
+    let keys: Vec<Key> = reloaded.all(Some(b"messages")).keys().cloned().collect();
+    assert_eq!(vec![Key::from(key.as_str())], keys);
+}
+
+#[test]
+fn testFormatCatalogueIgnoresNonStringSourceMetadata() {
+    let catalogue = catalogue_with("fr", &[("navbar.home", "Accueil")]);
+    catalogue.set_metadata(
+        b"navbar.home",
+        metadata("source", Value::Array(php_array!["not", "a", "string"])),
+        b"messages",
+    );
+
+    assert_contains(&dump(&catalogue, false), &["<source>navbar.home</source>"]);
+}
+
+#[test]
+fn testSourceSurvivesALoadDumpRoundTrip() {
+    let xliff = r#"<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="1" resname="navbar.home">
+        <source>Home</source>
+        <target>Accueil</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>"#;
+
+    let catalogue = XliffFileLoader::default()
+        .load(xliff.as_bytes(), b"fr", b"messages")
+        .unwrap();
+    assert_eq!(
+        messages(&[("navbar.home", "Accueil")]),
+        catalogue.all(Some(b"messages"))
+    );
+
+    assert_contains(
+        &dump(&catalogue, false),
+        &["resname=\"navbar.home\"", "<source>Home</source>"],
     );
 }

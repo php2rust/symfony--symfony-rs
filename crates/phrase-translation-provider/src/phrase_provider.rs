@@ -338,22 +338,81 @@ impl<P: CacheItemPoolInterface + 'static> PhraseProvider<P> {
         Ok(phrase_locale)
     }
 
+    /// `initLocales()`: the locales of the project by code.
     fn init_locales(&self) -> Result<()> {
+        for phrase_locale in self.get_all("locales", &[])? {
+            lock(&self.phrase_locales).insert(
+                Key::from_bytes(string(at(&phrase_locale, "code")).as_bytes()),
+                phrase_locale,
+            );
+        }
+
+        Ok(())
+    }
+
+    /// The locales that `read()` reads: all the project's when none is
+    /// given.
+    fn locales_to_read(&self, locales: &PhpArray) -> Result<Vec<PhpString>> {
+        Ok(if locales.is_empty() {
+            if lock(&self.phrase_locales).is_empty() {
+                self.init_locales()?;
+            }
+
+            // the keys are the codes of the project locales, so reading them all goes through their codes
+            lock(&self.phrase_locales)
+                .keys()
+                .map(|code| match code {
+                    Key::Int(code) => PhpString::from(code.to_string()),
+                    Key::Str(code) => PhpString::from(replace_byte(code.as_bytes(), b'-', b'_')),
+                })
+                .collect()
+        } else {
+            locales.values().map(string).collect()
+        })
+    }
+
+    /// The domains that `read()` reads.
+    fn domains_to_read(&self, domains: &PhpArray) -> Result<Vec<PhpString>> {
+        // domains are the tags write() attaches to the keys it uploads
+        Ok(if domains.is_empty() {
+            self.get_tags()?
+        } else {
+            domains.values().map(string).collect()
+        })
+    }
+
+    /// `getTags()`: the names of the project's tags.
+    fn get_tags(&self) -> Result<Vec<PhpString>> {
+        // the tags Phrase creates on its own, one per upload and one per job, are not domains
+        let query = [("exclude_system_tags", Value::from("1"))];
+        Ok(self
+            .get_all("tags", &query)?
+            .iter()
+            .map(|tag| string(at(tag, "name")))
+            .collect())
+    }
+
+    /// The items of all pages of `$what`.
+    fn get_all(&self, what: &str, more_query: &[(&str, Value)]) -> Result<Vec<Value>> {
+        let mut items = Vec::new();
         let mut page = Value::Int(1);
 
         loop {
             let mut query = PhpArray::new();
             query.insert("per_page", Value::Int(100));
             query.insert("page", page);
+            for (key, value) in more_query {
+                query.insert(*key, value.clone());
+            }
             let mut options = PhpArray::new();
             options.insert("query", Value::Array(query));
-            let response = self.request("GET", b"locales", options)?;
+            let response = self.request("GET", what.as_bytes(), options)?;
 
             let status_code = Self::status(&response)?;
             if status_code != 200 {
                 self.logger.error(
                     &format!(
-                        "Unable to get locales from phrase: \"{}\".",
+                        "Unable to get {what} from phrase: \"{}\".",
                         Self::content(&response)?
                     ),
                     Vec::new(),
@@ -362,20 +421,12 @@ impl<P: CacheItemPoolInterface + 'static> PhraseProvider<P> {
                 return Err(Self::provider_exception(
                     status_code,
                     &response,
-                    "Unable to get locales from phrase.",
+                    &format!("Unable to get {what} from phrase."),
                 )?);
             }
 
-            let phrase_locales = response.to_array(true).map_err(|e| client_error(&e))?;
-            {
-                let mut known = lock(&self.phrase_locales);
-                for phrase_locale in phrase_locales.values() {
-                    known.insert(
-                        Key::from_bytes(string(at(phrase_locale, "code")).as_bytes()),
-                        phrase_locale.clone(),
-                    );
-                }
-            }
+            let data = response.to_array(true).map_err(|e| client_error(&e))?;
+            items.extend(data.values().cloned());
 
             let headers = response.get_headers(true).map_err(|e| client_error(&e))?;
             let pagination = headers
@@ -387,7 +438,7 @@ impl<P: CacheItemPoolInterface + 'static> PhraseProvider<P> {
                 .unwrap_or_default();
             page = at(&decoded, "next_page").clone();
             if matches!(page, Value::Null) {
-                return Ok(());
+                return Ok(items);
             }
         }
     }
@@ -540,10 +591,13 @@ impl<P: CacheItemPoolInterface + 'static> ProviderInterface for PhraseProvider<P
     fn read(&self, domains: &PhpArray, locales: &PhpArray) -> Result<Arc<TranslatorBag>> {
         let translator_bag = TranslatorBag::new();
 
-        for locale in locales.values().map(string) {
+        let locales = self.locales_to_read(locales)?;
+        let domains = self.domains_to_read(domains)?;
+
+        for locale in locales {
             let phrase_locale = self.get_locale(locale.as_bytes())?;
 
-            for domain in domains.values().map(string) {
+            for domain in &domains {
                 let read_config = {
                     let mut read_config = lock(&self.read_config);
                     read_config.insert("tags", Value::String(domain.clone()));

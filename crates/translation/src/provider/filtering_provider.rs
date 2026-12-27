@@ -10,6 +10,7 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpString, Thrown, Value};
 
 use super::ProviderInterface;
+use crate::message_catalogue::MessageCatalogue;
 use crate::translator_bag::{TranslatorBag, TranslatorBagInterface};
 
 /// `FilteringProvider`.
@@ -29,6 +30,18 @@ fn array_intersect(values: &PhpArray, with: &PhpArray) -> PhpArray {
         .filter(|(_, value)| strings.contains(&value.to_php_string()))
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect()
+}
+
+/// The configured values among the asked ones: all of them when none is
+/// asked, and what is asked when none is configured.
+fn restrict(configured: &PhpArray, asked: &PhpArray) -> PhpArray {
+    if configured.is_empty() {
+        asked.clone()
+    } else if asked.is_empty() {
+        configured.clone()
+    } else {
+        array_intersect(configured, asked)
+    }
 }
 
 impl FilteringProvider {
@@ -78,12 +91,23 @@ impl ProviderInterface for FilteringProvider {
     }
 
     fn read(&self, domains: &PhpArray, locales: &PhpArray) -> Result<Arc<TranslatorBag>, Thrown> {
-        let domains = if self.domains.is_empty() {
-            domains.clone()
-        } else {
-            array_intersect(&self.domains, domains)
-        };
-        let locales = array_intersect(&self.locales, locales);
+        let locales = restrict(&self.locales, locales);
+        if locales.is_empty() && !self.locales.is_empty() {
+            return Ok(Arc::new(TranslatorBag::new()));
+        }
+
+        let domains = restrict(&self.domains, domains);
+        if domains.is_empty() && !self.domains.is_empty() {
+            let translator_bag = TranslatorBag::new();
+            for locale in locales.values() {
+                let locale = locale.to_php_string().unwrap_or_default();
+                translator_bag
+                    .add_catalogue(MessageCatalogue::new(locale.as_bytes(), PhpArray::new()))
+                    .map_err(|e| e.to_thrown())?;
+            }
+            return Ok(Arc::new(translator_bag));
+        }
+
         self.provider.read(&domains, &locales)
     }
 

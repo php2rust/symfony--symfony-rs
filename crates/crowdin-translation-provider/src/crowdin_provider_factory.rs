@@ -1,9 +1,8 @@
 //! Port of Symfony\Component\Translation\Bridge\Crowdin\CrowdinProviderFactory.php.
 //!
 //! The provider's client is the given one in a `RetryableHttpClient` (a
-//! `GenericRetryStrategy` for 429, three retries) scoped to
-//! `https://<host>/api/v2/projects/<project id>/` with the API token as
-//! bearer, for the URLs under `https://<host>/api/v2/`. An error of the
+//! default `GenericRetryStrategy`, three retries) scoped to
+//! `https://<host>/api/v2/` with the API token as bearer. An error of the
 //! HTTP client's (a base URI that does not resolve) is the translation
 //! component's `\InvalidArgumentException` class here: `create()` returns
 //! the component's errors.
@@ -45,18 +44,6 @@ fn invalid_argument(e: &symfony_http_client::Exception) -> Error {
         Class::NativeInvalidArgument,
         e.message().as_bytes().to_vec(),
     )
-}
-
-/// `(int) $string`: the leading digits (with a sign), `0` without any.
-fn leading_int(bytes: &[u8]) -> i64 {
-    let text = String::from_utf8_lossy(bytes);
-    let text = text.trim_start();
-    let (sign, digits) = match text.strip_prefix('-') {
-        Some(rest) => (-1, rest),
-        None => (1, text.strip_prefix('+').unwrap_or(text)),
-    };
-    let digits: String = digits.chars().take_while(char::is_ascii_digit).collect();
-    digits.parse::<i64>().map_or(0, |n| sign * n)
 }
 
 impl CrowdinProviderFactory {
@@ -108,29 +95,19 @@ impl CrowdinProviderFactory {
             endpoint.push_str(&port.to_string());
         }
 
-        let mut status_codes = PhpArray::new();
-        let _ = status_codes.push(Value::Int(429));
-        let strategy = GenericRetryStrategy::new(status_codes, 1000, 2.0, 0, 0.1)
-            .map_err(|e| invalid_argument(&e))?;
         let client = RetryableHttpClient::new(
             DynClient(Arc::clone(&self.client)),
-            Some(Arc::new(strategy)),
+            Some(Arc::new(GenericRetryStrategy::default())),
             3,
             Some(Arc::clone(&self.logger)),
         );
-        let project_id = leading_int(self.get_user(dsn)?.as_bytes());
         let mut options = PhpArray::new();
         options.insert("auth_bearer", Value::String(self.get_password(dsn)?));
-        let regexp = String::from_utf8_lossy(&php_pcre::preg_quote(
-            format!("https://{endpoint}/api/v2/").as_bytes(),
-            None,
-        ))
-        .into_owned();
         let client = ScopingHttpClient::for_base_uri(
             client,
-            &format!("https://{endpoint}/api/v2/projects/{project_id}/"),
+            &format!("https://{endpoint}/api/v2/"),
             options,
-            Some(regexp),
+            None,
         )
         .map_err(|e| invalid_argument(&e))?;
 
@@ -141,6 +118,7 @@ impl CrowdinProviderFactory {
             self.xliff_file_dumper.clone(),
             &self.default_locale,
             &endpoint,
+            &self.get_user(dsn)?.to_string_lossy(),
         ))
     }
 }

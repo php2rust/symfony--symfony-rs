@@ -11,8 +11,9 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use php_pcre::Pcre;
 
-use super::php_ast::{self, ClassConstants};
-use super::visitor::{NodeVisitor, Target};
+use super::php_ast::File;
+use super::visitor::call_resolver::{CallResolver, ClassFinder};
+use super::visitor::{ClassConstants, NodeVisitor, Scope, Target};
 use super::{AbstractFileExtractor, ExtractorInterface, Resource};
 use crate::exception::{Class, Error};
 use crate::message_catalogue::MessageCatalogue;
@@ -31,6 +32,7 @@ pub struct PhpAstExtractor {
     visitors: Vec<Arc<dyn NodeVisitor>>,
     prefix: Mutex<Vec<u8>>,
     constants: Option<ConstantResolver>,
+    class_finder: Option<ClassFinder>,
 }
 
 impl std::fmt::Debug for PhpAstExtractor {
@@ -49,6 +51,7 @@ impl PhpAstExtractor {
             visitors,
             prefix: Mutex::new(prefix.to_vec()),
             constants: None,
+            class_finder: None,
         }
     }
 
@@ -60,6 +63,17 @@ impl PhpAstExtractor {
         self
     }
 
+    /// The file that declares a class, as PHP's autoloader finds it.
+    /// Constants, types and the values returned by methods are read from
+    /// it; messages only from files in the extracted paths. Without it, or
+    /// for a class it does not know, a class `Foo\Bar` is looked for in
+    /// the files `Bar.php` of the extracted paths.
+    #[must_use]
+    pub fn with_class_finder(mut self, class_finder: ClassFinder) -> Self {
+        self.class_finder = Some(class_finder);
+        self
+    }
+
     fn prefix(&self) -> Vec<u8> {
         self.prefix
             .lock()
@@ -67,23 +81,23 @@ impl PhpAstExtractor {
             .clone()
     }
 
-    fn extract_file(&self, file: &PathBuf, catalogue: &MessageCatalogue) -> Result<(), Error> {
+    fn extract_file(
+        &self,
+        file: &PathBuf,
+        catalogue: &MessageCatalogue,
+        calls: &CallResolver,
+    ) -> Result<(), Error> {
         let content = std::fs::read(file).map_err(|e| {
             Error::new(
                 Class::PhpError,
                 format!("file_get_contents({}): {e}", file.display()),
             )
         })?;
-        let arena = mago_allocator::LocalArena::new();
-        let program = mago_syntax::parser::parse_file_content(
-            &arena,
-            mago_database::file::FileId::zero(),
-            &content,
-        );
-        if !program.errors.is_empty() {
+        let Some(nodes) = File::parse(file, &content) else {
             // ignore files with syntax errors, these should be fixed by using a linter
             return Ok(());
-        }
+        };
+        let nodes = Arc::new(nodes);
         let file_name = php_value::path::from_path(file);
         let prefix = self.prefix();
         let target = Target {
@@ -92,19 +106,33 @@ impl PhpAstExtractor {
             prefix: &prefix,
         };
         let constants: Option<ClassConstants<'_>> = self.constants.as_deref().map(|c| c as _);
-        php_ast::traverse(program, &content, constants, &mut |node, scope| {
-            for visitor in &self.visitors {
+        let visitors: Vec<_> = self
+            .visitors
+            .iter()
+            .map(|visitor| (visitor, Scope::new(Arc::clone(&nodes), calls, constants)))
+            .collect();
+        for node in &nodes.nodes {
+            for (visitor, scope) in &visitors {
                 visitor.leave_node(node, scope, &target);
             }
-        });
+        }
         Ok(())
     }
 }
 
 impl ExtractorInterface for PhpAstExtractor {
     fn extract(&self, resource: &Resource, catalogue: &MessageCatalogue) -> Result<(), Error> {
+        let paths = match resource {
+            Resource::Path(path) => std::slice::from_ref(path),
+            Resource::Paths(paths) => paths,
+        };
+        let extracted_paths = paths
+            .iter()
+            .filter_map(|path| php_value::path::to_path(path)?.canonicalize().ok())
+            .collect();
+        let calls = CallResolver::new(self.class_finder.clone(), extracted_paths);
         for file in self.extract_files(resource)? {
-            self.extract_file(&file, catalogue)?;
+            self.extract_file(&file, catalogue, &calls)?;
         }
         Ok(())
     }

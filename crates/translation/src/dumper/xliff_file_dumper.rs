@@ -72,6 +72,17 @@ fn target_element(target: &str, metadata: &Value) -> Element {
     element
 }
 
+/// `getSourceText($metadata, $source)`.
+fn source_text(metadata: &Value, source: &[u8]) -> String {
+    match metadata {
+        Value::Array(m) => match m.get(&Key::from("source")) {
+            Some(Value::String(text_of_source)) => text(text_of_source.as_bytes()),
+            _ => text(source),
+        },
+        _ => text(source),
+    }
+}
+
 /// The domain's catalogue metadata (`getCatalogueMetadata('', $domain) ?? []`).
 fn catalogue_metadata(messages: &MessageCatalogue, domain: &[u8]) -> PhpArray {
     match messages.get_catalogue_metadata(b"", domain) {
@@ -166,9 +177,11 @@ impl XliffFileDumper {
             translation.set_attribute("id", &unit_id(&source));
             translation.set_attribute("resname", &text(&source));
 
-            translation.append(Element::with_text("source", &text(&source)));
-
             let metadata = messages.get_metadata(&source, domain);
+            translation.append(Element::with_text(
+                "source",
+                &source_text(&metadata, &source),
+            ));
             translation.append(target_element(&string_of(target), &metadata));
 
             if let Some(notes) = metadata_array(&metadata, "notes") {
@@ -242,7 +255,10 @@ impl XliffFileDumper {
             let mut translation = Element::new("unit");
             translation.set_attribute("id", &unit_id(&source));
 
-            if source.len() <= 80 {
+            // the loader falls back to <source> for the key when there is no name attribute,
+            // so the key must stay in <source> for units that cannot carry one
+            let has_name = source.len() <= 80;
+            if has_name {
                 translation.set_attribute("name", &text(&source));
             }
 
@@ -280,7 +296,12 @@ impl XliffFileDumper {
                 }
             }
 
-            segment.append(Element::with_text("source", &text(&source)));
+            let source_text = if has_name {
+                source_text(&metadata, &source)
+            } else {
+                text(&source)
+            };
+            segment.append(Element::with_text("source", &source_text));
             segment.append(target_element(&string_of(target), &metadata));
             translation.append(segment);
 

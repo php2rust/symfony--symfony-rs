@@ -1,11 +1,11 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
-# moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts (v3.8.1)
+# moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/doctrine-bridge symfony/twig-bridge symfony/twig-bundle (v8.1.14)
-# moved: symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-http symfony/translation symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-http symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
 # moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/asset-mapper symfony/css-selector symfony/event-dispatcher symfony/runtime symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-core symfony/string symfony/validator symfony/yaml (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-core symfony/string symfony/translation symfony/validator symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -34,7 +34,7 @@ symfony/clickatell-notifier	v8.1.0	64186c39863b125dbec105acbd7dedc398396fda	http
 symfony/clock	v8.2.0	7e6b34563da2870b8041066a12f21e2f69101458	https://github.com/symfony/clock.git
 symfony/config	v8.2.2	cb973a5d1cd5d64f38694d019d73a1b18765ff1e	https://github.com/symfony/config.git
 symfony/contact-everyone-notifier	v8.1.14	05538d5ebdb1281255f8f1b1098f53ad14939300	https://github.com/symfony/contact-everyone-notifier.git
-symfony/crowdin-translation-provider	v8.1.11	17dbae0d89c8a3ebee13aee2e9ad6750dd308bc7	https://github.com/symfony/crowdin-translation-provider.git
+symfony/crowdin-translation-provider	v8.2.0	d1c8e514d45565f5fb1766ba9a7619661e1a376f	https://github.com/symfony/crowdin-translation-provider.git
 symfony/css-selector	v8.2.1	8eac8b05530c233c73fd63e939dcab1e60a028fc	https://github.com/symfony/css-selector.git
 symfony/debug-bundle	v8.1.0	2da1f202b38f646dbee032529cfd8e727cd12cd1	https://github.com/symfony/debug-bundle.git
 symfony/dependency-injection	v8.2.2	7e8d8611ef07fc983ed096952b90365adf95703b	https://github.com/symfony/dependency-injection.git
@@ -84,8 +84,8 @@ symfony/line-bot-notifier	v8.1.0	fd8b7a589f5c84ccb18d01eb289a29ca841be74c	https:
 symfony/line-notify-notifier	v8.1.0	70d23e1e64007a940522659e003aadbaebf90166	https://github.com/symfony/line-notify-notifier.git
 symfony/linked-in-notifier	v8.1.0	83a45677c9e77c8b98316d0ef0a81d047954c5bd	https://github.com/symfony/linked-in-notifier.git
 symfony/lock	v8.2.1	1304282f60fc3a34f44a30097f2e6c22021983a2	https://github.com/symfony/lock.git
-symfony/loco-translation-provider	v8.1.11	09647a033673622aa1ea3a7f174cd8698e90ebc9	https://github.com/symfony/loco-translation-provider.git
-symfony/lokalise-translation-provider	v8.1.14	67bcee06564ecb2b57c6fc1639dc75f59b199f32	https://github.com/symfony/lokalise-translation-provider.git
+symfony/loco-translation-provider	v8.2.0	2b00ffd82e9b3a0084e193c5cfa38171ace573b2	https://github.com/symfony/loco-translation-provider.git
+symfony/lokalise-translation-provider	v8.2.1	b3c503a5cb0caf4620a1dc710ec49b97e3820698	https://github.com/symfony/lokalise-translation-provider.git
 symfony/lox24-notifier	v8.1.6	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912	https://github.com/symfony/lox24-notifier.git
 symfony/mail-pace-mailer	v8.1.13	79f5ecf28b2a8977122b9a4824a16600a83d32f3	https://github.com/symfony/mail-pace-mailer.git
 symfony/mailchimp-mailer	v8.1.14	c69f82863566ba434711fe6dbb1bb9abceecbece	https://github.com/symfony/mailchimp-mailer.git
@@ -118,7 +118,8 @@ symfony/ovh-cloud-notifier	v8.1.0	215029603c2d73424450d3a2bad3dec46b04314b	https
 symfony/pager-duty-notifier	v8.1.9	d6fbb5bc458b8f7dfe446f88f53f4e8432813371	https://github.com/symfony/pager-duty-notifier.git
 symfony/password-hasher	v8.2.0	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d	https://github.com/symfony/password-hasher.git
 symfony/phpunit-bridge	v8.1.14	787a8c62569b9b119262c2ee04582a36f3b00d42	https://github.com/symfony/phpunit-bridge.git
-symfony/phrase-translation-provider	8.1.x-dev	aebf7532e8b6890cbba429d2b3af27f89d11bb47	https://github.com/symfony/phrase-translation-provider.git
+symfony/phrase-translation-provider	v8.2.0	9f3bec3a544666d137343b059d23417b1ee59d85	https://github.com/symfony/phrase-translation-provider.git
+symfony/po-editor-translation-provider	v8.2.0	e0bf9868e11454a7d9cf8fc6ca5dc93b344c051b	https://github.com/symfony/po-editor-translation-provider.git
 symfony/plivo-notifier	v8.1.12	8ff3a11e72ea55e7ccb7e066f5ec7be4597172f3	https://github.com/symfony/plivo-notifier.git
 symfony/postal-mailer	v8.1.12	3bd14de57ab32b068e302a41d6b108a83e6b2246	https://github.com/symfony/postal-mailer.git
 symfony/postmark-mailer	v8.1.12	910d558c21fcfe39bbbfbe84cdaf88e028a4d8a7	https://github.com/symfony/postmark-mailer.git
@@ -171,8 +172,8 @@ symfony/sweego-notifier	v8.1.7	7c3b80bd508fe4ca3aadc5f6f634f134a49e00a5	https://
 symfony/telegram-notifier	v8.1.14	d9ad3259b94db166cdd45838c3ca8d1f1dd4d453	https://github.com/symfony/telegram-notifier.git
 symfony/telnyx-notifier	v8.1.0	5e813bbea1a115db5deb63fea3074588985cb9e1	https://github.com/symfony/telnyx-notifier.git
 symfony/termii-notifier	v8.1.0	dbf1412967300e49381376b1bc7044d222878e18	https://github.com/symfony/termii-notifier.git
-symfony/translation	v8.1.15	7cdf35fc82029116354501a4fd5041eb9c6a3d36	https://github.com/symfony/translation.git
-symfony/translation-contracts	v3.7.1	ccb206b98faccc511ebae8e5fad50f2dc0b30621	https://github.com/symfony/translation-contracts.git
+symfony/translation	v8.2.2	54f1854785d1530bc925058d8e34f424bc53fded	https://github.com/symfony/translation.git
+symfony/translation-contracts	v3.8.1	0a3ae917402632fcba2aeddae9c98332f3d7dd05	https://github.com/symfony/translation-contracts.git
 symfony/tui	v8.1.15	cce4454a05aacdecd3fedce2c37fb19d7190708d	https://github.com/symfony/tui.git
 symfony/turbo-sms-notifier	v8.1.0	23d8ea3ee49d510dadd190a82e84539637cd350a	https://github.com/symfony/turbo-sms-notifier.git
 symfony/twig-bridge	v8.1.14	9b7a2d4004001e9a5192b6b21cf8c3a22d5b2f04	https://github.com/symfony/twig-bridge.git

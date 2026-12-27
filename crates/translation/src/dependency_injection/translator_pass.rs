@@ -10,7 +10,7 @@
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
-use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
+use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
 
 /// `class TranslatorPass implements CompilerPassInterface`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -57,6 +57,21 @@ fn constraint_name(class: &[u8]) -> Vec<u8> {
         }
     }
     name
+}
+
+/// How many arguments the kernel takes in a translation command's
+/// constructor: `1`, its first one, but `0` for the commands of
+/// `FrameworkBundle`, which find the kernel through the application.
+pub(super) fn kernel_argument(definition: &Definition) -> i64 {
+    let of_framework_bundle = definition
+        .class()
+        .is_some_and(|class| class.starts_with("Symfony\\Bundle\\FrameworkBundle\\"));
+    i64::from(!of_framework_bundle)
+}
+
+/// `\count($definition->getArguments())`.
+fn count(definition: &Definition) -> i64 {
+    i64::try_from(definition.arguments().len()).unwrap_or(i64::MAX)
 }
 
 impl CompilerPassInterface for TranslatorPass {
@@ -152,18 +167,20 @@ impl CompilerPassInterface for TranslatorPass {
         let default_path = container.get_parameter("twig.default_path")?;
         if container.has_definition("console.command.translation_debug") {
             let definition = container.get_definition("console.command.translation_debug")?;
-            definition.replace_argument(4_i64, default_path.clone())?;
+            let kernel = kernel_argument(&definition);
+            definition.replace_argument(4 + kernel, default_path.clone())?;
 
-            if definition.arguments().len() > 6 {
-                definition.replace_argument(6_i64, Value::Array(paths.clone()))?;
+            if count(&definition) > 6 + kernel {
+                definition.replace_argument(6 + kernel, Value::Array(paths.clone()))?;
             }
         }
         if container.has_definition("console.command.translation_extract") {
             let definition = container.get_definition("console.command.translation_extract")?;
-            definition.replace_argument(5_i64, default_path)?;
+            let kernel = kernel_argument(&definition);
+            definition.replace_argument(5 + kernel, default_path)?;
 
-            if definition.arguments().len() > 7 {
-                definition.replace_argument(7_i64, Value::Array(paths))?;
+            if count(&definition) > 7 + kernel {
+                definition.replace_argument(7 + kernel, Value::Array(paths))?;
             }
         }
         Ok(())

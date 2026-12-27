@@ -126,6 +126,7 @@ fn testValidCommandsViewPathsArgument() {
         Value::Null,
         Value::Null,
         Value::Null,
+        Value::Null,
         PhpArray::new(),
         PhpArray::new()
     ]);
@@ -133,6 +134,7 @@ fn testValidCommandsViewPathsArgument() {
         .register("console.command.translation_extract", None)
         .unwrap();
     update_command.set_arguments(php_array![
+        Value::Null,
         Value::Null,
         Value::Null,
         Value::Null,
@@ -160,14 +162,14 @@ fn testValidCommandsViewPathsArgument() {
 
     assert_eq!(
         Value::from("templates"),
-        debug_command.argument(4_i64).unwrap()
+        debug_command.argument(5_i64).unwrap()
     );
     assert_eq!(
         Value::from("templates"),
-        update_command.argument(5_i64).unwrap()
+        update_command.argument(6_i64).unwrap()
     );
-    assert_eq!(expected_view_paths, debug_command.argument(6_i64).unwrap());
-    assert_eq!(expected_view_paths, update_command.argument(7_i64).unwrap());
+    assert_eq!(expected_view_paths, debug_command.argument(7_i64).unwrap());
+    assert_eq!(expected_view_paths, update_command.argument(8_i64).unwrap());
 }
 
 #[test]
@@ -181,6 +183,7 @@ fn testCommandsViewPathsArgumentsAreIgnoredWithOldServiceDefinitions() {
         .register("console.command.translation_debug", None)
         .unwrap();
     debug_command.set_arguments(php_array![
+        reference("kernel"),
         reference("translator"),
         reference("translation.reader"),
         reference("translation.extractor"),
@@ -191,6 +194,7 @@ fn testCommandsViewPathsArgumentsAreIgnoredWithOldServiceDefinitions() {
         .register("console.command.translation_extract", None)
         .unwrap();
     update_command.set_arguments(php_array![
+        reference("kernel"),
         reference("translation.writer"),
         reference("translation.reader"),
         reference("translation.extractor"),
@@ -214,11 +218,11 @@ fn testCommandsViewPathsArgumentsAreIgnoredWithOldServiceDefinitions() {
 
     assert_eq!(
         Value::from("templates"),
-        debug_command.argument(4_i64).unwrap()
+        debug_command.argument(5_i64).unwrap()
     );
     assert_eq!(
         Value::from("templates"),
-        update_command.argument(5_i64).unwrap()
+        update_command.argument(6_i64).unwrap()
     );
 }
 

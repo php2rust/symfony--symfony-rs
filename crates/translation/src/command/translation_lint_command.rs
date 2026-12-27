@@ -101,7 +101,7 @@ impl CommandHandler for TranslationLintCommand {
         command.set_help(concat!(
             "The <info>%command.name%</> command lint translations.\n",
             "\n",
-            "  <info>php %command.full_name%</>",
+            "  <info>%command.invocation%</>",
         ));
         Ok(())
     }

@@ -1,4 +1,4 @@
-//! XliffFileLoaderTest.php at symfony/translation v8.1.15. Names and
+//! XliffFileLoaderTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's Tests/Fixtures,
 //! copied to tests/fixtures.
 //!
@@ -31,14 +31,14 @@ fn fixture(name: &str) -> Vec<u8> {
 }
 
 fn load(resource: &[u8], locale: &str, domain: &str) -> MessageCatalogue {
-    match XliffFileLoader.load(resource, locale.as_bytes(), domain.as_bytes()) {
+    match XliffFileLoader::default().load(resource, locale.as_bytes(), domain.as_bytes()) {
         Ok(catalogue) => catalogue,
         Err(e) => panic!("{e}"),
     }
 }
 
 fn load_err(resource: &[u8], domain: &str) -> symfony_translation::Error {
-    match XliffFileLoader.load(resource, b"en", domain.as_bytes()) {
+    match XliffFileLoader::default().load(resource, b"en", domain.as_bytes()) {
         Ok(c) => panic!("expected an exception, got {c:?}"),
         Err(e) => e,
     }
@@ -456,7 +456,7 @@ fn testLoadVersion22RejectsMalformedPgsSwitch() {
 </xliff>"#
         );
 
-        let Err(e) = XliffFileLoader.load(xml.as_bytes(), b"fr", b"domain1") else {
+        let Err(e) = XliffFileLoader::default().load(xml.as_bytes(), b"fr", b"domain1") else {
             panic!("{name}: expected an exception")
         };
         assert_eq!(*e.class(), Class::InvalidResource, "{name}");
@@ -582,7 +582,10 @@ fn assert_version2(name: &str) {
     // target attributes (assertEquals: 1 == '1')
     assert_eq!(
         catalogue.get_metadata(b"bar", b"domain1"),
-        array(&[("target-attributes", array(&[("order", s("1"))]))])
+        array(&[
+            ("source", s("bar")),
+            ("target-attributes", array(&[("order", s("1"))]))
+        ])
     );
 }
 
@@ -821,5 +824,91 @@ fn testLoadVersion22WithPgsNotes() {
             ("notes", list(&notes)),
         ]),
         catalogue.get_metadata(b"file_deleted", intl("domain1").as_bytes())
+    );
+}
+
+/// `new XliffFileLoader([...])` with directories of upstream's fixtures.
+fn load_skipping(
+    dirs: &[&str],
+    name: &str,
+) -> Result<MessageCatalogue, symfony_translation::Error> {
+    let dirs = dirs
+        .iter()
+        .map(|dir| format!("{}/tests/{dir}", env!("CARGO_MANIFEST_DIR")).into_bytes())
+        .collect();
+    XliffFileLoader::new(dirs).load(&fixture(name), b"en", b"domain1")
+}
+
+#[test]
+fn testFilesInSkipValidationDirsAreNotValidated() {
+    let catalogue = load_skipping(&["fixtures"], "non-valid.xlf").unwrap();
+    assert_eq!(messages(&[("foo", "bar")]), catalogue.all(Some(b"domain1")));
+}
+
+#[test]
+fn testXliff2FilesWithoutNamespaceInSkipValidationDirs() {
+    let catalogue = load_skipping(&["fixtures"], "non-valid-2.0-no-namespace.xlf").unwrap();
+    assert_eq!(messages(&[("foo", "bar")]), catalogue.all(Some(b"domain1")));
+}
+
+#[test]
+fn testFilesOutsideSkipValidationDirsAreValidated() {
+    let error = load_skipping(&["fixture", "fixtures/translations"], "non-valid.xlf").unwrap_err();
+    assert_eq!(Class::InvalidResource, *error.class());
+}
+
+/// Upstream's child class leaves the directories unset; here a loader
+/// without them is the default one.
+#[test]
+fn testChildClassesDoNotHaveToCallTheParentConstructor() {
+    let error = load_err(&fixture("non-valid.xlf"), "domain1");
+    assert_eq!(Class::InvalidResource, *error.class());
+}
+
+#[test]
+fn testLoadVersion22KeepsTheLastOfARegularAndAPgsUnitWithTheSameName() {
+    let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" xmlns:pgs="urn:oasis:names:tc:xliff:pgs:1.0"
+       version="2.2" srcLang="en" trgLang="fr">
+    <file id="f1">
+        <unit id="tu1" name="file_deleted">
+            <segment id="seg1">
+                <source>You deleted a file.</source>
+                <target>Vous avez supprimé un fichier.</target>
+            </segment>
+        </unit>
+        <unit id="tu2" name="file_deleted" pgs:switch="plural:file_count">
+            <segment id="seg2" pgs:case="other">
+                <source>You deleted # files.</source>
+                <target>Vous avez supprimé # fichiers.</target>
+            </segment>
+        </unit>
+        <unit id="tu3" name="folder_deleted" pgs:switch="plural:folder_count">
+            <segment id="seg3" pgs:case="other">
+                <source>You deleted # folders.</source>
+                <target>Vous avez supprimé # dossiers.</target>
+            </segment>
+        </unit>
+        <unit id="tu4" name="folder_deleted">
+            <segment id="seg4">
+                <source>You deleted a folder.</source>
+                <target>Vous avez supprimé un dossier.</target>
+            </segment>
+        </unit>
+    </file>
+</xliff>"#;
+
+    let catalogue = load(xml.as_bytes(), "fr", "domain1");
+
+    assert_eq!(
+        messages(&[(
+            "file_deleted",
+            "{file_count, plural, other {Vous avez supprimé # fichiers.}}"
+        )]),
+        catalogue.all(Some(format!("domain1{INTL_DOMAIN_SUFFIX}").as_bytes()))
+    );
+    assert_eq!(
+        "Vous avez supprimé un dossier.".as_bytes(),
+        catalogue.get(b"folder_deleted", b"domain1").as_bytes()
     );
 }

@@ -11,6 +11,8 @@ pub mod logging_translator_pass;
 pub mod services;
 pub mod translation_dumper_pass;
 pub mod translation_extractor_pass;
+pub mod translation_lint_command_pass;
+pub mod translation_update_command_pass;
 pub mod translator_pass;
 pub mod translator_paths_pass;
 pub mod writer_services;
@@ -22,6 +24,8 @@ use symfony_dependency_injection::class_metadata::ClassMetadata;
 use symfony_dependency_injection::compiler::Pass;
 pub use translation_dumper_pass::TranslationDumperPass;
 pub use translation_extractor_pass::TranslationExtractorPass;
+pub use translation_lint_command_pass::TranslationLintCommandPass;
+pub use translation_update_command_pass::TranslationUpdateCommandPass;
 pub use translator_pass::TranslatorPass;
 pub use translator_paths_pass::TranslatorPathsPass;
 
@@ -41,7 +45,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     services::register_classes(registry);
     extractor_services::register_classes(registry);
     writer_services::register_classes(registry);
-    let passes: [PassFactory; 6] = [
+    let passes: [PassFactory; 8] = [
         (DataCollectorTranslatorPass::CLASS, || {
             Pass::new(DataCollectorTranslatorPass)
         }),
@@ -53,6 +57,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }),
         (TranslationExtractorPass::CLASS, || {
             Pass::new(TranslationExtractorPass)
+        }),
+        (TranslationLintCommandPass::CLASS, || {
+            Pass::new(TranslationLintCommandPass::new())
+        }),
+        (TranslationUpdateCommandPass::CLASS, || {
+            Pass::new(TranslationUpdateCommandPass::new())
         }),
         (TranslatorPass::CLASS, || Pass::new(TranslatorPass)),
         (TranslatorPathsPass::CLASS, || {

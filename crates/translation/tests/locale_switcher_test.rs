@@ -1,4 +1,4 @@
-//! LocaleSwitcherTest.php at symfony/translation v8.1.15. Names and
+//! LocaleSwitcherTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's. `DummyLocaleAware` is a PHP object here, as
 //! the switcher calls its services' `setLocale()` by name; the request
 //! context is the routing component's `RequestContextObject`.
@@ -7,6 +7,7 @@
 //!
 //! Upstream: symfony/translation Tests/LocaleSwitcherTest.php
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_intl::Locale;
@@ -120,4 +121,30 @@ fn testWithRequestContext() {
         context.with(|c| c.parameter(b"_locale").cloned()),
         Some(Value::String(PhpString::from("en")))
     );
+}
+
+#[test]
+fn testLocaleAwareServicesAreIteratedOnce() {
+    let service = DummyLocaleAware::new("en");
+    let iterations = Arc::new(AtomicUsize::new(0));
+    let switcher = LocaleSwitcher::with_iterable(
+        "en",
+        {
+            let service = service.clone();
+            let iterations = iterations.clone();
+            move || {
+                iterations.fetch_add(1, Ordering::Relaxed);
+                Ok(vec![Value::Object(service.clone())])
+            }
+        },
+        None,
+    );
+
+    switcher.set_locale("fr").unwrap();
+    assert_eq!("fr", service.get_locale());
+
+    switcher.reset().unwrap();
+    assert_eq!("en", service.get_locale());
+
+    assert_eq!(1, iterations.load(Ordering::Relaxed));
 }

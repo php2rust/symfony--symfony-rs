@@ -6683,7 +6683,7 @@ name = "symfony-crowdin-translation-provider"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
- "php2rust-regex",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rust-value",
  "rstest",
  "symfony-http-client",
@@ -7525,6 +7525,7 @@ name = "symfony-loco-translation-provider"
 version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-log",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rust-value",
  "rstest",
  "symfony-http-client",
@@ -8124,6 +8125,17 @@ dependencies = [
  "rstest",
  "symfony-http-client",
  "symfony-notifier",
+]
+
+[[package]]
+name = "symfony-po-editor-translation-provider"
+version = "0.1.0"
+dependencies = [
+ "php2rs-php-fig-log",
+ "php2rust-value",
+ "rstest",
+ "symfony-http-client",
+ "symfony-translation",
 ]
 
 [[package]]

@@ -5,13 +5,11 @@
 //!
 //! Upstream: symfony/translation Extractor/Visitor/ConstraintVisitor.php
 
-use mago_syntax::cst::{ArrayElement, Expression};
-
 use super::{
-    Index, NodeVisitor, Target, add_message_to_catalogue, get_string_arguments,
+    Index, NodeVisitor, Scope, Target, add_message_to_catalogue, get_string_arguments,
     has_node_named_arguments,
 };
-use crate::extractor::php_ast::{Arg, Kind, Node, Scope, string_scalar, unparenthesized};
+use crate::extractor::php_ast::{Arg, Expr, Kind, Node};
 
 /// `ConstraintVisitor`.
 #[derive(Debug, Default, Clone)]
@@ -43,7 +41,7 @@ fn contains_message(text: &[u8]) -> bool {
 }
 
 impl NodeVisitor for ConstraintVisitor {
-    fn leave_node(&self, node: &Node<'_, '_>, scope: &Scope<'_>, target: &Target<'_>) {
+    fn leave_node(&self, node: &Node, scope: &Scope<'_>, target: &Target<'_>) {
         if !matches!(node.kind, Kind::New | Kind::Attribute) {
             return;
         }
@@ -57,36 +55,28 @@ impl NodeVisitor for ConstraintVisitor {
         if !is_constraint_class {
             return;
         }
-        let Some(Arg::Arg { value: arg, .. }) = node.args.first() else {
+        let Some(arg) = node.args.first().and_then(Arg::value) else {
             return;
         };
         let messages: Vec<Vec<u8>> = if has_node_named_arguments(node) {
             get_string_arguments(node, scope, Index::Pattern(is_message_name))
-                .into_iter()
-                .map(|(_, message)| message)
-                .collect()
         } else {
-            let items = match unparenthesized(arg) {
-                Expression::Array(array) => &array.elements,
-                Expression::LegacyArray(array) => &array.elements,
+            let Expr::Array(items) = scope.expression(arg) else {
                 // There is no way to guess which argument is a message to be translated.
-                _ => return,
+                return;
             };
             let mut messages = Vec::new();
-            for item in items {
-                let ArrayElement::KeyValue(item) = item else {
+            for (key, value) in items {
+                let Some(key) = scope.string(*key) else {
                     continue;
                 };
-                let Some(key) = string_scalar(item.key) else {
-                    continue;
-                };
-                if !contains_message(&key) {
+                if !contains_message(key) {
                     continue;
                 }
-                let Some(value) = string_scalar(item.value) else {
+                let Some(value) = scope.string(*value) else {
                     continue;
                 };
-                messages.push(value);
+                messages.push(value.to_vec());
                 break;
             }
             messages

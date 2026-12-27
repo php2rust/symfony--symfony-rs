@@ -14,6 +14,7 @@ path = "tests/main.rs"
 [dependencies]
 php-value = { workspace = true }
 psr-log = { workspace = true }
+symfony-deprecation-contracts = { workspace = true }
 symfony-http-client = { path = "../http-client" }
 symfony-translation = { path = "../translation" }
 

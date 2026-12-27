@@ -173,6 +173,14 @@ impl PseudoLocalizationTranslator {
         }
     }
 
+    /// `getGlobalParameters()`: the translator's, or none.
+    pub fn get_global_parameters(&self) -> PhpArray {
+        match &self.translator {
+            Wrapped::Bag(translator) => translator.get_global_parameters().unwrap_or_default(),
+            Wrapped::Plain { .. } => PhpArray::new(),
+        }
+    }
+
     fn inner(&self) -> &dyn TranslatorInterface {
         match &self.translator {
             Wrapped::Bag(translator) => translator.as_ref(),
@@ -216,13 +224,13 @@ impl PseudoLocalizationTranslator {
                 .copied()
                 .ok_or_else(|| Thrown::new("Error", "Call to a member function item() on null", 0))
         })?;
-        Ok(self.parse_node(&dom, trans))
+        let mut parts = Vec::new();
+        self.parse_node(&dom, trans, &mut parts);
+        Ok(parts)
     }
 
-    /// `parseNode($node)`.
-    fn parse_node(&self, dom: &Document, node: NodeId) -> Vec<Part> {
-        let mut parts = Vec::new();
-
+    /// `parseNode($node, $parts)`.
+    fn parse_node(&self, dom: &Document, node: NodeId, parts: &mut Vec<Part>) {
         for &child in dom.children(node) {
             let Kind::Element { name, attributes } = dom.kind(child) else {
                 parts.push((true, true, node_value(dom.kind(child))));
@@ -248,12 +256,10 @@ impl PseudoLocalizationTranslator {
 
             parts.push((false, false, b">".to_vec()));
 
-            parts.extend(self.parse_node(dom, child));
+            self.parse_node(dom, child, parts);
 
             parts.push((false, false, format!("</{name}>").into_bytes()));
         }
-
-        parts
     }
 
     /// `addAccents($trans, $text)`.
@@ -499,6 +505,7 @@ fn longest(words: &[(i64, i64)]) -> i64 {
 /// The `strtr()` table of `addAccents()`.
 fn accent(byte: u8) -> Option<&'static str> {
     Some(match byte {
+        b' ' => "\u{2003}",
         b'!' => "¡",
         b'"' => "″",
         b'#' => "♯",

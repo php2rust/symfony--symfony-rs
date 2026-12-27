@@ -1,4 +1,4 @@
-//! IntlFormatterTest.php at symfony/translation v8.1.15. Names and
+//! IntlFormatterTest.php at symfony/translation v8.2.2. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/translation Tests/Formatter/IntlFormatterTest.php
@@ -31,6 +31,15 @@ fn list(values: &[Value]) -> PhpArray {
     list(&[Value::Int(4560), Value::Int(123), Value::Float(4560.0 / 123.0)])
 )]
 #[case::data_set_2("", "", PhpArray::new())]
+#[case::data_set_3("There is one apple", "There is one apple", arguments(&[("apple", Value::from("pear"))]))]
+#[case::data_set_4("It's one apple", "It''s one apple", PhpArray::new())]
+#[case::data_set_5("One apple }", "One apple }", PhpArray::new())]
+#[case::data_set_6(
+    "L'utilisateur n'existe pas",
+    "L'utilisateur n'existe pas",
+    PhpArray::new()
+)]
+#[case::data_set_7("One } apple", "One '}' apple", PhpArray::new())]
 fn testFormat(#[case] expected: &str, #[case] message: &str, #[case] arguments: PhpArray) {
     let formatted = IntlFormatter
         .format_intl(message.as_bytes(), "en", &arguments)

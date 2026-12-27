@@ -2310,6 +2310,10 @@ Linux workspace checks pass (restricted-capability container; unchanged
 Windows OS-message test failure recorded). Details in
 [docs/milestones/m5-a-translation-catalogue.md](docs/milestones/m5-a-translation-catalogue.md).
 
+December 27: Translation is at v8.2.2 and its provider bridges are at
+8.2, with the new PoEditor bridge. Not done: TranslationBundle and the
+classes that 8.2 moves there from FrameworkBundle (72 pending tests).
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

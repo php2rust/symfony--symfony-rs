@@ -1,4 +1,4 @@
-//! TranslatorTest.php at symfony/translation v8.1.15. Names, data sets and
+//! TranslatorTest.php at symfony/translation v8.2.2. Names, data sets and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures (the `.mo` one read from `upstream/`).
 //!
@@ -277,7 +277,7 @@ fn trans_file_tests() -> Vec<TransFileTest> {
         ("po", Arc::new(PoFileLoader), local("po")),
         ("php", Arc::new(PhpFileLoader), local("php")),
         ("ts", Arc::new(QtFileLoader), local("ts")),
-        ("xlf", Arc::new(XliffFileLoader), local("xlf")),
+        ("xlf", Arc::new(XliffFileLoader::default()), local("xlf")),
         ("yml", Arc::new(YamlFileLoader::new()), local("yml")),
         ("json", Arc::new(JsonFileLoader), local("json")),
     ]

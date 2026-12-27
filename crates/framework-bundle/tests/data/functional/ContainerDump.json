@@ -147785,39 +147785,6 @@
                     "return": "array",
                     "doc": null,
                     "attributes": []
-                },
-                {
-                    "name": "sanitizeString",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "string",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "length",
-                            "type": "int",
-                            "default": [
-                                "int",
-                                80
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "string",
-                    "doc": null,
-                    "attributes": []
                 }
             ],
             "properties": [
@@ -149431,6 +149398,48 @@
             "attributes": [],
             "methods": [
                 {
+                    "name": "load",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "resource",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "locale",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "domain",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "bWVzc2FnZXM="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Translation\\MessageCatalogue",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "loadResource",
                     "returns": null,
                     "visibility": "protected",
@@ -149448,7 +149457,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * Parses portable object (PO) format.\n     *\n     * From https://www.gnu.org/software/gettext/manual/gettext.html#PO-Files\n     * we should be able to parse files having:\n     *\n     * white-space\n     * #  translator-comments\n     * #. extracted-comments\n     * #: reference...\n     * #, flag...\n     * #| msgid previous-untranslated-string\n     * msgid untranslated-string\n     * msgstr translated-string\n     *\n     * extra or different lines are:\n     *\n     * #| msgctxt previous-context\n     * #| msgid previous-untranslated-string\n     * msgctxt context\n     *\n     * #| msgid previous-untranslated-string-singular\n     * #| msgid_plural previous-untranslated-string-plural\n     * msgid untranslated-string-singular\n     * msgid_plural untranslated-string-plural\n     * msgstr[0] translated-string-case-0\n     * ...\n     * msgstr[N] translated-string-case-n\n     *\n     * The definition states:\n     * - white-space and comments are optional.\n     * - msgid \"\" that an empty singleline defines a header.\n     *\n     * This parser sacrifices some features of the reference implementation the\n     * differences to that implementation are as follows.\n     * - No support for comments spanning multiple lines.\n     * - Translator and extracted comments are treated as being the same type.\n     * - Message IDs are allowed to have other encodings as just US-ASCII.\n     * - Contexts (msgctxt) are parsed but discarded.\n     *\n     * Items with an empty id are ignored.\n     */",
+                    "doc": "/**\n     * Parses portable object (PO) format.\n     *\n     * From https://www.gnu.org/software/gettext/manual/gettext.html#PO-Files\n     * we should be able to parse files having:\n     *\n     * white-space\n     * #  translator-comments\n     * #. extracted-comments\n     * #: reference...\n     * #, flag...\n     * #| msgid previous-untranslated-string\n     * msgid untranslated-string\n     * msgstr translated-string\n     *\n     * extra or different lines are:\n     *\n     * #| msgctxt previous-context\n     * #| msgid previous-untranslated-string\n     * msgctxt context\n     *\n     * #| msgid previous-untranslated-string-singular\n     * #| msgid_plural previous-untranslated-string-plural\n     * msgid untranslated-string-singular\n     * msgid_plural untranslated-string-plural\n     * msgstr[0] translated-string-case-0\n     * ...\n     * msgstr[N] translated-string-case-n\n     *\n     * The definition states:\n     * - white-space and comments are optional.\n     * - msgid \"\" that an empty singleline defines a header.\n     *\n     * This parser sacrifices some features of the reference implementation the\n     * differences to that implementation are as follows.\n     * - No support for comments spanning multiple lines.\n     * - Translator and extracted comments are treated as being the same type.\n     * - Message IDs are allowed to have other encodings as just US-ASCII.\n     * - Contexts (msgctxt) are stored in the message metadata but ignored in the\n     *   message key, so reusing a msgid with a different context is not supported.\n     *\n     * Items with an empty id are ignored.\n     */",
                     "attributes": []
                 },
                 {
@@ -149530,7 +149539,32 @@
                     "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "metadata",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "contexts",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
             "constants": []
         },
         {
@@ -149610,6 +149644,30 @@
             "attributes": [],
             "methods": [
                 {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "skipValidationDirs",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string[] $skipValidationDirs Directories holding XLIFF files that are known to be valid, which are loaded without validating them against the XLIFF schema\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "load",
                     "returns": null,
                     "visibility": "public",
@@ -149648,6 +149706,36 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Translation\\MessageCatalogue",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "validate",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dom",
+                            "type": "DOMDocument",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "resource",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
                     "doc": null,
                     "attributes": []
                 },
@@ -150084,7 +150172,20 @@
                     "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "skipValidationDirs",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
             "constants": []
         },
         {
@@ -150240,7 +150341,7 @@
                 "Symfony\\Contracts\\Translation\\LocaleAwareInterface"
             ],
             "traits": [],
-            "doc": "/**\n * @author Kevin Bond <kevinbond@gmail.com>\n */",
+            "doc": "/**\n * Changes the locale of all locale-aware services, or only while a callback runs.\n *\n * @author Kevin Bond <kevinbond@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
