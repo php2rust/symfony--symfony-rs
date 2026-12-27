@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/DebugAutowiringCommandTest.php
 
-use php_value::{PhpArray, php_array};
+use php_value::{PhpArray, Value, php_array};
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_framework_bundle::command::debug_autowiring_command::DebugAutowiringCommand;
@@ -75,7 +75,10 @@ fn testBasicFunctionality() {
 #[test]
 fn testDoesNotLoadDeprecatedAliasClasses() {
     with_test_case(CLASS, "testDoesNotLoadDeprecatedAliasClasses", |case| {
-        let (_, display, _) = run(php_array!["command" => "debug:autowiring"], undecorated())(case);
+        let (_, display, _) = run(
+            php_array!["command" => "debug:autowiring", "--all" => true],
+            undecorated(),
+        )(case);
 
         // The legacy ServicesResetterInterface alias is deprecated: it is
         // listed without its description.
@@ -87,6 +90,29 @@ fn testDoesNotLoadDeprecatedAliasClasses() {
             .unwrap_or_else(|| panic!("{legacy} in {display}"));
         assert!(line.contains("[deprecated]"), "{line}");
         assert!(display.contains("[deprecated]"));
+    });
+}
+
+#[test]
+fn testDeprecatedAliasesAreListedOnlyWithAll() {
+    with_test_case(CLASS, "testDeprecatedAliasesOnlyWithAll", |case| {
+        let mut input =
+            php_array!["command" => "debug:autowiring", "search" => "ServicesResetterInterface"];
+        let (_, display, _) = run(input.clone(), undecorated())(case);
+        assert!(!display.contains("[deprecated]"), "{display}");
+        assert!(
+            display.contains(
+                "1 deprecated alias would be displayed when adding the \"--all\" option."
+            ),
+            "{display}"
+        );
+
+        input.insert("--all", Value::Bool(true));
+        let (_, display, _) = run(input, undecorated())(case);
+        assert!(
+            display.contains("Symfony\\Component\\HttpKernel\\DependencyInjection\\ServicesResetterInterface → services_resetter [deprecated]"),
+            "{display}"
+        );
     });
 }
 
@@ -148,7 +174,7 @@ fn testSearchNotAliasedService() {
 
         assert!(
             display.contains(
-                " more concrete service would be displayed when adding the \"--all\" option."
+                "1 more concrete service and 1 deprecated alias would be displayed when adding the \"--all\" option."
             ),
             "{display}"
         );

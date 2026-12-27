@@ -34,6 +34,7 @@ use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 
 use super::functional_app::{Case, data, with_test_case};
+use super::functional_client::{SymfonyCli, without_comment_marks};
 use super::micro_kernel_trait::TempDir;
 
 const CLASS: &str =
@@ -95,6 +96,7 @@ fn display(tester: &mut CommandTester) -> String {
 #[test]
 fn testShowList() {
     test("testShowList", |case, debug| {
+        let _cli = SymfonyCli::start();
         let mut tester = create_command_tester(case, debug);
         let ret = execute(&mut tester, PhpArray::new());
         let display = display(&mut tester);
@@ -127,6 +129,13 @@ fn testShowList() {
         );
         assert!(display.contains("  foo"), "{display}");
         assert!(display.contains("  test_dump"), "{display}");
+        let text = without_comment_marks(&display);
+        for expected in [
+            "symfony console config:dump-reference FrameworkBundle",
+            "symfony console config:dump-reference FrameworkBundle http_client.default_options",
+        ] {
+            assert!(text.contains(expected), "{expected}: {text}");
+        }
     });
 }
 
@@ -188,6 +197,27 @@ fn testDumpAtPath() {
 }
 
 #[test]
+fn testDumpAtAliasedPath() {
+    with_test_case(CLASS, "testDumpAtAliasedPath", |case| {
+        let mut tester = create_command_tester(case, true);
+        let ret = execute(
+            &mut tester,
+            php_array!["name" => "framework", "path" => "cache.app"],
+        );
+        let display = display(&mut tester);
+
+        assert_eq!(0, ret);
+        for expected in [
+            "\"framework.cache\" is an alias of the \"cache\" configuration.",
+            "# Default configuration for extension with alias: \"cache\" at path \"app\"",
+            "app:                  cache.adapter.filesystem",
+        ] {
+            assert!(display.contains(expected), "{expected}: {display}");
+        }
+    });
+}
+
+#[test]
 fn testDumpAtPathXml() {
     test("testDumpAtPathXml", |case, debug| {
         let mut tester = create_command_tester(case, debug);
@@ -232,6 +262,37 @@ fn completion_suggestions() -> Vec<(&'static str, bool, Vec<&'static str>, Vec<&
         "extension_without_config_test",
         "services",
         "console",
+        "router",
+        "cache",
+        "asset",
+        "serializer",
+        "validation",
+        "translation",
+        "web_link",
+        "lock",
+        "messenger",
+        "semaphore",
+        "workflow",
+        "remote_event",
+        "html_sanitizer",
+        "type_info",
+        "property_access",
+        "property_info",
+        "uid",
+        "scheduler",
+        "json_streamer",
+        "asset_mapper",
+        "rate_limiter",
+        "webhook",
+        "http_client",
+        "mailer",
+        "notifier",
+        "process",
+        "json_path",
+        "mime",
+        "object_mapper",
+        "key_management",
+        "json_schema",
         "framework",
         "test",
         "test_dump",
@@ -239,6 +300,37 @@ fn completion_suggestions() -> Vec<(&'static str, bool, Vec<&'static str>, Vec<&
         "ExtensionWithoutConfigTestBundle",
         "ServicesBundle",
         "ConsoleBundle",
+        "RouterBundle",
+        "CacheBundle",
+        "AssetBundle",
+        "SerializerBundle",
+        "ValidationBundle",
+        "TranslationBundle",
+        "WebLinkBundle",
+        "LockBundle",
+        "MessengerBundle",
+        "SemaphoreBundle",
+        "WorkflowBundle",
+        "RemoteEventBundle",
+        "HtmlSanitizerBundle",
+        "TypeInfoBundle",
+        "PropertyAccessBundle",
+        "PropertyInfoBundle",
+        "UidBundle",
+        "SchedulerBundle",
+        "JsonStreamerBundle",
+        "AssetMapperBundle",
+        "RateLimiterBundle",
+        "WebhookBundle",
+        "HttpClientBundle",
+        "MailerBundle",
+        "NotifierBundle",
+        "ProcessBundle",
+        "JsonPathBundle",
+        "MimeBundle",
+        "ObjectMapperBundle",
+        "KeyManagementBundle",
+        "JsonSchemaBundle",
         "FrameworkBundle",
         "ServicesInBuildTestBundle",
         "TestBundle",

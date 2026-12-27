@@ -17,6 +17,8 @@ use rstest::rstest;
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
 use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::{SharedClient, WebTestCase};
 use symfony_http_kernel::program;
@@ -173,4 +175,25 @@ fn testLoggedInUserWithoutEtag(#[case] uri: &str) {
             assert_eq!(*recorded(uri, true, None), response);
         },
     );
+}
+
+#[test]
+fn testLintExpressions() {
+    with_test_case(CLASS, "testLintExpressions", |case| {
+        let kernel = case
+            .boot_kernel(&php_array!["test_case" => "CacheAttributeListener"])
+            .expect("bootKernel");
+        let mut application = Application::new(kernel).expect("new Application");
+        let mut tester = CommandTester::new(application.find("lint:expressions").expect("find"));
+
+        let status = tester
+            .execute(PhpArray::new(), ExecuteOptions::default())
+            .expect("execute");
+        let display = tester.get_display(false).expect("getDisplay");
+        assert_eq!(0, status, "{display}");
+        assert!(
+            display.contains("All 1 expressions are valid."),
+            "{display}"
+        );
+    });
 }

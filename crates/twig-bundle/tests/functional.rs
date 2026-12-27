@@ -165,10 +165,14 @@ impl TestKernel {
                 || Arc::new(FrameworkBundle::new(platform())),
             );
         }
+        let classes = classes(root);
+        if test != Test::EmptyApp {
+            bundle_classes = FrameworkBundle::installed_component_bundles(bundle_classes, &classes);
+        }
         Self {
             test,
             root: root.to_owned(),
-            classes: Arc::new(classes(root)),
+            classes: Arc::new(classes),
             bundle_classes,
         }
     }

@@ -22,6 +22,7 @@ use symfony_framework_bundle::test::TestKernel;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 
 use super::functional_app::{Case, data, with_test_case};
+use super::functional_client::{SymfonyCli, without_comment_marks};
 
 const CLASS: &str =
     "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\ContainerDebugCommandTest";
@@ -112,6 +113,7 @@ fn testDumpContainerIfNotExists() {
 #[test]
 fn testNoDebug() {
     with_test_case(CLASS, "testNoDebug", |case| {
+        let _cli = SymfonyCli::start();
         let kernel = boot_kernel(case, "config.yml", Some(false));
         let mut tester = application_tester(&kernel);
 
@@ -121,7 +123,13 @@ fn testNoDebug() {
             None,
         );
 
-        assert!(display(&tester).contains("public"));
+        let display = tester.get_display(true).expect("display");
+        assert!(display.contains("public"), "{display}");
+        let text = without_comment_marks(&display);
+        assert!(
+            text.contains("symfony console debug:container log"),
+            "{text}"
+        );
     });
 }
 
@@ -482,53 +490,146 @@ fn testDescribeServiceWithEnvClosureArguments() {
     );
 }
 
+/// `putenv()`: for the console and for the kernel, whose env var
+/// processors read it too.
+fn putenv(case: &Case, name: &str, value: &str) {
+    symfony_console::env::putenv(name, Some(value));
+    case.globals().putenv(format!("{name}={value}").as_bytes());
+}
+
+/// `runEnvVarsCommand()`: the display.
+fn run_env_vars_command(case: &Case) -> String {
+    let kernel = boot_kernel(case, "config.yml", Some(true));
+    let mut tester = application_tester(&kernel);
+
+    unlink(&parameter(&kernel, "debug.container.dump"));
+
+    run(
+        &mut tester,
+        php_array!["command" => "debug:container", "--env-vars" => true],
+        Some(false),
+    );
+
+    tester.get_display(true).expect("display")
+}
+
+/// The row of the table of env vars that begins with the cell `name`, with
+/// one space for each run of white space.
+fn env_var_row(display: &str, name: &str) -> String {
+    display
+        .lines()
+        .find(|line| line.starts_with(&format!("  {name} ")))
+        .map_or_else(|| panic!("no row {name}: {display}"), collapse_whitespace)
+}
+
+/// `$expected` rows, as `env_var_row()` gives them.
+fn assert_env_var_rows(display: &str, expected: &[(&str, &str)]) {
+    for (name, cells) in expected {
+        let row = env_var_row(display, name);
+        assert_eq!(format!(" {name} {cells}"), format!(" {}", row.trim()));
+    }
+}
+
 #[test]
 fn testDescribeEnvVars() {
-    symfony_console::env::putenv("REAL", Some("value"));
     with_test_case(CLASS, "testDescribeEnvVars", |case| {
-        // PHP's putenv() is also what the kernel's env var processors read.
-        case.globals().putenv(b"REAL=value");
-        let kernel = boot_kernel(case, "config.yml", Some(true));
-        let mut tester = application_tester(&kernel);
+        symfony_console::env::set_server("SYMFONY_DOTENV_VARS", Some("APP_FOO,APP_BAR,APP_BAZ"));
+        putenv(case, "REAL", "value");
+        putenv(case, "APP_FOO", "foo");
+        putenv(case, "APP_BAR", "bar");
+        putenv(case, "APP_BAZ", "baz");
 
-        unlink(&parameter(&kernel, "debug.container.dump"));
+        let display = run_env_vars_command(case);
 
-        run(
-            &mut tester,
-            php_array!["command" => "debug:container", "--env-vars" => true],
-            Some(false),
-        );
-
-        let display = tester.get_display(true).expect("display");
-        assert!(
-            string_matches_format(
-                concat!(
-                    "\n",
-                    "Symfony Container Environment Variables\n",
-                    "=======================================\n",
-                    "\n",
-                    " --------- ----------------- ------------%w\n",
-                    "  Name      Default value     Real value%w\n",
-                    " --------- ----------------- ------------%w\n",
-                    "  JSON      \"[1, \"2.5\", 3]\"   n/a%w\n",
-                    "  REAL      n/a               \"value\"%w\n",
-                    "  UNKNOWN   n/a               n/a%w\n",
-                    " --------- ----------------- ------------%w\n",
-                    "\n",
-                    " // Note real values might be different between web and CLI.%w\n",
-                    "\n",
-                    " [WARNING] The following variables are missing:%w\n",
-                    "\n",
-                    " * UNKNOWN\n",
-                    "\n",
-                )
-                .as_bytes(),
-                display.as_bytes(),
-            ),
+        assert_eq!(
+            1,
+            display
+                .lines()
+                .filter(|line| collapse_whitespace(line).trim()
+                    == "Name Default value Real value Used Inlined")
+                .count(),
             "{display}"
         );
+
+        assert_env_var_rows(
+            &display,
+            &[
+                // APP_FOO has a container default and APP_BAR has nothing,
+                // but no service reads either, so both are unused; APP_BAZ
+                // is in .env and read by a service, so it is used
+                ("APP_BAR", "n/a \"bar\" no no"),
+                ("APP_BAZ", "n/a \"baz\" yes no"),
+                ("APP_FOO", "\"foo\" \"foo\" no no"),
+                ("JSON", "\"[1, \"2.5\", 3]\" n/a yes no"),
+                ("REAL", "n/a \"value\" yes no"),
+                ("UNKNOWN", "n/a n/a yes no"),
+                // "framework.form.enabled" reads FORM_ENABLED while the
+                // container is compiled, even if a service reads it at
+                // runtime too
+                ("FORM_ENABLED", "\"true\" n/a yes yes"),
+            ],
+        );
+
+        // variables the framework itself reads are listed, and are not
+        // reported as missing because their placeholder carries a "default"
+        // fallback
+        let trusted_hosts = env_var_row(&display, "SYMFONY_TRUSTED_HOSTS");
+        assert!(trusted_hosts.trim().ends_with(" yes no"), "{trusted_hosts}");
+        for expected in [
+            "The following variables are missing:",
+            "* UNKNOWN",
+            "Inlined variables were read in at least one place",
+        ] {
+            assert!(display.contains(expected), "{expected}: {display}");
+        }
+        for unexpected in ["* SYMFONY_TRUSTED_HOSTS", "* APP_RUNTIME_ENV"] {
+            assert!(!display.contains(unexpected), "{unexpected}: {display}");
+        }
     });
-    symfony_console::env::putenv("REAL", None);
+}
+
+#[test]
+fn testDescribeEnvVarsDoesNotReportTheVariablesReadOutsideTheContainerAsUnused() {
+    with_test_case(CLASS, "testDescribeEnvVarsOutside", |case| {
+        symfony_console::env::set_server(
+            "SYMFONY_DOTENV_VARS",
+            Some("APP_ENV,APP_SHARE_DIR,APP_CACHE_DIR,KERNEL_CLASS,APP_FOO"),
+        );
+        putenv(case, "APP_ENV", "test");
+        putenv(case, "APP_SHARE_DIR", "var/share");
+        putenv(case, "APP_CACHE_DIR", "var/cache");
+        putenv(case, "KERNEL_CLASS", "App\\Kernel");
+        putenv(case, "APP_FOO", "foo");
+
+        assert_env_var_rows(
+            &run_env_vars_command(case),
+            &[
+                ("APP_ENV", "n/a \"test\" yes no"),
+                ("APP_SHARE_DIR", "n/a \"var/share\" yes no"),
+                ("APP_CACHE_DIR", "n/a \"var/cache\" yes no"),
+                ("KERNEL_CLASS", "n/a \"App\\Kernel\" yes no"),
+                ("APP_FOO", "\"foo\" \"foo\" no no"),
+            ],
+        );
+    });
+}
+
+#[test]
+fn testDescribeEnvVarsWithoutDotenv() {
+    with_test_case(CLASS, "testDescribeEnvVarsWithoutDotenv", |case| {
+        putenv(case, "REAL", "value");
+
+        let display = run_env_vars_command(case);
+
+        // an absent SYMFONY_DOTENV_VARS used to add a row with no name and
+        // a count of its own
+        for line in display.lines() {
+            assert!(!collapse_whitespace(line).trim().starts_with("n/a n/a "));
+            assert_ne!("*", line.trim(), "{display}");
+        }
+        assert_env_var_rows(&display, &[("REAL", "n/a \"value\" yes no")]);
+        assert!(!display.contains("APP_BAR"), "{display}");
+    });
 }
 
 #[test]

@@ -1,7 +1,7 @@
 //! Port of Symfony\Bundle\FrameworkBundle\Tests\Functional\ProfilerTest.php.
 //!
-//! The kernel is upstream's functional `AppKernel` with the `Profiler`
-//! and `ProfilerCollectParameter` test cases (`functional_app`). The data
+//! The kernel is upstream's functional `AppKernel` with the `Profiler`,
+//! `ProfilerCollectParameter` and `ProfilerExclusions` test cases (`functional_app`). The data
 //! sets with `$insulate` true run the requests in a PHP process of their
 //! own (`insulate()`), which this port does not have: only the data sets
 //! without insulation are ported. Each request's status, whether a
@@ -67,7 +67,7 @@ fn run(name: &str, test_case: &str, runs: &[(Run, bool)]) {
             )
             .expect("createClient");
         for (i, ((path, enable), has_profile)) in runs.iter().enumerate() {
-            let (status, profile) = client.with_mut(|browser| {
+            let (status, has_token, profile) = client.with_mut(|browser| {
                 if *enable {
                     browser.enable_profiler().expect("enableProfiler");
                     assert!(
@@ -78,13 +78,22 @@ fn run(name: &str, test_case: &str, runs: &[(Run, bool)]) {
                 browser
                     .request("GET", path, RequestOptions::default())
                     .expect("request");
-                let status = browser
-                    .get_response()
-                    .expect("getResponse")
-                    .with(Response::get_status_code);
-                (status, browser.get_profile().expect("getProfile"))
+                let (status, has_token) = browser.get_response().expect("getResponse").with(|r| {
+                    (
+                        r.get_status_code(),
+                        r.headers().get("X-Debug-Token", None).is_some(),
+                    )
+                });
+                (
+                    status,
+                    has_token,
+                    browser.get_profile().expect("getProfile"),
+                )
             });
             assert_eq!(profile.is_some(), *has_profile, "request {i}: {path}");
+            if test_case == "ProfilerExclusions" && !has_profile {
+                assert!(!has_token, "request {i}: {path}");
+            }
             // PHP's request.
             let expected = &recorded[i];
             assert_eq!(expected[1].as_i64(), Some(status), "request {i}: {path}");
@@ -122,6 +131,25 @@ fn testProfilerIsDisabled() {
             (("/profiler", false), false),
             (("/profiler", true), true),
             (("/profiler", false), false),
+        ],
+    );
+}
+
+#[test]
+fn testProfilerExclusions() {
+    // `$insulate` false.
+    run(
+        "testProfilerExclusions",
+        "ProfilerExclusions",
+        &[
+            // a request whose path matches "excluded_paths" is not
+            // profiled and gets no debug token
+            (("/session", false), false),
+            // a response whose status code matches "excluded_http_codes"
+            // is not profiled either
+            (("/not-found", false), false),
+            // any other request is still profiled
+            (("/profiler", false), true),
         ],
     );
 }

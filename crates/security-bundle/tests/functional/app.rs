@@ -278,10 +278,11 @@ fn resource_dirs(root: &str) {
     }
 }
 
-/// The bundles `FrameworkBundle` requires.
-fn bundle_classes(data: &Json) -> BundleClasses {
+/// The bundles `FrameworkBundle` requires, those of the components as PHP
+/// declared them (`registry`).
+fn bundle_classes(data: &Json, registry: &ClassRegistry) -> BundleClasses {
     let framework_platform = platform(data);
-    BundleClasses::new()
+    let bundle_classes = BundleClasses::new()
         .with(SERVICES_BUNDLE, Vec::new(), || {
             Arc::new(ServicesBundle::bundle())
         })
@@ -289,7 +290,8 @@ fn bundle_classes(data: &Json) -> BundleClasses {
             FrameworkBundle::CLASS,
             FrameworkBundle::required_bundles(),
             move || Arc::new(FrameworkBundle::new(framework_platform.clone())),
-        )
+        );
+    FrameworkBundle::installed_component_bundles(bundle_classes, registry)
 }
 
 /// `vendor/composer/installed.php` of the recorded install.
@@ -412,13 +414,15 @@ impl AppKernelSubclass {
             let _guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
             install(data);
         }
+        let classes = classes(root, data);
+        let bundle_classes = bundle_classes(data, &classes);
         Ok(Self {
             var_dir: var_dir.to_owned(),
             test_case: test_case.to_owned(),
             root_config,
             data,
-            classes: Arc::new(classes(root, data)),
-            bundle_classes: bundle_classes(data),
+            classes: Arc::new(classes),
+            bundle_classes,
         })
     }
 }

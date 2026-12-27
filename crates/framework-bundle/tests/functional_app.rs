@@ -36,7 +36,7 @@ use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{
     AbstractKernel, BundleClasses, BundleInterface, SERVICES_BUNDLE, ServicesBundle,
 };
-use symfony_dependency_injection::loader::{SharedContainer, from_config_error};
+use symfony_dependency_injection::loader::{PhpFileLoader, SharedContainer, from_config_error};
 use symfony_dependency_injection::recorded_classes;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dotenv::Globals;
@@ -290,9 +290,55 @@ static SLUGGER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/Slugger.json")
 });
 
+/// What PHP gave for the test case `ConfigureContainer`.
+static CONFIGURE_CONTAINER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ConfigureContainer.json"))
+        .expect("data/functional/ConfigureContainer.json")
+});
+/// What PHP gave for the test case `ConsoleLocale`.
+static CONSOLE_LOCALE: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ConsoleLocale.json"))
+        .expect("data/functional/ConsoleLocale.json")
+});
+/// What PHP gave for the test case `HttpClientRetry`.
+static HTTP_CLIENT_RETRY: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/HttpClientRetry.json"))
+        .expect("data/functional/HttpClientRetry.json")
+});
+/// What PHP gave for the test case `Messenger`.
+static MESSENGER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Messenger.json"))
+        .expect("data/functional/Messenger.json")
+});
+/// What PHP gave for the test case `ProfilerExclusions`.
+static PROFILER_EXCLUSIONS: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ProfilerExclusions.json"))
+        .expect("data/functional/ProfilerExclusions.json")
+});
+/// What PHP gave for the test case `RateLimiter`.
+static RATE_LIMITER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/RateLimiter.json"))
+        .expect("data/functional/RateLimiter.json")
+});
+/// What PHP gave for the test case `Secrets`.
+static SECRETS: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Secrets.json"))
+        .expect("data/functional/Secrets.json")
+});
+/// What PHP gave for the test case `Webhook`.
+static WEBHOOK: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Webhook.json"))
+        .expect("data/functional/Webhook.json")
+});
+/// What PHP gave for the test case `Workflow`.
+static WORKFLOW: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Workflow.json"))
+        .expect("data/functional/Workflow.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 37] = [
+const TEST_CASES: [&str; 46] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -330,6 +376,15 @@ const TEST_CASES: [&str; 37] = [
     "Notifier",
     "TransDebug",
     "Slugger",
+    "ConfigureContainer",
+    "ConsoleLocale",
+    "HttpClientRetry",
+    "Messenger",
+    "ProfilerExclusions",
+    "RateLimiter",
+    "Secrets",
+    "Webhook",
+    "Workflow",
 ];
 
 /// The recording of a kernel of `test_case` with `root_config`: the
@@ -396,6 +451,15 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "Notifier" => Some(&NOTIFIER),
         "TransDebug" => Some(&TRANS_DEBUG),
         "Slugger" => Some(&SLUGGER),
+        "ConfigureContainer" => Some(&CONFIGURE_CONTAINER),
+        "ConsoleLocale" => Some(&CONSOLE_LOCALE),
+        "HttpClientRetry" => Some(&HTTP_CLIENT_RETRY),
+        "Messenger" => Some(&MESSENGER),
+        "ProfilerExclusions" => Some(&PROFILER_EXCLUSIONS),
+        "RateLimiter" => Some(&RATE_LIMITER),
+        "Secrets" => Some(&SECRETS),
+        "Webhook" => Some(&WEBHOOK),
+        "Workflow" => Some(&WORKFLOW),
         "CachePoolsEarlyExpiration" => Some(&CACHE_POOLS_EARLY_EXPIRATION),
         "CachePoolsRedis" => Some(&CACHE_POOLS_REDIS),
         "SessionNative" => Some(&SESSION_NATIVE),
@@ -433,6 +497,9 @@ static ROOT: LazyLock<Option<String>> = LazyLock::new(|| {
     for name in ["config", "templates"].into_iter().chain(TEST_CASES) {
         copy_dir(&source.join(name), &project.join(name));
     }
+    // `../../Bundle/TestBundle/Workflow/`, which `Workflow` loads.
+    let workflow = "Bundle/TestBundle/Workflow";
+    copy_dir(&source.join("..").join(workflow), &dir.join(workflow));
     let real = symfony_finder::fs::realpath(dir.to_string_lossy().as_bytes()).expect("realpath");
     Some(String::from_utf8_lossy(&real).replace('\\', "/"))
 });
@@ -546,8 +613,9 @@ fn resource_dirs(root: &str) {
 }
 
 /// The bundles `FrameworkBundle` requires: `ConsoleBundle` when the test case
-/// installs symfony/console.
-fn bundle_classes(data: &Json) -> BundleClasses {
+/// installs symfony/console, and the bundles of the components that PHP
+/// declared (`registry`).
+fn bundle_classes(data: &Json, registry: &ClassRegistry) -> BundleClasses {
     let framework_platform = platform(data);
     let mut bundle_classes = BundleClasses::new()
         .with(SERVICES_BUNDLE, Vec::new(), || {
@@ -565,7 +633,7 @@ fn bundle_classes(data: &Json) -> BundleClasses {
             || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
         );
     }
-    bundle_classes
+    FrameworkBundle::installed_component_bundles(bundle_classes, registry)
 }
 
 /// The class registry, the bundle classes and the platform of the
@@ -580,7 +648,9 @@ pub fn recorded_kernel_parts(test_case: &str) -> Option<(ClassRegistry, BundleCl
         let _guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
         install(data);
     }
-    Some((classes(root, data), bundle_classes(data), platform(data)))
+    let classes = classes(root, data);
+    let bundle_classes = bundle_classes(data, &classes);
+    Some((classes, bundle_classes, platform(data)))
 }
 
 /// `vendor/composer/installed.php` of the recorded install.
@@ -680,6 +750,9 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
         ClassMetadata::class(VAULT_ENV_VAR_PRIMER)
             .with_constructor(|arguments| Ok(vault_env_var_primer(arguments))),
     );
+    super::functional_controllers::register_services(&mut registry);
+    super::workflow_test::register_services(&mut registry);
+    super::console_profiler_test::register_services(&mut registry);
     super::slugger_locale_aware_test::register_services(&mut registry);
     super::functional_cache_attribute_controller::register_services(&mut registry);
     super::cache_pools_test::register_services(&mut registry);
@@ -876,7 +949,8 @@ impl AppKernelSubclass {
             let _guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
             install(data);
         }
-        let bundle_classes = bundle_classes(data);
+        let classes = classes(root, data);
+        let bundle_classes = bundle_classes(data, &classes);
         Ok(Self {
             class: APP_KERNEL,
             build: None,
@@ -884,7 +958,7 @@ impl AppKernelSubclass {
             test_case: test_case.to_owned(),
             root_config,
             data,
-            classes: Arc::new(classes(root, data)),
+            classes: Arc::new(classes),
             bundle_classes,
         })
     }
@@ -1025,6 +1099,15 @@ impl KernelSubclass for AppKernelSubclass {
         &self.bundle_classes
     }
 
+    fn register_php_files(&self, loader: &PhpFileLoader) {
+        if self.test_case == "ContainerDebug" {
+            super::debug_autoconfiguration_command_test::register_php_files(
+                loader,
+                &self.root_config,
+            );
+        }
+    }
+
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         Some(self.classes.clone())
     }
@@ -1040,9 +1123,19 @@ pub struct AbstractWebTestCase {
     build: Option<KernelBuild>,
     /// Where `sys_get_temp_dir().'/'.static::getVarDir()` is here.
     var_dir: String,
+    /// The options of the last `createKernel()`.
+    kernel_options: Mutex<PhpArray>,
 }
 
 impl AbstractWebTestCase {
+    /// The options of the last `createKernel()`.
+    pub fn kernel_options(&self) -> PhpArray {
+        self.kernel_options
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
     /// `getVarDir()`: `'FB'` and the test class's short name.
     pub fn get_var_dir(&self) -> String {
         format!("FB{}", self.class.rsplit('\\').next().unwrap_or_default())
@@ -1059,6 +1152,10 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
     }
 
     fn create_kernel(&self, test: &KernelTestCase<Self>, options: &PhpArray) -> Result<TestKernel> {
+        self.kernel_options
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone_from(options);
         let option = |name: &str| {
             options
                 .get(&php_value::Key::from(name))
@@ -1144,6 +1241,7 @@ pub fn with_kernel_test_case<R>(
             kernel_class,
             build: build(&var_dir),
             var_dir: var_dir.clone(),
+            kernel_options: Mutex::new(PhpArray::new()),
         },
         globals,
     ));

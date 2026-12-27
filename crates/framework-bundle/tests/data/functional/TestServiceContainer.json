@@ -24,6 +24,10 @@
             "dev_requirement": true,
             "version": "8.2.2.0"
         },
+        "symfony/expression-language": {
+            "dev_requirement": true,
+            "version": "8.2.2.0"
+        },
         "symfony/cache": {
             "dev_requirement": false,
             "version": "8.2.2.0"
@@ -41148,7 +41152,7 @@
             "constants": []
         },
         {
-            "name": "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveEnvPlaceholdersPass@anonymous\u0000/work/upstream/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php:113$11a",
+            "name": "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveEnvPlaceholdersPass@anonymous\u0000/work/upstream/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php:113$120",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php",
@@ -71030,6 +71034,1276 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\ExpressionLanguage\\CompiledExpressionLanguage",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/expression-language/CompiledExpressionLanguage.php",
+            "abstract": false,
+            "final": true,
+            "parent": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Decorates an expression language to evaluate and lint the expressions compiled by dumpCompiled() without parsing them.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expressionLanguage",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "compiledExpressionsFile",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string|null $compiledExpressionsFile A file generated with dumpCompiled()\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "compile",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "names",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "evaluate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "values",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "parse",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "names",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "flags",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\ExpressionLanguage\\ParsedExpression",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "lint",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "names",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "flags",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "dumpCompiled",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expressions",
+                            "type": "iterable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Compiles expressions to the PHP code of a file that the constructor can load.\n     *\n     * The expressions this file holds are then evaluated and linted without being parsed.\n     * A function whose compiler throws is called through its evaluator.\n     * The expressions that cannot be compiled are left out.\n     *\n     * @param iterable<Expression|string> $expressions\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "register",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "compiler",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "evaluator",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "addFunction",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "function",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\ExpressionFunction",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "registerProvider",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "provider",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getCompiledExpression",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?array",
+                    "doc": "/**\n     * @return array{callable(array<string, mixed>, array<string, array>=): mixed, array<string, int|null>, bool, bool}|null\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "renameVariable",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Node\\Node",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "from",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "to",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hasCalls",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Node\\Node",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "exportVariables",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "variables",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "compiledExpressions",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "compiledExpressionsPath",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string|false",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "expressionLanguage",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "compiledExpressionsFile",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/expression-language/ConstantFunctionProvider.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Provides the constant() and enum() functions, restricted to a list of allowed constants.\n *\n * Each entry is a constant name, such as \"PHP_EOL\" or \"App\\Security\\Roles::ROLE_ADMIN\", in which \"*\" matches any sequence of characters except \"::\".\n * For example, \"App\\Security\\Roles::ROLE_*\" allows the constants of that class whose name starts with \"ROLE_\", and \"App\\Enum\\*::*\" allows the cases of every enum in that namespace and in its sub-namespaces.\n * Names are matched case-sensitively, and \"self::\", \"static::\" and \"parent::\" are never allowed since they resolve against the scope the expression runs in.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "allowedConstants",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string[] $allowedConstants\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getFunctions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getConstant",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "regexp",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getEnumCase",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "regexp",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "UnitEnum",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "compileConstant",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "evaluateConstant",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "arguments",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "compileEnum",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "evaluateEnum",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "arguments",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "UnitEnum",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "parseStringLiteral",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "code",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the value of a string literal generated by Compiler::string(), or null for any other code.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "compileNotAllowed",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "kind",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "regexp",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ExpressionLanguage\\Expression",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/expression-language/Expression.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Stringable"
+            ],
+            "traits": [],
+            "doc": "/**\n * Represents an expression.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "__toString",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": "/**\n     * Gets the expression.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "expression",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/expression-language/ExpressionFunctionProviderInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "getFunctions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return ExpressionFunction[]\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/expression-language/ExpressionLanguage.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Allows to compile and evaluate expressions written in your own DSL.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "cache",
+                            "type": "?Psr\\Cache\\CacheItemPoolInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "providers",
+                            "type": "iterable",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param iterable<ExpressionFunctionProviderInterface> $providers\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "compile",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "names",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Compiles an expression source code.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "evaluate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "values",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Evaluate an expression.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "parse",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "names",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "flags",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\ExpressionLanguage\\ParsedExpression",
+                    "doc": "/**\n     * Parses an expression.\n     *\n     * @param int-mask-of<Parser::IGNORE_*> $flags\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "lint",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Expression|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "names",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "flags",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Validates the syntax of an expression.\n     *\n     * @param array                         $names The list of acceptable variable names in the expression\n     * @param int-mask-of<Parser::IGNORE_*> $flags\n     *\n     * @throws SyntaxError When the passed expression is invalid\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "register",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "compiler",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "evaluator",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Registers a function.\n     *\n     * @param callable $compiler  A callable able to compile the function\n     * @param callable $evaluator A callable able to evaluate the function\n     *\n     * @throws \\LogicException when registering a function after calling evaluate(), compile() or parse()\n     *\n     * @see ExpressionFunction\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "addFunction",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "function",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\ExpressionFunction",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "registerProvider",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "provider",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "registerFunctions",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getLexer",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\ExpressionLanguage\\Lexer",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getParser",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\ExpressionLanguage\\Parser",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getCompiler",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\ExpressionLanguage\\Compiler",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "cache",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Psr\\Cache\\CacheItemPoolInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "lexer",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\ExpressionLanguage\\Lexer",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "parser",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\ExpressionLanguage\\Parser",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "compiler",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\ExpressionLanguage\\Compiler",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "parsedExpressions",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "functions",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
+            "constants": [
+                [
+                    "MAX_PARSED_EXPRESSIONS",
+                    [
+                        "int",
+                        1024
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\ExpressionLanguage\\ParsedExpression",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/expression-language/ParsedExpression.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\ExpressionLanguage\\Expression",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Represents an already parsed expression.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expression",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "nodes",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\Node\\Node",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getNodes",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\ExpressionLanguage\\Node\\Node",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "nodes",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\ExpressionLanguage\\Node\\Node",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Filesystem\\Filesystem",
             "kind": "class",
             "internal": false,
@@ -92083,6 +93357,56 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmer",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/http-kernel/CacheWarmer/CacheWarmer.php",
+            "abstract": true,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface",
+                "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Abstract cache warmer that knows how to write a file to the cache.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "writeCacheFile",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "file",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "content",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerAggregate",
             "kind": "class",
             "internal": false,
@@ -92305,6 +93629,380 @@
                 }
             ],
             "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\HttpKernel\\CacheWarmer\\ExpressionCollector",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/http-kernel/CacheWarmer/ExpressionCollector.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Collects the expressions that the attributes of controllers hold, plus the ones listed in the configuration, for each expression language that evaluates them.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "controllers",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "expressions",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param list<class-string>                                                                $controllers\n     * @param array<string, array<class-string, array<string, array{bool, list<string>|null}>>> $attributes  The properties of controller attributes that hold expressions, mapped to whether their strings are expressions too and to the variables these expressions can read, indexed by the id of the expression language that evaluates them\n     * @param array<string, array<string, array{list<string>|null, list<string>}>>              $expressions More expressions, mapped to the variables they can read and to where they are listed, indexed by the id of the expression language that evaluates them\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getAttributeExpressions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expressionLanguageId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "iterable",
+                    "doc": "/**\n     * Yields the expressions that the attributes of controllers hold for an expression language.\n     *\n     * @param string $expressionLanguageId The service id of the expression language\n     *\n     * @return iterable<CollectedExpression>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getListedExpressions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expressionLanguageId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "iterable",
+                    "doc": "/**\n     * Yields the expressions listed in the configuration for an expression language.\n     *\n     * @param string $expressionLanguageId The service id of the expression language\n     *\n     * @return iterable<CollectedExpression>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getErrors",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "iterable",
+                    "doc": "/**\n     * Yields the errors thrown when instantiating the attributes of controllers that hold expressions, keyed by where these attributes are.\n     *\n     * @return iterable<string, \\Throwable>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getInstances",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return list<array{object, string}>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "holdsExpressions",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "attribute",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "classes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * @param list<class-string> $classes\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "findExpressions",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "iterable",
+                    "doc": "/**\n     * @return iterable<Expression>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getShortName",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "instances",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "errors",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "controllers",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "attributes",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "expressions",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\HttpKernel\\CacheWarmer\\ExpressionLanguageCacheWarmer",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/http-kernel/CacheWarmer/ExpressionLanguageCacheWarmer.php",
+            "abstract": false,
+            "final": true,
+            "parent": "Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmer",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Compiles the expressions of controller attributes, plus the ones listed for each expression language.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expressionLanguages",
+                            "type": "iterable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "files",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "collector",
+                            "type": "Symfony\\Component\\HttpKernel\\CacheWarmer\\ExpressionCollector",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param iterable<string, CompiledExpressionLanguage> $expressionLanguages Indexed by their service id\n     * @param array<string, string>                        $files               The files to compile the expressions into, indexed by the service id of their expression language\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isOptional",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "warmUp",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "cacheDir",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "buildDir",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "expressionLanguages",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "iterable",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "files",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "collector",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\HttpKernel\\CacheWarmer\\ExpressionCollector",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {
@@ -115253,6 +116951,88 @@
             ]
         },
         {
+            "name": "Symfony\\Component\\Routing\\Matcher\\ExpressionLanguageProvider",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/routing/Matcher/ExpressionLanguageProvider.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Exposes functions defined in the request context to route conditions.\n *\n * @author Ahmed TAILOULOUTE <ahmed.tailouloute@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "functions",
+                            "type": "Symfony\\Contracts\\Service\\ServiceProviderInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getFunctions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "function",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "callable",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "functions",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Contracts\\Service\\ServiceProviderInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Routing\\Matcher\\RequestMatcherInterface",
             "kind": "interface",
             "internal": false,
@@ -123760,6 +125540,36 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Validator\\Constraints\\ExpressionLanguageProvider",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/validator/Constraints/ExpressionLanguageProvider.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface"
+            ],
+            "traits": [],
+            "doc": null,
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "getFunctions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
                     "doc": null,
                     "attributes": []
                 }
@@ -143684,6 +145494,8 @@
                     "validator.builder",
                     "validator.mapping.cache_warmer",
                     "router.cache_warmer",
+                    "expression_language.collector",
+                    "expression_language.cache_warmer",
                     "type_info.resolver",
                     "form.type_guesser.type_info.cache_warmer",
                     "container.env_var_processor"
@@ -143709,6 +145521,7 @@
                     "cache.validator",
                     "validator.mapping.cache_warmer",
                     "router.cache_warmer",
+                    "expression_language.cache_warmer",
                     "type_info.resolver",
                     "form.type_guesser.type_info.cache_warmer",
                     "container.env_var_processor"
@@ -143729,6 +145542,8 @@
                 ],
                 "privates": [
                     "logger",
+                    "cache.validator_expression_language",
+                    "cache.controller_expression_language",
                     "cache_pool_clearer.cache_warmer",
                     "validator.validator_factory",
                     ".service_locator.dpiLQ5O",

@@ -13,12 +13,16 @@
 use php_value::value::same_object;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_dependency_injection::service_object::ServiceObject;
-use symfony_framework_bundle::test::{TestContainer, WebTestCase};
+use symfony_dependency_injection::service_object::{ServiceObject, call_method};
+use symfony_dependency_injection::services_resetter::ServicesResetter;
+use symfony_framework_bundle::kernel_browser::{BrowserContainer, KernelBrowserMethods};
+use symfony_framework_bundle::test::{SharedClient, TestContainer, WebTestCase};
 
 use super::functional_app::{
     APP_KERNEL, AbstractWebTestCase, SERVICES, booted, data, with_test_case,
 };
+use super::functional_client::{client_of, request};
+use super::functional_controllers::{TestStateService, test_state_program};
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\TestServiceContainerTest";
 
@@ -319,6 +323,230 @@ fn testKernelIsNotInitialized() {
         assert_eq!(None, case.class());
         assert!(case.kernel().is_none());
         assert!(!case.booted());
+    });
+}
+
+/// `$service->getRecords()` of each service of `getKeptState($id)`.
+fn kept_records(container: &TestContainer, id: &str) -> Vec<Vec<String>> {
+    container
+        .get_kept_state(id)
+        .iter()
+        .map(|kept| TestStateService::of(kept).get_records())
+        .collect()
+}
+
+/// `$container->get($id)->record($record)`.
+fn record(container: &TestContainer, id: &str, record: &str) {
+    TestStateService::of(&get(container, id)).record(record);
+}
+
+/// `$container->get($id)->getRecords()`.
+fn records(container: &TestContainer, id: &str) -> Vec<String> {
+    TestStateService::of(&get(container, id)).get_records()
+}
+
+/// `$container->get('services_resetter')->reset()`.
+fn reset_services(container: &TestContainer) {
+    call_method(&get(container, "services_resetter"), "reset", &[]).expect("reset");
+}
+
+const KEPT: &str = "test_state.kept";
+
+#[test]
+fn testServicesTaggedToKeepTheirStateAreCopiedBeforeEachReset() {
+    run("kept_before_each_reset", |case| {
+        boot(case);
+
+        container(case, |c| {
+            record(c, KEPT, "foo");
+
+            reset_services(c);
+            record(c, KEPT, "bar");
+            reset_services(c);
+            record(c, KEPT, "baz");
+
+            assert_eq!(vec![vec!["foo"], vec!["bar"]], kept_records(c, KEPT));
+            assert_eq!(vec!["baz"], records(c, KEPT));
+        });
+    });
+}
+
+#[test]
+fn testServicesTaggedToKeepTheirStateAreNotInstantiatedToBeCopied() {
+    run("kept_not_instantiated", |case| {
+        boot(case);
+
+        container(case, |c| {
+            let id = "test_state.kept_but_unused";
+            reset_services(c);
+
+            assert_eq!(0, c.get_kept_state(id).len());
+            assert!(!initialized(c, id));
+
+            record(c, id, "foo");
+            reset_services(c);
+
+            assert_eq!(vec![vec!["foo"]], kept_records(c, id));
+        });
+    });
+}
+
+#[test]
+fn testTheResetterStillListsTheCachePoolsWhenTheStateIsKept() {
+    run("resetter_lists_pools", |case| {
+        case.boot_kernel(&php_array![
+            "test_case" => "Mailer",
+            "root_config" => "config.yml",
+            "debug" => true,
+        ])
+        .expect("bootKernel");
+
+        let ids = container(case, |c| {
+            symfony_dependency_injection::object::downcast::<ServicesResetter>(&get(
+                c,
+                "services_resetter",
+            ))
+            .expect("a ServicesResetter")
+            .reset_ids()
+        });
+        assert_eq!(
+            Some("test.service_container"),
+            ids.first().map(String::as_str)
+        );
+        assert!(
+            ids.iter().any(|id| id == "cache.app.recorder_inner"),
+            "{ids:?}"
+        );
+    });
+}
+
+/// `static::createClient(['test_case' => 'TestServiceContainer'])`, whose
+/// kernels have `TestStateController`.
+fn test_state_client(case: &Case) -> SharedClient {
+    symfony_http_kernel::program::declare(test_state_program());
+    client_of(case, "TestServiceContainer")
+}
+
+/// `$client->getContainer()`, as the `TestContainer` it is.
+fn client_container<R>(client: &SharedClient, f: impl FnOnce(&TestContainer) -> R) -> R {
+    let value = client
+        .with(KernelBrowserMethods::get_container)
+        .expect("getContainer");
+    match &value {
+        BrowserContainer::Test(value) => {
+            f(TestContainer::from_value(value).expect("a TestContainer"))
+        }
+        BrowserContainer::Kernel(_) => panic!("a TestContainer expected"),
+    }
+}
+
+/// `$client->request('GET', '/test_state/'.$record)` for each record.
+fn request_records(client: &SharedClient, records: &[&str]) {
+    for record in records {
+        assert_eq!(
+            200,
+            request(client, "GET", &format!("/test_state/{record}")).0
+        );
+    }
+}
+
+#[test]
+fn testServicesTaggedToKeepTheirStateAreCopiedBeforeTheClientRebootsTheKernel() {
+    run("kept_before_reboot", |case| {
+        let client = test_state_client(case);
+        request_records(&client, &["foo", "bar", "baz"]);
+
+        client_container(&client, |c| {
+            assert_eq!(vec![vec!["foo"], vec!["bar"]], kept_records(c, KEPT));
+            assert_eq!(vec!["baz"], records(c, KEPT));
+        });
+    });
+}
+
+#[test]
+fn testServicesTaggedToKeepTheirStateAreCopiedBeforeTheClientResetsTheKernel() {
+    run("kept_before_client_reset", |case| {
+        let client = test_state_client(case);
+        client.with_mut(KernelBrowserMethods::disable_reboot);
+        request_records(&client, &["foo", "bar"]);
+
+        client_container(&client, |c| {
+            assert_eq!(vec![vec!["foo"]], kept_records(c, KEPT));
+            assert_eq!(vec!["bar"], records(c, KEPT));
+        });
+    });
+}
+
+#[test]
+fn testStateAddedAfterBootingBetweenRequestsIsKept() {
+    for reboot in [false, true] {
+        run(&format!("kept_between_requests_{reboot}"), |case| {
+            let client = test_state_client(case);
+            if !reboot {
+                client.with_mut(KernelBrowserMethods::disable_reboot);
+            }
+
+            request_records(&client, &["foo"]);
+            client
+                .with(KernelBrowserMethods::get_kernel)
+                .boot()
+                .expect("boot");
+            client_container(&client, |c| record(c, KEPT, "between"));
+            request_records(&client, &["bar"]);
+
+            let mut all = client_container(&client, |c| kept_records(c, KEPT)).concat();
+            all.extend(client_container(&client, |c| records(c, KEPT)));
+
+            assert_eq!(vec!["foo", "between", "bar"], all, "reboot: {reboot}");
+        });
+    }
+}
+
+#[test]
+fn testServicesTaggedWithAMethodAreCalledWhenTheKernelIsShutDown() {
+    run("method_on_shutdown", |case| {
+        TestStateService::reset_clear_count();
+        boot(case);
+
+        assert_eq!(0, TestStateService::clear_count());
+
+        case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+
+        assert_eq!(1, TestStateService::clear_count());
+    });
+}
+
+#[test]
+fn testServicesTaggedWithAMethodAreCalledWhenTheKernelIsShutDownAfterAContainerReset() {
+    run("method_after_reset", |case| {
+        TestStateService::reset_clear_count();
+        boot(case);
+        let kernel = case.kernel().expect("static::$kernel");
+        let kernel_container = kernel.get_container().expect("getContainer");
+        kernel_container
+            .as_container()
+            .expect("a Container")
+            .reset();
+
+        case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+
+        assert_eq!(1, TestStateService::clear_count());
+    });
+}
+
+#[test]
+fn testTestStateIsIgnoredIfTestConfigIsDisabled() {
+    run("ignored_if_disabled", |case| {
+        TestStateService::reset_clear_count();
+        case.boot_kernel(&php_array![
+            "test_case" => "TestServiceContainer",
+            "root_config" => "test_disabled.yml",
+            "environment" => "test_disabled",
+        ])
+        .expect("bootKernel");
+        case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+
+        assert_eq!(0, TestStateService::clear_count());
     });
 }
 

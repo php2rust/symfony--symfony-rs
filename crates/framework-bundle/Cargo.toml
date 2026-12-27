@@ -121,7 +121,7 @@ symfony-mailer = { path = "../mailer", features = ["clock", "dependency-injectio
 # (WorkflowValidatorPass builds the definitions).
 symfony-workflow = { path = "../workflow", features = ["dependency-injection", "data-collector"] }
 # The object mapper services (object_mapper.php) and ReverseMappingPass.
-symfony-object-mapper = { path = "../object-mapper", features = ["dependency-injection"] }
+symfony-object-mapper = { path = "../object-mapper", features = ["dependency-injection", "http-kernel"] }
 symfony-messenger = { path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
 # The lock services (lock.php) and sys_get_temp_dir() of the flock store's
 # path (src/php_functions.rs).
@@ -158,6 +158,9 @@ twig = { workspace = true }
 symfony-twig-bridge = { path = "../twig-bridge" }
 
 [dev-dependencies]
+# `\Locale::setDefault()` of ConsoleLocaleTest and ConsoleLocaleListenerTest.
+php-intl = { workspace = true }
+symfony-http-foundation = { path = "../http-foundation", features = ["intl"] }
 # XmlFileLoader for SerializerCacheWarmerTest.
 symfony-serializer = { path = "../serializer", features = ["xml-mapping"] }
 # TwigBundle in the functional kernel of BundlePathsTest.

@@ -17,8 +17,11 @@ use symfony_framework_bundle::test::notification_assertions::{
     assert_notification_subject_not_contains, assert_notification_transport_is_equal,
     assert_notification_transport_is_not_equal,
 };
+use symfony_framework_bundle::test::web_test_assertions::assert_response_redirects;
+use symfony_framework_bundle::test::web_test_case::SharedClient;
 
-use super::functional_app::{data, with_test_case};
+use super::functional_app::{Case, data, with_test_case};
+use super::functional_client::{client, follow_redirect, request};
 use super::functional_notifier::notification_controller_program;
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\NotificationTest";
@@ -110,5 +113,72 @@ fn testNotifierAssertion() {
             })
             .collect();
         assert_eq!(recorded["messages"], Json::from(messages));
+    });
+}
+
+/// A test with the controller's program and a client.
+fn with_client(name: &str, test: impl FnOnce(&Case, &SharedClient)) {
+    symfony_http_kernel::program::declare(notification_controller_program());
+    with_test_case(CLASS, name, |case| {
+        let options =
+            php_array!["test_case" => "Notifier", "root_config" => "config.yml", "debug" => true];
+        test(case, &client(case, &options));
+    });
+}
+
+/// `array_map(static fn (MessageInterface $message) =>
+/// $message->getSubject(), $this->getNotifierMessages())`.
+fn subjects(case: &Case) -> Vec<String> {
+    case.get_notifier_messages(None)
+        .expect("getNotifierMessages")
+        .iter()
+        .map(|message| message.subject())
+        .collect()
+}
+
+fn assert_count(case: &Case, count: usize) {
+    case.assert_notification_count(count, None, "")
+        .expect("assertNotificationCount");
+}
+
+#[test]
+fn testNotificationsSentBeforeARebootAreKept() {
+    with_client("testSentAreKept", |case, client| {
+        request(client, "GET", "/send_notification/Foo");
+        assert_response_redirects(Some("/notification_sent"), None, "", None)
+            .expect("assertResponseRedirects");
+        follow_redirect(client);
+
+        assert_count(case, 1);
+        let message = case
+            .get_notifier_message(0, None)
+            .expect("getNotifierMessage")
+            .expect("a message");
+        assert_notification_subject_contains(&message, "Foo", "")
+            .expect("assertNotificationSubjectContains");
+    });
+}
+
+#[test]
+fn testNotificationsSentBeforeARebootAreListedBeforeTheNewOnes() {
+    with_client("testSentAreListed", |case, client| {
+        request(client, "GET", "/send_notification/Foo");
+        request(client, "GET", "/send_notification/Bar");
+
+        assert_count(case, 2);
+        assert_eq!(["Foo", "Bar"].as_slice(), subjects(case));
+    });
+}
+
+#[test]
+fn testNotificationsAreKeptWhenRebootIsDisabled() {
+    with_client("testKeptWithoutReboot", |case, client| {
+        client.with_mut(|browser| browser.client_mut().disable_reboot());
+        request(client, "GET", "/send_notification/Foo");
+        follow_redirect(client);
+        request(client, "GET", "/send_notification/Bar");
+
+        assert_count(case, 2);
+        assert_eq!(["Foo", "Bar"].as_slice(), subjects(case));
     });
 }

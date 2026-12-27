@@ -12,23 +12,22 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::{Handle, Value};
+use php_value::Value;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::service_object::ServiceObject;
-use symfony_http_foundation::header_bag::ResponseHeaderBag;
-use symfony_http_foundation::response::Response;
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::controller::{ControllerResult, Parameter};
+use symfony_http_kernel::controller_resolver::Class;
+use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::program::Program;
 use symfony_notifier::dependency_injection::{NOTIFIER_INTERFACE, notifier_of};
 use symfony_notifier::notification::{IMPORTANCE_URGENT, Notification};
 use symfony_notifier::recipient::{Recipient, SharedRecipient};
+
+use super::functional_controllers::{action, program, redirect, response, thrown};
 
 /// `NotificationController::class`.
 pub const NOTIFICATION_CONTROLLER: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Controller\\NotificationController";
@@ -90,11 +89,6 @@ pub fn register_services(registry: &mut DiRegistry) {
     );
 }
 
-/// A PHP exception of a failed step.
-fn thrown(error: impl std::fmt::Display) -> Throwable {
-    PhpException::new(PhpClass::Error, error.to_string()).throwable()
-}
-
 /// `NotificationController::indexAction($notifier)`.
 fn index_action(_: &Value, arguments: &[Value]) -> Result<ControllerResult, Throwable> {
     let notifier = arguments
@@ -117,26 +111,53 @@ fn index_action(_: &Value, arguments: &[Value]) -> Result<ControllerResult, Thro
         .send(&third_notification, &[recipient])
         .map_err(thrown)?;
 
-    let response = Response::new(None::<&str>, 200, ResponseHeaderBag::empty())
-        .map_err(|e| Arc::new(e) as Throwable)?;
-    Ok(ControllerResult::Response(Handle::new(response)))
+    response("", 200)
+}
+
+/// `sendAndRedirectAction($notifier, $subject)`.
+fn send_and_redirect_action(_: &Value, arguments: &[Value]) -> Result<ControllerResult, Throwable> {
+    let notifier = arguments
+        .first()
+        .and_then(notifier_of)
+        .ok_or_else(|| thrown("The notifier argument is missing."))?;
+    let subject = arguments
+        .get(1)
+        .and_then(Value::to_php_string)
+        .map_or_default(|subject| subject.to_string_lossy().into_owned());
+    notifier
+        .send(&Notification::shared(&subject, &["chat/slack"]), &[])
+        .map_err(thrown)?;
+    redirect("/notification_sent")
+}
+
+/// `sentAction()`.
+fn sent_action(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
+    response("", 200)
 }
 
 /// The program the controller is.
 pub fn notification_controller_program() -> Program {
-    let name = format!("{NOTIFICATION_CONTROLLER}::indexAction");
-    let message = format!("Non-static method {name}() cannot be called statically");
-    let unbound = Controller::new(move |_| {
-        Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
-    })
-    .with_name(&name)
-    .with_parameters([Parameter::new("notifier").typed(NOTIFIER_INTERFACE)]);
-    let mut classes = ClassRegistry::new();
-    if let Err(error) = classes.declare_class(
-        Class::new(NOTIFICATION_CONTROLLER)
-            .with_method(Method::new("indexAction", unbound).with_this(index_action)),
-    ) {
-        panic!("NotificationController: {error:?}");
-    }
-    Program::new(classes, Registry::default())
+    let notifier = || Parameter::new("notifier").typed(NOTIFIER_INTERFACE);
+    program([Class::new(NOTIFICATION_CONTROLLER)
+        .with_method(action(
+            NOTIFICATION_CONTROLLER,
+            "indexAction",
+            vec![notifier()],
+            Vec::new(),
+            index_action,
+        ))
+        .with_method(action(
+            NOTIFICATION_CONTROLLER,
+            "sendAndRedirectAction",
+            vec![notifier(), Parameter::new("subject").typed("string")],
+            Vec::new(),
+            send_and_redirect_action,
+        ))
+        .with_method(action(
+            NOTIFICATION_CONTROLLER,
+            "sentAction",
+            Vec::new(),
+            Vec::new(),
+            sent_action,
+        ))])
 }

@@ -93,25 +93,29 @@ struct RecordedTestKernel {
 
 impl RecordedTestKernel {
     fn new() -> Self {
+        let classes = classes();
         Self {
-            classes: Arc::new(classes()),
             fixtures: PHP_FIXTURES.to_owned(),
             public: &[],
             // symfony/console is installed.
-            bundle_classes: BundleClasses::new()
-                .with(SERVICES_BUNDLE, Vec::new(), || {
-                    Arc::new(ServicesBundle::bundle())
-                })
-                .with(
-                    symfony_console_dependency_injection::CONSOLE_BUNDLE,
-                    symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
-                    || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
-                )
-                .with(
-                    FrameworkBundle::CLASS,
-                    FrameworkBundle::required_bundles(),
-                    || Arc::new(FrameworkBundle::new(Platform::default())),
-                ),
+            bundle_classes: FrameworkBundle::installed_component_bundles(
+                BundleClasses::new()
+                    .with(SERVICES_BUNDLE, Vec::new(), || {
+                        Arc::new(ServicesBundle::bundle())
+                    })
+                    .with(
+                        symfony_console_dependency_injection::CONSOLE_BUNDLE,
+                        symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+                        || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+                    )
+                    .with(
+                        FrameworkBundle::CLASS,
+                        FrameworkBundle::required_bundles(),
+                        || Arc::new(FrameworkBundle::new(Platform::default())),
+                    ),
+                &classes,
+            ),
+            classes: Arc::new(classes),
         }
     }
 }

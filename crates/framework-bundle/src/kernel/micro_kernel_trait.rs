@@ -272,7 +272,9 @@ impl<K: MicroKernelSubclass> MicroKernel<K> {
     /// The kernel `inner`, with `FrameworkBundle` and the
     /// `ServicesBundle` it requires among its bundle classes (PHP's
     /// autoloader finds both) unless it names them itself, and the
-    /// component bundles that `FrameworkBundle` requires.
+    /// component bundles that `FrameworkBundle` requires. When the kernel
+    /// gives a class registry that declares `CacheBundle`, only the
+    /// component bundles that the registry declares are added.
     pub fn new(inner: K) -> Self {
         let mut bundle_classes = inner.bundle_classes();
         if !bundle_classes.exists(SERVICES_BUNDLE) {
@@ -288,7 +290,18 @@ impl<K: MicroKernelSubclass> MicroKernel<K> {
                 move || Arc::new(FrameworkBundle::new(platform.clone())),
             );
         }
-        let bundle_classes = FrameworkBundle::component_bundles(bundle_classes);
+        // A registry that declares the bundle of the one component that
+        // `FrameworkBundle` always needs lists the installed components.
+        let bundle_classes = match inner.class_registry() {
+            Some(registry)
+                if registry
+                    .class(symfony_cache::bundle::CACHE_BUNDLE)
+                    .is_some() =>
+            {
+                FrameworkBundle::installed_component_bundles(bundle_classes, &registry)
+            }
+            _ => FrameworkBundle::component_bundles(bundle_classes),
+        };
         symfony_console::command::command::register_code_resolver(kernel_command::<K>);
         Self {
             inner,

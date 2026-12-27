@@ -11,6 +11,8 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/HttpClientTest.php
 
+use std::sync::Arc;
+
 use php_value::{Key, PhpArray, Value, php_array};
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
@@ -21,17 +23,20 @@ use symfony_framework_bundle::test::http_client_assertions::{
     assert_http_client_request, assert_http_client_request_count, assert_not_http_client_request,
 };
 use symfony_framework_bundle::test::phpunit::AssertionError;
+use symfony_http_client::contracts::{HttpClientInterface as _, ResponseInterface};
 use symfony_http_client::data_collector::http_client_data_collector::HttpClientDataCollector;
 use symfony_http_client::dependency_injection::services::{
     HTTP_CLIENT_INTERFACE, HttpClientObject, MOCK_HTTP_CLIENT, ResponseObject, SharedClient,
     mock_response_value,
 };
 use symfony_http_client::mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory};
+use symfony_http_client::response::mock_response::MockResponse;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::profiler::services::ProfileObject;
 use symfony_var_dumper::Data;
 
 use super::functional_app::{Case, data, with_test_case};
+use super::functional_client::boot;
 use super::functional_http_client::{
     TRANSPORT_DECORATOR, TRANSPORT_REQUESTS, http_client_controllers_program,
 };
@@ -431,4 +436,73 @@ fn testScopedClientCanOptOutFromTheMockResponseFactory() {
             assert_eq!(recorded_chain("symfony.http_client"), chain);
         },
     );
+}
+
+#[test]
+fn testScopedClientRetriesAgainstTheNextBaseUri() {
+    TRANSPORT_REQUESTS.with_borrow_mut(Vec::clear);
+    with_test_case(CLASS, "testScopedClientRetries", |case| {
+        boot(
+            case,
+            &php_array!["test_case" => "HttpClientRetry", "root_config" => "config.yml"],
+        );
+        let client =
+            HttpClientObject::of(&service(case, "test.rotating.http_client")).expect("a client");
+        client
+            .request("GET", b"/posts/1", PhpArray::new())
+            .expect("request")
+            .get_status_code()
+            .expect("getStatusCode");
+
+        // the second attempt goes to the fallback URI, and the scoped options still apply to it
+        let requests = TRANSPORT_REQUESTS.with_borrow(Clone::clone);
+        assert_eq!(
+            [
+                "GET https://a.example.com/posts/1 X-Scoped: yes",
+                "GET https://b.example.com/posts/1 X-Scoped: yes",
+            ]
+            .as_slice(),
+            requests
+        );
+        assert_eq!(
+            data("HttpClientRetry").expect("recorded")["kernels"]["config.yml"]["http_client_retry_run"],
+            Json::from(requests)
+        );
+    });
+}
+
+/// `requestCachedResource($mockedContent)`.
+fn request_cached_resource(case: &Case, mocked_content: &str) -> String {
+    let transport =
+        HttpClientObject::of(&service(case, "http_client.mock_transport")).expect("a client");
+    let transport: Arc<MockHttpClient> = transport.downcast().expect("a MockHttpClient");
+    let response: Arc<dyn ResponseInterface> = MockResponse::new(
+        mocked_content,
+        php_array!["response_headers" => php_array!["cache-control" => "max-age=300"]],
+    );
+    transport.set_response_factory(ResponseFactory::response(FactoryItem::Response(response)));
+
+    HttpClientObject::of(&service(case, "test.cached.http_client"))
+        .expect("a client")
+        .request("GET", b"/", PhpArray::new())
+        .expect("request")
+        .get_content(true)
+        .expect("getContent")
+        .to_string_lossy()
+        .into_owned()
+}
+
+#[test]
+fn testCachedResponsesAreClearedWhenTheKernelIsShutDown() {
+    with_test_case(CLASS, "testCachedAreCleared", |case| {
+        let options = php_array!["test_case" => "HttpClient", "root_config" => "config.yml"];
+        boot(case, &options);
+        assert_eq!("first", request_cached_resource(case, "first"));
+        assert_eq!("first", request_cached_resource(case, "second"));
+
+        case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+
+        boot(case, &options);
+        assert_eq!("second", request_cached_resource(case, "second"));
+    });
 }

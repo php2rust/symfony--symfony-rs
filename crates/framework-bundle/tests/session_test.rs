@@ -10,17 +10,23 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/SessionTest.php
 #![allow(non_snake_case)]
 
+use std::sync::Arc;
+
+use php_value::object::StdClass;
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_clock::test::ClockSensitiveTrait;
 use symfony_dom_crawler::crawler::Crawler;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::php_session::{self, Status};
+use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_kernel::program;
 
-use super::functional_app::{data, with_test_case};
+use super::functional_app::{Case, data, with_test_case};
+use super::functional_client::client;
 use super::functional_session_controller::session_controller_program;
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\SessionTest";
@@ -74,11 +80,7 @@ fn get(client: &SharedClient, path: &str) -> Crawler {
 
 /// `createClient(['test_case' => 'Session', 'root_config' => $config])`,
 /// then `insulate()` when asked.
-fn create_client(
-    case: &symfony_framework_bundle::test::WebTestCase<super::functional_app::AbstractWebTestCase>,
-    config: &str,
-    insulate: bool,
-) -> SharedClient {
+fn create_client(case: &Case, config: &str, insulate: bool) -> SharedClient {
     let client = case
         .create_client(
             &php_array!["test_case" => "Session", "root_config" => config],
@@ -348,4 +350,130 @@ fn testNextRequestClosesTheNativeSessionOpenedByTheTest() {
             assert_eq!(recorded[2].as_i64(), Some(session_status()));
         },
     );
+}
+
+/// `$client->getSession()`.
+fn get_session(client: &SharedClient) -> Arc<dyn SessionInterface> {
+    client
+        .with_mut(KernelBrowserMethods::get_session)
+        .expect("getSession")
+        .expect("a session")
+}
+
+/// `createClient(['test_case' => 'Session', 'root_config' => $config,
+/// 'debug' => true])`.
+fn debug_client(case: &Case, config: &str) -> SharedClient {
+    client(
+        case,
+        &php_array!["test_case" => "Session", "root_config" => config, "debug" => true],
+    )
+}
+
+/// `$session->get('obj')->foo`.
+fn foo(session: &Arc<dyn SessionInterface>) -> Value {
+    let object = session.get("obj", Value::Null).expect("get");
+    object
+        .as_object()
+        .and_then(|object| object.property(b"foo"))
+        .unwrap_or_default()
+}
+
+/// `$object->foo = $text`.
+fn set_foo(object: &Value, text: &str) {
+    object
+        .as_object()
+        .and_then(|object| object.property_store())
+        .expect("a stdClass")
+        .set("foo", Value::from(text));
+}
+
+#[test]
+fn testChangesWithoutSetAreNotSavedWithIsolatedAttributes() {
+    with_test_case(CLASS, "testChangesNotSavedIsolated", |case| {
+        let client = debug_client(case, "config_isolate_attributes.yml");
+
+        let object = StdClass::object(php_array!["foo" => "bar"]);
+        let session = get_session(&client);
+        session.set("obj", object.clone()).expect("set");
+        set_foo(&object, "baz");
+        session.save().expect("save");
+
+        let session = get_session(&client);
+        assert_eq!(Value::from("bar"), foo(&session));
+        set_foo(&session.get("obj", Value::Null).expect("get"), "baz");
+        assert_eq!(Value::from("baz"), foo(&session));
+        session.save().expect("save");
+
+        assert_eq!(Value::from("bar"), foo(&get_session(&client)));
+        let bag = || get_session(&client).get_bag("attributes").expect("getBag");
+        assert!(!Arc::ptr_eq(&bag(), &bag()));
+    });
+}
+
+#[test]
+fn testChangesWithoutSetAreReportedInDebugMode() {
+    with_test_case(CLASS, "testChangesReported", |case| {
+        let client = debug_client(case, "config.yml");
+
+        let session = get_session(&client);
+        session
+            .set("obj", StdClass::object(php_array!["foo" => "bar"]))
+            .expect("set");
+        session.save().expect("save");
+
+        let session = get_session(&client);
+        set_foo(&session.get("obj", Value::Null).expect("get"), "baz");
+
+        let ((), deprecations) =
+            symfony_deprecation_contracts::collect(|| session.save().expect("save"));
+        let messages: Vec<String> = deprecations
+            .into_iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect();
+        assert_eq!(
+            vec![
+                "Since symfony/http-foundation 8.2: Saving changes made to the value of session attribute \"obj\" without calling \"set()\" afterwards is deprecated; call \"set()\" with the changed value instead."
+            ],
+            messages
+        );
+
+        assert_eq!(Value::from("baz"), foo(&get_session(&client)));
+    });
+}
+
+/// `getCreated()` and `getLastUsed()` of the session of the last request.
+fn metadata(client: &SharedClient) -> (i64, i64) {
+    let bag = client.with_mut(|browser| {
+        let request = browser.get_request().expect("getRequest");
+        request
+            .with_mut(symfony_http_foundation::request::Request::get_session)
+            .expect("getSession")
+            .get_metadata_bag()
+    });
+    (
+        bag.get_created().expect("getCreated"),
+        bag.get_last_used().expect("getLastUsed"),
+    )
+}
+
+#[test]
+fn testMetadataBagFollowsTheClock() {
+    program::declare(session_controller_program());
+    let _clock = ClockSensitiveTrait::before_test();
+    let clock = ClockSensitiveTrait::mock_time("2020-01-01 00:00:00 UTC").expect("mockTime");
+    with_test_case(CLASS, "testMetadataBagFollowsTheClock", |case| {
+        let created = 1_577_836_800;
+        let client = create_client(case, "config.yml", false);
+
+        get(&client, "/session/drak");
+        assert_eq!((created, created), metadata(&client));
+
+        clock.sleep(3600.into()).expect("sleep");
+        get(&client, "/session");
+        assert_eq!((created, created), metadata(&client));
+
+        clock.sleep(60.into()).expect("sleep");
+        get(&client, "/session");
+        assert_eq!((created, created + 3600), metadata(&client));
+    });
 }

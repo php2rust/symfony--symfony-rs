@@ -317,6 +317,22 @@ impl FrameworkBundle {
         }
         classes
     }
+
+    /// As [`component_bundles()`](Self::component_bundles), but only the
+    /// bundles whose classes `registry` declares: the components that are
+    /// installed for an application whose classes `registry` lists.
+    #[must_use]
+    pub fn installed_component_bundles(
+        mut classes: BundleClasses,
+        registry: &ClassRegistry,
+    ) -> BundleClasses {
+        for bundle in &COMPONENT_BUNDLES {
+            if !classes.exists(bundle.class) && registry.class(bundle.class).is_some() {
+                classes = classes.with(bundle.class, (bundle.required)(), bundle.new);
+            }
+        }
+        classes
+    }
 }
 
 /// The packages of the component extensions, so that a missing extension

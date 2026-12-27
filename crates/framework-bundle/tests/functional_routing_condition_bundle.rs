@@ -6,7 +6,7 @@
 //! controller resolver finds (`symfony_http_kernel::program`; the
 //! `#[Route]` attributes are the recorded class metadata).
 //!
-//! Upstream: symfony/framework-bundle Tests/Functional/Bundle/RoutingConditionServiceBundle/RoutingConditionServiceBundle.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Controller/DefaultController.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/AutoConfiguredNonAliasedService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/AutoConfiguredService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/FooOriginalService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/FooReplacementService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/ManuallyTaggedService.php
+//! Upstream: symfony/framework-bundle Tests/Functional/Bundle/RoutingConditionServiceBundle/RoutingConditionServiceBundle.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Controller/DefaultController.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/AutoConfiguredNonAliasedService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/AutoConfiguredService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/FooOriginalService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/FooReplacementService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/LegacyAutoConfiguredService.php Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/ManuallyTaggedService.php
 
 use std::sync::Arc;
 
@@ -67,7 +67,7 @@ fn service(class: &'static str, methods: &[ServiceMethod]) -> Value {
 
 /// Declares the constructors of the bundle's services.
 pub fn register_services(registry: &mut DiRegistry) {
-    let services: [Service; 5] = [
+    let services: [Service; 6] = [
         ("AutoConfiguredNonAliasedService", || {
             service(
                 "AutoConfiguredNonAliasedService",
@@ -96,6 +96,12 @@ pub fn register_services(registry: &mut DiRegistry) {
             service(
                 "FooReplacementService",
                 &[("isAllowed", |_| Value::Bool(false))],
+            )
+        }),
+        ("LegacyAutoConfiguredService", || {
+            service(
+                "LegacyAutoConfiguredService",
+                &[("alwaysTrue", |_| Value::Bool(true))],
             )
         }),
         ("ManuallyTaggedService", || {
@@ -146,6 +152,7 @@ pub fn default_controller_program() -> Program {
         "allowedByManuallyTagged",
         "allowedByAutoConfigured",
         "allowedByAutoConfiguredNonAliased",
+        "allowedByLegacyAutoConfigured",
         "deniedByManuallyTagged",
         "deniedByAutoConfigured",
         "deniedByAutoConfiguredNonAliased",

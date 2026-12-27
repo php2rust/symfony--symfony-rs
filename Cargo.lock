@@ -7269,6 +7269,7 @@ dependencies = [
  "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-var-dumper",
  "php2rust-date",
+ "php2rust-intl",
  "php2rust-regex",
  "php2rust-twig",
  "php2rust-value",

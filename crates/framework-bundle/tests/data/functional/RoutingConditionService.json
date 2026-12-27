@@ -9289,6 +9289,53 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\RoutingConditionServiceBundle\\Service\\LegacyAutoConfiguredService",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/framework-bundle/Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/LegacyAutoConfiguredService.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": null,
+            "attributes": [
+                [
+                    "Symfony\\Bundle\\FrameworkBundle\\Routing\\Attribute\\AsRoutingConditionService",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "bGVnYWN5X2F1dG9fY29uZmlndXJlZA=="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "methods": [
+                {
+                    "name": "alwaysTrue",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\RoutingConditionServiceBundle\\Service\\ManuallyTaggedService",
             "kind": "class",
             "internal": false,
@@ -109587,6 +109634,96 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Routing\\Attribute\\AsRoutingConditionService",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/routing/Attribute/AsRoutingConditionService.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Makes the service available in route conditions, through the service() function.\n *\n * You can tag a service:\n *\n *     #[AsRoutingConditionService('foo')]\n *     class SomeFooService\n *     {\n *         public function bar(): bool\n *         {\n *             // ...\n *         }\n *     }\n *\n * Then you can use the tagged service in the routing condition:\n *\n *     class PageController\n *     {\n *         #[Route('/page', condition: \"service('foo').bar()\")]\n *         public function page(): Response\n *         {\n *             // ...\n *         }\n *     }\n */",
+            "attributes": [
+                [
+                    "Attribute",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "alias",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "priority",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                0
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string|null $alias    The alias of the service to use it in routing condition expressions\n     * @param int         $priority Defines a priority that allows the routing condition service to override a service with the same alias\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "alias",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "priority",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Routing\\Attribute\\Route",
             "kind": "class",
             "internal": false,
@@ -151891,6 +152028,45 @@
                         443
                     ]
                 }
+            }
+        },
+        "config_legacy.yml": {
+            "container_class": "Symfony_Bundle_FrameworkBundle_Tests_Functional_app_AppKernelLegacyContainer79e98c5fd8bf2f55",
+            "booted": {
+                "services": [
+                    "kernel",
+                    "cache_warmer",
+                    "container.env_var_processors_locator",
+                    "debug.error_handler_configurator"
+                ],
+                "privates": [
+                    "property_info.cache.inner",
+                    "property_info.cache_warmer",
+                    "validator.validator_factory",
+                    ".service_locator.dpiLQ5O",
+                    "logger",
+                    "cache.validator",
+                    "validator.mapping.cache.adapter",
+                    "cache.property_info",
+                    "property_info.cache.adapter",
+                    "property_info.cache",
+                    "validator.property_info_loader",
+                    "validator.builder",
+                    "validator.mapping.cache_warmer",
+                    "router.cache_warmer",
+                    "expression_language.collector",
+                    "expression_language.cache_warmer",
+                    "type_info.resolver",
+                    "form.type_guesser.type_info.cache_warmer",
+                    "container.env_var_processor"
+                ]
+            },
+            "has_test_service_container": true,
+            "responses": {
+                "/allowed/legacy-auto-configured": [
+                    200,
+                    ""
+                ]
             }
         }
     }

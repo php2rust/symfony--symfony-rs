@@ -16,6 +16,7 @@ use std::sync::{Arc, Once};
 
 use php_date::DateTimeImmutable;
 use php_value::constants::Registry;
+use php_value::iteration::Generator;
 use php_value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, PropertyStore, Visibility,
 };
@@ -259,7 +260,23 @@ pub fn declare() {
                 ("DateTimeImmutable", "createdAt", vec![]),
             ],
         );
+        declare_class(
+            "ProductSummary",
+            vec![("int", "id", vec![]), ("string", "name", vec![])],
+        );
         declare_request_body_with_uploaded_file();
+        // `list()`'s `@return` tag, which the type resolver reads
+        class_table::declare_with_source(
+            ClassInfo::new(&class("WithSerializeAndStreamAttributesController")),
+            ClassKind::Class,
+            ClassSource {
+                method_doc_comments: vec![(
+                    "list".to_owned(),
+                    "/**\n     * @return list<Product>\n     */".to_owned(),
+                )],
+                ..ClassSource::default()
+            },
+        );
     });
 }
 
@@ -395,18 +412,101 @@ fn uploaded_files_action(_: &Value, arguments: &[Value]) -> Result<ControllerRes
     ])
 }
 
-/// `WithSerializeAttributeController::__invoke()`: a `Product`.
-fn serialize_action(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
-    let created_at = DateTimeImmutable::new("2021-12-31T12:34:56+00:00", None)
+/// `new Product($id, $name, new \DateTimeImmutable($createdAt))`.
+fn product(id: i64, name: &str, created_at: &str) -> Result<Value, Throwable> {
+    let created_at = DateTimeImmutable::new(created_at, None)
         .map_err(|e| PhpException::new(PhpClass::Exception, format!("{e:?}")).throwable())?;
-    Ok(ControllerResult::Value(new(
+    Ok(new(
         "Product",
         &[
-            Value::Int(101),
-            Value::from("Laptop"),
+            Value::Int(id),
+            Value::from(name),
             Value::new_object(created_at),
         ],
-    )))
+    ))
+}
+
+fn laptop() -> Result<Value, Throwable> {
+    product(101, "Laptop", "2021-12-31T12:34:56+00:00")
+}
+
+/// An action that returns a `Product`.
+fn product_action(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
+    laptop().map(ControllerResult::Value)
+}
+
+/// An action that yields two `Product`s.
+fn products_action(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
+    let products = [
+        laptop()?,
+        product(102, "Phone", "2022-01-31T12:34:56+00:00")?,
+    ];
+    let pairs = products
+        .into_iter()
+        .zip(0..)
+        .map(|(product, key)| Ok((Value::Int(key), product)));
+    Ok(ControllerResult::Value(Generator::object(pairs)))
+}
+
+/// `WithMapRequestPayloadAndSerializeAttributesController::__invoke()`:
+/// the `Product` it gets.
+#[expect(clippy::unnecessary_wraps, reason = "an action")]
+fn same_product_action(_: &Value, arguments: &[Value]) -> Result<ControllerResult, Throwable> {
+    Ok(ControllerResult::Value(
+        arguments.first().cloned().unwrap_or_default(),
+    ))
+}
+
+/// `WithVoidReturnTypeController::__invoke()`: nothing.
+#[expect(clippy::unnecessary_wraps, reason = "an action")]
+fn void_action(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
+    Ok(ControllerResult::Value(Value::Null))
+}
+
+/// `#[Serialize(map: ProductSummary::class, stream: $stream)]`.
+fn serialize_summary(stream: bool) -> Value {
+    Serialize {
+        map: Some(class("ProductSummary")),
+        stream,
+        ..Serialize::default()
+    }
+    .value()
+}
+
+/// `WithSerializeAndStreamAttributesController`, whose three actions have
+/// a declared return type.
+fn declare_stream_controller(classes: &mut ClassRegistry) {
+    let class_name = class("WithSerializeAndStreamAttributesController");
+    let streamed = |code| {
+        Serialize {
+            code,
+            stream: true,
+            ..Serialize::default()
+        }
+        .value()
+    };
+    let method = |name: &str, attribute: Value, return_type: &str| {
+        let mut reflection = MethodInfo::new(name).returns(return_type);
+        reflection.class.clone_from(&class_name);
+        let message =
+            format!("Non-static method {class_name}::{name}() cannot be called statically");
+        Controller::new(move |_| {
+            Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
+        })
+        .with_name(format!("{class_name}::{name}"))
+        .with_attributes(vec![attribute])
+        .with_reflection(reflection)
+    };
+    let show = method("show", streamed(201), &class("Product"));
+    let list = method("list", streamed(200), "iterable");
+    let mapped = method("mapped", serialize_summary(true), "iterable");
+    let declared = Class::new(&class_name)
+        .with_method(Method::new("show", show).with_this(product_action))
+        .with_method(Method::new("list", list).with_this(products_action))
+        .with_method(Method::new("mapped", mapped).with_this(products_action));
+    if let Err(error) = classes.declare_class(declared) {
+        panic!("{class_name}: {error:?}");
+    }
 }
 
 /// The invokable controller class `name` with the parameters and
@@ -435,7 +535,7 @@ fn controller(
 }
 
 /// The controller names.
-const CONTROLLERS: [&str; 8] = [
+const CONTROLLERS: [&str; 13] = [
     "WithMapQueryStringToNullableAttributeController",
     "WithMapQueryStringToAttributeWithDefaultValueController",
     "WithMapQueryStringToNonNullableAttributeWithoutDefaultValueController",
@@ -444,7 +544,54 @@ const CONTROLLERS: [&str; 8] = [
     "WithMapRequestToNonNullableAttributeWithoutDefaultValueController",
     "WithSerializeAttributeController",
     "WithMapRequestWithUploadedFilesController",
+    "WithSerializeAndMapAttributeController",
+    "WithSerializeAndMapAttributeOnGeneratorController",
+    "WithMapRequestPayloadAndSerializeAttributesController",
+    "WithVoidReturnTypeController",
+    "WithSerializeAndStreamAttributesController",
 ];
+
+/// The controllers that map, stream or return nothing.
+fn declare_serialize_controllers(classes: &mut ClassRegistry) {
+    controller(
+        classes,
+        CONTROLLERS[8],
+        vec![],
+        vec![serialize_summary(false)],
+        product_action,
+    );
+    controller(
+        classes,
+        CONTROLLERS[9],
+        vec![],
+        vec![serialize_summary(false)],
+        products_action,
+    );
+    controller(
+        classes,
+        CONTROLLERS[10],
+        vec![
+            Parameter::new("product")
+                .typed(class("Product"))
+                .with_attributes([MapRequestPayload::default().object()]),
+        ],
+        vec![Serialize::default().value()],
+        same_product_action,
+    );
+    let class = class(CONTROLLERS[11]);
+    let message = format!("Non-static method {class}::__invoke() cannot be called statically");
+    let unbound = Controller::new(move |_| {
+        Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
+    })
+    .with_name(format!("{class}::__invoke"))
+    .returning_void();
+    if let Err(error) = classes.declare_class(
+        Class::new(&class).with_method(Method::new("__invoke", unbound).with_this(void_action)),
+    ) {
+        panic!("{class}: {error:?}");
+    }
+    declare_stream_controller(classes);
+}
 
 /// The program the controllers are.
 pub fn api_attributes_program() -> Program {
@@ -532,7 +679,7 @@ pub fn api_attributes_program() -> Program {
             }
             .value(),
         ],
-        serialize_action,
+        product_action,
     );
     controller(
         &mut classes,
@@ -545,6 +692,7 @@ pub fn api_attributes_program() -> Program {
         vec![],
         uploaded_files_action,
     );
+    declare_serialize_controllers(&mut classes);
     Program::new(classes, Registry::default())
 }
 

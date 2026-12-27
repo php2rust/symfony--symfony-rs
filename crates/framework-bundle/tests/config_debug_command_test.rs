@@ -20,6 +20,7 @@ use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::test::TestKernel;
 
 use super::functional_app::{Case, data, project_dir, with_test_case};
+use super::functional_client::{SymfonyCli, without_comment_marks};
 use super::functional_test_bundle::StatefulEnvVarLoader;
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\ConfigDebugCommandTest";
@@ -72,6 +73,7 @@ fn display(tester: &mut CommandTester) -> String {
 #[test]
 fn testShowList() {
     test("testShowList", |case, debug| {
+        let _cli = SymfonyCli::start();
         let mut tester = create_command_tester(case, debug);
         let ret = execute(&mut tester, PhpArray::new());
         let display = display(&mut tester);
@@ -104,6 +106,11 @@ fn testShowList() {
         );
         assert!(display.contains("  foo"), "{display}");
         assert!(display.contains("  test_dump"), "{display}");
+        let text = without_comment_marks(&display);
+        assert!(
+            text.contains("symfony console debug:config FrameworkBundle"),
+            "{text}"
+        );
     });
 }
 
@@ -156,6 +163,77 @@ fn testDumpBundleOption() {
 
         assert_eq!(0, ret, "Returns 0 in case of success");
         assert!(display(&mut tester).contains("foo"));
+    });
+}
+
+/// The status and the display of `debug:config $name $path`.
+fn run_at_path(case: &Case, debug: bool, name: &str, path: &str) -> (i64, String) {
+    let mut tester = create_command_tester(case, debug);
+    let status = execute(&mut tester, php_array!["name" => name, "path" => path]);
+    (status, display(&mut tester))
+}
+
+#[test]
+fn testDumpBundleOptionWithDotInKey() {
+    test("testDumpBundleOptionWithDotInKey", |case, debug| {
+        let (ret, display) = run_at_path(case, debug, "TestBundle", "options.option.main");
+
+        assert_eq!(0, ret, "Returns 0 in case of success");
+        assert!(display.contains("data: foo"), "{display}");
+    });
+}
+
+#[test]
+fn testDumpBundleOptionWithDotInKeyResolvesEachKey() {
+    test("testDumpBundleOptionWithDotInKeyResolves", |case, debug| {
+        let (ret, display) = run_at_path(case, debug, "TestBundle", "options.option.sub.data");
+
+        assert_eq!(0, ret, "Returns 0 in case of success");
+        assert!(display.contains("bar"), "{display}");
+    });
+}
+
+#[test]
+fn testDumpBundleOptionWithUnknownDottedKey() {
+    test("testDumpBundleOptionWithUnknownDottedKey", |case, debug| {
+        let (ret, display) = run_at_path(case, debug, "TestBundle", "options.option.nope");
+
+        assert_eq!(1, ret);
+        assert!(
+            display.contains("Unable to find configuration for \"test.options.option.nope\""),
+            "{display}"
+        );
+    });
+}
+
+#[test]
+fn testDumpAliasedOption() {
+    with_test_case(CLASS, "testDumpAliasedOption", |case| {
+        let (ret, display) = run_at_path(case, true, "framework", "cache.app");
+
+        assert_eq!(0, ret);
+        for expected in [
+            "\"framework.cache\" is an alias of the \"cache\" configuration.",
+            "Current configuration for \"cache.app\"",
+            "cache.adapter.filesystem",
+        ] {
+            assert!(display.contains(expected), "{expected}: {display}");
+        }
+    });
+}
+
+#[test]
+fn testDumpAliasedSection() {
+    with_test_case(CLASS, "testDumpAliasedSection", |case| {
+        let (ret, display) = run_at_path(case, true, "framework", "cache");
+
+        assert_eq!(0, ret);
+        for expected in [
+            "Current configuration for extension with alias \"cache\"",
+            "app: cache.adapter.filesystem",
+        ] {
+            assert!(display.contains(expected), "{expected}: {display}");
+        }
     });
 }
 
@@ -275,12 +353,7 @@ fn testParametersValuesAreFullyResolved() {
         assert!(display.contains("locale: en"), "{display}");
         assert!(display.contains("secret: test"), "{display}");
         assert!(display.contains("cookie_httponly: true"), "{display}");
-        let ide = if debug {
-            std::env::var("SYMFONY_IDE").unwrap_or_else(|_| "null".to_owned())
-        } else {
-            "null".to_owned()
-        };
-        assert!(display.contains(&format!("ide: {ide}")), "{display}");
+        assert!(display.contains("ide: null"), "{display}");
     });
 }
 
@@ -411,14 +484,10 @@ fn completion_suggestions() -> Vec<(&'static str, bool, Vec<&'static str>, Vec<&
         "foo",
         "test_dump",
     ];
-    let name_with_path = vec![
-        "secret",
-        "router.resource",
-        "router.utf8",
-        "router.enabled",
-        "validation.enabled",
-        "default_locale",
-    ];
+    // the forwarded keys are unset from the framework configuration, so
+    // "debug:config framework" offers them no more; they are under their
+    // own extension name
+    let name_with_path = vec!["secret", "session.enabled", "default_locale"];
     vec![
         ("name, no debug", false, vec![""], name.clone()),
         ("name, debug", true, vec![""], name),

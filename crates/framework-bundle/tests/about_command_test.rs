@@ -84,21 +84,25 @@ fn test_app_kernel(test: &str) -> Arc<AppKernel<TestAppKernel>> {
         .join(format!("about-command-test-{}-{test}", std::process::id()))
         .to_string_lossy()
         .replace('\\', "/");
+    let classes = classes();
     Kernel::create(
         "test",
         true,
         TestAppKernel {
             project_dir,
-            classes: Arc::new(classes()),
-            bundle_classes: BundleClasses::new()
-                .with(SERVICES_BUNDLE, Vec::new(), || {
-                    Arc::new(ServicesBundle::bundle())
-                })
-                .with(
-                    FrameworkBundle::CLASS,
-                    FrameworkBundle::required_bundles(),
-                    || Arc::new(FrameworkBundle::new(Platform::default())),
-                ),
+            bundle_classes: FrameworkBundle::installed_component_bundles(
+                BundleClasses::new()
+                    .with(SERVICES_BUNDLE, Vec::new(), || {
+                        Arc::new(ServicesBundle::bundle())
+                    })
+                    .with(
+                        FrameworkBundle::CLASS,
+                        FrameworkBundle::required_bundles(),
+                        || Arc::new(FrameworkBundle::new(Platform::default())),
+                    ),
+                &classes,
+            ),
+            classes: Arc::new(classes),
         },
     )
     .unwrap()

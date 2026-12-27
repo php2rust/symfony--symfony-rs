@@ -280,6 +280,18 @@ impl ServicesResetter {
         self.do_reset(true)
     }
 
+    /// The keys of `$resetMethods`: the ids of the services that are reset,
+    /// in order; none after `reset(true)`.
+    pub fn reset_ids(&self) -> Vec<String> {
+        self.lock().as_ref().map_or_default(|resettable| {
+            resettable
+                .methods
+                .iter()
+                .map(|(id, _)| id.clone())
+                .collect()
+        })
+    }
+
     fn lock(&self) -> MutexGuard<'_, Option<Resettable>> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }

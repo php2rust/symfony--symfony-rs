@@ -137,7 +137,8 @@ $attributeRoutes = [
 ];
 $cases = [
     'TestServiceContainer' => [
-        'requires' => ['symfony/browser-kit'],
+        // ExpressionLanguageTest boots this case too.
+        'requires' => ['symfony/browser-kit', 'symfony/expression-language'],
         'var_dir' => 'FBTestServiceContainerTest',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbtestservicecontainertesttestservicecontainer', false],
@@ -175,6 +176,8 @@ $cases = [
         'var_dir' => 'FBRoutingConditionServiceTest',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbroutingconditionservicetestroutingconditionservice', false],
+            // testDeprecatedAttributeStillTagsTheService().
+            'config_legacy.yml' => ['config_legacy.yml', 'legacy', false],
         ],
         // RoutingConditionServiceTest::provideRoutes().
         'requests' => [
@@ -193,6 +196,10 @@ $cases = [
         'var_dir' => 'FBSessionTest',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbsessiontestsession', false],
+            // testChangesWithoutSetAre...()'s kernels: only booted, with
+            // a session of the client saved.
+            'config.yml debug' => ['config.yml', 'fbsessiontestsession', true],
+            'config_isolate_attributes.yml debug' => ['config_isolate_attributes.yml', 'fbsessiontestsession', true],
         ],
         'sessions' => true,
         // SubRequestsTest::testStateAfterSubRequest().
@@ -396,6 +403,14 @@ $cases = [
             'config.yml' => ['config.yml', 'fbcontainerdebugcommandtestcontainerdebug', false],
             'config.yml debug' => ['config.yml', 'fbcontainerdebugcommandtestcontainerdebug', true],
             'no_dump.yml debug' => ['no_dump.yml', 'fbcontainerdebugcommandtestcontainerdebug', true],
+            // DebugAutoconfigurationCommandTest's rules (only booted).
+            'autoconfiguration.php debug' => ['autoconfiguration.php', 'fbdebugautoconfigurationcommandtestcontainerdebug', true],
+        ],
+        'reflected' => [
+            'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\AutoconfiguredAttribute',
+            'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\AutoconfiguredInterface',
+            'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\DeprecatedAutoconfiguredInterface',
+            'Symfony\\Component\\EventDispatcher\\Attribute\\AsEventListener',
         ],
         // ContainerDebugCommandTest's runs in the formats that render no
         // title, table or block (those need intl's Normalizer, see above;
@@ -588,13 +603,14 @@ $cases = [
         'requests' => ['/fragment_home', '/fragment_uri'],
     ],
     'ApiAttributesTest' => [
-        'requires' => ['symfony/browser-kit', 'symfony/serializer', 'symfony/translation', 'symfony/property-access', 'symfony/property-info', 'phpstan/phpdoc-parser', 'phpdocumentor/reflection-docblock'],
+        'requires' => ['symfony/object-mapper', 'symfony/json-streamer', 'symfony/type-info', 'symfony/browser-kit', 'symfony/serializer', 'symfony/translation', 'symfony/property-access', 'symfony/property-info', 'phpstan/phpdoc-parser', 'phpdocumentor/reflection-docblock'],
         'var_dir' => 'FBApiAttributesTest',
         // The controllers and the QueryString, Filter, RequestBody and
         // Product classes.
         'test_file' => 'ApiAttributesTest.php',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbapiattributestestapiattributestest', false],
+            'named_serializer.yml' => ['named_serializer.yml', 'fbapiattributestestapiattributestest', false],
         ],
         // ApiAttributesTest's data sets, each with a client of its own.
         'api_attributes_runs' => true,
@@ -697,6 +713,101 @@ $cases = [
             ],
         ],
     ],
+    'ConfigureContainer' => [
+        'requires' => ['symfony/browser-kit', 'symfony/dom-crawler'],
+        'var_dir' => 'FBConfigureContainerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbconfigurecontainertestconfigurecontainer', false],
+        ],
+        'requests' => ['/configure_container'],
+        'all_services' => true,
+    ],
+    'ConsoleLocale' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBConsoleLocaleTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbconsolelocaletestconsolelocale', false],
+        ],
+        'all_services' => true,
+    ],
+    'HttpClientRetry' => [
+        // The TestBundle routes load UidController (symfony/uid).
+        'requires' => ['symfony/browser-kit', 'symfony/uid', 'symfony/http-client', 'symfony/stopwatch'],
+        'var_dir' => 'FBHttpClientTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbhttpclienttesthttpclientretry', false],
+        ],
+        // testScopedClientRetriesAgainstTheNextBaseUri().
+        'http_client_retry_run' => true,
+        'all_services' => true,
+    ],
+    'Messenger' => [
+        'requires' => ['symfony/browser-kit', 'symfony/messenger', 'symfony/console'],
+        'var_dir' => 'FBMessengerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbmessengertestmessenger', false],
+            'disabled.yml' => ['disabled.yml', 'fbmessengertestmessenger', false],
+        ],
+        'requests' => ['/messenger/dispatch/foo', '/messenger/dispatch/bar', '/messenger'],
+        'reflected' => [
+            'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Messenger\\ChainedMessage',
+            'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Messenger\\SecondMessage',
+        ],
+        'all_services' => true,
+    ],
+    'ProfilerExclusions' => [
+        // The TestBundle routes load UidController (symfony/uid).
+        'requires' => ['symfony/browser-kit', 'symfony/uid'],
+        'var_dir' => 'FBProfilerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbprofilertestprofilerexclusions', false],
+        ],
+        // testProfilerExclusions().
+        'profiler_runs' => [['/session', false], ['/not-found', false], ['/profiler', false]],
+        'all_services' => true,
+    ],
+    'RateLimiter' => [
+        'requires' => ['symfony/browser-kit', 'symfony/rate-limiter', 'symfony/expression-language', 'symfony/console'],
+        'var_dir' => 'FBRateLimiterTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbratelimitertestratelimiter', false],
+        ],
+        'requests' => ['/tickets', '/own-pool'],
+        'all_services' => true,
+    ],
+    'Secrets' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBSecretsTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'no_vault', false],
+            'config.yml debug' => ['config.yml', 'new_vault', true],
+            // With the vault that secrets_vault makes.
+            'config.yml vault' => ['config.yml', 'vault', false],
+        ],
+        'secrets_vault' => true,
+        'all_services' => true,
+    ],
+    'Webhook' => [
+        'requires' => ['symfony/browser-kit', 'symfony/webhook', 'symfony/messenger', 'symfony/http-client', 'symfony/clock', 'symfony/console'],
+        'var_dir' => 'FBWebhookTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbwebhooktestwebhook', false],
+            'disabled.yml' => ['disabled.yml', 'fbwebhooktestwebhook', false],
+        ],
+        'requests' => ['/webhook-sender/send/order.paid', '/webhook-sender/dispatch/order.paid', '/webhook-sender/sent'],
+        // testIncomingWebhooksAreSignedAsTheirRoutingEntryExpects().
+        'webhook_run' => true,
+        'all_services' => true,
+    ],
+    'Workflow' => [
+        'requires' => ['symfony/browser-kit', 'symfony/workflow', 'symfony/uid'],
+        'var_dir' => 'FBWorkflowTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbworkflowtestworkflow', false],
+        ],
+        'requests' => ['/workflow'],
+        'all_services' => true,
+    ],
     'RunCommand' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRunCommandTest',
@@ -738,6 +849,8 @@ $fs->mirror($source.'/config', $app.'/config');
 $fs->mirror($source.'/'.$testCase, $app.'/'.$testCase);
 // Twig's default path (%kernel.project_dir%/templates).
 $fs->mirror($source.'/templates', $app.'/templates');
+// Workflow's configuration loads the test bundle's classes as services.
+$fs->mirror($source.'/../Bundle/TestBundle/Workflow', '/tmp/Bundle/TestBundle/Workflow');
 require $app.'/AppKernel.php';
 if (isset($case['normalizer_stand_in']) && !class_exists(Normalizer::class, false)) {
     eval('final class Normalizer { public const NONE = 2; public const FORM_D = 4; public const NFD = 4; public const FORM_KD = 8; public const NFKD = 8; public const FORM_C = 16; public const NFC = 16; public const FORM_KC = 32; public const NFKC = 32; public static function normalize(string $s, int $form = self::FORM_C): string { return $s; } public static function isNormalized(string $s, int $form = self::FORM_C): bool { return true; } }');
@@ -764,10 +877,18 @@ if (isset($case['test_file'])) {
 
 $varDir = $case['var_dir'];
 $tmp = sys_get_temp_dir().'/'.$varDir;
-$root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstream'], ['ROOT/var', 'ROOT/project', 'ROOT/vendor'], $s);
+$root = static fn (string $s): string => str_replace([$tmp, $app, '/tmp/Bundle', '/work/upstream'], ['ROOT/var', 'ROOT/project', 'ROOT/Bundle', 'ROOT/vendor'], $s);
 
 $kernels = [];
+try {
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
+    if (isset($case['secrets_vault']) && 'vault' === $environment) {
+        $vaultDir = $app.'/Secrets/secrets/vault';
+        $vault = new Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault($vaultDir);
+        $vault->generateKeys();
+        $vault->seal('SECRETS_TEST_FOO', 'bar');
+        $_SERVER['SECRETS_TEST_DECRYPTION_SECRET'] = base64_encode(include $vaultDir.'/vault.decrypt.private.php');
+    }
     // WebTestCase::createClient() runs the kernel in web mode.
     if (isset($case['requests']) || isset($case['sessions']) || isset($case['native_sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs']) || isset($case['api_attributes_runs']) || isset($case['mailer_runs']) || isset($case['notifier_runs'])) {
         $_SERVER['APP_RUNTIME_MODE'] = str_contains($key, ' cli') ? 'web=0' : 'web=1';
@@ -787,7 +908,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // router's URL for AnnotatedController::createTransaction().
     if (isset($case['requests']) || isset($case['sessions']) || isset($case['native_sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs'])) {
         $client = $container->get('test.client');
-        foreach (str_contains($key, ' cli') ? [] : $case['requests'] ?? [] as $path) {
+        foreach ('config_legacy.yml' === $rootConfig ? ['/allowed/legacy-auto-configured'] : ('disabled.yml' === $rootConfig || str_contains($key, ' cli') ? [] : $case['requests'] ?? []) as $path) {
             $client->request('GET', $path);
             $response = $client->getResponse();
             $kernels[$key]['responses'][$path] = [$response->getStatusCode(), $response->getContent()];
@@ -810,7 +931,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         }
         // The router context of the context tests: the client does not
         // reboot the kernel between these requests.
-        if (isset($case['context_reset'])) {
+        if (isset($case['context_reset']) && 'config.yml' === $rootConfig) {
             $client->disableReboot();
             $client->request('GET', '/allowed/manually-tagged');
             $context = $client->getContainer()->get('router')->getContext();
@@ -826,7 +947,11 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         // SessionTest's requests (without insulation), each test with
         // its own client(s); a response is [status, content,
         // cache-control].
-        if (isset($case['sessions'])) {
+        if (isset($case['sessions']) && $debug) {
+            $session = $client->getSession();
+            $session->set('foo', 'bar');
+            $session->save();
+        } elseif (isset($case['sessions'])) {
             $newClient = static function () use ($tmp, $testCase, $rootConfig, $environment, $debug) {
                 $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment, $debug);
                 $kernel->boot();
@@ -1407,7 +1532,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             $response = $client->getResponse();
             $result = ['response' => [
                 'status' => $response->getStatusCode(),
-                'content' => $response->getContent(),
+                'content' => false === ($text = $response->getContent()) ? $client->getInternalResponse()->getContent() : $text,
                 'content_type' => $response->headers->get('Content-Type'),
                 'x_custom_header' => $response->headers->get('X-Custom-Header'),
             ]];
@@ -1415,16 +1540,29 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
 
             return $result;
         };
-        foreach ($test::mapQueryStringProvider() as $name => $set) {
+        // testSerializeStream(), testVoidReturnTypeController() and
+        // testMapRequestPayloadAndSerializeUseTheConfiguredSerializers().
+        if ('config.yml' === $rootConfig) {
+            foreach ($test::serializeStreamProvider() as $name => $set) {
+                $kernels[$key]['api_attributes_runs']['serialize_stream'][] = ['name' => $name] + $set + $run('GET', $set['uri'], [], [], null);
+            }
+            $kernels[$key]['api_attributes_runs']['void'] = $run('GET', '/void-return-type-controller.json', [], [], null);
+        }
+        foreach ($test::configuredSerializersProvider() as $name => [$config, $payload]) {
+            if ($rootConfig === $config) {
+                $kernels[$key]['api_attributes_runs']['configured_serializers'] = $run('POST', '/map-request-payload-and-serialize-controller-result', [], ['CONTENT_TYPE' => 'application/json'], $payload);
+            }
+        }
+        foreach ('config.yml' === $rootConfig ? $test::mapQueryStringProvider() : [] as $name => $set) {
             $kernels[$key]['api_attributes_runs']['map_query_string'][] = ['name' => $name] + $set + $run('GET', $set['uri'], $set['query'], [], null);
         }
         $accept = ['json' => 'application/json', 'xml' => 'text/xml', 'dummy' => 'application/dummy'];
-        foreach ($test::mapRequestPayloadProvider() as $name => $set) {
+        foreach ('config.yml' === $rootConfig ? $test::mapRequestPayloadProvider() : [] as $name => $set) {
             unset($set['responseAssertion']);
             $header = $accept[$set['format']];
             $kernels[$key]['api_attributes_runs']['map_request_payload'][] = ['name' => $name] + $set + $run('POST', $set['uri'], $set['parameters'], ['HTTP_ACCEPT' => $header, 'CONTENT_TYPE' => $header], $set['content']);
         }
-        foreach ($test::serializeProvider() as $name => $set) {
+        foreach ('config.yml' === $rootConfig ? $test::serializeProvider() : [] as $name => $set) {
             $kernels[$key]['api_attributes_runs']['serialize'][] = ['name' => $name] + $set + $run('GET', $set['uri'], [], [], null);
         }
     }
@@ -1545,11 +1683,43 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         (new Symfony\Bundle\FrameworkBundle\Console\Application($kernel))
             ->addCommand(new Symfony\Bundle\FrameworkBundle\Command\CachePoolListCommand([]));
     }
+    if (isset($case['http_client_retry_run'])) {
+        $container->get('test.rotating.http_client')->request('GET', '/posts/1')->getStatusCode();
+        $kernels[$key]['http_client_retry_run'] = Symfony\Bundle\FrameworkBundle\Tests\Functional\Bundle\TestBundle\Tests\TransportDecorator::$requests;
+    }
+    if (isset($case['webhook_run']) && 'config.yml' === $rootConfig) {
+        $client = $kernel->getContainer()->get('test.client');
+        $client->sendWebhook('payments', 'payment.succeeded', ['amount' => 42]);
+        $kernels[$key]['webhook_run'] = $client->getResponse()->getStatusCode();
+    }
+    // The client boots the kernel again: its container now.
+    $container = $kernel->getContainer();
+    // Every service of the container, so that PHP declares its class; a
+    // service that cannot be made here is left out.
+    if (isset($case['all_services']) && $container->has('test.service_container')) {
+        $test = $container->get('test.service_container');
+        $locator = (new ReflectionProperty($test, 'privateServicesLocatorId'))->getValue($test);
+        $ids = [...$container->getServiceIds(), ...array_keys($container->get($locator)->getProvidedServices())];
+        $level = error_reporting(E_ALL & ~E_USER_DEPRECATED);
+        foreach ($ids as $id) {
+            try {
+                $test->get($id);
+            } catch (Throwable $e) {
+                fwrite(STDERR, $id.': '.$e->getMessage()."\n");
+            }
+        }
+        error_reporting($level);
+    }
     foreach ($case['reflected'] ?? [] as $class) {
         class_exists($class);
     }
     $container->get('services_resetter');
     $kernel->shutdown();
+}
+} catch (Throwable $e) {
+    // Not the kernel's error page.
+    fwrite(STDERR, $e."\n");
+    exit(1);
 }
 
 echo json_encode([
