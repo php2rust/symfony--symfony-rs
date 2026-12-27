@@ -1,6 +1,6 @@
 # symfony/asset-mapper at 8ecfe7cc8bb0de3c4cab46a56e046a395974aa54: upstream file	classes	code lines	status	rust files
 AssetMapper.php	AssetMapper	59	ported	crates/asset-mapper/src/asset_mapper.rs
-AssetMapperBundle.php	AssetMapperBundle	266	pending	
+AssetMapperBundle.php	AssetMapperBundle	266	ported	crates/asset-mapper/src/bundle/mod.rs
 AssetMapperCompiler.php	AssetMapperCompiler	28	ported	crates/asset-mapper/src/asset_mapper_compiler.rs
 AssetMapperDevServerSubscriber.php	AssetMapperDevServerSubscriber	171	ported	crates/asset-mapper/src/asset_mapper_dev_server_subscriber.rs
 AssetMapperInterface.php	AssetMapperInterface	8	ported	crates/asset-mapper/src/asset_mapper_interface.rs
@@ -29,7 +29,7 @@ Compressor/GzipCompressor.php	GzipCompressor	46	ported	crates/asset-mapper/src/c
 Compressor/SupportedCompressorInterface.php	SupportedCompressorInterface	5	ported	crates/asset-mapper/src/compressor/compressor_trait.rs
 Compressor/ZopfliCompressor.php	ZopfliCompressor	23	ported	crates/asset-mapper/src/compressor/zopfli_compressor.rs
 Compressor/ZstandardCompressor.php	ZstandardCompressor	23	ported	crates/asset-mapper/src/compressor/zstandard_compressor.rs
-DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	18	pending	
+DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	18	ported	crates/asset-mapper/src/dependency_injection/remove_missing_dependencies_pass.rs
 Event/PreAssetsCompileEvent.php	PreAssetsCompileEvent	14	ported	crates/asset-mapper/src/event/pre_assets_compile_event.rs
 Exception/CircularAssetsException.php	CircularAssetsException	13	ported	crates/asset-mapper/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/asset-mapper/src/exception.rs
@@ -66,5 +66,5 @@ Path/LocalPublicAssetsFilesystem.php	LocalPublicAssetsFilesystem	40	ported	crate
 Path/PublicAssetsFilesystemInterface.php	PublicAssetsFilesystemInterface	7	ported	crates/asset-mapper/src/path/public_assets_filesystem_interface.rs
 Path/PublicAssetsPathResolver.php	PublicAssetsPathResolver	14	ported	crates/asset-mapper/src/path/public_assets_path_resolver.rs
 Path/PublicAssetsPathResolverInterface.php	PublicAssetsPathResolverInterface	5	ported	crates/asset-mapper/src/path/public_assets_path_resolver_interface.rs
-Resources/config/asset_mapper.php	-	203	pending	
-Resources/config/console.php	-	63	pending	
+Resources/config/asset_mapper.php	-	203	ported	crates/asset-mapper/src/bundle/asset_mapper_config.rs
+Resources/config/console.php	-	63	ported	crates/asset-mapper/src/bundle/console_config.rs

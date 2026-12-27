@@ -5,7 +5,10 @@
 //!
 //! Upstream: symfony/security-core Role/RoleHierarchy.php Role/RoleHierarchyInterface.php
 
+use std::sync::{Arc, PoisonError, RwLock};
+
 use php_pcre::{Pcre, preg_quote};
+use php_value::Value;
 
 /// `interface RoleHierarchyInterface`.
 pub trait RoleHierarchyInterface: Send + Sync {
@@ -17,6 +20,32 @@ pub trait RoleHierarchyInterface: Send + Sync {
     fn as_role_hierarchy(&self) -> Option<&RoleHierarchy> {
         None
     }
+}
+
+/// What reads the role hierarchy a PHP value holds: the code that makes
+/// role hierarchy services registers it ([`register_role_hierarchy_of`]).
+pub type RoleHierarchyOf = fn(&Value) -> Option<Arc<dyn RoleHierarchyInterface>>;
+
+static ROLE_HIERARCHY_OF: RwLock<Vec<RoleHierarchyOf>> = RwLock::new(Vec::new());
+
+/// Registers `of`, which [`role_hierarchy_of`] asks.
+pub fn register_role_hierarchy_of(of: RoleHierarchyOf) {
+    let mut readers = ROLE_HIERARCHY_OF
+        .write()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !readers.iter().any(|r| std::ptr::fn_addr_eq(*r, of)) {
+        readers.push(of);
+    }
+}
+
+/// The role hierarchy a PHP value holds (`$hierarchy instanceof
+/// RoleHierarchyInterface`), as a registered reader gives it.
+pub fn role_hierarchy_of(value: &Value) -> Option<Arc<dyn RoleHierarchyInterface>> {
+    ROLE_HIERARCHY_OF
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find_map(|of| of(value))
 }
 
 /// Adds `value` to an ordered set (`$set[$value] = $value`).

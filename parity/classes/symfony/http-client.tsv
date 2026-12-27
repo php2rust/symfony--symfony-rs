@@ -30,7 +30,7 @@ Exception/TransportException.php	TransportException	5	ported	crates/http-client/
 GuzzleHttpHandler.php	GuzzleHttpHandler	521	ported	crates/http-client/src/guzzle_http_handler.rs
 Har/HarFile.php	HarFile	222	ported	crates/http-client/src/har/har_file.rs
 HttpClient.php	HttpClient	38	ported	crates/http-client/src/http_client.rs
-HttpClientBundle.php	HttpClientBundle	627	pending	
+HttpClientBundle.php	HttpClientBundle	627	ported	crates/http-client/src/bundle/clients.rs crates/http-client/src/bundle/configuration.rs crates/http-client/src/bundle/mod.rs
 HttpClientTrait.php	HttpClientTrait	726	ported	crates/http-client/src/http_client_trait.rs
 HttpOptions.php	HttpOptions	173	ported	crates/http-client/src/http_options.rs
 HttplugClient.php	HttplugClient	219	ported	crates/http-client/src/httplug_client.rs
@@ -62,9 +62,9 @@ Recorder/RecorderMode.php	RecorderMode	8	ported	crates/http-client/src/recorder/
 Recorder/Redactor/DefaultRedactor.php	DefaultRedactor	211	ported	crates/http-client/src/recorder/redactor/default_redactor.rs
 Recorder/Redactor/RedactorInterface.php	RedactorInterface	7	ported	crates/http-client/src/recorder/redactor/redactor_interface.rs
 RecorderHttpClient.php	RecorderHttpClient	152	ported	crates/http-client/src/recorder_http_client.rs
-Resources/config/http_client.php	-	90	pending	
-Resources/config/http_client_debug.php	-	13	pending	
-Resources/config/http_client_recorder.php	-	19	pending	
+Resources/config/http_client.php	-	90	ported	crates/http-client/src/bundle/http_client_config.rs
+Resources/config/http_client_debug.php	-	13	ported	crates/http-client/src/bundle/http_client_debug.rs
+Resources/config/http_client_recorder.php	-	19	ported	crates/http-client/src/bundle/http_client_recorder.rs
 Response/AmpResponse.php	AmpResponse	403	n/a: AmpHttpClient runs on the amphp PHP library; the port has the curl and native clients	
 Response/AsyncContext.php	AsyncContext	123	ported	crates/http-client/src/response/async_context.rs
 Response/AsyncResponse.php	AsyncResponse	385	ported	crates/http-client/src/response/async_response.rs

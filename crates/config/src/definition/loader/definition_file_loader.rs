@@ -26,6 +26,7 @@
 //!
 //! Upstream: symfony/config Definition/Loader/DefinitionFileLoader.php
 
+use std::any::Any;
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock, Weak};
@@ -48,6 +49,13 @@ const FILE_LOADER: &str = "Symfony\\Component\\Config\\Loader\\FileLoader";
 pub trait ContainerFileTracker: Send + Sync {
     /// `$container->fileExists($path)`.
     fn file_exists(&self, path: &[u8]) -> Result<bool, Error>;
+
+    /// What a container knows of the application's classes, for the checks
+    /// that a tree makes with PHP's `class_exists()`: the class registry of
+    /// symfony/dependency-injection, which this crate cannot name.
+    fn classes(&self) -> Option<Arc<dyn Any + Send + Sync>> {
+        None
+    }
 }
 
 /// What a definition file sees: `$loader`, and its own path.
@@ -259,6 +267,11 @@ impl DefinitionFileLoader {
                 this: this.clone(),
             }
         })
+    }
+
+    /// [`ContainerFileTracker::classes`] of the loader's container.
+    pub fn classes(&self) -> Option<Arc<dyn Any + Send + Sync>> {
+        self.container.as_ref()?.classes()
     }
 
     /// Registers the Rust port of the PHP file at `path`.

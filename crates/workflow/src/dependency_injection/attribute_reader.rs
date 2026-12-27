@@ -132,7 +132,7 @@ fn attributes<'a>(
 }
 
 /// `$attribute->newInstance()`, an instance of `parent`.
-fn new_instance<T: Send + Sync + 'static>(
+pub(super) fn new_instance<T: Send + Sync + 'static>(
     classes: &ClassRegistry,
     attribute: &AttributeMetadata,
     parent: &str,

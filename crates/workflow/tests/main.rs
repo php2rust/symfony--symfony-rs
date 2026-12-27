@@ -37,5 +37,12 @@ mod state_machine_test;
 mod transition_test;
 mod validator;
 mod workflow_builder;
+#[cfg(all(
+    feature = "dependency-injection",
+    feature = "console",
+    feature = "data-collector",
+    feature = "security"
+))]
+mod workflow_bundle_test;
 mod workflow_test;
 mod workflow_trait_test;

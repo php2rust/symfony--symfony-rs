@@ -51,10 +51,9 @@ with a name of its own refuses another one.
 | `WorkflowDataCollector` (the Mermaid dump, the calls cloned with the collector's casters, the listeners; feature `data-collector`) | `DataCollector/WorkflowDataCollector.php` | WorkflowDataCollectorTest |
 | `workflow:dump` (`WorkflowDumpCommand`; the workflows are a list of names and factories; feature `console`) | `Command/WorkflowDumpCommand.php` | WorkflowDumpCommandTest |
 | `WorkflowGuardListenerPass`, `WorkflowValidatorPass` (`new $validatorClass()` is the class registry's constructor), `WorkflowDebugPass`, and the run-time constructors of `Arc`, `Transition`, `Definition`, `InMemoryMetadataStore` (over an `SplObjectStorage`) and the validators (feature `dependency-injection`) | `DependencyInjection/*.php` | WorkflowGuardListenerPassTest, WorkflowValidatorPassTest, FrameworkBundle's `testWorkflows` and `testWorkflowAreValidated` |
+| `WorkflowBundle` with its `Resources/config/*.php` (feature `dependency-injection`, module `bundle`): the `workflow` configuration, workflows from `#[AsWorkflow]` classes (`WorkflowAttributePass`), the definitions, guards, marking stores and metadata stores (`WorkflowServiceRegistrar`) | `WorkflowBundle.php`, `DependencyInjection/WorkflowAttributePass.php`, `DependencyInjection/WorkflowServiceRegistrar.php` | WorkflowBundleTest, WorkflowBundleExtensionTest, ConfigurationTest, WorkflowAttributePassTest, WorkflowServiceRegistrarTest |
 
-194 of the 255 upstream tests are ported. The other 61 test
-`WorkflowBundle`, its configuration, `WorkflowAttributePass` and
-`WorkflowServiceRegistrar`, which are not ported yet.
+All 255 upstream tests are ported.
 
 ## Differences from PHP
 

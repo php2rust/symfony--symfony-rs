@@ -34,6 +34,20 @@ console = ["dep:symfony-console", "dep:symfony-event-dispatcher-contracts"]
 # class exists).
 web-link = ["dep:symfony-web-link"]
 zstd = ["dep:zstd"]
+# AssetMapperBundle, the DependencyInjection namespace and the run-time
+# constructors of the services (symfony/dependency-injection is in
+# upstream's require-dev only).
+dependency-injection = [
+    "console",
+    "dep:symfony-dependency-injection",
+    "http-kernel",
+    "symfony-asset/dependency-injection",
+    "symfony-cache/dependency-injection",
+    "symfony-event-dispatcher/dependency-injection",
+    "symfony-http-client/data-collector",
+    "symfony-http-client/dependency-injection",
+    "web-link",
+]
 
 [dependencies]
 # BrotliCompressor's compress.brotli stream wrapper (ext-brotli).
@@ -57,6 +71,8 @@ psr-cache = { workspace = true, optional = true }
 psr-log = { workspace = true }
 # The importmap renderer's asset packages (Packages::getUrl()).
 symfony-asset = { path = "../asset" }
+# AssetMapperBundle and the service constructors (`dependency-injection`).
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 # The commands' input, output and styles (the `console` feature).
 symfony-console = { workspace = true, optional = true }
 # PreAssetsCompileEvent and asset-map:compile's dispatcher (`console`).
@@ -92,13 +108,18 @@ zstd = { version = "0.14.5", optional = true }
 
 [dev-dependencies]
 # The command tests.
-symfony-asset-mapper = { path = ".", features = ["console", "http-kernel", "web-link"] }
+symfony-asset-mapper = { path = ".", features = ["console", "dependency-injection", "http-kernel", "web-link"] }
 # The recorded data providers (tests/data/providers.json).
 php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 # The command tests (CommandTester).
 symfony-console = { workspace = true }
+# AssetMapperBundleTest.
+symfony-asset = { path = "../asset" }
+symfony-bundle-test = { path = "../bundle-test" }
+symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-dotenv = { path = "../dotenv" }
 # The dev-server subscriber's tests.
 psr-cache = { workspace = true }
 symfony-cache = { path = "../cache" }

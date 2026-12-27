@@ -12,11 +12,15 @@
 
 mod array;
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod class_schema_resolver;
 mod configuration;
 mod definition_parent;
 pub mod definition_policy;
 pub mod definition_processor;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 mod dialect;
 mod dialect_keywords;
 mod direction;

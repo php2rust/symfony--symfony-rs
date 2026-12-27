@@ -22,6 +22,7 @@ use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_property_info::dependency_injection::extractor_objects::{
     PropertyInfoExtractorObject, SharedPropertyInfo,
 };
+use symfony_property_info::dependency_injection::extractor_service::ExtractorService;
 
 use super::component_of;
 use super::constructor_parameters::with_constructor_parameters;
@@ -45,6 +46,7 @@ use crate::normalizer::{
     JsonSerializableNormalizer, ObjectNormalizer, ObjectNormalizerArgs, ProblemNormalizer,
     TranslatableNormalizer, UnwrappingDenormalizer,
 };
+use crate::property_info::SerializerExtractor;
 use crate::serializer::Serializer;
 
 /// `Symfony\Component\Serializer\Serializer`.
@@ -802,6 +804,23 @@ fn construct_attribute_loader(arguments: &PhpArray) -> Result<Value> {
     Ok(Shared::value(ATTRIBUTE_LOADER_TYPES, loader))
 }
 
+/// `new SerializerExtractor($classMetadataFactory)`, a list extractor of
+/// the `property_info` service.
+fn construct_serializer_extractor(arguments: &PhpArray) -> Result<Value> {
+    let factory = object_argument(
+        arguments,
+        (SerializerExtractor::CLASS, 0, "classMetadataFactory"),
+        class_metadata_factory,
+    )?
+    .ok_or_else(|| Error::logic("SerializerExtractor needs a $classMetadataFactory.".to_owned()))?;
+    Ok(ExtractorService {
+        class: SerializerExtractor::CLASS.to_owned(),
+        list: Some(Arc::new(SerializerExtractor::new(factory))),
+        ..ExtractorService::default()
+    }
+    .into_value())
+}
+
 /// `new ClassDiscriminatorFromClassMetadata($classMetadataFactory)`.
 fn construct_class_discriminator(arguments: &PhpArray) -> Result<Value> {
     let factory = object_argument(
@@ -1027,6 +1046,7 @@ type Constructor = fn(&PhpArray) -> Result<Value>;
 
 /// The constructors of the services, by class.
 const CONSTRUCTORS: &[(&str, Constructor)] = &[
+    (SerializerExtractor::CLASS, construct_serializer_extractor),
     (SERIALIZER, construct_serializer),
     (OBJECT_NORMALIZER, construct_object_normalizer),
     (ARRAY_DENORMALIZER, construct_array_denormalizer),

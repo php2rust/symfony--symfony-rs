@@ -4,6 +4,10 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "cache")]
+mod caching_services;
+#[cfg(feature = "data-collector")]
+pub mod client_services;
 mod http_client_pass;
 #[cfg(feature = "data-collector")]
 pub mod services;

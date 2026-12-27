@@ -13,21 +13,21 @@ use php_value::{PhpArray, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::object::downcast;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
+use symfony_http_kernel::debug::services::StopwatchObject;
 use symfony_http_kernel::profiler::collector::collector;
 use symfony_http_kernel::profiler::services::{
     LATE_COLLECTOR, collector_value, register_collector_class,
 };
 
 use super::workflow_data_collector::{WorkflowDataCollector, Workflows};
+use crate::debug::TraceableWorkflow;
+use crate::debug::traceable_workflow::Disabled;
 use crate::dependency_injection::services::{ServiceObject, add, argument, type_error};
+use crate::dependency_injection::workflow_services::{WORKFLOW_INTERFACE, workflow_of};
 use crate::workflow_interface::WorkflowInterface;
-
-/// The workflow a service value holds.
-fn workflow_of(value: &Value) -> Option<Arc<dyn WorkflowInterface>> {
-    ServiceObject::<dyn WorkflowInterface>::of(value)
-}
 
 /// `iterable $workflows`. The container cannot give the services of a
 /// generator while it makes the collector: they are read at each use, as
@@ -76,10 +76,58 @@ fn construct(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
-/// Gives the registry the constructor of `WorkflowDataCollector`, and lets
+/// `$disabled`, a `?\Closure` (`profiler.is_disabled_state_checker`).
+fn disabled(method: &str, value: Value) -> Result<Option<Disabled>> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    if Closure::from_value(&value).is_none() {
+        return Err(type_error(method, 2, "disabled", "?Closure", &value));
+    }
+    Ok(Some(Arc::new(move || {
+        Closure::from_value(&value)
+            .and_then(|closure| closure.invoke(&[]).ok())
+            .is_some_and(|disabled| disabled.is_truthy())
+    })))
+}
+
+/// `new TraceableWorkflow($workflow, $stopwatch, $disabled)`.
+fn new_traceable_workflow(arguments: &PhpArray) -> Result<Value> {
+    let method = format!("{}::__construct", TraceableWorkflow::CLASS);
+    let given = argument(arguments, 0, "workflow");
+    let workflow = workflow_of(&given)
+        .ok_or_else(|| type_error(&method, 0, "workflow", WORKFLOW_INTERFACE, &given))?;
+    let given = argument(arguments, 1, "stopwatch");
+    let stopwatch = StopwatchObject::of(&given).ok_or_else(|| {
+        type_error(
+            &method,
+            1,
+            "stopwatch",
+            "Symfony\\Component\\Stopwatch\\Stopwatch",
+            &given,
+        )
+    })?;
+    let disabled = disabled(&method, argument(arguments, 2, "disabled"))?;
+    let workflow: Arc<dyn WorkflowInterface> =
+        Arc::new(TraceableWorkflow::new(workflow, stopwatch, disabled));
+    Ok(ServiceObject::value(
+        TraceableWorkflow::CLASS,
+        &[WORKFLOW_INTERFACE],
+        workflow,
+    ))
+}
+
+/// Gives the registry the constructors of `WorkflowDataCollector`
+/// and `TraceableWorkflow`, and lets
 /// profiler storages read it back.
 pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, WorkflowDataCollector::CLASS, &[], construct);
+    add(
+        registry,
+        TraceableWorkflow::CLASS,
+        &[WORKFLOW_INTERFACE],
+        new_traceable_workflow,
+    );
     register_collector_class(
         WorkflowDataCollector::CLASS,
         Arc::new(|data| Box::new(WorkflowDataCollector::from_serialized(data))),

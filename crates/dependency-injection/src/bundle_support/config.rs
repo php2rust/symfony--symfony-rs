@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
+use symfony_config::definition::DefinitionConfigurator;
 
 use crate::class_metadata::{AttributeMetadata, ClassKind, ClassRegistry};
 use crate::{Error, ErrorKind};
@@ -117,6 +118,16 @@ pub fn php_unexpected_value(message: impl Into<String>) -> Error {
 pub struct Classes(pub Arc<ClassRegistry>);
 
 impl Classes {
+    /// The classes of the container that a configuration tree is made for
+    /// (`None` for a tree without a container).
+    pub fn of(definition: &DefinitionConfigurator) -> Option<Self> {
+        definition
+            .classes()?
+            .downcast::<ClassRegistry>()
+            .ok()
+            .map(Self)
+    }
+
     /// `class_exists($class)`.
     pub fn class_exists(&self, class: &str) -> bool {
         self.0

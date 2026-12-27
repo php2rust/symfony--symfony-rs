@@ -2419,6 +2419,15 @@ and call `AbstractAdapter::createConnection()` and `createAdapter()` for each
 DSN whose adapter is built. The two tests of a class autoloader that throws are
 `n/a`: Rust has no autoloader.
 
+December 27: the component bundles of 8.2, fifth group: Workflow, JsonSchema,
+HttpClient and AssetMapper, in the crates of their components. The constructors
+of the asset mapper services moved from the framework bundle to
+`symfony_asset_mapper::dependency_injection`. A container can now make a
+`ScopingHttpClient`, `ThrottlingHttpClient`, `RetryableHttpClient`,
+`RecorderHttpClient`, PSR-18 and HTTPlug client, and a `CachingHttpClient` with
+the build feature `cache`. `testGettingAssetDoesNotBuildTheProfiler` of the
+asset mapper stays `pending`: it needs the framework bundle of 8.2.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

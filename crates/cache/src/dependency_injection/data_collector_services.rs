@@ -128,6 +128,14 @@ pub(super) fn traceable_pool_of(value: &Value) -> Option<Arc<dyn AdapterInterfac
         .map(|pool| pool.0.clone() as Arc<dyn AdapterInterface>)
 }
 
+/// The tag-aware pool a recorder service is.
+pub(super) fn traceable_tag_aware_pool_of(value: &Value) -> Option<Arc<TraceableTagAwareAdapter>> {
+    value
+        .as_object()?
+        .downcast_ref::<TraceableTagAwareAdapterObject>()
+        .map(|pool| Arc::clone(&pool.0))
+}
+
 /// The recorder a value is, as the collector reads it.
 fn traceable_instance_of(value: &Value) -> Option<Arc<dyn TraceableInstance>> {
     let object = value.as_object()?;

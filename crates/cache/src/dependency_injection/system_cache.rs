@@ -16,6 +16,7 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
 use psr_log::LoggerInterface;
+use symfony_cache_contracts::TagAwareCacheInterface;
 use symfony_dependency_injection::bundle_support::service::add_interfaces;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
@@ -23,6 +24,7 @@ use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use crate::abstract_adapter::{self, AbstractAdapter, ObjectLogger};
 use crate::adapter::{AdapterInterface, AdapterObject, SharedAdapter};
 use crate::array_adapter::{ArrayAdapter, ArrayAdapterObject};
+use crate::cache_item::CacheItem;
 use crate::chain_adapter::{ChainAdapter, ChainAdapterObject};
 use crate::exception::Exception;
 use crate::filesystem_adapter::{self, FilesystemAdapter, FilesystemAdapterObject};
@@ -311,6 +313,29 @@ pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     object
         .downcast_ref::<PhpArrayAdapterObject>()
         .map(|pool| pool.0.clone() as Arc<dyn AdapterInterface>)
+}
+
+/// A pool of `TagAwareCacheInterface`.
+pub type TagAwarePool = dyn TagAwareCacheInterface<Item = CacheItem>;
+
+/// The `TagAwareCacheInterface` a container value is: a
+/// `TagAwareAdapter`, a `FilesystemTagAwareAdapter` or a `NullAdapter`,
+/// or a recorder (`TraceableTagAwareAdapter`).
+pub fn tag_aware_pool_of(value: &Value) -> Option<Arc<TagAwarePool>> {
+    #[cfg(feature = "data-collector")]
+    if let Some(pool) = super::data_collector_services::traceable_tag_aware_pool_of(value) {
+        return Some(pool);
+    }
+    let object = value.as_object()?;
+    if let Some(pool) = object.downcast_ref::<TagAwareAdapterObject>() {
+        return Some(pool.adapter.clone());
+    }
+    if let Some(pool) = object.downcast_ref::<FilesystemTagAwareAdapterObject>() {
+        return Some(pool.0.clone());
+    }
+    object
+        .downcast_ref::<NullAdapterObject>()
+        .map(|_| Arc::new(NullAdapter::new()) as Arc<TagAwarePool>)
 }
 
 /// `PhpArrayAdapter::create(string $file, CacheItemPoolInterface

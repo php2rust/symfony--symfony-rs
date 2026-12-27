@@ -11,6 +11,7 @@
 //!
 //! Upstream: symfony/config Definition/Configurator/DefinitionConfigurator.php
 
+use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
@@ -79,6 +80,12 @@ impl DefinitionConfigurator {
     /// `rootNode()`.
     pub fn root_node(&self) -> ArrayNodeDefinition<TreeBuilder> {
         self.tree_builder.get_root_node()
+    }
+
+    /// What the container that the tree is made for knows of the
+    /// application's classes (see `ContainerFileTracker::classes()`).
+    pub fn classes(&self) -> Option<Arc<dyn Any + Send + Sync>> {
+        self.loader.classes()
     }
 
     /// `setPathSeparator($separator)`.

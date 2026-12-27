@@ -12,6 +12,8 @@
 #![forbid(unsafe_code)]
 
 pub mod async_decorator_trait;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod cache_policy;
 pub mod caching;
 pub mod caching_http_client;
