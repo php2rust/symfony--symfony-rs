@@ -724,10 +724,8 @@ impl PhpDocExtractor {
             &self.mutator_prefixes
         };
 
-        let entry = class_table::get(class);
         let found = prefixes.iter().find_map(|prefix| {
-            let method_name = format!("{prefix}{uc_first_property}");
-            let method = entry.as_ref()?.info.get_method(&method_name)?;
+            let method = class_table::method(class, &format!("{prefix}{uc_first_property}"))?;
             if method.is_static() {
                 return None;
             }
@@ -752,7 +750,7 @@ impl PhpDocExtractor {
                         && method.number_of_required_parameters() <= 1
                 }
             };
-            usable.then(|| (prefix.clone(), method.clone()))
+            usable.then(|| (prefix.clone(), method))
         });
 
         let Some((prefix, mut method)) = found else {

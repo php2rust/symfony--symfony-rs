@@ -482,21 +482,23 @@ fn testFailedGenerationLeavesTheDocumentAsItWas() {
         php_array!["SelfReferencingCategory"],
         keys(document.get_definitions()),
     );
-    assert_eq!(
+    assert_same_schema(
         generator
             .generate(
                 &ty::object(&fixture("BookWithAuthors")),
                 &Configuration::default(),
-                None
-            )
-            .unwrap(),
-        generator
-            .generate(
-                &ty::object(&fixture("BookWithAuthors")),
-                &Configuration::default(),
-                Some(&document)
+                None,
             )
             .unwrap()
+            .to_array(),
+        generator
+            .generate(
+                &ty::object(&fixture("BookWithAuthors")),
+                &Configuration::default(),
+                Some(&document),
+            )
+            .unwrap()
+            .to_array(),
     );
 }
 

@@ -17,6 +17,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
+use php_value::object::Closure;
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 
 use crate::ConstraintRef;
@@ -420,17 +421,9 @@ impl Bound {
             Value::String(name) if name.as_bytes() == b"trim" => {
                 Ok(Some(crate::constraints::Normalizer::trim()))
             }
-            Value::Object(callable)
-                if callable
-                    .methods()
-                    .iter()
-                    .any(|method| method.eq_ignore_ascii_case("__invoke")) =>
-            {
+            callable if is_callable_object(&callable) => {
                 Ok(Some(crate::constraints::Normalizer::new(move |value| {
-                    callable
-                        .call_method("__invoke", &[Value::String(value.clone())])
-                        .unwrap_or(Ok(Value::Null))
-                        .map_err(Error::from)
+                    call_object(&callable, &Value::String(value.clone()))
                 })))
             }
             value => Err(Error::new(
@@ -442,6 +435,36 @@ impl Bound {
             )),
         }
     }
+}
+
+/// Whether a value is a closure, or an object with `__invoke()`.
+pub(crate) fn is_callable_object(value: &Value) -> bool {
+    value.as_object().is_some_and(|object| {
+        object.downcast_ref::<Closure>().is_some()
+            || object
+                .methods()
+                .iter()
+                .any(|method| method.eq_ignore_ascii_case("__invoke"))
+    })
+}
+
+/// `$callable($argument)` for an [`is_callable_object`].
+pub(crate) fn call_object(callable: &Value, argument: &Value) -> Result<Value, Error> {
+    let arguments = std::slice::from_ref(argument);
+    let Some(object) = callable.as_object() else {
+        return Ok(Value::Null);
+    };
+    object
+        .downcast_ref::<Closure>()
+        .map_or_else(
+            || {
+                object
+                    .call_method("__invoke", arguments)
+                    .unwrap_or(Ok(Value::Null))
+            },
+            |closure| closure.call(arguments),
+        )
+        .map_err(Error::from)
 }
 
 /// The values of an `array|Constraint|null` argument, as given.

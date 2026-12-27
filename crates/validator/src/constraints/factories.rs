@@ -10,7 +10,7 @@ use std::sync::Arc;
 use php_value::Value;
 
 use crate::ConstraintRef;
-use crate::constraints::arguments::{Bound, Factory, Signature};
+use crate::constraints::arguments::{Bound, Factory, Signature, call_object, is_callable_object};
 use crate::constraints::callback::CallbackTarget;
 use crate::constraints::choice::ChoiceCallback;
 use crate::constraints::collection::Field;
@@ -1408,6 +1408,11 @@ pub fn built_in(class: &str) -> Option<Factory> {
                     Value::Null => None,
                     Value::String(name) if name.as_bytes() == b"intval" => {
                         Some(unique::ValueNormalizer::intval())
+                    }
+                    callable if is_callable_object(&callable) => {
+                        Some(unique::ValueNormalizer::new(move |value| {
+                            call_object(&callable, value)
+                        }))
                     }
                     other => {
                         return Err(Error::new(

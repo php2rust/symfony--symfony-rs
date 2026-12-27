@@ -536,14 +536,8 @@ impl PhpStanExtractor {
         } else {
             &self.mutator_prefixes
         };
-        let Some(entry) = class_table::get(class) else {
-            return Ok(None);
-        };
-
         let found = prefixes.iter().find_map(|prefix| {
-            let method = entry
-                .info
-                .get_method(&format!("{prefix}{uc_first_property}"))?;
+            let method = class_table::method(class, &format!("{prefix}{uc_first_property}"))?;
             if method.is_static() {
                 return None;
             }
@@ -566,7 +560,7 @@ impl PhpStanExtractor {
         let Some((prefix, method)) = found else {
             return Ok(None);
         };
-        let php_doc_node = method_doc_comment(class, method)
+        let php_doc_node = method_doc_comment(class, &method)
             .map(|raw_doc_node| self.php_doc_node(&raw_doc_node))
             .transpose()?;
 
@@ -600,7 +594,7 @@ impl PhpStanExtractor {
         Ok(Some(MethodDocBlock {
             doc_node,
             prefix: prefix.clone(),
-            declaring_class: declaring_trait_or_class(method),
+            declaring_class: declaring_trait_or_class(&method),
             self_class: method.class.clone(),
         }))
     }
