@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod unifonic_transport;
 pub mod unifonic_transport_factory;
 

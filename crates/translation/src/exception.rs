@@ -152,6 +152,42 @@ impl Error {
         }
     }
 
+    /// The error of a thrown PHP exception (without its previous one).
+    pub fn from_thrown(thrown: &php_value::Thrown) -> Self {
+        let class = [
+            Class::InvalidResource,
+            Class::NotFoundResource,
+            Class::InvalidArgument,
+            Class::NativeInvalidArgument,
+            Class::Logic,
+            Class::Runtime,
+            Class::IncompleteDsn,
+            Class::MissingRequiredOption,
+            Class::UnsupportedScheme,
+            Class::Provider,
+            Class::ValueError,
+            Class::TypeError,
+            Class::PhpError,
+        ]
+        .into_iter()
+        .find(|class| class.name() == thrown.class)
+        .unwrap_or_else(|| {
+            Class::Config(Box::new(symfony_config::Error::new(
+                symfony_config::Class::Other {
+                    class: thrown.class.clone(),
+                    exception: !thrown.class.ends_with("Error"),
+                },
+                thrown.message.as_bytes(),
+            )))
+        });
+        Self {
+            class,
+            message: thrown.message.as_bytes().to_vec(),
+            code: thrown.code,
+            previous: None,
+        }
+    }
+
     /// `new $class($message, $code, $previous)`.
     pub fn with_previous(
         class: Class,

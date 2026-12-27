@@ -18,15 +18,19 @@ pub mod configurator;
 pub(crate) const REDIRECT_CONTROLLER: &str =
     r"Symfony\Component\Routing\Controller\RedirectController";
 
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
 pub mod attribute_class_loader;
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
 pub mod attribute_directory_loader;
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
 pub mod attribute_file_loader;
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
+pub mod attribute_route_controller_loader;
+#[cfg(feature = "dependency-injection")]
 pub mod attribute_services_loader;
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
+pub mod delegating_loader;
+#[cfg(feature = "dependency-injection")]
 pub mod psr4_directory_loader;
 
 #[cfg(feature = "config")]
@@ -46,18 +50,22 @@ pub mod php_file_loader;
 #[cfg(feature = "yaml")]
 pub mod yaml_file_loader;
 
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
 pub use attribute_class_loader::{AttributeClassLoader, AttributeClassLoaderSubclass};
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
 pub use attribute_directory_loader::AttributeDirectoryLoader;
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
 pub use attribute_file_loader::AttributeFileLoader;
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
+pub use attribute_route_controller_loader::AttributeRouteControllerLoader;
+#[cfg(feature = "dependency-injection")]
 pub use attribute_services_loader::AttributeServicesLoader;
 #[cfg(feature = "config")]
 pub use closure_loader::{ClosureLoader, RouteClosure};
 #[cfg(feature = "config")]
 pub use container_loader::ContainerLoader;
+#[cfg(feature = "dependency-injection")]
+pub use delegating_loader::DelegatingLoader;
 #[cfg(feature = "config")]
 pub use directory_loader::DirectoryLoader;
 /// A routing exception as the `symfony_config::Error` a loader returns:
@@ -72,7 +80,7 @@ pub use glob_file_loader::GlobFileLoader;
 pub use object_loader::{ObjectLoader, ObjectLoaderSubclass};
 #[cfg(feature = "config")]
 pub use php_file_loader::{PhpFile, PhpFileLoader, Returned, RouteCallable, register_port};
-#[cfg(feature = "attribute")]
+#[cfg(feature = "dependency-injection")]
 pub use psr4_directory_loader::Psr4DirectoryLoader;
 #[cfg(feature = "yaml")]
 pub use yaml_file_loader::YamlFileLoader;

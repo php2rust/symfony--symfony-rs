@@ -14,8 +14,14 @@ name = "integration"
 path = "tests/main.rs"
 
 [features]
-# The compiler passes (DependencyInjection/*).
-dependency-injection = ["dep:symfony-dependency-injection"]
+# TranslationBundle, the compiler passes and the container's translator
+# (DependencyInjection/*), the run-time constructors of the services, and
+# the commands that need a kernel.
+dependency-injection = [
+    "console",
+    "dep:symfony-dependency-injection",
+    "dep:symfony-finder",
+]
 # The lint:xliff command (Command/XliffLintCommand.php), on symfony-console.
 console = ["dep:symfony-console", "symfony-yaml/console"]
 # PhpAstExtractor and its visitors (Extractor/PhpAstExtractor.php,
@@ -68,6 +74,15 @@ symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-du
 symfony-translation = { path = ".", features = ["dependency-injection", "console", "data-collector", "php-ast"] }
 symfony-console = { workspace = true }
 symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-bundle-test = { path = "../bundle-test" }
+symfony-cache = { path = "../cache", features = ["dependency-injection"] }
+symfony-http-client = { path = "../http-client", features = ["data-collector", "dependency-injection"] }
+# The provider factories of the bridges.
+symfony-crowdin-translation-provider = { path = "../crowdin-translation-provider", features = ["dependency-injection"] }
+symfony-loco-translation-provider = { path = "../loco-translation-provider", features = ["dependency-injection"] }
+symfony-lokalise-translation-provider = { path = "../lokalise-translation-provider", features = ["dependency-injection"] }
+symfony-phrase-translation-provider = { path = "../phrase-translation-provider", features = ["dependency-injection"] }
+symfony-po-editor-translation-provider = { path = "../po-editor-translation-provider", features = ["dependency-injection"] }
 php2rust-test-support = { workspace = true }
 # Parameterized tests (ArrayConverterTest's provider).
 rstest = "0.26.1"

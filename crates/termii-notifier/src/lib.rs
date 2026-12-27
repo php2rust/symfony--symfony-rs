@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod termii_options;
 pub mod termii_transport;
 pub mod termii_transport_factory;

@@ -7,6 +7,8 @@
 pub mod bluesky_options;
 pub mod bluesky_transport;
 pub mod bluesky_transport_factory;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 
 pub use bluesky_options::BlueskyOptions;
 pub use bluesky_transport::BlueskyTransport;

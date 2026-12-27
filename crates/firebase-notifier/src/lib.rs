@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod firebase_options;
 pub mod firebase_transport;
 pub mod firebase_transport_factory;

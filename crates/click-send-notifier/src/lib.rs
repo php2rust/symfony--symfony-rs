@@ -7,6 +7,8 @@
 pub mod click_send_options;
 pub mod click_send_transport;
 pub mod click_send_transport_factory;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 
 pub use click_send_options::ClickSendOptions;
 pub use click_send_transport::ClickSendTransport;

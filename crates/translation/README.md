@@ -70,10 +70,12 @@ the build-time MessageFormatter capability. The byte-string batch boundary
 preserves upstream's delayed invalid-batch check (empty catalogues and a
 missing formatter do not throw).
 
-Not ported yet: `TranslationBundle` with its configuration, services, cache
-warmer, `DependencyInjection\Translator`, and the debug and extract commands,
-which 8.2 moves here from FrameworkBundle (rows `pending` in
-`parity/classes/symfony/translation.tsv`).
+`TranslationBundle` (feature `dependency-injection`, module `bundle`) has its
+configuration, services, cache warmer, `DependencyInjection\Translator`, and the
+debug and extract commands. The provider factory of a bridge is a service when
+the application declares it with the bridge's
+`dependency_injection::register_classes()`. The vendor directories come from
+`symfony_config::composer::set_autoloader_vendors()`.
 
 Differences from PHP, all stated:
 - symfony/config's `FileResource` does not resolve two names as PHP does,

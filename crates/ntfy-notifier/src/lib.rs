@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod ntfy_options;
 pub mod ntfy_transport;
 pub mod ntfy_transport_factory;

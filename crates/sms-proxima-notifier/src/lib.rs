@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod sms_proxima_options;
 pub mod sms_proxima_transport;
 pub mod sms_proxima_transport_factory;

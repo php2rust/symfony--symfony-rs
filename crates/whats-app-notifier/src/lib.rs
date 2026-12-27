@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod whats_app_options;
 pub mod whats_app_transport;
 pub mod whats_app_transport_factory;

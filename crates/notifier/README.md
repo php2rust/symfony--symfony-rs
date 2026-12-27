@@ -29,7 +29,13 @@ With 8.2, each bridge has the `ssl` DSN option (`ssl=false` sends over
 plain HTTP). In a bridge of one's own, `AbstractTransport::http_scheme()`
 and `AbstractTransportFactory::get_ssl()` read it. The feature `clock` makes
 the retry period of the round-robin and failover transports follow the
-global clock of symfony/clock. `NotifierBundle` is not ported yet.
+global clock of symfony/clock.
+
+`NotifierBundle` finds a bridge when the application's class registry has the
+bridge's classes (`dependency_injection::register_classes()` of its crate). The
+bridges for JoliNotif and Mercure have no crate (issue 779). An application
+makes the value of its own transport factory service with
+`dependency_injection::transport_factory_value()`.
 
 | Contract | Source | Evidence |
 |---|---|---|
@@ -42,4 +48,4 @@ global clock of symfony/clock. `NotifierBundle` is not ported yet.
 | `Chatter`, `Texter` (transport or bus) | `Chatter.php`, `Texter.php` | ChatterTest, TexterTest |
 | The events, `NotificationLoggerListener`, `SendFailedMessageToNotifierListener` and `MessageHandler` (feature `messenger`), the test constraints | `Event/*.php`, `EventListener/*.php`, `Messenger/*.php`, `Test/Constraint/*.php` | FailedMessageEventTest, SentMessageEventTest, the listener tests |
 | `NotificationDataCollector` (feature `data-collector`) | `DataCollector/NotificationDataCollector.php` | FrameworkBundle NotificationTest (profiler on) |
-| The container classes of FrameworkBundle's `notifier.php` (feature `dependency-injection`): constructors of the transports, factories, channels, policy and `Notifier`, the messenger handler and the listeners | none (FrameworkBundle `Resources/config/notifier.php`) | FrameworkBundle NotificationTest |
+| `NotifierBundle`, its compiler pass and the constructors of its services (feature `dependency-injection`): the transports, factories, channels, policy and `Notifier`, the messenger handler and the listeners | `NotifierBundle.php`, `Resources/config/*.php`, `DependencyInjection/*.php` | NotifierBundleTest, FrameworkBundle NotificationTest |

@@ -70,6 +70,17 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ClassMetadata::class(SMimeSigner::CLASS)
             .with_constructor(mailer_objects::construct_smime_signer),
     );
+    #[cfg(feature = "pgp")]
+    {
+        registry.add_implementation(
+            ClassMetadata::class(crate::crypto::PgpSigner::CLASS)
+                .with_constructor(|a| Ok(mailer_objects::construct_pgp_signer(a))),
+        );
+        registry.add_implementation(
+            ClassMetadata::class(crate::crypto::PgpEncrypter::CLASS)
+                .with_constructor(|a| Ok(mailer_objects::construct_pgp_encrypter(a))),
+        );
+    }
     registry.add_implementation(
         ClassMetadata::class(DefaultHtmlToTextConverter::CLASS)
             .with_interfaces(&[mailer_objects::HTML_TO_TEXT_CONVERTER_INTERFACE])

@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod ovh_cloud_transport;
 pub mod ovh_cloud_transport_factory;
 

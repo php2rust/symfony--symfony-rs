@@ -98,6 +98,12 @@ impl BundleObject {
     pub fn into_value(bundle: Arc<dyn BundleInterface>) -> Value {
         Value::Object(Arc::new(Self(bundle)))
     }
+
+    /// The bundle of a value that [`Self::into_value`] made.
+    pub fn of(value: &Value) -> Option<Arc<dyn BundleInterface>> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        Some(Arc::clone(&object.0))
+    }
 }
 
 impl PhpObject for BundleObject {

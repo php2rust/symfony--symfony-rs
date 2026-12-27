@@ -2,7 +2,8 @@
 //! `TwigBundle` take from this component, as PHP object values: the
 //! default headers of the `mailer.message_listener` service (`new
 //! Headers()`, then an `addHeader()` call for each), the DKIM and S/MIME
-//! signers, and a body renderer with its HTML to text converter.
+//! signers, the PGP/MIME signer and encrypter (feature `pgp`), and a body
+//! renderer with its HTML to text converter.
 //!
 //! Upstream: none
 
@@ -14,8 +15,10 @@ use symfony_dependency_injection::service_object::call_method;
 use crate::address::AddressArg;
 use crate::body_renderer_interface::BodyRendererInterface;
 use crate::crypto::{DkimOptions, DkimSigner, SMimeSigner};
+#[cfg(feature = "pgp")]
+use crate::crypto::{PgpEncrypter, PgpOptions, PgpSigner};
 use crate::exception::{Error, Result};
-use crate::header::{HeaderArg, Headers};
+use crate::header::{Header, HeaderArg, Headers};
 use crate::html_to_text_converter::HtmlToTextConverterInterface;
 
 /// `Headers::class`.
@@ -73,7 +76,31 @@ fn thrown_error(error: &DiError) -> Error {
     )
 }
 
-/// Shared [`Headers`] as a PHP object, to which `addHeader()` adds.
+/// A header as a PHP object of `class`.
+#[derive(Debug)]
+struct HeaderObject {
+    class: &'static str,
+    header: Header,
+}
+
+impl PhpObject for HeaderObject {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// `header`, an object of the PHP class `class`, as a PHP value, which
+/// `add()` of a `Headers` service takes.
+pub fn header_value(class: &'static str, header: Header) -> Value {
+    Value::new_object(HeaderObject { class, header })
+}
+
+/// Shared [`Headers`] as a PHP object, to which `add()` and `addHeader()`
+/// add.
 #[derive(Debug, Default)]
 pub struct HeadersObject(Mutex<Headers>);
 
@@ -101,7 +128,7 @@ impl PhpObject for HeadersObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["addHeader".to_owned()]
+        vec!["add".to_owned(), "addHeader".to_owned()]
     }
 
     fn call_method(
@@ -109,6 +136,29 @@ impl PhpObject for HeadersObject {
         name: &str,
         arguments: &[Value],
     ) -> Option<std::result::Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("add") {
+            let given = arguments.first().cloned().unwrap_or_default();
+            let Some(header) = given
+                .as_object()
+                .and_then(|object| object.downcast_ref::<HeaderObject>())
+            else {
+                return Some(Err(Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{HEADERS}::add(): Argument #1 ($header) must be of type Symfony\\Component\\Mime\\Header\\HeaderInterface, {} given",
+                        given.debug_type()
+                    ),
+                    0,
+                )));
+            };
+            let added = self
+                .0
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .add(header.header.clone())
+                .map(|_| Value::Null);
+            return Some(added.map_err(|e| Thrown::new(e.class_name(), e.message(), 0)));
+        }
         if !name.eq_ignore_ascii_case("addHeader") {
             return None;
         }
@@ -165,6 +215,54 @@ macro_rules! signer_object {
 
 signer_object!(DkimSignerObject, DkimSigner, DKIM_SIGNER);
 signer_object!(SMimeSignerObject, SMimeSigner, SMimeSigner::CLASS);
+#[cfg(feature = "pgp")]
+signer_object!(PgpSignerObject, PgpSigner, PgpSigner::CLASS);
+#[cfg(feature = "pgp")]
+signer_object!(PgpEncrypterObject, PgpEncrypter, PgpEncrypter::CLASS);
+
+/// The `$options` of `PgpSigner` and `PgpEncrypter`: the ones that are not
+/// given keep their default.
+#[cfg(feature = "pgp")]
+fn pgp_options(options: &Value) -> PgpOptions {
+    let option = |name: &str| {
+        options
+            .as_array()
+            .and_then(|options| options.get(&Key::from(name)))
+    };
+    let string = |name: &str, default: String| option(name).map_or(default, text);
+    let default = PgpOptions::default();
+    PgpOptions {
+        binary: string("binary", default.binary),
+        temp_prefix: string("temp_prefix", default.temp_prefix),
+        cipher_algorithm: string("cipher_algorithm", default.cipher_algorithm),
+        digest_algorithm: string("digest_algorithm", default.digest_algorithm),
+        timeout: option("timeout").map_or(default.timeout, |timeout| {
+            (!timeout.is_null()).then(|| php_value::ops::to_float(timeout))
+        }),
+        hide_recipients: option("hide_recipients")
+            .map_or(default.hide_recipients, Value::is_truthy),
+    }
+}
+
+/// `new PgpSigner($signingKey, $publicKey, $secretKeyPassphrase,
+/// $options)`.
+#[cfg(feature = "pgp")]
+pub(super) fn construct_pgp_signer(arguments: &PhpArray) -> Value {
+    let signer = PgpSigner::new(
+        &text(&argument(arguments, 0, "signingKey")),
+        optional_text(&argument(arguments, 1, "publicKey")).as_deref(),
+        optional_text(&argument(arguments, 2, "secretKeyPassphrase")).as_deref(),
+        pgp_options(&argument(arguments, 3, "options")),
+    );
+    Value::new_object(PgpSignerObject(Arc::new(signer)))
+}
+
+/// `new PgpEncrypter($options)`.
+#[cfg(feature = "pgp")]
+pub(super) fn construct_pgp_encrypter(arguments: &PhpArray) -> Value {
+    let encrypter = PgpEncrypter::new(pgp_options(&argument(arguments, 0, "options")));
+    Value::new_object(PgpEncrypterObject(Arc::new(encrypter)))
+}
 
 /// The options of a `DkimSigner` from their PHP array
 /// (`DkimOptions::toArray()`).

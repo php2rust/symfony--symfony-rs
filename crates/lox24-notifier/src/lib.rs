@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod lox24_options;
 pub mod lox24_transport;
 pub mod lox24_transport_factory;

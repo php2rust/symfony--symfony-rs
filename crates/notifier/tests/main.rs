@@ -25,6 +25,10 @@ mod failed_message_event_test;
 mod failover_transport_test;
 mod multiple_exclusive_options_used_exception_test;
 mod notification_logger_listener_test;
+#[cfg(feature = "dependency-injection")]
+mod notifier_bundle_test;
+#[cfg(feature = "dependency-injection")]
+mod notifier_services_test;
 mod notifier_test;
 mod null_message_test;
 mod null_transport_factory_test;

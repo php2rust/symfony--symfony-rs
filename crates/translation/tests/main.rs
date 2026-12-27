@@ -11,6 +11,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod command;
 mod common;
 mod data_collector;
 
@@ -49,10 +50,12 @@ mod recorded_xliff;
 mod static_message_test;
 mod target_operation_test;
 mod translatable_test;
+mod translation_bundle_test;
 mod translation_lint_command_test;
 mod translation_provider_test_case;
 mod translation_pull_command_test;
 mod translation_push_command_test;
+mod translation_services_test;
 mod translation_writer_test;
 mod translator_bag_test;
 mod translator_cache_test;

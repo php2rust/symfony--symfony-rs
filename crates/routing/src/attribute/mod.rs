@@ -1,11 +1,16 @@
 //! `Symfony\Component\Routing\Attribute`: the `#[Route]` attribute and
-//! its `DeprecatedAlias`.
+//! its `DeprecatedAlias`, and the attributes of route loaders and condition
+//! services.
 //!
 //! Upstream: none
 
+pub mod as_route_loader;
+pub mod as_routing_condition_service;
 pub mod deprecated_alias;
 pub mod route;
 
+pub use as_route_loader::AsRouteLoader;
+pub use as_routing_condition_service::AsRoutingConditionService;
 pub use deprecated_alias::DeprecatedAlias;
 use php_value::{PhpString, Value};
 pub use route::{Route, RouteAlias, RouteArguments, RoutePath};

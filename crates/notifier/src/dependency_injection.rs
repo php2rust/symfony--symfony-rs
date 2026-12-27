@@ -1,9 +1,9 @@
-//! The run-time services of `FrameworkBundle`'s `notifier.php` and
-//! `notifier_transports.php` for a container's class registry (feature
-//! `dependency-injection`): the notifier, its channels and policy,
-//! `Chatter`, `Texter`, the `Transport` factories, the messenger handlers,
-//! the listeners, the admin recipients and (feature `data-collector`) the
-//! `notifier.data_collector` collector.
+//! The compiler pass of `NotifierBundle` and its run-time services for a
+//! container's class registry (feature `dependency-injection`): the
+//! notifier, its channels and policy, `Chatter`, `Texter`, the `Transport`
+//! factories, the messenger handlers, the listeners, the admin recipients
+//! and (feature `data-collector`) the `notifier.data_collector` collector.
+//! The factories of the bridges come from their own `register_classes()`.
 //!
 //! `fromStrings()` gives transports that are made at their first use: the
 //! container cannot give the factories of its iterator while it makes the
@@ -11,27 +11,53 @@
 //!
 //! Upstream: none
 
+mod remove_missing_dependencies_pass;
+
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use symfony_dependency_injection::bundle_support::service::{Service, add_interfaces};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::service_locator::ServiceLocator;
-use symfony_event_dispatcher::dependency_injection::{CallableObject, callable_of, dispatcher_of};
-use symfony_messenger::dependency_injection::services::{HandlerObject, bus_of};
+use symfony_event_dispatcher::Subscription;
+use symfony_event_dispatcher::dependency_injection::{
+    CallableObject, callable_of, declare_subscriber, dispatcher_of,
+};
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_http_client::dependency_injection::services::HttpClientObject;
+use symfony_http_foundation::request_stack_object::{CLASS as REQUEST_STACK, RequestStackObject};
+use symfony_mailer::dependency_injection::transport_of as mailer_transport_of;
+use symfony_mailer::messenger::SendEmailMessage;
+use symfony_mailer::shared::{EnvelopeRef, SharedMessage as MailerMessage};
+use symfony_messenger::MessageBusInterface;
+use symfony_messenger::dependency_injection::services::{HandlerObject, bus_of, declare_handler};
+use symfony_messenger::event::WorkerMessageFailedEvent;
 
 use crate::bus::{MessengerBus, SharedBus, message_of};
+use crate::channel::browser_channel::BrowserChannel;
+use crate::channel::email_channel::{EmailBus, EmailChannel};
 use crate::channel::{ChannelPolicy, ChannelPolicyInterface, Kind, MessageChannel, SharedChannel};
 use crate::chatter::Chatter;
+use crate::event::MessageEvent;
+use crate::event_listener::notification_logger_listener::Disabled;
 use crate::event_listener::{NotificationLoggerListener, SendFailedMessageToNotifierListener};
 use crate::exception::Error as NotifierError;
+use crate::flash_message::{FlashMessageImportanceMapperInterface, ImportanceMapper};
 use crate::message::{MessageInterface, SentMessage, SharedMessage};
 use crate::messenger::MessageHandler;
-use crate::notifier::{ChannelLocator, Channels, Notifier, NotifierInterface};
+use crate::notifier::{
+    ADMIN_RECIPIENTS_PROVIDER_INTERFACE, ChannelLocator, Channels, Notifier, NotifierInterface,
+};
 use crate::recipient::{Recipient, SharedRecipient};
-use crate::transport::{NullTransportFactory, SharedTransport, TransportInterface, Transports};
+use crate::transport::{
+    NullTransportFactory, SharedHttpClient, SharedTransport, TransportFactoryInterface,
+    TransportInterface, Transports,
+};
 use crate::transport_factory::{SharedFactory, Transport};
 
 /// `Notifier::class`.
@@ -41,7 +67,7 @@ pub const NOTIFIER_INTERFACE: &str = "Symfony\\Component\\Notifier\\NotifierInte
 /// `TransportInterface::class`.
 const TRANSPORT_INTERFACE: &str = "Symfony\\Component\\Notifier\\Transport\\TransportInterface";
 /// `TransportFactoryInterface::class`.
-const TRANSPORT_FACTORY_INTERFACE: &str =
+pub const TRANSPORT_FACTORY_INTERFACE: &str =
     "Symfony\\Component\\Notifier\\Transport\\TransportFactoryInterface";
 /// `ChannelInterface::class`.
 const CHANNEL_INTERFACE: &str = "Symfony\\Component\\Notifier\\Channel\\ChannelInterface";
@@ -49,9 +75,18 @@ const CHANNEL_INTERFACE: &str = "Symfony\\Component\\Notifier\\Channel\\ChannelI
 const CHANNEL_POLICY_INTERFACE: &str =
     "Symfony\\Component\\Notifier\\Channel\\ChannelPolicyInterface";
 /// `ChatterInterface::class`.
-const CHATTER_INTERFACE: &str = "Symfony\\Component\\Notifier\\ChatterInterface";
+pub const CHATTER_INTERFACE: &str = "Symfony\\Component\\Notifier\\ChatterInterface";
 /// `TexterInterface::class`.
-const TEXTER_INTERFACE: &str = "Symfony\\Component\\Notifier\\TexterInterface";
+pub const TEXTER_INTERFACE: &str = "Symfony\\Component\\Notifier\\TexterInterface";
+/// `FlashMessageImportanceMapperInterface::class`.
+const FLASH_MESSAGE_IMPORTANCE_MAPPER_INTERFACE: &str =
+    "Symfony\\Component\\Notifier\\FlashMessage\\FlashMessageImportanceMapperInterface";
+/// `AbstractTransportFactory::class`.
+const ABSTRACT_TRANSPORT_FACTORY: &str =
+    "Symfony\\Component\\Notifier\\Transport\\AbstractTransportFactory";
+/// `EventSubscriberInterface::class`.
+const EVENT_SUBSCRIBER_INTERFACE: &str =
+    "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
 /// `RecipientInterface::class` and the interfaces of `Recipient`.
 const RECIPIENT_INTERFACES: [&str; 3] = [
     "Symfony\\Component\\Notifier\\Recipient\\RecipientInterface",
@@ -201,16 +236,51 @@ fn transport_factory_of(value: &Value) -> Option<SharedFactory> {
     Some(Arc::clone(&object.factory))
 }
 
-/// `new NullTransportFactory($dispatcher, $client)`.
-fn new_null_transport_factory(arguments: &PhpArray) -> Value {
-    Value::new_object(TransportFactoryObject {
-        class: NullTransportFactory::CLASS,
-        factory: Arc::new(NullTransportFactory::new(dispatcher_of(&argument(
-            arguments,
-            0,
-            "dispatcher",
-        )))),
-    })
+/// The event dispatcher argument at `position`, `None` when it is not one.
+pub fn dispatcher_argument(
+    arguments: &PhpArray,
+    position: i64,
+) -> Option<Arc<dyn EventDispatcherInterface>> {
+    dispatcher_of(&argument(arguments, position, "dispatcher"))
+}
+
+/// The HTTP client argument at `position`, `None` when it is not one.
+pub fn client_argument(arguments: &PhpArray, position: i64) -> Option<SharedHttpClient> {
+    HttpClientObject::of(&argument(arguments, position, "client"))
+        .map(|client| Arc::new(client) as SharedHttpClient)
+}
+
+/// A transport factory of the class `class`, as a PHP value: what an
+/// application's own factory service gives.
+pub fn transport_factory_value(class: &'static str, factory: SharedFactory) -> Value {
+    Value::new_object(TransportFactoryObject { class, factory })
+}
+
+/// Declares to `registry` the transport factory `class`, a child class of
+/// `AbstractTransportFactory` with its constructor, that `make` calls.
+pub fn add_transport_factory<F: TransportFactoryInterface>(
+    registry: &mut ClassRegistry,
+    class: &'static str,
+    make: fn(Option<Arc<dyn EventDispatcherInterface>>, Option<SharedHttpClient>) -> F,
+) {
+    add_transport_factory_with(registry, class, move |arguments| {
+        Arc::new(make(
+            dispatcher_argument(arguments, 0),
+            client_argument(arguments, 1),
+        ))
+    });
+}
+
+/// Declares to `registry` the transport factory `class`, whose constructor
+/// `make` is.
+pub fn add_transport_factory_with(
+    registry: &mut ClassRegistry,
+    class: &'static str,
+    make: impl Fn(&PhpArray) -> SharedFactory + Send + Sync + 'static,
+) {
+    add(registry, class, &[TRANSPORT_FACTORY_INTERFACE], move |a| {
+        Ok(transport_factory_value(class, make(a)))
+    });
 }
 
 /// The factories of a `Transport` service: an array, or the container's
@@ -352,9 +422,11 @@ fn new_transport(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::new_object(TransportBuilderObject(made)))
 }
 
-/// The bus argument of a channel, `Chatter` or `Texter`: `null` or a
-/// messenger bus.
-fn bus_argument(method: &str, arguments: &PhpArray) -> Result<Option<SharedBus>> {
+/// The messenger bus argument of a channel, `Chatter` or `Texter`.
+fn message_bus_argument(
+    method: &str,
+    arguments: &PhpArray,
+) -> Result<Option<Arc<dyn MessageBusInterface>>> {
     let value = argument(arguments, 1, "bus");
     if value.is_null() {
         return Ok(None);
@@ -368,7 +440,14 @@ fn bus_argument(method: &str, arguments: &PhpArray) -> Result<Option<SharedBus>>
             &value,
         )
     })?;
-    Ok(Some(Arc::new(MessengerBus(bus))))
+    Ok(Some(bus))
+}
+
+/// The bus argument of a channel, `Chatter` or `Texter`: `null` or a
+/// messenger bus.
+fn bus_argument(method: &str, arguments: &PhpArray) -> Result<Option<SharedBus>> {
+    let bus = message_bus_argument(method, arguments)?;
+    Ok(bus.map(|bus| Arc::new(MessengerBus(bus)) as SharedBus))
 }
 
 /// The transport argument of a channel, `Chatter` or `Texter`.
@@ -462,6 +541,96 @@ fn new_message_channel(kind: Kind, arguments: &PhpArray) -> Result<Value> {
     Ok(Value::new_object(ChannelObject {
         class: kind.class(),
         channel: Arc::new(channel),
+    }))
+}
+
+/// The messenger bus of the email channel.
+struct EmailMessengerBus(Arc<dyn MessageBusInterface>);
+
+impl EmailBus for EmailMessengerBus {
+    fn dispatch(
+        &self,
+        message: &MailerMessage,
+        envelope: Option<&EnvelopeRef>,
+    ) -> crate::Result<()> {
+        let send = SendEmailMessage::new(message.clone(), envelope.cloned());
+        self.0
+            .dispatch(Arc::new(send), Vec::new())
+            .map(drop)
+            .map_err(|e| {
+                NotifierError::from_throwable(Box::new(
+                    symfony_messenger::exception::ThrowableError(e),
+                ))
+            })
+    }
+}
+
+/// `new EmailChannel($transport, $bus, $from)`; the envelope is not a
+/// service of the bundle.
+fn new_email_channel(arguments: &PhpArray) -> Result<Value> {
+    let method = format!("{}::__construct", EmailChannel::CLASS);
+    let transport_value = argument(arguments, 0, "transport");
+    let transport = if transport_value.is_null() {
+        None
+    } else {
+        let transport = mailer_transport_of(&transport_value).ok_or_else(|| {
+            type_error(
+                &method,
+                1,
+                "transport",
+                "?Symfony\\Component\\Mailer\\Transport\\TransportInterface",
+                &transport_value,
+            )
+        })?;
+        Some(transport)
+    };
+    let bus = message_bus_argument(&method, arguments)?
+        .map(|bus| Arc::new(EmailMessengerBus(bus)) as Arc<dyn EmailBus>);
+    let from = text(&argument(arguments, 2, "from"));
+    let channel = EmailChannel::new(transport, bus, from.as_deref(), None)
+        .map_err(|e| container_error(&e))?;
+    Ok(Value::new_object(ChannelObject {
+        class: EmailChannel::CLASS,
+        channel: Arc::new(channel),
+    }))
+}
+
+/// A mapper of the class `class` as a PHP value: what an application's own
+/// mapper service gives.
+pub fn flash_message_importance_mapper_value(
+    class: &str,
+    mapper: Arc<dyn FlashMessageImportanceMapperInterface>,
+) -> Value {
+    Service::new(class, mapper)
+        .implementing(&[FLASH_MESSAGE_IMPORTANCE_MAPPER_INTERFACE])
+        .into_value()
+}
+
+/// `new BrowserChannel($stack, $mapper)`.
+fn new_browser_channel(arguments: &PhpArray) -> Result<Value> {
+    let method = format!("{}::__construct", BrowserChannel::CLASS);
+    let stack_value = argument(arguments, 0, "stack");
+    let stack = RequestStackObject::stack(&stack_value)
+        .ok_or_else(|| type_error(&method, 1, "stack", REQUEST_STACK, &stack_value))?;
+    let mapper_value = argument(arguments, 1, "mapper");
+    let mapper = if mapper_value.is_null() {
+        None
+    } else {
+        let mapper =
+            Service::<Arc<dyn FlashMessageImportanceMapperInterface>>::of(&mapper_value).cloned();
+        Some(mapper.ok_or_else(|| {
+            type_error(
+                &method,
+                2,
+                "mapper",
+                FLASH_MESSAGE_IMPORTANCE_MAPPER_INTERFACE,
+                &mapper_value,
+            )
+        })?)
+    };
+    Ok(Value::new_object(ChannelObject {
+        class: BrowserChannel::CLASS,
+        channel: Arc::new(BrowserChannel::new(stack, mapper)),
     }))
 }
 
@@ -587,7 +756,14 @@ impl PhpObject for NotifierObject {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        is_one_of(class, &[NOTIFIER, NOTIFIER_INTERFACE])
+        is_one_of(
+            class,
+            &[
+                NOTIFIER,
+                NOTIFIER_INTERFACE,
+                ADMIN_RECIPIENTS_PROVIDER_INTERFACE,
+            ],
+        )
     }
 
     fn methods(&self) -> Vec<String> {
@@ -710,11 +886,29 @@ fn new_message_handler(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
-/// `new NotificationLoggerListener()`: with `reset()` (`kernel.reset`).
-fn new_notification_logger_listener() -> Value {
-    let listener = Arc::new(NotificationLoggerListener::new(None));
+/// `new NotificationLoggerListener($disabled)`: with `reset()`
+/// (`kernel.reset`).
+fn new_notification_logger_listener(arguments: &PhpArray) -> Result<Value> {
+    let disabled_value = argument(arguments, 0, "disabled");
+    let disabled: Option<Disabled> = if disabled_value.is_null() {
+        None
+    } else {
+        let Some(disabled) = Closure::from_value(&disabled_value).cloned() else {
+            return Err(type_error(
+                &format!("{}::__construct", NotificationLoggerListener::CLASS),
+                1,
+                "disabled",
+                "?Closure",
+                &disabled_value,
+            ));
+        };
+        Some(Box::new(move || {
+            disabled.invoke(&[]).is_ok_and(|v| v.is_truthy())
+        }))
+    };
+    let listener = Arc::new(NotificationLoggerListener::new(disabled));
     let reset = Arc::clone(&listener);
-    CallableObject::subscriber(listener)
+    Ok(CallableObject::subscriber(listener)
         .with_interfaces(&[RESET_INTERFACE])
         .with_methods(&["reset"], move |name, _| {
             name.eq_ignore_ascii_case("reset").then(|| {
@@ -722,7 +916,7 @@ fn new_notification_logger_listener() -> Value {
                 Ok(Value::Null)
             })
         })
-        .into_value()
+        .into_value())
 }
 
 /// The `NotificationLoggerListener` a PHP value holds, if it is one.
@@ -755,48 +949,140 @@ fn new_send_failed_message_to_notifier_listener(arguments: &PhpArray) -> Result<
 
 /// Adds `class` to `registry` with `constructor`, keeping what the
 /// registry knows of it.
-fn add(registry: &mut ClassRegistry, class: &str, constructor: fn(&PhpArray) -> Result<Value>) {
+fn add(
+    registry: &mut ClassRegistry,
+    class: &str,
+    interfaces: &[&str],
+    constructor: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
+) {
+    add_interfaces(registry, interfaces);
     let metadata = registry
         .class(class)
-        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+        .map_or_else(
+            || ClassMetadata::class(class).with_interfaces(interfaces),
+            |c| (*c).clone(),
+        )
         .with_constructor(constructor);
     registry.add_class(metadata);
 }
 
-/// Declares to `registry` the constructors of the notifier services.
+/// Declares to `registry` the classes and interfaces of the notifier
+/// services, with their constructors.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    add(registry, NOTIFIER, new_notifier);
-    add(registry, ChannelPolicy::CLASS, new_channel_policy);
-    add(registry, Kind::Chat.class(), |a| {
-        new_message_channel(Kind::Chat, a)
+    add(
+        registry,
+        NOTIFIER,
+        &[NOTIFIER_INTERFACE, ADMIN_RECIPIENTS_PROVIDER_INTERFACE],
+        new_notifier,
+    );
+    add(
+        registry,
+        ChannelPolicy::CLASS,
+        &[CHANNEL_POLICY_INTERFACE],
+        new_channel_policy,
+    );
+    for mapper in [ImportanceMapper::DEFAULT, ImportanceMapper::BOOTSTRAP] {
+        add(
+            registry,
+            mapper.class(),
+            &[FLASH_MESSAGE_IMPORTANCE_MAPPER_INTERFACE],
+            move |_| {
+                Ok(flash_message_importance_mapper_value(
+                    mapper.class(),
+                    Arc::new(mapper),
+                ))
+            },
+        );
+    }
+    let channel = &[CHANNEL_INTERFACE];
+    for kind in [Kind::Chat, Kind::Sms, Kind::Push, Kind::Desktop] {
+        add(registry, kind.class(), channel, move |a| {
+            new_message_channel(kind, a)
+        });
+    }
+    add(
+        registry,
+        BrowserChannel::CLASS,
+        channel,
+        new_browser_channel,
+    );
+    add(registry, EmailChannel::CLASS, channel, new_email_channel);
+    add(
+        registry,
+        Chatter::CLASS,
+        &[CHATTER_INTERFACE, TRANSPORT_INTERFACE],
+        |a| new_chatter(a, false),
+    );
+    add(
+        registry,
+        Chatter::TEXTER_CLASS,
+        &[TEXTER_INTERFACE, TRANSPORT_INTERFACE],
+        |a| new_chatter(a, true),
+    );
+    if registry.class(Transports::CLASS).is_none() {
+        registry.add_class(
+            ClassMetadata::class(Transports::CLASS).with_interfaces(&[TRANSPORT_INTERFACE]),
+        );
+    }
+    add(registry, Transport::CLASS, &[], new_transport);
+    add_interfaces(registry, &[TRANSPORT_FACTORY_INTERFACE]);
+    if registry.class(ABSTRACT_TRANSPORT_FACTORY).is_none() {
+        registry.add_class(
+            ClassMetadata::class(ABSTRACT_TRANSPORT_FACTORY)
+                .with_abstract(true)
+                .with_interfaces(&[TRANSPORT_FACTORY_INTERFACE]),
+        );
+    }
+    add_transport_factory_with(registry, NullTransportFactory::CLASS, |a| {
+        Arc::new(NullTransportFactory::new(dispatcher_argument(a, 0)))
     });
-    add(registry, Kind::Sms.class(), |a| {
-        new_message_channel(Kind::Sms, a)
-    });
-    add(registry, Kind::Push.class(), |a| {
-        new_message_channel(Kind::Push, a)
-    });
-    add(registry, Kind::Desktop.class(), |a| {
-        new_message_channel(Kind::Desktop, a)
-    });
-    add(registry, Chatter::CLASS, |a| new_chatter(a, false));
-    add(registry, Chatter::TEXTER_CLASS, |a| new_chatter(a, true));
-    add(registry, Transport::CLASS, new_transport);
-    add(registry, NullTransportFactory::CLASS, |a| {
-        Ok(new_null_transport_factory(a))
-    });
-    add(registry, MessageHandler::CLASS, new_message_handler);
-    add(registry, Recipient::CLASS, new_recipient);
-    add(registry, NotificationLoggerListener::CLASS, |_| {
-        Ok(new_notification_logger_listener())
-    });
+    add(registry, MessageHandler::CLASS, &[], new_message_handler);
+    declare_handler(
+        registry,
+        MessageHandler::CLASS,
+        "Symfony\\Component\\Notifier\\Message\\MessageInterface",
+    );
+    add(
+        registry,
+        Recipient::CLASS,
+        &RECIPIENT_INTERFACES,
+        new_recipient,
+    );
+    register_listeners(registry);
+    #[cfg(feature = "data-collector")]
+    collector::register_classes(registry);
+}
+
+/// The listeners.
+fn register_listeners(registry: &mut ClassRegistry) {
+    declare_subscriber(
+        registry,
+        NotificationLoggerListener::CLASS,
+        [(
+            MessageEvent::CLASS,
+            Subscription::Prioritized("onNotification", -255),
+        )],
+    );
+    declare_subscriber(
+        registry,
+        SendFailedMessageToNotifierListener::CLASS,
+        [(
+            WorkerMessageFailedEvent::CLASS,
+            Subscription::Method("onMessageFailed"),
+        )],
+    );
+    add(
+        registry,
+        NotificationLoggerListener::CLASS,
+        &[EVENT_SUBSCRIBER_INTERFACE, RESET_INTERFACE],
+        new_notification_logger_listener,
+    );
     add(
         registry,
         SendFailedMessageToNotifierListener::CLASS,
+        &[EVENT_SUBSCRIBER_INTERFACE],
         new_send_failed_message_to_notifier_listener,
     );
-    #[cfg(feature = "data-collector")]
-    collector::register_classes(registry);
 }
 
 /// The `notifier.data_collector` service (feature `data-collector`).
@@ -847,6 +1133,7 @@ mod collector {
         add(
             registry,
             NotificationDataCollector::CLASS,
+            &[],
             new_notification_data_collector,
         );
     }

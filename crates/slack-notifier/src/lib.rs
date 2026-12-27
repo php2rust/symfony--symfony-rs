@@ -5,6 +5,8 @@
 //! Upstream: none
 
 pub mod block;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod slack_options;
 pub mod slack_sent_message;
 pub mod slack_transport;

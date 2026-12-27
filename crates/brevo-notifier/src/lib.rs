@@ -7,6 +7,8 @@
 pub mod brevo_options;
 pub mod brevo_transport;
 pub mod brevo_transport_factory;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 
 pub use brevo_options::BrevoOptions;
 pub use brevo_transport::BrevoTransport;

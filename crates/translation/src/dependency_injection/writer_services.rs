@@ -28,6 +28,9 @@ pub const TRANSLATION_WRITER: &str = "Symfony\\Component\\Translation\\Writer\\T
 pub const TRANSLATION_WRITER_INTERFACE: &str =
     "Symfony\\Component\\Translation\\Writer\\TranslationWriterInterface";
 
+/// `XliffFileDumper::class`.
+pub const XLIFF_FILE_DUMPER: &str = "Symfony\\Component\\Translation\\Dumper\\XliffFileDumper";
+
 const DUMPER_INTERFACE: &str = "Symfony\\Component\\Translation\\Dumper\\DumperInterface";
 
 /// A [`TranslationWriter`] held as a PHP object; `addDumper()` adds to it.
@@ -114,6 +117,8 @@ impl PhpObject for WriterObject {
 pub struct DumperObject {
     class: String,
     dumper: Arc<dyn DumperInterface>,
+    /// The dumper as an `XliffFileDumper`, if it is one.
+    xliff: Option<XliffFileDumper>,
 }
 
 impl std::fmt::Debug for DumperObject {
@@ -130,7 +135,22 @@ impl DumperObject {
         Value::Object(Arc::new(Self {
             class: class.to_owned(),
             dumper,
+            xliff: None,
         }))
+    }
+
+    /// `dumper` as a value.
+    pub fn xliff_value(dumper: XliffFileDumper) -> Value {
+        Value::Object(Arc::new(Self {
+            class: XLIFF_FILE_DUMPER.to_owned(),
+            dumper: Arc::new(dumper.clone()),
+            xliff: Some(dumper),
+        }))
+    }
+
+    /// The `XliffFileDumper` a value holds.
+    pub fn xliff_of(value: &Value) -> Option<XliffFileDumper> {
+        downcast::<Self>(value)?.xliff.clone()
     }
 
     /// The dumper a value holds.
@@ -164,7 +184,7 @@ fn extension(arguments: &PhpArray, default: &str) -> String {
 type NewDumper = fn(&PhpArray) -> Arc<dyn DumperInterface>;
 
 /// The dumpers, by the name of their class.
-const DUMPERS: [(&str, NewDumper); 10] = [
+const DUMPERS: [(&str, NewDumper); 9] = [
     ("CsvFileDumper", |_| Arc::new(CsvFileDumper::new())),
     ("IcuResFileDumper", |_| Arc::new(IcuResFileDumper::new())),
     ("IniFileDumper", |_| Arc::new(IniFileDumper::new())),
@@ -173,9 +193,6 @@ const DUMPERS: [(&str, NewDumper); 10] = [
     ("PhpFileDumper", |_| Arc::new(PhpFileDumper::new())),
     ("PoFileDumper", |_| Arc::new(PoFileDumper::new())),
     ("QtFileDumper", |_| Arc::new(QtFileDumper::new())),
-    ("XliffFileDumper", |arguments| {
-        Arc::new(XliffFileDumper::new(&extension(arguments, "xlf")))
-    }),
     ("YamlFileDumper", |arguments| {
         Arc::new(YamlFileDumper::new(&extension(arguments, "yml")))
     }),
@@ -188,6 +205,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ClassMetadata::class(TRANSLATION_WRITER)
             .with_constructor(|_| Ok(Value::Object(Arc::new(WriterObject::default())))),
     );
+    registry.add_implementation(ClassMetadata::class(XLIFF_FILE_DUMPER).with_constructor(
+        |arguments| {
+            let dumper = XliffFileDumper::new(&extension(arguments, "xlf"));
+            Ok(DumperObject::xliff_value(dumper))
+        },
+    ));
     for (name, new_dumper) in DUMPERS {
         let class = format!("Symfony\\Component\\Translation\\Dumper\\{name}");
         registry.add_implementation(

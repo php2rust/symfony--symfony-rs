@@ -8,6 +8,8 @@
 use php_value::{Key, PhpArray, Value};
 
 pub mod action;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod microsoft_teams_options;
 pub mod microsoft_teams_transport;
 pub mod microsoft_teams_transport_factory;

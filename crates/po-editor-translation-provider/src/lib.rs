@@ -7,6 +7,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod po_editor_http_client;
 pub mod po_editor_provider;
 pub mod po_editor_provider_factory;

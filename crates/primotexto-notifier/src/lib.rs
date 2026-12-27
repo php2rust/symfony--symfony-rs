@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod primotexto_error_code;
 pub mod primotexto_options;
 pub mod primotexto_transport;

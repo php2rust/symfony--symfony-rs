@@ -18,6 +18,16 @@ symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatch
 symfony-http-client = { path = "../http-client" }
 symfony-mailer = { path = "../mailer", features = ["http-client"] }
 symfony-mime = { path = "../mime" }
+# The services of MailerBundle (feature `dependency-injection`).
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+
+[features]
+# The bridge's classes for a container's class registry
+# (`dependency_injection::register_classes()`).
+dependency-injection = [
+    "dep:symfony-dependency-injection",
+    "symfony-mailer/dependency-injection",
+]
 
 [dev-dependencies]
 php-date = { workspace = true }

@@ -6,6 +6,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 #[cfg(feature = "console")]
 pub mod command;
 #[cfg(feature = "data-collector")]

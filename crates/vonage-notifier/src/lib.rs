@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod vonage_transport;
 pub mod vonage_transport_factory;
 pub mod webhook;

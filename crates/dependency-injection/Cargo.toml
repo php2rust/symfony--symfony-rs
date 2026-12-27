@@ -36,6 +36,8 @@ symfony-dotenv = { path = "../dotenv" }
 # services back with its Parser; YamlFileLoader parses with it (and
 # its TaggedValue).
 symfony-yaml = { path = "../yaml" }
+# preg_quote() as the callback of an `array_map()` factory.
+php-pcre = { workspace = true }
 # `LazyString::fromCallable()` as a service's factory.
 symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 # `Expression` values (`#[Autowire(expression: ...)]`, `@=`).
@@ -60,8 +62,6 @@ php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 # Data-provider tests (`#[case]`).
 rstest = "0.26.1"
-# `assertFileMatchesFormatFile()` in PhpConfigReferenceDumpPassTest.
-php-pcre = { workspace = true }
 # `date_create_immutable()` as a factory in CheckTypeDeclarationsPassTest.
 php-date = { workspace = true }
 

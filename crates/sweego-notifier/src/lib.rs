@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod sweego_options;
 pub mod sweego_transport;
 pub mod sweego_transport_factory;

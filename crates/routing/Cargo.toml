@@ -19,13 +19,16 @@ path = "tests/main.rs"
 config = ["dep:symfony-config", "dep:psr-container"]
 # The YAML route loader (symfony/yaml is in upstream's require-dev only).
 yaml = ["config", "dep:symfony-yaml"]
-# The DependencyInjection namespace (RoutingResolverPass), which reads
-# container definitions (symfony/dependency-injection is in upstream's
-# require-dev only).
-dependency-injection = ["dep:symfony-dependency-injection"]
-# The attribute route loaders, which read classes from
-# symfony-dependency-injection's class registry (PHP reflection).
-attribute = ["config", "dependency-injection"]
+# RouterBundle, the DependencyInjection namespace, the attribute route
+# loaders (which read classes from symfony-dependency-injection's class
+# registry, as PHP reflects them) and the run-time constructors of the
+# services (symfony/dependency-injection is in upstream's require-dev
+# only).
+dependency-injection = ["dep:symfony-dependency-injection", "yaml"]
+# The former name of the attribute loaders' feature.
+attribute = ["dependency-injection"]
+# The router:match command (symfony/console is not in upstream's require).
+console = ["dep:symfony-console", "dependency-injection"]
 
 [dependencies]
 php-pcre = { workspace = true }
@@ -34,6 +37,8 @@ psr-log = { workspace = true }
 # ContainerLoader's container (psr/container, upstream's require).
 psr-container = { workspace = true, optional = true }
 symfony-config = { path = "../config", optional = true }
+# The router:match command (the `console` feature).
+symfony-console = { workspace = true, optional = true }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 symfony-deprecation-contracts = { workspace = true }
 # Route conditions (upstream's require-dev; http-foundation already
@@ -43,12 +48,14 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-yaml = { path = "../yaml", optional = true }
 
 [dev-dependencies]
+# The bundle's tests, whose bundle requires ConsoleBundle.
+symfony-bundle-test = { path = "../bundle-test" }
 # testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
 # the JSON schema of resources/schema (opis/json-schema).
 opis-json-schema = { workspace = true }
 symfony-yaml = { path = "../yaml" }
 # The tests cover RouteCollection's resources too.
-symfony-routing = { path = ".", features = ["attribute", "config", "dependency-injection", "yaml"] }
+symfony-routing = { path = ".", features = ["console", "dependency-injection"] }
 symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
 symfony-config = { path = "../config" }
 php-value = { workspace = true, features = ["vectors"] }

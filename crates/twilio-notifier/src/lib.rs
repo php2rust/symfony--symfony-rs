@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod twilio_options;
 pub mod twilio_transport;
 pub mod twilio_transport_factory;

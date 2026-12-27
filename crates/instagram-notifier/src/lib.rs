@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod instagram_options;
 pub mod instagram_transport;
 pub mod instagram_transport_factory;

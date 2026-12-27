@@ -40,6 +40,7 @@ unofficial and is not affiliated with or endorsed by Symfony.
 | `RequestContext::run_with()`: a call with another host, scheme or base URL, and the old context after it, also after an error. A router owns its context here, so `Router::run_with()` does the same for the matcher and the generator of a router | `RequestContext.php` | RequestContextTest, RouterTest `testGenerateWithinRunWithUsesTheGivenContext` |
 | `condition_constants`: PHP has the constants that `constant()` reads in a route condition; here `define()` declares them | none (PHP's constant table) | *UrlMatcherTest `testConstantCondition` |
 | `loader::configurator::routes_reference`: `RoutesReference`'s class name and the doc comments `PhpConfigReferenceDumpPass` writes into `config/reference.php` | `Loader/Configurator/RoutesReference.php` (no upstream test class; used by framework-bundle's PhpConfigReferenceDumpPassTest) |
+| `RouterBundle`, its compiler passes, `DependencyInjection\Router`, the cache warmer, the `debug:router` and `router:match` commands and the constructors of its services (feature `dependency-injection`) | `RouterBundle.php`, `Resources/config/*.php`, `DependencyInjection/*.php`, `Command/*.php`, `CacheWarmer/*.php` | RouterBundleTest and the tests of these classes |
 
 `RouteCollection<T>` holds ordered `Definition<T>` registrations. Each
 definition contains literal/parameter segments and a startup-created target

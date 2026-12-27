@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod mobyt_options;
 pub mod mobyt_transport;
 pub mod mobyt_transport_factory;
