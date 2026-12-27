@@ -20,6 +20,8 @@ symfony/amp-sql-messenger	v8.2.2	caf13cd76668067f4fcd9055fc77a3904baa8f4c	https:
 symfony/amqp-messenger	v8.2.2	0660bf660ac6a6e186d94177c6d2774588db890b	https://github.com/symfony/amqp-messenger.git
 symfony/asset	v8.2.2	14a8a3f6df1704b6f2449941f2e22ef628d55249	https://github.com/symfony/asset.git
 symfony/asset-mapper	v8.2.1	8ecfe7cc8bb0de3c4cab46a56e046a395974aa54	https://github.com/symfony/asset-mapper.git
+symfony/aws-key-management	v8.2.0	c3ae7a14094dec3ba8129f54cf3b3fae9a117c29	https://github.com/symfony/aws-key-management.git
+symfony/azure-keyvault-key-management	v8.2.0	6c98993ee3525f022331eb216c4d49b05a3fde44	https://github.com/symfony/azure-keyvault-key-management.git
 symfony/azure-mailer	v8.2.0	03365c465c42b97c6fb218e2ff6274409bcb2cb4	https://github.com/symfony/azure-mailer.git
 symfony/bandwidth-notifier	v8.2.2	e5f9d79bec9d7f7b89d5ce8e52c1b60a88bddbd9	https://github.com/symfony/bandwidth-notifier.git
 symfony/beanstalkd-messenger	v8.2.0	757a5bdd5148585b8df73410ac9a7c43c4bfbc7a	https://github.com/symfony/beanstalkd-messenger.git
@@ -43,7 +45,9 @@ symfony/dependency-injection	v8.2.2	7e8d8611ef07fc983ed096952b90365adf95703b	htt
 symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	https://github.com/symfony/deprecation-contracts.git
 symfony/discord-notifier	v8.2.2	1736ed6da46413ce2531dc33703a6354b250fba4	https://github.com/symfony/discord-notifier.git
 symfony/doctrine-bridge	v8.2.1	f3b287df264b29b147af40de2e24e03291b7a12f	https://github.com/symfony/doctrine-bridge.git
+symfony/doctrine-dbal-key-management	v8.2.1	ee9140bcd48b1a32c7c34e349fd62d022da7600e	https://github.com/symfony/doctrine-dbal-key-management.git
 symfony/doctrine-messenger	v8.2.2	c4079178f6fee82990e4c2ef848b8e15809bd235	https://github.com/symfony/doctrine-messenger.git
+symfony/doctrine-orm-key-management	v8.2.1	4503fa6c754efb926fdcc602bb9b3fc5a72be99c	https://github.com/symfony/doctrine-orm-key-management.git
 symfony/dom-crawler	v8.2.2	e4fab5f834ac14322d5eb16ddbd010101a61cf9d	https://github.com/symfony/dom-crawler.git
 symfony/dotenv	v8.2.2	406b2e23cc9b48027f6fec1a9ffee87be4faf420	https://github.com/symfony/dotenv.git
 symfony/emoji	v8.2.0	69d4da340bbfbc399ad1e19b7af411e5455d1ea0	https://github.com/symfony/emoji.git
@@ -60,6 +64,7 @@ symfony/fake-sms-notifier	v8.2.0	0a3ec23ed273174b1fb06391623aa61d6674c386	https:
 symfony/filesystem	v8.2.2	600ad97ef5c2c8eebc200f0e962b049b1a1df43a	https://github.com/symfony/filesystem.git
 symfony/finder	v8.2.2	56d63a0e663c8369e06d3a53db022426afc9246a	https://github.com/symfony/finder.git
 symfony/firebase-notifier	v8.2.2	5cdae19bcb33b621cc0526e85f0709aff57d64ad	https://github.com/symfony/firebase-notifier.git
+symfony/flysystem-key-management	v8.2.0	af0a08ccb012825736a9b53436ef2dced54efdf2	https://github.com/symfony/flysystem-key-management.git
 symfony/form	v8.2.2	8e0f74297704b33a2821f33ac42d54170a81b2ec	https://github.com/symfony/form.git
 symfony/forty-six-elks-notifier	v8.2.0	e6849c5cd5744ca6182365c52af01cbc97cc1766	https://github.com/symfony/forty-six-elks-notifier.git
 symfony/framework-bundle	v8.1.15	8440cb1e1464709603e9709e04e220720b349822	https://github.com/symfony/framework-bundle.git
@@ -67,7 +72,9 @@ symfony/free-mobile-notifier	v8.2.1	bb705cb3b32723ef372447b4bc3675de2edf4d28	htt
 symfony/gateway-api-notifier	v8.2.0	424275b9c9f7801bff316b358484b427efefeb7f	https://github.com/symfony/gateway-api-notifier.git
 symfony/go-ip-notifier	v8.2.1	033b4b6a105cdd4b0e79ec76fd383c0c36e4677b	https://github.com/symfony/go-ip-notifier.git
 symfony/google-chat-notifier	v8.2.1	f3032da89054a9532c632b415b3295fdcf009dfd	https://github.com/symfony/google-chat-notifier.git
+symfony/google-cloud-key-management	v8.2.0	190dbfa4285c8408f133c09ed1854c44f4214b5e	https://github.com/symfony/google-cloud-key-management.git
 symfony/google-mailer	v8.2.0	01f10ddb79ec220b357dfc40a9d47b5fb3dd8005	https://github.com/symfony/google-mailer.git
+symfony/hashicorp-vault-key-management	v8.2.0	08dea433962b66c7d810822caee0febe809e859e	https://github.com/symfony/hashicorp-vault-key-management.git
 symfony/html-sanitizer	v8.2.2	722b1c3e63315e10e33e7a893936642a0bf88f87	https://github.com/symfony/html-sanitizer.git
 symfony/http-client	v8.2.2	76286980ba2eb91cff4e7de054ddcae2de9bbf50	https://github.com/symfony/http-client.git
 symfony/http-client-contracts	v3.8.1	f9f94260f787446c6fd430b2ae1969fe41ae1ba8	https://github.com/symfony/http-client-contracts.git
@@ -83,6 +90,8 @@ symfony/json-path	v8.2.2	d75bd12f5240c75060849085c57209fcfc56c7e2	https://github
 symfony/json-schema	v8.2.2	0155c8be3ad78ae890de348cd14e2c0a61e42813	https://github.com/symfony/json-schema.git
 symfony/json-streamer	v8.2.1	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa	https://github.com/symfony/json-streamer.git
 symfony/kaz-info-teh-notifier	v8.2.1	6777dc2a71525bdcaffe5b66bcca9e55ed38aced	https://github.com/symfony/kaz-info-teh-notifier.git
+symfony/key-management	v8.2.1	50b69f9838d58402d0426c8cdbef5974995a1647	https://github.com/symfony/key-management.git
+symfony/kmip-key-management	v8.2.0	c3adf3e7463e85cfe880415ceae57da398ed5ba6	https://github.com/symfony/kmip-key-management.git
 symfony/ldap	v8.2.1	6aacab20c533ac37da5a678b08c48c942e10feae	https://github.com/symfony/ldap.git
 symfony/light-sms-notifier	v8.2.1	d45a71358f8c3158d00e2ed54292cd8ca65eefbf	https://github.com/symfony/light-sms-notifier.git
 symfony/line-bot-notifier	v8.2.0	69ae12950852b495b8ab0670d4e46b3379a40da3	https://github.com/symfony/line-bot-notifier.git
@@ -147,6 +156,7 @@ symfony/ring-central-notifier	v8.2.0	e27cff8352b8be4d49e8856eb09fb47702905b9b	ht
 symfony/rocket-chat-notifier	v8.2.1	bded74b609de201d8a4ce115bd222d7139d7cf63	https://github.com/symfony/rocket-chat-notifier.git
 symfony/routing	v8.2.2	a5496397cbc2be35e9fa19dd5bfccbf35ef73006	https://github.com/symfony/routing.git
 symfony/runtime	v8.2.1	f73948381537bee9c97662d36ffe17d5658c9131	https://github.com/symfony/runtime.git
+symfony/scaleway-key-management	v8.2.0	1d4f66146854eb3d595ea65e679dcab9d8ed1a55	https://github.com/symfony/scaleway-key-management.git
 symfony/scaleway-mailer	v8.2.0	2bf4fa5dedade3c4884f0d3e05303a28bab46fa9	https://github.com/symfony/scaleway-mailer.git
 symfony/scheduler	v8.2.2	fff61ab08b04fed223ebc31eb44a681c5b0d9329	https://github.com/symfony/scheduler.git
 symfony/security-bundle	v8.1.15	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be	https://github.com/symfony/security-bundle.git

@@ -125,6 +125,10 @@ impl OutputInterface for TestOutput {
         self.console.write_messages(messages, newline, options)
     }
 
+    fn write_raw(&mut self, bytes: &[u8]) -> Result<()> {
+        self.console.write_raw(bytes)
+    }
+
     /// `setVerbosity()`: upstream throws a `LogicException` (`TestOutput`
     /// does not support modifying the verbosity); the trait's setter
     /// cannot fail, so the verbosity stays as it is.

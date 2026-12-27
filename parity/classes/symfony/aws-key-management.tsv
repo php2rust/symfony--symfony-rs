@@ -1,0 +1,3 @@
+# symfony/aws-key-management at c3ae7a14094dec3ba8129f54cf3b3fae9a117c29: upstream file	classes	code lines	status	rust files
+AwsKms.php	AwsKms	118	ported	crates/aws-key-management/src/aws_kms.rs
+AwsKmsFactory.php	AwsKmsFactory	99	ported	crates/aws-key-management/src/aws_kms_factory.rs

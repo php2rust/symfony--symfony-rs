@@ -1,0 +1,5 @@
+# symfony/google-cloud-key-management at 190dbfa4285c8408f133c09ed1854c44f4214b5e: upstream file	classes	code lines	status	rust files
+GoogleCloudKms.php	GoogleCloudKms	228	ported	crates/google-cloud-key-management/src/google_cloud_kms.rs
+GoogleCloudKmsFactory.php	GoogleCloudKmsFactory	75	ported	crates/google-cloud-key-management/src/google_cloud_kms_factory.rs
+ServiceAccountTokenProvider.php	ServiceAccountTokenProvider	137	ported	crates/google-cloud-key-management/src/service_account_token_provider.rs
+TokenProviderInterface.php	TokenProviderInterface	7	ported	crates/google-cloud-key-management/src/token_provider.rs

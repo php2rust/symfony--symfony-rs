@@ -81,6 +81,16 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-scheduler`](crates/scheduler/README.md) | `symfony/scheduler` | Recurring messages and their triggers (periodical, cron with hashed expressions, callback, jitter, excluded times), `Schedule`, the `Checkpoint` shared by workers through a lock and a cache, `MessageGenerator`, `Scheduler` with its events, the Messenger transport and event listener, the trigger normalizer, `AddScheduleMessengerPass` and `debug:scheduler` |
 | [`symfony-json-path`](crates/json-path/README.md) | `symfony/json-path` | `JsonCrawler` (RFC 9535 queries over a JSON string or a stream, the stream reduced to the part a query needs with json-streamer's splitter, node and regex budgets), `JsonPath` (the query builder), the tokenizer, custom functions (`FunctionsProvider`, `FunctionReturnType`), `JsonPathCrawler`, and the PHPUnit assertions (`test` module) |
 | [`symfony-json-schema`](crates/json-schema/README.md) | `symfony/json-schema` | The JSON Schema of the types of an application (JSON Schema 2020-12, OpenAPI 3.0 and 3.1): `SchemaGenerator` with generic classes and shared definitions, the parameters of a function, `#[JsonSchemaConstraint]`, and the keywords from the serializer's mapping and the validator's constraints as build features |
+| [`symfony-key-management`](crates/key-management/README.md) | `symfony/key-management` | Encryption with the keys of a KMS or of the application (AES-256-GCM, XChaCha20-Poly1305, sealed boxes), envelope encryption, data keys and their stores, blind indexes, DSN factories, the console commands and the profiler data as build features |
+| [`symfony-aws-key-management`](crates/aws-key-management/README.md) | `symfony/aws-key-management` | the AWS KMS client |
+| [`symfony-azure-keyvault-key-management`](crates/azure-keyvault-key-management/README.md) | `symfony/azure-keyvault-key-management` | the Azure Key Vault and Managed HSM client |
+| [`symfony-google-cloud-key-management`](crates/google-cloud-key-management/README.md) | `symfony/google-cloud-key-management` | the Google Cloud KMS client |
+| [`symfony-hashicorp-vault-key-management`](crates/hashicorp-vault-key-management/README.md) | `symfony/hashicorp-vault-key-management` | the client of HashiCorp Vault's Transit engine |
+| [`symfony-kmip-key-management`](crates/kmip-key-management/README.md) | `symfony/kmip-key-management` | the client of KMIP servers |
+| [`symfony-scaleway-key-management`](crates/scaleway-key-management/README.md) | `symfony/scaleway-key-management` | the Scaleway Key Manager client |
+| [`symfony-doctrine-dbal-key-management`](crates/doctrine-dbal-key-management/README.md) | `symfony/doctrine-dbal-key-management` | the data key store in a table and the encrypted column types of doctrine/dbal |
+| [`symfony-doctrine-orm-key-management`](crates/doctrine-orm-key-management/README.md) | `symfony/doctrine-orm-key-management` | encrypted columns and blind indexes of doctrine/orm entities |
+| [`symfony-flysystem-key-management`](crates/flysystem-key-management/README.md) | `symfony/flysystem-key-management` | the local KMS backends with keys in a Flysystem storage (a trait that the application implements) |
 | [`symfony-json-streamer`](crates/json-streamer/README.md) | `symfony/json-streamer` | JSON streams: JsonStreamWriter and JsonStreamReader (they run the data model; dates, numbers and uids as value objects), the generated PHP files, the cache warmer and the compiler passes |
 | [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners, the test constraints, and the bridges' shared transport and factory test cases (feature `http-client`: the transports' HTTP client) |
 | [`symfony-all-my-sms-notifier`](crates/all-my-sms-notifier/README.md) | `symfony/all-my-sms-notifier` | the AllMySms SMS transport |
@@ -428,6 +438,8 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/amqp-messenger | 181 | 179 | 2 | 0 |
 | symfony/asset-mapper | 259 | 232 | 2 | 25 |
 | symfony/asset | 42 | 34 | 0 | 8 |
+| symfony/aws-key-management | 42 | 42 | 0 | 0 |
+| symfony/azure-keyvault-key-management | 94 | 94 | 0 | 0 |
 | symfony/azure-mailer | 19 | 19 | 0 | 0 |
 | symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
 | symfony/beanstalkd-messenger | 68 | 65 | 3 | 0 |
@@ -452,7 +464,9 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/discord-notifier | 36 | 36 | 0 | 0 |
 | symfony/doctrine-bridge | 528 | 520 | 0 | 8 |
+| symfony/doctrine-dbal-key-management | 97 | 96 | 1 | 0 |
 | symfony/doctrine-messenger | 177 | 172 | 5 | 0 |
+| symfony/doctrine-orm-key-management | 77 | 75 | 0 | 2 |
 | symfony/dom-crawler | 295 | 291 | 4 | 0 |
 | symfony/dotenv | 64 | 62 | 2 | 0 |
 | symfony/emoji | 14 | 13 | 1 | 0 |
@@ -469,6 +483,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 174 | 168 | 6 | 0 |
 | symfony/finder | 160 | 154 | 6 | 0 |
 | symfony/firebase-notifier | 29 | 29 | 0 | 0 |
+| symfony/flysystem-key-management | 29 | 29 | 0 | 0 |
 | symfony/form | 3,240 | 3,219 | 18 | 3 |
 | symfony/forty-six-elks-notifier | 13 | 13 | 0 | 0 |
 | symfony/framework-bundle | 1,151 | 1,142 | 9 | 0 |
@@ -476,7 +491,9 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/gateway-api-notifier | 14 | 14 | 0 | 0 |
 | symfony/go-ip-notifier | 16 | 16 | 0 | 0 |
 | symfony/google-chat-notifier | 20 | 20 | 0 | 0 |
+| symfony/google-cloud-key-management | 80 | 80 | 0 | 0 |
 | symfony/google-mailer | 22 | 22 | 0 | 0 |
+| symfony/hashicorp-vault-key-management | 80 | 80 | 0 | 0 |
 | symfony/html-sanitizer | 131 | 125 | 0 | 6 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 1,482 | 1,221 | 237 | 24 |
@@ -492,6 +509,8 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/json-schema | 225 | 215 | 2 | 8 |
 | symfony/json-streamer | 331 | 316 | 5 | 10 |
 | symfony/kaz-info-teh-notifier | 15 | 15 | 0 | 0 |
+| symfony/key-management | 561 | 445 | 8 | 108 |
+| symfony/kmip-key-management | 155 | 151 | 4 | 0 |
 | symfony/ldap | 82 | 82 | 0 | 0 |
 | symfony/light-sms-notifier | 13 | 13 | 0 | 0 |
 | symfony/line-bot-notifier | 20 | 20 | 0 | 0 |
@@ -556,6 +575,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/rocket-chat-notifier | 18 | 18 | 0 | 0 |
 | symfony/routing | 1,145 | 1,084 | 3 | 58 |
 | symfony/runtime | 32 | 29 | 3 | 0 |
+| symfony/scaleway-key-management | 42 | 42 | 0 | 0 |
 | symfony/scaleway-mailer | 26 | 26 | 0 | 0 |
 | symfony/scheduler | 206 | 192 | 0 | 14 |
 | symfony/security-bundle | 364 | 364 | 0 | 0 |
@@ -615,7 +635,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **37,027** | **34,904** | **1,357** | **766** |
+| **Total** | **38,284** | **36,038** | **1,370** | **876** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

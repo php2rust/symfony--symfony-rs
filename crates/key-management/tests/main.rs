@@ -1,0 +1,35 @@
+//! The ported tests of symfony/key-management, as one test binary.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::panic,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
+
+mod base64_url_safe_test;
+mod blind_index_test;
+mod ciphertext_test;
+mod command;
+mod composite_kms_test;
+mod data_collector_test;
+mod data_key_handle_test;
+mod data_key_test;
+mod debug;
+mod dsn_test;
+mod envelope_encrypter_test;
+mod envelope_format_test;
+mod envelope_normalizer_test;
+mod envelope_test;
+mod factory_registry_test;
+mod fixtures;
+mod key_loader_test;
+mod key_material_test;
+mod local;
+mod stored_data_key_test;
+mod stored_envelope_encrypter_test;
+mod stored_payload_key_test;
+mod support;
+mod test;

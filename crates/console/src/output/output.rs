@@ -75,6 +75,17 @@ pub trait OutputInterface {
         self.write_messages(&[message], true, OUTPUT_NORMAL)
     }
 
+    /// `write($bytes, false, self::OUTPUT_RAW)` for a message that can be
+    /// no text: an output over a stream or a buffer writes it byte for
+    /// byte, any other one replaces what is not UTF-8.
+    ///
+    /// # Errors
+    ///
+    /// What [`Self::write_messages`] gives.
+    fn write_raw(&mut self, bytes: &[u8]) -> Result<()> {
+        self.write_messages(&[&String::from_utf8_lossy(bytes)], false, OUTPUT_RAW)
+    }
+
     fn set_verbosity(&mut self, level: i64);
     fn get_verbosity(&self) -> i64;
     fn set_decorated(&mut self, decorated: bool);
@@ -145,6 +156,11 @@ pub trait OutputInterface {
 /// `doWrite($message, $newline)`.
 pub trait Sink {
     fn do_write(&mut self, message: &str, newline: bool);
+
+    /// `doWrite($message, false)` for a message that can be no text.
+    fn do_write_raw(&mut self, bytes: &[u8]) {
+        self.do_write(&String::from_utf8_lossy(bytes), false);
+    }
 
     /// Whether the output is a `StreamOutput` of a terminal.
     fn is_terminal(&self) -> bool {
@@ -235,6 +251,13 @@ impl<S: Sink> OutputInterface for Output<S> {
         Ok(())
     }
 
+    fn write_raw(&mut self, bytes: &[u8]) -> Result<()> {
+        if VERBOSITY_NORMAL <= self.verbosity {
+            self.sink.do_write_raw(bytes);
+        }
+        Ok(())
+    }
+
     fn set_verbosity(&mut self, level: i64) {
         self.verbosity = level;
     }
@@ -260,14 +283,18 @@ impl<S: Sink> OutputInterface for Output<S> {
 
 /// `BufferedOutput`'s buffer.
 #[derive(Debug, Default)]
-pub struct Buffer(String);
+pub struct Buffer(Vec<u8>);
 
 impl Sink for Buffer {
     fn do_write(&mut self, message: &str, newline: bool) {
-        self.0.push_str(message);
+        self.0.extend_from_slice(message.as_bytes());
         if newline {
-            self.0.push('\n');
+            self.0.push(b'\n');
         }
+    }
+
+    fn do_write_raw(&mut self, bytes: &[u8]) {
+        self.0.extend_from_slice(bytes);
     }
 }
 
@@ -283,8 +310,15 @@ impl BufferedOutput {
         Self::with_sink(Buffer::default(), verbosity, decorated, formatter)
     }
 
-    /// `fetch()`: the buffer, emptied.
+    /// `fetch()`: the buffer, emptied. What is not UTF-8 is replaced:
+    /// [`Self::fetch_bytes`] keeps it.
     pub fn fetch(&mut self) -> String {
+        String::from_utf8(self.fetch_bytes())
+            .unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
+    }
+
+    /// `fetch()`, byte for byte.
+    pub fn fetch_bytes(&mut self) -> Vec<u8> {
         std::mem::take(&mut self.sink.0)
     }
 }
@@ -301,6 +335,10 @@ impl<W: Write> Sink for Stream<W> {
         write_message(&mut self.stream, message, newline);
     }
 
+    fn do_write_raw(&mut self, bytes: &[u8]) {
+        write_bytes(&mut self.stream, bytes);
+    }
+
     fn is_terminal(&self) -> bool {
         self.is_tty
     }
@@ -312,7 +350,10 @@ pub(super) fn write_message(stream: &mut dyn Write, message: &str, newline: bool
     if newline {
         message.push(b'\n');
     }
-    let mut rest = message.as_slice();
+    write_bytes(stream, &message);
+}
+
+fn write_bytes(stream: &mut dyn Write, mut rest: &[u8]) {
     while !rest.is_empty() {
         match stream.write(rest) {
             Ok(0) => break,

@@ -143,6 +143,10 @@ impl OutputInterface for ConsoleOutput {
         self.stdout.write_messages(messages, newline, options)
     }
 
+    fn write_raw(&mut self, bytes: &[u8]) -> Result<()> {
+        self.stdout.write_raw(bytes)
+    }
+
     fn set_verbosity(&mut self, level: i64) {
         self.stdout.set_verbosity(level);
         self.stderr.set_verbosity(level);

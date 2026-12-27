@@ -12,6 +12,7 @@
 #   scripts/record.sh routing-find-class crates/routing/tests/data/find_class.tsv (AttributeFileLoader::findClass() of every upstream PHP file)
 #   scripts/record.sh doctrine-bridge-fixtures crates/doctrine-bridge/tests/data/fixtures.json (reflection of the doctrine-bridge test fixtures)
 #   scripts/record.sh doctrine-bridge-property-info-fixtures crates/doctrine-bridge/tests/data/property_info_fixtures.json (the DoctrineExtractorTest fixtures)
+#   scripts/record.sh doctrine-orm-key-management-fixtures crates/doctrine-orm-key-management/tests/data/fixtures.json (reflection of its test fixtures)
 #   scripts/record.sh routing-attribute-fixtures crates/routing/tests/data/attribute_fixtures.json (how PHP reflects the attribute loader fixtures)
 #   scripts/record.sh multipart    crates/http-foundation/tests/data/multipart_vectors.json
 #   scripts/record.sh request-vars crates/http-foundation/tests/data/{query,cookie,content_type}_vectors.json
@@ -321,13 +322,15 @@ routing_attribute_fixtures() {
 
 doctrine_bridge_fixtures() {
     local out=${1:-crates/doctrine-bridge/tests/data/fixtures.json} dir=${2:-Fixtures} tmp
+    local package=${3:-symfony/doctrine-bridge} namespace=${4:-Symfony\\Bridge\\Doctrine\\Tests}
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
-    docker run --rm -v "$root:/work:ro" -w /work -e FIXTURES_DIR="$dir" php:8.4.27-cli-bookworm \
+    docker run --rm -v "$root:/work:ro" -w /work -e FIXTURES_DIR="$dir" \
+        -e FIXTURES_PACKAGE="$package" -e FIXTURES_NAMESPACE="$namespace" php:8.4.27-cli-bookworm \
         php -d display_errors=stderr oracle/recorders/doctrine_bridge_fixtures.php > "$tmp"
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["classes"]), "classes")' "$tmp"
     mv "$tmp" "$out"
-    echo "doctrine-bridge fixture reflection written to $out"
+    echo "$package fixture reflection written to $out"
 }
 
 routing_find_class() {
@@ -2506,6 +2509,9 @@ case "${1:-}" in
     doctrine-bridge-fixtures) doctrine_bridge_fixtures ;;
     doctrine-bridge-property-info-fixtures)
         doctrine_bridge_fixtures crates/doctrine-bridge/tests/data/property_info_fixtures.json PropertyInfo/Fixtures ;;
+    doctrine-orm-key-management-fixtures)
+        doctrine_bridge_fixtures crates/doctrine-orm-key-management/tests/data/fixtures.json Fixtures \
+            symfony/doctrine-orm-key-management 'Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Tests' ;;
     routing-route) routing_route ;;
     multipart) multipart ;;
     request-vars) request_vars ;;

@@ -1,0 +1,36 @@
+[package]
+name = "symfony-doctrine-orm-key-management"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/doctrine-orm-key-management: encrypted columns and blind indexes for Doctrine ORM entities"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["hash"] }
+php2rust-doctrine-dbal = { workspace = true }
+php2rust-doctrine-event-manager = { workspace = true }
+php2rust-doctrine-orm = { workspace = true }
+php2rust-doctrine-persistence = { workspace = true }
+psr-cache = { workspace = true }
+symfony-cache = { path = "../cache" }
+symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-doctrine-bridge = { path = "../doctrine-bridge" }
+symfony-doctrine-dbal-key-management = { path = "../doctrine-dbal-key-management" }
+symfony-key-management = { path = "../key-management" }
+
+[dev-dependencies]
+php2rust-doctrine-dbal = { workspace = true, features = ["pdo_sqlite"] }
+rstest = "0.26.1"
+symfony-key-management = { path = "../key-management", features = ["test"] }
+
+[lints]
+workspace = true

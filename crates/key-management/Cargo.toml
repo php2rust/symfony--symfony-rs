@@ -1,0 +1,76 @@
+[package]
+name = "symfony-key-management"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/key-management component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+required-features = ["console", "data-collector", "serializer", "test"]
+
+# The console application that the pipe tests run (`tests/command`).
+[[bin]]
+name = "key-management-console"
+path = "tests/fixtures/console.rs"
+required-features = ["console"]
+test = false
+doc = false
+
+[features]
+# The console commands (symfony/console is in upstream's require-dev only).
+console = ["dep:symfony-console"]
+# The profiler's collector and the decorators that it reads.
+data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel"]
+# The compiler passes.
+dependency-injection = ["dep:symfony-dependency-injection"]
+# What the clients of the services share.
+http-client = ["dep:symfony-http-client"]
+# EnvelopeNormalizer.
+serializer = ["dep:symfony-serializer"]
+# The clients and the store for the tests of an application.
+test = ["dep:symfony-clock", "dep:symfony-uid"]
+
+[dependencies]
+# AES-256-GCM (`openssl_encrypt()`, PLAN.md stack table).
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"] }
+# The keyed BLAKE2b of blind indexes (`sodium_crypto_generichash()`).
+blake2 = { version = "0.11.0", default-features = false }
+# XChaCha20-Poly1305 (`sodium_crypto_aead_xchacha20poly1305_ietf_*()`).
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc"] }
+# `sodium_crypto_box_seal()`, as symfony/cache uses it.
+crypto_box = { version = "0.9.1", default-features = false, features = ["alloc", "getrandom", "salsa20", "seal"] }
+# `random_bytes()`.
+getrandom = "0.4.3"
+hmac = "0.13.0"
+# The international domains of an e-mail address (`idn_to_ascii()`).
+php-intl = { workspace = true }
+# Values, JSON and strings as PHP has them.
+php-value = { workspace = true }
+psr-log = { workspace = true }
+sha2 = { version = "0.11.2", default-features = false }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-console = { package = "php2rs-rustfony-console", path = "../console", optional = true }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesystem" }
+symfony-http-client = { path = "../http-client", optional = true }
+symfony-http-foundation = { path = "../http-foundation", optional = true }
+symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-serializer = { path = "../serializer", optional = true }
+symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
+symfony-uid = { path = "../uid", optional = true }
+# Data keys leave no copy in the memory (`sodium_memzero()`).
+zeroize = "1.9.0"
+
+[dev-dependencies]
+php-value = { workspace = true, features = ["vectors"] }
+rstest = "0.26.1"
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+
+[lints]
+workspace = true

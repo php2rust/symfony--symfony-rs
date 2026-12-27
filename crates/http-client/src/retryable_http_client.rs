@@ -533,6 +533,10 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for RetryableHttpClie
         })
     }
 
+    fn default_options(&self) -> Option<&PhpArray> {
+        self.client.default_options()
+    }
+
     fn reset(&self) {
         self.client.reset();
     }

@@ -120,6 +120,13 @@ pub trait HttpClientInterface: Send + Sync {
         "Symfony\\Contracts\\HttpClient\\HttpClientInterface@anonymous"
     }
 
+    /// The default options (PHP's private `$defaultOptions`), of a client
+    /// that has its own, or of the one that a retrying client decorates;
+    /// `None` for a client that does not tell them.
+    fn default_options(&self) -> Option<&PhpArray> {
+        None
+    }
+
     /// `reset()` of `ResetInterface`; nothing for a client that does not
     /// implement it.
     fn reset(&self) {}
